@@ -20,6 +20,15 @@ pub(super) fn face(main: &ParagraphStyle, v: &Value, page: &PageStyle) -> Result
         base.text.size *= 0.85;
     }
     let mut code = base.overlay(v, page)?;
+    // A code without weight has the common ones, and not the lightest cut.
+    for (key, weight, common) in [
+        ("fontWeight", &mut code.text.weight, base.text.weight),
+        ("boldFontWeight", &mut code.text.bold_weight, base.text.bold_weight),
+    ] {
+        if v[key] == 0 {
+            *weight = common;
+        }
+    }
     if v["lineHeight"].is_null() {
         code.text.leading = main.text.leading;
     }

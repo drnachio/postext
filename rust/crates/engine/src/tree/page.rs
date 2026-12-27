@@ -201,7 +201,8 @@ fn dash_advances(
     page: &Page,
     only: Option<&ComposedFrame>,
 ) -> BTreeMap<String, BTreeMap<String, f64>> {
-    let mut out: BTreeMap<_, BTreeMap<_, _>> = BTreeMap::new();
+    // The lightest face of a family tells the length, as in 1.x.
+    let mut out: BTreeMap<_, BTreeMap<_, ((bool, u16), f64)>> = BTreeMap::new();
     for line in flowing(page, only) {
         for run in line.line.runs.iter() {
             let dashes = line.line.text[run.text.clone()].chars();
@@ -210,17 +211,19 @@ fn dash_advances(
                 let Some(font) = book.fonts().get(run.font) else { continue };
                 let family =
                     out.entry(figures::tagged(&font.descriptor().family, run.figures).into_owned()).or_default();
-                if !family.contains_key(&c.to_string())
+                let look = (run.italic, run.weight);
+                if family.get(&c.to_string()).is_none_or(|known| look < known.0)
                     && let Ok(face) = font.open()
                     && let Some(units) = face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g))
                 {
                     let em = f64::from(units) / f64::from(face.units_per_em());
-                    family.insert(c.to_string(), (em * 1e4).round() / 1e4);
+                    family.insert(c.to_string(), (look, (em * 1e4).round() / 1e4));
                 }
             }
         }
     }
-    out
+    let lengths = |own: BTreeMap<_, (_, f64)>| own.into_iter().map(|(c, (_, em))| (c, em)).collect();
+    out.into_iter().map(|(family, own)| (family, lengths(own))).collect()
 }
 
 fn role(book: &Snapshot, page: &Page) -> &'static str {

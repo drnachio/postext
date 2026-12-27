@@ -8,12 +8,13 @@ use super::{
         styles::{fonts, size},
     },
     PageWriter, Result, Shape,
+    eastern::Layout,
     fit::{self, Adjustment, Fit, Target},
     text::Content,
     twips,
 };
 use crate::utf16::Utf16 as _;
-use crate::{GlyphRun, Inline, PlacedLine, markup::Span};
+use crate::{GlyphRun, Inline, PlacedLine, markup::Span, paragraph::added, style::annotations::FOLD, tree::lengthened};
 use std::fmt::Write;
 
 #[derive(Default)]
@@ -68,7 +69,7 @@ impl<'a> Pending<'a> {
 }
 
 #[derive(Clone, Copy)]
-struct Face<'a> {
+pub(super) struct Face<'a> {
     run: &'a GlyphRun,
     span: Option<&'a Span>,
     preceding: Option<&'a GlyphRun>,
@@ -76,9 +77,29 @@ struct Face<'a> {
     rtl_marker: bool,
     base: f64,
     adjustment: Adjustment,
+    /// The tag of an East Asian layout, which takes the size of the text.
+    layout: &'a str,
+    whole: bool,
+    /// How far the letters stand over the baseline.
+    raise: f64,
 }
 
 impl<'a> Face<'a> {
+    /// A run with nothing said about it in the text.
+    pub fn plain(run: &'a GlyphRun, base: f64) -> Self {
+        Self {
+            run,
+            span: None,
+            preceding: None,
+            caption: false,
+            rtl_marker: false,
+            base,
+            adjustment: Adjustment::default(),
+            layout: "",
+            whole: false,
+            raise: 0.,
+        }
+    }
     fn written(&self) -> &'a GlyphRun {
         self.preceding
             .filter(|_| {
@@ -88,11 +109,11 @@ impl<'a> Face<'a> {
     }
 }
 impl PageWriter<'_, '_> {
-    fn properties(&self, f: Face<'_>) -> Result<(String, String, Option<bool>)> {
+    pub(super) fn properties(&self, f: Face<'_>) -> Result<(String, String, Option<bool>)> {
         let r = f.run;
         let face = f.written();
         let family = self.view.fonts().get(face.font).map_or("Times New Roman", |font| &font.descriptor().family);
-        let (sz, original) = fit::size(face.size, self.dpi);
+        let (sz, original) = fit::size(if f.whole { f.base } else { face.size }, self.dpi);
         let scale = f.adjustment.scale.unwrap_or(original);
         let literal =
             !r.space || f.caption || f.span.is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
@@ -114,6 +135,19 @@ impl PageWriter<'_, '_> {
         let mut props = String::new();
         let weight = if selected.bold && !bold { "W" } else { "" };
         let slant = if selected.italic && !italic { "S" } else { "" };
+        // A design raises letters without a mark in the text.
+        let raised = r.script_size && f.raise.abs() > 0.05 * f.base;
+        let tag = match tag {
+            "sup" | "sub" => tag,
+            _ if raised => {
+                if f.raise > 0. {
+                    "sup"
+                } else {
+                    "sub"
+                }
+            }
+            _ => tag,
+        };
         let script = match tag {
             "sup" => "Superscript",
             "sub" => "Subscript",
@@ -131,7 +165,7 @@ impl PageWriter<'_, '_> {
             props.push_str("<w:i/><w:iCs/>");
             flags.push('i');
         }
-        if matches!(tag, "smallcaps" | "sc") {
+        if f.adjustment.small_caps {
             props.push_str("<w:smallCaps/>");
             flags.push('c');
         }
@@ -158,7 +192,8 @@ impl PageWriter<'_, '_> {
                 flags.push('s');
                 -0.15
             };
-            let shift = (f.base * delta * 144. / self.dpi).round() as i64;
+            let raise = if raised { f.raise } else { f.base * delta };
+            let shift = (raise * 144. / self.dpi).round() as i64;
             write!(props, r#"<w:position w:val="{shift}"/>"#)?;
         }
         props.push_str(&size(sz));
@@ -177,7 +212,18 @@ impl PageWriter<'_, '_> {
                 write!(props, r#"<w:lang w:val="{}"/>"#, Xml(lang))?;
             }
         }
+        props.push_str(f.layout);
         props.push_str(r#"<w14:ligatures w14:val="standardContextual"/>"#);
+        // Bits of the figures asked of the face: old style, lining,
+        // proportional and tabular.
+        if r.figures & 3 != 0 {
+            let form = if r.figures & 1 != 0 { "oldStyle" } else { "lining" };
+            write!(props, r#"<w14:numForm w14:val="{form}"/>"#)?;
+        }
+        if r.figures & 12 != 0 {
+            let spacing = if r.figures & 8 != 0 { "tabular" } else { "proportional" };
+            write!(props, r#"<w14:numSpacing w14:val="{spacing}"/>"#)?;
+        }
         Ok((props, flags, source_italic))
     }
 
@@ -190,16 +236,21 @@ impl PageWriter<'_, '_> {
         mut tabs: &[super::tabs::Stop],
     ) -> Result<()> {
         let l = &placed.line;
-        let mut sorted = l.runs.iter().collect::<Vec<_>>();
-        sorted.sort_unstable_by_key(|r| r.text.start);
+        let sorted = super::written::runs(l);
         let mut index = l.plain.start;
         let justified = l.space_ratio.is_some() || (ctx.justify_last && l.last);
         let mut previous = None;
         let mut pending = Pending::default();
         let mut fit = Fit::default();
         let mut hidden = l.invisible.iter().peekable();
-        for (i, &r) in sorted.iter().enumerate() {
-            let raw = l.run_text(r).unwrap_or_default();
+        let vertical = l.writing.vertical();
+        let added =
+            ctx.text.zip(ctx.style).filter(|_| l.cells).map(|(t, style)| added(t, style, l)).unwrap_or_default();
+        let mut reading = None;
+        let mut folded = false;
+        for (i, r) in sorted.iter().map(|r| &**r).enumerate() {
+            let own = r.is_leader().then(|| super::written::leader(l, r));
+            let raw = own.as_deref().or_else(|| l.run_text(r)).unwrap_or_default();
             if raw.is_empty() {
                 continue;
             }
@@ -227,13 +278,9 @@ impl PageWriter<'_, '_> {
                         self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source
                     });
                 let (props, marks, source_italic) = self.properties(Face {
-                    run: r,
                     span,
-                    preceding: None,
-                    caption: false,
-                    rtl_marker: false,
-                    base: ctx.size,
                     adjustment: fit.holder(r, self.dpi, face)?,
+                    ..Face::plain(r, ctx.size)
                 })?;
                 pending.push(self.writer, xml, props, href, "\u{a0}")?;
                 log.run_format(at, &marks, href, source_italic);
@@ -262,7 +309,7 @@ impl PageWriter<'_, '_> {
             if r.space && justified {
                 spacing -= 2;
             }
-            let following = sorted.get(i + 1).and_then(|r| r.chip.as_ref());
+            let following = sorted.get(i + 1).and_then(|r| r.chip.as_ref()).filter(|c| !c.text().is_empty());
             if let Some(chip) = following {
                 spacing += twips(chip.left + chip.padding + chip.border, self.dpi);
             }
@@ -296,7 +343,26 @@ impl PageWriter<'_, '_> {
                 if let Some(picture) = &chip.picture {
                     self.placed_image(picture, false, chip.placement(pen, baseline, vertical))?;
                 }
+                let axes = chip.placement(pen, baseline, vertical);
+                for reading in chip.readings() {
+                    let line = std::slice::from_ref(reading);
+                    self.text_box(None, line, "label", reading.bounds, None, axes)?;
+                }
                 let label = chip.text();
+                if label.is_empty() {
+                    let at = source.as_ref().filter(|range| !range.is_empty()).map(|range| range.start);
+                    log.unit(at);
+                    log.text.push('\u{a0}');
+                    let face = self.view.fonts().get(r.font).and_then(|face| {
+                        self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source
+                    });
+                    let adjustment = fit.holder(r, self.dpi, face)?;
+                    let (props, _, _) = self.properties(Face { adjustment, ..Face::plain(r, ctx.size) })?;
+                    pending.push(self.writer, xml, props, None, "\u{a0}")?;
+                    index += raw.utf16_len();
+                    previous = Some(r);
+                    continue;
+                }
                 let prefix = match span.map(|s| &s.role) {
                     Some(Inline::Object(kind, _)) => kind.utf16_len() + 2,
                     _ => 0,
@@ -312,13 +378,8 @@ impl PageWriter<'_, '_> {
                         [(&label[..cut], 0), (&label[cut..], twips(chip.right + chip.padding + chip.border, self.dpi))]
                     {
                         let (props, _, _) = self.properties(Face {
-                            run: face,
-                            span: None,
-                            preceding: None,
-                            caption: false,
-                            rtl_marker: false,
-                            base: chip.size,
                             adjustment: Adjustment { spacing: extra, ..Default::default() },
+                            ..Face::plain(face, chip.size)
                         })?;
                         pending.push(self.writer, xml, props, None, word)?;
                     }
@@ -327,7 +388,15 @@ impl PageWriter<'_, '_> {
                 previous = Some(r);
                 continue;
             }
-            let text = if raw.contains(['\n', '\r', '\t', '\u{2028}']) {
+            let unit = l.text[..r.text.start].utf16_len();
+            let made = r.is_leader() || added.iter().any(|b| b.units.contains(&unit));
+            let mut signs = vec![];
+            let text = if let Some((words, places)) = lengthened(l, raw, unit).filter(|_| !r.is_leader()) {
+                signs = places;
+                std::borrow::Cow::Owned(words)
+            } else if raw == "\t" {
+                std::borrow::Cow::Borrowed("\u{a0}")
+            } else if raw.contains(['\n', '\r', '\t', '\u{2028}']) {
                 std::borrow::Cow::Owned(raw.replace(['\n', '\r', '\t', '\u{2028}'], " "))
             } else {
                 std::borrow::Cow::Borrowed(raw)
@@ -335,30 +404,63 @@ impl PageWriter<'_, '_> {
             let link = href.filter(|s| !s.starts_with('#'));
             // Same-direction runs can be separated by intervening visual
             // runs. Only the final character carries that physical gap.
-            let gap = sorted.get(i + 1).filter(|next| r.rtl() == l.rtl && next.rtl() == l.rtl).map_or(0., |next| {
-                if l.rtl { r.start - next.start - next.advance } else { next.start - r.start - r.advance }
-            });
+            let row = span.is_some_and(|s| s.attrs.contains_key(FOLD))
+                || added.iter().any(|b| b.row && b.units.contains(&unit));
+            let gap = sorted.get(i + 1).filter(|_| !row).filter(|next| r.rtl() == l.rtl && next.rtl() == l.rtl).map_or(
+                0.,
+                |next| {
+                    if l.rtl { r.start - next.start - next.advance } else { next.start - r.start - r.advance }
+                },
+            );
+            let marked = |name: &str| span.is_some_and(|s| matches!(&s.role, Inline::Mark(tag) if &**tag == name));
+            let caps = (marked("smallcaps") || marked("sc")) && raw.chars().any(char::is_lowercase);
+            let upright = vertical && !row && !r.space && !r.script_size;
+            let group = upright && (r.combined || marked("tcy"));
+            // Letters that stand upright one by one have a cell each.
+            let apart = upright && !group && r.rotation == 0 && raw.chars().all(|c| c.is_ascii_alphanumeric());
+            let layout = if row {
+                self.layout_tag(Layout::Rows, !folded)
+            } else if group {
+                self.layout_tag(Layout::Upright, true)
+            } else {
+                String::new()
+            };
+            folded = row;
+            let raise = match l.glyphs.get(r.glyphs.start) {
+                _ if !r.script_size => 0.,
+                _ if vertical => ctx.size * 0.333,
+                glyph => glyph.map_or(0., |g| l.baseline - g.origin.y),
+            };
             let f = Face {
-                run: r,
-                span,
+                raise,
+                layout: &layout,
+                whole: row,
                 preceding: previous.or_else(|| {
                     r.space
                         .then(|| {
                             sorted[i + 1..]
                                 .iter()
-                                .copied()
+                                .map(|q| &**q)
                                 .find(|q| !q.space && q.equation.is_none() && q.chip.is_none())
                         })
                         .flatten()
                 }),
                 caption: ctx.role == "caption",
                 rtl_marker: ctx.role == "marker" && l.rtl && !l.writing.vertical(),
-                base: ctx.size,
-                adjustment: Adjustment::default(),
+                span,
+                adjustment: Adjustment { small_caps: caps, ..Default::default() },
+                ..Face::plain(r, ctx.size)
             };
+            // The line has no signs of direction. Word sets it again with them.
+            let signs_before = super::written::directions(ctx, &mut hidden, &mut index, log);
+            if !signs_before.is_empty() {
+                let (props, ..) = self.properties(f)?;
+                pending.push(self.writer, xml, props, link, &signs_before)?;
+            }
+            let own = l.reading_index(r).filter(|_| !vertical).map(|i| (i, &l.readings()[i]));
             let mut flags = String::new();
             let mut slant = None;
-            let tab = tabs.first().is_some_and(|s| s.byte == r.text.start);
+            let tab = tabs.first().is_some_and(|s| s.at == i);
             if tab {
                 let (props, marks, source_italic) = self.properties(f)?;
                 flags = marks;
@@ -369,16 +471,36 @@ impl PageWriter<'_, '_> {
                 pending.run(xml)?;
                 write!(xml, "<w:r>{}<w:tab/></w:r>", pending.props)?;
                 tabs = &tabs[1..];
+            } else if let Some((at, own)) = own {
+                let (props, marks, source_italic) =
+                    self.properties(Face { adjustment: Adjustment { spacing, ..f.adjustment }, ..f })?;
+                flags = marks;
+                slant = source_italic;
+                // The base can have runs in several faces.
+                if reading.replace(at) != Some(at) {
+                    let parts = sorted[i..].iter().take_while(|q| l.reading_index(q) == Some(at));
+                    let words: String = parts.filter_map(|q| l.run_text(q)).collect();
+                    pending.push(self.writer, xml, props.clone(), link, "")?;
+                    pending.run(xml)?;
+                    self.ruby(xml, placed, own, (&words, &props, f.written().size))?;
+                }
+            } else if row || group || apart {
+                let adjustment = Adjustment { spacing, ..f.adjustment };
+                for (byte, c) in text.char_indices().filter(|(byte, _)| apart || *byte == 0) {
+                    let part = if apart { &text[byte..byte + c.len_utf8()] } else { &*text };
+                    let tag = if apart { self.layout_tag(Layout::Upright, true) } else { layout.clone() };
+                    let (props, marks, source_italic) = self.properties(Face { adjustment, layout: &tag, ..f })?;
+                    flags = marks;
+                    slant = source_italic;
+                    pending.push(self.writer, xml, props, link, part)?;
+                }
             } else {
                 let written = f.written();
                 let face = self.view.fonts().get(written.font).and_then(|face| {
                     self.writer.fonts.select(&face.descriptor().family, written.weight, written.italic).source
                 });
-                let before_tab =
-                    tabs.first().is_some_and(|s| sorted.get(i + 1).is_some_and(|n| n.text.start == s.byte));
+                let before_tab = tabs.first().is_some_and(|s| s.at == i + 1);
                 let gap = if gap > 0.5 && !before_tab { (gap * 1440. / self.dpi).floor() as i64 } else { 0 };
-                let small_caps = span
-                    .is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if matches!(tag.as_ref(),"smallcaps"|"sc")));
                 let parts = fit.pieces(Target {
                     line: l,
                     justified,
@@ -389,7 +511,7 @@ impl PageWriter<'_, '_> {
                     dpi: self.dpi,
                     flat: spacing,
                     gap,
-                    small_caps,
+                    small_caps: caps,
                 })?;
                 for part in parts {
                     let (props, marks, source_italic) = self.properties(Face { adjustment: part.adjustment, ..f })?;
@@ -400,7 +522,11 @@ impl PageWriter<'_, '_> {
             }
             let text = if tab { "\t" } else { text.as_ref() };
             log.text.push_str(text);
-            for _ in text.encode_utf16() {
+            for (n, _) in text.encode_utf16().enumerate() {
+                if made || signs.binary_search(&n).is_ok() {
+                    log.unit(None);
+                    continue;
+                }
                 while hidden.peek().is_some_and(|h| ctx.text.and_then(|t| t.original(index)) == Some(h.start)) {
                     hidden.next();
                     index += 1;

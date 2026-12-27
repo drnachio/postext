@@ -1,0 +1,67 @@
+{
+ "kind": "part-text",
+ "seed": 1,
+ "cases": 200,
+ "equal": 141,
+ "sameLook": 3,
+ "different": 56,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].contentArea.height differs",
+   "count": 47,
+   "different": 47,
+   "cases": [0, 6, 8, 10, 13, 17, 22, 26, 28, 30, 36, 37, 39, 41, 43, 48, 49, 53, 56, 57, 69, 74, 80, 81, 91, 98, 103, 104, 107, 111, 112, 114, 136, 138, 139, 150, 152, 153, 166, 167, 170, 175, 177, 183, 186, 197, 198],
+   "1.x": "233.81725721784784",
+   "native": "295.27559055118115"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 4,
+   "different": 1,
+   "cases": [11, 45, 78, 125],
+   "1.x": "162.5",
+   "native": "189.58333333333331"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.height differs",
+   "count": 3,
+   "different": 3,
+   "cases": [85, 171, 181],
+   "1.x": "247.91666666666666",
+   "native": "220.83333333333337"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 2,
+   "different": 2,
+   "cases": [110, 123],
+   "1.x": "199.36023622047242",
+   "native": "203.5269028871391"
+  },
+  {
+   "first": ".pages[].columns[].blocks length",
+   "count": 1,
+   "different": 1,
+   "cases": [142],
+   "1.x": "2",
+   "native": "3"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].bbox.width differs",
+   "count": 1,
+   "different": 1,
+   "cases": [168],
+   "1.x": "23.375000000000004",
+   "native": "23.062500000000004"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].text differs",
+   "count": 1,
+   "different": 1,
+   "cases": [108],
+   "1.x": "rises in the hills and runs",
+   "native": "rises in the hills and runs for"
+  }
+ ]
+}

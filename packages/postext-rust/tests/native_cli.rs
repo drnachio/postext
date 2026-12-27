@@ -302,7 +302,7 @@ fn the_command_reports_accessibility_checks_in_the_original_files() {
 }
 
 #[test]
-fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
+fn logical_braille_uses_no_print_fonts_and_dates_pef() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();
     let source = br"An equation $x^2+1$ and $\unknown{x}$.";
@@ -349,7 +349,8 @@ fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
     assert!(xml.contains("<dc:date>2026-03-01</dc:date>"));
     let pef = run(dir, &["pef", "-", "-o", "-"], b"Book");
     assert!(pef.status.success());
-    assert!(!std::str::from_utf8(&pef.stdout).unwrap().contains("<dc:date>"));
+    // Without a date of its own the file has that of the day it is made.
+    assert!(std::str::from_utf8(&pef.stdout).unwrap().contains("<dc:date>20"));
     assert_eq!(pef.stdout, run(dir, &["brf", "-", "-o", "-", "--format", "pef"], b"Book").stdout);
     for (flag, value) in
         [("--code", "en"), ("--grade", "3"), ("--format", "png"), ("--cells", "NaN"), ("--math-code", "other")]
@@ -526,11 +527,14 @@ fn word_designs_are_binary_exports_and_only_facsimiles_paginate() {
     use postext::engine::publication::word::WordDocument;
     let tmp = tempdir().unwrap();
     let dir = tmp.path();
-    let api = client(dir);
+    // Both files have the same date, which else is that of each export.
+    let (key, moment) = ("SOURCE_DATE_EPOCH", "1772323200");
+    let api = client(dir).env(key, moment);
     fs::write(dir.join("story.md"), "# Once\n\nBefore the storm.\n").unwrap();
     for variant in ["semantic", "formatted", "facsimile"] {
-        let o = run(dir, &["docx", "story.md", "--variant", variant, "--offline", "--no-embed-fonts", "--json"], &[]);
-        let report = json(o, 0);
+        let args = ["docx", "story.md", "--variant", variant, "--offline", "--no-embed-fonts", "--json"];
+        let o = Command::new(BIN).current_dir(dir).env_clear().env("PATH", "").env(key, moment).args(args).output();
+        let report = json(o.unwrap(), 0);
         let output = &report["outputs"][0];
         assert_eq!(output["variant"], variant);
         assert_eq!(output["kind"], "docx");

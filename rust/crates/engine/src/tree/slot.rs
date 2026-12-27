@@ -12,6 +12,7 @@ use crate::{
         RunningKind, RunningOwner,
     },
 };
+use postext_measure::rich::tokenize::joining_script_in;
 
 /// The whole text of an element that did not fit.
 fn cut(out: &mut Record, slot: &str, element: Option<&str>, cut: Option<&CutText>) {
@@ -88,14 +89,23 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
         RunningKind::Text => {
             let lines: Vec<_> =
                 items.iter().filter_map(|d| if let Decoration::Text(l) = d { Some(l) } else { None }).collect();
+            // The initial has a box of its own, after the text.
+            let (letter, lines) = lines.split_at(usize::from(e.initial.is_some() && !lines.is_empty()));
             let mut out = Record::default();
-            text(&mut out, sheet, e.bounds, &lines, e.clip, Transform::IDENTITY);
+            text(&mut out, sheet, e.bounds, lines, e.clip, Transform::IDENTITY);
             let panel = e.panel.as_deref().or(under);
             out.some("box", panel.map(|p| ink::frame(p, Transform::IDENTITY)));
             if slot != "decoration" {
                 cut(&mut out, slot, e.source.element().map(AsRef::as_ref), e.cut.as_deref());
             }
             list.push(out);
+            if let Some(area) = e.initial {
+                let mut out = Record::default();
+                text(&mut out, sheet, area, letter, false, Transform::IDENTITY);
+                out.0.shift_remove("direction");
+                out.flag("dropCap", true);
+                list.push(out);
+            }
         }
         RunningKind::Rule => {
             let color = items.iter().find_map(|d| if let Decoration::Fill(_, c) = d { Some(*c) } else { None });
@@ -146,9 +156,11 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
         if slot != "decoration" {
             out.0.shift_remove("altText");
         }
-        out.some("elementId", e.source.element().map(AsRef::as_ref));
+        let id = e.source.element().map(AsRef::as_ref);
+        let letter = out.0.shift_remove("dropCap").is_some();
+        out.some("elementId", id.map(|id| if letter { format!("{id}-dropcap") } else { id.to_owned() }));
         // The lines of a ruled frame are no elements of the template.
-        if !path.contains("/rules/elements/") {
+        if !path.contains("/rules/elements/") && !letter {
             out.set("configPath", path.clone());
         }
         out.some("href", e.href.as_deref());
@@ -288,7 +300,13 @@ pub(super) fn text(
     }
     let own = |out: &Record, key: &str| out.0.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
     let look = (own(out, "fontString"), own(out, "color"));
-    out.some("letterSpacingPx", lines.iter().map(|l| l.line.letter_spacing).find(|n| *n != 0.));
+    // Letters that join take no space between them.
+    let joins = |l: &PlacedLine| joining_script_in(&l.line.text.encode_utf16().collect::<Vec<_>>());
+    if lines.iter().any(|l| joins(l)) {
+        out.0.shift_remove("letterSpacingPx");
+    } else {
+        out.some("letterSpacingPx", lines.iter().map(|l| l.line.letter_spacing).find(|n| *n != 0.));
+    }
     let fonts = sheet.book.fonts();
     let rows = lines.iter().map(|l| {
         let line = &l.line;
@@ -347,7 +365,8 @@ pub(super) fn text(
         Value::from(row)
     });
     out.set("lines", rows.collect::<Vec<_>>());
-    if lines.iter().any(|l| l.line.rtl) {
+    let down = !lines.is_empty() && lines.iter().all(|l| l.line.writing.vertical());
+    if lines.iter().any(|l| l.line.rtl) || down && sheet.book.styles().body.rtl {
         out.set("direction", "rtl");
     }
     // A column of vertical text on a page that is read across.
@@ -418,6 +437,7 @@ fn designed(
                 vec![out]
             }
             HeadingContent::Rule(color) => vec![rule(bounds, *color)],
+            HeadingContent::Drawing(shapes) if shapes.is_empty() => vec![],
             HeadingContent::Box(panel) if drawn => vec![ink::ring(bounds, panel)],
             HeadingContent::Box(panel) => ink::surface(e.bounds, panel, axes),
             HeadingContent::Image(i) => {
@@ -443,6 +463,12 @@ fn designed(
         }));
     }
     out
+}
+
+/// The text that a line sets again after itself.
+fn first_copy(line: &str) -> &str {
+    let copies = |own: &str| line.split(own).all(|rest| matches!(rest, "" | " "));
+    line.match_indices(' ').map(|(at, _)| &line[..at]).find(|own| !own.is_empty() && copies(own)).unwrap_or(line)
 }
 
 /// The words of a title as a design prints them: in capitals, if so, and with
@@ -556,7 +582,12 @@ fn written(
         return;
     }
     let (text, prefix) = if numbered { (whole, prefix) } else { (title, 0) };
-    out["sourceMap"] = line::Words::new(Some(text)).map(0, base.start.utf16, origin).into();
+    let mut map = line::Words::new(Some(text)).map(0, base.start.utf16, origin);
+    // The number leads to the first letter of the title.
+    if let Some(&first) = map.get(prefix) {
+        map[..prefix].fill(first);
+    }
+    out["sourceMap"] = map.into();
     out["sourceText"] = text.value.as_ref().into();
     if prefix > 0 {
         out["sourcePrefixLen"] = prefix.into();
@@ -745,7 +776,11 @@ pub(super) fn heading(sheet: Sheet<'_>, at: usize, f: &Fragment, band: &HeadingB
             block["attr"] = key.as_ref().into();
             value = attrs.filter(|_| !marked).and_then(|a| a.get(key.as_ref())).map(String::as_str);
         }
-        let text: Vec<_> = f.lines[lines.clone()].iter().map(|l| l.text()).collect();
+        let mut text: Vec<_> = f.lines[lines.clone()].iter().map(|l| l.text()).collect();
+        let own = authored(sheet.book, f.block, band).iter().find(|e| e["id"] == *element.id);
+        if let ([line], true) = (&mut text[..], own.is_some_and(|e| e["repeat"].is_object())) {
+            *line = first_copy(line);
+        }
         let titled = matches!(origin, HeadingText::Title | HeadingText::Composite);
         written(block, sheet.book, f.block, (&text, value), titled, span);
         if matches!(origin, HeadingText::Title)
@@ -796,7 +831,8 @@ pub(super) fn boxed(sheet: Sheet<'_>, f: &Fragment, c: &Callout) -> Value {
     let solutions = sheet
         .book
         .block(f.block)
-        .is_some_and(|b| matches!(&b.kind, crate::BlockKind::Directive(name) if name.as_ref() == "solutions"));
+        .is_some_and(|b| matches!(&b.kind, crate::BlockKind::Directive(name) if name.as_ref() == "solutions"))
+        || &*c.style == "__postext-ex-exercise-solution-list";
     let mut words = |lines: &[&PlacedLine], role: LineRole, source: Option<&Text>| {
         let Some(first) = lines.first() else { return };
         let bounds = lines.iter().fold(first.bounds, |r, l| r.union(l.bounds));

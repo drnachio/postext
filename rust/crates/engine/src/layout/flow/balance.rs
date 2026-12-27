@@ -42,6 +42,26 @@ pub(super) fn level(
         .then(|| Some(cut).filter(|c| crowded || *c < cfg.col_height - 0.01))
 }
 
+/// A column of a band as its text leaves it before any cut.
+#[derive(Clone, Copy, Default)]
+pub(super) struct End {
+    pub text: bool,
+    /// A box is the last thing in it.
+    pub boxed: bool,
+    /// What is empty under it.
+    pub room: f64,
+}
+
+/// Whether balancing has something to fill in the columns of a band that is
+/// still whole. A box takes any room, and the last column has no other.
+pub(super) fn short(ends: &[End], grid: f64) -> bool {
+    let last = ends.iter().rposition(|e| e.text);
+    ends.iter().enumerate().any(|(at, e)| {
+        let lines = Some(at) != last && e.room > grid - 0.02;
+        e.text && (lines || e.boxed && e.room > grid * 0.1)
+    })
+}
+
 /// One trial of a closing depth.
 #[derive(Default)]
 pub(super) struct Probe {
@@ -56,11 +76,11 @@ pub(super) enum Visit {
 
 const RETRIES: usize = 3;
 
-// A trial depth cannot force the emergency split allowed on a full
-// page, or strand the first heading of an otherwise empty column.
-pub(super) fn protects(item: &Item, split: bool, changes_column: bool) -> bool {
-    split && item.splittable() && item.lines() < item.style.orphans.saturating_add(item.style.widows)
-        || changes_column && matches!(item.role, Role::Heading(_)) && item.style.keep_next && !item.style.hidden
+// A trial depth cannot strand the first heading of an otherwise empty
+// column. A paragraph too short for its orphans and widows parts under a cut
+// as it does at the foot of a page.
+pub(super) fn protects(item: &Item) -> bool {
+    matches!(item.role, Role::Heading(_)) && item.style.keep_next && !item.style.hidden
 }
 
 // What the columns of a run hold before its text, and their measures
@@ -73,6 +93,9 @@ pub(super) struct Columns<'a> {
     pub titled: bool,
     pub first_offset: f64,
     pub widths: Option<&'a [f64]>,
+    /// What balancing added to a block, from its index, the pieces that
+    /// stand before this one and the white above it.
+    pub added: &'a dyn Fn(usize, u32, f64) -> f64,
 }
 
 /// The leading that a closing band is cut by. An index or a list of
@@ -93,9 +116,15 @@ pub(super) fn pitch(initial: &FlowRunOutput, items: &[Item], styles: &crate::Sty
     shared_pitch(slices, styles, grid)
 }
 
-/// Lines that count for the leading of a band.
+/// Lines that count for the leading of a band. A figure or a table in the
+/// text, or a part of one, is a line of its own depth: alone in its band, it
+/// is not divided to make the columns level.
 pub(super) fn pitched(i: &Item) -> bool {
-    matches!(i.content, Content::Text { .. }) && !matches!(i.role, Role::Heading(_)) && !i.style.hidden
+    match &i.content {
+        Content::Text { .. } => !matches!(i.role, Role::Heading(_)) && !i.style.hidden,
+        Content::Display(d) => d.floating.is_none() && !d.aside && !i.style.hidden,
+        _ => false,
+    }
 }
 
 /// The leading of a band, from the column, the number of lines, the top and
@@ -174,7 +203,7 @@ pub(super) fn cap(
     columns_at: Columns,
     visit: Visit,
 ) -> Option<f64> {
-    let Columns { heads: initial_heads, owed, titled, first_offset, widths } = columns_at;
+    let Columns { heads: initial_heads, owed, titled, first_offset, widths, added } = columns_at;
     let page = initial.cursor.page_index;
     let reserved = reservations.extra;
     let depth = |lines: usize| lines as f64 * grid - origin;
@@ -237,10 +266,7 @@ pub(super) fn cap(
         if outcome.heads.iter().filter(|&&head| cap - head > 0.5).nth(1).is_none() {
             return false;
         }
-        if slices
-            .windows(2)
-            .any(|pair| protects(&items[pair[0][0] as usize], pair[0][0] == pair[1][0], pair[0][3] != pair[1][3]))
-        {
+        if slices.windows(2).any(|pair| pair[0][3] != pair[1][3] && protects(&items[pair[0][0] as usize])) {
             return false;
         }
         // The last block of a column ends at its ink. Its margin and its
@@ -264,10 +290,16 @@ pub(super) fn cap(
         let sizes = probe.run.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
         let heads = &probe.outcome.heads;
         let mut bottoms = heads.clone();
+        let mut room = vec![0.; heads.len()];
+        let mut last = (u32::MAX, 0);
         for (pos, g) in positions.iter().zip(sizes) {
-            let b = &mut bottoms[pos[3] as usize];
-            *b = b.max(heads[pos[3] as usize] + g[0] + g[2]);
+            let c = pos[3] as usize;
+            bottoms[c] = bottoms[c].max(heads[c] + g[0] + g[2]);
+            last = (pos[0], if pos[0] == last.0 { last.1 + 1 } else { 0 });
+            room[c] += added(last.0 as usize, last.1, g[1]);
         }
+        // The room that balancing added is not content.
+        bottoms.iter_mut().zip(room).for_each(|(b, r)| *b -= r);
         // A column that an object takes down to the cut is not read.
         let open = heads.iter().zip(&bottoms).filter(|(h, _)| target - **h > 0.5).map(|(_, b)| b).collect::<Vec<_>>();
         let slack =

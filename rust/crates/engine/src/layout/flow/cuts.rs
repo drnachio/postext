@@ -11,6 +11,7 @@ use crate::layout::inset::Cursor;
 use std::collections::BTreeMap;
 
 mod edges;
+mod level;
 mod marks;
 pub(super) use edges::Edges;
 
@@ -45,9 +46,20 @@ pub(super) enum Verdict {
     Again,
 }
 
+/// The first cut to try in the band that ends a chapter, and its start.
+#[derive(Clone, Copy)]
+pub(super) struct Asked {
+    item: usize,
+    piece: u32,
+    lines: usize,
+    pitch: f64,
+}
+
 /// The flow where a band begins.
 struct Start {
     item: usize,
+    /// How many pieces of the item stand before the band.
+    piece: u32,
     row: Row,
     cursor: FlowCursor,
     top: f64,
@@ -108,8 +120,15 @@ pub(super) struct Cutting {
     pub cut: Option<f64>,
     /// Nothing else is tried for this band.
     pub settled: bool,
+    /// The band had room to fill before it was cut.
+    short: bool,
     /// The cut in force has not been tried yet.
     fresh: bool,
+    /// Text left the page of this band under a cut a line or more higher.
+    spilled: bool,
+    /// The same of the band before. Its text would have changed where this
+    /// one starts, so this one keeps its first cut.
+    pushed: bool,
 }
 
 impl Cutting {
@@ -148,12 +167,13 @@ impl Flow {
             return;
         }
         let begins = self.cursor.col_index == 0 && (self.cursor.blocks_in_col == 0 || self.top > 0.);
-        self.cutting = Cutting { key: Some(key), ..Cutting::default() };
+        self.cutting = Cutting { key: Some(key), pushed: self.cutting.spilled, ..Cutting::default() };
         if !begins || out.parts.contains_key(&key.0) {
             return;
         }
         self.cutting.start = Some(Box::new(Start {
             item,
+            piece: out.standing(item),
             row,
             cursor: self.cursor,
             top: self.top,
@@ -200,9 +220,11 @@ impl Flow {
 
     /// Set the open band again: a line lower, at a cut that held, or whole.
     pub(super) fn retry(&mut self, out: &mut Pagination) -> (usize, Row) {
+        let escaped = self.escaped();
         let next = self.cutting.search.take().and_then(|mut s| {
             if let Some(lines) = s.held.take() {
                 (s.lines, s.sure) = (lines, true);
+                self.cutting.spilled = escaped;
                 return Some(s);
             }
             if s.sure || s.left == 0 || s.from + (s.lines + 1) as f64 * s.pitch > s.floor + 0.5 {
@@ -299,9 +321,9 @@ impl Flow {
             return false;
         }
         let here = self.open_band_of(out).count();
-        out.slices[out.slices.len() - here..].windows(2).all(|pair| {
-            pair[0].column == pair[1].column || !protects(&items[pair[0].item], pair[0].item == pair[1].item, true)
-        })
+        out.slices[out.slices.len() - here..]
+            .windows(2)
+            .all(|pair| pair[0].column == pair[1].column || !protects(&items[pair[0].item]))
     }
 
     /// The band ends before item `index`, which closes it.
@@ -356,11 +378,12 @@ impl Flow {
                     return Verdict::Again;
                 }
                 let cut = self.cutting.cut.expect("a cut");
-                if !s.sure && end != End::Box && !s.lowered {
+                if !s.sure && end != End::Box && !s.lowered && s.held.is_none() && !self.cutting.pushed {
                     // One try at the lines that every column leaves empty.
                     let (mut free, mut n) = (0, 0);
+                    let added = self.added(plan, out, columns);
                     for c in e.open(cut) {
-                        free += ((cut - e.ink[c] + 0.01) / s.pitch).floor().max(0.) as usize;
+                        free += ((cut - e.ink[c] + added[c] + 0.01) / s.pitch).floor().max(0.) as usize;
                         n += 1;
                     }
                     let slack = free / n.max(1);
@@ -383,6 +406,7 @@ impl Flow {
                         closing: !s.span,
                         for_box: s.span,
                         exit: s.exit,
+                        short: self.cutting.short,
                     },
                 );
             }
@@ -459,47 +483,6 @@ impl Flow {
         });
     }
 
-    /// The columns end level already. They only close under the last line.
-    fn close_level(&self, plan: &Geometry<'_>, e: &Edges, key: (usize, usize), out: &mut Pagination) {
-        let grid = plan.styles.body.text.leading;
-        let depth = ((e.low() - 0.02) / grid).ceil() * grid;
-        let height = plan.styles.page.writing.depth(plan.styles.page.content_area(key.0));
-        if depth > 0. && (self.live.crowded() || depth < height - 0.01) {
-            let cut = Cut { depth, natural: e.low(), after_layout: true, closing: true, for_box: false, exit: None };
-            out.caps.insert(key, cut);
-        }
-    }
-
-    /// A title across the page that finds no room under the level columns
-    /// of this band closes them as it leaves.
-    pub(super) fn left_level(&self, plan: &Geometry<'_>, items: &[Item], out: &Pagination) -> Option<Edges> {
-        let style = &plan.styles.page;
-        let key = (self.cursor.page_index as usize, self.band);
-        let columns = style.frames(key.0, plan.styles.body.rtl).len();
-        let grid = plan.styles.body.text.leading;
-        if columns < 2
-            || grid <= 0.
-            || !style.balance
-            || plan.levers.open
-            || self.parted == Some(key)
-            || out.parts.contains_key(&key.0)
-            || out.fixed.contains_key(&key.0)
-            || out.caps.contains_key(&key)
-            || self.live.shaped(key.0 as u32, key.1)
-        {
-            return None;
-        }
-        let e = self.edges(plan, items, out, columns);
-        let text = e.filled.contains(&true) || self.opener_above;
-        (text && e.spread() <= grid + 0.5).then_some(e)
-    }
-
-    pub(super) fn close_left(&self, plan: &Geometry<'_>, e: &Edges, key: (usize, usize), out: &mut Pagination) {
-        if key.0 != self.cursor.page_index as usize && !out.boundaries.contains_key(&key) {
-            self.close_level(plan, e, key, out);
-        }
-    }
-
     /// Cut the band level, as a section leaves it.
     fn even(
         &mut self,
@@ -512,10 +495,27 @@ impl Flow {
     ) -> Verdict {
         let grid = plan.styles.body.text.leading;
         let key = (self.cursor.page_index as usize, self.band);
-        if !plan.styles.page.balance || plan.levers.open || self.parted == Some(key) || out.caps.contains_key(&key) {
+        if !plan.styles.page.balance || self.parted == Some(key) || out.caps.contains_key(&key) {
             return Verdict::Stands;
         }
-        if e.spread() <= grid + 0.5 {
+        let ends = end == End::Stop && index > 0;
+        let ends = ends && items.get(index).is_none_or(|i| i.id.chapter != items[index - 1].id.chapter);
+        if plan.levers.open {
+            if ends
+                && e.spread() > grid + 0.5
+                && let Some(start) = &self.cutting.start
+            {
+                let pitch = self.band_pitch(plan, items, out);
+                let lines = self.level_lines(plan, e, true, pitch);
+                out.asked.insert(index, Asked { item: start.item, piece: start.piece, lines, pitch });
+            }
+            return Verdict::Stands;
+        }
+        self.cutting.short |= end == End::Stop && self.short(e, items, out, grid);
+        let asked = plan.levers.asked.get(&index).filter(|_| ends);
+        let asked =
+            asked.filter(|a| self.cutting.start.as_ref().is_some_and(|s| (s.item, s.piece) == (a.item, a.piece)));
+        if asked.is_none() && e.spread() <= grid + 0.5 {
             if !matches!(end, End::Title | End::Exit(_)) {
                 self.close_level(plan, e, key, out);
             }
@@ -525,18 +525,13 @@ impl Flow {
         if self.cutting.settled || self.cutting.key != Some(key) {
             return Verdict::Stands;
         }
-        // The lines of an index or a bibliography count by their own leading.
-        let first = out.slices.len() - self.open_band_of(out).count();
-        let slices = || {
-            let text = out.slices[first..]
-                .iter()
-                .filter(|s| !s.floating)
-                .map(|s| (out.shown(items, s), s))
-                .filter(|(i, _)| pitched(i));
-            text.map(|(i, s)| (s.column as u32, s.lines.len(), s.y, i.height()))
-        };
-        let pitch = shared_pitch(slices, plan.styles, grid);
-        let lines = self.level_lines(plan, e, true, pitch);
+        let (lines, pitch) = asked.map_or_else(
+            || {
+                let pitch = self.band_pitch(plan, items, out);
+                (self.level_lines(plan, e, true, pitch), pitch)
+            },
+            |a| (a.lines, a.pitch),
+        );
         if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * pitch > base + 0.5 {
             return Verdict::Stands;
         }
@@ -546,6 +541,25 @@ impl Flow {
         }
         self.seek(e, lines, homes, false, matches!(end, End::Exit(_)).then_some(index), (pitch, grid));
         Verdict::Again
+    }
+
+    /// The leading of the open band. The lines of an index or a
+    /// bibliography count by their own.
+    fn band_pitch(&self, plan: &Geometry<'_>, items: &[Item], out: &Pagination) -> f64 {
+        let first = out.slices.len() - self.open_band_of(out).count();
+        let slices = || {
+            let text = out.slices[first..]
+                .iter()
+                .filter(|s| !s.floating)
+                .map(|s| (out.shown(items, s), s))
+                .filter(|(i, _)| pitched(i));
+            text.map(|(i, s)| {
+                // The rows of a table are one line.
+                let lines = if matches!(i.content, Content::Display(_)) { 1 } else { s.lines.len() };
+                (s.column as u32, lines, s.y, i.height())
+            })
+        };
+        shared_pitch(slices, plan.styles, plan.styles.body.text.leading)
     }
 
     /// Where to go on from after [`Verdict::Again`].

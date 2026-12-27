@@ -22,8 +22,9 @@ pub(crate) struct Catalog {
     // By the style and the colours of the page.
     cache: BTreeMap<(Option<usize>, Arc<str>), Arc<Design>>,
     names: BTreeSet<String>,
-    series: BTreeMap<(String, bool), usize>,
-    pub variants: Vec<(bool, Arc<Design>)>,
+    series: BTreeMap<String, usize>,
+    /// The designs of box that have lists.
+    pub regions: Vec<Arc<Design>>,
     pub definitions: String,
 }
 
@@ -36,6 +37,7 @@ pub(crate) struct Design {
     pub title: String,
     pub label: Option<(String, CalloutLabel)>,
     pub list: String,
+    pub list_name: String,
     pub align: &'static str,
 }
 
@@ -58,21 +60,13 @@ impl Catalog {
         id
     }
 
-    pub(in crate::publication::word::flow) fn series(
-        &mut self,
-        region: Option<&Open>,
-        ordered: bool,
-        plain: bool,
-    ) -> usize {
-        let Some(region) = region.filter(|_| !plain).filter(|o| o.design.known()) else {
-            return usize::from(ordered);
-        };
-        let key = (region.design.body.clone(), ordered);
-        *self.series.entry(key).or_insert_with(|| {
-            self.variants.push((ordered, region.design.clone()));
-            // The first two abstract lists belong to the book.
-            self.variants.len() + 1
-        })
+    /// The design of the lists in a box, when it has its own.
+    pub(in crate::publication::word::flow) fn series(&mut self, region: Option<&Open>, plain: bool) -> Option<usize> {
+        let region = region.filter(|o| !plain && o.design.known())?;
+        Some(*self.series.entry(region.design.body.clone()).or_insert_with(|| {
+            self.regions.push(region.design.clone());
+            self.regions.len() - 1
+        }))
     }
 
     fn register(&mut self, key: Option<usize>, writer: &Writer<'_>) -> Result<Design> {
@@ -90,6 +84,7 @@ impl Catalog {
                 title: TITLE.into(),
                 label: None,
                 list: "ListParagraph".into(),
+                list_name: String::new(),
                 align: if base.body.align == Alignment::Justify { "both" } else { "left" },
             });
         };
@@ -102,17 +97,10 @@ impl Catalog {
         let list = self.unique("PostextList", body.trim_start_matches("Postext"));
         let paragraph = Arc::new(base.callout_body(&cfg["body"])?);
         let align = if !writer.plain && paragraph.align == Alignment::Justify { "both" } else { "left" };
-        let (p, r) = writer.box_paragraph(&paragraph, align)?;
+        let breaks = cfg["body"]["hyphenation"].as_bool();
+        let breaks = breaks.unwrap_or_else(|| writer.divides());
+        let (p, r) = writer.box_paragraph(&paragraph, align, breaks)?;
         styles::style(&mut self.definitions, &body, &format!("Box: {name}"), false, &p, &r)?;
-        styles::based_style(
-            &mut self.definitions,
-            &list,
-            &format!("List: Box: {name}"),
-            false,
-            &format!("{FLUSH}<w:contextualSpacing/>"),
-            "",
-            &body,
-        )?;
         let (p, r) = writer.box_title(&paragraph, &cfg["titleStyle"])?;
         styles::based_style(&mut self.definitions, &title, &format!("Box title: {name}"), false, &p, &r, TITLE)?;
         let label = if let Some(label) = base.callout_label(&cfg["label"])? {
@@ -123,7 +111,8 @@ impl Catalog {
         } else {
             None
         };
-        Ok(Design { key, cfg, lists, paragraph, body, title, list, label, align })
+        let list_name = format!("List: Box: {name}");
+        Ok(Design { key, cfg, lists, paragraph, body, title, list, list_name, label, align })
     }
 }
 
@@ -149,9 +138,9 @@ impl Writer<'_> {
         Ok(design)
     }
 
-    fn box_paragraph(&self, style: &ParagraphStyle, align: &str) -> Result<(String, String)> {
+    fn box_paragraph(&self, style: &ParagraphStyle, align: &str, breaks: bool) -> Result<(String, String)> {
         let mut p = String::new();
-        if self.plain || !style.hyphenate {
+        if self.plain || !breaks {
             p.push_str("<w:suppressAutoHyphens/>");
         }
         let dpi = self.styles.page.dpi;
@@ -165,7 +154,7 @@ impl Writer<'_> {
         let left = if left > 0 { format!(r#" w:left="{left}""#) } else { String::new() };
         write!(p, r#"/><w:ind{left} w:{side}="{by}"/>"#)?;
         write!(p, r#"<w:jc w:val="{align}"/>"#)?;
-        let r = if self.plain { styles::size(22) } else { self.formatted_face(&style.text, false, style.small_caps)? };
+        let r = if self.plain { styles::size(22) } else { self.soft_face(&style.text, false, style.small_caps)? };
         Ok((p, r))
     }
 

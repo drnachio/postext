@@ -48,7 +48,7 @@ fn measured(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> 
 }
 
 /// Objects and notes that columns of different widths can receive, at the width of
-/// each column.
+/// each column. A part page with text comes last, for notes.
 pub(in crate::layout::flow) type Slots = BTreeMap<usize, Vec<Arc<Item>>>;
 
 pub(super) fn slots(
@@ -60,14 +60,13 @@ pub(super) fn slots(
 ) -> Result<Slots> {
     let page = &plan.styles.page;
     let mut slots = Slots::new();
-    if page.side.is_none() || !page.side_text {
+    let mut widths = page.frames(0, plan.styles.body.rtl).iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
+    let uneven = page.side.is_some() && page.side_text && widths.iter().any(|w| (w - widths[0]).abs() > 0.5);
+    let part = super::super::others::taken(plan.styles, items);
+    if !uneven && part.is_none() {
         return Ok(slots);
     }
-    let widths = page.frames(0, plan.styles.body.rtl).iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
-    if widths.iter().all(|w| (w - widths[0]).abs() <= 0.5) {
-        return Ok(slots);
-    }
-    for i in queue {
+    for i in queue.filter(|_| uneven) {
         let item = &items[i];
         if !ordinary(item) || item.style.span || item.floats().is_none_or(|(_, n)| n > 1) {
             continue;
@@ -77,6 +76,7 @@ pub(super) fn slots(
             slots.insert(i, set.into_iter().map(Arc::new).collect());
         }
     }
+    widths.extend(part);
     for (owner, i) in notes {
         let Role::Note(key) = &items[i].role else { continue };
         let set = widths

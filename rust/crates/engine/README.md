@@ -1055,8 +1055,9 @@ A parity blank can appear even between two continuation designs.
 Both sides belong to the same generation. Use the physical page
 index returned by the link lookup, including when a later column
 is empty. An empty column can have a predecessor and no manuscript
-range. Combined transfers involving named jumps or independently
-flowing modules still require separate parity checks.
+range. A page that joins a named jump, a change of template and modules
+that flow has not been compared with 1.x. See
+[what is left](../../migration/COMPOSITION.md#still-different-and-work-to-do).
 
 Continuation marks use the opposite frame's printed label, including an
 empty label. A sender's estimate reserves space before the page numbers
@@ -1194,12 +1195,10 @@ titles are available on `panel` and emitted by the display list.
 
 A fit trial operates on an independent text story and retains the
 original size in the paragraph cache. Composed pages are compared
-with 1.x field by field. Decisions
-[390](../../migration/DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs) and
-[391](../../migration/DECISIONS.md#391-the-tree-of-a-composed-page-describes-its-frames-in-their-own-coordinates)
-list what differs, and [#2474](https://github.com/drnachio/postext/issues/2474)
-has the remaining checks. The engine can keep and report overflowing
-content. Register the actual faces and check font substitutions
+with 1.x field by field. [One list](../../migration/COMPOSITION.md#composed-pages-beside-1x)
+says what differs on purpose, what still differs and what is refused.
+The engine can keep and report overflowing content.
+Register the actual faces and check font substitutions
 before comparing two publications. For strict font checks set
 `EngineOptions::strict_fonts` before creating the session.
 

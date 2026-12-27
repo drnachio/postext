@@ -3,7 +3,7 @@
 use super::{Record, Sheet, ink, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::{
-    BlockId, Shape, Snapshot, SourceRange, Winding,
+    BlockId, BlockKind, Shape, Snapshot, SourceRange, Winding,
     exercises::{AnswerPolicy, Exercise, Kind, Pen},
     paint::{self, Ink},
     vdt::{Fragment, LineRole, Object, Table},
@@ -23,6 +23,21 @@ fn item(book: &Snapshot, block: BlockId, words: &str) -> Option<SourceRange> {
     let chapter = book.chapter(e.start.chapter)?;
     let index = (e.start.index..e.end).find(|&i| chapter.block(i).is_some_and(|b| b.text.value.contains(words)))?;
     chapter.range(index)
+}
+
+/// The start of the exercise that makes a box of its own: the words to
+/// choose from, the room for an answer, a solution. No fence of the text
+/// opens such a box.
+pub(super) fn made_at(book: &Snapshot, block: BlockId) -> Option<usize> {
+    if book.block(block).is_some_and(|b| matches!(&b.kind, BlockKind::Directive(n) if n.as_ref() == "solutions")) {
+        return book.source(block).map(|s| s.start.utf16);
+    }
+    let e = book.exercises().at(block).filter(|e| e.start != block)?;
+    let written = |b: &crate::markup::Block| match &b.kind {
+        BlockKind::Begin(name) => !matches!(name.as_ref(), "solution" | "hint"),
+        _ => false,
+    };
+    (!book.block(block).is_some_and(written)).then(|| book.source(e.start).map(|s| s.start.utf16)).flatten()
 }
 
 /// Where the numbers of the boxes of a chapter start.
@@ -93,7 +108,11 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
         Value::from(out)
     };
     let mut blocks: Vec<_> = answer.layers.iter().map(layer).collect();
-    for (n, cell) in t.cells.iter().enumerate() {
+    // Operations side by side are read one after the other.
+    let exercise = sheet.book.exercises().at(answer.exercise);
+    let cells = exercise.map(|e| e.read(answer.id, &t.cells).into_iter().map(|c| c.1).collect());
+    let cells: Vec<_> = cells.unwrap_or_else(|| t.cells.iter().collect());
+    for (n, cell) in cells.into_iter().enumerate() {
         let lines = f.lines[cell.lines.clone()].iter().filter(|l| l.role == LineRole::Cell(cell.row, cell.column));
         let lines: Vec<_> = lines.collect();
         if lines.is_empty() {
@@ -117,9 +136,16 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
     let around = own.as_deref().unwrap_or(around);
     let kind = match answer.kind {
         Kind::Match => "match",
-        Kind::Open => "area",
+        Kind::Open | Kind::Sort | Kind::Scramble => "area",
         _ => "grid",
     };
     out.set("designOverlay", json!({"bbox":rect(axes.bounds(f.transform.bounds(f.bounds))),"blocks":blocks}));
-    out.set("callout", json!({"styleId":format!("{around}-{kind}-{}", answer.id)}));
+    // The number of the exercise, and the answer that an area takes.
+    let mut id = format!("{around}-{kind}");
+    if let Some(e) = exercise {
+        id += &format!("-{}", e.ordinal);
+        let slot = e.slots.iter().find(|s| kind == "area" && s.area == Some(answer.id));
+        id.extend(slot.map(|s| format!("-{}", s.key)));
+    }
+    out.set("callout", json!({"styleId":id}));
 }

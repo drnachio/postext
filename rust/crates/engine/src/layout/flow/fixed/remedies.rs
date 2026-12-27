@@ -275,7 +275,12 @@ impl Review<'_, '_, '_, '_> {
                     f["minHeight"] = std::mem::replace(&mut f["height"], "auto".into());
                 }
             });
-            if self.attempt(patched)?.is_some() {
+            // The last of linked frames that the story came to takes all of
+            // the rest, so a higher one always holds it.
+            let last = self.info.continuation > 0
+                && self.story(k).is_some_and(|s| design.chain(&self.input.plan.stories[s].head).len() > 1)
+                && !design.order().iter().any(|step| step.group.is_some() && step.frames.contains(&k));
+            if last || self.attempt(patched)?.is_some() {
                 out.push(FitChange::Highest { path: path(f, "maxHeight"), height: want });
             }
         }

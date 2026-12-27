@@ -26,7 +26,8 @@ pub(super) struct Levels {
 impl Cache {
     pub fn prepare(&mut self, ctx: &Context<'_>) -> Option<&mut Levels> {
         let text = &ctx.input.units;
-        if !ctx.style.rtl
+        // Columns of characters read down whatever the direction of the page.
+        if (!ctx.style.rtl || ctx.style.writing.vertical())
             && !needs_bidi_u16(text)
             && !text.iter().any(|u| matches!(u,0x0660..=0x0669|0x202a|0x202d|0x2066|0xd800..=0xdbff))
         {
@@ -150,6 +151,22 @@ impl Levels {
         std::mem::swap(output, pieces);
         Ok(())
     }
+}
+
+/// In the text of a design each stretch of one direction has the advance of
+/// its own letters. In a paragraph the parts of a word share that of the word.
+/// Returns what the line gains.
+pub(super) fn exact(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, pieces: &mut [Piece]) -> Result<f64> {
+    let cut = |a: &Piece, b: &Piece| !a.space && !b.space && a.units.end == b.units.start && a.level != b.level;
+    let mut grown = 0.;
+    for i in 0..pieces.len() {
+        if i > 0 && cut(&pieces[i - 1], &pieces[i]) || pieces.get(i + 1).is_some_and(|next| cut(&pieces[i], next)) {
+            let width = ink.measure(worker, ctx, &pieces[i])?;
+            grown += width - pieces[i].width;
+            pieces[i].width = width;
+        }
+    }
+    Ok(grown)
 }
 
 fn set_level(piece: &mut Piece, level: u8, vertical: bool) {

@@ -238,7 +238,7 @@ impl<'a> Output<'a> {
                 .get(g.cluster as usize..g.cluster_end as usize)
                 .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
         };
-        let turned = mixed && !vertical && r.run.rotation == 0 && r.run.scale.x > 0.;
+        let turned = mixed && !vertical && r.run.rotation < 2 && r.run.scale.x > 0.;
         let turned = turned && matches!(&reading, Reading::Original);
         let mut replacement = !matches!(&reading, Reading::Original)
             || r.run.rtl()

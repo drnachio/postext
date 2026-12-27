@@ -88,29 +88,34 @@ pub(crate) fn person(v: &Value) -> Option<Value> {
     Some(name)
 }
 
+/// The fields that a design prints and that are not of a journal paper.
+pub(crate) const PRINTED: [&str; 4] = ["title", "subtitle", "author", "publishDate"];
+
 /// The front matter a design reads: the first chapter's fields over those
 /// of the project.
 #[derive(Clone, Copy)]
 pub(crate) struct Front<'a> {
     own: &'a Value,
     project: &'a Value,
-    /// The date was written as a YAML date, not as quoted text.
-    dated: bool,
+    /// Which of [PRINTED] were written as YAML dates, not as quoted text.
+    dated: [bool; 4],
     locale: &'a str,
 }
 
 impl<'a> Front<'a> {
     pub fn new(doc: &'a Document, first: Option<&'a ParsedChapter>, locale: &'a str) -> Self {
-        let field = first.and_then(|c| c.front.fields.get("publishDate"));
-        let dated = field.zip(doc.chapter(0)).is_some_and(|(at, chapter)| {
-            let at = at.start.utf8;
-            at > 0 && chapter.source.slice(at - 1..at).is_ok_and(|mark| !matches!(&*mark, "\"" | "'"))
+        let dated = PRINTED.map(|key| {
+            let field = first.and_then(|c| c.front.fields.get(key));
+            field.zip(doc.chapter(0)).is_some_and(|(at, chapter)| {
+                let at = at.start.utf8;
+                at > 0 && chapter.source.slice(at - 1..at).is_ok_and(|mark| !matches!(&*mark, "\"" | "'"))
+            })
         });
         Self { own: first.map_or(&Value::Null, |c| &c.front.metadata), project: doc.metadata(), dated, locale }
     }
     #[cfg(feature = "publication")]
     pub fn merged(meta: &'a Value, locale: &'a str) -> Self {
-        Self { own: meta, project: &Value::Null, dated: false, locale }
+        Self { own: meta, project: &Value::Null, dated: [false; 4], locale }
     }
 
     fn value(&self, key: &str) -> &'a Value {
@@ -120,8 +125,7 @@ impl<'a> Front<'a> {
     /// A field as printed: numbers and flags as written, a list joined.
     pub fn text(&self, key: &str) -> Cow<'a, str> {
         let value = self.value(key);
-        if self.dated
-            && key == "publishDate"
+        if PRINTED.iter().position(|k| *k == key).is_some_and(|i| self.dated[i])
             && let Some(date) = value.as_str().filter(|d| d.len() == 10).and_then(|d| dates::long(d, self.locale))
         {
             return date.into();
@@ -144,7 +148,7 @@ impl<'a> Front<'a> {
     /// a name that does not belong to the front matter. A field the
     /// document leaves out prints nothing.
     pub fn field(&self, name: &str) -> Option<Cow<'a, str>> {
-        if matches!(name, "title" | "subtitle" | "author" | "publishDate") {
+        if PRINTED.contains(&name) {
             return Some(self.text(name));
         }
         let translated = name.split_once('.').and_then(|(field, language)| {

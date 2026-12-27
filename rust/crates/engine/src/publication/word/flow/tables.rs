@@ -3,7 +3,7 @@
 mod styles;
 mod widths;
 
-use super::super::{Xml, furniture::hex};
+use super::super::{Xml, columns, furniture::hex};
 use super::{Result, Story, Writer, figures::range, twips};
 use crate::{BlockId, Error, Parser, Resource, style::dim};
 use serde_json::{Value, json};
@@ -59,7 +59,7 @@ impl Writer<'_> {
         let dpi = style.dpi;
         let sheet = self.sheet(s);
         let page = &sheet.page;
-        let span = res.placement_in(doc).spans_page(page.columns, true);
+        let span = res.placement_in(doc).spans_page(columns::crossed(page), true);
         let full = page.content_area(0).width;
         let width = if self.plain {
             160. * dpi / 25.4

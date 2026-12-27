@@ -11,9 +11,11 @@ pub(super) use heading::Destination;
 pub(super) use numbered::Numbers;
 use std::{collections::BTreeMap, ops::Range};
 /// The words of a title on one line. A formula or a chip has none, and its
-/// place would show as a box in a list of contents.
+/// place would show as a box in a list of contents. The wide space of an
+/// East Asian title is a sign of its own.
 pub(super) fn words(title: &str) -> String {
-    title.replace(['\u{fffc}', '\u{e1a0}'], " ").split_whitespace().collect::<Vec<_>>().join(" ")
+    let space = |c: char| c.is_whitespace() && c != '\u{3000}' || matches!(c, '\u{fffc}' | '\u{e1a0}');
+    title.split(space).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ").trim().to_owned()
 }
 pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,
@@ -101,9 +103,21 @@ impl<'a> Book<'a> {
         let mut calls = BTreeMap::new();
         let mut notes = BTreeMap::new();
         let mut first = vec![None; view.page_count()];
+        // The notes stand after the text, so a page starts at one only when
+        // it has nothing else.
+        let mut feet = first.clone();
         let mut parts = vec![];
-        for read in view.reading_order() {
+        let mut order: Vec<_> = view.reading_order().collect();
+        // The clues of a crossword are sorted into those across and down.
+        for e in view.exercises().all().iter().filter(|e| e.kind == crate::exercises::Kind::Crossword) {
+            let from = order.partition_point(|r| r.id <= e.start);
+            let to = order.partition_point(|r| (r.id.chapter, r.id.index) < (e.start.chapter, e.end));
+            order[from.min(to)..to].sort_by_key(|r| r.location);
+        }
+        for mut read in order {
             cancel.check()?;
+            // A title that prints nothing still has its number.
+            read.text = read.first.title.as_deref().or(read.text);
             if pictures.contains_key(&read.location) {
                 // The second half of a spread is read with the first.
                 continue;
@@ -175,7 +189,8 @@ impl<'a> Book<'a> {
                     .iter()
                     .find(|line| line.role != crate::vdt::LineRole::Marker)
                     .map_or(0, |l| l.line.plain.start);
-                first[loc.page].get_or_insert((n, at));
+                let start = if matches!(read.first.role, Role::Note(_)) { &mut feet } else { &mut first };
+                start[loc.page].get_or_insert((n, at));
             }
             items.push(Item { read, key: name, breaks: vec![], rows, backlinks: vec![] });
         }
@@ -198,8 +213,8 @@ impl<'a> Book<'a> {
         }
         let mut pages = vec![0; first.len()];
         let mut next = None;
-        for (page, f) in first.into_iter().enumerate().rev() {
-            if let Some((mut index, mut offset)) = f {
+        for (page, (f, foot)) in first.into_iter().zip(feet).enumerate().rev() {
+            if let Some((mut index, mut offset)) = f.or(foot) {
                 // In reading order a callout's title names the group.
                 // Attach a page milestone to its first child on this
                 // sheet. An empty group still owns its own milestone.

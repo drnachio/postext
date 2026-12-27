@@ -54,6 +54,7 @@ impl Manuscript<'_> {
             macros: crate::math::Macros::from_settings(&cfg["math"]["macros"]),
             chapter: 0,
             last: Last::Other,
+            brief: false,
             counters: Vec::new(),
             order: Vec::new(),
             notes: BTreeMap::new(),
@@ -74,7 +75,7 @@ impl Manuscript<'_> {
                 Some(meta.creators.join(", "))
             };
             if let Some(author) = author.filter(|s| !s.is_empty()) {
-                writer.pager.blank();
+                writer.pager.push(String::new());
                 writer.centered(&author);
             }
             writer.pager.new_page();
@@ -151,6 +152,8 @@ struct Writer<'a> {
     notes: BTreeMap<Arc<str>, usize>,
     counters: Vec<Option<u64>>,
     last: Last,
+    /// Within a heading, a caption, a title of a box or a cell of a table.
+    brief: bool,
 }
 impl Writer<'_> {
     fn warn(&mut self, code: &'static str, message: String) {
@@ -200,7 +203,12 @@ impl Writer<'_> {
         if let Some(s) = outline.resource_key(key).and_then(|k| outline.resources.get(k)) {
             return s.reference(attrs);
         }
-        crate::vdt::reference::find(&outline.targets, key).map(|t| t.title.to_string()).unwrap_or_default()
+        let Some(target) = crate::vdt::reference::find(&outline.targets, key) else { return String::new() };
+        // The pages of the print are not those of this edition.
+        if target.needs_folio(attrs, outline.defaults()) {
+            return if target.title.is_empty() { &target.label } else { &target.title }.to_string();
+        }
+        outline.reference_text(key, attrs, |_| None).unwrap_or_default()
     }
     fn spans(&mut self, text: &Text, prefix: &str) -> String {
         let mut words = Words::default();
@@ -219,6 +227,8 @@ impl Writer<'_> {
                     words.plain(&format!("({number})"))
                 }
                 Inline::Reference(key) => words.text(&self.reference(key, &span.attrs), mark.bold, mark.italic),
+                // A citation of a heading, a caption or a cell stands as written.
+                Inline::Citation(source) if self.brief => words.text(source, mark.bold, mark.italic),
                 Inline::Object(kind, _) if kind.as_ref() == "tab" => words.plain(" "),
                 _ => words.text(value, mark.bold, mark.italic),
             }
@@ -226,13 +236,18 @@ impl Writer<'_> {
         self.translator.words(&mut words, self.settings.grade)
     }
     fn snippet(&mut self, s: &str, prefix: &str) -> String {
-        self.spans(&Parser::snippet(s, self.book.document.config()), prefix)
+        self.brief = true;
+        let cells = self.spans(&Parser::snippet(s, self.book.document.config()), prefix);
+        self.brief = false;
+        cells
     }
     fn block(&mut self, b: &Block, id: BlockId) {
         match &b.kind {
             BlockKind::Heading(level) => {
                 let prefix = self.book.outline.prefixes.get(&id).map_or("", String::as_str);
+                self.brief = true;
                 let text = self.spans(self.book.outline.title(id, b), prefix);
+                self.brief = false;
                 if text.is_empty() {
                     return;
                 }

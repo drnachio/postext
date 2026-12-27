@@ -10,7 +10,7 @@ use postext_engine::{CONFIG_VERSION, Chapter, Edit, Engine, FontDescriptor, Open
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
-const GROUPS: [&str; 17] = [
+const GROUPS: [&str; 18] = [
     "pin/",
     "citing/",
     "row/",
@@ -26,6 +26,7 @@ const GROUPS: [&str; 17] = [
     "section mid: mirrored/",
     "section notes: half/",
     "hidden heading: double/",
+    "#2680 list spacing",
     "#2785 ",
     "frame content: ",
 ];

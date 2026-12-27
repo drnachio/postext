@@ -100,9 +100,7 @@ pub(crate) fn annotation_style(style: &ParagraphStyle, kind: &str) -> Result<Par
     let mut s = style.clone();
     let font = &mut s.text;
     let px = if cfg["fontSize"].is_null() { font.size * 0.5 } else { pixels(&cfg["fontSize"], style.dpi, font.size)? };
-    if !(0.01..=1e6).contains(&px) {
-        return Err(Error::Configuration(format!("{kind} size out of range")));
-    }
+    let px = crate::style::extent(px).ok_or_else(|| Error::Configuration(format!("{kind} size out of range")))?;
     font.size = px;
     font.leading = px;
     font.tracking = 0.;

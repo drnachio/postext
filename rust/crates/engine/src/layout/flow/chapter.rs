@@ -313,6 +313,7 @@ pub(in crate::layout) fn attempt(
             max_continuations: session.continuations.limit(),
             only: Some(&only),
             main_measure: false,
+            part_measure: false,
         };
         work.heading_shifted = false;
         found.clear();

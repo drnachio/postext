@@ -881,9 +881,13 @@ These observations cover the 3,479 chapters of the parser corpus.
   nested scripts, functions and fractions, numeric mode near punctuation,
   placement of dots and under-marks, unit notation and whitespace in
   matrices and mixed text. Their first differing cells are in the ledger.
-  They need transcriber review or a fix before the original implementation
-  can be retired. No exception has been approved. The book comparison
-  covers its own 55 inline and one display example only.
+  The book comparison covers its own 55 inline and one display example only.
+
+These counts are of the first writer, which was compared cell by cell with
+the speech engine of 1.x. [Decision 431](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x)
+replaced that comparison: the writer follows the Nemeth code, and each of the
+508 differences with 1.x has its rule. A certified transcriber has still to
+read those rules (#2773).
 
 The integration suite further checks all 64 cell patterns, eight-dot
 rejection, long words and pathological indentation, grade fallback,
@@ -2887,7 +2891,8 @@ reading order separately. This probe is never loaded by the SDK.
 The local Adobe InDesign 2026 invocation with host and native control
 files and the Lantern fixture timed out at the application event
 boundary (−1712) before creating output. The script passed a syntax
-check. There is no passing desktop result for that run. Reopening in
+check. There is no passing desktop result for that run. A later attempt with
+InDesign 2027 ended with the same error (#2774). Reopening in
 the two library readers and comparing all XML members remains a
 separate test of interchange.
 
@@ -9287,7 +9292,10 @@ The 2,885 publication projections preserve layout and diagnostics.
 The two copies of `postext-guide.postext` chapter 10 move a single
 space from face ordinal 50 to 54, with both run and glyph counters
 changing by one. The 61 same-face checks still pass and 49 of 61
-named-family results still match. All 512 full and retained Arabic
+named-family results still match. That was the last run of these 61
+documents, on 22 December. The rules of the layout have changed since
+(ADR 391, 392 and 452 to 460), so the comparison has to run again
+([#2474](https://github.com/drnachio/postext/issues/2474)). All 512 full and retained Arabic
 line checks are byte-identical to their prior captures.
 
 ## Editing ordinary paragraphs across columns and pages (#2580)
@@ -10188,7 +10196,7 @@ the [intermediate SVG](results/idml-alternatives-combined.json),
 only the two poster variants in each of the two Rust hosts change.
 The 104 other successful archives keep their digests.
 
-The [new projection](../crates/engine/src/publication/idml/write/controls.rs)
+The [new projection](../crates/engine/src/publication/idml/write/native/objects.rs)
 keeps the PNG, its editable crop and its custom description in the
 graphics frame. A linked poster retains `Links/lamp.png`. A single
 page-item hyperlink targets its watch address when allowed. The
@@ -16351,10 +16359,11 @@ comparison covers the places and not the reports of divided words. The chapters 
 
 ### The document tree of a native book (#2702)
 
-2,075 of the 2,209 stored chapters give the same tree as 1.x, field by field: pages, lines, segments, designs, boxes, tables, notes,
-marks, comics, exercises and warnings. ADR 408 explains the other 134. `migration/tree/reference.mjs` writes the trees of 1.x, the
-`document_tree` example those of the engine, and `compare.py` compares them. `tests/document_tree.rs` keeps 48 ordinary chapters, the
-composed ones and 23 with notes, marks, comics and objects beside the text.
+2,144 of the 2,209 stored chapters give the same tree as 1.x, field by field: pages, lines, segments, designs, boxes, tables, notes,
+marks, comics, exercises and warnings. ADR 408 explains the differences that are kept. `migration/tree/reference.mjs` writes the trees of
+1.x, the
+`document_tree` example those of the engine, and `compare.py` compares them. `tests/document_tree.rs` keeps ordinary chapters,
+composed ones (91 on 27 December) and others with notes, marks, comics and objects beside the text.
 
 The comparison also found faults of the layout, now corrected:
 
@@ -16371,8 +16380,9 @@ The comparison also found faults of the layout, now corrected:
 | Cases | Same tree as 1.x |
 | --- | --- |
 | stored chapters | 2,144 of 2,209 |
-| chapters of the published books, with their faces, pictures and music | 373 of 431 |
-| the same for the Spanish editions of the cookbook | 185 of 222 |
+| chapters of the published books, with their faces, pictures and music | 392 of 431 |
+| the same for the Spanish editions of the cookbook | 198 of 222 |
+| the guide in twelve languages | 171 of 252 |
 
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
 
@@ -16390,33 +16400,34 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 - kashida could be added inside the label of a reference or a note call;
 - the word bank of a Japanese exercise was not in the order of JIS X 0208.
 
-The other chapters have the same pages and the same words in every line, except where the table says otherwise. The names are those of
-the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 409. A recipe differs for the same cause in all its languages.
+The causes of the other 39 were checked one by one on 27 December (ADR 456). No line of text stands elsewhere, except where the table
+says so. "Open" marks a cause that is not proven yet.
 
-| What differs from 1.x | Chapters |
-| --- | --- |
-| Width of a word where the style changes inside it, or at the end of a link | `ai-preprint-prompt-exemplars`, `mla-humanities-essay`, `ml-paper-theorems-proofs`, `clinical-paper-line-edges`, `amendment-redline`, `names-and-subjects-indexes`, `handwriting-workbook` (ar), `thesis-abbreviations-and-glossary`, `korean-essay-word-breaks` (3 px at most), `primary-workbook-activities` |
-| Pieces that a phrase with one look is cut into, and a face that lends a glyph | `balloon-kinds` (ja), `comic-page-splitters` (ja), `comic-epub-guided-view` (ja), `tebeo-album-page` (ja), `clinical-paper-line-edges` |
-| Place in the source, or name, of what an exercise or a box prints | `chinese-exercise-book`, `japanese-drill-upside-down-answers`, `arabic-workbook-rtl`, `puzzle-page-upside-down-answers`, `primary-workbook-activities`, `self-checking-course-module`, `proof-sheet-diagnostics`, `manual-see-page-references`, chapter 12 of the guide |
-| Numbers that identify a character style or a proper name | `stepped-verse-lesenka` (en, ru), `proper-name-marks` |
-| Script noted on a space or a digit, and the turn of a digit without ink of its own | `gojuon-index`, `chinese-name-index`, `tebeo-album-page` (zh), `pepper-and-carrot-page` (ja, zh), `katakana-majiri-proclamation` |
-| Labels of a figure on vertical pages and across the fold | `children-textbook-pages` (ar, ja, zh) |
-| Titles of ideographs that 1.x crops | `zhuyin-vertical-reader`, `kanbun-kundoku` |
-| Warnings: marks that 1.x takes from the bounds of the face, and a picture moved by a rule of the page | `bulaq-framed-page`, `arabic-research-article`, the shared design in Arabic |
-| Extent of ink, height of a mark, or a highlight that takes in the hyphen | `qasida-diwan-page`, `arabic-novel-right-bound`, `vertical-notes-and-sidenotes`, `proper-name-marks`, `colour-coded-study-highlights` |
-| `jukugo` of a reading in verse | `haiku-and-tanka` |
-| Axes of a variable face in the head of a table, and its kerning, which the stored trees have without the correction of #2767. The printed pages are the same | `variable-font-axes` |
-| Measure of a first line that opens with a bracket (ADR 424) | `japanese-technical-manual`, `jukugo-furigana-textbook`, `romaji-nikki`, `newspaper-daily-strip` (ja) |
-| Colours of JSON, from before #2532 in the stored trees. The printed pages are the same | `code-callouts-from-the-fence` |
-| Highlights and passages that take in a hyphen at the end of a line | `prose-without-stacks`, `amendment-redline` |
-| A heading that 1.x leaves alone at the foot of a page, a fault of 1.x (#2766) | `songbook-melody-words-chords` (es) |
-| Faces that the replay does not have. The printed pages are the same | `accessible-tagged-pdf`, `print-ready-pdf`, `boxes-split-float-pin` (es) |
-| A formula beside coloured text, which 1.x records in the colour of the paragraph | `course-notes-accessible-maths` |
-| An invisible mark after a sign in right-to-left text, and a colon in a balloon's name | `markdown-from-other-tools` (ar), `balloon-kinds` (ar) |
-| Order of the parts of a web address in Arabic | `nights-ordinal-headings` |
-| Height recorded for a column that holds no text, or 2 px of it | `die-cut-window-cover`, chapter 9 of the guide |
-| Line breaks before `ๆ`, a fault of 1.x (#2747) | `thai-declaration-word-breaks` |
-| A code span that holds a grave accent, a fault of 1.x (#2743) | chapter 6 of the guide |
+| Chapter | What differs | Cause |
+| --- | --- | --- |
+| guide, chapter 5 | the text of one line | a code span that holds a grave accent, a fault of 1.x (#2743) |
+| guide, chapter 8; `die-cut-window-cover` (en) | 2 px in the height of a column | 1.x loses the closing cut |
+| guide, chapter 11 | at most 1.64 px in round dots | 1.x draws them as ellipses |
+| `thai-declaration-word-breaks` (en) | one line break | 1.x breaks inside a word (#2747) |
+| `children-textbook-pages` (ar, ja, zh) | labels, at most 5 px | a fault of 1.x (ADR 409) |
+| `amendment-redline`, `colour-coded-study-highlights`, `clinical-paper-line-edges` (en) | edges of highlights | 1.x includes the hyphen of a divided word in some and not in others |
+| `self-checking-course-module` (en) | 4 anchors | the link of 1.x leads to the next exercise |
+| `handwriting-workbook` (ar) | about 1 px in a word | 1.x measures bold letters and paints regular ones |
+| `arabic-novel-right-bound` (en) | the ink of 2 lines | HarfBuzz gives the native values |
+| `stepped-verse-lesenka` (en, ru) | 9 names of styles | 1.x gives two passages the same one |
+| `proper-name-marks`, `vertical-notes-and-sidenotes` (en) | marks, at most 0.5 px | 1.x places them from a fixed 0.38 em and not from the face |
+| `balloon-kinds`, `comic-epub-guided-view`, `comic-page-splitters`, `tebeo-album-page` (ja) | how a line is cut in pieces | the native tree names the face that lends a glyph |
+| `bulaq-framed-page`, `arabic-research-article` (en), the shared design in Arabic | one notice | 1.x takes the marks from the bounds of the face |
+| `variable-font-axes` (en) | 8 widths | the replay of 1.x lacks one instance of the face |
+| `ai-preprint-prompt-exemplars`, `korean-essay-word-breaks`, `primary-workbook-activities`, `thesis-abbreviations-and-glossary` (en) | widths, at most 1.3 px | open: kerning beside a link or a space |
+| `chinese-exercise-book` (zh) | a bullet, 1.9 px | open |
+| `manual-see-page-references`, `proof-sheet-diagnostics` (en) | the source of one block | open |
+| `nights-ordinal-headings`, `haiku-and-tanka`, `kanbun-kundoku`, `zhuyin-vertical-reader`, `katakana-majiri-proclamation` (en), `markdown-from-other-tools` (ar) | 1 to 6 recorded values | open |
+
+The Spanish editions have the same causes. Three of them also need faces that the replay does not have (`accessible-tagged-pdf`,
+`print-ready-pdf`, `boxes-split-float-pin`), and are equal with them. In `songbook-melody-words-chords` 1.x leaves a heading alone at the
+foot of a page (#2766). In the guide, the chapters in Japanese and Chinese differ in the centre line of faces without 中 (1.7 px, and
+about 15 px in chapter 6), and those in Arabic in words with a change of style (#2795).
 
 `HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
 Three of every four pages are not written again.
@@ -16426,7 +16437,7 @@ Three of every four pages are not written again.
 | Cases | Same tree as 1.x |
 | --- | --- |
 | 147 chapters of the eleven published books (`tree/presets.ts`) | 104 |
-| 21 chapters that isolate the faults (`tree/book-sample.json`) | 21 |
+| the 21 chapters that isolated the faults then (`tree/book-sample.json` has more now) | 21 |
 
 ADR 413 has the rules and the differences that are kept. The comparison found these faults, now corrected:
 
@@ -16464,9 +16475,10 @@ warning `pdfRasterizedSvg`.
 
 ### One setting at a time (#2727)
 
-12,811 cases, each with one setting changed (`tree/settings.py`). 12,012 have the tree of 1.x, and 413 more differ only in how the marks
-of a line and the glossary warnings are written. In 386 there is another difference. ADR 415 has the faults that were corrected and the
-kinds of difference that remain. The largest groups are the names and widths of fallback faces, number formats whose letters the face
+12,811 cases, each with one setting changed (`tree/settings.py`). On 27 December, 12,364 have the tree of 1.x, up from 12,019 earlier that
+day. 309 differ, 92 are refused by 1.x only, 28 by the native engine only and 18 by both (#2792). ADR 415 and 460 have the faults that
+were corrected and the kinds of difference that remain. The largest groups are the names and widths of fallback faces, number formats
+whose letters the face
 lacks, and closing pages that 1.x does not level.
 
 ### Variable fonts (#2726)
@@ -16539,7 +16551,9 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 
 ### Validators on the native outputs (#2448)
 
-Executable built from 96f97bf6ff with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS.
+Executable built from 96f97bf6ff with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28
+(Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS. The layout and some writers have changed since that
+commit: only the recipes that CI checks are newer.
 
 ```sh
 JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/validators /path/to/postext-native
@@ -16573,7 +16587,9 @@ On 26 December 485 books passed. The other 106 were written with the 1.x command
 
 The fixed EPUBs have warnings and no errors. On these 106 books 1.x has faults that the native output does not: ActualText with private code points in 4 PDF/A-4 files, untagged content in school-atlas-labelled-maps (ar), glyph widths, a glyph without Unicode and a misplaced Caption in the guide, a table of contents out of reading order (NAV-011) in 2 books, and parse errors (RSC-005) in 3 fixed EPUBs. The 1.x command was not run on the 485 books that pass. The recipe `thesis-deposit-pdfa` attaches its source and refuses conflicts, so the run writes it with `onConflict=fix`. With its own targets it passes PDF/A-3u and PDF/UA-1 in both languages.
 
-The jobs `epubcheck` and `verapdf` of ci.yml now check eight recipes written by the native command (48 checks, all pass locally with `OFFLINE=1`). The job `native` builds the command only when the hash of its sources changes. A ninth, `arabic-workbook-rtl`, is in Arabic. It downloads its faces, since the command has none of its own for that script.
+The jobs `epubcheck` and `verapdf` of ci.yml now check nine recipes written by the native command. Eight of them (48 checks) pass locally
+with `OFFLINE=1`. The job `native` builds the command only when the hash of its sources changes. The ninth, `arabic-workbook-rtl`, is in
+Arabic. It downloads its faces, since the command has none of its own for that script.
 
 ### Mixed directions in the native PDF (#2417)
 
@@ -16586,7 +16602,11 @@ $bun rust/migration/bidi-publication.ts compare "$out/1.x" "$out/rust"
 
 The specimens are the texts of the 1.x suite `bidiTagging.test.ts`, in Amiri and IBM Plex Sans Arabic, in an English and in an Arabic book. The Hebrew letters are merged into the Arabic face, so that the choice of faces plays no part. They are not the file of the reporter.
 
-On 27 December 2026, after decision 441, the four native files give their paragraphs and cells as written, with the language of each run. Poppler finds every right-to-left word outside the vocalised paragraph, and veraPDF accepts PDF/UA-1 and PDF/A-2u. Before that change none of the four did ([results of that day](results/validators/bidi.ndjson)). Poppler gives none of the 20 distinct words of the vocalised Arabic paragraph as written, from either writer.
+On 27 December 2026, after decision 441, the four native files give their paragraphs and cells as written, with the language of each run.
+Poppler finds every right-to-left word outside the vocalised paragraph, and veraPDF accepts PDF/UA-1 and PDF/A-2u. Before that change none
+of the four did ([results of that day](results/validators/bidi.ndjson)). Poppler gives none of the 20 distinct words of the vocalised
+Arabic paragraph as written, from either writer. These readers extract text. No native file has been read in Acrobat or with a screen
+reader: the readers of #2417 had files of 1.x.
 
 ### JATS, BITS, PEF and Word
 
@@ -16598,7 +16618,10 @@ The Word file of `history-essay-chicago-notes` (en) was saved again by LibreOffi
 
 ### What is checked of PDF/X
 
-**veraPDF does not validate PDF/X.** The profiles offered are PDF/X-1a:2003 and PDF/X-4. `press-check.ts --books FOLDER postext-native` writes the 591 books in both and reads them back: 591 of 591 pass in each ([counts](results/validators/press.json)). This is our own reading of the rules, not a certificate. That run did not check that each file is of the standard asked for. The script does now, and 10 of 10 books pass in each.
+**veraPDF does not validate PDF/X.** The profiles offered are PDF/X-1a:2003 and PDF/X-4. `press-check.ts --books FOLDER postext-native`
+writes the 591 books in both and reads them back: 591 of 591 pass in each ([counts](results/validators/press.json)). This is our own
+reading of the rules, not a certificate. That run did not check that each file is of the standard asked for. The script does now, and 10
+of 10 books pass in each. The 591 books have to be read again with it, and no outside PDF/X tool has read any.
 
 - Checked by the preflight of the engine, on the pages and not on the file: resolution of pictures, RGB pictures and whether they are converted, CMYK pictures of another profile (X-1a), total ink, thin rules, small text in several inks, spot inks (names, alternates, conflicts, white, order), white that overprints, plates of the job, safe zone, trim, mixed page sizes, die-cuts.
 - Checked by `press-check.ts`, on the file: header version, Info and XMP identification, Trapped, file identifier, no encryption, one GTS_PDFX output intent with a CMYK output profile of an allowed version, TrimBox, BleedBox and MediaBox inside each other, no ArtBox, fonts embedded, no RGB without a profile (X-1a: no RGB at all), no transparency in X-1a, a blending space for the pages of X-4, no annotation inside the bleed, no form or action, filters, no OPI, alternate pictures or outside files, no PostScript, no transfer curves, no layers in X-1a, the layer configuration of X-4, one alternate for each ink.

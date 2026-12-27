@@ -1,6 +1,6 @@
 //! Listing callouts retain line numbers and the authored escapes separately
 //! from the code that is measured and printed.
-use super::{Block, BlockKind, text::Builder};
+use super::{Block, BlockKind, Text, text::Builder};
 use crate::Offset;
 use serde_json::{Value, json};
 
@@ -188,7 +188,9 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
             }
             start += Offset::len_of(line).utf16 + 1;
         }
-        block.text = out.finish();
+        let place = block.text.original(0).unwrap();
+        // A line that held nothing but its mark keeps its place.
+        block.text = if out.is_empty() { Text::plain("", place) } else { out.finish() };
         if forms == [true; 2] {
             problems.push(json!({"problem":"mixedNumbering"}));
         }

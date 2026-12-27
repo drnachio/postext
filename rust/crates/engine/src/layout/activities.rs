@@ -1,6 +1,6 @@
 //! Writing areas and puzzle grids of the exercises. One set of cells and
 //! layers serves selection, paint and publication.
-use super::{Content, Display, Item, Plan, design::Label, objects::paragraph_lines};
+use super::{Content, Display, Item, Plan, design::Label};
 use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, CancellationToken, Color, Composer, Error, ParagraphStyle, ParsedChapter, PathElement as P,
@@ -128,7 +128,9 @@ impl Sheet {
         style.text.size = ink.size.max(0.01);
         style.text.leading = ink.leading.unwrap_or(ink.size * 1.2).max(0.01);
         style.text.color = ink.color;
-        style.hyphenate = ink.leading.is_some();
+        // Only a word wider than its room is divided.
+        style.hyphenate = false;
+        style.rows = Some(crate::style::Rows::Free);
         style.align = ink.align;
         if let Some(family) = &ink.family {
             style.text.set_family(family);
@@ -138,10 +140,7 @@ impl Sheet {
         let role = LineRole::Cell(row, column);
         let first = self.lines.len();
         let depth = if ink.leading.is_some() {
-            let p = worker.plain(text, &style, width)?;
-            paragraph_lines(&p, area.x, area.y, role, &mut self.lines);
-            divided::mark(worker, text, &style, width, &mut self.lines[first..])?;
-            p.depth
+            divided::set(worker, text, &style, width, (area.x, area.y, role), &mut self.lines)?
         } else {
             let mut label = Label::default();
             label.literal(text);
@@ -524,7 +523,8 @@ impl Drawing<'_, '_> {
         if let Some(family) = &ink.family {
             style.text.set_family(family);
         }
-        style.hyphenate = true;
+        style.hyphenate = false;
+        style.rows = Some(crate::style::Rows::Free);
         let mut middles = vec![];
         let mut dots = vec![];
         let x = [column - dot * 1.5, column + gap + dot * 1.5];
@@ -535,7 +535,9 @@ impl Drawing<'_, '_> {
             for text in sides {
                 rows = rows.max(text.utf16_len().div_ceil(count).clamp(1, 3));
                 if !text.is_empty() {
-                    rows = rows.max(self.worker.plain(text, &style, room)?.lines.len());
+                    let mut lines = vec![];
+                    divided::set(self.worker, text, &style, room, (0., 0., LineRole::Cell(0, 0)), &mut lines)?;
+                    rows = rows.max(lines.len());
                 }
             }
             let height = rows as f64 * leading + size * 0.45;
@@ -547,7 +549,8 @@ impl Drawing<'_, '_> {
                 let first = sheet.lines.len();
                 sheet.write(self.worker, text, area, &ink)?;
                 sheet.cell(text.clone(), area, ink.align, first);
-                if !text.is_empty() {
+                // Every pair has a right side, though it may have no words.
+                if side == 1 || !text.is_empty() {
                     circle(&mut dots, Point::new(x[side], middle), dot);
                 }
             }

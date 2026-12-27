@@ -1,0 +1,10 @@
+{
+ "kind": "foot-boxes",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 242,
+ "pages": 540,
+ "wrong": []
+}

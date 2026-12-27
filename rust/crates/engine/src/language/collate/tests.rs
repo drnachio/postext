@@ -38,3 +38,16 @@ fn ideographs_go_by_reading_or_strokes() {
     assert_eq!(ideograph_group(Han::Pinyin, '北'), Some("B"));
     assert_eq!(ideograph_group(Han::Strokes, '大'), Some("3"));
 }
+
+#[test]
+fn signs_and_marks_weigh_as_in_cldr() {
+    assert_eq!(sorted("ar", None, &["احمد", "بيت", "آدم", "البيت"]), ["آدم", "احمد", "البيت", "بيت"]);
+    assert!(Collator::new("ar", None).same("ـمد", "مد"));
+    // A long mark is the vowel before it.
+    assert_eq!(sorted("ja", None, &["ビール", "カイ", "ピアノ", "カーア"]), ["カーア", "カイ", "ピアノ", "ビール"]);
+    assert!(Collator::new("ja", None).same("カー", "かあ"));
+    // Only the punctuation is skipped, not a sign.
+    assert_eq!(sorted("th", None, &["C++", "C", "C#", "D"]), ["C", "C#", "C++", "D"]);
+    let cities = sorted("zh", Some(Han::Pinyin), &["中", "沈阳", "重庆", "崇", "重", "虫", "神"]);
+    assert_eq!(cities, ["虫", "重庆", "崇", "神", "沈阳", "中", "重"]);
+}

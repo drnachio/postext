@@ -129,8 +129,8 @@ jobs:
           path: .ci-passed
           key: passed-test-${{ matrix.name }}${{ matrix.checks && '-checked' || '' }}-${{ steps.hash.outputs.hash }}
 
-  # The native command (packages/postext-rust), whose files the EPUBCheck and
-  # veraPDF jobs also check (#2448). It is kept under the hash of what it is
+  # The native command (packages/postext-rust), whose files the EPUBCheck,
+  # veraPDF and JATS jobs also check (#2448). It is kept under the hash of what it is
   # built from, so a run that does not touch the Rust engine builds nothing
   # and takes a few seconds. `samples` is that hash with this file (it names
   # the books), the script and the books of the check.
@@ -343,16 +343,27 @@ jobs:
   # in every tag set, and xmllint validates each file against the official
   # JATS 1.4 DTD with MathML 3 (public domain, fetched from the NLM);
   # `postext bits` writes the fixture book, validated against BITS 2.2.
+  # Then the same files as the native command writes them (#2448), with a
+  # marker of their own.
   jats:
     name: JATS DTD
-    needs: lockfile
+    needs: [lockfile, native]
     runs-on: ubuntu-latest
+    env:
+      TAG_SETS: >-
+        publishing:publishing:journalpublishing:Publishing
+        archiving:archiving:archivearticle:Archiving
+        authoring:articleauthoring:articleauthoring:Authoring
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
 
       - id: hash
-        run: echo "hash=$(node .github/scripts/turbo-hash.mjs test postext postext-cli)" >> "$GITHUB_OUTPUT"
+        env:
+          NATIVE: ${{ needs.native.outputs.binary }}-${{ hashFiles('.github/workflows/ci.yml', 'packages/postext/src/jats/__fixtures__/**') }}
+        run: |
+          echo "hash=$(node .github/scripts/turbo-hash.mjs test postext postext-cli)" >> "$GITHUB_OUTPUT"
+          echo "native=$NATIVE" >> "$GITHUB_OUTPUT"
       - id: passed
         if: ${{ !inputs.full }}
         uses: actions/cache/restore@v4
@@ -360,27 +371,42 @@ jobs:
           path: .ci-passed
           key: passed-jats-${{ steps.hash.outputs.hash }}
           lookup-only: true
+      - id: native
+        if: ${{ !inputs.full }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-passed-native
+          key: passed-jats-native-${{ steps.hash.outputs.native }}
+          lookup-only: true
+
+      - name: xmllint and the DTDs
+        if: steps.passed.outputs.cache-hit != 'true' || steps.native.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils
+          OUT="$RUNNER_TEMP/jats"
+          mkdir -p "$OUT"
+          for set in $TAG_SETS; do
+            IFS=: read -r tag dir file zip <<< "$set"
+            curl -fsSL -o "$OUT/$tag.zip" "https://public.nlm.nih.gov/projects/jats/$dir/1.4/JATS-$zip-1-4-MathML3-DTD.zip"
+            unzip -q -o "$OUT/$tag.zip" -d "$OUT"
+          done
+          curl -fsSL -o "$OUT/bits.zip" "https://public.nlm.nih.gov/projects/jats/extensions/bits/2.2/BITS-2-2-DTD.zip"
+          unzip -q -o "$OUT/bits.zip" -d "$OUT"
 
       - name: xmllint
         if: steps.passed.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get install -y --no-install-recommends libxml2-utils
           pnpm turbo run build --filter=postext-cli^...
           FIXTURE="$PWD/packages/postext/src/jats/__fixtures__"
           OUT="$RUNNER_TEMP/jats"
-          mkdir -p "$OUT"
-          for set in publishing:publishing:journalpublishing:Publishing archiving:archiving:archivearticle:Archiving authoring:articleauthoring:articleauthoring:Authoring; do
+          for set in $TAG_SETS; do
             IFS=: read -r tag dir file zip <<< "$set"
-            curl -fsSL -o "$OUT/$tag.zip" "https://public.nlm.nih.gov/projects/jats/$dir/1.4/JATS-$zip-1-4-MathML3-DTD.zip"
-            unzip -q -o "$OUT/$tag.zip" -d "$OUT"
             (cd packages/postext-cli && pnpm exec bun src/main.ts jats "$FIXTURE/article.md" --resources "$FIXTURE/resources" --offline --tag-set "$tag" -o "$OUT/$tag/article.xml")
             xmllint --noout --nonet --dtdvalid "$(find "$OUT" -name "JATS-${file}1-4-mathml3.dtd" | head -1)" "$OUT/$tag/article.xml"
           done
           # BITS (#2005): the fixture book (a preface, the contents, two
           # parts, three chapters, the works cited, a glossary and an
           # index) against the BITS 2.2 DTD.
-          curl -fsSL -o "$OUT/bits.zip" "https://public.nlm.nih.gov/projects/jats/extensions/bits/2.2/BITS-2-2-DTD.zip"
-          unzip -q -o "$OUT/bits.zip" -d "$OUT"
           (cd packages/postext-cli && pnpm exec bun src/main.ts bits "$FIXTURE/book" --config "$FIXTURE/book/config.json" --resources "$FIXTURE/resources" --offline -o "$OUT/bits/book.xml")
           xmllint --noout --nonet --dtdvalid "$OUT/BITS-2-2-DTD/BITS-book2-2.dtd" "$OUT/bits/book.xml"
 
@@ -391,6 +417,34 @@ jobs:
         with:
           path: .ci-passed
           key: passed-jats-${{ steps.hash.outputs.hash }}
+
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .native
+          key: native-command-${{ runner.os }}-${{ needs.native.outputs.binary }}
+          fail-on-cache-miss: true
+      - name: The native command
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          FIXTURE="$PWD/packages/postext/src/jats/__fixtures__"
+          OUT="$RUNNER_TEMP/jats"
+          for set in $TAG_SETS; do
+            IFS=: read -r tag dir file zip <<< "$set"
+            .native/postext-native jats "$FIXTURE/article.md" --resources "$FIXTURE/resources" --offline \
+              --tag-set "$tag" -o "$OUT/native-$tag/article.xml"
+            xmllint --noout --nonet --dtdvalid "$(find "$OUT" -name "JATS-${file}1-4-mathml3.dtd" | head -1)" "$OUT/native-$tag/article.xml"
+          done
+          .native/postext-native bits "$FIXTURE/book" --config "$FIXTURE/book/config.json" \
+            --resources "$FIXTURE/resources" --offline -o "$OUT/native-bits/book.xml"
+          xmllint --noout --nonet --dtdvalid "$OUT/BITS-2-2-DTD/BITS-book2-2.dtd" "$OUT/native-bits/book.xml"
+      - if: steps.native.outputs.cache-hit != 'true'
+        run: mkdir -p .ci-passed-native && echo ok > .ci-passed-native/hash
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-passed-native
+          key: passed-jats-native-${{ steps.hash.outputs.native }}
 
   # The WebAssembly line breaker (#1463): bytes.generated.ts is built from
   # rust/ with the pinned toolchain (rust/rust-toolchain.toml) and binaryen,

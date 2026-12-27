@@ -1,0 +1,115 @@
+{
+ "kind": "arabic-marks",
+ "seed": 1,
+ "cases": 200,
+ "equal": 62,
+ "sameLook": 7,
+ "different": 131,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].blocks[].lines[].marks[].length differs",
+   "count": 37,
+   "different": 37,
+   "cases": [0, 2, 9, 10, 18, 36, 52, 60, 63, 64, 68, 73, 84, 88, 92, 100, 108, 109, 115, 117, 121, 130, 135, 137, 138, 139, 145, 152, 153, 155, 170, 176, 181, 188, 193, 198, 199],
+   "1.x": "64.63974999999999",
+   "native": "58.182249999999996"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].bbox.width differs",
+   "count": 35,
+   "different": 28,
+   "cases": [6, 12, 16, 17, 19, 28, 31, 38, 43, 47, 49, 55, 57, 58, 59, 61, 69, 78, 82, 86, 97, 98, 102, 104, 118, 126, 132, 133, 148, 162, 173, 182, 184, 195, 196],
+   "1.x": "291.53999999999996",
+   "native": "293.29999999999995"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].highlights[].width differs",
+   "count": 33,
+   "different": 33,
+   "cases": [1, 8, 11, 29, 33, 42, 54, 56, 70, 71, 76, 80, 85, 89, 91, 95, 101, 111, 113, 120, 122, 143, 156, 159, 160, 166, 174, 177, 179, 186, 187, 189, 197],
+   "1.x": "89.39999999999998",
+   "native": "85.28"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].marks[].x differs",
+   "count": 10,
+   "different": 10,
+   "cases": [5, 14, 35, 51, 74, 79, 87, 106, 124, 140],
+   "1.x": "309.17416666666674",
+   "native": "314.72166666666664"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].highlights[].x differs",
+   "count": 5,
+   "different": 5,
+   "cases": [26, 103, 112, 142, 171],
+   "1.x": "-3",
+   "native": "0"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].passages[][] differs",
+   "count": 4,
+   "different": 4,
+   "cases": [46, 65, 178, 180],
+   "1.x": "48",
+   "native": "47"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].runs missing",
+   "count": 4,
+   "different": 4,
+   "cases": [20, 34, 163, 167],
+   "1.x": "[{'text': 'كَتَب'}, {'text': 'َ', 'bold': True}]",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].chip.runs[].fontString differs",
+   "count": 3,
+   "different": 3,
+   "cases": [53, 77, 172],
+   "1.x": "italic 400 17.5px Amiri",
+   "native": "400 17.5px Amiri"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].markInk.below differs",
+   "count": 2,
+   "different": 2,
+   "cases": [93, 99],
+   "1.x": "5.8",
+   "native": "5.98"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].runs[].text differs",
+   "count": 2,
+   "different": 2,
+   "cases": [144, 168],
+   "1.x": "الد",
+   "native": "الدَّ"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].marks[].y differs",
+   "count": 1,
+   "different": 1,
+   "cases": [107],
+   "1.x": "-10.605",
+   "native": "-11.865"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].text differs",
+   "count": 1,
+   "different": 1,
+   "cases": [165],
+   "1.x": "السطـر",
+   "native": "السطر"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].text differs",
+   "count": 1,
+   "different": 1,
+   "cases": [40],
+   "1.x": "من كل فصل يبدأ PDF، العمود قال المؤلف إن القارئ يحتاج مدرسة:sup[2]. السطر",
+   "native": "من كل فصل يبدأ PDF، العمود قال المؤلف إن القارئ يحتاج مدرسة:sup[2]. السطر الكتاب"
+  }
+ ]
+}

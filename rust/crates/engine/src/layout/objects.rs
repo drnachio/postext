@@ -143,7 +143,7 @@ pub(super) use still::{PictureFit, Shrink};
 mod table;
 pub(crate) use legend::note_style;
 #[cfg(feature = "publication")]
-pub(crate) use table::Rules as TableLook;
+pub(crate) use table::{Rules as TableLook, header_rows};
 pub(crate) use table::{cell_style, settings as table_settings};
 mod video;
 

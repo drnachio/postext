@@ -99,7 +99,10 @@ impl Writer<'_> {
         self.control("ptx:code", None)?;
         let mut anchors = anchors;
         if !title.is_empty() {
-            self.body.push_str(r#"<w:p><w:pPr><w:pStyle w:val="PostextCodeTitle"/></w:pPr>"#);
+            let title_style = "PostextCodetitle";
+            let look = (r#"<w:keepNext/><w:spacing w:after="0"/>"#, "<w:b/><w:bCs/>");
+            self.own_style(title_style, "Postext Code title", "PostextCode", look)?;
+            write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{title_style}"/></w:pPr>"#)?;
             self.marks_of(std::mem::take(&mut anchors))?;
             let runs = self.code_title(s, r, title)?;
             self.body.push_str(&runs);

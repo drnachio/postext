@@ -431,7 +431,12 @@ impl Reader<'_> {
                                 from = b;
                             }
                             if from == 0 || from < words.len() {
-                                marked(out, span, &words[from..], hard, self.place(i), !self.fixed)?;
+                                let words = &words[from..];
+                                if !self.fixed && style.slants(span.marks.italic) {
+                                    self.standing(out, i, span, words, hard)?;
+                                } else {
+                                    marked(out, span, words, hard, self.place(i), !self.fixed)?;
+                                }
                             }
                         }
                     }
@@ -464,6 +469,30 @@ impl Reader<'_> {
             self.page_mark(out, page)?
         }
         Ok(())
+    }
+    /// Slanted words, with those in Arabic letters upright as on the page.
+    fn standing(&self, out: &mut String, i: usize, span: &Span, words: &str, hard: bool) -> Result<()> {
+        let parts = crate::paragraph::stretches(words);
+        let whole = matches!(span.role, Inline::Ruby(..) | Inline::Math(_) | Inline::Object(..));
+        if whole || !parts.iter().any(|p| p.1) {
+            return marked(out, span, words, hard, self.place(i), true);
+        }
+        let mut set = String::new();
+        for (words, stands) in parts {
+            if stands {
+                set.push_str("<span style=\"font-style:normal\">");
+            }
+            for (n, line) in words.split(|c| hard && matches!(c, '\n' | '\u{2028}')).enumerate() {
+                if n > 0 {
+                    set.push_str("<br/>");
+                }
+                write!(set, "{}", Xml(line))?;
+            }
+            if stands {
+                set.push_str("</span>");
+            }
+        }
+        passage(out, span, Words::Set(&set), hard, self.place(i), true)
     }
     pub(super) fn backlinks(&self, out: &mut String, i: usize) -> Result<()> {
         for b in &self.book.items[i].backlinks {

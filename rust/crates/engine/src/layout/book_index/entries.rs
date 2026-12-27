@@ -23,6 +23,7 @@ struct Node {
     term: String,
     sort: Option<String>,
     reading: Option<String>,
+    ruby: Option<String>,
     uses: Vec<Use>,
     ranges: Ranges,
     see: Vec<String>,
@@ -67,9 +68,10 @@ struct Order {
 impl Order {
     /// What an entry files by.
     fn text(&self, node: &Node) -> String {
-        let plain = || crate::Parser::snippet(&node.term, &Value::Null).value.to_string();
+        let plain = || crate::Parser::term(&node.term, &Value::Null).value.to_string();
         if self.japanese {
-            return node.reading.clone().or_else(|| node.sort.clone()).unwrap_or_else(plain);
+            let read = node.reading.clone().or_else(|| node.ruby.clone());
+            return read.or_else(|| node.sort.clone()).unwrap_or_else(plain);
         }
         let own = node.reading.clone().or_else(|| node.sort.clone());
         if !self.arabic {
@@ -164,6 +166,7 @@ impl Index {
             let node = &mut tree.nodes[at];
             node.sort = node.sort.take().or_else(|| mark.sort.clone());
             node.reading = node.reading.take().or_else(|| mark.reading.clone());
+            node.ruby = node.ruby.take().or_else(|| mark.ruby.clone());
             add(&mut node.see, mark.see.as_ref());
             add(&mut node.also, mark.also.as_ref());
             // The reader is sent elsewhere, so this place is no use of it.

@@ -80,7 +80,7 @@ impl Snapshot {
     /// The part of a block that holds the character an inline anchor or a
     /// mark of the index stands at.
     fn marked(&self, key: &str, id: crate::BlockId, locations: &[super::Location]) -> Option<super::Location> {
-        let marks = &self.block(id).filter(|_| locations.len() > 1)?.annotations;
+        let marks = &self.block(id)?.annotations;
         let mark = match key.strip_prefix("index-mark-") {
             Some(place) => {
                 let number = place.split('-').nth(2).map_or(Some(1), |n| n.parse::<usize>().ok())?;
@@ -88,7 +88,24 @@ impl Snapshot {
             }
             None => marks.iter().find(|m| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key)),
         }?;
-        let at = self.source(id)?.start.utf16 as i64 + mark.anchor;
+        let source = self.source(id)?;
+        let at = source.start.utf16 as i64 + mark.anchor;
+        // A mark alone in its block, or after the last one of its page, stands
+        // at the text beside it.
+        let before = mark.anchor < mark.range.start;
+        if locations.is_empty() || !before && at > source.end.utf16 as i64 {
+            let printed = |index: usize| {
+                let list = self.locations(crate::BlockId { index, ..id });
+                list.first().copied().zip(list.last().copied())
+            };
+            let next = || (id.index + 1..self.chapter(id.chapter)?.len()).find_map(printed).map(|l| l.0);
+            let last = || (0..id.index).rev().find_map(printed).map(|l| l.1);
+            let beside = if before { last().or_else(next) } else { next().or_else(last) };
+            return beside.or(locations.last().copied());
+        }
+        if locations.len() < 2 {
+            return None;
+        }
         let starts = |l: &&super::Location| {
             let Some(f) = self.fragment(**l) else { return false };
             let first = f.lines.first().and_then(|line| self.exchange_line_source(f, line));

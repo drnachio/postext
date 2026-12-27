@@ -129,9 +129,6 @@ pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -
     if !face.descriptor().redistributable || !face.embedding().outlines {
         return Err(Error::Unsupported("restricted".into()));
     }
-    if !face.embedding().editable {
-        return Err(Error::Unsupported("preview-print".into()));
-    }
     let ttf = face.open()?;
     let raw = ttf.raw_face();
     let mut tables = Tables::new();
@@ -159,9 +156,6 @@ pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -
     let fs_type = short(tables[b"OS/2"], 8);
     if fs_type & 0x0202 != 0 {
         return Err(Error::Unsupported("restricted".into()));
-    }
-    if fs_type & 4 != 0 {
-        return Err(Error::Unsupported("preview-print".into()));
     }
     let names = names::table(tables[b"name"], family, slot).ok_or_else(invalid)?;
     tables.insert(*b"name", &names);
@@ -198,8 +192,8 @@ mod tests {
     }
 
     #[test]
-    fn both_licenses_must_allow_editable_outline_embedding() {
-        for (bits, approved) in [(0, false), (2, true), (4, true), (0x200, true), (0x208, true), (0x102, true)] {
+    fn both_licenses_must_allow_outline_embedding() {
+        for (bits, approved) in [(0, false), (2, true), (0x200, true), (0x208, true), (0x102, true)] {
             assert!(
                 matches!(
                     prepare(&face(bits, approved), "Approved PTX", Slot::Regular, usize::MAX),
@@ -208,6 +202,8 @@ mod tests {
                 "bits = {bits:#x}"
             );
         }
+        // Word shows a face for preview and print, and locks the text.
+        assert!(prepare(&face(4, true), "Approved PTX", Slot::Regular, usize::MAX).is_ok());
         let allowed = face(8, true);
         assert!(matches!(prepare(&allowed, "Approved PTX", Slot::Regular, 1024), Err(Error::Limit(_))));
     }

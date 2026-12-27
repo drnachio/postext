@@ -1,0 +1,10 @@
+{
+ "kind": "long-tables",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 1872,
+ "pages": 2292,
+ "wrong": []
+}

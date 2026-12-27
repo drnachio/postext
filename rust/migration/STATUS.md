@@ -3,7 +3,8 @@
 [Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
 State of `develop` on 27 December 2026. 1.x is still the default in every
-package. The native engine runs where a program asks for it:
+package. The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
+says what each engine writes and who checked it. The native engine runs where a program asks for it:
 
 - in Rust, with the [engine](../crates/engine/README.md) or the [SDK](../../packages/postext-rust/README.md);
 - as the command `postext-native`;
@@ -43,13 +44,13 @@ out, adds the download of fonts and of the 1.x executable.
 | Phase | Verified | Pending |
 | --- | --- | --- |
 | 0 · Inventory ([#2442](https://github.com/drnachio/postext/issues/2442), closed) | [Ledger of the running paths](AUDIT.md#kernel-ledger) and [baselines](BENCHMARKS.md) of 1.149.1 | The review of the ledger at the change of default belongs to #2451 |
-| 1 · Input ([#2443](https://github.com/drnachio/postext/issues/2443)) | [602 archives and 11 folders](CONFORMANCE.md#project-and-language-selection), [compact media](CONFORMANCE.md#compact-project-media-2598) and [books that continue a longer one](DECISIONS.md#389-a-book-may-go-on-from-a-longer-one). On 19 December 2026 the [parser](CONFORMANCE.md#structured-markdown) gave the blocks of 1.x in 3,479 chapters | That parser comparison has to run again: later decisions fill fields and fix spaces as the text is read (ADR 327 and 334). Malformed input, uncommon directives and old rule versions need their own checks |
-| 2 · Layout ([#2444](https://github.com/drnachio/postext/issues/2444)) | [Document trees](CONFORMANCE.md#the-document-trees-of-the-public-chapters-2702) equal to those of 1.x in 2,144 of 2,209 stored cases, 373 of 431 public chapters and 185 of 222 Spanish ones. The same in 104 of 147 chapters of [whole books](CONFORMANCE.md#whole-books-with-their-own-faces) and in 12,012 of 12,811 cases of [one setting](CONFORMANCE.md#one-setting-at-a-time-2727). [Variable fonts](CONFORMANCE.md#variable-fonts-2726) have the lines of 1.x in 35 cases. [Sections that start in the middle of a page](DECISIONS.md#440-a-section-that-starts-below-the-head-of-a-page-changes-the-sheets-on-the-next-page) change the sheets as in 1.x, and 3,129 [reduced cases](openers/chapter-rules.json) keep its places. The table of the first comparison gives the cause of each public chapter that differs | The last differences of small documents ([#2785](https://github.com/drnachio/postext/issues/2785), [#2790](https://github.com/drnachio/postext/issues/2790)). The checklists of [#2474](https://github.com/drnachio/postext/issues/2474) (composed pages) and [#2680](https://github.com/drnachio/postext/issues/2680) (public books) |
+| 1 · Input ([#2443](https://github.com/drnachio/postext/issues/2443)) | [602 archives and 11 folders](CONFORMANCE.md#project-and-language-selection), [compact media](CONFORMANCE.md#compact-project-media-2598) and [books that continue a longer one](DECISIONS.md#389-a-book-may-go-on-from-a-longer-one). On 27 December 2026 the [parser](CONFORMANCE.md#structured-markdown) gave the blocks of 1.x in 3,479 chapters. [Text with faults](CONFORMANCE.md#text-wrapped-by-its-author-and-text-with-faults), [untidy manuscripts](CONFORMANCE.md#untidy-manuscripts-and-mathml) and [projects of older versions](CONFORMANCE.md#projects-saved-by-older-versions) were compared too | The differences kept in damaged text (decisions 446, 449 and 450) need the review of #2451 |
+| 2 · Layout ([#2444](https://github.com/drnachio/postext/issues/2444)) | [Document trees](CONFORMANCE.md#the-document-trees-of-the-public-chapters-2702) equal to those of 1.x in 2,144 of 2,209 stored cases, 392 of 431 public chapters, 198 of 222 Spanish ones and 171 of 252 chapters of the guide in twelve languages. The same in 104 of 147 chapters of [whole books](CONFORMANCE.md#whole-books-with-their-own-faces) and in 12,364 of 12,811 cases of [one setting](CONFORMANCE.md#one-setting-at-a-time-2727). [Variable fonts](CONFORMANCE.md#variable-fonts-2726) have the lines of 1.x in 35 cases. [Sections that start in the middle of a page](DECISIONS.md#440-a-section-that-starts-below-the-head-of-a-page-changes-the-sheets-on-the-next-page) change the sheets as in 1.x, and the [reduced cases](openers/chapter-rules.json) keep its places. The table of the first comparison gives the cause of each public chapter that differs | What decisions 452 to 460 leave under "Still different": small documents ([#2785](https://github.com/drnachio/postext/issues/2785)), inline text ([#2790](https://github.com/drnachio/postext/issues/2790)) and settings ([#2792](https://github.com/drnachio/postext/issues/2792)). Many points of these issues are done, but their lists are not ticked. Also Arabic with emphasis ([#2795](https://github.com/drnachio/postext/issues/2795)). The checklists of [#2474](https://github.com/drnachio/postext/issues/2474) ([composed pages](COMPOSITION.md#still-different-and-work-to-do)) and [#2680](https://github.com/drnachio/postext/issues/2680) (public books) |
 | 3 · Page tree ([#2445](https://github.com/drnachio/postext/issues/2445)) | [8,626 geometry checks](CONFORMANCE.md#interactive-geometry), the [PVDT v1 codec](CONFORMANCE.md#rust-pvdt-v1-interchange) in both directions, and new compositions written as the 1.x tree ([ADR 366](DECISIONS.md#366-a-composed-book-as-the-document-tree-of-1x), 408, 409). [Annotated ranges](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs) agree within 0.011 px | Done. Anchors and annotations of a host stay in TypeScript: the engine gives it ranges, ink and the spans of each edit |
 | 4 · Edits ([#2446](https://github.com/drnachio/postext/issues/2446)) | An edit composes [its chapter](DECISIONS.md#363-an-edit-composes-its-chapter-not-the-book) or [the chapters it reaches](DECISIONS.md#365-a-structural-edit-composes-the-chapters-that-it-reaches), and gives the pages of a new composition. Books of 100 to 5,000 pages were timed, and [14,840 edits](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs) of the public books were replayed | An edit in one long balanced chapter is over 16 ms at p95 ([ADR 427](DECISIONS.md#427-balancing-goes-on-reading-its-whole-chapter)), and so is a title in a book of 200 chapters |
 | 5 · Drawing ([#2447](https://github.com/drnachio/postext/issues/2447)) | [Display list](CONFORMANCE.md#display-lists), [images without a GPU](CONFORMANCE.md#physical-image-output) and [3,144 printed pages](CONFORMANCE.md#printed-pages-of-the-public-books-2764) of 591 books compared as pictures: 406 books are the same, and each of the other titles has its cause. Tests cover clips, turned frames, markers and colour. [A window that goes through 5,000 pages](BENCHMARKS.md#a-window-on-a-book-of-5000-pages-2447) lists what it shows in 0.1 ms and draws it in 11 ms at the median | Done. The job `engine` of `rust.yml` runs the tests that need the `raster` feature |
-| 6 · Publication ([#2448](https://github.com/drnachio/postext/issues/2448)) | [PDF](CONFORMANCE.md#rust-pdf-writer), with [vector figures that agree with librsvg](CONFORMANCE.md#vector-plates-against-librsvg-2454), at most 0.72 % of the pixels apart, and [print plates](CONFORMANCE.md#pictures-plates-and-special-inks-of-a-print-pdf-2729). [HTML and EPUB](CONFORMANCE.md#reading-formats), [Word](CONFORMANCE.md#paragraphs-changed-in-word-2719), [IDML](CONFORMANCE.md#native-idml-production), [courses](CONFORMANCE.md#course-packages), [JATS and BITS](CONFORMANCE.md#native-jats-bits-and-delivery-packages), and [Nemeth braille](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) with a rule for each difference. veraPDF and EPUBCheck accept [590 of the 591 public books](CONFORMANCE.md#validators-on-the-native-outputs-2448) in six checks | **Two checks need a person:** a certified braille transcriber ([#2773](https://github.com/drnachio/postext/issues/2773)) and InDesign ([#2774](https://github.com/drnachio/postext/issues/2774)). Native files have not been opened in Microsoft Word. The content of the exports is not always that of 1.x ([#2791](https://github.com/drnachio/postext/issues/2791)) |
-| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449)) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 116 tests pass | On 27 December the staged package passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive has 10.24 MB of the 10.49 MB that crates.io allows. The [workflow of GitHub](https://github.com/drnachio/postext/actions/workflows/rust.yml) passes on Linux (x64 and ARM), Windows and Rust 1.88, and it passed on macOS one commit before. The crate has to be published by a person the first time |
+| 6 · Publication ([#2448](https://github.com/drnachio/postext/issues/2448)) | [PDF](CONFORMANCE.md#rust-pdf-writer), with [vector figures that agree with librsvg](CONFORMANCE.md#vector-plates-against-librsvg-2454), at most 0.72 % of the pixels apart, and [print plates](CONFORMANCE.md#pictures-plates-and-special-inks-of-a-print-pdf-2729). [HTML and EPUB](CONFORMANCE.md#reading-formats), [Word](CONFORMANCE.md#paragraphs-changed-in-word-2719), [IDML](CONFORMANCE.md#native-idml-production), [courses](CONFORMANCE.md#course-packages), [JATS and BITS](CONFORMANCE.md#native-jats-bits-and-delivery-packages), and [Nemeth braille](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) with a rule for each difference. veraPDF and EPUBCheck accept [590 of the 591 public books](CONFORMANCE.md#validators-on-the-native-outputs-2448) in six checks | **Checks that need a person or another program:** a certified braille transcriber ([#2773](https://github.com/drnachio/postext/issues/2773)), InDesign ([#2774](https://github.com/drnachio/postext/issues/2774)), Microsoft Word, a PDF/X preflight tool, and native PDFs in Acrobat and with a screen reader. Courses have not run in a real LMS, and PEF has not been checked with its schema. The content of the exports is not always that of 1.x ([#2791](https://github.com/drnachio/postext/issues/2791), [decision 459](DECISIONS.md#459-jats-and-bits-have-the-bytes-of-1x-unless-1x-loses-content)) |
+| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449), closed) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 116 tests pass | On 27 December the staged package passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive has 10.24 MB of the 10.49 MB that crates.io allows. The [workflow of GitHub](https://github.com/drnachio/postext/actions/runs/52106077716) passes on Linux (x64 and ARM), macOS, Windows and Rust 1.88. The crate has to be published by a person the first time |
 | 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450)) | [1,726 sessions and 15,837 replies](CONFORMANCE.md#trees-and-closed-documents-on-every-host-2450) are the same in Node, WebAssembly, Chrome, a worker and Python. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | The documents that the worker still gives to 1.x (next table). The comparison of sessions runs on GitHub in the job `sessions` of `rust.yml` |
 | 9 · Adoption ([#2451](https://github.com/drnachio/postext/issues/2451)) | [Workflows](../../.github/workflows/rust.yml) for four systems and for the sessions are written | They pass on GitHub since 27 December. Left: the review of the kept differences, the tests of consumers and a rehearsed way back |
 
@@ -59,21 +60,124 @@ Checked in the code on 27 December 2026. In the worker, the whole document
 goes to the TypeScript engine, and `engineReason` in the statistics says why.
 Two engines never share one document.
 
-| Where | Case | What happens |
+### In the layout worker
+
+| Case | What happens |
+| --- | --- |
+| A chapter that takes something from the rest of its book: `continuation`, `outline`, `citations`, `laterPageIds` or `chapters` (`nativeObstacle`) | 1.x lays it out. A whole book opened as a project does not need this, and `start` in its manifest works |
+| The editing layout (`editing`) | 1.x lays it out |
+| Scores without the music engine | 1.x lays it out. The worker starts that engine by itself, and a `NativeLayout` needs `initMusicEngine()` first |
+| A family without a font file (`nativeBuild`) | 1.x lays it out, because the canvas can measure it |
+| Any error of the session | 1.x lays it out, and the message is the reason |
+
+### Errors: nothing is written
+
+The engine returns an `Error`, and the command prints its text and ends with status 1. A wrong option ends with
+status 2. The words before the colon name the kind, for example `unsupported operation`, `invalid setting`,
+`limit exceeded`, `layout failed` or `export failed`.
+
+| Where | Case | Message |
 | --- | --- | --- |
-| Layout worker, `nativeObstacle` | A chapter that takes something from the rest of its book: `continuation`, `outline`, `citations`, `laterPageIds` or `chapters` | 1.x lays it out. A whole book opened as a project does not need this, and `start` in its manifest works |
-| | The editing layout (`editing`) | 1.x lays it out |
-| | Scores without the music engine | 1.x lays it out. The worker starts that engine by itself, and a `NativeLayout` needs `initMusicEngine()` first |
-| Layout worker, `nativeBuild` | A family without a font file | 1.x lays it out, because the canvas can measure it |
-| | Any error of the session | 1.x lays it out, and the message is the reason |
-| Command | `--validate` in `pdf`, `cover` and `build` | Unknown option, exit status 2. The native program starts no other one: run veraPDF on the file |
-| Formulas | More than about 18 inferences one above another in a proof tree (21 without labels) | The source is printed, with a warning ([ADR 442](DECISIONS.md#442-proof-trees-are-balanced-with-measured-widths-as-in-mathjax)) |
-| | A mark that MathJax does not have, or a formula that it refuses | The source is printed, with a warning, as in 1.x |
-| Pictures | An SVG with scripts or with links to other files | PDF, EPUB and HTML stop with an error. Word leaves the picture out, with a warning |
-| | An SVG with a filter, a tile pattern, a drawing inside it, a clip of several shapes or clipped mitres, in a PDF | The picture is drawn as pixels |
-| Word | A page wider or taller than 22 inches, in the facsimile | The export stops. It is the limit of Word |
-| | A font with PostScript outlines, a variable font without static files, or one that may not be edited | The font stays out of the file, with a warning |
-| | A formula that Office Math cannot hold, as one with several labels | Its TeX stays as text, with a warning |
+| Project | A `preset.json` that cannot be read, lacks a field or has a `version` other than 1 and 2 | `invalid preset.json: …`, `unsupported version: manifest …` |
+| | A file that `preset.json` names and is not there, in the command | `Missing file "…" (named in preset.json)`, or `Missing bundle file "…"`. The library goes on, with the warning `missingImage` |
+| Settings | A page without width or height, or without room for its columns | `invalid setting: page margins, columns and gutter leave no usable frame` |
+| | A resolution under 1 or over 96,000 dpi | `invalid setting: invalid page resolution` |
+| | Body text without size or line height ([460](DECISIONS.md#460-a-setting-changes-the-page-as-in-1x-unless-1x-breaks-its-own-rule)) | `invalid setting: the body text has no size` |
+| | An index without line height | `layout failed: invalid font size or line height` |
+| | A measure that is no number, or an unknown unit, writing mode or page layout | `invalid setting: dimension needs a number`, `unknown dimension unit …`, `unknown writing mode …`, `unknown page layout …` |
+| | A citation style that the engine does not have, in a book with citations | `unsupported operation: unknown CSL style …` |
+| Layout | A note so tall that its first line does not fit on a page | `layout failed: note separator and one line exceed a full frame` |
+| | A Markdown construct that no reader takes, in a chapter or in the text panel of a comic | `unsupported operation: unresolved Markdown construct in chapter …`, `unresolved Markdown in a text panel`. It is a guard: no text is known that reaches it, and none of [5,000 damaged manuscripts](CONFORMANCE.md#untidy-manuscripts-and-mathml) did |
+| Pictures | An SVG that shows a picture of another file | `image inside an SVG picture` in PDF, PNG, JPEG and WebP |
+| | An SVG with scripts, animation or links to other files, where it would be a file of its own | `active or externally linked SVG` in reflowable EPUB and courses, and in IDML. PDF, images and fixed pages draw it, and run nothing |
+| | A picture file of an unknown type | `image type for …` |
+| | A film that uses its own file, or an SVG, as its poster | `video … uses the playback file as a poster`, `expected a video poster bitmap` |
+| | A cover of an EPUB that is no picture | `EPUB cover image` |
+| Fonts | A font file that cannot be read | `invalid font: …` |
+| | A family or a sign that no face has, with `strict_fonts` (Rust API) | `missing font family: …` |
+| | A font that forbids embedding | `embedding forbidden by …` in PDF, `outline embedding restricted for …` in SVG and in the halo of a PDF |
+| PDF | A print standard other than PDF/X-1a and PDF/X-4 | `PDF print standard …`, after a warning that wrongly says that none applies. An unknown value of `--pdfx` ends with status 2 |
+| | `pdfGeneration.colorSpace` other than `rgb`, `cmyk` and `grayscale`, when it is forced | `invalid setting: PDF colour space …` |
+| | A form field without a name, with an empty part in it, or with the name of a group of fields | `empty form field name`, `empty component in field …`, `… used as both field and group` |
+| | Fields that calculate each other in a loop | `cyclic form calculation` |
+| | Embedding turned off, or whole faces asked for with a CFF, collection or variable font (Rust API) | `PDF requires embedded fonts`, `full embedding for this font format` |
+| | An unknown profile in the settings, or two that exclude each other, with `onConflict: "error"` | `invalid setting: PDF conformance: …`. Without it, the unknown one is left out or the nearest one is written, with the warning `pdfConformanceConflict` |
+| | Transparency in PDF/A-1 or PDF/X-1a, in the same strict mode | `transparency in an opaque PDF target` |
+| PDF, SVG | A group with the blend `destination-in` | `PDF destination-in group`, `SVG destination-in group`. The engine never makes one from a book |
+| Command | `--validate` in `pdf`, `cover` and `build` | `Unknown option --validate`, status 2. The native program starts no other one: run veraPDF on the file |
+| | An INDD file in `import-idml` | `export the InDesign document as IDML before opening it` |
+| | A cover without a print version | `the book has no print version, …` |
+| Rust API | A proof tree given to `braille::nemeth` | `proof tree in Nemeth`. In a book its TeX is written, with the warning `braille.mathFallback` |
+| | A language without hyphenation patterns given to `Dictionary` | `no dictionary for …`. In a book the English patterns are used, with the warning `hyphenationFallback` |
+
+A build of the crate without one of its features says so: `enable the pdf feature to publish PDF`, `enable the course
+feature to publish SCORM`, `enable the raster feature to encode images`, `enable raster to include images in PDF` and
+`enable pdf-variations to instantiate this face`. The command has them all.
+
+### Limits
+
+`Error::Limit` names the limit. These are the ones that a book could meet. The others bound damaged or hostile files.
+
+| Message | Limit |
+| --- | --- |
+| `pages`, `float pages` | `EngineOptions::max_pages`, 100,000 |
+| `callout nesting` | 64 boxes or groups of columns, one inside another |
+| `table cells` | 1,024 columns, or 1,000,000 cells |
+| `page grid items`, `page grid expansion`, `page module expansion` | What one [composed page](COMPOSITION.md#refused-or-left-as-text) repeats |
+| `archive size`, `file size`, `project size`, `manifest size`, `file count` | 512 MiB for a bundle, 256 MiB for a file, 1 GiB in all, 16 MiB for `preset.json` and 65,535 files (`project::Limits`) |
+| `font size` | 128 MiB for a face |
+| `publication bytes`, `raster pixels` | `ExportOptions`: 512 MiB for a file and 64 million pixels for an image |
+| `plate projection (64 inks)` | 64 inks in a print job |
+| `formula length`, `formula complexity`, `formula nesting` | 65,536 bytes, or a tree too deep. Not an error of the book: the source is printed, with the warning `math-error` |
+
+### Warnings: something is left out or changed
+
+| Where | Case | Code | What happens |
+| --- | --- | --- | --- |
+| Text | An unknown directive (`:::banana`) | `unknownDirective` | Its line is set as text, as in 1.x |
+| | A sign that no face has | `glyphFallback`, `glyphFallbackAt` | An empty box in the PDF |
+| | A cited key, a note or a target that does not exist | `unknownCitationKey`, `undefinedFootnote`, `unknownResourceId` | The mark is printed without what it calls. A reference prints `?` |
+| | `:::references` and `:::bibliography` in a build of the engine or the SDK without the feature `csl` | `unsupported-directive`, and `specialized-source` for the citations | The list is left out. See below |
+| | A diagram of a type that is not drawn | `diagram` | An empty box, as in 1.x |
+| | A score that nothing engraves | `score-engraving` | Empty room. The command and the feature `music` of the SDK engrave it |
+| | A part design with an element of an unknown kind | `part-element` | The element is left out |
+| | A [composed page](COMPOSITION.md#refused-or-left-as-text) without a template, or a story after its 16th page | `templateUnknown`, `frameContinuationLimit` | Text in the flow, or past the edge of its frame and off the paper |
+| Formulas | More than about 18 inferences one above another in a proof tree (21 without labels) | `math-error` | The source is printed ([ADR 442](DECISIONS.md#442-proof-trees-are-balanced-with-measured-widths-as-in-mathjax)) |
+| | A mark that MathJax does not have, or a formula that it refuses | `math-error`, `math` | The source is printed, as in 1.x |
+| Pictures | An SVG with a filter, a tile pattern, a drawing inside it, a clip of several shapes or clipped mitres, in a PDF | `pdfRasterizedSvg` | The picture is drawn as pixels |
+| | A print master that is encrypted or cannot be read | `printMasterUnreadable` | The PDF prints the preview |
+| | A picture whose file is missing, in the library | `missingImage`; `image.missing` in IDML, `pictureMissing` in Word | A grey area, an empty frame in IDML and nothing in Word ([ADR 420](DECISIONS.md#420-a-missing-picture-leaves-a-grey-area-and-the-export-goes-on)) |
+| | A Markdown image that names no picture of the book | `gfmImageUnresolved` | Left out |
+| | A film or a poster of a bundle that is missing | `bundle-video`, `bundle-poster` | Ignored |
+| PDF | Marks of a white or a varnish that the print job does not have | `finishInkDropped` | Left out |
+| | A second form field with the name of another and other settings | `pdfFieldConflict` | The first definition is kept |
+| | A form field whose font cannot go whole into the file | `pdfReadOnlyFont` | It cannot be filled in |
+| HTML, EPUB | A font without a licence to go with the file | `font-withheld` | The reader uses another face |
+| Word | A page wider or taller than 22 inches, in the facsimile | `docx.page-too-large` | The file is written, as in 1.x. Word makes the page smaller and loses drawings near its far edges |
+| | A font with PostScript outlines, a variable font without static files, or one that may not be edited | `docx.font.cff`, `docx.font.variable`, `docx.font.restricted` | The font stays out of the file |
+| | A formula that Office Math cannot hold, as one with several labels | `docxTexSource` | Its TeX stays as text |
+| | An SVG with scripts or links to other files | `picture-format`, `pictureFormat` | The picture is left out |
+| | A block without a form in Word | `docxSource` | Its Markdown stays as text |
+| JATS, BITS | A score in the text, or a comic | `jats.blockUnsupported`, `bits.blockUnsupported` | Left out |
+| | A resource without a form in the tag set | `jats.resourceUnsupported`, `bits.resourceUnsupported` | Left out, or its source as text |
+| | An index mark in a caption or in the heading of a box | `bits.indexMarkUnplaced` | The entry of the index has no pointer to it |
+| Braille | A character without a sign in the code of the book | `braille.untranslated` | Left out |
+| | An accented letter, or a sign, that the code lacks | `braille.accentDropped`, `braille.borrowedSign` | Written without the accent, or with the sign of UEB |
+| | A score, or a block such as a comic | `braille.skipped` | Left out |
+| | A formula without signs in Nemeth, a proof tree among them | `braille.mathFallback` | Its TeX in literary braille |
+| | Grade 2 in a language other than English | `braille.gradeUnavailable` | Grade 1 |
+| IDML | Text from right to left | `text.rtl` | Written from left to right. The direction is set in InDesign |
+| | Inline objects in stories that InDesign breaks, and kanbun marks | `text.inline`, `text.vertical.kunten` | Left out |
+| | A rounded table, a form field in turned text, or a table set vertically | `table.radius`, `field.rotated`, `text.vertical.table` | Square corners, a field that is not turned, and a turned table with horizontal cells |
+| Course | An exercise laid over a page, in a reflowable course | None ([ADR 373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page)) | Left out. The fixed course has it |
+
+**Can a documented directive reach `unsupported-directive`?** Not with the command, or with the SDK and its feature
+`publication`, which includes `csl` and is on by default.
+On 27 December the command read 1,164 small chapters, each with one documented directive: as written in the
+documentation, empty or never closed, and in the text, boxes, exercises, solutions, columns, parts, frames, page fences,
+modules, lists and quotations. None gave the warning.
+A build of `postext-engine` or of the SDK with `default-features = false` and without `csl` does give it, for
+`:::references` and `:::bibliography`.
 
 ## Differences with 1.x that are kept
 
@@ -85,11 +189,20 @@ mention a difference in passing may be missing here. Before the default changes,
 | --- | --- |
 | The document tree and the public chapters | [391](DECISIONS.md#391-the-tree-of-a-composed-page-describes-its-frames-in-their-own-coordinates), [406](DECISIONS.md#406-repeated-hyphens-whole-labels-and-named-places), [408](DECISIONS.md#408-where-the-document-tree-differs-from-that-of-1x), [409](DECISIONS.md#409-the-document-trees-of-the-public-chapters) |
 | Whole books, and one setting at a time | [413](DECISIONS.md#413-the-pages-of-whole-books), [415](DECISIONS.md#415-settings-are-compared-one-at-a-time) |
+| Closing bands, parts and vertical pages in small documents: a closing cut is raised again, no title is cut from its text, and a box does not run off a vertical page | [452](DECISIONS.md#452-closing-bands-parts-hidden-titles-and-vertical-pages-follow-the-page-rules-of-1x) |
+| Whole books: no column left empty when a figure moves after a page-wide box | [453](DECISIONS.md#453-whole-books-follow-1x-in-the-limits-of-their-trials-and-in-what-crosses-the-side-column) |
+| Content in frames: right-to-left and vertical frames, code that keeps its words, overflowing text that is printed | [454](DECISIONS.md#454-a-frame-of-a-composed-page-treats-each-kind-of-content-as-a-box-does) |
+| Holes: text keeps clear of them on mirrored, right-to-left and vertical pages | [455](DECISIONS.md#455-text-keeps-clear-of-holes-in-every-direction-and-wrap-gives-the-notices-of-1x) |
+| Public chapters: the closing cut that 1.x loses, round dots, measured bold words, breaks in Thai and edges of highlights | [456](DECISIONS.md#456-closing-pages-and-what-the-trees-of-the-public-chapters-record) |
+| Frames that end after a group of columns, and notes on the page of a part | [457](DECISIONS.md#457-empty-chapters-parts-listings-tables-and-groups-of-columns-are-divided-as-in-1x) |
+| Text: dates that do not exist, the replacement text of vertical lines read from the right, and links on part of an Arabic word | [458](DECISIONS.md#458-small-rules-of-the-text-follow-1x) |
+| JATS and BITS: diagrams, Markdown tables, alternate texts, macros, start numbers and versions, which 1.x loses | [459](DECISIONS.md#459-jats-and-bits-have-the-bytes-of-1x-unless-1x-loses-content) |
+| One setting: upright Arabic titles, the last band of columns made even, and balancing kept before a page-wide box | [460](DECISIONS.md#460-a-setting-changes-the-page-as-in-1x-unless-1x-breaks-its-own-rule) |
 | Text, marks and sections | 327, 328, 337, 345, 346, 347, 349, [407](DECISIONS.md#407-justified-texts-of-a-design) |
 | Notes, indexes, tables and boxes | 330, 331, 338, 340, 342 |
 | Figures, holes in the leaves and columns | 336, 341, 343, 344, [348](DECISIONS.md#348--holes-through-the-leaves-2688), [404](DECISIONS.md#404-give-a-figure-the-place-its-author-asks-for), [405](DECISIONS.md#405-figures-around-openers-page-wide-boxes-and-closing-columns) |
 | Labels, diagrams, exercises and comics | [375](DECISIONS.md#375-one-diagram-is-drawn-by-composing-a-page-of-its-own), [387](DECISIONS.md#387-the-labels-of-a-figure-on-its-picture), [421](DECISIONS.md#421-exercises-wider-than-their-box-and-typed-spaces-between-words), [428](DECISIONS.md#428-a-slip-in-a-comic-script-does-not-stop-the-book), [429](DECISIONS.md#429-links-and-steps-of-a-diagram-on-a-screen) |
-| Findings and frames of composed pages | [360](DECISIONS.md#360-overlaps-on-composed-pages-are-read-from-the-pages), [370](DECISIONS.md#370-one-list-of-findings-in-the-words-of-1x), [373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page), [390](DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs), [392](DECISIONS.md#392-a-story-of-a-frame-can-hold-pictures-and-boxes-and-still-be-fitted) |
+| Findings and frames of composed pages | [360](DECISIONS.md#360-overlaps-on-composed-pages-are-read-from-the-pages), [370](DECISIONS.md#370-one-list-of-findings-in-the-words-of-1x), [373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page), [390](DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs), [392](DECISIONS.md#392-a-story-of-a-frame-can-hold-pictures-and-boxes-and-still-be-fitted), 454, 455 and 457. [One list](COMPOSITION.md#composed-pages-beside-1x) has them all |
 | PDF, plates and pictures | [417](DECISIONS.md#417-print-pictures-keep-the-values-of-their-file), [420](DECISIONS.md#420-a-missing-picture-leaves-a-grey-area-and-the-export-goes-on), [424](DECISIONS.md#424-printed-pages-are-compared-as-pictures). The colours of vector figures in 1.x are a fault ([#2768](https://github.com/drnachio/postext/issues/2768)) |
 | Covers and command | [368](DECISIONS.md#368-the-native-command-works-on-several-books-versions-and-files-at-once), [369](DECISIONS.md#369-a-print-cover-is-a-document-that-the-engine-composes-as-any-other), [388](DECISIONS.md#388-the-tests-of-the-1x-command-run-on-the-native-one) (its note on the network is replaced by [423](DECISIONS.md#423-the-native-command-downloads-the-fonts-of-a-book)) |
 | HTML and EPUB that reflow | [354](DECISIONS.md#354-the-icon-of-a-label-tab-is-a-drawing-of-its-box-and-a-tint-is-a-color-of-the-picture), [355](DECISIONS.md#355-a-reflowable-publication-writes-the-rules-of-the-boxes-that-it-uses), [356](DECISIONS.md#356-rules-of-the-text-tables-captions-and-code-in-reflowable-publications), [357](DECISIONS.md#357-notes-generated-lists-and-marks-in-the-text-keep-their-structure-in-reflowable-books), [422](DECISIONS.md#422-words-of-svg-figures-as-outlines-in-html-and-epub), [430](DECISIONS.md#430-marks-of-the-text-in-reflowable-books-and-in-word) |
@@ -101,15 +214,17 @@ mention a difference in passing may be missing here. Before the default changes,
 ## Read a latency result
 
 p50 / p95 / p99 in ms on an Apple M4 with 32 GiB. Each row links its method.
-A result is for that kind of edit only.
+A result is for that kind of edit only, and for the engine of its day.
 
-| Edit | Time |
-| --- | --- |
-| [One sheet that stands alone](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474), 5,000 pages | 0.0343 / 0.0373 / 0.0391 |
-| [A word in balanced columns](BENCHMARKS.md#letters-in-balanced-columns-2701), 320 pages in one chapter | 0.15 / 21.42 / 21.94 |
-| [A sentence, the same book](BENCHMARKS.md#a-sentence-in-a-long-chapter-2026-12-26-2701) | 15.74 / 21.90 / 22.64 |
-| [A clause](BENCHMARKS.md#sentences-in-books-of-many-chapters-2701), 2,399 pages in 200 chapters | 0.76 / 2.51 / 4.93 |
-| [A title](BENCHMARKS.md#edits-that-change-blocks-titles-or-sheets-2701), 2,443 pages in 200 chapters with contents | 19.93 / 21.65 / 21.80 |
+| Edit | Day | Time |
+| --- | --- | --- |
+| [One sheet that stands alone](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474), 5,000 pages | 20 December | 0.0343 / 0.0373 / 0.0391 |
+| [A word in balanced columns](BENCHMARKS.md#letters-in-balanced-columns-2701), 320 pages in one chapter | 25 December | 0.15 / 21.42 / 21.94 |
+| [A sentence, the same book](BENCHMARKS.md#a-sentence-in-a-long-chapter-2026-12-26-2701) | 26 December | 15.74 / 21.90 / 22.64 |
+| [A clause](BENCHMARKS.md#sentences-in-books-of-many-chapters-2701), 2,399 pages in 200 chapters | 25 December | 0.76 / 2.51 / 4.93 |
+| [A title](BENCHMARKS.md#edits-that-change-blocks-titles-or-sheets-2701), 2,443 pages in 200 chapters with contents | 25 December | 19.93 / 21.65 / 21.80 |
+
+A sheet that has a picture with labels takes a longer way since 27 December, and it has not been timed.
 
 In the [layout worker](BENCHMARKS.md#both-engines-in-the-layout-worker-of-a-browser-2725)
 of a browser, the median letter took 2.5 to 6.5 ms with the native engine and

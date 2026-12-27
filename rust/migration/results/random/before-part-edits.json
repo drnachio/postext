@@ -1,0 +1,10 @@
+{
+ "kind": "before-part",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 863,
+ "pages": 1181,
+ "wrong": []
+}

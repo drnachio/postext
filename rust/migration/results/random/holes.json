@@ -1,0 +1,115 @@
+{
+ "kind": "holes",
+ "seed": 1,
+ "cases": 200,
+ "equal": 130,
+ "sameLook": 9,
+ "different": 61,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].blocks length",
+   "count": 17,
+   "different": 17,
+   "cases": [18, 35, 47, 49, 73, 90, 91, 93, 109, 129, 138, 140, 149, 167, 168, 174, 198],
+   "1.x": "5",
+   "native": "4"
+  },
+  {
+   "first": ".pages length",
+   "count": 11,
+   "different": 11,
+   "cases": [21, 48, 55, 69, 72, 114, 143, 144, 147, 152, 199],
+   "1.x": "2",
+   "native": "3"
+  },
+  {
+   "first": ".pages[].columns[].availableHeight differs",
+   "count": 11,
+   "different": 9,
+   "cases": [4, 12, 23, 40, 57, 63, 67, 74, 110, 124, 178],
+   "1.x": "331",
+   "native": "0"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 8,
+   "different": 8,
+   "cases": [2, 6, 127, 156, 162, 181, 183, 196],
+   "1.x": "486",
+   "native": "430"
+  },
+  {
+   "first": "1.x gives no tree error",
+   "count": 8,
+   "different": 8,
+   "cases": [14, 34, 75, 135, 158, 176, 180, 185],
+   "1.x": "does not end",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 5,
+   "different": 4,
+   "cases": [51, 87, 148, 159, 175],
+   "1.x": "342.40000000000003",
+   "native": "360"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.height differs",
+   "count": 2,
+   "different": 2,
+   "cases": [5, 26],
+   "1.x": "140",
+   "native": "160"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].bbox.width differs",
+   "count": 2,
+   "different": 0,
+   "cases": [45, 85],
+   "1.x": "378.99199999999996",
+   "native": "379.23199999999997"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].text differs",
+   "count": 2,
+   "different": 2,
+   "cases": [36, 53],
+   "1.x": "T",
+   "native": "The"
+  },
+  {
+   "first": ".contentWarnings missing",
+   "count": 1,
+   "different": 0,
+   "cases": [10],
+   "1.x": "{'resourceMoved': [{'kind': 'resourceMoved', 'resourceId': 'f0', 'emptyPx': 240,",
+   "native": "None"
+  },
+  {
+   "first": ".contentWarnings.designTextTruncated length",
+   "count": 1,
+   "different": 0,
+   "cases": [59],
+   "1.x": "1",
+   "native": "2"
+  },
+  {
+   "first": ".contentWarnings.resourceMoved length",
+   "count": 1,
+   "different": 0,
+   "cases": [42],
+   "1.x": "2",
+   "native": "1"
+  },
+  {
+   "first": ".contentWarnings.resourceMoved missing",
+   "count": 1,
+   "different": 0,
+   "cases": [30],
+   "1.x": "[{'kind': 'resourceMoved', 'resourceId': 'f0', 'emptyPx': 60, 'emptyMm': 5.1, 's",
+   "native": "None"
+  }
+ ]
+}

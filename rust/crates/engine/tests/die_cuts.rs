@@ -200,3 +200,51 @@ fn a_hole_follows_its_frame_in_an_edit() {
     }
     assert!(view.page(0).unwrap().die_cut.as_ref().unwrap().holes[0].bounds.y > 100.);
 }
+
+/// Lines stay clear of a hole on both sides of its leaf, whatever way the
+/// page is read and whichever margin its binding side has.
+#[test]
+fn text_keeps_clear_of_a_hole_in_every_direction() {
+    let text = [STORY; 9].join(" ");
+    let latin = [text.as_str(); 3].join("\n\n");
+    let own = |more: Value, wrap: Value| {
+        let mut config = cut(json!({"dieCuts":{"shapes":[{"id":"a","shape":"circle","x":px(330.),"y":px(150.),
+            "width":px(110.),"height":px(110.),"wrap":wrap}],"pages":[{"pages":"1","die":"a"}]}}));
+        config["page"]["margins"] =
+            json!({"top":px(60.),"bottom":px(60.),"left":px(40.),"right":px(90.),"mirror":true});
+        for (key, value) in more.as_object().unwrap() {
+            config[key] = value.clone();
+        }
+        config
+    };
+    for more in
+        [json!({}), json!({"direction":"rtl"}), json!({"layout":{"layoutType":"single","writingMode":"vertical-rl"}})]
+    {
+        let over = |wrap: Value| {
+            let v = view(&latin, own(more.clone(), wrap), &[]);
+            assert!(v.page_count() >= 2, "{more}");
+            let issues = v.preflight().unwrap().issues;
+            issues.iter().filter(|i| i.kind() == "dieCutText").map(|i| i.page).collect::<Vec<_>>()
+        };
+        assert_eq!(over(json!(false)), [0, 1], "{more}");
+        assert!(over(json!({"gap":px(8.)})).is_empty(), "{more}");
+    }
+}
+
+/// The rest of a paragraph can have other letter spacing beside a hole that
+/// is further down the page. It used to be sent under it without an end.
+#[test]
+fn a_paragraph_comes_to_a_hole_further_down() {
+    let words = "The bees leave the hive early and fly over the wide garden while the gardener counts them one by one \
+        until noon and writes the number in a small book kept under the bench by the door of the shed ";
+    let long = words.repeat(4);
+    let cut = |from: usize, to: usize| format!("{}.", long[from..to].trim());
+    let text = [cut(0, 570), cut(190, 760), format!("- {}\n- {}\n- In a small", cut(0, 190), cut(190, 420))];
+    let own = json!({
+        "page":{"width":px(500.),"height":px(600.),"margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(90.)}},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"textAlign":"justify"},
+        "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(330.),"y":px(490.),"width":px(70.),"height":px(60.),"leaves":2}],
+            "pages":[{"pages":"1","die":"a"}]}});
+    let v = view(&text.join("\n\n"), own, &[]);
+    assert!(v.preflight().unwrap().issues.iter().all(|i| i.kind() != "dieCutText"));
+}

@@ -1,5 +1,5 @@
 //! The columns of an open band, as the text left them.
-use super::super::{Content, Flow, Geometry, Item, Pagination, Slice};
+use super::super::{Content, Flow, Geometry, Item, Pagination, Slice, balance::End};
 
 /// The columns of the open band as the text left them, from the head of
 /// the page.
@@ -68,6 +68,26 @@ impl Flow {
             *bottom += out.heading_space.get(&(page as usize, self.band, c)).copied().unwrap_or(0.);
         }
         e
+    }
+
+    pub(super) fn short(&self, e: &Edges, items: &[Item], out: &Pagination, grid: f64) -> bool {
+        let mut columns = vec![End::default(); e.tops.len()];
+        for s in self.open_band_of(out).filter(|s| !s.floating) {
+            let boxed = matches!(items[s.item].content, Content::Inset(_));
+            columns[s.column] = End { text: true, boxed, room: e.floors[s.column] - e.ink[s.column] };
+        }
+        super::super::balance::short(&columns, grid)
+    }
+
+    /// The room that balancing added in the open band. It is not content.
+    pub(super) fn added(&self, plan: &Geometry<'_>, out: &Pagination, columns: usize) -> Vec<f64> {
+        let mut added = vec![0.; columns];
+        if !plan.levers.idle() {
+            for s in self.open_band_of(out).filter(|s| !s.floating) {
+                added[s.column] += plan.levers.added(s.item, out.before(s), s.before);
+            }
+        }
+        added
     }
 
     /// The least lines that hold what the columns hold, shared out evenly.

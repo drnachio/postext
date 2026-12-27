@@ -125,6 +125,14 @@ pub(crate) fn label_text(label: &str) -> Text {
     if input.spans.iter().any(|s| matches!(s.role, Inline::Object(..))) { Text::plain(label, 0) } else { input }
 }
 
+/// Whether the first letter of a text runs from right to left.
+fn leftward(text: &str) -> bool {
+    let class = |c| postext_bidi::class_code(u32::from(c));
+    let [left, right, arabic] = ['a', '\u{5d0}', '\u{627}'].map(class);
+    let strong = text.chars().map(class).find(|c| [left, right, arabic].contains(c));
+    strong.is_some_and(|c| c != left)
+}
+
 /// Look of a label, resolved from a chip style or by the engine.
 pub(super) struct Label<'a> {
     pub id: &'a str,
@@ -222,6 +230,12 @@ impl Composer {
                 inner.text.italic_color = c;
             }
             let input = label_text(label);
+            // A label reads in the direction of its first letter, whatever the
+            // text around it does.
+            inner.rtl = leftward(&input.value);
+            inner.arabic_numbers = false;
+            // Digits alone in a label have no script to follow.
+            inner.fallback_script = None;
             if let Some(mut line) = self.label_line(&input, &mut inner)? {
                 if let Some(pen) = look.pen.filter(|_| field.is_none()) {
                     pen.set(&mut line);

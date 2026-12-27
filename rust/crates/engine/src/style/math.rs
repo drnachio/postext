@@ -25,12 +25,12 @@ impl Default for MathStyle {
 impl MathStyle {
     pub(super) fn read(v: &Setting) -> Result<Self> {
         let scale = v["fontSizeScale"].as_f64().unwrap_or(1.);
-        if !scale.is_finite() || scale <= 0. {
+        if !scale.is_finite() || scale < 0. {
             return Err(Error::Layout("invalid math.fontSizeScale".into()));
         }
         Ok(Self {
             enabled: v["enabled"] != false,
-            font_size_scale: scale,
+            font_size_scale: scale.max(super::UNSEEN), // A zero hides the formulas.
             color: (!v["color"].is_null()).then(|| Color::read(&v["color"], Color::rgb(0, 0, 0))),
             macros: Macros::from_settings(&v["macros"]),
             display: false,

@@ -338,7 +338,7 @@ impl Log {
         if self.qualify_figures && matches!(origin.role, "caption" | "note") && entry["target"]["kind"] == "resource" {
             entry["figureChapter"] = origin.chapter.into();
         }
-        entry["text"] = Value::String(f.text);
+        entry["text"] = Value::String(crate::xml::readable(f.text));
         if !f.atoms.is_empty() {
             entry["atoms"] = Value::Array(f.atoms);
         }

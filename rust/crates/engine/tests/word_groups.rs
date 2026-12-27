@@ -40,7 +40,7 @@ fn a_passage_takes_its_style_and_shows_no_fence() {
     let styles = part(&book, Format::Docx, "word/styles.xml");
     let style = &styles[at(&styles, r#"w:styleId="PostextParaverso""#)..];
     let style = &style[..at(style, "</w:style>")];
-    assert!(style.contains(r#"<w:ind w:left="300" w:right="0" w:hanging="200"/>"#), "{style}");
+    assert!(style.contains(r#"<w:ind w:left="300" w:hanging="200"/>"#), "{style}");
     assert!(style.contains("<w:contextualSpacing/>") && style.contains(r#"<w:i w:val="1"/>"#));
 }
 #[test]

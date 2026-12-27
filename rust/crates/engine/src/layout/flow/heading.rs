@@ -43,18 +43,47 @@ pub(super) fn space_after(items: &[Item]) -> f64 {
 /// Whether something follows `last` in the text, and whether it is a title.
 /// The text of a part or of a composed page counts, as does a directive.
 pub(super) fn ahead(plan: &Geometry<'_>, last: &Item, next: Option<&Item>) -> Option<bool> {
-    let next = next?;
+    let Some(next) = next else { return parted(plan, last) };
     match &next.content {
         Content::Control(Control::Part(_) | Control::EndPart | Control::PageFence | Control::Sheets(_)) => {
-            let chapter = plan.chapters.get(last.id.chapter)?;
-            let mut rest = (last.id.index + 1..).map_while(|i| chapter.block(i));
-            let block = rest.find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))?;
-            Some(matches!(block.kind, crate::BlockKind::Heading(_)))
+            written_next(plan, last).map(titles)
         }
-        Content::Control(Control::Break { manual: false, .. }) => None,
+        Content::Control(Control::Break { manual: false, .. }) => parted(plan, last),
         Content::Control(_) => Some(false),
-        _ => Some(matches!(next.role, Role::Heading(_))),
+        _ => Some(meets(plan, last, next)),
     }
+}
+
+/// The block written after that of an item. A fence is none.
+pub(super) fn written_next<'a>(plan: &Geometry<'a>, item: &Item) -> Option<&'a crate::Block> {
+    let chapter = plan.chapters.get(item.id.chapter)?;
+    let mut rest = (item.id.index + 1..).map_while(|i| chapter.block(i));
+    rest.find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
+}
+
+pub(super) fn titles(b: &crate::Block) -> bool {
+    matches!(b.kind, crate::BlockKind::Heading(_))
+}
+
+/// Whether the next item is a title. A space written between two titles
+/// parts them, though it goes with the second one.
+pub(super) fn meets(plan: &Geometry<'_>, item: &Item, next: &Item) -> bool {
+    let space = |b: &crate::Block| matches!(&b.kind, crate::BlockKind::Directive(name) if &**name == "space");
+    matches!(next.role, Role::Heading(_))
+        && !(matches!(item.role, Role::Heading(_)) && written_next(plan, item).is_some_and(space))
+}
+
+/// The title that ends a chapter keeps the room of a text when its source goes
+/// on, as with an object that floats. A note is no part of the text.
+fn parted(plan: &Geometry<'_>, last: &Item) -> Option<bool> {
+    if !matches!(last.role, Role::Heading(_)) {
+        return None;
+    }
+    let chapter = plan.chapters.get(last.id.chapter)?;
+    let mut rest = (last.id.index + 1..).map_while(|i| chapter.block(i));
+    let block = rest
+        .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)) && b.footnote.is_none())?;
+    (!matches!(block.kind, crate::BlockKind::Heading(_))).then_some(false)
 }
 
 /// A title across the page that may stand under the text of its page. A

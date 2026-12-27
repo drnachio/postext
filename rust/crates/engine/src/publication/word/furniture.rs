@@ -2,7 +2,7 @@
 //! the receiving office application paginates the edited text.
 mod band;
 use self::band::{Band, Item, Rule};
-use super::{Result, Writer, Xml, flow::Foot, inline::text_run, twips};
+use super::{Result, Writer, Xml, columns::measure, flow::Foot, inline::text_run, twips};
 use crate::{
     Color, DesignRole, PageStyle, Rect, Styles,
     article::Front,
@@ -35,6 +35,8 @@ pub(super) struct Running<'a> {
     /// In the colours of its part.
     pub styles: Arc<Styles>,
     pub page: PageStyle,
+    /// The same with the margins that the editor is given.
+    pub poured: PageStyle,
     pub meta: &'a Value,
     pub opener: Option<DesignRole<'a>>,
     /// The side of its first page, when it is known.
@@ -197,7 +199,7 @@ impl Writer<'_> {
     ) -> Result<[Band; 2]> {
         let page = &run.page;
         let index = usize::from(page.recto(0) != recto);
-        let (sheet, trim) = (page.content_area(index), page.trim());
+        let (sheet, trim) = (run.poured.content_area(index), page.trim());
         let area = Rect { x: sheet.x - trim.x, y: sheet.y - trim.y, ..sheet };
         let blank = |header| Band::new(header, self.styles.body.rtl, page.dpi, area, page.height);
         let mut out = [blank(true), blank(false)];
@@ -331,8 +333,14 @@ impl Writer<'_> {
         // a newspaper, have those of the section that follows it. Word takes
         // them from there, and other editors from the section of the opener.
         if let Some((chapter, section)) = run.after.filter(|_| run.opener.is_some()) {
-            let next =
-                Running { chapter, styles: run.styles.clone(), page: run.page.clone(), part: run.part.clone(), ..*run };
+            let next = Running {
+                chapter,
+                styles: run.styles.clone(),
+                page: run.page.clone(),
+                poured: run.poured.clone(),
+                part: run.part.clone(),
+                ..*run
+            };
             for own in 0..2 {
                 if kinds.iter().any(|(_, b)| !b[own].is_empty()) {
                     continue;
@@ -405,22 +413,25 @@ impl Writer<'_> {
     }
 
     pub(super) fn separators(&self) -> String {
-        let sep = &self.styles.settings["footnotes"]["separator"];
-        let page = &self.styles.page;
-        let width =
-            if self.plain { 9072 } else { twips(page.width - page.margins.left - page.margins.right, page.dpi) };
-        let frac = sep["width"].as_f64().unwrap_or(0.3).clamp(0., 1.);
-        let indent = (width as f64 * (1. - frac)).round() as i64;
-        let sz = self.border_width(&sep["lineWidth"]);
-        let ink = hex(&sep["color"]);
-        let height = if self.plain { 80 } else { twips(self.styles.body.text.size * 0.4, page.dpi).max(1) };
-        let edge = if sep["enabled"] == false {
-            String::new()
+        let (sep, page) = (&self.styles.settings["footnotes"], &self.styles.page);
+        let line = &sep["separator"];
+        let paragraph = if line["enabled"] == false {
+            r#"<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>"#.to_owned()
         } else {
-            format!(r#"<w:pBdr><w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{ink}"/></w:pBdr>"#)
+            // The rule is a share of the column that the notes are set in.
+            let width = if self.plain { 9072 } else { twips(measure(page), page.dpi) };
+            let indent = width as f64 * (1. - line["width"].as_f64().unwrap_or(0.3).clamp(0.02, 1.));
+            let sz = self.border_width(&line["lineWidth"]).min(24);
+            let ink = hex(if line["color"].is_null() { &sep["color"] } else { &line["color"] });
+            let gap = crate::style::dim(&sep["spaceBelowRule"], page.dpi, self.styles.body.text.size, 0.);
+            format!(
+                r#"<w:pPr><w:pBdr><w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{ink}"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="{}" w:lineRule="exact"/><w:ind w:left="0" w:right="{}" w:firstLine="0"/></w:pPr>"#,
+                twips(gap, page.dpi).max(40),
+                indent.round() as i64,
+            )
         };
         format!(
-            r#"<w:footnote w:type="separator" w:id="-1"><w:p><w:pPr>{edge}<w:spacing w:before="0" w:after="0" w:line="{height}" w:lineRule="exact"/><w:ind w:left="0" w:right="{indent}" w:firstLine="0"/></w:pPr></w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>"#
+            r#"<w:footnote w:type="separator" w:id="-1"><w:p>{paragraph}</w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>"#
         )
     }
 }

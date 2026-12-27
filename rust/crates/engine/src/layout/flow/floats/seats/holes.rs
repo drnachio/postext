@@ -107,11 +107,14 @@ impl Live {
         let shape = outline::polygons(&path);
         let gap = hole.clearance;
         let grown = bounds.expand(gap);
-        let (top, bottom) = (seats.origin + self.sheet.top, seats.origin + depth);
+        // The head of a page of vertical text changes with its margins.
+        let columns = &holes.columns[page % 2];
+        let origin = columns.first().map_or(seats.origin, |c| c.y);
+        let (top, bottom) = (origin + self.sheet.top, origin + depth);
         if grown.bottom() <= top || grown.y >= bottom {
             return;
         }
-        for (column, frame) in holes.columns[page % 2].iter().enumerate() {
+        for (column, frame) in columns.iter().enumerate() {
             if grown.right() <= frame.x || grown.x >= frame.right() {
                 continue;
             }
@@ -124,12 +127,12 @@ impl Live {
                     let y = bounds.y + n as f64 * step;
                     let foot = (y + step).min(bounds.bottom());
                     let [left, right] = outline::extent(&shape, (y, foot))?;
-                    Some(Rect::new(left - frame.x, y - seats.origin, right - left, foot - y).expand(gap))
+                    Some(Rect::new(left - frame.x, y - origin, right - left, foot - y).expand(gap))
                 })
                 .collect();
             let wrap = Arc::new(Wrap::hole(start > end, width, gap));
             let bands = Some(bands).filter(|b| !b.is_empty());
-            self.sheet.beside.push(Beside::hole(column, (grown.y - seats.origin, grown.height), wrap, bands));
+            self.sheet.beside.push(Beside::hole(column, (grown.y - origin, grown.height), wrap, bands));
         }
     }
 

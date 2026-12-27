@@ -5,6 +5,7 @@ mod accessible;
 mod address;
 mod annotations;
 pub(crate) use annotations::{Added, added, titled};
+pub(crate) use upright::stretches;
 mod canvas;
 mod capitals;
 pub(crate) mod cell;
@@ -61,6 +62,7 @@ pub(crate) mod stacks;
 pub(crate) mod symbol;
 mod tabs;
 pub(crate) mod ties;
+mod upright;
 pub(crate) mod verse;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
@@ -537,7 +539,7 @@ impl Composer {
         if length > u32::MAX as usize || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph units"));
         }
-        if !(0.01..=1e6).contains(&style.text.size) || !(0.01..=1e6).contains(&style.text.leading) {
+        if [style.text.size, style.text.leading].iter().any(|n| crate::style::extent(*n) != Some(*n)) {
             return Err(Error::Layout("invalid font size or line height".into()));
         }
         let literal;
@@ -640,7 +642,8 @@ impl Composer {
                 // Cells space a chip as they space its words, without the
                 // least gap of its style.
                 let cells = route == cjk::Route::Cells && !fields;
-                self.input.set_chips(&chips, if cells { f64::INFINITY } else { faces.space });
+                self.input
+                    .set_chips(&chips, if cells { f64::INFINITY } else { faces.cell_space + style.text.word_spacing });
                 self.input.set_equations(&equations, widths.at(0).0);
                 self.input.set_code(&examples);
                 if !prepared

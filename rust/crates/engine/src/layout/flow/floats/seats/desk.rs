@@ -22,12 +22,12 @@ pub(super) struct Desk {
 }
 
 /// What is left of a note, from one of its lines on. It keeps the lines
-/// that it has at the width of its first column.
+/// that it has at the width of its first column, or of the part page.
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Rest {
     note: usize,
     from: usize,
-    column: usize,
+    width: usize,
 }
 
 impl Desk {
@@ -44,31 +44,52 @@ fn line_of(paragraph: Option<&Paragraph>, offset: usize) -> usize {
 }
 
 impl<'a> Seats<'a> {
-    /// A note at the width of a column.
-    fn note(&self, n: usize, column: usize) -> &'a Item {
+    /// A note at one of the widths that `slots` measures.
+    fn note(&self, n: usize, width: usize) -> &'a Item {
         let item = self.notes.list[n].item;
-        self.slots.get(&item).map_or_else(|| &self.objects[item - self.regular], |set| &set[column])
+        self.slots
+            .get(&item)
+            .map_or_else(|| &self.objects[item - self.regular], |set| set.get(width).unwrap_or(&set[0]))
+    }
+
+    /// Whether a note has other lines on a part page.
+    fn apart(&self, n: usize) -> bool {
+        self.slots.get(&self.notes.list[n].item).is_some_and(|set| set.len() > self.columns)
+    }
+
+    /// Whether the lines of a rest are too wide for a column.
+    fn exceeds(&self, rest: &Rest, column: usize) -> bool {
+        *self.widths.get(rest.width).unwrap_or(&self.widths[0]) > self.widths[column] + 0.01
     }
 }
 
 impl Live {
+    /// The width that a column of the open page gives its notes. That of a
+    /// part page comes after those of the columns.
+    fn width(&self, seats: &Seats<'_>, column: usize) -> usize {
+        if self.sheet.part { seats.columns } else { column }
+    }
+
     fn known(&self, seats: &Seats<'_>, n: usize) -> bool {
         let item = &seats.notes.list[n].item;
         self.sheet.space.noted.contains(item) || self.sheet.desk.holds(n) || self.done.noted.contains(item)
     }
 
-    /// Depth of the column under its text, down to the true foot.
+    /// Depth of the column under its text, down to the true foot. All that is
+    /// below a cut is free, though the way of a box to the grid passes it.
     fn under(&self, seats: &Seats<'_>, column: usize) -> f64 {
         let s = &self.sheet;
         let c = &s.columns[column];
-        s.height.unwrap_or(seats.height) - c.foot - s.top - c.head - c.used
+        let used = s.cut.map_or(c.used, |cut| c.used.min((cut - s.top - c.head).max(0.)));
+        s.height.unwrap_or(seats.height) - c.foot - s.top - c.head - used
     }
 
     /// What notes add to the foot of a column that has some or has none.
     fn stacked(&self, seats: &Seats<'_>, column: usize, fresh: bool, notes: &[usize]) -> f64 {
         let mut depth = 0.;
+        let width = self.width(seats, column);
         for (i, &n) in notes.iter().enumerate() {
-            let item = seats.note(n, column);
+            let item = seats.note(n, width);
             depth += if fresh && i == 0 { seats.notes.head } else { item.style.after.max(0.) };
             depth += item.height() * item.lines().max(1) as f64;
         }
@@ -115,7 +136,7 @@ impl Live {
         end: (usize, usize),
         lines: Lines<'_, '_>,
     ) -> f64 {
-        if seats.notes.is_empty() || self.sheet.part {
+        if seats.notes.is_empty() {
             return 0.;
         }
         let called = seats.notes.called(start..end.0 + 1);
@@ -142,7 +163,7 @@ impl Live {
         }
         // Under a cut the notes take the room below it first.
         let foot = self.under(seats, column);
-        let free = self.free(seats, column).min(foot);
+        let free = if self.sheet.part { foot.max(0.) } else { self.free(seats, column).min(foot) };
         (free - (foot - self.cost(seats, column, &notes)).min(free)).max(0.)
     }
 
@@ -233,28 +254,37 @@ impl Live {
         }
         let depth = self.cost(seats, column, notes);
         let waiting = !self.sheet.desk.carry.is_empty();
+        let width = self.width(seats, column);
+        let rests = notes.iter().map(|&note| Rest { note, from: 0, width });
         if !waiting && depth <= self.under(seats, column) + 0.01 {
-            let parts =
-                notes.iter().map(|&n| (Rest { note: n, from: 0, column }, seats.note(n, column).lines())).collect();
+            let parts = rests.map(|rest| (rest, seats.note(rest.note, width).lines())).collect();
             return self.stand(seats, column, parts);
         }
-        self.sheet.desk.carry.extend(notes.iter().map(|&note| Rest { note, from: 0, column }));
-        if !waiting {
+        // Notes too deep for a part page wider than the columns wait for them.
+        let differ = self.sheet.part && notes.iter().any(|&n| seats.apart(n));
+        self.sheet.desk.carry.extend(rests.map(|r| if differ { Rest { width: 0, ..r } } else { r }));
+        if !waiting && !differ {
             self.go_on(seats, column);
         }
     }
 
     /// Set as much as the columns from `column` on can hold of the notes
-    /// that go on. Returns whether anything found a place.
+    /// that go on. A column narrower than their lines takes none. Returns
+    /// whether anything found a place.
     pub(super) fn go_on(&mut self, seats: &Seats<'_>, column: usize) -> bool {
         let mut progress = false;
-        for c in column..seats.columns {
+        // A part page has one column.
+        for c in column..if self.sheet.part { 1 } else { seats.columns } {
             let room = self.under(seats, c);
             let mut before = if self.sheet.columns[c].noted.is_some() { None } else { Some(seats.notes.head) };
             let mut depth = 0.;
             let mut parts = vec![];
             while let Some(rest) = self.sheet.desk.carry.pop_front() {
-                let item = seats.note(rest.note, rest.column);
+                if seats.exceeds(&rest, c) {
+                    self.sheet.desk.carry.push_front(rest);
+                    break;
+                }
+                let item = seats.note(rest.note, rest.width);
                 let above = depth + before.take().unwrap_or(item.style.after.max(0.));
                 let left = item.lines() - rest.from;
                 let rows = note_rows(room, 0., above, item.height(), left);
@@ -271,7 +301,7 @@ impl Live {
                 self.stand(seats, c, parts);
                 progress = true;
             }
-            if seats.notes.spread || self.sheet.desk.carry.is_empty() {
+            if seats.notes.spread && progress || self.sheet.desk.carry.is_empty() {
                 break;
             }
         }
@@ -284,13 +314,13 @@ impl Live {
         let s = &mut self.sheet;
         let page = s.page.expect("an open page");
         let fresh = s.columns[column].noted.is_none();
-        let gap = |r: &Rest| seats.note(r.note, r.column).style.after.max(0.);
+        let gap = |r: &Rest| seats.note(r.note, r.width).style.after.max(0.);
         let depth = parts
             .iter()
             .enumerate()
             .map(|(i, (rest, rows))| {
                 let above = if fresh && i == 0 { seats.notes.head } else { gap(rest) };
-                above + seats.note(rest.note, rest.column).height() * (*rows).max(1) as f64
+                above + seats.note(rest.note, rest.width).height() * (*rows).max(1) as f64
             })
             .sum::<f64>();
         let bottom = s.height.unwrap_or(seats.height) - s.columns[column].foot;
@@ -308,7 +338,7 @@ impl Live {
         let mut y = floor - depth;
         for (i, (rest, rows)) in parts.into_iter().enumerate() {
             y += if fresh && i == 0 { seats.notes.head } else { gap(&rest) };
-            let depth = seats.note(rest.note, rest.column).height() * rows as f64;
+            let depth = seats.note(rest.note, rest.width).height() * rows as f64;
             let item = seats.notes.list[rest.note].item;
             s.space.placed.push(Slice {
                 item,
@@ -324,7 +354,7 @@ impl Live {
             });
             s.space.noted.insert(item);
             if let Some(set) = seats.slots.get(&item) {
-                s.space.sized.insert(item, set[rest.column].clone());
+                s.space.sized.insert(item, set.get(rest.width).unwrap_or(&set[0]).clone());
             }
             y += depth;
         }

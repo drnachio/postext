@@ -308,7 +308,7 @@ impl Floats {
         let objects = self.queue.iter().map(|e| e.item);
         let notes = self.notes.list.iter().map(|n| (n.owner, n.item));
         self.slots = widths::slots(plan, worker, items, objects, notes)?;
-        self.slots.extend(others.floated(items));
+        self.slots.extend(others.floated(items, plan.styles.page.frames(0, false).len()));
         self.alongside |= others.beside() || self.slots.values().flatten().any(|i| i.wrap().is_some());
         Ok(())
     }

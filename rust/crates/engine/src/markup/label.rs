@@ -116,7 +116,7 @@ impl Reader<'_, '_> {
 
     fn append(&self, out: &mut Builder, line: LineSpan, bytes: Range<usize>) {
         let raw = &line.slice(self.src)[bytes.clone()];
-        inline::append(out, &mut vec![], raw, self.at(line, bytes.start), &self.options);
+        inline::append_words(out, raw, self.at(line, bytes.start), &self.options);
     }
 
     fn finish(&self, out: Builder, blob: &str, words: Range<usize>, source: Range<usize>) -> FigureLabel {

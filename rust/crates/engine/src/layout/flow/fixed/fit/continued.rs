@@ -356,6 +356,7 @@ pub(super) fn paginate(
 
 fn check_overflow(input: &Prepared, layout: &Boxes, k: usize, slot: &mut BoxContent) {
     let format = &input.formats[k];
-    let capacity = room(format, layout, k);
-    slot.overflow = ((slot.used() - capacity) * format.scale).max(layout.missing(k));
+    let scale = slot.linked_scale.unwrap_or(format.scale);
+    let capacity = format.body.writing.depth(format.column_at(layout.rects[k], 0, scale));
+    slot.overflow = ((slot.used() - capacity) * scale).max(layout.missing(k));
 }

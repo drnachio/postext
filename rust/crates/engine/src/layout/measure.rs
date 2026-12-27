@@ -166,15 +166,17 @@ fn line_band(
     let leading = style.text.leading;
     let count = p.lines.len() as f64;
     let lines = f64::from(span).max(((count * leading - 0.01) / pitch).ceil()).max(1.);
-    let mut axis = |style: &ParagraphStyle| -> Result<f64> {
+    let axis = |style: &ParagraphStyle| -> Result<f64> {
         let depth = style.text.leading;
         if style.writing.vertical() {
             return Ok(depth / 2.);
         }
-        let sample = worker.mark("中", style, 1e7)?;
-        let central = sample
-            .and_then(|l| l.runs.first().map(|r| r.font))
-            .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, |font| worker.fonts().family_center(font));
+        // The centre of the family asked for, and not that of the face that
+        // lends it an ideograph.
+        let fonts = worker.fonts();
+        let central = fonts
+            .select(&style.text.family, style.text.weight, style.text.italic)
+            .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, |font| fonts.family_center(font));
         Ok(depth * 0.8 - central * style.text.size)
     };
     let centre = axis(body)? + (lines - 1.) * pitch / 2.;
@@ -549,7 +551,8 @@ fn walk(
         })
     };
     let mut local = scope(opening, section.as_deref(), palette.as_ref())?;
-    let mut sheets = Sheets::new(spill.map_or(first, |s| s.sheet), plan.main_measure, spill.is_some());
+    let mut sheets =
+        Sheets::new(spill.map_or(first, |s| s.sheet), (plan.main_measure, plan.part_measure), spill.is_some());
     let mut owner = first;
     let seen = door.map(|d| d.seen.clone()).or_else(|| plan.only.map(|o| o.seen.clone()));
     let mut seen = seen.unwrap_or_default();
@@ -574,13 +577,14 @@ fn walk(
             part_scope = None;
             local = scope(chapter, None, palette.as_ref())?;
         }
-        if chapter > 0 && !c.is_empty() && fresh_start {
+        if chapter > 0 && fresh_start {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
                 Control::Break { target: PageBreak::Page, force: false, manual: false },
                 plan.styles,
             ));
         }
+        let from = list.len();
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = again.map(Again::sheet);
         if let Some(page) = again {
@@ -588,6 +592,8 @@ fn walk(
         }
         let mut hidden_through = None;
         let mut part_end = None;
+        // The text of the part goes after its page.
+        let mut later = false;
         let mut names: Vec<Passage<'_>> = vec![];
         let mut margins = Margins::default();
         let mut lists = Lists::default();
@@ -640,11 +646,13 @@ fn walk(
             let place = active.as_ref().and_then(|p| p.colours()).unwrap_or(&local);
             let design = place.design.clone();
             let text = if framed { design.clone() } else { place.text.clone() };
-            let part = part_scope.clone().filter(|_| part_end.is_some() && active.is_none());
+            let part = part_scope.clone().filter(|_| part_end.is_some() && !later && active.is_none());
             let (story, width) = if let Some(inner) = &part {
                 let (styles, sheet) = &**inner;
                 scoped = Plan { styles, main: styles, ..*plan };
-                (&scoped, sheet.writing.measure(sheet.content_area(0)))
+                let own = || sheet.writing.measure(sheet.content_area(0));
+                // The other measures are for what its page cannot hold.
+                (&scoped, if plan.main_measure { sheets.room.rest } else { own() })
             } else {
                 scoped = Plan { styles: &text, main: &design, ..*plan };
                 (&scoped, sheets.room.measure)
@@ -707,6 +715,8 @@ fn walk(
                     let style = source.styled(&p, frame_words(plan, &scopes, frame), story.styles)?;
                     let style = printed::spaced(&p, style, scope.map_or(body, |s| &s.body));
                     print = Some((style, p.generated));
+                    lists.parted = true;
+                    lists.made = true;
                     let mut block = p.block(c.block(index).ok_or(Error::InvalidPosition)?);
                     super::symbols::attach(&mut block.text, plan.doc);
                     held = Box::new(block);
@@ -721,7 +731,10 @@ fn walk(
                         super::activities::Drawing { plan: story, worker, block: id, ex, dress, width: measure };
                     list.push(match part {
                         Part::Area(_, slot, shown) => draw.area(slot, shown, job.cancel)?,
-                        _ => draw.grid(&ex.grids[0], job.cancel)?,
+                        _ => {
+                            lists.made = true;
+                            draw.grid(&ex.grids[0], job.cancel)?
+                        }
                     });
                     lists.active = None;
                     lists.parted = true;
@@ -783,6 +796,7 @@ fn walk(
                     }
                     let (_, sheet) = part_scope.as_deref().unwrap();
                     list.append(&mut leaving);
+                    later = super::parts::owes(plan.styles, &list);
                     list.push(Item::control(id, Control::Part(sheet.clone()), plan.styles));
                     part_end = Some(end);
                     lists.active = None;
@@ -870,7 +884,8 @@ fn walk(
                 end_notes(story, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
             }
             let mut width = width;
-            if frame.is_none() && scopes.is_empty() && part_end.is_none() {
+            let flows = part_end.is_none() || later;
+            if frame.is_none() && scopes.is_empty() && flows {
                 let turns = matches!(b.kind, BlockKind::Heading(_))
                     && matches!(
                         local.text.of_in(b, &local.text.body).break_before,
@@ -895,7 +910,7 @@ fn walk(
                 }
                 width = sheets.room.measure;
             }
-            let plan = entered.as_ref().filter(|_| part_end.is_none() && frame.is_none()).unwrap_or(story);
+            let plan = entered.as_ref().filter(|_| flows && frame.is_none()).unwrap_or(story);
             let measure = frame.map_or(width, |f| f.measure);
             let column_measure = if frame.is_some() { width } else { measure };
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
@@ -957,7 +972,7 @@ fn walk(
                     names.pop();
                     if let Some((scope, outer)) = scopes.pop() {
                         scope.close(&mut list, Some(index));
-                        lists = outer;
+                        lists = lists.leave(outer);
                     }
                     if scopes.is_empty() && active.is_none() {
                         list.append(&mut leaving);
@@ -995,7 +1010,7 @@ fn walk(
                     if let Some((scope, outer)) = scopes.pop() {
                         scope.append_statement(Some(id), plan, worker, &mut list, diagnostics)?;
                         scope.close(&mut list, Some(index));
-                        lists = outer;
+                        lists = lists.leave(outer);
                     }
                     if scopes.is_empty() && active.is_none() {
                         list.append(&mut leaving);
@@ -1277,7 +1292,7 @@ fn walk(
                             .last()
                             .map(|(scope, _)| &scope.lists)
                             .or_else(|| frame.and_then(|f| f.lists(plan.styles))),
-                        area: source.area_next(),
+                        area: source.ends_list(),
                         held: !scopes.is_empty() || frame.is_some(),
                     },
                     Arc::make_mut(&mut style),
@@ -1315,7 +1330,7 @@ fn walk(
                         sheets.room.wide
                     } else if frame.is_none()
                         && scopes.is_empty()
-                        && part_end.is_none()
+                        && flows
                         && sheets.room.side_text
                         && verse.is_none()
                         && super::flow::turns::eligible(&semantic)
@@ -1505,14 +1520,17 @@ fn walk(
             if settles && sheet {
                 list.append(&mut leaving);
             }
-            list.push(Item {
-                skip: 0.,
-                id,
-                role: semantic,
-                style,
-                anchor: b.attrs.get("id").map(|s| s.as_str().into()),
-                content,
-            });
+            // The box of a listing without a line stands empty.
+            if listing.is_none() || b.text.original(0) != Some(0) {
+                list.push(Item {
+                    skip: 0.,
+                    id,
+                    role: semantic,
+                    style,
+                    anchor: b.attrs.get("id").map(|s| s.as_str().into()),
+                    content,
+                });
+            }
             if settles {
                 list.append(&mut leaving);
                 due = None;
@@ -1603,6 +1621,9 @@ fn walk(
             let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
             end_notes(&set, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
         }
+        if fresh_start && list.len() >= from {
+            leaf(plan, chapter, from, &mut list);
+        }
         if spill.is_some() || plan.only.is_some_and(|o| o.ends(chapter, &mut list)) {
             sheets.within(list.len());
             break;
@@ -1620,6 +1641,17 @@ fn walk(
     work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
     Ok(Some(sheets.runs(list)))
+}
+
+/// A chapter that prints nothing still has a page. The breaks and the page
+/// numbers it asks for have no text to act on.
+fn leaf(plan: &Plan<'_>, chapter: usize, from: usize, list: &mut Vec<Item>) {
+    let idle =
+        |i: &Item| matches!(i.content, Content::Control(Control::Break { .. } | Control::Skip(_) | Control::Number(_)));
+    if list[from..].iter().all(idle) {
+        list.truncate(from);
+        list.push(Item::control(BlockId { chapter, index: 0 }, Control::Leaf, plan.styles));
+    }
 }
 
 /// The lines of a verse that one line was too short for are read as one.

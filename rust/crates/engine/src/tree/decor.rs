@@ -54,7 +54,10 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, placed: &PlacedLine, tex
     let (bands, marks) = (line.highlights(), line.marks());
     // 1.x writes them only when the links of the book have a line of their own.
     let links = if underlined(sheet.book) { line.link_underlines() } else { vec![] };
-    if bands.is_empty() && marks.is_empty() && links.is_empty() {
+    // The rules over emphasised words, after those that join characters in kanbun.
+    let kunten = line.kunten().iter().filter(|k| k.rule.is_some()).count();
+    let over: Vec<_> = line.overlines().skip(kunten).collect();
+    if bands.is_empty() && marks.is_empty() && links.is_empty() && over.is_empty() {
         return;
     }
     let frame = Frame::new(sheet, placed);
@@ -66,7 +69,7 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, placed: &PlacedLine, tex
         }
         out.set("highlights", list);
     }
-    if !marks.is_empty() {
+    if !marks.is_empty() || !over.is_empty() {
         let mut list = vec![];
         for kind in marks.chunk_by(|a, b| a.kind == b.kind) {
             let at = list.len();
@@ -74,6 +77,18 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, placed: &PlacedLine, tex
             if frame.mirrored() {
                 list[at..].reverse();
             }
+        }
+        let at = list.len();
+        list.extend(over.iter().map(|rule| {
+            let b = frame.local(rule.bounds(line));
+            let mut out = Record::default();
+            out.set("kind", "line").set("x", b.x).set("y", b.center().y).set("length", b.width);
+            out.set("thickness", rule.thickness);
+            out.some("color", (rule.color != ink).then(|| hex(rule.color)));
+            Value::from(out)
+        }));
+        if frame.mirrored() {
+            list[at..].reverse();
         }
         out.set("marks", list);
     }

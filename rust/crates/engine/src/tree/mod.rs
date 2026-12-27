@@ -7,6 +7,7 @@ mod annotation;
 mod block;
 mod cell;
 pub(crate) use block::style as style_of;
+pub(crate) use cell::lengthened;
 mod chip;
 mod comic;
 mod composed;
@@ -15,6 +16,7 @@ mod drawing;
 mod frame;
 mod held;
 mod ink;
+mod joined;
 mod label;
 mod line;
 mod marks;
@@ -31,7 +33,7 @@ use crate::{Color, Rect, Snapshot, TextStyle, Transform, style::figures, vdt::Pa
 use value::{Map, Value, json};
 
 /// A record with only the fields that it has.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Record(Map);
 
 impl Record {
@@ -177,9 +179,14 @@ impl Snapshot {
             *own = all;
         }
         let front = crate::article::Front::new(self.document(), first, &self.styles().locale);
-        for key in ["title", "subtitle", "author", "publishDate"] {
-            if metadata.get(key).is_some() {
-                metadata[key] = front.text(key).into_owned().into();
+        for key in crate::article::PRINTED {
+            let Some(value) = metadata.get(key) else { continue };
+            let text = front.text(key);
+            // A field that has no text is left out.
+            if text.is_empty() && value.as_str().is_none() {
+                metadata.as_object_mut().into_iter().for_each(|m| _ = m.shift_remove(key));
+            } else {
+                metadata[key] = text.into_owned().into();
             }
         }
         out.set("metadata", metadata);
@@ -227,7 +234,7 @@ impl Snapshot {
         self.sheet_tree(index).map(Into::into)
     }
 
-    fn sheet_tree(&self, index: usize) -> Option<Value> {
+    pub(crate) fn sheet_tree(&self, index: usize) -> Option<Value> {
         Some(page::write(self, self.page(index)?, &block::Names::of(self)))
     }
 }

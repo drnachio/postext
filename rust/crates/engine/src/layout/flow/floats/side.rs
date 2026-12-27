@@ -221,6 +221,7 @@ fn boundary(item: &Item) -> bool {
             c,
             Control::Break { target: PageBreak::Page | PageBreak::Odd | PageBreak::Even, .. }
                 | Control::PageFence
+                | Control::Leaf
                 | Control::Sheets(_)
                 | Control::Comic { .. }
                 | Control::Part(_)

@@ -151,3 +151,52 @@ fn an_em_space_between_the_words_to_find_is_a_word_space() {
     let texts: Vec<_> = found.map(|f| f.details["text"].as_str().unwrap().replace('\u{2003}', " ")).collect();
     assert_eq!(texts, ["TAIN RIVER", "LAKE FOR-", "EST VAL-", "LEY OCEAN", "DESERT IS-"]);
 }
+
+/// The rows that an exercise prints in its two columns, and whether each
+/// divides a word.
+fn columns(pair: &str, locale: &str) -> Vec<(String, bool)> {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let text = format!(":::exercise{{type=match}}\nJoin.\n\n- {pair}\n:::\n");
+    let chapters = vec![Chapter::new("0.md", "Chapter", text)];
+    let book = engine.compose(&Document::book("Test", locale, chapters, narrow()).unwrap()).unwrap();
+    let page = book.page(0).unwrap();
+    let lines = page.fragments.iter().flat_map(|f| f.lines.iter());
+    let cells = lines.filter(|l| matches!(l.role, postext_engine::vdt::LineRole::Cell(..)));
+    cells.map(|l| (l.text().to_owned(), l.line.word_divided.is_some())).collect()
+}
+
+#[test]
+fn a_column_to_join_divides_its_words_as_the_original_engine_does() {
+    // The hyphen of a word is no place to end its line, and only a syllable
+    // brings one of its own. The rows of 1.x.
+    let rows = columns("two three-four -> well-known-hyphenated-word", "en");
+    let whole = ["two", "four", "rd"];
+    let texts: Vec<_> = rows.iter().map(|r| &*r.0).collect();
+    assert_eq!(texts[..3], ["two", "three", "-four"], "{rows:?}");
+    assert_eq!(texts[3..], ["well-", "kno", "wn-", "hy-", "phe", "nate", "d-wo", "rd"], "{rows:?}");
+    assert!(rows.iter().all(|(t, cut)| *cut != whole.iter().any(|w| t.ends_with(w))), "{rows:?}");
+    // Ideographs part anywhere, which divides no word.
+    let rows = columns("吾輩は猫である名前はまだ無いどこで生れたか -> 猫", "ja");
+    assert!(rows.len() > 2 && rows.iter().all(|r| !r.1), "{rows:?}");
+}
+
+#[test]
+fn a_pair_without_a_right_side_keeps_both_dots() {
+    let dots = |pair: &str| {
+        let mut engine = Engine::new();
+        engine.register_font("EB Garamond", ROMAN).unwrap();
+        let text = format!(":::exercise{{type=match}}\nJoin.\n\n- one -> uno\n- {pair}\n:::\n");
+        let chapters = vec![Chapter::new("0.md", "Chapter", text)];
+        let book = engine.compose(&Document::book("Test", "en", chapters, json!({})).unwrap()).unwrap();
+        let page = book.page(0).unwrap();
+        let tables = page.fragments.iter().filter_map(|f| match f.object.as_deref() {
+            Some(postext_engine::vdt::Object::Table(t)) => t.answer.clone(),
+            _ => None,
+        });
+        // The curves of the circles.
+        tables.map(|a| format!("{a:?}").matches("Cubic").count()).sum::<usize>()
+    };
+    assert!(dots("owl -> x") > 0);
+    assert_eq!(dots("owl ->"), dots("owl -> x"));
+}

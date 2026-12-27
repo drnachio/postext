@@ -8,7 +8,11 @@ use crate::{
     runtime::Job,
     vdt::LineRole,
 };
-use std::{cell::Cell, collections::BTreeMap, sync::Arc};
+use std::{
+    cell::Cell,
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 /// The main column, when the columns of the page differ and all take text.
 pub(super) fn main_column(styles: &crate::Styles) -> Option<Vec<bool>> {
@@ -30,10 +34,33 @@ pub(super) fn parted(styles: &crate::Styles, items: &[Item]) -> Option<f64> {
     if styles.settings["parts"]["breakAfter"]["enabled"] != false {
         return None;
     }
-    let sheet = items.iter().find_map(|i| match &i.content {
+    let sheet = items.iter().find_map(opens)?;
+    differing(styles, sheet)
+}
+
+fn opens(item: &Item) -> Option<&Arc<crate::PageStyle>> {
+    match &item.content {
         Content::Control(Control::Part(sheet)) => Some(sheet),
         _ => None,
-    })?;
+    }
+}
+
+/// The measure of a part page that text stands in. What it cannot hold goes
+/// on in the columns.
+fn written(styles: &crate::Styles, items: &[Item]) -> Option<f64> {
+    let sheet = items
+        .windows(2)
+        .find_map(|w| opens(&w[0]).filter(|_| !matches!(w[1].content, Content::Control(Control::EndPart))))?;
+    differing(styles, sheet)
+}
+
+/// The measure of the part pages that paragraphs and notes stand in.
+pub(super) fn taken(styles: &crate::Styles, items: &[Item]) -> Option<f64> {
+    parted(styles, items).or_else(|| written(styles, items))
+}
+
+/// The measure of a sheet, unless every column has it.
+fn differing(styles: &crate::Styles, sheet: &crate::PageStyle) -> Option<f64> {
     let measure = sheet.writing.measure(sheet.content_area(0));
     let page = &styles.page;
     let frames = page.frames(0, styles.body.rtl);
@@ -71,6 +98,36 @@ fn follows(work: &Working<'_>, item: &Item, ending: bool) -> bool {
         }
 }
 
+/// Whether the page of a part may not hold the objects in its text. The rest
+/// of a box goes on in the columns.
+fn crowded(work: &Working<'_>, run: &Run) -> bool {
+    if written(&run.styles, &run.items).is_none() {
+        return false;
+    }
+    let (mut depth, mut room, mut boxed) = (0., f64::INFINITY, false);
+    for item in &run.items {
+        match &item.content {
+            Content::Control(Control::Part(sheet)) => {
+                // The title and the notes take some of the page.
+                room = sheet.writing.depth(sheet.content_area(0)) / 2.;
+                (depth, boxed) = (0., false);
+            }
+            Content::Control(Control::EndPart) => room = f64::INFINITY,
+            _ if room.is_finite() => {
+                depth += item.style.before + item.height() * item.lines() as f64 + item.style.after;
+                let object = follows(work, item, false);
+                boxed |= object;
+                // One that floats never stands on this page.
+                if boxed && depth > room || object && item.floats().is_some() {
+                    return true;
+                }
+            }
+            _ => (),
+        }
+    }
+    false
+}
+
 /// Measure the runs that need it for the main column, or for their part
 /// pages, as well.
 pub(in crate::layout) fn measure(
@@ -80,8 +137,10 @@ pub(in crate::layout) fn measure(
     work: &Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<()> {
+    let deep = runs.iter().map(|r| crowded(work, r)).collect::<Vec<_>>();
     let differs = |r: &Run| main_column(&r.styles).is_some() || parted(&r.styles, &r.items).is_some();
-    if !runs.iter().any(|r| differs(r) && r.items.iter().any(|i| follows(work, i, ending(&r.styles)))) {
+    let asks = |r: &Run| differs(r) && r.items.iter().any(|i| follows(work, i, ending(&r.styles)));
+    if !deep.contains(&true) && !runs.iter().any(asks) {
         return Ok(());
     }
     let plan = Plan { main_measure: true, ..*plan };
@@ -89,25 +148,84 @@ pub(in crate::layout) fn measure(
     scratch.heading_positions.clone_from(&work.heading_positions);
     let wide = measuring::all(&plan, worker, &mut vec![], &mut Statistics::default(), &mut scratch, job)?;
     if wide.len() == runs.len() {
-        for (run, wide) in runs.iter_mut().zip(wide) {
-            if differs(run) {
+        for ((run, wide), &deep) in runs.iter_mut().zip(wide).zip(&deep) {
+            if deep || differs(run) {
                 run.wide = wide.items;
             }
         }
     }
+    // The first list holds the part page when the columns are alike.
+    let both = runs
+        .iter()
+        .zip(&deep)
+        .map(|(r, &deep)| main_column(&r.styles).is_some() && (deep || parted(&r.styles, &r.items).is_some()))
+        .collect::<Vec<_>>();
+    if both.contains(&true) {
+        let plan = Plan { part_measure: true, ..plan };
+        let own = measuring::all(&plan, worker, &mut vec![], &mut Statistics::default(), &mut scratch, job)?;
+        if own.len() == runs.len() {
+            for ((run, own), _) in runs.iter_mut().zip(own).zip(both).filter(|(_, both)| *both) {
+                run.parted = own.items;
+            }
+        }
+    }
+    for (run, _) in runs.iter_mut().zip(deep).filter(|(_, deep)| *deep) {
+        loosen(work, run);
+    }
     Ok(())
 }
 
+/// A box in a part that no column holds whole breaks wherever it stands.
+fn loosen(work: &Working<'_>, run: &mut Run) {
+    let page = &run.styles.page;
+    let room = page.writing.depth(page.content_area(0));
+    let ending = ending(&run.styles);
+    let tall = |i: &Item| matches!(&i.content, Content::Inset(f) if f.keep) && i.height() > room;
+    let mut names = BTreeSet::new();
+    for list in [&run.wide, &run.parted] {
+        names.extend(named(work, list.iter().cloned(), ending).filter(|(_, i)| tall(i)).map(|(name, _)| name));
+    }
+    if names.is_empty() {
+        return;
+    }
+    let mut seen = BTreeMap::new();
+    let mut part = false;
+    for item in &mut run.items {
+        match &item.content {
+            Content::Control(Control::Part(_)) => part = true,
+            Content::Control(Control::EndPart) => part = false,
+            _ => (),
+        }
+        if !follows(work, item, ending) {
+            continue;
+        }
+        let name = next_name(&mut seen, item);
+        if part
+            && names.contains(&name)
+            && let Content::Inset(frame) = &mut item.content
+        {
+            Arc::make_mut(frame).keep = false;
+        }
+    }
+}
+
 type Name = (BlockId, Option<Arc<str>>, usize);
+type Seen = BTreeMap<(BlockId, Option<Arc<str>>), usize>;
+
+fn next_name(seen: &mut Seen, item: &Item) -> Name {
+    let n = seen.entry((item.id, item.anchor.clone())).or_default();
+    *n += 1;
+    (item.id, item.anchor.clone(), *n)
+}
 
 /// The objects of a list, each with a name that keeps when they move.
-fn named<'a>(work: &'a Working<'_>, items: Vec<Item>, ending: bool) -> impl Iterator<Item = (Name, Item)> + 'a {
-    let mut seen = BTreeMap::<(BlockId, Option<Arc<str>>), usize>::new();
-    items.into_iter().filter(move |i| follows(work, i, ending)).map(move |item| {
-        let n = seen.entry((item.id, item.anchor.clone())).or_default();
-        *n += 1;
-        ((item.id, item.anchor.clone(), *n), item)
-    })
+fn named<'a>(
+    work: &'a Working<'_>,
+    items: impl IntoIterator<Item = Item> + 'a,
+    ending: bool,
+) -> impl Iterator<Item = (Name, Item)> + 'a {
+    let mut seen = Seen::new();
+    items.into_iter().filter(move |i| follows(work, i, ending)).map(move |item| (next_name(&mut seen, &item), item))
 }
 
 /// The objects as the wide column or a part page takes them, by their place among the items.
@@ -117,35 +235,65 @@ pub(super) struct Others {
     /// The part page that is open, when text goes on in it.
     pub part: Cell<Option<u32>>,
     items: BTreeMap<usize, Arc<Item>>,
+    /// The same at the measure of the part page, where it is a third one.
+    /// What stands in a part has that of its page already. These are for the
+    /// columns that its rest goes on in.
+    parted: BTreeMap<usize, Arc<Item>>,
+    inside: BTreeSet<usize>,
 }
 
 impl Others {
-    pub fn new(plan: &Plan<'_>, work: &Working<'_>, items: &[Item], wide: Vec<Item>) -> Self {
+    pub fn new(plan: &Plan<'_>, work: &Working<'_>, items: &[Item], wide: Vec<Item>, parted: Vec<Item>) -> Self {
         if wide.is_empty() {
             return Self::default();
         }
         let columns = main_column(plan.styles).unwrap_or_default();
         let ending = ending(plan.styles);
         let mut found = named(work, wide, ending).collect::<BTreeMap<_, _>>();
-        let mut seen = BTreeMap::<(BlockId, Option<Arc<str>>), usize>::new();
-        let mut list = BTreeMap::new();
-        for (i, item) in items.iter().enumerate().filter(|(_, item)| follows(work, item, ending)) {
-            let n = seen.entry((item.id, item.anchor.clone())).or_default();
-            *n += 1;
-            if let Some(other) = found.remove(&(item.id, item.anchor.clone(), *n))
-                && other.role == item.role
-            {
-                list.insert(i, Arc::new(other));
+        let mut own = named(work, parted, ending).collect::<BTreeMap<_, _>>();
+        let mut seen = Seen::new();
+        let (mut list, mut parted) = (BTreeMap::new(), BTreeMap::new());
+        // What floats stands after the text in the list.
+        let mut parts = BTreeMap::new();
+        let mut open = None;
+        for item in items {
+            match &item.content {
+                Content::Control(Control::Part(_)) => open = Some(item.id),
+                Content::Control(Control::EndPart) => parts.extend(open.take().map(|from| (from, item.id))),
+                _ => (),
             }
         }
-        Self { wide: columns, part: Cell::new(None), items: list }
+        let mut inside = BTreeSet::new();
+        for (i, item) in items.iter().enumerate().filter(|(_, item)| follows(work, item, ending)) {
+            if parts.range(..=item.id).next_back().is_some_and(|(_, end)| item.id < *end) {
+                inside.insert(i);
+            }
+            let name = next_name(&mut seen, item);
+            for (found, list) in [(&mut found, &mut list), (&mut own, &mut parted)] {
+                if let Some(other) = found.remove(&name).filter(|o| o.role == item.role) {
+                    list.insert(i, Arc::new(other));
+                }
+            }
+        }
+        Self { wide: columns, part: Cell::new(None), items: list, parted, inside }
     }
 
     /// The item at the measure of a column of a page, unless that is its
     /// first one.
     pub fn at(&self, index: usize, (page, column): (u32, u32)) -> Option<&Arc<Item>> {
-        let differs = || self.part.get() == Some(page) || self.wide.get(column as usize) == Some(&true);
-        self.items.get(&index).filter(|_| differs())
+        self.choice(index, (page, column)).and_then(|own| self.set(index, own))
+    }
+
+    /// Which of the other measures a column of a page gives an item.
+    pub fn choice(&self, index: usize, (page, column): (u32, u32)) -> Option<bool> {
+        let part = self.part.get() == Some(page);
+        let main = self.wide.get(column as usize) == Some(&true);
+        if self.inside.contains(&index) { (!part).then_some(!main) } else { (part || main).then_some(part) }
+    }
+
+    /// The item from the first list, or from the second if it is there.
+    pub fn set(&self, index: usize, part: bool) -> Option<&Arc<Item>> {
+        self.parted.get(&index).filter(|_| part).or_else(|| self.items.get(&index))
     }
 
     pub fn wide(&self, index: usize) -> Option<&Arc<Item>> {
@@ -157,11 +305,16 @@ impl Others {
         self.items.values().any(|i| i.wrap().is_some())
     }
 
-    /// The floating objects at the measure of each column.
-    pub fn floated(&self, items: &[Item]) -> impl Iterator<Item = (usize, Vec<Arc<Item>>)> {
-        let list = self.items.iter().filter(|_| !self.wide.is_empty());
-        list.filter(|(_, item)| item.floats().is_some()).map(|(&i, other)| {
-            let first = Arc::new(items[i].clone());
+    /// The floating objects at the measure of each of `columns`.
+    pub fn floated(&self, items: &[Item], columns: usize) -> impl Iterator<Item = (usize, Vec<Arc<Item>>)> {
+        let alike = self.wide.is_empty();
+        let list = self.items.iter().filter(move |(i, _)| !alike || self.inside.contains(i));
+        list.filter(|(_, item)| item.floats().is_some()).map(move |(&i, other)| {
+            if alike {
+                return (i, vec![other.clone(); columns]);
+            }
+            let own = self.parted.get(&i).filter(|_| self.inside.contains(&i));
+            let first = own.cloned().unwrap_or_else(|| Arc::new(items[i].clone()));
             (i, self.wide.iter().map(|&w| if w { other.clone() } else { first.clone() }).collect())
         })
     }

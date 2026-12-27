@@ -78,6 +78,69 @@ Each shorter way checks its own conditions and gives up when one is not met.
 [14,840 edits](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs)
 were compared with a new composition, and the pages were the same.
 
+## Composed pages beside 1.x
+
+State of 27 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the
+reasons and the counts. Where 1.x is at fault, its issue is named if there is one.
+
+### Different on purpose
+
+| What | Native engine | 1.x | Decision |
+| --- | --- | --- | --- |
+| Ink that covers a justified line | The width that is painted | The width before justification ([#2755](https://github.com/drnachio/postext/issues/2755)) | [360](DECISIONS.md#360-overlaps-on-composed-pages-are-read-from-the-pages), 390 |
+| Pictures and turned elements of a design in the overlap notices | Read where they are painted, also in vertical text | Sides exchanged on a vertical page | 360 |
+| The page named in a finding | That of the book | That of the chapter | [370](DECISIONS.md#370-one-list-of-findings-in-the-words-of-1x) |
+| An exercise without an answer, laid over a page | The finding has its page | No page | [373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page) |
+| Answer fields over a turned frame | Turned around the corner of their box | Moved by the place of the box too ([#2756](https://github.com/drnachio/postext/issues/2756)) | 373 |
+| `frame-overflow` | An extra notice, not given beside `floatShrunk` | Does not exist | 373 |
+| A frame that goes on with the text of another frame of its stack | Takes the height of the text that is left | No height, and the text is cut | [390](DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs) |
+| The size offered for a short frame of a group | Tried with the same change in the settings, so it is the one the author gets | Tried in that frame only | 390 |
+| An empty frame cut by a neighbour | Lists the steps of its group | Lists none | 390 |
+| The page number in a mark on the half that crosses the fold | The final one | The one guessed before the pages were counted | [391](DECISIONS.md#391-the-tree-of-a-composed-page-describes-its-frames-in-their-own-coordinates) |
+| `vertical-lr` in a frame | Followed | Ignored | 391 |
+| Pieces of a line, face names, the numbers of blocks after a list of contents, `declaredRect` in a grid with a limited height, repeated anchors | Other values in the tree, with the same place on the page | | 391 |
+| Smaller pictures | Reported only for a frame that has pictures to make smaller | Also for tables and for pictures in a box (#2755) | [392](DECISIONS.md#392-a-story-of-a-frame-can-hold-pictures-and-boxes-and-still-be-fitted) |
+| A story right after a group of columns | The frame can end there | Never ends there, and shrinks the text of the next page | 392, 457 |
+| A frame read from the right | Captions, notes, contents and index rows start at the right | At the left | [454](DECISIONS.md#454-a-frame-of-a-composed-page-treats-each-kind-of-content-as-a-box-does) |
+| A vertical frame on a horizontal page | Pictures and tables stand upright, and anchors are where they are on the page | Turned, with anchors elsewhere | 454 |
+| Scores and verse in a frame that shrinks, a formula beside an obstacle | Smaller, centred again and set in the room that is left | Kept as they were | 454 |
+| A design in a frame | Measured in the writing mode of its frame | Not measured in that mode | 454 |
+| Text that overflows a frame | Printed, as far as the paper goes | Some of it is not | 454 |
+| An author's column break in a box that goes on to the next page | Opens one page | Opened 18 | 454 |
+| Code that goes on in a narrower frame | Broken again, with every word | Loses words | 454 |
+| `:::space` in a divided story | Kept once | Kept under each part | [457](DECISIONS.md#457-empty-chapters-parts-listings-tables-and-groups-of-columns-are-divided-as-in-1x) |
+| The rest of a story when the last frame of an added page takes nothing | More pages open | Printed past the frame | 457 |
+
+Two rules look like faults and are those of 1.x: in a frame, an object with `wrap` has no text beside it, and frames do
+not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-in-every-direction-and-wrap-gives-the-notices-of-1x)).
+
+### Still different, and work to do
+
+- **Groups of `:::columns` in linked frames.** Between a quarter and a third of the random stories differ in more than the
+  source ranges they record. Columns that run beside each other stay together between frames (457).
+- **A table too large for a vertical frame** settles on another scale (454).
+- **Small values of narrow justified lines** in frames: their tracking (391).
+- **Random frames.** 1,224 of 1,400 frames with content chosen at random have the tree of 1.x. The other 176 were not put
+  in a list by cause (454).
+- **Not compared yet:** a jump to a named page together with a change of template, a spread and modules that flow. Each of
+  them is tested alone, in `tests/fixed_jumps.rs`, `fixed_templates.rs`, `fixed_transfers.rs` and `fixed_modules.rs`. The nine
+  pages from InDesign files were last compared on 22 December, before many changes of the layout.
+
+### Refused, or left as text
+
+| Case | Message or code | What happens |
+| --- | --- | --- |
+| A page fence without a template, or with one that does not exist | `templateUnknown` | Its content is set in the flow, as in 1.x |
+| A template that extends itself | `templateExtendsCycle` | The template is dropped and the content of its pages is set in the flow |
+| A box that holds a page fence | `page-in-callout` | The content stays in the box |
+| A story too long for its frame, which does not go on elsewhere | `frameOverflow` | Printed past the edge, down to the end of the paper, and the rest is lost. The message says that it is cut at the foot of the frame |
+| A story longer than 16 pages after its own | `frameContinuationLimit` | The last frame prints what is left past its edge, down to the end of the paper, and the rest is lost. The message says that it is cut at the foot of the frame. A program can ask for more with `ContinuationPolicy` |
+| `continueIn` that names a page that is missing or comes earlier | `continueTargetMissing` | The rest goes on in added pages |
+| Too many repeated items or modules on a page | `limit exceeded: page grid items`, `page grid expansion` or `page module expansion` | Error |
+| A page without width, height or resolution ([460](DECISIONS.md#460-a-setting-changes-the-page-as-in-1x-unless-1x-breaks-its-own-rule)) | `invalid setting: …` | Error, where 1.x wrote columns of negative width |
+
+The general limits are in [STATUS.md](STATUS.md#what-the-native-engine-refuses-or-leaves-to-1x).
+
 ## Kernels
 
 Shaping, measure, bidi, hyphenation, word segmentation, kashida, line breaking

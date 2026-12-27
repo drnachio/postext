@@ -36,7 +36,7 @@ fn publish() -> Result<Vec<u8>> {
 }
 ```
 
-Run the [complete in-memory example](examples/native.rs) with
+Run the [complete in-memory example](https://github.com/drnachio/postext/blob/develop/packages/postext-rust/examples/native.rs) with
 `cargo run --no-default-features --features publication,bundled-fonts --example native`
 from the SDK directory. It round-trips the project, receives provisional
 pages, previews an edit, asks for highlights, visits drawing commands,
@@ -83,6 +83,49 @@ output, font indices and page handles are local to the build or snapshot.
 Read the [native guide](https://github.com/drnachio/postext/blob/develop/rust/crates/engine/README.md)
 and [coverage notes](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md)
 before switching production jobs.
+
+## Formats and features
+
+State of 27 December 2026. "Yes" means that the engine writes it and that tests cover it, not that every file is the
+same as in 1.x. The last column says what is missing or was not checked.
+
+| Format or feature | 1.x | Native | Checked with | Limits of the native engine |
+| --- | --- | --- | --- | --- |
+| PDF, tagged, with links and outlines | Yes | Yes | Poppler, PyMuPDF, veraPDF | Not tried in Acrobat or with a screen reader |
+| PDF/A-1a, 1b, 2a, 2b, 2u, 3a, 3b, 3u, 4 and 4f | Yes | Yes | veraPDF: 590 of 591 public books in 2u and in 4, one small book in the others | One book uses signs that its font lacks |
+| PDF/UA-1 and PDF/UA-2 | Yes | Yes | veraPDF: 590 of 591 books in each | The same book. A program cannot judge the reading order or the alternate texts |
+| PDF/X-1a:2003 and PDF/X-4 | Yes | Yes | The checker of this project | No outside PDF/X tool has read the files. Other PDF/X standards are refused |
+| Marks, plates, special inks, ICC and preflight | Yes | Yes | Plates of one book separated with Ghostscript, stored ICC samples | |
+| Print masters (a PDF in the place of a picture) | Yes | Yes | Tests | A master that is encrypted or cannot be read prints its preview, with a warning |
+| PDF forms with calculations | Yes | Yes | Forms of 1.x | No scripts in PDF/A |
+| `--validate` in the command | Yes | No | | Unknown option, exit status 2. Run veraPDF on the file |
+| Print covers, jackets and endpapers | Yes | Yes | Stored covers of 1.x | |
+| Pages as PNG, JPEG and WebP | Yes | Yes | Tests, and 3,144 pages compared as pictures with 1.x | WebP is lossless, without a quality setting |
+| Pages as SVG, from the command | No, only diagrams | Yes | Tests | |
+| HTML with fixed pages, also with several versions (`--switcher`) | Yes | Yes | The tests of the 1.x command | Each page is a drawing with its text over it, with the class names of 1.x and [other elements](https://github.com/drnachio/postext/blob/develop/rust/migration/DECISIONS.md#445-fixed-html-has-the-structure-of-1x-over-the-drawn-page) |
+| HTML that reflows, from the command | No | Yes | Tests | |
+| EPUB, fixed and reflowable | Yes | Yes | EPUBCheck: 591 of 591 books in each | Not tried on reading devices |
+| Kindle panel view of comics | Option of the library | Option of the library | EPUBCheck | Not seen on a Kindle |
+| Word: semantic, formatted and facsimile | Yes | Yes | LibreOffice | Not opened in Microsoft Word. Word cannot hold a page over 22 inches, and the file says so with a warning |
+| Edits made in Word, back into the book | Yes | Yes | 248 books without edits, and random edits in 230 | Some edits of boxes, tables and stanzas give [another result](https://github.com/drnachio/postext/blob/develop/rust/migration/DECISIONS.md#403-the-import-of-a-word-file-changes-whole-paragraphs-of-the-source) |
+| IDML for InDesign, with versions | Yes | Yes | 19 files with the 10,189 parts of 1.x | [Not opened in InDesign](https://github.com/drnachio/postext/issues/2774). Text from right to left needs its direction set there |
+| IDML import, as a new book | Yes | Yes | 168 cases equal to 1.x | INDD files are refused |
+| JATS 1.3 and 1.4, BITS 2.1 and 2.2, with the PMC, SciELO, MECA and Crossref options | Yes | Yes | Official DTDs of JATS 1.4 and BITS 2.2 on the samples, and 1.x on 577 books | Comics and scores are left out, with a warning |
+| SCORM 1.2 and 2004 | Library | Library and command | Official schemas, and the player of 1.x in a test | Not tried in a real LMS |
+| Exercises answered on screen (HTML, EPUB, SCORM) | Yes | Yes | Tests | |
+| Braille, BRF and PEF: UEB, Spanish and French | Yes | Yes | 3,240 translations equal to 1.x | PEF not checked with its schema. Comics and scores are left out, with a warning |
+| Formulas in Nemeth braille | Yes, from a speech engine | Yes, from the code of 2022 | Every difference with 1.x has a rule | [No certified transcriber](https://github.com/drnachio/postext/issues/2773) has read the rules. A proof tree stays as TeX |
+| Comics in facsimile Word and in IDML | No | Yes | Tests | Sound effects are upright in both, and have no halo in Word |
+| SVG pictures with scripts | Written, without a notice | In PDF, images and fixed pages | Tests | Reflowable EPUB and courses, and IDML, stop with an error. Word leaves the picture out, with a warning |
+
+**When a PDF profile cannot be met.** An unknown value of `--pdfa`, `--pdfua` or `--pdfx` ends the command with status 2
+and no file. In the settings of the book, an unknown PDF/A or PDF/UA profile is left out with a warning, and an unknown
+PDF/X standard stops the export. For two profiles that exclude each other, the file follows the nearest one and gives a
+warning, as in 1.x. With `pdfGeneration.archive.onConflict` set to `"error"` the export stops in both cases.
+
+[Every refusal, limit and warning](https://github.com/drnachio/postext/blob/develop/rust/migration/STATUS.md#what-the-native-engine-refuses-or-leaves-to-1x) is listed
+with its message, and so are the
+[differences with 1.x that are kept](https://github.com/drnachio/postext/blob/develop/rust/migration/STATUS.md#differences-with-1x-that-are-kept).
 
 ## Native executable
 
@@ -179,8 +222,7 @@ The commands are `info`, `check`, `config`, `design`, `build`, `diff`,
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The 24 commands of
 1.x are here, and `scorm` and `pef` besides. The option `--validate` is not here, because it starts
-veraPDF and this program starts no other one, and the markup of
-`html --switcher` is different. The command rejects unknown options with
+veraPDF and this program starts no other one. The command rejects unknown options with
 exit status 2. A
 failed operation returns 1. A problem selected by `--strict` or
 `--fail-on` returns 3 and retains the output. For machine use, `--json`
@@ -237,7 +279,7 @@ Use `--no-include-source` when distributing a reading copy. This does
 not remove visible text or document properties. Use `--no-embed-fonts`
 to omit font binaries. Semantic files never embed them. The other
 designs use permitted static TrueType faces available to the session.
-See the [in-memory Word API](../../rust/crates/engine/README.md#select-word-fonts-in-memory)
+See the [in-memory Word API](https://github.com/drnachio/postext/blob/develop/rust/crates/engine/README.md#select-word-fonts-in-memory)
 for the two permission checks.
 
 Use `postext-native import-docx manuscript.docx -o book.postext --report`
@@ -390,9 +432,8 @@ based on old Adobe software do not have, and the command says so.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default is
-still the 1.x command. Of the 116 tests of that command that can run on
-another program, 114 pass on this one. The other two read the markup of
-`html --switcher`.
+still the 1.x command. The 116 tests of that command that can run on
+another program pass on this one.
 Native publication and quality coverage are recorded in the
 [conformance log](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md).
 

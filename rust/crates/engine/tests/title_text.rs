@@ -103,3 +103,39 @@ fn a_text_is_cut_at_its_box_only_when_it_asks_for_that() {
         assert!(found.iter().all(|h| (h - 12.).abs() < 0.01), "{found:?}");
     }
 }
+
+/// The rows of a text 90 pixels wide, and whether each divides its last word.
+fn narrow(text: &str, hyphenate: bool) -> Vec<(String, bool)> {
+    let place = json!({"anchor":{"to":"container","edge":"top-left"},"size":{"width":px(90.)}});
+    let own = json!({"hyphenate": hyphenate, "placement": place});
+    rows(&titled(own, text)).iter().map(|l| (l.text().to_owned(), l.line.word_divided.is_some())).collect()
+}
+
+#[test]
+fn a_word_wider_than_its_title_is_cut_as_in_the_original_engine() {
+    let check = |text: &str, expected: &[(&str, bool)]| {
+        let expected: Vec<_> = expected.iter().map(|(t, d)| (t.to_string(), *d)).collect();
+        assert_eq!(narrow(text, true), expected, "{text}");
+    };
+    // The hyphens, dashes and slashes of the word are no places to cut.
+    check("well-known-hyphenated-word", &[("well-known-", true), ("hyphen-", true), ("ated-word", false)]);
+    check(
+        "https://example.org/very/long/path",
+        &[("https://ex-", true), ("am-", true), ("ple.org/very/", true), ("long/path", false)],
+    );
+    // A no-break space is, before any syllable.
+    check(
+        "Fig.\u{a0}internationalization\u{a0}33",
+        &[("Fig.", false), ("internation-", true), ("alization\u{a0}33", false)],
+    );
+    // Without hyphens it parts between letters.
+    assert!(narrow("internationalization", false).iter().all(|(t, _)| !t.contains('-')));
+}
+
+#[test]
+fn a_thai_title_ends_its_lines_where_its_words_end() {
+    let rows = narrow("ภาษาไทยเป็นภาษาที่มีระดับเสียงของคำแน่นอนหรือวรรณยุกต์", true);
+    let words = ["ภาษา", "ไทย", "เป็น", "ที่", "มี", "ระดับ", "เสียง", "ของ", "คำ", "แน่นอน", "หรือ", "วรรณยุกต์"];
+    assert!(rows.len() > 1 && rows.iter().all(|r| !r.1), "{rows:?}");
+    assert!(rows.iter().all(|(t, _)| words.iter().any(|w| t.ends_with(w))), "{rows:?}");
+}

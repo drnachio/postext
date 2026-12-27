@@ -1,0 +1,27 @@
+{
+ "kind": "foot-boxes",
+ "seed": 1,
+ "cases": 200,
+ "equal": 197,
+ "sameLook": 2,
+ "different": 1,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".warnings missing",
+   "count": 2,
+   "different": 0,
+   "cases": [11, 136],
+   "1.x": "[{'kind': 'calloutOverflow', 'pageIndex': 1, 'columnIndex': 0, 'sourceStart': 65",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 1,
+   "different": 1,
+   "cases": [121],
+   "1.x": "162.5",
+   "native": "339.58333333333337"
+  }
+ ]
+}

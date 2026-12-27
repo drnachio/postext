@@ -3,7 +3,9 @@ use super::{
     Record, Sheet,
     annotation::Marks,
     block::{face, faced},
-    cell, chip, hex, math,
+    cell, chip, hex,
+    joined::Word,
+    math,
 };
 use crate::paragraph::{Cell, Chip, chip::label_text, decor::marked_by_style, joins};
 use crate::tree::value::{Value, json};
@@ -84,13 +86,17 @@ impl Spaces {
         };
         let apart = |r: &GlyphRun| look(r) != (false, false) || span(r).is_some_and(|s| style.character(s).is_some());
         if spaced.iter().any(|(r, _)| apart(r)) {
-            let own = |r: &GlyphRun| Some((r.glyphs.start, natural_space(book, style, span(r), look(r))?));
+            // The words tell their slant: a label stands upright in italics.
+            let word = |r: &GlyphRun| line.runs.iter().find(|w| w.span == r.span && !w.space && !w.script_size);
+            let slant = |r: &GlyphRun| word(r).map(|w| w.italic).or(look(r).1.then_some(true));
+            let own =
+                |r: &GlyphRun| Some((r.glyphs.start, natural_space(book, style, span(r), (look(r).0, slant(r)))?));
             let own: Vec<_> = spaced.iter().filter_map(|(r, _)| own(r)).collect();
             if own.len() == spaced.len() {
                 if tracked.is_some() {
                     // Its spaces are set as those of the plain words are.
                     let (r, n) = spaced[0];
-                    let plain = natural_space(book, style, None, (false, false));
+                    let plain = natural_space(book, style, None, (false, None));
                     out.slack = plain.map_or(0., |w| painted(line, r, ' ') / n as f64 / out.ratio - w);
                 } else {
                     let room = spaced.iter().zip(&own).map(|((r, n), (_, w))| painted(line, r, ' ') - w * *n as f64);
@@ -138,14 +144,20 @@ fn lettered(text: &Text, span: &Span, at: usize) -> bool {
 }
 
 /// The width of a space in a paragraph, in an emphasis or in a named style.
-fn natural_space(book: &Snapshot, style: &ParagraphStyle, span: Option<&Span>, look: (bool, bool)) -> Option<f64> {
+/// `look` is bold and, where it is known, the slant.
+fn natural_space(
+    book: &Snapshot,
+    style: &ParagraphStyle,
+    span: Option<&Span>,
+    look: (bool, Option<bool>),
+) -> Option<f64> {
     let named = span.and_then(|s| style.character(s));
     let (bold, italic) = look;
     let base = &style.text;
     let family = named.and_then(|n| n.family.as_deref()).unwrap_or(&base.family);
     let size = named.and_then(|n| n.size).map_or(base.size, |s| s.pixels(base.size));
     let weight = if bold { base.bold_weight } else { named.and_then(|n| n.weight).unwrap_or(base.weight) };
-    let italic = italic || base.italic || named.is_some_and(|n| n.italic);
+    let italic = italic.unwrap_or(base.italic || named.is_some_and(|n| n.italic));
     let tracking = named.and_then(|n| n.tracking).map_or(base.tracking, |s| s.pixels(size));
     let more = named.and_then(|n| n.word_spacing).map_or(0., |s| s.pixels(size));
     let face = book.fonts().get(book.fonts().select(family, weight, italic)?)?;
@@ -174,7 +186,7 @@ pub(super) fn tightened(book: &Snapshot, line: &Line, text: &Text, style: &Parag
         if count > 0 {
             let span = run.span.and_then(|n| text.spans.get(n as usize));
             let look = span.map(|s| (s.marks.bold, s.marks.italic)).unwrap_or_default();
-            own += natural_space(book, style, span, look)? * count as f64;
+            own += natural_space(book, style, span, (look.0, look.1.then_some(true)))? * count as f64;
             set += painted(line, run, ' ');
         }
     }
@@ -299,6 +311,7 @@ pub(super) fn write(
         Parted::No => words_of,
     };
     let verse = placed.role == LineRole::Body && sheet.book.block(f.block).is_some_and(|b| b.verse);
+    let mut joined: Option<Word> = None;
     let mut done = 0;
     for (n, &run) in runs.iter().enumerate() {
         if n < done {
@@ -352,17 +365,15 @@ pub(super) fn write(
                 let marks_of = run.span.and_then(|n| text?.spans.get(n as usize)).map(|s| &s.marks);
                 segment.flag("bold", marks_of.is_some_and(|m| m.bold));
                 segment.flag("italic", marks_of.is_some_and(|m| m.italic));
-                // The code is composed apart. Among words that run to the left it
-                // is one step in, unless a sign at its edge goes with them.
+                let from = marks.plain(line.text[..example.text.start].utf16_len());
+                let code = &line.text[example.text.clone()];
                 if style.rtl {
-                    let code = &line.text[example.text.clone()];
-                    let own = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
-                    let inside = own(code.chars().next()) && own(code.chars().next_back());
-                    if inside && !code.chars().any(leftward) {
-                        segment.set("level", 2);
-                    } else {
-                        segment.set("rtl", true);
-                    }
+                    let level = match text {
+                        Some(text) => chip::level(text, from..from + code.utf16_len(), style),
+                        None => 1,
+                    };
+                    segment.flag("rtl", level & 1 == 1);
+                    segment.some("level", (level > 1).then_some(level));
                 } else if run.level > 1 {
                     segment.set("level", run.level);
                 }
@@ -370,10 +381,8 @@ pub(super) fn write(
                 segment.set("width", example.frame.advance());
                 segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
                 if let Some(text) = text {
-                    let at = marks.plain(line.text[..example.text.start].utf16_len());
-                    let end = at + line.text[example.text.clone()].utf16_len();
                     segment.some("href", run.hyperlink(text));
-                    passages(&mut segment, text, at..end, true, style);
+                    passages(&mut segment, text, from..from + code.utf16_len(), true, style);
                 }
                 out.push(segment);
                 pens.push(example.start);
@@ -408,7 +417,9 @@ pub(super) fn write(
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
         }
         // The letter above a group of the index has a face of its own.
-        if head > line.plain.start && look.0.shift_remove("bold").is_some() {
+        if head > line.plain.start
+            && ["bold", "italic"].iter().filter(|key| look.0.shift_remove(key).is_some()).count() > 0
+        {
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
         }
         let glyphs = &line.glyphs[run.glyphs.clone()];
@@ -431,8 +442,11 @@ pub(super) fn write(
             }
             if let Some(equation) = &run.equation {
                 segment.set("kind", "math").set("mathRender", math::write(equation, style.math.color));
-                // The formula has no face of its own.
+                // The formula has no face of its own, and its colour is in its drawing.
                 segment.0.shift_remove("fontString");
+                if Some(run.color) == style.math.color {
+                    segment.0.shift_remove("color");
+                }
             }
             if let Some(chip) = run.chip.as_ref().filter(|_| !(line.cells && run.space)) {
                 let span = run.span.and_then(|n| text?.spans.get(n as usize));
@@ -493,6 +507,7 @@ pub(super) fn write(
             continue;
         }
         let mut start = at;
+        let ends = at + words.utf16_len();
         let parts = marks.cut(words, at).into_iter().flat_map(|part| {
             let from = marks.plain(start);
             start += part.utf16_len();
@@ -539,16 +554,22 @@ pub(super) fn write(
             // A listing keeps its spaces within the words.
             // The room before the number of an entry is a label.
             let pad = entry && from == 0 && piece == " ";
-            let space = piece == " " && !code && !pad;
+            // A blank in the number of a note keeps its own width.
+            let number = matches!(piece, " " | "\u{a0}") && text.is_some_and(|t| t.numbered(from));
+            let space = piece == " " && !code && !pad && !number;
             // An em space parts a box from what follows it.
             let after = piece == "\u{2003}" && n > 0 && runs[n - 1].chip.is_some();
             let tab = words == "\t";
-            let blank = space || after || tab || wide && piece.chars().all(spacious) || row && piece == LABEL_SPACE;
+            let blank =
+                space || number || after || tab || wide && piece.chars().all(spacious) || row && piece == LABEL_SPACE;
             let mut segment = Record::default();
             segment.set("kind", if blank { "space" } else { "text" }).set("text", piece);
             let label = spaces.label.filter(|_| piece == LABEL_SPACE);
             segment.set("width", if space { spaces.width(run, width) } else { label.unwrap_or(width) });
             segment.0.extend(look.0.clone());
+            if number {
+                ["script", "baselineShift"].iter().for_each(|key| _ = segment.0.shift_remove(key));
+            }
             if let Some(text) = text {
                 let first = text.spans.get(text.spans.partition_point(|s| s.range.end <= from));
                 let first = first.filter(|s| s.range.contains(&from));
@@ -622,6 +643,26 @@ pub(super) fn write(
             segment.flag("stacked", shares);
             let rule = line.tabs().iter().find(|t| tab && t.offset == from).and_then(ruled);
             let Some([before, rule, after]) = rule else {
+                // The letters of a word join over a change of style.
+                let touches = |r: &&GlyphRun| r.text.start == run.text.end && !run.space && !r.space;
+                // Those of small capitals are measured alone in 1.x.
+                let small = text.and_then(|t| {
+                    let i = t.spans.partition_point(|s| s.range.end <= from);
+                    t.spans.get(i).filter(|s| s.range.start <= from)
+                });
+                let small = small.is_some_and(|s| s.marks.small_caps);
+                let part = (!small && (joined.is_some() || at == ends && runs.get(n + 1).is_some_and(touches)))
+                    .then(|| Word::new(out.len(), from..stop, &segment))
+                    .flatten();
+                if let (Some(word), Some(part)) = (joined.as_mut(), &part)
+                    && word.join(part, &segment, &mut out)
+                {
+                    let last = out.len() - 1;
+                    word.write(&mut out[last], text, style);
+                    pens[last] = pen.min(pens[last]);
+                    continue;
+                }
+                joined = part;
                 out.push(segment);
                 pens.push(pen);
                 continue;
@@ -685,16 +726,12 @@ fn ruled(tab: &crate::TabPlacement) -> Option<[(f64, f64); 3]> {
 fn closed(line: &Line, text: Option<&Text>) -> bool {
     let last = line.runs.iter().rev().find(|r| !r.text.is_empty());
     let span = last.filter(|_| line.last).and_then(|r| text?.spans.get(r.span? as usize));
-    let words = || {
-        let mut own = line.runs.iter().filter(|r| r.span == last.and_then(|l| l.span));
-        let (first, last) = (own.next(), own.next_back());
-        first
-            .zip(last)
-            .is_some_and(|(a, b)| line.text[a.text.start.min(b.text.start)..a.text.end.max(b.text.end)].contains(' '))
-    };
     span.zip(text).is_some_and(|(s, text)| match &s.role {
         // One of several words follows the text as it is.
-        Inline::Mark(name) => name.as_ref() == "proof-end" && !words(),
+        Inline::Mark(name) => {
+            name.as_ref() == "proof-end"
+                && !text.value.encode_utf16().skip(s.range.start).take(s.range.len()).any(|u| u == u16::from(b' '))
+        }
         Inline::Math(_) => text.original_range(s.range.clone()).is_some_and(|r| r.is_empty()),
         _ => false,
     })
@@ -758,7 +795,9 @@ fn noted(
     let words: String = runs[..count].iter().map(|r| &placed.line.text[r.text.clone()]).collect();
     out.set("kind", "text").set("text", words);
     out.set("width", runs[..count].iter().map(|r| r.advance).sum::<f64>());
-    out.0.extend(look(sheet, placed, first, text, style).0);
+    // A call with a stop runs as the text around it does.
+    let outer = runs[..count].iter().min_by_key(|r| r.level).unwrap_or(&first);
+    out.0.extend(look(sheet, placed, outer, text, style).0);
     out.0.shift_remove("scriptContext");
     out.some("lang", span.attrs.get("lang").map(String::as_str));
     Some((out, count))
@@ -805,7 +844,7 @@ fn pieces<'a>(
         &t.spans[from..to.max(from)]
     });
     // Most words are one piece.
-    let whole = |c: char| c == ' ' || c == '\u{2002}' || wide && spacious(c);
+    let whole = |c: char| matches!(c, ' ' | '\u{a0}' | '\u{2002}') || wide && spacious(c);
     if near.len() < 2 && !words.contains(whole) {
         return vec![words];
     }
@@ -821,7 +860,9 @@ fn pieces<'a>(
     // Such a space is a letter of the label of a reference.
     let joined = |at: usize| {
         let refers = |s: &&Span| matches!(s.role, Inline::Reference(_)) && s.range.contains(&at);
-        text.zip(spans().find(refers)).is_some_and(|(t, s)| lettered(t, s, at))
+        // So is one of a caesura.
+        let gap = |s: &&Span| matches!(&s.role, Inline::Mark(name) if &**name == "fixed-gap") && s.range.contains(&at);
+        spans().any(|s| gap(&s)) || text.zip(spans().find(refers)).is_some_and(|(t, s)| lettered(t, s, at))
     };
     let mut out = vec![];
     let (mut from, mut at) = (0, start);
@@ -831,6 +872,7 @@ fn pieces<'a>(
     for (i, c) in words.char_indices() {
         let kind = match c {
             ' ' if !joined(at) => 1,
+            '\u{a0}' if text.is_some_and(|t| t.numbered(at)) => 1,
             '\u{2002}' if entry => 2,
             c if wide && spacious(c) => 3,
             _ => 0,
@@ -860,10 +902,6 @@ fn directs(c: char) -> bool {
 }
 
 /// A letter that is written to the left.
-fn leftward(c: char) -> bool {
-    matches!(postext_bidi::class_code(c as u32), postext_bidi::R | postext_bidi::AL)
-}
-
 /// The spaces of a set width where a line can end.
 fn spacious(c: char) -> bool {
     matches!(c, '\u{2000}'..='\u{2006}' | '\u{2008}'..='\u{200a}' | '\u{205f}')
@@ -948,7 +986,7 @@ fn owned(
     }
     if let Some(tracking) = named.and_then(|n| n.tracking) {
         let size = named.and_then(|n| n.size).map_or(style.text.size, |s| s.pixels(style.text.size));
-        out.set("tracking", tracking.pixels(size) - style.text.tracking);
+        out.some("tracking", Some(tracking.pixels(size) - style.text.tracking).filter(|n| *n != 0.));
     }
 }
 
@@ -1005,12 +1043,20 @@ pub(super) fn look(
         || run.weight != base.weight
             && span.is_none_or(|s| s.marks.bold || run.weight == base.bold_weight && s.marks.character.is_none());
     // Letters without a slanted face are set in the bold one for emphasis.
-    let heavy = bold && run.weight != base.weight && !run.italic && !base.italic;
+    let other = style.emphasis != crate::Emphasis::Italic;
+    let heavy = bold && run.weight != base.weight && (other || !run.italic && !base.italic);
     let heavy = heavy && span.is_some_and(|s| s.marks.italic && !s.marks.bold);
     let bold = bold && !heavy;
     // The slant of a named style is no emphasis either.
     let slanted = span.is_some_and(|s| !s.marks.italic && style.character(s).is_some_and(|c| c.italic));
-    let italic = heavy || run.italic != base.italic && !slanted;
+    // Nor is an Arabic word that stands in a slanted text.
+    let plain = |s: &Span| !s.marks.italic || style.emphasis != crate::Emphasis::Italic;
+    let stands = base.italic && !run.italic && span.is_none_or(plain);
+    let mut italic = heavy || run.italic != base.italic && !slanted && !stands;
+    // Emphasis that is no slant is told by the marks of the author.
+    if let Some(span) = span.filter(|_| other) {
+        italic = span.marks.italic;
+    }
     out.flag("bold", bold).flag("italic", italic);
     let mut ink = if bold {
         base.bold_color
@@ -1028,14 +1074,15 @@ pub(super) fn look(
     if let Some(text) = text {
         out.some("href", run.hyperlink(text));
     }
-    // A joint without ink has no need of the face that knows it.
-    let joint = |c| matches!(c, '\u{2060}'..='\u{2064}' | '\u{feff}' | '\u{200b}'..='\u{200f}');
+    // A joint or a tab has no ink, and no need of the face that knows it.
+    let joint = |c| matches!(c, '\t' | '\u{2060}'..='\u{2064}' | '\u{feff}' | '\u{200b}'..='\u{200f}');
     let words = &line.text[run.text.clone()];
     let bare = run.font != run.asked && !words.is_empty() && words.chars().all(joint);
     let asked = bare.then(|| GlyphRun { font: run.asked, ..run.clone() });
     let shown = asked.as_ref().unwrap_or(run);
-    let weight = if bold { base.bold_weight } else { base.weight };
-    if !faced(sheet.book, shown, base, weight, base.italic != italic) {
+    let heavy = bold || italic && style.emphasis == crate::Emphasis::Bold;
+    let weight = if heavy { base.bold_weight } else { base.weight };
+    if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other)) {
         out.set("fontString", face(sheet.book, shown));
     }
     let lowered = span.is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "sub"));
@@ -1055,7 +1102,8 @@ pub(super) fn look(
     }
     // The digits between ideographs are always shaped so. A wide space has
     // no ink that depends on it.
-    if let Some(script) = run.script_context.filter(|_| !line.cells && !words.trim().is_empty()) {
+    let call = span.is_some_and(|s| matches!(s.role, Inline::Footnote(_) | Inline::Reference(_)));
+    if let Some(script) = run.script_context.filter(|_| !line.cells && !call && !words.trim().is_empty()) {
         let script = if &script == b"Zyyy" { b"Hani" } else { &script };
         out.some("scriptContext", std::str::from_utf8(script).ok());
     }

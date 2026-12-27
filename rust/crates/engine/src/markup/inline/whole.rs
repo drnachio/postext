@@ -37,11 +37,6 @@ impl Within<'_> {
         let next = self.all.partition_point(|piece| piece.end <= at);
         self.all.get(next).is_some_and(|piece| (self.at..=at).contains(&piece.start))
     }
-
-    /// Whether `marks` is in these words, outside the pieces.
-    pub fn shows(self, words: &str, marks: &str) -> bool {
-        words.match_indices(marks).any(|(i, _)| !self.holds(i))
-    }
 }
 
 impl Reader<'_, '_> {

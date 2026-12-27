@@ -97,7 +97,12 @@ impl crate::Snapshot {
             });
             let Some(table) = table else { continue };
             let points = 72. / self.styles().page.dpi;
-            let middle = |c: &crate::vdt::Cell| (c.bounds.center().y - table.bounds.y) * points;
+            // The rows of vertical text stand one at the left of the other.
+            let turned = self.styles().page.writing.vertical();
+            let middle = |c: &crate::vdt::Cell| {
+                let at = c.bounds.center();
+                points * if turned { table.bounds.right() - at.x } else { at.y - table.bounds.y }
+            };
             let rows: Vec<_> = table.cells.iter().filter(|c| c.column == 0).map(middle).collect();
             if rows.len() == grid.rows {
                 out["grids"][n]["rowsPt"] = json!(rows);

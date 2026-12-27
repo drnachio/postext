@@ -1,0 +1,19 @@
+{
+ "kind": "before-part",
+ "seed": 1,
+ "cases": 200,
+ "equal": 198,
+ "sameLook": 2,
+ "different": 0,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 2,
+   "different": 0,
+   "cases": [32, 139],
+   "1.x": "108.33333333333333",
+   "native": "81.24999999999999"
+  }
+ ]
+}

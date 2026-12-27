@@ -2,7 +2,7 @@
 //! end of its style scope and can start on a preceding parity blank.
 mod art;
 mod number;
-use super::Plan;
+use super::{Content, Control, Item, Plan};
 use crate::utf16::Utf16 as _;
 use crate::{Block, BlockId, Error, Page, Part, Result, Styles};
 #[cfg(feature = "publication")]
@@ -10,6 +10,24 @@ pub(super) use art::row_look;
 pub(super) use art::{Opening, design_rows, verso};
 use std::collections::BTreeMap;
 use std::sync::Arc;
+
+/// Whether a part that starts here comes under the break of the one before
+/// it. Its page has the title alone, and its text follows in the columns.
+pub(super) fn owes(styles: &Styles, list: &[Item]) -> bool {
+    let waits = |i: &&Item| {
+        matches!(
+            i.content,
+            Content::Control(
+                Control::Part(_) | Control::Skip(_) | Control::Number(_) | Control::Break { manual: true, .. }
+            )
+        )
+    };
+    styles.settings["parts"]["breakAfter"]["enabled"] != false
+        && match list.iter().rev().find(|i| !waits(i)) {
+            Some(item) => matches!(item.content, Content::Control(Control::EndPart)),
+            None => styles.start.after_part,
+        }
+}
 
 pub(crate) fn hidden(styles: &Styles, b: &Block) -> bool {
     styles.settings["parts"]["page"] == false

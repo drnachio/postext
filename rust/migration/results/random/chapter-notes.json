@@ -1,0 +1,43 @@
+{
+ "kind": "chapter-notes",
+ "seed": 1,
+ "cases": 200,
+ "equal": 179,
+ "sameLook": 11,
+ "different": 10,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 9,
+   "different": 0,
+   "cases": [1, 20, 27, 47, 82, 120, 130, 139, 145],
+   "1.x": "20.83333333333333",
+   "native": "41.66666666666667"
+  },
+  {
+   "first": ".pages[].columns[].blocks length",
+   "count": 6,
+   "different": 6,
+   "cases": [41, 77, 124, 127, 133, 138],
+   "1.x": "1",
+   "native": "2"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.height differs",
+   "count": 4,
+   "different": 2,
+   "cases": [40, 76, 88, 106],
+   "1.x": "41.66666666666666",
+   "native": "54.16666666666668"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 2,
+   "different": 2,
+   "cases": [98, 189],
+   "1.x": "489.82939632545947",
+   "native": "448.1627296587928"
+  }
+ ]
+}

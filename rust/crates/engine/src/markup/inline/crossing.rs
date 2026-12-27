@@ -2,7 +2,7 @@
 //! text and reads the emphasis of what is left. A text in which one crosses
 //! the other is read here in the same way: the brackets of each link become
 //! two marks, and the address leaves the text. Source positions stay exact.
-use super::{Format, Inline, Reader, close, directed, flanks, gfm, pairs, units};
+use super::{Format, Inline, Reader, close, flanks, gfm, pairs, units};
 use postext_parse::arena::OPT_GFM;
 
 const OPEN: char = '\u{e1a3}';
@@ -130,7 +130,7 @@ impl Reader<'_, '_> {
             }
             let whole = match c {
                 // The words of a directive are read.
-                ':' if directed(tail, before) => {
+                ':' => {
                     let name = tail[1..].bytes().take_while(u8::is_ascii_alphabetic).count();
                     tail[1 + name..].starts_with('[').then_some(name + 2)
                 }
@@ -184,16 +184,16 @@ impl Reader<'_, '_> {
             '<' if self.opts.has(OPT_GFM) => gfm::autolink(tail).map(|found| found.2),
             // The attributes of the words before it.
             '{' if before == Some(']') => self.find(tail, '}').map(|end| end + 1),
-            ':' if directed(tail, before) => {
+            ':' => {
                 let name = tail[1..].split(|c: char| !c.is_ascii_alphabetic()).next().unwrap_or_default();
                 let (rest, from) = (&tail[1 + name.len()..], 1 + name.len());
                 if matches!(name, "ref" | "swatch") && rest.starts_with('{') {
                     return self.find(rest, '}').map(|end| from + end + 1);
                 }
-                // Its words are an object, or a note about the text.
-                let object = matches!(name, "chip" | "conum" | "swatch" | "icon" | "index" | "anchor" | "ref");
-                if matches!(name, "chip" | "conum" | "index") && rest.starts_with('[') {
-                    return pairs::label(rest, name != "index", &mut self.fuel).map(|end| from + end + 1);
+                // Its words are an object.
+                let object = matches!(name, "chip" | "conum" | "swatch" | "icon" | "ref");
+                if matches!(name, "chip" | "conum") && rest.starts_with('[') {
+                    return pairs::label(rest, &mut self.fuel).map(|end| from + end + 1);
                 }
                 if object { close(rest, '[', ']', &mut self.fuel).map(|end| from + end + 1) } else { None }
             }

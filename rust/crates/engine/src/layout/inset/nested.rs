@@ -213,6 +213,8 @@ impl Frame {
         let direct = self.local_cut(a.row, local_room, fit);
         let first = self.branches.partition_point(|b| b.row < direct.unwrap_or(a.row));
         let last = self.branches.partition_point(|b| b.row <= fit);
+        // A cut that parts a line of code stands behind every other one.
+        let mut poor = None;
         for b in self.branches[first..last].iter().rev() {
             let child = &self.children[b.child];
             let frame = child.frame();
@@ -223,10 +225,15 @@ impl Frame {
             let y = if start.row > 0 && b.row == a.row { 0. } else { origin.offset(self.prefix[b.row] + child.before) };
             let left = room - self.decorated(start.row, y + self.onward.height);
             if let Some(end) = frame.partial_cut(from, left, full) {
-                return Some(end.shifted(b.start + end.row));
+                let end = end.shifted(b.start + end.row);
+                if !self.poor(end.row) {
+                    return Some(end);
+                }
+                poor.get_or_insert(end);
             }
         }
-        direct.map(|row| Cursor::at(self.expanded(row)))
+        let direct = direct.map(|row| Cursor::at(self.expanded(row)));
+        direct.filter(|at| poor.is_none() || !self.poor(at.row)).or(poor)
     }
 
     pub fn pieces(&self, span: Span) -> impl Iterator<Item = super::Piece<'_>> {

@@ -87,18 +87,26 @@ pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
     Ok(())
 }
 
+/// The moment that a reproducible build sets, in seconds.
+fn epoch() -> Result<Option<u64>> {
+    let read = |raw: String| raw.parse().map_err(|_| Failure::usage("Invalid SOURCE_DATE_EPOCH"));
+    std::env::var("SOURCE_DATE_EPOCH").ok().map(read).transpose()
+}
+
+fn instant(seconds: u64) -> Result<String> {
+    let s = scholarly::utc(seconds)?;
+    Ok(format!("{}-{}-{}T{}:{}:{}Z", &s[..4], &s[4..6], &s[6..8], &s[8..10], &s[10..12], &s[12..]))
+}
+
+/// When a file is made: now, or the moment that a reproducible build sets.
+pub(super) fn made() -> Result<String> {
+    let now = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    instant(epoch()?.unwrap_or_else(now))
+}
+
 pub(crate) fn configure(o: &mut ExportOptions, args: &Args) -> Result<()> {
-    if let Ok(raw) = std::env::var("SOURCE_DATE_EPOCH") {
-        let stamp = scholarly::utc(raw.parse().map_err(|_| Failure::usage("Invalid SOURCE_DATE_EPOCH"))?)?;
-        o.metadata.modified = format!(
-            "{}-{}-{}T{}:{}:{}Z",
-            &stamp[..4],
-            &stamp[4..6],
-            &stamp[6..8],
-            &stamp[8..10],
-            &stamp[10..12],
-            &stamp[12..]
-        );
+    if let Some(seconds) = epoch()? {
+        o.metadata.modified = instant(seconds)?;
     }
     let pdf = &mut o.pdf;
     let flag = |name| args.get(name).map(|_| args.flag(name));

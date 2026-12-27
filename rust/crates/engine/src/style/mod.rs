@@ -42,8 +42,8 @@ mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
 pub(crate) use page::column_count;
 pub use page::{Insets, PageStyle};
-pub(crate) use paragraph::weight;
 pub use paragraph::{Alignment, Emphasis, PageBreak, ParagraphStyle, TextStyle};
+pub(crate) use paragraph::{UNSEEN, extent, weight};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
@@ -573,8 +573,10 @@ impl Styles {
         let mut hyphenation_fallback = None;
         if crate::Languages::resolve(&main.dictionary).is_none() {
             let asked = std::mem::replace(&mut main.dictionary, Arc::from("en-us"));
-            let divides =
-                config["bodyText"]["hyphenation"]["enabled"] != false && crate::language::divides_words(&asked);
+            // A book in a language without hyphenation asks for it.
+            let on = config["bodyText"]["hyphenation"]["enabled"].as_bool();
+            let on = on.unwrap_or_else(|| crate::language::divides_words(locale));
+            let divides = on && crate::language::divides_words(&asked);
             hyphenation_fallback = divides.then_some(asked);
         }
         let quote = quotation(&main, body, page.dpi);

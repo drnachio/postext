@@ -27,6 +27,13 @@ pub(crate) use settings::dressed;
 #[cfg(feature = "publication")]
 pub(crate) use settings::words;
 
+/// What a blank `[[…]]` asks for: its first right answer.
+#[cfg(feature = "publication")]
+pub(crate) fn answer(s: &str) -> String {
+    let (mut words, right, _) = build::options(s);
+    words.swap_remove(right.first().map_or(0, |n| n - 1))
+}
+
 macro_rules! names {
     ($name:ident, $doc:literal, $( $variant:ident => $text:literal, $description:literal; )*) => {
         #[doc=$doc]
@@ -178,6 +185,16 @@ pub struct Grid {
     // Rules of the operations and arcs of long divisions, in cells.
     pub(crate) rules: Vec<[f64; 4]>,
     pub(crate) arcs: Vec<[f64; 3]>,
+    // First row, first column, end row and end column of each operation.
+    pub(crate) operations: Vec<[usize; 4]>,
+}
+impl Grid {
+    /// The operation that a cell belongs to. A page can have several side by
+    /// side, and each one is read whole.
+    pub(crate) fn operation(&self, row: usize, column: usize) -> usize {
+        let holds = |b: &[usize; 4]| (b[0]..b[2]).contains(&row) && (b[1]..b[3]).contains(&column);
+        self.operations.iter().position(holds).unwrap_or(self.operations.len())
+    }
 }
 /// One numbered clue of a crossword.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -265,6 +282,14 @@ impl Exercise {
             .iter()
             .filter(|s| s.graded(self.kind) && (s.kind != SlotKind::Mark || s.correct.contains(&1)))
             .count()
+    }
+    /// The cells of an answer box in the order in which they are read.
+    pub(crate) fn read<'t>(&self, area: usize, cells: &'t [crate::vdt::Cell]) -> Vec<(usize, &'t crate::vdt::Cell)> {
+        let grid = self.grids.iter().find(|g| g.area == area);
+        let place = |c: &crate::vdt::Cell| grid.map_or(0, |g| g.operation(c.row, c.column));
+        let mut out: Vec<_> = cells.iter().map(|c| (place(c), c)).collect();
+        out.sort_by_key(|(place, _)| *place);
+        out
     }
     /// Exercise-local part of the answer storage key.
     pub fn storage_key(&self, scope: &str) -> String {

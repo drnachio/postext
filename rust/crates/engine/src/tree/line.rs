@@ -170,7 +170,19 @@ pub(super) fn write(
         let blank = line.text.is_empty() && f.generated.as_ref().is_some_and(|g| g.code.is_some());
         out.set("sourceStart", if blank { span.end } else { span.start }).set("sourceEnd", span.end);
     } else if let Some(span) = book.exchange_line_source(f, placed).filter(|_| placed.role != LineRole::Marker) {
-        out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
+        // A line that starts with the title, after those of its number, has
+        // the marks of the heading.
+        let mut start = span.start.utf16;
+        if matches!(f.role, Role::Heading(_))
+            && let Some(own) = book.source(f.block).map(|s| s.start.utf16)
+            && start > own
+            && let Some(at) = f.lines.iter().position(|l| std::ptr::eq(l, placed))
+            && let Some(before) = at.checked_sub(1).map(|n| &f.lines[n]).filter(|l| l.role == placed.role)
+            && book.exchange_line_source(f, before).is_some_and(|s| s.end.utf16 == own)
+        {
+            start = own;
+        }
+        out.set("sourceStart", start).set("sourceEnd", span.end.utf16);
     }
     if let Some(row) = &line.listing {
         let mut row_ = Record::default();
@@ -223,7 +235,31 @@ pub(super) fn write(
         None => _ = out.some("verseLine", verse(book, f, placed, words, style)),
     }
     decor::write(&mut out, sheet, placed, words.text, style.text.color);
+    if let Some(text) = words.text.filter(|_| line.text.contains('\u{a0}')) {
+        patterned(&mut out, line, text);
+    }
     out.into()
+}
+
+/// The blanks in the call or in the number of a note, which the line holds
+/// together, are written as in their pattern.
+fn patterned(out: &mut Record, line: &crate::Line, text: &Text) {
+    let call = |r: &&crate::GlyphRun| {
+        let span = r.span.and_then(|n| text.spans.get(n as usize));
+        span.is_some_and(|s| matches!(s.role, Inline::Footnote(_)) || text.numbered(s.range.start))
+    };
+    let held: Vec<_> = line.runs.iter().filter(call).map(|r| r.text.clone()).collect();
+    let own = |(at, c): (usize, char)| c == '\u{a0}' && held.iter().any(|r| r.contains(&at));
+    let places: Vec<bool> = line.text.char_indices().map(own).collect();
+    let words = out.0["text"].as_str().unwrap_or_default();
+    let words = words.chars().enumerate().map(|(i, c)| if places.get(i) == Some(&true) { ' ' } else { c });
+    out.set("text", words.collect::<String>());
+    for s in out.0["segments"].as_array_mut().into_iter().flatten() {
+        let blank = s["kind"] == "space" && s["text"] == "\u{a0}";
+        if let Some(text) = s["text"].as_str().filter(|_| blank || s.get("footnoteId").is_some()) {
+            s["text"] = text.replace('\u{a0}', " ").into();
+        }
+    }
 }
 
 /// The author ends a line of the paragraph here.
@@ -254,7 +290,7 @@ fn measure(
     (verse, mirrored): (bool, bool),
 ) -> Option<Value> {
     let line = &placed.line;
-    if style.rtl != mirrored {
+    if style.rtl != mirrored && !style.writing.vertical() {
         return Some(json!({"x":x,"width":line.measure}));
     }
     let at = f.lines.iter().filter(|l| l.role == LineRole::Body).position(|l| std::ptr::eq(l, placed));
@@ -278,11 +314,15 @@ fn measure(
     // The blank half of an opening bracket hangs in the indent.
     let bracket = line.text.starts_with(['「', '『', '（', '〈', '《', '【', '〔', '［', '｛', '〖', '〘', '“', '‘']);
     let hung = start - line.offset;
-    if bracket && hung > 0. && hung < style.text.size && (line.measure - whole).abs() < 0.01 {
+    // The line may have that half as well.
+    let own = [whole, whole + hung].iter().any(|w| (line.measure - w).abs() < 0.01);
+    if bracket && hung > 0. && hung < style.text.size && own {
         return None;
     }
     let moved = if line.cells { line.offset - start } else { (line.offset - start).abs() };
     let short = !mirrored && moved > 0.01 || (line.measure - whole).abs() > 0.01;
+    // Beside an initial that fills the measure there is none.
+    let short = short && (cap.is_none() || line.measure > 0.01);
     short.then(|| json!({"x":x,"width":line.measure,"wrap":true}))
 }
 

@@ -50,6 +50,7 @@ impl Looks {
     pub fn within(&self, name: &str, frame: &Value, styles: &Styles) -> Result<ParagraphStyle> {
         let mut p = styles.styled_in(self.texts.get(name).unwrap_or(&self.texts["text"]), frame)?;
         p.chip_styles = self.chips.clone();
+        p.name = Some(self.id(name).into());
         Ok(p)
     }
     pub fn frame(&self, name: &str) -> &Arc<Value> {
@@ -68,6 +69,7 @@ impl Looks {
                 .map(|(name, value)| {
                     let mut p = styles.styled_in(value, frame)?;
                     p.chip_styles = chips.clone();
+                    p.name = Some(format!("{prefix}-{name}").into());
                     Ok((*name, Arc::new(p)))
                 })
                 .collect()

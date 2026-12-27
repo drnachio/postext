@@ -385,7 +385,7 @@ impl Formula {
     /// No font registration, script engine or file access is needed.
     pub fn layout(&self, options: MathOptions) -> Result<MathLayout> {
         let MathOptions { em, line_height, measure } = options;
-        if !(0.01..=1e6).contains(&em)
+        if !(1e-12..=1e6).contains(&em)
             || [line_height, measure].into_iter().flatten().any(|x| !(0.0..=1e8).contains(&x))
         {
             return Err(Error::Layout("invalid formula constraints".into()));

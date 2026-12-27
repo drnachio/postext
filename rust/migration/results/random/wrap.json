@@ -1,0 +1,83 @@
+{
+ "kind": "wrap",
+ "seed": 1,
+ "cases": 200,
+ "equal": 157,
+ "sameLook": 8,
+ "different": 35,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages length",
+   "count": 14,
+   "different": 14,
+   "cases": [9, 42, 50, 58, 80, 87, 95, 115, 116, 134, 156, 174, 186, 193],
+   "1.x": "3",
+   "native": "4"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 10,
+   "different": 5,
+   "cases": [25, 28, 90, 114, 118, 125, 136, 162, 166, 195],
+   "1.x": "292.79999999999995",
+   "native": "380"
+  },
+  {
+   "first": ".pages[].columns[].availableHeight differs",
+   "count": 7,
+   "different": 7,
+   "cases": [0, 66, 83, 101, 111, 172, 192],
+   "1.x": "0",
+   "native": "20"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 5,
+   "different": 5,
+   "cases": [34, 55, 88, 146, 154],
+   "1.x": "310",
+   "native": "426"
+  },
+  {
+   "first": ".pages[].columns[].blocks length",
+   "count": 3,
+   "different": 3,
+   "cases": [40, 92, 106],
+   "1.x": "1",
+   "native": "0"
+  },
+  {
+   "first": ".contentWarnings.resourceMoved extra",
+   "count": 1,
+   "different": 0,
+   "cases": [126],
+   "1.x": "None",
+   "native": "[{'kind': 'resourceMoved', 'sourceStart': 2385, 'sourceEnd': 2404, 'pageIndex': "
+  },
+  {
+   "first": ".contentWarnings.resourceMoved missing",
+   "count": 1,
+   "different": 0,
+   "cases": [129],
+   "1.x": "[{'kind': 'resourceMoved', 'resourceId': 'f2', 'emptyPx': 140, 'emptyMm': 11.9, ",
+   "native": "None"
+  },
+  {
+   "first": ".contentWarnings.textWrap length",
+   "count": 1,
+   "different": 0,
+   "cases": [175],
+   "1.x": "2",
+   "native": "3"
+  },
+  {
+   "first": ".pages[].floats[].bbox.y differs",
+   "count": 1,
+   "different": 1,
+   "cases": [49],
+   "1.x": "170",
+   "native": "50"
+  }
+ ]
+}

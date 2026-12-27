@@ -356,7 +356,11 @@ impl Reader<'_> {
         let mut frames = Vec::new();
         let mut written: Option<(crate::BlockId, List)> = None;
         let mut previous = None;
-        for i in self.book.chapters[n].clone() {
+        // The notes go after the text of the chapter, wherever they are
+        // defined in it.
+        let note = |&i: &usize| matches!(self.book.items[i].read.first.role, Role::Note(_));
+        let chapter = self.book.chapters[n].clone();
+        for i in chapter.clone().filter(|i| !note(i)).chain(chapter.filter(note)) {
             if !self.included(i) {
                 continue;
             }

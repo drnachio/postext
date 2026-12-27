@@ -106,7 +106,7 @@ impl ColumnEvents for Events<'_, '_, '_> {
     }
 
     fn headed(&self, turn: ColumnTurn) -> bool {
-        !self.wide && self.live.headed(turn.column)
+        !self.wide && (self.live.headed(turn.column) || self.live.unread(turn.column))
     }
 
     fn gives(&self, turn: ColumnTurn) -> bool {
@@ -144,6 +144,10 @@ impl ColumnEvents for Events<'_, '_, '_> {
         }
         let other = self.shown(turn.block, (turn.page, turn.column));
         let item = other.as_deref().unwrap_or(&self.items[turn.block]);
+        if self.live.unread(turn.column) {
+            // Counted for what comes before the text.
+            cursor.blocks_in_col = 1;
+        }
         let opens = matches!(&item.content, Content::Display(d) if d.floating.is_none()) && turn.first_line == 0;
         self.live.open(self.seats, turn.page, false, opens.then(|| item.height()));
         if !self.wide {
@@ -157,7 +161,10 @@ impl ColumnEvents for Events<'_, '_, '_> {
             self.live.pierce(self.seats, self.offset + turn.block);
             self.live.reach(self.seats, turn.column);
             if turn.first_line == 0 {
-                self.live.alongside(self.seats, item, text, cursor);
+                if !text {
+                    self.live.pass(self.seats, self.offset + turn.block, item, cursor);
+                }
+                self.live.alongside(self.seats, (item, false), text, cursor);
             }
             self.live.follow(cursor);
             if turn.first_line == 0 {
@@ -168,6 +175,10 @@ impl ColumnEvents for Events<'_, '_, '_> {
             }
         }
         let depth = self.live.depth(self.seats, turn.column, self.wide);
+        if !self.wide && turn.first_line == 0 && self.live.unread(turn.column) {
+            cursor.blocks_in_col = 0;
+            return depth;
+        }
         if turn.first_line == 0 && cursor.blocks_in_col == 0 && self.box_leaves(turn, depth) { 0. } else { depth }
     }
 

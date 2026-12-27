@@ -1,35 +1,40 @@
 //! Words of a drawn part that have no room on one line.
-use crate::{Composer, ParagraphStyle, Result, WordDivision, vdt::PlacedLine};
+use crate::{
+    Composer, ParagraphStyle, Rect, Result,
+    layout::{design::Label, objects::paragraph_lines},
+    vdt::{LineRole, PlacedLine},
+};
 use std::sync::Arc;
 
-/// Mark the lines that end inside a word wider than its room.
-pub(super) fn mark(
+/// Set `text` in `room`, and give its depth. Only a word wider than the room
+/// is divided: at a syllable that leaves its hyphen inside, or between letters.
+pub(super) fn set(
     worker: &mut Composer,
     text: &str,
     style: &ParagraphStyle,
     room: f64,
-    lines: &mut [PlacedLine],
-) -> Result<()> {
-    let units: Vec<u16> = text.encode_utf16().collect();
-    let blank = |u: &u16| char::from_u32(u32::from(*u)).is_some_and(char::is_whitespace);
-    // The word looked at last, and whether it is wider than its room.
-    let mut word = (0..0, false);
-    for i in 1..lines.len() {
-        let at = lines[i].line.source.start;
-        if at == 0 || at >= units.len() || blank(&units[at - 1]) || blank(&units[at]) {
-            continue;
-        }
-        if !word.0.contains(&at) {
-            let from = units[..at].iter().rposition(blank).map_or(0, |n| n + 1);
-            let to = units[at..].iter().position(blank).map_or(units.len(), |n| at + n);
-            let alone = worker.plain(&String::from_utf16_lossy(&units[from..to]), style, 1e6)?;
-            word = (from..to, alone.lines.iter().any(|l| l.natural > room));
-        }
-        if word.1 {
-            let line = Arc::make_mut(&mut lines[i - 1].line);
-            let kind = if line.hyphenated { WordDivision::Syllable } else { WordDivision::Character };
-            line.word_divided = Some(kind);
-        }
+    (left, top, role): (f64, f64, LineRole),
+    out: &mut Vec<PlacedLine>,
+) -> Result<f64> {
+    let p = worker.plain(text, style, room)?;
+    let whole = p.lines.len() < 2 && p.lines.iter().all(|l| l.natural <= room);
+    // Ideographs part anywhere.
+    if whole || crate::paragraph::cjk::design_cells(text, style.writing.vertical()) {
+        paragraph_lines(&p, left, top, role, out);
+        return Ok(p.depth);
     }
-    Ok(())
+    let mut label = Label::default();
+    label.literal(text);
+    let cutting = ParagraphStyle { hyphenate: true, ..style.clone() };
+    let mut y = top;
+    for (at, row, divided) in label.cut(worker, &cutting, text, 0, |_| room, false)? {
+        let mut line = label.row(worker, style, row.trim_end(), at, room)?;
+        let l = Arc::make_mut(&mut line);
+        l.word_divided = divided;
+        (l.alignment, l.measure) = (style.align.offset(l.rtl, (room - l.natural).max(0.)), room);
+        let bounds = Rect::new(left, y, l.natural, style.text.leading);
+        out.push(PlacedLine::new(bounds, line, role));
+        y += style.text.leading;
+    }
+    Ok(y - top)
 }

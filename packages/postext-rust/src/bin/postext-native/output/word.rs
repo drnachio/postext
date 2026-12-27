@@ -7,6 +7,7 @@ use std::path::Path;
 pub fn publish(book: &Book, doc: &Document, view: Option<&Snapshot>, args: &Args, report: &mut Report) -> Result<()> {
     let mut options = settings(args)?;
     options.word.include_source = args.get("include-source") != Some("false");
+    options.metadata.modified = super::pdf::made()?;
     let cancel = CancellationToken::new();
     let result = match (args.word_design(), view) {
         ("facsimile", Some(view)) => view.export_with(Format::DocxFacsimile, &options, &cancel, |_| {})?,

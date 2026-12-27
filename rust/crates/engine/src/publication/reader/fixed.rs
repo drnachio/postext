@@ -398,7 +398,8 @@ impl Reader<'_> {
                 Some((self.book.locate(f, crate::vdt::Location { page: n, fragment })?, fragment, f))
             })
             .collect();
-        fragments.sort_by_key(|&(i, _, f)| (i, f.first_line));
+        // The notes at the foot of a page are read after all its text.
+        fragments.sort_by_key(|&(i, _, f)| (matches!(f.role, Role::Note(_)), i, f.first_line));
         for (i, at, f) in fragments {
             job.cancel.check()?;
             let place = crate::vdt::Location { page: n, fragment: at };

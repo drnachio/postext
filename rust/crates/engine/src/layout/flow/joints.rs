@@ -176,6 +176,7 @@ pub(super) fn settle(
             styles: styles.clone(),
             items: stretch.items.clone(),
             wide: stretch.wide.clone(),
+            parted: vec![],
             door: None,
             left: None,
             broken: false,

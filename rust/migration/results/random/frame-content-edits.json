@@ -1,0 +1,10 @@
+{
+ "kind": "frame-content",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 264,
+ "pages": 522,
+ "wrong": []
+}

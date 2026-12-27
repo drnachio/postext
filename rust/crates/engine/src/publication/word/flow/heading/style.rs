@@ -6,12 +6,16 @@ use std::fmt::Write;
 
 impl Writer<'_> {
     pub(super) fn register_design(&mut self, raw: &str, parent: &str, p: &str, r: &str) -> Result<String> {
+        self.named_design(raw, raw, (p, r), parent)
+    }
+
+    fn named_design(&mut self, raw: &str, name: &str, (p, r): (&str, &str), parent: &str) -> Result<String> {
         let id: String = raw.chars().filter(char::is_ascii_alphanumeric).take(100).collect();
         let mut i = 1;
         loop {
             let key = if i == 1 { id.clone() } else { format!("{id}{i}") };
             let mut xml = String::new();
-            styles::based_style(&mut xml, &key, raw, false, p, r, parent)?;
+            styles::based_style(&mut xml, &key, name, false, p, r, parent)?;
             if let Some(old) = self.design_styles.get(&key) {
                 if *old == xml {
                     return Ok(key);
@@ -24,6 +28,17 @@ impl Writer<'_> {
         }
     }
 
+    /// The style of a heading without a name, in the colour of its part.
+    pub(in crate::publication::word::flow) fn heading_in_part(&mut self, level: u8) -> Result<String> {
+        let base = format!("Heading{level}");
+        let of = |styles: &crate::Styles| styles.headings.get(usize::from(level.max(1)) - 1).map(|h| h.text.color);
+        let own = self.tone.as_ref().and_then(|t| of(&t.styles));
+        let own = own.filter(|c| Some(*c) != of(&self.styles) && !styles::pale(*c, Color::WHITE));
+        let Some(c) = own.filter(|_| !self.plain) else { return Ok(base) };
+        let ink = format!("{:02X}{:02X}{:02X}", c.r, c.g, c.b);
+        self.register_design(&format!("Postext {base} {ink}"), &base, "", &format!(r#"<w:color w:val="{ink}"/>"#))
+    }
+
     /// The style of a heading, one of its own when the book names it.
     pub(in crate::publication::word::flow) fn heading_base(
         &mut self,
@@ -32,6 +47,9 @@ impl Writer<'_> {
     ) -> Result<String> {
         let base = format!("Heading{level}");
         let Some((name, own)) = named else { return Ok(base) };
+        let list = crate::style::array(&self.styles.settings["headingStyles"]);
+        let label = list.iter().find(|s| s["id"] == *name).and_then(|s| s["name"].as_str());
+        let label = label.filter(|s| !s.is_empty()).unwrap_or(name).to_owned();
         let mut p = String::new();
         let r = if self.plain {
             let sizes = [40, 32, 28, 24, 22, 22];
@@ -41,14 +59,34 @@ impl Writer<'_> {
         } else {
             let mut own = own.clone();
             let breaks = matches!(own.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even);
+            styles::centred(&mut own);
             if breaks {
                 own.before = 0.;
             }
-            write!(p, r#"<w:pageBreakBefore w:val="{}"/>"#, u8::from(breaks))?;
-            p.push_str(&styles::props(&own, &self.fonts));
+            let level_breaks = self
+                .styles
+                .headings
+                .get(usize::from(level.saturating_sub(1)))
+                .is_some_and(|h| matches!(h.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even));
+            p.push_str("<w:keepNext/><w:keepLines/>");
+            if breaks || level_breaks {
+                p.push_str(if breaks { "<w:pageBreakBefore/>" } else { r#"<w:pageBreakBefore w:val="0"/>"# });
+            }
+            own.rtl = false;
+            write!(
+                p,
+                r#"<w:suppressAutoHyphens/>{}<w:outlineLvl w:val="{}"/>"#,
+                styles::props(&own),
+                level.saturating_sub(1)
+            )?;
             self.formatted_face(&self.shown(&own.text), own.uppercase, own.small_caps)?
         };
-        self.register_design(&format!("Postext Heading {name} {level}"), &base, &p, &r)
+        self.named_design(
+            &format!("Postext Heading {name}{level}"),
+            &format!("Heading {level}: {label}"),
+            (&p, &r),
+            &base,
+        )
     }
 
     pub(in crate::publication::word::flow) fn design_style(
@@ -58,6 +96,7 @@ impl Writer<'_> {
         label: &Label,
         base: Option<(&str, u8)>,
         on: Option<Color>,
+        keep: bool,
     ) -> Result<String> {
         let id = format!("Postext Design {slot} {key}");
         let no_indent = r#"<w:ind w:firstLine="0"/>"#;
@@ -67,10 +106,11 @@ impl Writer<'_> {
         let text = &label.style.text;
         let dpi = self.styles.page.dpi;
         let line = twips(text.leading, dpi).max(240);
-        let after = twips(text.size * 0.35, dpi).max(0);
+        let after = (text.size * 0.35 * (1440. / dpi)).round() as i64;
+        let next = if keep { "<w:keepNext/>" } else { "" };
         let mut p = format!(
-            r#"<w:keepNext/><w:keepLines/><w:suppressAutoHyphens/><w:spacing w:before="0" w:after="{after}" w:line="{line}" w:lineRule="atLeast"/>{no_indent}<w:jc w:val="{}"/>"#,
-            styles::side(label.align, self.styles.body.rtl)
+            r#"{next}<w:keepLines/><w:suppressAutoHyphens/><w:spacing w:before="0" w:after="{after}" w:line="{line}" w:lineRule="atLeast"/>{no_indent}<w:jc w:val="{}"/>"#,
+            styles::side(label.align, self.styles.body.rtl && !label.mirrored)
         );
         if let Some((_, level)) = base {
             write!(p, r#"<w:outlineLvl w:val="{level}"/>"#)?;

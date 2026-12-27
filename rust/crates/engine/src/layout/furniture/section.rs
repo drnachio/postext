@@ -107,6 +107,7 @@ pub(super) fn lines(
             bounds,
             clip: false,
             cut: None,
+            initial: None,
             panel: None,
             content: None,
             href: None,

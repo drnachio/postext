@@ -8,18 +8,6 @@ use crate::{
 };
 use std::sync::Arc;
 
-/// A mark of an index in the text.
-pub(crate) struct Marked<'a> {
-    /// The source position it stands at, in UTF-16 units of its chapter.
-    pub at: i64,
-    pub index: &'a str,
-    /// Its terms from the main one down, as written.
-    pub path: &'a [String],
-    pub main: bool,
-    pub see: Option<&'a str>,
-    pub also: Option<&'a str>,
-}
-
 impl Outline {
     /// The count of a heading, in the digits of the book.
     pub(crate) fn heading_number(&self, id: BlockId, styles: &Styles) -> Option<String> {
@@ -50,23 +38,16 @@ impl Outline {
         self.indexes.get(name).map(|index| index.rows(doc, self)).unwrap_or_default()
     }
 
-    /// The marks of the printed indexes in a block, in the order of the text.
-    pub(crate) fn index_marks(&self, id: BlockId) -> impl Iterator<Item = Marked<'_>> {
-        let from = self.marks.partition_point(|m| m.block < id);
-        let own = self.marks[from..].iter().take_while(move |m| m.block == id);
-        own.filter(|m| self.indexes.contains_key(&m.index) && !m.path.is_empty()).map(|m| Marked {
-            at: m.anchor,
-            index: &m.index,
-            path: &m.path,
-            main: m.main,
-            see: m.see.as_deref(),
-            also: m.also.as_deref(),
-        })
-    }
-
     /// The words that send the reader of an index to another entry.
-    pub(crate) fn index_words(&self, name: &str) -> Option<(&str, &str)> {
-        self.indexes.get(name).map(|index| index.words())
+    pub(crate) fn index_words(&self, doc: &Document, name: &str) -> [String; 2] {
+        if let Some(index) = self.indexes.get(name) {
+            let (see, also) = index.words();
+            return [see.to_owned(), also.to_owned()];
+        }
+        let own = super::book_index::labels(crate::style::text_locale(doc.config(), doc.locale()));
+        let set = &doc.config()["index"]["see"];
+        let [see, also] = own;
+        [("label", see), ("alsoLabel", also)].map(|(key, word)| set[key].as_str().map_or(word, str::to_owned))
     }
 
     pub(crate) fn glossary_rows(&self, doc: &Document, id: BlockId) -> Vec<Text> {

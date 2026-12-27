@@ -110,6 +110,15 @@ impl Element {
     }
 }
 
+/// The letter that a long mark or a mark of repetition stands for.
+pub(super) fn again(before: char, c: char) -> Option<char> {
+    if !matches!(c, 'ー' | 'ゝ' | 'ゞ' | 'ヽ' | 'ヾ') {
+        return None;
+    }
+    let element = Element::kana(before)?.again(c)?;
+    LETTERS.chars().nth(element.weight as usize)
+}
+
 /// The reading of an entry, taken apart to be compared.
 #[derive(Clone, Debug)]
 pub(crate) struct Reading {

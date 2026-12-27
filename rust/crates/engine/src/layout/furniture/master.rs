@@ -281,6 +281,7 @@ impl<'a> Master<'a> {
             decorations: 0..0,
             clip: false,
             cut: None,
+            initial: None,
             content: None,
             panel: None,
             href: None,

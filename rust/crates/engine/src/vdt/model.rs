@@ -1128,6 +1128,8 @@ pub struct RunningElement {
     pub panel: Option<Arc<super::BoxPaint>>,
     /// The whole text, when it did not fit.
     pub cut: Option<Arc<super::CutText>>,
+    /// Box of the initial of a text, which is its first line.
+    pub(crate) initial: Option<Rect>,
     /// Reading role on an independent section opener, when applicable.
     pub content: Option<Arc<SectionContent>>,
     /// Address that the element opens.

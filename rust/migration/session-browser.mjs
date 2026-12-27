@@ -7,8 +7,9 @@ import {pathToFileURL} from 'node:url';
 const require=createRequire(new URL('../../packages/postext-viewer/package.json',import.meta.url));
 const puppeteer=await import(pathToFileURL(require.resolve('puppeteer-core')).href);
 
-/** Run `use` on an empty page of a new browser. */
-async function onPage(use) {
+/** Run `use` on an empty page of a new browser. `answer` gives the reply to
+ *  other paths of its origin, and nothing leaves for the network. */
+export async function onPage(use,{answer}={}) {
   const executablePath=process.env.CHROME??(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':
     process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/google-chrome');
   const browser=await puppeteer.default.launch({executablePath,headless:true});
@@ -20,7 +21,9 @@ async function onPage(use) {
     const origin='https://postext.test/';
     await page.setRequestInterception(true);
     page.on('request',req=>{
-      if(req.url()===origin) void req.respond({status:200,contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">'});
+      const own=answer&&req.url().startsWith(origin)?answer(new URL(req.url()).pathname):null;
+      if(own) void req.respond({status:200,...own});
+      else if(req.url()===origin) void req.respond({status:200,contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">'});
       else void req.abort();
     });
     await page.goto(origin);

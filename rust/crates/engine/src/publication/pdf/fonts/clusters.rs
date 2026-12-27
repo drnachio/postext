@@ -90,8 +90,24 @@ struct Cluster {
     span: bool,
 }
 
+/// Where a glyph stands along its line, and across it, larger below the line.
+/// A word turned on its side runs down the page.
+#[derive(Clone, Copy)]
+struct Axis {
+    turned: bool,
+}
+impl Axis {
+    fn along(self, g: &Glyph) -> f64 {
+        if self.turned { g.origin.y } else { g.origin.x }
+    }
+    fn across(self, g: &Glyph) -> f64 {
+        if self.turned { -g.origin.x } else { g.origin.y }
+    }
+}
+
 /// The clusters of a run in visual order. Its glyphs get their characters.
-fn clusters(font: &mut Font<'_>, glyphs: &[Glyph], units: &[u16], base: f64, rtl: bool) -> Result<Vec<Cluster>> {
+fn clusters(font: &mut Font<'_>, r: &Letters<'_>, units: &[u16], (axis, base): (Axis, f64)) -> Result<Vec<Cluster>> {
+    let (glyphs, rtl) = (r.glyphs, r.run.rtl());
     let tatweel = font.sfnt.glyph_index('\u{640}').map(|g| g.0);
     let mut out = vec![];
     let mut a = 0;
@@ -100,7 +116,7 @@ fn clusters(font: &mut Font<'_>, glyphs: &[Glyph], units: &[u16], base: f64, rtl
         let first = &glyphs[a];
         let own = text(units, first)?;
         let text = first.cluster as usize..first.cluster_end as usize;
-        let raised = glyphs[a..b].iter().any(|g| g.origin.y != base);
+        let raised = glyphs[a..b].iter().any(|g| axis.across(g) != base);
         let blank = !own.is_empty() && char::decode_utf16(own.iter().copied()).flatten().all(char::is_whitespace);
         if b == a + 1 && own.len() == 1 {
             let span = raised || !font.matches_mapping(first.id, own);
@@ -135,9 +151,9 @@ fn clusters(font: &mut Font<'_>, glyphs: &[Glyph], units: &[u16], base: f64, rtl
 
 /// The line that the letters of a run stand on: where most of the glyphs with
 /// an advance are.
-fn baseline(glyphs: &[Glyph]) -> f64 {
-    let wide = || glyphs.iter().filter(|g| g.advance != 0.).map(|g| g.origin.y);
-    let mut best = (0, glyphs[0].origin.y);
+fn baseline(glyphs: &[Glyph], axis: Axis) -> f64 {
+    let wide = || glyphs.iter().filter(|g| g.advance != 0.).map(|g| axis.across(g));
+    let mut best = (0, axis.across(&glyphs[0]));
     for y in wide() {
         if y == best.1 && best.0 != 0 {
             continue;
@@ -160,16 +176,17 @@ pub(in super::super) fn show(
     line: &[u16],
     scale: f64,
 ) -> Result<()> {
-    let base = baseline(r.glyphs);
-    let clusters = clusters(font, r.glyphs, line, base, r.run.rtl())?;
+    let axis = Axis { turned: r.run.rotation == 1 };
+    let base = baseline(r.glyphs, axis);
+    let clusters = clusters(font, r, line, (axis, base))?;
     if !r.run.rtl() {
-        return word(data, font, r, line, &clusters, (base, scale));
+        return word(data, font, r, line, &clusters, (axis, base, scale));
     }
     let mut stop = clusters.len();
     while stop > 0 {
         let blank = clusters[stop - 1].blank;
         let start = clusters[..stop].iter().rposition(|c| c.blank != blank).map_or(0, |i| i + 1);
-        word(data, font, r, line, &clusters[start..stop], (base, scale))?;
+        word(data, font, r, line, &clusters[start..stop], (axis, base, scale))?;
         stop = start;
     }
     Ok(())
@@ -206,7 +223,7 @@ fn word(
     r: &Letters<'_>,
     line: &[u16],
     clusters: &[Cluster],
-    (base, scale): (f64, f64),
+    (axis, base, scale): (Axis, f64, f64),
 ) -> Result<()> {
     let em = f64::from(r.face.metrics().units_per_em);
     let mut row = Row::default();
@@ -226,13 +243,15 @@ fn word(
             // The glyphs on the line go first: a reader puts the text of a
             // span where its first glyph is.
             let own = &r.glyphs[cluster.glyphs.clone()];
-            let level = own.iter().filter(|g| g.origin.y == base);
-            for glyph in level.chain(own.iter().filter(|g| g.origin.y != base)) {
-                let [a, _, _, d, x, y] = r.placement(glyph).0;
-                let [a, d] = [a, d].map(|v| v * em / r.run.size);
-                let up = base - glyph.origin.y;
+            let level = own.iter().filter(|g| axis.across(g) == base);
+            for glyph in level.chain(own.iter().filter(|g| axis.across(g) != base)) {
+                let [a, b, c, d, x, y] = r.placement(glyph).0;
+                let [a, b, c, d] = [a, b, c, d].map(|v| v * em / r.run.size);
+                let up = base - axis.across(glyph);
                 if previous.is_none() {
-                    write!(data, "{} 0 0 {} {} {} Tm ", Num(a), Num(d), Num(x * scale), Num((y + up) * scale))?;
+                    let (x, y) = if axis.turned { (x - up, y) } else { (x, y + up) };
+                    let [a, b, c, d, x, y] = [a, b, c, d, x * scale, y * scale].map(Num);
+                    write!(data, "{a} {b} {c} {d} {x} {y} Tm ")?;
                 }
                 if span && !opened {
                     row.close(data);
@@ -242,11 +261,13 @@ fn word(
                 }
                 if up != rise {
                     row.close(data);
-                    writeln!(data, "{} Ts", Num(up * scale / -d))?;
+                    writeln!(data, "{} Ts", Num(up * scale / if axis.turned { c } else { -d }))?;
                     rise = up;
                 }
                 let adjustment = previous.map_or(0., |last| {
-                    font.width(last.id) - (glyph.origin.x - last.origin.x) * 1000. / (a * r.run.size)
+                    font.width(last.id)
+                        - (axis.along(glyph) - axis.along(last)) * 1000.
+                            / (if axis.turned { b } else { a } * r.run.size)
                 });
                 row.glyph(data, font.remap(glyph.id), adjustment)?;
                 previous = Some(glyph);

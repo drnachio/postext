@@ -266,8 +266,13 @@ pub(super) fn index(book: &Snapshot) -> Vec<Value> {
         for (index, block) in text.blocks().enumerate() {
             let id = BlockId { chapter, index };
             let Some(base) = book.source(id).map(|s| s.start.utf16 as i64) else { continue };
-            for mark in block.annotations.iter().filter(|m| m.name.as_ref() == "index") {
-                if let Some((page, _)) = place(book, id, (base + mark.anchor) as usize) {
+            let marks = block.annotations.iter().filter(|m| m.name.as_ref() == "index");
+            for (number, mark) in marks.enumerate() {
+                let key = crate::layout::book_index::target(id, number);
+                // Only a book that prints an index knows their places.
+                let known = book.reference_location(&key).map(|at| at.page);
+                let page = known.or_else(|| Some(place(book, id, (base + mark.anchor) as usize)?.0));
+                if let Some(page) = page {
                     out.push(json!({"sourceStart":base + mark.range.start - body,"pageIndex":page}));
                 }
             }

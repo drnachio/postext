@@ -124,10 +124,17 @@ pub struct TextStyle {
 
 pub(super) fn positive(v: &Value, dpi: f64, em: f64) -> Result<f64> {
     let n = pixels(v, dpi, em)?;
-    if (0.01..=1e6).contains(&n) { Ok(n) } else { Err(Error::Configuration("text dimension out of range".into())) }
+    extent(n).ok_or_else(|| Error::Configuration("text dimension out of range".into()))
 }
+/// A size of type or a depth of lines. A zero hides the text, as in 1.x, and
+/// stands here as a size too small to be seen, since it divides others.
+pub(crate) const UNSEEN: f64 = 1e-6;
+pub(crate) fn extent(n: f64) -> Option<f64> {
+    (0. ..=1e6).contains(&n).then_some(n.max(UNSEEN))
+}
+/// A zero asks for the lightest cut.
 pub(crate) fn weight(v: &Value, default: u16) -> u16 {
-    v.as_u64().filter(|n| (1..=1000).contains(n)).map_or(default, |n| n as u16)
+    v.as_u64().filter(|n| *n <= 1000).map_or(default, |n| n.max(1) as u16)
 }
 fn features(v: &Value) -> Arc<[([u8; 4], u32)]> {
     let mut list = Vec::new();
@@ -208,6 +215,8 @@ impl Emphasis {
 /// Rules specific to one paragraph. All distances are in document pixels.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParagraphStyle {
+    /// Name of a style that the engine makes, such as the ones of an exercise.
+    pub(crate) name: Option<Arc<str>>,
     /// Font and shaping properties.
     pub text: TextStyle,
     /// Requested treatment of emphasis, resolved against the publication language.
@@ -507,6 +516,10 @@ impl ParagraphStyle {
 
     pub(super) fn read(v: &Value, page: &PageStyle, locale: &str, base_rtl: bool) -> Result<Self> {
         let text = TextStyle::read(v, page, locale)?;
+        // The pages of 1.x for a body without height have lines at infinity.
+        if text.size.min(text.leading) < 0.01 {
+            return Err(Error::Configuration("the body text has no size".into()));
+        }
         let locale_tag = crate::language::tag::normalized(locale);
         let crate::language::tag::Parts { script, language, .. } = crate::language::tag::parts(&locale_tag);
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
@@ -527,6 +540,7 @@ impl ParagraphStyle {
             decimal: super::tabs::decimal(locale),
             references: (v["referenceBold"] != false, v["referenceItalic"] == true),
             note_inline: false,
+            name: None,
             note_marker: None,
             arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
             script_context: v["scriptContext"] != false,
@@ -607,7 +621,7 @@ impl ParagraphStyle {
             spaces: crate::paragraph::spaces::Costs::read(v),
             stacks: crate::paragraph::stacks::Stacks::read(v),
             min_space: number(&v["minWordSpacing"], 0.6).clamp(0.0, 1.0),
-            max_space: number(&v["maxWordSpacing"], 2.0).max(1.0),
+            max_space: number(&v["maxWordSpacing"], 2.0),
             justify_tracking: breaks.justify_tracking,
             tighten: flag(&v["tightenRunts"], true).then(|| number(&v["maxRuntTracking"], 10.0).clamp(0.0, 100.0)),
             runt: (
@@ -640,6 +654,8 @@ impl ParagraphStyle {
             t.set_family(name);
         }
         t.weight = weight(&bullet["bulletFontWeight"], t.weight);
+        // The letters of a mark stand as the face has them.
+        (marker.text.tracking, marker.text.word_spacing) = (0., 0.);
         marker.first_indent = 0.;
         marker.indent = 0.;
         marker.inset = 0.;
@@ -738,7 +754,7 @@ impl ParagraphStyle {
         t.word_spacing = dim(&v["wordSpacing"], dpi, t.size, t.word_spacing);
         let space = |key: &str| v[key].as_f64().filter(|n| *n > 0.);
         p.min_space = space("minWordSpacing").map_or(p.min_space, |n| n.min(1.));
-        p.max_space = space("maxWordSpacing").map_or(p.max_space, |n| n.max(1.));
+        p.max_space = space("maxWordSpacing").unwrap_or(p.max_space);
         if v["fontFeatures"].is_object() {
             t.features = features(&v["fontFeatures"])
         }

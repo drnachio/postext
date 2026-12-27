@@ -1,7 +1,10 @@
 //! Carry an unread story to the design chosen by its sender. A route
 //! carries the cut and an address. The receiving sheet contributes the
 //! measure, fit options and rectangles, including unoccupied slots.
-use super::super::{identifier, linked::Window};
+use super::super::{
+    identifier,
+    linked::{Search, Window},
+};
 use super::{
     BTreeMap, BoxContent, Boxes, Cut, Geometry, Item, Job, Prepared, Run, Set, SheetBuilder, Sizing, Trials, Turn,
     empty, room,
@@ -307,8 +310,13 @@ impl PageFit<'_> {
         let whole = turn.hidden.contains(&head);
         let first = run.start;
         let address = |n| identifier(input.source.index, &route.slot, n);
+        let arrived = (route.from.clone(), run.top.clone());
         let mut from = route.from;
-        let mut previous = None;
+        let mut previous: Option<usize> = None;
+        // A story that cannot go on from here gets smaller, as on its first
+        // page. Beside an obstacle its lines have no width of their own.
+        let mut search = Search::default();
+        let fit = &design.frames()[*route.chain.last().ok_or(Error::InvalidPosition)?]["fit"];
         let mut width = input.formats[head].measure;
         let mut dress = &input.formats[head].dress;
         let linked = route.chain.len() > 1;
@@ -326,104 +334,148 @@ impl PageFit<'_> {
             run.measured = Some(Window::new(story, width, true, true));
             run.unread = None;
         }
-        for (i, &k) in route.chain.iter().enumerate() {
-            job.cancel.check()?;
-            let last = i + 1 == route.chain.len();
-            let id = if i == 0 && generation > 0 { address(generation) } else { super::id(input, k, generation) };
-            if let Some(p) = previous {
-                let prior: &mut BoxContent = &mut self.content[p];
-                prior.to = Some(id.clone());
-            }
-            if i > 0 && run.start.item >= story.len() {
-                // A chain still addresses its empty next column. It
-                // has no manuscript range and must not send a new turn.
-                self.content[k].from = from.clone();
-                continue;
-            }
-            let format = &input.formats[k];
-            let same_width = (format.measure - width).abs() <= 1e-8;
-            let receiver = (*dress != format.dress).then_some(format);
-            let send = last && route.target.is_some() && (linked || leaving);
-            let capacity = room(format, self.layout, k);
-            if let Some(window) = &mut run.measured {
-                let slot = (!last || send).then_some((format, capacity));
-                window.ensure(story, run.start, format.measure, slot, |items, from| {
-                    trials.reflow(items, from, format.measure, job)
-                })?;
-                width = format.measure;
-            } else if !same_width || receiver.is_some() {
-                trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
-                dress = &format.dress;
-                run.unread = None;
-                width = format.measure;
-            }
-            if linked && !input.obstacles.is_empty() {
-                let band = input.band(k, self.layout.rects[k], format.scale);
-                let restore = (masked && same_width).then_some(format.measure);
-                masked = band.is_some();
-                if i > 0 && (masked || restore.is_some()) {
-                    trials.receive_band(story, run.start, restore, band, 0., job)?;
-                    run.unread = None;
+        'chain: loop {
+            let mut lacks = None;
+            for (i, &k) in route.chain.iter().enumerate() {
+                job.cancel.check()?;
+                let last = i + 1 == route.chain.len();
+                let id = if i == 0 && generation > 0 { address(generation) } else { super::id(input, k, generation) };
+                if let Some(p) = previous {
+                    let prior: &mut BoxContent = &mut self.content[p];
+                    prior.to = Some(id.clone());
                 }
-            }
-            if linked && send {
-                run.bottom = trials.mark(styles, format, &design.frames()[k], false, input.at + 2, None)?;
-            }
-            let cut = Cut { format, story, settings: &styles.settings };
-            let (mut slot, mut at) = if whole && send {
-                (BoxContent { story: Some(run.story), ..Default::default() }, run.start)
-            } else {
-                cut.place(&run, capacity, !last || send, if send { run.bottom.as_ref() } else { None })
-            };
-            if send && generation > 0 && at == first && at.item < story.len() {
+                if i > 0 && run.start.item >= story.len() {
+                    // A chain still addresses its empty next column. It
+                    // has no manuscript range and must not send a new turn.
+                    self.content[k].from = from.clone();
+                    self.content[k].linked_scale = search.scale();
+                    lacks = Some(0.);
+                    continue;
+                }
+                let format = &input.formats[k];
+                let scale = search.scale().unwrap_or(format.scale);
+                let mode = format.body.writing;
+                let column = format.column_at(self.layout.rects[k], 0, scale);
+                let sized = search.scale().is_some();
+                let measure = if sized { mode.measure(column).max(1.) } else { format.measure };
+                let same_width = (measure - width).abs() <= 1e-8;
+                let receiver = (*dress != format.dress).then_some(format);
+                let trying = search.sizes() != Default::default();
+                let mut send = last && route.target.is_some() && if linked { !trying } else { leaving };
+                let capacity = if sized { mode.depth(column) } else { room(format, self.layout, k) };
+                if let Some(p) = previous
+                    && run.start.line > 0
+                    && let Some(item) = story.get(run.start.item)
+                    && matches!(item.content, crate::layout::Content::Inset(_))
+                {
+                    self.content[p].cut = Some(item.clone());
+                }
                 if let Some(window) = &mut run.measured {
-                    window.ensure(story, run.start, format.measure, None, |items, from| {
-                        trials.reflow(items, from, format.measure, job)
+                    let slot = (!last || send).then_some((format, capacity));
+                    window.ensure(story, run.start, measure, slot, |items, from| {
+                        trials.reflow(items, from, measure, job)
                     })?;
+                    width = measure;
+                } else if !same_width || receiver.is_some() {
+                    trials.remeasure(story, run.start, measure, receiver, same_width, job)?;
+                    if let Some(scale) = search.pictures() {
+                        let rest = &mut story[run.start.item + usize::from(run.start.line > 0)..];
+                        super::super::super::pictures::reduce(
+                            rest,
+                            trials.plan.doc,
+                            measure,
+                            input.page.mirrored_flow,
+                            scale,
+                        );
+                    }
+                    dress = &format.dress;
+                    run.unread = None;
+                    width = measure;
                 }
-                (slot, at) = Cut { format, story, settings: &styles.settings }.place(&run, capacity, false, None);
+                if linked && !input.obstacles.is_empty() {
+                    let band = input.band(k, self.layout.rects[k], format.scale);
+                    let restore = (masked && same_width).then_some(format.measure);
+                    masked = band.is_some();
+                    if i > 0 && (masked || restore.is_some()) {
+                        trials.receive_band(story, run.start, restore, band, 0., job)?;
+                        run.unread = None;
+                    }
+                }
+                if linked && send {
+                    run.bottom = trials.mark(styles, format, &design.frames()[k], false, input.at + 2, None)?;
+                }
+                let cut = Cut { format, story, settings: &styles.settings };
+                let (mut slot, mut at) = if whole && send {
+                    (BoxContent { story: Some(run.story), ..Default::default() }, run.start)
+                } else {
+                    cut.place(&run, capacity, !last || send, if send { run.bottom.as_ref() } else { None })
+                };
+                if send && generation > 0 && at == first && at.item < story.len() {
+                    if let Some(window) = &mut run.measured {
+                        window.ensure(story, run.start, format.measure, None, |items, from| {
+                            trials.reflow(items, from, format.measure, job)
+                        })?;
+                    }
+                    (slot, at) = Cut { format, story, settings: &styles.settings }.place(&run, capacity, false, None);
+                    send = false;
+                }
+                if linked && last && !send {
+                    lacks = Some((slot.used() - capacity).max(0.) * scale);
+                }
+                slot.linked_scale = search.scale();
+                slot.linked_pictures = search.pictures().map(|s| (s, k));
+                if i == 0 && generation > 0 {
+                    slot.address = Some(id.clone());
+                }
+                slot.from = from.take();
+                if send && at.item < story.len() {
+                    slot.to = Some(address(generation + 1));
+                    slot.transfer = true;
+                    let unread = run.unread.filter(|_| format.scale == 1. && !linked).map(|u| u.advance(story, &slot));
+                    self.outgoing.push_back(Transfer {
+                        run: Run {
+                            story: run.story,
+                            start: at,
+                            unread,
+                            measured: run.measured.take(),
+                            ..Default::default()
+                        },
+                        head: name(design, head).into(),
+                        sender: name(design, k).into(),
+                        from: id.clone(),
+                        page: input.at,
+                        slot: route.slot.clone(),
+                        target: route.target.clone().ok_or(Error::InvalidPosition)?,
+                        mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
+                        width,
+                        columns: (format.count, format.gap),
+                        dress: dress.clone(),
+                        trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
+                    });
+                }
+                self.content[k] = slot;
+                if at != run.start && !super::super::empty_box(&self.content[k]) || !linked {
+                    previous = Some(k);
+                    from = Some(id);
+                } else {
+                    // A receiver without a single line still has its declared
+                    // height. The next frame follows the last placed piece.
+                    self.content[k].story = None;
+                    from = previous.and_then(|_| self.content[k].from.clone());
+                }
+                run.top = None;
+                run.start = at;
             }
-            if i == 0 && generation > 0 {
-                slot.address = Some(id.clone());
+            let short = lacks.filter(|_| generation > 0 && input.obstacles.is_empty());
+            if short.is_none_or(|lacks| !search.retry(trials, story, fit, lacks)) {
+                break 'chain;
             }
-            slot.from = from.take();
-            if send && at.item < story.len() {
-                slot.to = Some(address(generation + 1));
-                slot.transfer = true;
-                let unread = run.unread.filter(|_| format.scale == 1. && !linked).map(|u| u.advance(story, &slot));
-                self.outgoing.push_back(Transfer {
-                    run: Run {
-                        story: run.story,
-                        start: at,
-                        unread,
-                        measured: run.measured.take(),
-                        ..Default::default()
-                    },
-                    head: name(design, head).into(),
-                    sender: name(design, k).into(),
-                    from: id.clone(),
-                    page: input.at,
-                    slot: route.slot.clone(),
-                    target: route.target.clone().ok_or(Error::InvalidPosition)?,
-                    mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
-                    width,
-                    columns: (format.count, format.gap),
-                    dress: dress.clone(),
-                    trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
-                });
+            for &k in &route.chain {
+                self.content[k] = BoxContent::default();
             }
-            self.content[k] = slot;
-            if at != run.start || !linked {
-                previous = Some(k);
-                from = Some(id);
-            } else {
-                // A receiver without a single line still has its declared
-                // height. The next frame follows the last placed piece.
-                self.content[k].story = None;
-                from = previous.and_then(|_| self.content[k].from.clone());
-            }
-            run.top = None;
-            run.start = at;
+            (from, run.top) = arrived.clone();
+            (run.start, run.measured, run.unread) = (first, None, None);
+            (previous, width, dress) = (None, f64::INFINITY, &input.formats[head].dress);
         }
         Ok(())
     }

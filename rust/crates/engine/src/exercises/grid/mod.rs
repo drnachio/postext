@@ -41,6 +41,7 @@ impl Grid {
             clues: vec![],
             rules: vec![],
             arcs: vec![],
+            operations: vec![],
         })
     }
 }

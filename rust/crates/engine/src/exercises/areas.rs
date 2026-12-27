@@ -3,6 +3,7 @@ use super::{Exercise, Kind, Slot, SlotKind};
 use crate::utf16::Utf16 as _;
 use crate::{
     BlockId, Color, Location, PathElement, Point, Rect, Result, Selection, Snapshot, Transform,
+    paint::{self, Shape},
     vdt::{LineRole, Object},
 };
 use std::{collections::BTreeMap, sync::Arc};
@@ -52,6 +53,27 @@ pub struct AnswerBox {
     /// Ink used for pointers and matching dots.
     pub ink: Color,
     pub(crate) layers: Arc<[Layer]>,
+}
+impl AnswerBox {
+    /// Its paths as shapes, from the corner of the box.
+    pub(crate) fn shapes(&self) -> impl Iterator<Item = Shape> {
+        self.layers.iter().map(|layer| {
+            let line = |width: f64, dash: &[f64]| paint::Pen {
+                color: layer.color,
+                width,
+                dash: dash.into(),
+                cap: paint::Cap::Butt,
+                join: paint::Join::Miter,
+            };
+            let (fill, pen) = match layer.pen {
+                Pen::Fill => (Some(paint::Ink::Solid(layer.color)), None),
+                Pen::Stroke(width) => (None, Some(line(width, &[]))),
+                Pen::Dashed(width, pattern) => (None, Some(line(width, &pattern))),
+            };
+            let (path, blend) = (layer.path.clone(), paint::Blend::Normal);
+            Shape { path, fill, winding: paint::Winding::NonZero, pen, opacity: 1., blend }
+        })
+    }
 }
 /// One path of a drawn part, under its letters.
 #[derive(Clone, Debug, PartialEq)]
@@ -124,6 +146,13 @@ impl Snapshot {
                     bounds: transform.bounds(bounds),
                     size: body,
                 });
+                continue;
+            }
+            // Print can have one box for the sign, not one for each answer.
+            let one = printed.get(slot.key.as_str()).filter(|_| slot.kind == SlotKind::TrueFalse);
+            if let Some(chips) = one {
+                let field = |&(location, bounds, size)| Field { slot, key: &slot.key, location, bounds, size };
+                out.extend(chips.iter().map(field));
                 continue;
             }
             for (index, place) in slot.places.iter().enumerate() {

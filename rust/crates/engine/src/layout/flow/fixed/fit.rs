@@ -193,9 +193,9 @@ fn fill(
         let mut stop = end;
         let mut height = full;
         if !force && full > available + EPS {
-            // Columns side by side go on at the measure that they had.
+            // The rest of a box takes the measure of the next frame.
             let group = match &item.content {
-                Content::Inset(frame) => Some(frame).filter(|f| even || onward && !f.grouped()),
+                Content::Inset(frame) => (even || onward).then_some(frame),
                 _ => None,
             };
             if let Some(cut) = group.filter(|f| f.rows() > 0).map(|frame| frame.divide(at.line, available, column)) {
@@ -284,6 +284,10 @@ pub(super) fn turn(r: Rect, angle: f64) -> Transform {
 
 fn empty(n: usize) -> Vec<BoxContent> {
     (0..n).map(|_| BoxContent::default()).collect()
+}
+
+fn empty_box(content: &BoxContent) -> bool {
+    content.columns.iter().all(|c| c.pieces.is_empty())
 }
 
 impl BoxContent {
@@ -624,7 +628,9 @@ fn collect(
                     measured.rewind();
                     continue 'story;
                 }
-                if start != at {
+                // Room asked for at the head of a frame is no part of the story.
+                let took = start != at && (chain.len() == 1 || !empty_box(&content));
+                if took {
                     if let Some((old_page, old_frame)) = prev {
                         let previous: &mut BoxContent = &mut leaves[old_page][old_frame];
                         previous.to = Some(id(input, k, leaf));
@@ -727,10 +733,13 @@ impl SheetBuilder<'_> {
     }
 
     /// Whether a block of a story stands elsewhere: a note, or an exercise
-    /// laid over the page.
+    /// laid over the page. A frame sets no table of contents.
     fn absent(&self, id: BlockId) -> bool {
         let block = self.geometry.chapters.get(id.chapter).and_then(|c| c.block(id.index));
-        self.exercise(id).is_some_and(|e| e.overlay.is_some()) || block.is_some_and(|b| b.footnote.is_some())
+        let out = |b: &crate::Block| {
+            b.footnote.is_some() || matches!(&b.kind, crate::BlockKind::Directive(name) if name.as_ref() == "toc")
+        };
+        self.exercise(id).is_some_and(|e| e.overlay.is_some()) || block.is_some_and(out)
     }
 
     // A cut sits between story children, some of which have no ink.
@@ -766,7 +775,8 @@ impl SheetBuilder<'_> {
             let next = indices[i + 1..].iter().find(|&&index| !self.absent(BlockId { index, ..prev.id }));
             next.copied().unwrap_or(a.index)
         } else {
-            *indices.first()?
+            let own = indices.iter().find(|&&index| !self.absent(BlockId { index, ..a }));
+            *own.or(indices.first())?
         };
         // A chain still points at empty receivers. The last occupied
         // frame owns trailing source fences even when a link survives.
@@ -884,7 +894,13 @@ impl SheetBuilder<'_> {
             }
             let content = &boxes[k];
             let mut r = self.placement.rects[k];
-            let empty_sender = content.to.is_some() && content.columns.iter().all(|c| c.pieces.is_empty());
+            // It keeps its height when a frame before it holds the story.
+            let empty_sender = content.to.is_some()
+                && empty_box(content)
+                && !input.plan.stories.iter().any(|s| {
+                    let chain = design.chain(&s.head);
+                    chain.contains(&k) && chain.iter().any(|&other| !empty_box(&boxes[other]))
+                });
             if empty_sender {
                 if input.formats[k].body.writing.vertical() {
                     r.width = 0.;
@@ -917,7 +933,7 @@ impl SheetBuilder<'_> {
                 let by = r.x - self.placement.rects[k].x;
                 Rect { x: d.x + by, ..*d }
             });
-            let declared = declared.filter(|&d| !near(d, r));
+            let declared = declared.filter(|&d| !empty_sender && !near(d, r));
             let start = fragments.len();
             let from = columns.len();
             let format = &input.formats[k];
@@ -1066,8 +1082,7 @@ impl SheetBuilder<'_> {
                 contour_wrap: f["exclude"] == "push" && f["wrap"] == "contour" && angle == 0. && !mode.vertical(),
                 pushes: f["exclude"] == "push",
                 // A frame whose whole story goes to another page takes no room.
-                collapsed: self.placement.hidden.contains(&k)
-                    || content.to.is_some() && content.columns.iter().all(|c| c.pieces.is_empty()),
+                collapsed: self.placement.hidden.contains(&k) || empty_sender,
                 picture_scale: self
                     .placement
                     .drawn

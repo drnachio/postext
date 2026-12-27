@@ -1,7 +1,6 @@
 //! The edition resolves absolute lengths once. Relative padding and
 //! radius depend on the final code size of each paragraph.
 use super::{Color, Result, TextLength, pixels, string};
-use crate::Error;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -52,10 +51,11 @@ impl InlineCodeStyle {
                 TextLength::Pixels(size)
             })
         };
-        let size = length("fontSize", TextLength::Em(0.9))?;
-        if size.pixels(1.) == 0. {
-            return Err(Error::Configuration("inline code font size must be positive".into()));
-        }
+        // A zero hides the code.
+        let size = match length("fontSize", TextLength::Em(0.9))? {
+            size if size.pixels(1.) == 0. => TextLength::Pixels(super::UNSEEN),
+            size => size,
+        };
         let stroke = !v["borderColor"].is_null();
         let framed = stroke || !v["background"].is_null();
         let family = string(&listing["fontFamily"], "Source Code Pro");

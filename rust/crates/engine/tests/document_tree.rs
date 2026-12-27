@@ -23,11 +23,17 @@ fn engine() -> Engine {
 
 fn compose(markdown: &str, config: Value, resources: Value) -> Snapshot {
     let locale = config["locale"].as_str().unwrap_or("en").to_owned();
-    let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
+    let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":&locale,"configVersion":CONFIG_VERSION,
         "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":resources});
     let chapter = Chapter::new("a.md", "A", markdown);
     let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
-    engine().compose(&doc).unwrap()
+    let mut engine = engine();
+    // Only an Arabic book has these faces: in others they would lend letters.
+    for (weight, name) in [(400, "Regular"), (700, "Bold")].into_iter().filter(|_| locale == "ar") {
+        let bytes = std::fs::read(format!("{ROOT}apps/web/public/presets/alf-layla/fonts/Amiri-{name}.ttf")).unwrap();
+        engine.register_font(FontDescriptor::new("Amiri").style(weight, false), bytes).unwrap();
+    }
+    engine.compose(&doc).unwrap()
 }
 
 /// The first field of the reference that the tree has otherwise.
@@ -112,7 +118,13 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
 fn set(config: &mut Value, path: &str, value: Value) {
     let slot = path.split('.').fold(config, |at, key| match (key.parse::<usize>(), at.is_array()) {
         (Ok(i), true) => &mut at[i],
-        _ => &mut at[key],
+        _ => {
+            // A setting inside a word, such as the `fill` of a size, takes its place.
+            if !at.is_object() {
+                *at = json!({});
+            }
+            &mut at[key]
+        }
     });
     *slot = value;
 }
@@ -149,7 +161,7 @@ fn each_setting_changes_the_document_tree_as_in_1x() {
         let runs: Vec<_> = runs.collect();
         runs.into_iter().flat_map(|r| r.join().unwrap()).collect()
     });
-    assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
+    assert!(cases.len() >= 140 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// A part in a list of contents is drawn by its design, and one that opens no

@@ -6,7 +6,8 @@ use super::{
     twips,
 };
 use crate::{
-    Color, Fragment, PlacedLine, Rect,
+    Color, Fragment, PlacedLine, Rect, Transform,
+    exercises::AnswerBox,
     markup::Text,
     paint::{Ink, Shape, Winding, boxes::Outline},
     vdt::{Cell, Table, TableRules},
@@ -162,7 +163,15 @@ impl PageWriter<'_, '_> {
             &plain
         };
         let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
-        let ctx = Content { text: Some(text), offset: 0, note_prefix: 0, size, role: "cell", justify_last: false };
+        let ctx = Content {
+            text: Some(text),
+            offset: 0,
+            note_prefix: 0,
+            size,
+            role: "cell",
+            justify_last: false,
+            style: None,
+        };
         let mut log = super::super::map::Fragment::default();
         let mut open_at = 0;
         groups(lines, self.dpi, |from, to, pitch| {
@@ -197,13 +206,19 @@ impl PageWriter<'_, '_> {
             }
             Ok(())
         })?;
-        let (open, close) = if let Some(row) = row
-            && let Some(column) = c.source_column
+        let chapter = self.chapter_base + f.block.chapter;
+        let (open, close) = if let Some(column) = c.source_column
             && let Some(id) = self.review_resource(f)?
         {
-            let block = format!("r{id}:cell:{row}:{column}");
-            let target = json!({"kind":"resource","resourceId":id.as_ref(),"field":"cell","row":row,"col":column});
-            self.bookmark(log, block, self.chapter_base + f.block.chapter, "cell", Some(target))?
+            if let Some(row) = row {
+                let block = format!("r{id}:cell:{row}:{column}");
+                let target = json!({"kind":"resource","resourceId":id.as_ref(),"field":"cell","row":row,"col":column});
+                self.bookmark(log, block, chapter, "cell", Some(target))?
+            } else {
+                // The head of the table once more. A reader must not take it for a new row.
+                log.project(vec![None; log.units]);
+                self.bookmark(log, format!("r{id}:head:{column}"), chapter, "cell", Some(json!({"kind":"generated"})))?
+            }
         } else {
             Default::default()
         };
@@ -224,9 +239,27 @@ impl PageWriter<'_, '_> {
             && r.bottom() <= self.page.bounds.height - 80. * self.dpi / 1440.
     }
 
+    /// The drawn part of an exercise, such as a word search or a column of
+    /// figures: its paths, and each of its words at its place.
+    fn answer_sheet(&mut self, f: &Fragment, t: &Table, sheet: &AnswerBox) -> Result<()> {
+        let axes = Transform::translation(t.bounds.origin()).then(f.transform);
+        let shapes: Vec<_> = sheet.shapes().map(|s| s.transformed(axes)).collect();
+        self.drawing(&shapes)?;
+        for line in t.cells.iter().flat_map(|c| &f.lines[c.lines.clone()]) {
+            self.authored = self.drawn_words(f, line.text());
+            let written = self.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, f.transform);
+            self.authored = None;
+            written?;
+        }
+        Ok(())
+    }
+
     pub(super) fn table(&mut self, f: &Fragment, t: &Table) -> Result<()> {
         if t.columns == 0 || t.rows == 0 {
             return Ok(());
+        }
+        if let Some(sheet) = &t.answer {
+            return self.answer_sheet(f, t, sheet);
         }
         let placed = t;
         let t = &*placed.compact();

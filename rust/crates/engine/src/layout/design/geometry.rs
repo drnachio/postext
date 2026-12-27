@@ -252,9 +252,10 @@ impl Frames {
             if v == "fill" {
                 return Some(room);
             }
-            if let Some(id) = v["to"].as_str() {
+            // Half of a reference says nothing, and the element has its own size.
+            if let (Some(id), Some(edge)) = (v["to"].as_str(), v["edge"].as_str()) {
                 let Some(r) = frame(id).or_else(|| relative(id).map(Target::rect)) else { return Some(room) };
-                return Some(match (horizontal, v["edge"].as_str().unwrap_or_default()) {
+                return Some(match (horizontal, edge) {
                     (true, "left") => extent(x, point.x, r.x),
                     (true, "right") => extent(x, point.x, r.right()),
                     (true, "center") => extent(x, point.x, r.center().x),
@@ -264,7 +265,7 @@ impl Frames {
                     _ => room,
                 });
             }
-            (v.is_number() || v.is_object()).then(|| dim(v, self.dpi, em, 0.).max(0.))
+            (v.is_number() || !v["value"].is_null()).then(|| dim(v, self.dpi, em, 0.).max(0.))
         };
         let width = size("width", true);
         let mut height = size("height", false);

@@ -412,6 +412,19 @@ pub(super) fn write(
         outer.height = outer.height.min(foot - outer.y);
     }
     let mut bounds = sheet.place(f.transform.bounds(outer));
+    if frame.is_none()
+        && f.floating
+        && f.parent.is_none()
+        && kind == "resource"
+        && resource::upright(sheet, f)
+        && let Some(column) = page.columns.get(f.column)
+    {
+        // The band of an object that stands upright is as long as the lines.
+        let line = sheet.place(column.flow_bounds);
+        let end = bounds.right().max(line.right());
+        bounds.x = bounds.x.min(line.x);
+        bounds.width = end - bounds.x;
+    }
     if f.object.is_none()
         && f.callout.is_none()
         && let Some(end) = style(book, f).end_inset
@@ -478,7 +491,9 @@ pub(super) fn write(
     if tracking != 0. {
         out.set("letterSpacing", tracking);
     }
-    if style.emphasis == crate::Emphasis::Overline
+    // A listing has the emphasis of the body text, though it prints none.
+    let emphasis = if kind == "code" { sheet.styles(f).body.emphasis } else { style.emphasis };
+    if emphasis == crate::Emphasis::Overline
         && matches!(kind, "paragraph" | "listItem" | "heading" | "blockquote" | "code")
     {
         out.set("emphasis", "overline");
@@ -530,7 +545,7 @@ pub(super) fn write(
         initial(&mut out, sheet, f, cap, text);
     }
     named(&mut out, sheet, f, names);
-    before(&mut out, book, f);
+    before(&mut out, book, f, frame.is_some());
     if let Some(GeneratedKind::Index(entry)) = f.generated.as_ref().map(|g| &g.kind) {
         out.some("indexLevel", entry.terms.last().map(|t| t.level));
     }
@@ -588,9 +603,10 @@ pub(super) fn write(
         }
     }
     // The design of an opening stands on its page.
+    let designed = band.is_some();
     out.some("designOverlay", band.filter(|b| !b.opener).map(|b| slot::heading(sheet, at, f, b)));
     // Its letters are painted by the design, which has no columns to clip.
-    if out.0.contains_key("designOverlay") {
+    if designed || out.0.contains_key("designOverlay") {
         for line in out.0.get_mut("lines").and_then(Value::as_array_mut).into_iter().flatten() {
             line.as_object_mut().and_then(|l| l.shift_remove("markInk"));
         }
@@ -613,6 +629,11 @@ pub(super) fn write(
         if let Some((start, end)) = box_source(book, page, f, c, framed || f.parent.is_some()) {
             out.set("sourceStart", start).set("sourceEnd", end);
         }
+    }
+    if out.0.contains_key("callout")
+        && let Some(at) = activity::made_at(book, f.block)
+    {
+        out.set("sourceStart", at).set("sourceEnd", at);
     }
     out.into()
 }
@@ -758,8 +779,15 @@ fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout, inner: bo
         })
     };
     let ids = || (f.block.index + 1..close.index).map(|index| BlockId { index, ..f.block }).filter(inside);
-    let opens = f.first_line == 0 || within.iter().min().is_some_and(|b| Some(*b) == ids().next());
-    let closes = f.last || within.iter().max().is_some_and(|b| Some(*b) == ids().next_back());
+    // The fences of a listing are apart from its lines.
+    let parted = |id: BlockId, cut: fn(&Fragment) -> bool| {
+        let code = book.block(id).is_some_and(|b| matches!(b.kind, BlockKind::Code(_)));
+        code && page.fragments[c.children.clone()].iter().any(|p| p.block == id && p.callout.is_some() && cut(p))
+    };
+    let opens = f.first_line == 0
+        || within.iter().min().is_some_and(|&b| Some(b) == ids().next() && !parted(b, |p| p.first_line > 0));
+    let closes =
+        f.last || within.iter().max().is_some_and(|&b| Some(b) == ids().next_back() && !parted(b, |p| !p.last));
     let start = if opens { whole.start } else { book.source(*within.iter().min()?)?.start };
     let end = if closes { book.source(close)?.end } else { book.source(*within.iter().max()?)?.end };
     Some((start.utf16, end.utf16))
@@ -942,7 +970,15 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         let refers = |s: &&crate::markup::Span| matches!(s.role, crate::Inline::Reference(_));
         t.spans.iter().find(refers).map_or(t.units(), |s| s.range.start)
     };
-    let added = opens(whole).saturating_sub(book.block(f.block).map_or(0, |b| opens(&b.text)));
+    // A formula that is not read is printed with its signs.
+    let math = |s: &&crate::markup::Span| matches!(s.role, crate::Inline::Math(_));
+    let read = whole.spans.iter().any(|s| math(&s));
+    let written = |t: &crate::markup::Text| {
+        let end = opens(t);
+        let own = t.spans.iter().filter(|s| !read && s.range.start < end).filter(math);
+        end + own.filter_map(|s| Some(s.replacement.as_ref()?.len().saturating_sub(s.range.len()))).sum::<usize>()
+    };
+    let added = opens(whole).saturating_sub(book.block(f.block).map_or(0, |b| written(&b.text)));
     if added > 0 {
         let end = whole.value.char_indices().scan(0, |n, (i, c)| {
             let at = *n;
@@ -953,6 +989,9 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         let number = &whole.value[..end];
         let levels = &book.styles().settings["headings"]["levels"];
         let own = levels.as_array().and_then(|l| l.iter().find(|l| l["level"] == level));
+        let styled =
+            book.block(f.block).and_then(|b| crate::math::numbering::heading_style(b, &book.styles().settings));
+        let own = styled.map(|(_, s)| s).filter(|s| s["numberSeparator"].is_string()).or(own);
         // Spaces of the separator may stand as one in the text.
         let separator = own.and_then(|l| l["numberSeparator"].as_str()).unwrap_or(" ");
         let set = crate::layout::collapsed(separator);
@@ -1032,6 +1071,11 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
         // It is centred on the letters of the row and not on its own.
         out.set("bulletBaselineY", at).set("bulletY", at - 0.3 * style(book, f).text.size);
     }
+    // The blank at the end of a mark of a vertical line is held in it.
+    let held = number.trim_end_matches('\u{a0}').len();
+    if line.writing.vertical() && held < number.len() {
+        number = number[..held].to_owned() + &" ".repeat(number[held..].chars().count());
+    }
     out.set("bulletText", number);
     out.some("bulletFontString", run.map(|r| face(book, r)));
     let style = style(book, f);
@@ -1045,14 +1089,22 @@ fn style_rtl(line: &crate::Line) -> bool {
 }
 
 /// The space and the page break that the author writes before a block.
-fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
+fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
     // Of the rows that a block makes, the first one.
     let made = f.generated.as_ref().is_some_and(|g| {
-        let list = matches!(g.kind, GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_));
+        let list = matches!(
+            g.kind,
+            GeneratedKind::BibliographyHeading
+                | GeneratedKind::BibliographyEntry(_)
+                | GeneratedKind::Contents(_)
+                | GeneratedKind::Index(_)
+                | GeneratedKind::Glossary(_)
+        );
         !list || g.ordinal > 0
     });
-    let away = f.floating && f.object.is_some();
-    if f.first_line > 0 || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
+    let away = f.floating && f.object.is_some() && f.parent.is_none();
+    // In the frames of a page each part of a paragraph says it.
+    if f.first_line > 0 && !framed || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
         return;
     }
     let mut lines = 0.;
@@ -1078,6 +1130,10 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
             BlockKind::Directive(name) if name.as_ref() == "columnbreak" => broken = true,
             BlockKind::Directive(name) if name.as_ref() == "numbering" => (),
             BlockKind::Begin(name) | BlockKind::End(name) if name.as_ref() != "part" => (),
+            // A list without rows gives what is before it to the next block.
+            BlockKind::Directive(name)
+                if matches!(name.as_ref(), "toc" | "index" | "glossary")
+                    && book.locations(BlockId { index, ..f.block }).is_empty() => {}
             _ => break,
         }
     }
@@ -1131,13 +1187,16 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
         code.some("lang", lang).some("numbers", gutter(book, f.block)).some("fit", fit(book, f.block));
         out.set("code", code).some("direction", (sheet.axes.0[0] < 0.).then_some("ltr"));
     }
+    if matches!(f.role, Role::Paragraph) {
+        out.some("paragraphStyleId", f.written.as_ref().and_then(|s| s.name.as_deref()));
+    }
     let Some(generated) = &f.generated else {
         let named = &book.styles().named;
         let id = |b: &crate::Block| {
             let id = b.attrs.get("style").or_else(|| b.attrs.get("class")).filter(|id| named.contains_key(*id))?;
             Some(id.clone())
         };
-        if matches!(f.role, Role::Paragraph) {
+        if matches!(f.role, Role::Paragraph) && f.written.is_none() {
             out.some("paragraphStyleId", block.and_then(id).or_else(|| names.styles.get(&f.block).cloned()));
             out.some("paragraphLayout", names.layouts.get(&f.block).cloned());
         }
@@ -1233,9 +1292,12 @@ pub(super) fn faced(book: &Snapshot, run: &GlyphRun, text: &TextStyle, weight: u
 fn faces(out: &mut Record, book: &Snapshot, style: &ParagraphStyle, inks: bool) {
     let t = &style.text;
     let face = |weight, flip: bool| styled(book, t, weight, t.italic != flip, t.size);
+    // Emphasis in bold, in a colour or under a rule has the slant of the text.
+    let slant = style.emphasis == crate::Emphasis::Italic;
+    let weight = if style.emphasis == crate::Emphasis::Bold { t.bold_weight } else { t.weight };
     out.set("fontString", face(t.weight, false)).set("color", hex(t.color));
-    out.set("boldFontString", face(t.bold_weight, false)).set("italicFontString", face(t.weight, true));
-    out.set("boldItalicFontString", face(t.bold_weight, true));
+    out.set("boldFontString", face(t.bold_weight, false)).set("italicFontString", face(weight, slant));
+    out.set("boldItalicFontString", face(t.bold_weight, slant));
     if inks {
         out.set("boldColor", hex(t.bold_color)).set("italicColor", hex(t.italic_color));
         out.set("refColor", hex(t.reference_color));

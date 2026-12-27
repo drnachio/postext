@@ -2,7 +2,7 @@
 //! and the places in it that could take them.
 use super::{Boxes, Policy};
 use crate::{
-    layout::flow::{BTreeMap, Content, Geometry, Item, Pagination, Slice, balance::Adjustable},
+    layout::flow::{BTreeMap, Content, Cut, Geometry, Item, Pagination, Slice, balance::Adjustable},
     vdt::{GeneratedKind, Role},
 };
 use std::ops::RangeInclusive;
@@ -62,6 +62,8 @@ type Shape = BTreeMap<(usize, usize, usize), Vec<(usize, bool)>>;
 #[derive(Clone, Debug)]
 pub(super) struct Segment {
     pub pages: RangeInclusive<usize>,
+    /// The last page with text. Only objects that wait stand after it.
+    pub text: usize,
     pub gaps: Vec<Gap>,
     pub shape: Shape,
     pub rounds: usize,
@@ -71,6 +73,10 @@ pub(super) struct Segment {
 impl Segment {
     pub fn empty(&self) -> usize {
         self.gaps.iter().map(|g| g.lines).sum()
+    }
+    /// Whether both hold the same pages of text, with no more pages after them.
+    pub fn stands(&self, next: &Self) -> bool {
+        self.pages.start() == next.pages.start() && self.text == next.text && next.pages.end() <= self.pages.end()
     }
     pub fn box_room(&self) -> f64 {
         let rooms = self.gaps.iter().flat_map(|g| &g.candidates);
@@ -122,7 +128,7 @@ fn hidden(item: &Item) -> bool {
 pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], placed: &Pagination) -> Vec<Segment> {
     let body: Vec<&Slice> = placed.slices.iter().filter(|s| !s.floating).collect();
     let mut out = vec![];
-    let mut open = Segment { pages: 0..=0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false };
+    let mut open = Segment { pages: 0..=0, text: 0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false };
     let mut first = 0;
     let adjustable = Adjustable::read(plan.styles);
     let mut start = 0;
@@ -145,10 +151,11 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
         sheet.read(&body[start..end], body.get(end).copied(), &mut open);
         if !flows {
             open.pages = first..=page;
+            open.text = page;
             first = page + 1;
             out.push(std::mem::replace(
                 &mut open,
-                Segment { pages: 0..=0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false },
+                Segment { pages: 0..=0, text: 0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false },
             ));
         }
         start = end;
@@ -208,7 +215,11 @@ impl Sheet<'_> {
         let last_band = body.iter().filter(|s| self.placed.opens(s)).count();
         for (at, c) in columns.iter().enumerate() {
             let last = at + 1 == columns.len();
-            let cut = self.placed.caps.get(&(page, c.band)).filter(|cut| !cut.after_layout);
+            let (top, free) = self.placed.space.area(page as u32, c.index as u32, depth);
+            let foot = top + free;
+            // A closing cut at the foot of a column takes nothing from it.
+            let cuts = |cut: &&Cut| !cut.after_layout && (cut.for_box || cut.depth < foot - 0.01);
+            let cut = self.placed.caps.get(&(page, c.band)).filter(cuts);
             // A band cut level over a box that goes to the next page is a
             // closing band, though its text goes on there.
             let closing = !self.flows || cut.is_some_and(|cut| cut.closing);
@@ -216,8 +227,6 @@ impl Sheet<'_> {
             let beside = |used: &dyn Fn(&Column<'_>) -> f64| {
                 columns.iter().filter(|k| k.band == c.band && k.index != c.index).map(used).reduce(f64::max)
             };
-            let (top, free) = self.placed.space.area(page as u32, c.index as u32, depth);
-            let foot = top + free;
             let noted = dropped && matches!(self.items[c.tail().item].role, Role::Note(_));
             let limit = match cut {
                 // Notes after the text go down to the foot of the page.
@@ -234,7 +243,7 @@ impl Sheet<'_> {
                 None => foot,
             };
             if closes {
-                if let Some(px) = self.closing_box(c, limit, beside(&|k| self.ink(k)), grid) {
+                if let Some(px) = self.closing_box(c, limit, beside(&|k| self.last_line(k)), grid) {
                     let item = c.tail().item;
                     let candidates = vec![Candidate { key: (item, self.piece(c.tail())), kind: Kind::Box(px), item }];
                     out.gaps.push(Gap { page, column: c.index, measure: part.map(across), lines: 0, candidates });
@@ -350,6 +359,15 @@ impl Sheet<'_> {
         }
     }
 
+    /// The foot of the last line of a column, also when a box holds it.
+    fn last_line(&self, c: &Column<'_>) -> f64 {
+        let s = c.tail();
+        match &self.placed.shown(self.items, s).content {
+            Content::Inset(frame) => self.ink(c) - frame.under_text(s.lines.clone()),
+            _ => self.ink(c),
+        }
+    }
+
     /// Whether nothing in sight stands above the last item of the column.
     fn alone(&self, c: &Column<'_>) -> bool {
         !c.titled && c.slices[..c.slices.len() - 1].iter().all(|s| hidden(&self.items[s.item]))
@@ -450,8 +468,7 @@ impl Sheet<'_> {
             let mut add = |key, kind| {
                 gap.candidates.push(Candidate { key, kind, item: s.item });
             };
-            // A formula keeps its margin, and the line goes under it.
-            let fresh = s.lines.start == 0 && item.role != Role::Formula;
+            let fresh = s.lines.start == 0;
             // The rows of a contents keep their own rhythm. Its numbered
             // rows are items of a list for what follows them.
             let row = |item: &'_ Item| match &item.content {
@@ -481,8 +498,10 @@ impl Sheet<'_> {
                 let display =
                     matches!(prev.role, Role::Formula | Role::Score) || matches!(prev.content, Content::Inset(_));
                 if listed(prev) && !listed(item) && row(item).is_none() {
+                    // A formula keeps its margin and takes the line all the
+                    // same. The next round finds it still empty.
                     add((s.item, 0), Kind::List);
-                } else if display && item.role != Role::Score {
+                } else if display && !matches!(item.role, Role::Score | Role::Formula) {
                     add((s.item, 0), Kind::Display);
                 }
             }
@@ -501,13 +520,7 @@ impl Sheet<'_> {
 
     /// How many pieces of its item the text holds before `s`.
     fn piece(&self, s: &Slice) -> u32 {
-        if s.lines.start == 0 {
-            return 0;
-        }
-        let end = self.placed.slices.partition_point(|p| p.page <= s.page);
-        let before = self.placed.slices[..end].iter().rev().filter(|p| !p.floating);
-        let own = before.skip_while(|p| p.item != s.item).take_while(|p| p.item == s.item);
-        own.filter(|p| p.lines.start < s.lines.start).count() as u32
+        self.placed.before(s)
     }
 
     /// A figure across the page at the cut above a box.
@@ -555,8 +568,8 @@ impl Sheet<'_> {
         floats
             .iter()
             .filter_map(|&(i, f)| {
-                let Content::Display(d) = &self.items[f.item].content else { return None };
-                let span = if f.wide { 0..count } else { f.column..(f.column + d.columns.max(1)).min(count) };
+                let (_, across) = self.items[f.item].floats()?;
+                let span = if f.wide { 0..count } else { f.column..(f.column + across.max(1)).min(count) };
                 (span.len() > 1 && span.contains(&c.index) && f.y + f.depth <= head + 0.5)
                     .then(|| (f.y + f.depth, Wide { slice: first + i, under: span.len() }))
             })

@@ -12,7 +12,7 @@ With CASES each tree goes with its case, and keeps the frames of its pages.
 With `lines` every case is kept, down to its lines without their pieces.
 With keys, those cases also keep their notes, marks and comics, without the
 parts that only `compare.py` can match, and the warnings about text beside an
-object.
+object. Their blocks are in the order of the frames of the page.
 """
 import json
 import random
@@ -65,6 +65,15 @@ def agreed(a, b):
     return a if same(a, b) else None
 
 
+def ordered(page):
+    """The blocks of a composed page in the order of its frames, as Rust
+    writes them. 1.x writes first those of a frame that pushes others."""
+    held = {b['id']: b for b in page.get('floats') or []}
+    frames = (page.get('composed') or {}).get('frames') or []
+    blocks = [held.pop(i) for f in frames for i in f['blockIds'] if i in held]
+    return {**page, 'floats': blocks + list(held.values())} if blocks else page
+
+
 def wraps(tree):
     return [w for w in tree.get('contentWarnings') or [] if w['kind'] == 'textWrap']
 
@@ -87,6 +96,8 @@ def main():
             if named and a['key'] not in named:
                 continue
             if b['tree'] and 'die long' not in a['key']:
+                if named:
+                    a['tree']['pages'] = list(map(ordered, a['tree']['pages']))
                 tree, own = ({'pages': kept(t['tree']['pages'], 'pages')} for t in (a, b))
                 if named:
                     tree = {**agreed(tree, own), 'wraps': wraps(a['tree'])}

@@ -263,6 +263,15 @@ impl Frame {
         frame
     }
 
+    /// The columns of a group whose lines were broken again from a cut on.
+    pub(super) fn divide_rest(&mut self) {
+        if let Some(mut group) = self.group.take() {
+            group.breaks.clear();
+            group.divide(self);
+            self.group = Some(group);
+        }
+    }
+
     pub(super) fn finish_group(&mut self) {
         if let Some(mut group) = self.group.take() {
             group.prepare(self);

@@ -75,24 +75,42 @@ fn read(t: &str, at: usize, prev: Option<char>) -> Option<Mark<'_>> {
     Some(Mark { kind, whole: at..at + cut, label, prefix, attrs: props })
 }
 
+/// The inline code of a line, with its marks.
+fn code_spans(line: &str) -> Vec<Range<usize>> {
+    let mut spans = vec![];
+    let mut at = 0;
+    while let Some(start) = line[at..].find('\x60').map(|n| at + n) {
+        match line[start + 1..].find('\x60') {
+            Some(0) => at = start + 1,
+            Some(n) => {
+                at = start + n + 2;
+                spans.push(start..at);
+            }
+            None => break,
+        }
+    }
+    spans
+}
+
 fn scan(line: &str) -> Vec<Mark<'_>> {
     let mut marks = vec![];
     if !line.contains(":index") && !line.contains(":anchor{") && !line.contains("]{#") {
         return marks;
     }
+    let code = code_spans(line);
+    // A mark can hold inline code whole, but does not begin or end inside it.
+    let cut = |r: &Range<usize>| {
+        let near = &code[code.partition_point(|c| c.end <= r.start)..];
+        let holds = |c: Option<&Range<usize>>, at: usize| c.is_some_and(|c| c.start < at && at < c.end);
+        holds(near.first(), r.start) || holds(near.get(near.partition_point(|c| c.end <= r.end)), r.end)
+    };
     let mut pos = 0;
     let mut fuel = line.len().saturating_mul(32);
-    while let Some(k) = line[pos..].find([':', '[', '\x60']) {
+    while let Some(k) = line[pos..].find([':', '[']) {
         pos += k;
         let s = &line[pos..];
-        if s.starts_with('\x60')
-            && let Some(i) = s[1..].find('\x60').filter(|i| *i > 0)
-        {
-            pos += i + 2;
-            continue;
-        }
         let prev = line[..pos].chars().next_back();
-        if let Some(m) = read(s, pos, prev) {
+        if let Some(m) = read(s, pos, prev).filter(|m| !cut(&m.whole)) {
             pos = m.whole.end;
             marks.push(m);
         } else {

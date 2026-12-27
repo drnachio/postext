@@ -82,12 +82,12 @@ impl Writer<'_> {
         owner: &Owner<'_>,
         sheet: &Sheet,
         row: &[Element],
-        (band, room): (Option<Rect>, i64),
+        (band, room, keep): (Option<Rect>, i64, bool),
         mut props: Props,
     ) -> Result<()> {
         let e = &row[0];
         let Content::Label(label) = &e.content else { return Ok(()) };
-        let style = self.design_style(owner.slot(), &e.key, label, None, e.on)?;
+        let style = self.design_style(owner.slot(), &e.key, label, None, e.on, keep)?;
         let pad = self.pill(label);
         let face = Face { pad: pad.is_some(), ..Face::default() };
         if row.len() > 1 {

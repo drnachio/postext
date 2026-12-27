@@ -17,6 +17,7 @@ pub(super) struct Adjustment {
     pub fitted: bool,
     pub symbol: bool,
     pub scale: Option<i64>,
+    pub small_caps: bool,
 }
 pub(super) struct Piece {
     pub bytes: Range<usize>,
@@ -51,6 +52,9 @@ pub(super) struct Target<'a> {
 fn complex(c: char) -> bool {
     matches!(c as u32,0x600..=0xdff|0xf00..=0x109f|0x1780..=0x17ff|0x1800..=0x18af|0x200c|0x200d|0xfb50..=0xfdff|0xfe70..=0xfeff)
         || c.general_category_group() == Group::Mark
+}
+pub(super) fn mark(c: char) -> bool {
+    c.general_category_group() == Group::Mark
 }
 pub(super) fn blank(c: char) -> bool {
     matches!(c as u32, 0x20 | 0xa0 | 0x2000..=0x200a | 0x202f | 0x205f | 0x3000)
@@ -124,7 +128,7 @@ impl Fit {
 
     pub fn pieces(&mut self, t: Target<'_>) -> Result<&[Piece]> {
         self.pieces.clear();
-        let fallback = Adjustment { spacing: t.flat, ..Default::default() };
+        let fallback = Adjustment { spacing: t.flat, small_caps: t.small_caps, ..Default::default() };
         if t.text.is_empty() {
             return Ok(&[]);
         }

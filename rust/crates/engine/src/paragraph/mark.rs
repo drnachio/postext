@@ -139,6 +139,51 @@ impl Composer {
         }
         Ok(line)
     }
+    /// Where a hyphen can divide a word: its bytes before and after each
+    /// point. Without `ruled`, only as the dictionary says, and without
+    /// `typed`, the soft hyphens of the word itself are left out.
+    pub(crate) fn syllables(
+        &mut self,
+        word: &str,
+        style: &ParagraphStyle,
+        (ruled, typed): (bool, bool),
+    ) -> Result<Vec<(usize, usize)>> {
+        let plain;
+        let rules = if ruled {
+            &style.rules
+        } else {
+            plain = style.rules.limits();
+            &plain
+        };
+        let clean = if typed { word.to_owned() } else { word.replace('\u{ad}', "") };
+        let divided = self.languages.hyphenate(&clean, &style.dictionary, rules)?;
+        let mut points = vec![];
+        let mut at = 0;
+        for c in divided.chars() {
+            while !typed && word[at..].starts_with('\u{ad}') {
+                at += 2;
+            }
+            if word[at..].starts_with(c) {
+                at += c.len_utf8();
+                if c == '\u{ad}' && super::input::divides(word[..at - 2].chars().next_back(), word[at..].chars()) {
+                    points.push((at - 2, at));
+                }
+            } else if c == '\u{ad}' {
+                points.push((at, at));
+            }
+        }
+        Ok(points)
+    }
+    /// Where words end that no space parts, as in Thai: bytes of `text`.
+    pub(crate) fn listed_words(&mut self, text: &str) -> Result<Vec<usize>> {
+        if !text.encode_utf16().any(super::input::word_list) {
+            return Ok(vec![]);
+        }
+        let breaks = self.languages.word_breaks(text)?;
+        let clusters: Vec<_> = text.grapheme_indices(true).map(|(at, _)| at).collect();
+        let bytes = breaks.iter().filter_map(|b| crate::source::byte_of(text, b.utf16));
+        Ok(bytes.filter(|at| clusters.binary_search(at).is_ok()).collect())
+    }
     /// The word space of the running text.
     pub(crate) fn word_space(&mut self, style: &ParagraphStyle) -> Result<f64> {
         let mut stacks = super::faces::Stacks::default();
@@ -201,7 +246,15 @@ impl Composer {
             } else {
                 style
             };
-            return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
+            let measures = super::Measures::uniform(&width);
+            let words = raw.trim_end_matches(' ');
+            if words.len() == raw.len() || words.is_empty() || measure != Measure::Word || !style.writing.vertical() {
+                return Ok(self.text(text, text.units(), style, &measures)?.lines.first().cloned());
+            }
+            // A line leaves out the blanks at its end. Those of a mark part it
+            // from the words after it.
+            let held = Text::plain(&format!("{words}{}", "\u{a0}".repeat(raw.len() - words.len())), 0);
+            return Ok(self.text(&held, held.units(), style, &measures)?.lines.first().cloned());
         }
         let mut stacks = faces::Stacks::default();
         let passages = Passages::unmarked(text, style);
@@ -242,8 +295,11 @@ impl Composer {
             {
                 last.units.end = end;
             } else {
+                // A design sets each stretch of one direction by itself: a
+                // sign after a Latin word does not take the shape for it.
+                let turns = measure == Measure::Design && pieces.last().is_some_and(|last| last.level != level);
                 let mut piece = Piece::new(at..end, slot, level, space, 0.);
-                piece.context_script = script;
+                piece.context_script = if turns { 0 } else { script };
                 pieces.push(piece);
             }
             let tag = ink::script(g);
@@ -293,7 +349,11 @@ impl Composer {
         room: f64,
         trim: bool,
     ) -> Result<Option<Arc<Line>>> {
-        if pattern.is_empty() || pattern.contains(['\t', '\n', '\r', '\u{2028}', '\u{2029}']) || room <= 0. {
+        if pattern.is_empty()
+            || pattern.contains(['\t', '\n', '\r', '\u{2028}', '\u{2029}'])
+            || room <= 0.
+            || style.text.size <= crate::style::UNSEEN
+        {
             return Ok(None);
         }
         let size = (room * 2.).clamp(1., 1e8);

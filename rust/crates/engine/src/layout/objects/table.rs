@@ -24,9 +24,9 @@ pub(crate) fn cell_style(
     if let Some(f) = field("FontFamily").as_str() {
         p.text.set_family(f)
     }
-    p.text.size = dim(field("FontSize"), dpi, p.text.size, p.text.size).max(0.1);
-    p.text.leading =
-        dim(&settings["lineHeight"], dpi, p.text.size, p.text.size * base.text.leading / base.text.size).max(0.1);
+    p.text.size = dim(field("FontSize"), dpi, p.text.size, p.text.size).max(crate::style::UNSEEN);
+    p.text.leading = dim(&settings["lineHeight"], dpi, p.text.size, p.text.size * base.text.leading / base.text.size)
+        .max(crate::style::UNSEEN);
     let weight = |key: &str, default| crate::style::weight(&body[key], default);
     p.text.weight = if field("Bold") == true { weight("boldFontWeight", 700) } else { weight("fontWeight", 400) };
     p.text.italic = field("Italic") == true;
@@ -112,7 +112,7 @@ pub(super) struct Rows {
 
 /// The rows that open the table: those the author declares, or the first
 /// ones with header cells alone. One row is always left.
-fn header_rows(model: &Value, rows: &[Value]) -> usize {
+pub(crate) fn header_rows(model: &Value, rows: &[Value]) -> usize {
     let visible = |row: &'_ Value| -> Option<bool> {
         let mut cells = row.as_array()?.iter().filter(|c| c["hiddenBy"].is_null()).peekable();
         cells.peek()?;

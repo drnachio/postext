@@ -717,11 +717,18 @@ impl Frame {
 
     /// This box at the measure of `next` from row `at` on. The rows before
     /// stay, so their numbers do not change. `text` breaks a paragraph again
-    /// from one of its lines. Parallel columns keep their first measure.
+    /// from one of its lines. Columns that run beside each other keep their
+    /// first measure, and the rest of others is divided again.
     pub fn resumed(&self, at: usize, next: &Self, text: Rebreak<'_>) -> Result<Option<Self>> {
-        if self.group.is_some() || next.group.is_some() || self.children.len() != next.children.len() {
+        let beside = |f: &Self| f.group.as_ref().is_some_and(|g| g.parallel);
+        if beside(self)
+            || beside(next)
+            || self.group.is_some() != next.group.is_some()
+            || self.children.len() != next.children.len()
+        {
             return Ok(None);
         }
+        let measure = next.group.as_ref().map_or(next.inner, |g| g.width);
         let (row, inner) = self.place(at);
         let k = self.children.partition_point(|c| c.rows.end <= row);
         let mut frame = next.clone();
@@ -744,7 +751,7 @@ impl Frame {
                         let mut item = old.item.clone();
                         let set = match recoded(a, b, line) {
                             Some(set) => Some(set),
-                            None => text(&item, line, next.inner)?,
+                            None => text(&item, line, measure)?,
                         };
                         let Some(set) = set else { return Ok(None) };
                         if let Content::Text { paragraph, .. } = &mut item.content {
@@ -759,6 +766,7 @@ impl Frame {
             };
             frame.push(item, if i <= k { old.before } else { new.before });
         }
+        frame.divide_rest();
         Ok(Some(frame))
     }
 
@@ -838,13 +846,21 @@ impl Frame {
     /// Room under the last line of a piece that ends in a list, down to the
     /// foot of the frame.
     pub fn under_list(&self, rows: Range<usize>) -> Option<f64> {
+        self.under(rows, true)
+    }
+    /// Room under the last line of a piece.
+    pub fn under_text(&self, rows: Range<usize>) -> f64 {
+        self.under(rows, false).unwrap_or(0.)
+    }
+    fn under(&self, rows: Range<usize>, list: bool) -> Option<f64> {
         let span = Span::from(rows);
         let last = self.pieces(span).last()?;
         let (depth, inside) = match &last.item.content {
-            Content::Inset(frame) => (last.depth, frame.under_list(last.rows.lines())?),
-            _ if matches!(last.item.role, Role::ListItem(_)) => {
+            Content::Inset(frame) => (last.depth, frame.under(last.rows.lines(), list)?),
+            Content::Text { .. } if !list || matches!(last.item.role, Role::ListItem(_)) => {
                 (last.rows.lines().len() as f64 * last.item.height(), 0.)
             }
+            _ if !list => (last.depth, 0.),
             _ => return None,
         };
         let foot = last.y + depth;

@@ -9409,8 +9409,8 @@ with 1.x. Known differences:
 - When a box in the text is too short for lines beside it, 1.x sets it at the
   whole width. Here it keeps the width that it asked for.
 
-Not done yet: text beside the holes of a die-cut page, the content warnings of
-`wrap`, and objects with text beside them on composed pages.
+Decision 455 has the rest: text beside the holes of a die-cut page, the
+notices of `wrap`, and objects with `wrap` on composed pages.
 
 ## 344 — Columns of different width, headings under a box and codes in captions (#2680)
 
@@ -10681,7 +10681,7 @@ comic pages. The others now write it from the same placed sheet.
   balloon with forced breaks.
 - Word has neither the lean nor the halo of a sound. IDML has the halo and
   no lean.
-- The panel view of Kindle (`kindlePanelView`) is not written.
+- The panel view of Kindle (`kindlePanelView`) was not written here. ADR 444 adds it.
 - The Markdown of text panels came later (ADR 386).
 
 ## 386. The Markdown of the text panels of comics
@@ -10859,7 +10859,7 @@ the text that is left.
 
 ## 391. The tree of a composed page describes its frames in their own coordinates
 
-Status: accepted (2026-12-25), #2715.
+Status: accepted (2026-12-25), #2715. The counts are of that day. ADR 454 has later ones.
 
 1.x writes the text of a frame at the size of its content and lets the frame
 scale and turn it. `Snapshot::document_tree` now does the same: `Sheet` carries
@@ -10899,7 +10899,7 @@ What is still different, and why:
 
 ## 392. A story of a frame can hold pictures and boxes and still be fitted
 
-Status: accepted (2026-12-25), #2716.
+Status: accepted (2026-12-25), #2716. ADR 457 replaces what it says about groups of columns between frames of different width.
 
 A frame tried other sizes only when its story was text. A picture, a table or
 a box kept the width at which it was measured, so the frame overflowed or its
@@ -11339,7 +11339,7 @@ Two things differ from 1.x on purpose:
 
 ## 408. Where the document tree differs from that of 1.x
 
-Status: accepted (2026-12-26), #2702.
+Status: accepted (2026-12-26), #2702. The counts are of that day. `CONFORMANCE.md` has the current ones.
 
 `Snapshot::document_tree` writes the tree of 1.x for a book that the native engine composed. Of the 2,209 stored chapters that
 `migration/tree/compare.py` compares field by field, 2,075 have the same tree. The other 134 differ for one of the reasons below.
@@ -11390,7 +11390,7 @@ prints each case that was equal before.
 
 ## 409. The document trees of the public chapters
 
-Status: accepted (2026-12-26), #2702. Adds to ADR 408.
+Status: accepted (2026-12-26), #2702. Adds to ADR 408. ADR 456 has later counts.
 
 The 431 chapters of the published books are compared with their trees of 1.x, in their own faces, with their pictures and their music
 drawn by the host (`migration/tree/scores.mjs`). 377 trees are equal. A later comparison gives 372, with the
@@ -11580,7 +11580,7 @@ same thing 80 times.
 - A reading asked for on the right that is not bopomofo goes over its base in both. The tree says `over`, and 1.x says `right`.
 - The letter spacing of a box also counts in the room of the markers of its lists.
 - Fallback faces, in families that lack the letters of the text: 1.x writes the name of the asked family, and centres by its metrics.
-- Values without sense (a size of 0, 40 lines of initial, 3 dpi) can give other pages.
+- Values without sense (40 lines of initial, 3 dpi) can give other pages. ADR 460 has the rule for a size of 0.
 
 ## 416. The pen of a line is paint
 
@@ -12044,7 +12044,7 @@ export without embedded fonts keeps the outlines. Only Chrome was tried.
 
 ## 437. The passes of the engine are not compared with those of 1.x
 
-Status: accepted (2026-12-27), #2444.
+Status: accepted (2026-12-27), #2444. The owner has not reviewed it yet.
 
 The issue asked to compare the passes of both engines, besides the pages. 1.x composes a book again until its contents, references and
 floats stand still. The native engine finds much of that before it places anything, keeps the paragraphs that no page touches, and
@@ -12440,9 +12440,7 @@ between a title and its text after hidden page-wide titles. In a vertical page i
 **Differences kept.** When the last chapter-end note has two or three lines, the empty column beside it has another height. A box that may
 divide at the end of a chapter in two columns can be cut at another line.
 
-**Still different.** In two vertical columns, a title followed by a floating object at the end of the text stays at the foot of its column,
-and 1.x moves it. Two boxes at the foot of one vertical page can stand in the opposite order. Some objects that wait across sheets of
-different layouts take another place.
+**Still different.** Some objects that wait across sheets of different layouts take another place.
 
 **Checked.** Of 330 documents of each kind, compared before and after: headings before a part 38 and 0 different, formulas 143 and 2, tables
 19 and 2, page-wide titles 25 and 0, parts and breaks 90 and 0, chapter-end notes 77 and 19 (the review then made 23 stored cases in a column and a half agree), vertical text 161 and 1, objects before a title
@@ -12469,8 +12467,7 @@ The differences that whole books still had came from a few rules, and not from t
 - Lines set without optimal breaks do not divide a word at its signs, and a long word with signs shows the hyphen of its division.
 - A number or a text in the place of a section of settings is an error or is ignored. It stopped the program before.
 
-**Not copied.** In one French chapter set alone, 1.x keeps a trial that holds a floated box twice. In some openers it leaves a column empty
-when it moves a figure after a page-wide box.
+**Not copied.** In some openers 1.x leaves a column empty when it moves a figure after a page-wide box.
 
 **Checked.** `don-quijote#en` (148 pages) and `corporate-fifth-ink-report` (8 pages, two languages) have no page that differs. The guide has
 the page counts of 1.x in Arabic, Russian, Greek, Japanese and Chinese, with 7, 3, 3, 22 and 21 pages that differ in some value. 1,500
@@ -12487,7 +12484,7 @@ Status: accepted (2026-12-27), #2786 and #2474.
   title. It does not open a page and does not span one. Elements that hang from the paper still stand on the paper when the frame is turned,
   mirrored or scaled. When a story is measured again, the design is prepared again with it.
 - A box or a listing that does not fit is divided, also when the story goes on in a frame of another width, and its rest is broken again for
-  that width. This corrects decision 392. A group of columns still moves whole between frames of different width.
+  that width. This corrects decision 392. Decision 457 does the same with groups of columns.
 - A line of code that turns over is kept whole when another cut fits.
 - A column break of the author ends the frame, however little stands before it. A page break does nothing there. Room asked for at the head
   or the foot of a column is dropped.
@@ -12505,9 +12502,168 @@ Verse is centred again in a scaled frame. A design is measured in the writing mo
 A column break of the author in a box that goes on to the next page opens one page, where 1.x opened 18. Code that goes on in a narrower
 frame is broken again and loses no word.
 
-**Still different.** An empty listing sets a blank line. The start of the source is another at a cut before `:::space` and after `:::toc`,
-and so are some values offered in `frameOverflow`. A table too large for a vertical frame settles on another scale.
+**Still different.** A table too large for a vertical frame settles on another scale.
 
 **Checked.** Of 3,807 cases, 141 kinds of content in 27 kinds of frame, 3,587 have the tree of 1.x (2,817 before). The others are the
 differences above and those that vertical text also has outside a frame. Of 1,400 frames with
-content chosen at random, 1,224 agree. 91 cases are stored in `migration/openers/chapter-rules.json`.
+content chosen at random, 1,224 agree. 91 trees are stored in `migration/tree/composed-sample.json`.
+
+## 455. Text keeps clear of holes in every direction, and `wrap` gives the notices of 1.x
+
+Status: accepted (2026-12-27), #2680.
+
+This completes decisions 343 and 348.
+
+- Lines keep clear of a hole on both sides of its leaf, from left to right, from right to left and in vertical text. The hole is compared
+  with the columns on the axes of the text, from the head of its own page. With mirrored margins, a vertical page does not start where the
+  one before it does.
+- The rest of a paragraph with tightened lines could go for ever between an object and a hole further down. The rest is now set beside the
+  hole on the second try.
+- A box with text beside it is no block of its column. What follows it at the head of a column has no space above it, also code, divided
+  boxes and divided tables. A block that is not divided goes on to the next column when it has no room there.
+- `textWrap` gives the reasons of 1.x: `tooNarrow`, `fewLines`, `moved`, `verticalText` and `noContour`. It names the page where the text
+  was. A break written by the author is not a move.
+- In a frame of a composed page, an object with `wrap` keeps its width and its side, without text beside it, and frames do not avoid
+  holes. Both are as in 1.x.
+
+**Not copied.** 1.x compares the hole with columns that are not mirrored, and prints over holes on pages read from the right and on vertical
+ones (#2794). It lets a box with text beside it run off its page, and names a floated box by an internal number.
+
+**Still different.** At the foot of a closing band the native engine tells `tooNarrow`, and 1.x is silent. A tall picture that comes first
+under a hole at the head of a column can pass the foot of the text by some pixels. 1.x prints it over the hole.
+
+**Checked.** 8,480 chapters made at random were edited, and each edit gave the pages of a new composition. Of 250 chapters with `wrap` in one
+and two columns, 224 have the lines of 1.x.
+
+## 456. Closing pages, and what the trees of the public chapters record
+
+Status: accepted (2026-12-27), #2680.
+
+The causes of the 58 public chapters that still differed were checked again, one by one.
+
+- A chapter is cut level by the height of its text before balancing, and that first cut is remembered for the band that ends it. Room that
+  balancing added is not content. A cut is raised once.
+- A closing cut at the foot of a column counts as no cut. A paragraph too short for its orphans and widows may part under a cut. A closing
+  box settles on the last line of text beside it.
+- A round of balancing may leave fewer pages at the end when only floated objects stood there.
+- A word wider than its place, in a matching exercise or in the title of a design, is cut at the last no-break space that fits, then at a
+  syllable, then between letters. Thai titles end their lines where their words end.
+- A list beside an exercise keeps its margins.
+
+**Not copied.** 1.x loses a closing cut because all the cuts of a chapter share one series of passes. It measures the centre of a face
+without 中 from an empty glyph, measures some words in bold and paints them regular, draws round dots as ellipses, breaks a Thai word
+inside, and divides highlights in more than one way.
+
+**Still different, without a proven cause.** Kerning at the edges of a link, the source of one block in two chapters, and some marks for
+the layout of glyphs in five.
+
+**Checked.** 392 of 431 public chapters have the tree of 1.x, 198 of the 222 Spanish ones and 171 of the 252 chapters of the guide in
+twelve languages. Of 1,600 random chapters in two columns, 1,581 agree.
+
+## 457. Empty chapters, parts, listings, tables and groups of columns are divided as in 1.x
+
+Status: accepted (2026-12-27), #2785.
+
+- An empty chapter takes a page. A part inside a chapter ends the page before it and opens its own.
+- A listing may be divided between the turned-over lines of one line of the source. An empty listing sets a blank line.
+- The last rows of a long table may be divided between two columns.
+- The overflow of an exercise box names the source of the block that overflows.
+- In vertical text, a title and a floating figure at the end, and equal boxes at the foot, keep the order of 1.x.
+- In a frame, room asked for at its head is not part of the story, and `:::toc` sets nothing. A story that cannot go on from a later page
+  gets smaller in the steps of the first page.
+- A group of `:::columns` may be cut between linked frames of different width. The rest takes the width of the next frame. This corrects
+  decisions 392 and 454.
+
+- The page of a part has one column with its own width. The rest of its text, boxes and lists takes the width of the column in which it goes
+  on. The notes of that page take its width and leave less room for its text. A note too deep for it starts in the columns after it.
+- The rest of a long note keeps its lines, and leaves out the columns narrower than them. A part without a break after it does not level
+  its rest.
+
+**Not copied.** 1.x never ends a frame right after a group of columns. On the page of a part it moves the content area
+and the footer up by the depth of the notes, and it gives an undefined note the source 0 to 0. It keeps room for a `:::space` under each part of a story, and prints
+the rest of a story past its frame when the last frame of an added page takes nothing. Here more pages open.
+
+**Still different.** Columns that run beside each other stay together between frames. An empty listing at the foot floats in 1.x only.
+Between a quarter and a third of the random stories with groups of columns in linked frames differ in more than the ranges they record.
+
+## 458. Small rules of the text follow 1.x
+
+Status: accepted (2026-12-27), #2790.
+
+- Bold is read before italics in the whole text: `***x** y*` is a bold `*x`, followed by ` y*`. Escaped backslashes, `\::ref`, long addresses
+  with `_`, the spaces of verse and formulas that are turned off are read as in 1.x.
+- One function reads the terms of the index for the page and for Word, with marks inside marks and directives in brackets.
+- Notes come after the text of their page, or of their chapter in a reflowable book.
+- A value of the front matter that begins with a sign of YAML is text. A number that is not a year of four digits is not a date.
+- A word of a joined script is never divided, not even at a soft hyphen. On the page, a link inside such a word covers all of it.
+
+**Not copied.** 1.x turns a date that does not exist into another one, 1900 for the year 0. Its replacement text for vertical lines read
+from the right comes out reversed (decision 441). Its Word files hold the Markdown of a table, and the bare name of a reference that has no
+target. In HTML and EPUB it links a whole Arabic word where the author marked some letters.
+
+## 459. JATS and BITS have the bytes of 1.x, unless 1.x loses content
+
+Status: accepted (2026-12-27), #2791.
+
+`rust/migration/export-diff.py` compares the exports of the public books.
+
+- A heading in a frame or a module opens a section that goes on after it. An abstract and the acknowledgments can have sections. In a
+  conflict note and in the caption of a supplement a heading is a bold paragraph, because the tag set has no sections there.
+- A figure or a table that is only cited stands after the block that cites it. Formulas are counted in the cells, the note and the caption.
+- The anchor of a container is a `target` in its first text. In lists, quotations and verse only a cited anchor is written, and so is that
+  of a heading in a box.
+- A number that replaces a title on the page is the label of its section. A chip writes its words, formulas and references, and a blank its
+  first right answer.
+- The index and the glossary follow the order of the language, as ICU does: pinyin or strokes in Chinese, kana in Japanese.
+- An article keeps the callout marks of a listing if only the configuration turns them on. BITS removes them.
+
+**Not copied (#2793).** 1.x loses diagrams, Markdown tables and the alternate texts of a `:::figure`, does not expand the macros of the book,
+starts the numbers at 1 when the book says otherwise, and does not apply variants and variables to an article.
+
+**Checked.** Of 577 books, 522 JATS files and 528 BITS files are the same, up from 437 and 457. The others have one of the causes above.
+
+## 460. A setting changes the page as in 1.x, unless 1.x breaks its own rule
+
+Status: accepted (2026-12-27), #2792.
+
+12,811 small books that change one setting each were composed by both engines.
+
+- A size or a line height of 0 is accepted: the text is there, too small to see. Weight 0 is the lightest cut, but in a code block it is the
+  normal weight. A page without width, height or resolution is refused, and so is a body or index text without size or line height, because
+  1.x writes lines at infinity or columns of negative width there.
+- `avoidWidowsInLists` and `avoidOrphansInLists` also apply when they are false.
+- Balancing uses its levers before the closing cut if a column was short, and they stay when the cut comes. The band of a heading in whole
+  lines ends with its column.
+- Arabic letters are never slanted, also where emphasis is not italic.
+- A blank in the pattern of a note call belongs to the call. The line does not break there and does not stretch it.
+  The blank after the number at the start of a note keeps its width, and 1.x stretches it with the blanks of its line.
+- A break or a space between two headings parts them: the first one settles on the grid, as a heading before text does.
+
+**Not copied.** 1.x slants the Arabic title of a box, against its own rule. It leaves the last band of columns uneven after a fixed number of
+passes, measures some letters with a missing glyph, and can drop the balancing of all the pages before a box in the whole page.
+
+**Still different.** Resolutions of 1 and 3 dpi and initials of 40 lines, which no real book uses.
+
+**Checked.** 12,364 books are the same, up from 12,019. 309 differ, 92 are refused by 1.x only, 28 by the native engine only and 18 by both.
+
+## 461. Arabic words with a change of style, and lists that give back their space
+
+Status: accepted (2026-12-27), #2795 and #2680.
+
+- Arabic letters are never slanted. In the reflowable files, where the reader sets the text, an Arabic word in slanted text has an upright
+  style of its own.
+- A word with two faces is as wide as its letters in those faces. The document tree has it as one piece with its runs. A word in one face
+  with two colours is shaped as one word.
+- The band of a mark and an overline cover the marked letters only. The label of a chip is read by its first letter. Framed code is one unit
+  from left to right.
+- In the text of a design each stretch of one direction is measured and shaped alone.
+- With `shrinkListSpacing`, a list under a box gives back what brings the box to the grid, and its own top margin.
+
+**Not copied.** 1.x measures a word of two faces in the face of its longest run, and stretches or squeezes the rest. It lets the reader slant
+Arabic. It lets a list rise over the lower padding of the box above, and takes the grid rule of a list from the item being set and not from
+the item that opens it.
+
+**Still different, without a proven cause.** Three of 700 random chapters with lists.
+
+**Checked.** Widths and depths with `hb-shape` on the same faces. Of the random chapters with lists, 394 of 400 and 283 of 300 agree, up from
+286 and 215.

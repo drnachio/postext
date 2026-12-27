@@ -74,6 +74,30 @@ impl Writer<'_> {
         };
         if mode == MathMode::Both { node("alternatives", math + &tex_xml) } else { math }
     }
+    /// The words of a label, or the first right answer of a blank.
+    fn label(&mut self, span: &Span, kind: &str, words: &str) -> String {
+        let answer;
+        let words = if kind == "gap" {
+            answer = crate::exercises::answer(words);
+            &answer
+        } else {
+            words
+        };
+        let mut out = String::new();
+        for (own, raw) in crate::paragraph::chip::label_text(words).runs() {
+            let mut own = own.clone();
+            own.marks.bold |= span.marks.bold;
+            own.marks.italic |= span.marks.italic;
+            own.marks.strike |= span.marks.strike;
+            own.marks.underline |= span.marks.underline;
+            out += &match &own.role {
+                Inline::Math(tex) => node("inline-formula", self.formula(tex, false)),
+                Inline::Reference(key) => self.reference(key, &own.attrs),
+                _ => marked(&own, raw),
+            };
+        }
+        out
+    }
     pub fn display(&mut self, tex: &str) -> String {
         let first = numbering::labels(tex).map(|(_, key)| key).find(|key| self.formulas.contains_key(*key));
         let id = first
@@ -120,6 +144,16 @@ impl Writer<'_> {
     pub fn footnotes(&self, first: usize) -> String {
         group("fn-group", self.note_elements(first))
     }
+    pub fn named_resource(&self, key: &str) -> Option<&crate::Resource> {
+        let doc = self.book.document;
+        doc.resource(key).or_else(|| doc.resource(reference::unprefixed(key).unwrap_or(key)))
+    }
+    /// The one key of a citation that names no work.
+    pub fn sole_key<'k>(&self, raw: &'k str) -> Option<&'k str> {
+        let mut keys = crate::citations::keys(raw);
+        let key = keys.next()?;
+        (keys.next().is_none() && !self.citations.contains(key)).then_some(key)
+    }
     fn reference(&mut self, key: &str, attrs: &Attributes) -> String {
         let authored = attrs.get("text").map(String::as_str);
         let style = attrs.get("style").map_or("", String::as_str);
@@ -140,7 +174,7 @@ impl Writer<'_> {
                 "bitmap" | "svg" | "diagram" | "score" | "video" => "fig",
                 _ => "other",
             };
-            return tag("xref", &[("ref-type", ty), ("rid", &self.ids.assign("resource", name))], escape(&label));
+            return tag("xref", &[("ref-type", ty), ("rid", &self.ids.assign("res", name))], escape(&label));
         }
         let numbers = &self.book.outline.numbering;
         if let Some(t) = numbers.get(key).or_else(|| numbers.get(bare)) {
@@ -167,11 +201,7 @@ impl Writer<'_> {
         escape(authored.unwrap_or(key))
     }
     fn cite(&mut self, raw: &str, address: Address<'_>, span: usize) -> String {
-        let mut keys = crate::citations::keys(raw);
-        if let Some(key) = keys.next()
-            && keys.next().is_none()
-            && !self.citations.contains(key)
-        {
+        if let Some(key) = self.sole_key(raw) {
             let bare = reference::unprefixed(key).unwrap_or(key);
             if [key, bare].iter().any(|k| {
                 self.book.document.resource(k).is_some()
@@ -204,6 +234,8 @@ impl Writer<'_> {
         if self.recursion >= 48 {
             return Err(Error::Limit("scholarly inline depth"));
         }
+        let untied = if let Address::Text(id) = address { self.untied(id, input) } else { None };
+        let input = untied.as_ref().unwrap_or(input);
         self.recursion += 1;
         let mut out = String::new();
         let mut href = "";
@@ -220,6 +252,7 @@ impl Writer<'_> {
                 Inline::Reference(key) => self.reference(key, &span.attrs),
                 Inline::Footnote(key) => self.footnote(key)?,
                 Inline::Citation(raw) => self.cite(raw, address, i),
+                Inline::Object(kind, words) if matches!(&**kind, "chip" | "gap") => self.label(span, kind, words),
                 Inline::Object(_, alt) => escape(alt),
                 _ => marked(span, raw),
             };

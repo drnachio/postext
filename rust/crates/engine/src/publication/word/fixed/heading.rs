@@ -1,13 +1,17 @@
 //! Emit designed headings in placement order. The title and each
 //! attribute have independent UTF-16 projections. A picture, literal or
 //! mirrored copy must never acquire the ordinary paragraph's text map.
-use super::{super::map, PageWriter, Result, Shape, sheet_rect};
+use super::{super::map, Authored, PageWriter, Result, Shape, sheet_rect};
 use crate::{
     Color, Fragment, PlacedLine, Rect, Snapshot, Transform,
+    markup::Text,
     paint::settled,
-    vdt::{BoxPaint, HeadingBand, HeadingContent, HeadingElement, HeadingText, Location},
+    paragraph::upper_unit,
+    vdt::{BoxPaint, HeadingBand, HeadingContent, HeadingElement, HeadingText, Location, PartBand, PartContent},
 };
+use std::sync::Arc;
 
+#[derive(Clone, Copy)]
 pub(super) struct Slot<'a> {
     pub element: &'a HeadingElement,
     pub index: usize,
@@ -43,9 +47,12 @@ impl Slot<'_> {
 
     /// Resolve whole glyph clusters in logical order. This also handles
     /// visual RTL runs and UTF-16 pairs without a per-character search.
-    /// Drop a cluster if a case conversion or generated glyph changed its
-    /// spelling. Repeated clusters must agree on every claimed unit.
+    /// A letter printed as its capital keeps its place. Drop a cluster if a
+    /// generated glyph changed its spelling. Repeated clusters must agree on every claimed unit.
     pub fn project(&self, view: &Snapshot, page: usize, lines: &[PlacedLine], log: &mut map::Fragment) -> Result<()> {
+        if self.element.metadata.is_some() {
+            return self.front(view, page, log);
+        }
         let Some(range) = &self.element.source else { return Ok(()) };
         if !matches!(
             self.element.content,
@@ -89,7 +96,9 @@ impl Slot<'_> {
                     continue;
                 }
                 let start = src.start - range.start;
-                if !matches!(displayed.get(visible.clone()), Some(value) if Some(value)==original.get(start..start+src.len()))
+                let same = |(shown, raw): (&u16, &u16)| shown == raw || *shown == upper_unit(*raw, true);
+                if !matches!((displayed.get(visible.clone()), original.get(start..start+src.len())),
+                    (Some(shown), Some(raw)) if shown.iter().zip(raw).all(same))
                 {
                     continue;
                 }
@@ -110,6 +119,33 @@ impl Slot<'_> {
     }
 }
 
+impl Slot<'_> {
+    /// A label with one field of the front matter, printed as written.
+    fn front(&self, view: &Snapshot, page: usize, log: &mut map::Fragment) -> Result<()> {
+        let printed = |e: &HeadingElement| e.metadata == self.element.metadata;
+        if self.band.elements[..self.index].iter().any(printed) {
+            return Ok(());
+        }
+        let at = Location { page, fragment: self.band.fragment };
+        let Some(source) = view.heading_element_source(at, self.index) else { return Ok(()) };
+        let Some(chapter) = view.document().chapter(source.chapter) else { return Ok(()) };
+        let raw = chapter.source.slice(source.bytes())?;
+        let mut units = raw.encode_utf16().enumerate().peekable();
+        let mut positions = Vec::with_capacity(log.units);
+        for unit in log.text.encode_utf16() {
+            let same = units.next_if(|&(_, c)| c == unit || (c == 32 && unit == 10) || upper_unit(c, true) == unit);
+            if same.is_none() && unit != 10 {
+                return Ok(());
+            }
+            positions.push(same.filter(|_| unit != 10).map(|(i, _)| source.start.utf16 + i));
+        }
+        if units.next().is_none() && positions.len() == log.units {
+            log.project(positions);
+        }
+        Ok(())
+    }
+}
+
 fn frame(lines: &[PlacedLine], bounds: Rect) -> Rect {
     let area = |l: &PlacedLine| {
         let p = l.origin();
@@ -120,6 +156,32 @@ fn frame(lines: &[PlacedLine], bounds: Rect) -> Rect {
         }
     };
     lines.iter().map(area).reduce(Rect::union).unwrap_or(bounds)
+}
+
+impl Authored {
+    /// Whether some lines print it, after its number when they have one.
+    fn printed(&mut self, rows: &[PlacedLine]) -> bool {
+        let all: Vec<_> = rows.iter().flat_map(|l| l.text().split_whitespace()).collect();
+        let own = self.text.value.split_whitespace().count();
+        let Some(before) = all.len().checked_sub(own).filter(|_| own > 0) else { return false };
+        if !self.text.value.split_whitespace().eq(all[before..].iter().copied()) {
+            return false;
+        }
+        let first = rows[0].text();
+        let Some(word) = first.split_whitespace().nth(before) else { return false };
+        // The word is a part of the line.
+        let prefix = &first[..word.as_ptr() as usize - first.as_ptr() as usize];
+        if before > 0 {
+            self.text = self.text.expanded(prefix, &Default::default());
+            // The line was set as one run, whose span is the first. As the span
+            // of the number it would say that every word is generated.
+            if let Some(number) = Arc::make_mut(&mut self.text.spans).first_mut() {
+                number.replacement = None;
+            }
+            self.prefix = prefix.encode_utf16().count();
+        }
+        true
+    }
 }
 
 impl PageWriter<'_, '_> {
@@ -164,6 +226,44 @@ impl PageWriter<'_, '_> {
             }
         }
         Ok(())
+    }
+
+    /// The words of the opening of a part, each text in a box of its own.
+    /// The one that prints the title leads to the fence.
+    pub(super) fn part(&mut self, f: &Fragment, band: &PartBand) -> Result<()> {
+        let mut title = self.part_title(f)?;
+        for e in band.elements.iter() {
+            let PartContent::Text { lines, .. } = &e.content else { continue };
+            let rows = &f.lines[lines.clone()];
+            if rows.is_empty() {
+                continue;
+            }
+            self.authored = title.take_if(|a| a.printed(rows));
+            let role = if self.authored.is_some() { "opener" } else { "label" };
+            let mut bounds = frame(rows, e.bounds);
+            let first = &rows[0].line;
+            if !first.rtl && !first.writing.vertical() && (bounds.x - e.bounds.x).abs() < 0.01 {
+                bounds.width = bounds.width.max(e.bounds.width);
+            }
+            let written = self.text_box(None, rows, role, bounds, None, f.transform);
+            self.authored = None;
+            written?;
+        }
+        Ok(())
+    }
+
+    fn part_title(&self, f: &Fragment) -> Result<Option<Authored>> {
+        let Some(at) = self.view.part_title_source(self.page.index) else { return Ok(None) };
+        let Some(own) = self.view.document().chapter(at.chapter) else { return Ok(None) };
+        let chapter = at.chapter + self.chapter_base;
+        Ok(Some(Authored {
+            text: Text::part_title(&own.source.slice(at.bytes())?, 0),
+            prefix: 0,
+            offset: at.start.utf16,
+            chapter,
+            block: format!("c{chapter}:p{}:opener", self.view.interchange_index(f)),
+            role: "opener".into(),
+        }))
     }
 
     pub(super) fn heading(&mut self, f: &Fragment, band: &HeadingBand, next: Option<f64>) -> Result<()> {

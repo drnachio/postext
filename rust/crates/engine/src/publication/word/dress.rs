@@ -94,11 +94,6 @@ impl Writer<'_> {
         Ok(own.into_iter().map(|n| n.map_or(0, |n| n + 1)).collect())
     }
 
-    /// The styles of the book and of its chapter styles.
-    pub(super) fn every_style(&self) -> Vec<Arc<Styles>> {
-        std::iter::once(&self.styles).chain(self.dresses.iter().map(|d| &d.style.styles)).cloned().collect()
-    }
-
     /// Changes to the settings of a chapter style, or to those of the book
     /// with zero.
     pub(super) fn wear(&mut self, dress: usize) {

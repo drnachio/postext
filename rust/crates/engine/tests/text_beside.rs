@@ -1,0 +1,147 @@
+//! What the author is told about objects that ask for text beside them.
+#[path = "common/pages.rs"]
+mod pages;
+use pages::{STORY, px, view};
+use serde_json::{Value, json};
+
+/// Reason, page, and the object or the box of each notice.
+fn told(text: &str, own: Value, more: &[Value]) -> Vec<(String, usize, String)> {
+    let boxes = json!([{"id":"note","name":"Note","placement":"here","label":{"enabled":false}}]);
+    let mut config = json!({ "calloutStyles": boxes });
+    for (key, value) in own.as_object().unwrap() {
+        config[key] = value.clone();
+    }
+    let v = view(text, config, more);
+    let row = |d: &postext_engine::Diagnostic| {
+        let known = d.details.as_ref().unwrap();
+        let word = |key: &str| known.get(key).and_then(|v| v.as_str()).map(str::to_owned);
+        let boxed = word("box");
+        assert!(boxed.is_none() || d.source.is_some(), "a box without its place");
+        (word("reason").unwrap(), d.page.unwrap(), boxed.or(word("resourceId")).unwrap())
+    };
+    v.diagnostics().iter().filter(|d| d.code == "textWrap").map(row).collect()
+}
+fn row(reason: &str, page: usize, who: &str) -> (String, usize, String) {
+    (reason.into(), page, who.into())
+}
+fn picture(placement: Value) -> Value {
+    json!({"id":"hive","typeId":"figure","kind":"svg","createdAt":0,"updatedAt":0,"placement":placement,
+        "svg":{"fileId":"bee.svg","width":40,"height":20}})
+}
+
+#[test]
+fn a_box_that_leaves_no_room_for_text_is_named_wherever_it_stands() {
+    let wide = |place: &str| {
+        format!("{STORY}\n\n:::callout{{type=\"note\" wrap=\"left\" width=\"0.9\"{place}}}\nOne.\n:::\n\n{STORY}")
+    };
+    for place in ["", " placement=\"top\"", " placement=\"bottom\""] {
+        let found = told(&wide(place), json!({}), &[]);
+        assert_eq!(found, [row("tooNarrow", found[0].1, "note")], "{place}");
+    }
+}
+
+#[test]
+fn a_picture_that_leaves_its_page_tells_so_and_that_its_outline_is_unknown() {
+    let long = [STORY; 7].join(" ");
+    let text = format!("{long}\n\n::resource{{id=\"hive\"}}\n\n{STORY}");
+    let pic = picture(json!({"position":"here","wrap":"contour","align":"left","width":0.5}));
+    assert_eq!(
+        told(&text, json!({}), std::slice::from_ref(&pic)),
+        [row("moved", 1, "hive"), row("noContour", 1, "hive")]
+    );
+    // The author ended the page, so nothing pushed the picture out of it.
+    let text = format!("{STORY}\n\n:::pagebreak\n\n::resource{{id=\"hive\"}}\n\n{STORY}");
+    assert_eq!(told(&text, json!({}), &[pic]), [row("noContour", 1, "hive")]);
+}
+
+#[test]
+fn a_refused_picture_is_told_of_on_the_page_that_the_text_was_at() {
+    let long = [STORY; 7].join(" ");
+    let text = format!("{long}\n\n::resource{{id=\"hive\"}}\n\n{STORY}");
+    let pic = picture(json!({"position":"here","wrap":"left","width":0.95}));
+    assert_eq!(told(&text, json!({}), &[pic]), [row("tooNarrow", 0, "hive")]);
+}
+
+#[test]
+fn a_page_fence_does_not_count_as_a_column_too_short() {
+    let story = json!({"name":"story","width":px(480.),"height":px(200.),
+        "placement":{"anchor":{"to":"container","edge":"top-left"}}});
+    let own = json!({"pageTemplates":[{"id":"p","frames":[story]}]});
+    let text = format!("{STORY}\n\n::::page{{template=p}}\n{STORY}\n::::\n\n::resource{{id=\"hive\"}}\n\n{STORY}");
+    let pic = picture(json!({"position":"here","wrap":"left","width":0.4}));
+    assert_eq!(told(&text, own, &[pic]), []);
+}
+
+/// The box that lines may run beside, over `next`.
+fn under_a_box(words: usize, next: &str) -> postext_engine::Snapshot {
+    let boxes = json!([{"id":"note","name":"Note","placement":"here","label":{"enabled":false}}]);
+    let text = ["bees"; 200][..words].join(" ");
+    let text = format!(":::callout{{type=\"note\" wrap=\"left\" width=\"0.3\"}}\n{text}\n:::\n\n{next}");
+    let pic = picture(json!({"position":"here"}));
+    view(&text, json!({ "calloutStyles": boxes }), &[pic])
+}
+
+#[test]
+fn a_block_too_tall_for_the_rest_of_the_column_goes_on_after_a_box() {
+    let next = "::resource{id=\"hive\"}\n\n## The bees leave the hive early and fly\n\nText.";
+    let mut moved = false;
+    for words in (10..200).step_by(6) {
+        let v = under_a_box(words, next);
+        for page in 0..v.page_count() {
+            for f in v.page(page).unwrap().fragments.iter() {
+                assert!(f.bounds.bottom() <= 401., "{words}: {:?} on page {page}", f.bounds);
+            }
+        }
+        moved |= v.page_count() > 1;
+    }
+    assert!(moved);
+}
+
+#[test]
+fn a_divided_block_at_the_head_of_a_column_under_a_box_has_no_space_above() {
+    let top = |next: &str| {
+        let v = under_a_box(10, next);
+        let page = v.page(0).unwrap();
+        page.fragments.iter().filter(|f| !f.floating).map(|f| f.bounds.y).fold(f64::INFINITY, f64::min)
+    };
+    let code = "```\nlet a = 1;\nlet b = 2;\n```";
+    assert_eq!(top(code), top("::resource{id=\"hive\"}"));
+}
+
+/// A level closing band took the second title away from the first one, and
+/// the chapter could not be composed.
+#[test]
+fn titles_over_a_box_stay_together_when_the_columns_are_cut() {
+    let boxes = json!([{"id":"note","name":"Note","placement":"here","label":{"enabled":false}}]);
+    let words = "the hive early and fly over the wide garden while the gardener counts them one by one until noon and \
+        writes the number in a small book kept under the bench by the door of";
+    for wrap in ["", " wrap=\"end\""] {
+        for width in [0.3, 0.4, 0.5, 0.6, 1.] {
+            let text = format!(
+                "- The bench by\n\n### The door\n\n## In a small book kept\n\n:::callout{{type=\"note\"{wrap} width=\"{width}\"}}\nThe {words}.\n:::"
+            );
+            for layout in ["double", "oneAndHalf"] {
+                let config = json!({"layout":{"layoutType":layout,"gutterWidth":px(24.)},"calloutStyles":boxes});
+                assert!(view(&text, config, &[]).page_count() > 0);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_refused_picture_after_a_column_of_nothing_but_a_box_names_that_page() {
+    let boxed = |n: usize| {
+        let words = ["bees"; 400][..n].join(" ");
+        format!(
+            ":::callout{{type=\"note\" wrap=\"left\" width=\"0.3\"}}\n{words}\n:::\n\n::resource{{id=\"hive\"}}\n\nText."
+        )
+    };
+    let mut pic = picture(json!({"position":"here","wrap":"left","width":0.95}));
+    pic["svg"]["height"] = json!(30);
+    let pages = |n: usize| {
+        let found = told(&boxed(n), json!({}), std::slice::from_ref(&pic));
+        found.iter().find(|r| r.2 == "hive").map(|r| r.1)
+    };
+    let found: Vec<_> = (10..=38).step_by(4).map(pages).collect();
+    assert!(found.iter().all(|page| *page == Some(0)), "{found:?}");
+}

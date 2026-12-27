@@ -150,7 +150,8 @@ impl Sheet {
 
     /// Takes the words that a band at the foot of the sheet prints.
     fn take_foot(&mut self, items: &mut Vec<Element>) {
-        let Some(i) = (0..self.fills.len()).find(|&i| self.at_foot(self.fills[i].bounds)) else { return };
+        let band = |&i: &usize| Some(i) != self.ground && self.at_foot(self.fills[i].bounds);
+        let Some(i) = (0..self.fills.len()).find(band) else { return };
         let bounds = self.fills[i].bounds;
         let own = |e: &Element| covers(bounds, e.bounds);
         let words = |e: &Element| matches!(e.content, Content::Label(_) | Content::Rule { .. });

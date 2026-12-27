@@ -3,7 +3,7 @@
 use super::{Context, Part, Piece};
 use crate::utf16::Utf16 as _;
 use crate::{Result, ShapeOptions, ShapedGlyph, Typesetter};
-use postext_measure::rich::tokenize::{is_breaking_space_u16, joins_next};
+use postext_measure::rich::tokenize::{inside_joining_word, is_breaking_space_u16, joins_next};
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation as _;
 
@@ -68,7 +68,7 @@ impl Sides {
 }
 
 /// The word at both sides of an edge between two plain runs whose letters
-/// join there.
+/// join there, or have the same face.
 fn meets(ctx: &Context<'_>, at: usize) -> Option<[String; 2]> {
     let input = ctx.input;
     let units = &input.units;
@@ -98,5 +98,8 @@ fn meets(ctx: &Context<'_>, at: usize) -> Option<[String; 2]> {
     let head: String = head.into_iter().collect();
     let tail: String = read(at..end.min(at + REACH)).take_while(|c| *c != char::REPLACEMENT_CHARACTER).collect();
     let last = head.grapheme_indices(true).next_back().map_or(0, |(i, _)| i);
-    joins_next(&format!("{}{tail}", &head[last..])).then_some([head, tail])
+    // Letters of one face are one text, also where the first does not join.
+    let [one, two] = [next - 1, next].map(|n| ctx.style.variant(input.spans[n].font_slot as usize));
+    let same = one == two && inside_joining_word(&units[start..end], at - start);
+    (same || joins_next(&format!("{}{tail}", &head[last..]))).then_some([head, tail])
 }

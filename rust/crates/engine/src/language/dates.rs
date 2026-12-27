@@ -182,7 +182,8 @@ pub(crate) fn long(iso: &str, locale: &str) -> Option<String> {
     let year: i64 = iso[..4].parse().ok()?;
     let month: usize = iso[5..7].parse().ok()?;
     let day: Option<i64> = iso.get(8..).and_then(|d| d.parse().ok());
-    if !(1..=12).contains(&month) || day.is_some_and(|d| !(1..=31).contains(&d)) {
+    // The year 0 is that of a date left out.
+    if year == 0 || !(1..=12).contains(&month) || day.is_some_and(|d| !(1..=31).contains(&d)) {
         return None;
     }
     let tag = normalized(locale);
@@ -234,7 +235,7 @@ mod tests {
             assert_eq!(long("2026-10", locale).as_deref(), Some(month));
         }
         assert_eq!(long("2026-10-24", "ar-EG").as_deref(), Some("٢٤ أكتوبر ٢٠٢٦"));
-        for text in ["2026", "2026-13-01", "24-10-2026", "octubre-26"] {
+        for text in ["2026", "0000-01-01", "2026-13-01", "24-10-2026", "octubre-26"] {
             assert_eq!(long(text, "es"), None)
         }
     }

@@ -28,6 +28,8 @@ pub(super) struct Levers {
     longer: BTreeMap<usize, f64>,
     /// Cuts to reuse. Without them each closing band looks for its own.
     pub caps: Option<BTreeMap<(usize, usize), Cut>>,
+    /// The first cut of each closing band of a chapter, by the item after it.
+    pub asked: BTreeMap<usize, super::cuts::Asked>,
     /// Leave the bands that end a section uncut.
     pub open: bool,
     /// White that keeps figures level.
@@ -44,6 +46,7 @@ impl Levers {
             lines: BTreeMap::new(),
             longer: BTreeMap::new(),
             caps: None,
+            asked: BTreeMap::new(),
             open: false,
             pads: BTreeMap::new(),
             crops: BTreeSet::new(),
@@ -59,6 +62,14 @@ impl Levers {
     }
     pub fn longer(&self, item: usize) -> f64 {
         if self.longer.is_empty() { 0. } else { self.longer.get(&item).copied().unwrap_or(0.) }
+    }
+    /// The part of the depth of a piece that balancing added: the white
+    /// above it, at most `before`, and the lines that it runs long.
+    pub fn added(&self, item: usize, piece: u32, before: f64) -> f64 {
+        self.piece(item, piece).min(before).max(0.) + if piece == 0 { self.longer(item) } else { 0. }
+    }
+    pub fn idle(&self) -> bool {
+        self.lines.is_empty() && self.longer.is_empty()
     }
     /// What the pieces of the items of a run take under an object at the head
     /// of a column. The run may start with the rest of an item, some pieces
@@ -84,7 +95,8 @@ impl Levers {
                 Some((i, more as f64 * items[i].height()))
             })
             .collect();
-        self.lines = applied.lines.iter().map(|(&key, n)| (key, n * grid)).collect();
+        let moves = |&(&(item, _), _): &(&Key, &f64)| items[item].role != crate::vdt::Role::Formula;
+        self.lines = applied.lines.iter().filter(moves).map(|(&key, n)| (key, n * grid)).collect();
     }
 }
 
@@ -225,6 +237,8 @@ pub(super) fn balance(
     let segments = gaps::collect(round.plan, &policy, round.items, placed);
     // The column that such a box leaves can still fill up without the cut.
     let exits = placed.caps.values().any(|c| c.exit.is_some());
+    // A band that its cut left level can have been short before it.
+    let exits = exits || placed.caps.values().any(|c| c.closing && c.short);
     if !exits && segments.iter().all(Segment::settled) {
         return Ok(Outcome::default());
     }
@@ -285,6 +299,8 @@ impl Driver<'_, '_, '_, '_, '_> {
             own &= self.on.fit.original.is_empty();
             let last = std::mem::replace(placed, open);
             given = own.then_some(last);
+            // A chapter is cut by the height of its text before balancing.
+            self.levers.asked = std::mem::take(&mut placed.asked);
             self.reset(placed);
         }
         self.rounds(placed)?;
@@ -443,7 +459,8 @@ impl Driver<'_, '_, '_, '_, '_> {
         if aligned && let Some((placed, found, _)) = next {
             divergent = s.divergence(&found[at..]);
             let after = &found[at];
-            if after.pages == s.pages && self.held(s, placed) {
+            // Objects alone on the last page may find room on those before it.
+            if s.stands(after) && self.held(s, placed) {
                 let (old, new) = (s.empty(), after.empty());
                 // A box that settles onto the last line closes less than
                 // a line, which the count does not see.
@@ -453,10 +470,12 @@ impl Driver<'_, '_, '_, '_, '_> {
                         self.applied.lines.insert(key, proposed[&key]);
                     }
                     let s = &mut self.segments[at];
+                    s.pages.clone_from(&after.pages);
                     s.gaps.clone_from(&after.gaps);
                     s.shape.clone_from(&after.shape);
                     s.rounds += 1;
-                    s.done = s.empty() == 0 || s.rounds >= ROUNDS;
+                    // A box that moved down can let the one beside it follow.
+                    s.done = !settles && new == 0 || s.rounds >= ROUNDS;
                     return true;
                 }
             }

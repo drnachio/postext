@@ -157,7 +157,7 @@ impl Writer<'_> {
     }
     fn table(&mut self, model: &Value) -> Result<String> {
         let data = list(&model["rows"]);
-        let heads = model["headerRowCount"].as_u64().unwrap_or(0).min(data.len() as u64) as usize;
+        let heads = crate::layout::header_rows(model, data);
         let mut cols = 1;
         let mut head = String::new();
         let mut body = String::new();
@@ -205,7 +205,7 @@ impl Writer<'_> {
             return Ok(String::new());
         };
         self.placed.insert(key.into());
-        let id = self.ids.assign("resource", key);
+        let id = self.ids.assign("res", key);
         let kind = s(&r["kind"]);
         let mut v = String::new();
         if !self.authoring
@@ -213,24 +213,25 @@ impl Writer<'_> {
             && !label.caption.is_empty()
             && !label.number.is_empty()
         {
-            v += &text("label", &label.caption.replace('\u{a0}', " "));
+            let name = label.caption.strip_suffix(&*label.number).unwrap_or(&label.caption);
+            v += &text("label", &format!("{} {}", name.trim(), label.number));
         }
-        let caption =
-            self.snippet_at(&scalar(&r["caption"]), " ", super::references::Address::Resource(key, "caption"))?;
-        if !caption.is_empty() {
-            v += &node("caption", node("p", caption));
-        }
-        let alt = text("alt-text", first(r, &["altText", "alt"]));
+        let alt = text("alt-text", first(r, &["altText", "alt"]).trim());
+        // The formulas and notes of a caption are numbered after those under it.
+        let words = |w: &mut Self| -> Result<String> {
+            let place = super::references::Address::Resource(key, "caption");
+            let caption = w.snippet_at(&scalar(&r["caption"]), " ", place)?;
+            Ok(if caption.is_empty() { caption } else { node("caption", node("p", caption)) })
+        };
         if kind == "table" || r["table"].is_object() {
-            v += &alt;
-            v += &self.table(&r["table"]["model"])?;
-            if let Some(note) = r["note"].as_str() {
-                v += &node(
-                    "table-wrap-foot",
-                    node("p", self.snippet_at(note, "<break/>", super::references::Address::Resource(key, "note"))?),
-                );
-            }
-            return Ok(tag("table-wrap", &[("id", &id)], v));
+            let table = self.table(&r["table"]["model"])?;
+            let place = super::references::Address::Resource(key, "note");
+            let foot = match r["note"].as_str().filter(|n| !n.is_empty()) {
+                Some(note) => node("table-wrap-foot", node("p", self.snippet_at(note, "<break/>", place)?)),
+                None => String::new(),
+            };
+            v += &words(self)?;
+            return Ok(tag("table-wrap", &[("id", &id)], v + &alt + &table + &foot));
         }
         let image = match kind {
             "bitmap" | "svg" | "image" => self.graphic(key, &id, r, &alt)?,
@@ -255,15 +256,17 @@ impl Writer<'_> {
                 return Ok(String::new());
             }
         };
+        let place = super::references::Address::Resource(key, "note");
+        let attrib = match r["note"].as_str().filter(|n| !n.is_empty() && !self.authoring) {
+            Some(note) => node("attrib", self.snippet_at(note, "; ", place)?),
+            None => String::new(),
+        };
+        v += &words(self)?;
         if image.is_empty() || image.starts_with("<preformat") {
             v += &alt;
         }
         v += &image;
-        if !self.authoring
-            && let Some(note) = r["note"].as_str()
-        {
-            v += &node("attrib", self.snippet_at(note, "; ", super::references::Address::Resource(key, "note"))?);
-        }
+        v += &attrib;
         Ok(tag("fig", &[("id", &id), ("fig-type", if kind == "video" { "video" } else { "" })], v))
     }
 }

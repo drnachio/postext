@@ -377,7 +377,15 @@ impl Text {
         if enabled {
             b.push("\u{fffc}", 0, &Marks::default(), Inline::Math(tex.into()), &Attributes::new(), Some(0..length));
         } else {
-            let value = format!("$${tex}$$");
+            // The lines of a formula that is not read run on, as those of any text.
+            let mut value = String::with_capacity(tex.len() + 4);
+            for c in ["$$", tex, "$$"].concat().chars() {
+                if !matches!(c, ' ' | '\t' | '\n' | '\r') {
+                    value.push(c);
+                } else if !value.ends_with(' ') {
+                    value.push(' ');
+                }
+            }
             let replacement = (Offset::len_of(&value).utf16 != length).then_some(0..length);
             b.push(&value, 0, &Marks::default(), Inline::Text, &Attributes::new(), replacement);
         }
@@ -400,6 +408,12 @@ impl Text {
         }
         text.spans = spans.into();
         text
+    }
+
+    /// Whether a place is in the number at the start of a note.
+    pub(crate) fn numbered(&self, at: usize) -> bool {
+        let gap = |s: &Span| matches!(&s.role, Inline::Mark(name) if &**name == "fixed-gap");
+        self.spans.get(1).is_some_and(|s| s.range.start > at && gap(s))
     }
 
     /// A web address that links to itself, in parentheses after a space
@@ -488,11 +502,18 @@ impl Text {
                 b.push(s, 0, m, Inline::Text, &Attributes::new(), Some(0..0));
                 projection.resize(projection.len() + s.utf16_len(), 0);
             };
-            push(&head.head, &head.marks);
-            if !head.note.is_empty() {
-                push(&format!(" ({})", head.note), &Marks { italic: counted.body_italic, ..Default::default() });
+            // Words of one face are one text: `(note).` is shaped as a word.
+            let note = Marks { italic: counted.body_italic, ..Default::default() };
+            if head.note.is_empty() {
+                push(&head.head, &head.marks);
+                push(&head.suffix, &head.marks);
+            } else if note == head.marks {
+                push(&format!("{} ({}){}", head.head, head.note, head.suffix), &note);
+            } else {
+                push(&head.head, &head.marks);
+                push(&format!(" ({})", head.note), &note);
+                push(&head.suffix, &head.marks);
             }
-            push(&head.suffix, &head.marks);
             if counted.detached.is_none() || end_mark.is_some() {
                 push(" ", &Marks::default());
             }

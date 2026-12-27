@@ -2,7 +2,7 @@
 //! measured paragraphs and can repeat a title of a different height.
 use super::{
     Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, FlowRunOutput, Geometry, Item, PageBreak, Pagination,
-    Result, SLICE_U32_STRIDE, Slice, cuts::Row, floats, turns::Turns,
+    Result, SLICE_U32_STRIDE, Slice, cuts::Row, floats, lists, turns::Turns,
 };
 use crate::{
     BlockKind,
@@ -81,7 +81,10 @@ pub(super) fn left(items: &[Item], out: &FlowRunOutput, columns: u32) -> Option<
         let (before, at) = (&pair[0], &pair[1]);
         let index = at[0] as usize;
         (at[2] > before[2] && before[3] + 1 == columns && at[4] == 0 && index > 0).then_some(())?;
-        headed(&items[index..]).map(|_| index)
+        headed(&items[index..])?;
+        // The kernel cannot take back a title of an earlier run.
+        let title = |i: &&Item| matches!(i.role, Role::Heading(_)) && i.style.keep_next;
+        Some(index - items[..index].iter().rev().take_while(title).count()).filter(|at| *at > 0)
     })
 }
 
@@ -271,7 +274,7 @@ impl Flow {
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
-            let mut y = if std::mem::take(&mut bare) && occupied {
+            let mut y = if std::mem::take(&mut bare) && occupied || !wide && self.live.unread(cursor.col_index) {
                 cursor.used_height
             } else {
                 origin(cursor, item.style.before, frame.snap_top, grid)
@@ -341,6 +344,9 @@ impl Flow {
             });
             if held.is_some() {
                 out.pieces.insert((index, start.row), held.clone().unwrap());
+            }
+            if last && !wide {
+                lists::under(plan, items.get(index + 1), y + natural, &mut next);
             }
             self.cursor = next;
             self.live.boxed(seats, (item, index), span, (!wide).then_some((cursor.col_index as usize, bottom)), last);

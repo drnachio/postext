@@ -4,7 +4,7 @@ use crate::{
     Color, GlyphRun, Line, ParagraphStyle,
     exercises::print::BLANK,
     forms::{Argument, Calculation},
-    markup::Span,
+    markup::{Span, Text},
     paragraph::{
         Chip, InlineBoxKind,
         chip::{LabelStyle, pick},
@@ -13,6 +13,17 @@ use crate::{
     style::dim,
 };
 use std::ops::Range;
+
+/// The direction of framed code among words that run to the left. It is
+/// composed apart, and 1.x gives it the lowest level of its characters.
+pub(super) fn level(text: &Text, range: Range<usize>, style: &ParagraphStyle) -> u8 {
+    let units: Vec<u16> = text.value.encode_utf16().collect();
+    let (mut classes, mut levels) = (vec![], vec![]);
+    let mut work = postext_bidi::WorkBuf::default();
+    let base = i8::from(style.rtl);
+    postext_bidi::resolve_paragraph(&units, base, &[], style.arabic_numbers, &mut work, &mut classes, &mut levels);
+    levels.get(range).and_then(|l| l.iter().min()).map_or(1, |&l| l)
+}
 
 /// A box in the line: a label, a sample of colour or a picture. `ink` is the
 /// colour of the words around it.
@@ -27,6 +38,11 @@ pub(super) fn segment(
         InlineBoxKind::Label => {
             let mut label = label(sheet, chip, Some(ink));
             if let Some((span, style)) = own.filter(|_| chip.style.as_ref() != "conum") {
+                // In a text that is bold itself, its letters have no weight of their own.
+                let plain = style.text.weight >= 600 && !span.marks.bold && pick(span, style)["bold"] != true;
+                for run in label["runs"].as_array_mut().into_iter().flatten().filter(|_| plain) {
+                    run.as_object_mut().and_then(|r| r.shift_remove("bold"));
+                }
                 styled_parts(&mut label, sheet, chip, span, style);
             }
             out.set("kind", "chip").set("chip", label);
@@ -161,6 +177,11 @@ pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[Glyp
             }
             _ => parts.push((run.text.clone(), font, run, run.advance)),
         }
+    }
+    // A mark of direction has no letter of its own. It ends the words before it.
+    for (at, ..) in &mut parts {
+        let rest = words.map_or("", |w| &w.0.text[at.end..]);
+        at.end += rest.len() - rest.trim_start_matches(['\u{200e}', '\u{200f}', '\u{61c}']).len();
     }
     // The order in which they are painted, when it is another.
     let mut order: Vec<_> = (0..parts.len()).collect();

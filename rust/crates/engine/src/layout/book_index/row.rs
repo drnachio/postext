@@ -61,12 +61,10 @@ impl Format {
             head.text.family = family.into();
         }
         if !groups["fontSize"].is_null() {
-            head.text.size = pixels(&groups["fontSize"], page.dpi, em)?;
-            if !(0.01..=1e6).contains(&head.text.size) {
-                return Err(Error::Configuration("index head size out of range".into()));
-            }
+            head.text.size = crate::style::extent(pixels(&groups["fontSize"], page.dpi, em)?)
+                .ok_or_else(|| Error::Configuration("index head size out of range".into()))?;
         }
-        head.text.weight = groups["fontWeight"].as_u64().filter(|n| (1..=1000).contains(n)).unwrap_or(700) as u16;
+        head.text.weight = crate::style::weight(&groups["fontWeight"], 700);
         head.text.bold_weight = head.text.weight;
         head.text.italic = groups["italic"] == true;
         head.text.color = Color::read(&groups["color"], head.text.color);
@@ -96,7 +94,7 @@ impl Index {
         let plain = Marks::default();
         let words = &self.words;
         let mut runs = Runs::default();
-        runs.extend(&Parser::snippet(&e.term, doc.config()));
+        runs.extend(&Parser::term(&e.term, doc.config()));
         let marks = &outline.marks;
         let list = locators(&e.uses, places, cfg["mergeRanges"] != false);
         let main =
@@ -120,7 +118,7 @@ impl Index {
                     runs.own(words.join, &plain);
                 }
                 let name = levels(target).collect::<Vec<_>>().join(": ");
-                runs.extend(&Parser::snippet(&name, doc.config()));
+                runs.extend(&Parser::term(&name, doc.config()));
             }
             runs.own(after, &label);
         }

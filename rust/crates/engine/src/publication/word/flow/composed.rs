@@ -259,7 +259,7 @@ impl Writer<'_> {
         for matter in above {
             match matter {
                 Matter::Words { key: name, label, attribute } => {
-                    let style = self.design_style(&format!("page {key}"), name, label, None, None)?;
+                    let style = self.design_style(&format!("page {key}"), name, label, None, None, true)?;
                     if let Some(key) = attribute {
                         self.attribute(s, id, b, Field { key, style: &style, extra: "", fallback: "" })?;
                         continue;

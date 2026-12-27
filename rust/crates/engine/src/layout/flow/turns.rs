@@ -8,10 +8,7 @@ use crate::{
     vdt::{LineRole, Role},
 };
 use postext_layout::paginate::{AGAIN, ColumnTurn, FlowMargins};
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    sync::Arc,
-};
+use std::{collections::BTreeMap, sync::Arc};
 
 mod rows;
 use rows::Rows;
@@ -70,7 +67,7 @@ pub(super) fn place(
     let widths = slots.iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
     let uniform = widths.iter().all(|w| (w - widths[0]).abs() <= WIDTH_TOLERANCE);
     let uneven = page.side.is_some() && page.side_text && !uniform;
-    let part = others::parted(plan.styles, items);
+    let part = others::taken(plan.styles, items);
     let Some(fit) = fit.filter(|_| uneven || part.is_some() || guard.is_some() || seats.beside()) else {
         return placement_with(plan, items, seats, job, None);
     };
@@ -84,7 +81,7 @@ pub(super) fn place(
         widths,
         part: part.unwrap_or(f64::INFINITY),
         others: fit.others,
-        wide: BTreeSet::new(),
+        wide: BTreeMap::new(),
         uniform,
         guard,
         full: page.writing.depth(page.content_area(0)),
@@ -99,6 +96,7 @@ pub(super) fn place(
         shaped: BTreeMap::new(),
         active: None,
         refused: None,
+        sent: None,
         failure: None,
     };
     let result = placement_with(plan, items, seats, job, Some(&mut turns))?;
@@ -155,11 +153,11 @@ pub(super) struct Ends {
 
 pub(super) struct Turns<'a> {
     widths: Vec<f64>,
-    /// The measure of a part page that the text goes on in.
+    /// The measure of a part page that text stands in.
     part: f64,
     pub others: &'a others::Others,
-    /// Items that start in the wide column and take its measure.
-    wide: BTreeSet<usize>,
+    /// Items that take another measure, and which one (`Others::choice`).
+    wide: BTreeMap<usize, bool>,
     uniform: bool,
     guard: Option<Guard>,
     /// Paragraphs with a line more or less, and their measure.
@@ -180,6 +178,8 @@ pub(super) struct Turns<'a> {
     active: Option<Current>,
     /// The item and first line that go under an object, not beside it.
     refused: Option<(usize, usize)>,
+    /// The same, while the place under the object is looked at.
+    sent: Option<(usize, usize)>,
     failure: Option<Error>,
 }
 
@@ -206,7 +206,7 @@ impl<'a> Turns<'a> {
 
     /// The item at the measure of the wide column, if it stands there.
     pub fn chosen(&self, index: usize) -> Option<&'a Arc<Item>> {
-        self.others.wide(index).filter(|_| self.wide.contains(&index))
+        self.wide.get(&index).and_then(|&part| self.others.set(index, part))
     }
 
     pub fn length(&self, index: usize) -> Option<usize> {
@@ -220,7 +220,8 @@ impl<'a> Turns<'a> {
 
     /// Whether the text goes under the objects of its column.
     pub fn under(&mut self, index: usize, first: usize) -> bool {
-        self.refused.take_if(|at| *at == (index, first)).is_some()
+        self.sent = self.refused.take_if(|at| *at == (index, first));
+        self.sent.is_some()
     }
 
     /// The height of an object in the column that would receive it.
@@ -228,14 +229,14 @@ impl<'a> Turns<'a> {
         let index = offset + t.block;
         self.others
             .wide(index)
-            .map(|_| self.others.at(index, (t.page, t.column)).map_or(&items[t.block], |o| o).height().max(0.01))
+            .map(|_| self.others.at(index, (t.page, t.column)).map_or(&items[t.block], |o| o).height().max(0.005))
     }
 
     /// The space around an object that one of its columns has lines beside.
     pub fn margins(&self, items: &[Item], offset: usize, t: ColumnTurn) -> Option<FlowMargins> {
         let (index, item) = (offset + t.block, &items[t.block]);
-        let wide = self.others.wide(index).filter(|o| o.wrap().is_some() || item.wrap().is_some())?;
-        let shown = self.others.at(index, (t.page, t.column)).map_or(item, |_| wide);
+        self.others.wide(index).filter(|o| o.wrap().is_some() || item.wrap().is_some())?;
+        let shown = self.others.at(index, (t.page, t.column)).map_or(item, |o| o);
         let (style, carry) = (&shown.style, super::owed_below(self.below, shown));
         let bottom = if carry.is_some() && !super::inline(shown) { 0. } else { style.after.max(0.) };
         Some(FlowMargins { top: style.before, bottom, carry, snap: style.snap })
@@ -290,7 +291,7 @@ impl<'a> Turns<'a> {
             }
             let other = self.others.at(index, (t.page, t.column));
             if record && other.is_some() {
-                self.wide.insert(index);
+                self.wide.insert(index, self.others.choice(index, (t.page, t.column)) == Some(true));
             } else if record {
                 self.wide.remove(&index);
             }
@@ -301,7 +302,7 @@ impl<'a> Turns<'a> {
         let width = self.width(t);
         let first = t.first_line as usize + skip;
         let mut current = self.active.take().filter(|v| v.index == index);
-        if self.uniform && self.others.part.get().is_none() {
+        if self.uniform && self.others.part.get().is_none() && (base.width - width).abs() <= WIDTH_TOLERANCE {
             // Only a paragraph broken again for its ends has other lines.
             if skip > 0 && current.is_none() {
                 let set = self.proposals.get(&index).cloned();
@@ -448,7 +449,8 @@ impl<'a> Turns<'a> {
             // Its placed lines cannot take the letters that the others need.
             match (!tracked).then(|| set(true)).transpose()? {
                 Some(p) if p.tightened.unwrap_or(0.) == 0. => p,
-                _ if insets.is_empty() => set(false)?,
+                // A hole further down is still there once it was sent on.
+                _ if insets.is_empty() || self.sent == Some((index, first)) => set(false)?,
                 _ => {
                     self.refused = Some((index, first));
                     return Ok(Some(AGAIN));
@@ -479,7 +481,7 @@ impl<'a> Turns<'a> {
         let id = item.id;
         let base = self.measured.get(id.chapter)?.get(id.index)?.as_deref()?;
         let own = (Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines) || self.keep.contains_key(&index))
-            && (base.width - self.widths[0]).abs() <= WIDTH_TOLERANCE
+            && [self.widths[0], self.part].iter().any(|w| (base.width - w).abs() <= WIDTH_TOLERANCE)
             && base.poem.is_none();
         own.then_some((base, paragraph))
     }

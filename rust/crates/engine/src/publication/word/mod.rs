@@ -4,6 +4,7 @@
 //! The default review copy contains the original Markdown, including
 //! nonprinting text. Set [Options::include_source] to false before sharing
 //! a copy with readers who should not receive the source.
+mod columns;
 mod dress;
 mod fixed;
 mod flow;
@@ -64,12 +65,18 @@ impl Default for Options {
 
 struct Writer<'a> {
     styles: Arc<Styles>,
+    /// The pages as they are printed, of the book and of the styles of
+    /// section that have their own.
+    papers: BTreeMap<Option<usize>, crate::PageStyle>,
     fonts: fonts::Plan,
     /// For the letters of the pictures.
     faces: Option<crate::FontLibrary>,
     slots: furniture::Slots,
     plain: bool,
     fixed: bool,
+    /// Places of the Markdown that a word of an exercise already leads to.
+    placed: std::collections::BTreeSet<(usize, usize)>,
+    items: Option<fixed::Items>,
     meta: Metadata,
     explicit_language: bool,
     options: &'a ExportOptions,
@@ -77,7 +84,6 @@ struct Writer<'a> {
     notes: String,
     media: media::Catalog,
     picture_ids: BTreeSet<String>,
-    figures: usize,
     /// Some figure writes words on its picture.
     labelled: bool,
     table_styles: BTreeMap<String, String>,
@@ -121,6 +127,8 @@ struct Writer<'a> {
     /// notes, from where to where, and which.
     worn: Vec<dress::Worn>,
     warnings: Vec<Diagnostic>,
+    /// The last East Asian layout, each with a number of its own.
+    eastern: usize,
     warned_body_lines: bool,
     /// The colours of the page being written, and those of the pages before.
     tone: Option<flow::composed::Tone>,
@@ -137,8 +145,7 @@ pub(super) fn publish(
     let source = cited.as_ref().unwrap_or(source);
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
     let own = writer.plan_dresses(source)?;
-    let styles = writer.every_style();
-    writer.plan_fonts(source.document(), styles.iter().map(|s| &**s), source.fonts, job.cancel)?;
+    writer.plan_fonts(source.document(), source.fonts, job.cancel)?;
     writer.faces = source.fonts.cloned();
     writer.drawings = flow::local::drawings(source, &mut writer.warnings, job.cancel)?;
     writer.flow(source, &own, job)?;
@@ -186,7 +193,7 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
     let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
     writer.review.qualify_figures = chapters.len() > 1;
     for view in volumes {
-        writer.plan_fonts(view.document(), [view.styles()], Some(view.fonts()), job.cancel)?;
+        writer.plan_fonts(view.document(), Some(view.fonts()), job.cancel)?;
     }
     writer.pages(volumes, job)?;
     let bytes = writer.pack(&chapters, job)?;
@@ -204,14 +211,22 @@ impl<'a> Writer<'a> {
     fn new(doc: &Document, first: Option<&ParsedChapter>, format: Format, options: &'a ExportOptions) -> Result<Self> {
         let fm = first.map(|c| &c.front.metadata).unwrap_or(&serde_json::Value::Null);
         let meta = options.metadata.for_document(doc, fm)?;
-        let styles = doc.resolved_styles()?;
+        let mut styles = doc.resolved_styles()?;
+        let paper = styles.page.clone();
+        if format == Format::Docx {
+            let page = columns::poured(&paper, styles.body.rtl);
+            Arc::make_mut(&mut styles).page = page;
+        }
         Ok(Self {
+            papers: BTreeMap::from([(None, paper)]),
             slots: furniture::Slots::read(&styles.settings),
             styles,
             fonts: fonts::Plan::default(),
             faces: None,
             plain: format == Format::DocxSemantic,
             fixed: format == Format::DocxFacsimile,
+            placed: Default::default(),
+            items: None,
             meta,
             explicit_language: !options.metadata.language.trim().is_empty()
                 || doc.config()["locale"].as_str().is_some_and(|s| !s.is_empty())
@@ -221,7 +236,6 @@ impl<'a> Writer<'a> {
             notes: String::new(),
             media: media::Catalog::default(),
             picture_ids: Default::default(),
-            figures: 0,
             labelled: false,
             table_styles: BTreeMap::new(),
             design_styles: BTreeMap::new(),
@@ -257,6 +271,7 @@ impl<'a> Writer<'a> {
             dress: 0,
             worn: vec![],
             warnings: vec![],
+            eastern: 0,
             warned_body_lines: false,
             tone: None,
             tones: vec![],

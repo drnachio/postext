@@ -1,5 +1,6 @@
 //! The font families that a book names, found without composing it. A host
 //! that keeps many fonts registers the ones that the book can ask for.
+pub(crate) mod cuts;
 use super::Document;
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -57,7 +58,11 @@ fn opens(text: &str, marks: &[&str]) -> bool {
     text.lines().any(|line| {
         // A fence can stand in a quotation or a list.
         let line = line.trim_start_matches([' ', '\t', '>', '-', '*', '+']);
-        marks.iter().any(|mark| line.starts_with(mark))
+        marks.iter().any(|mark| {
+            // `:::pagebreak` is not a page of a comic.
+            line.strip_prefix(mark)
+                .is_some_and(|rest| !mark.starts_with(':') || !rest.starts_with(|c: char| c.is_alphanumeric()))
+        })
     })
 }
 

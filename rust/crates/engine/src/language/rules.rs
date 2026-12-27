@@ -91,6 +91,11 @@ impl Hyphenation {
         }
     }
 
+    /// The lengths alone, without the words of the document.
+    pub(crate) fn limits(&self) -> Self {
+        Self { minimum: self.minimum, left: self.left, right: self.right, ..Self::default() }
+    }
+
     pub(crate) fn has_overrides(&self) -> bool {
         self.protect_capitals
             || !self.global.words.is_empty()

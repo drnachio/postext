@@ -59,7 +59,11 @@ impl Flow {
         let height = self.column_foot(config);
         let height = self.cutting.cut.map_or(height, |cut| height.min(cut)) - self.top;
         let snaps = item.style.snap_top.unwrap_or(snaps);
-        let mut y = panels::origin(*c, item.style.before, snaps, config.baseline_grid);
+        let mut y = if self.live.unread(c.col_index) {
+            c.used_height
+        } else {
+            panels::origin(*c, item.style.before, snaps, config.baseline_grid)
+        };
         let opens = c.blocks_in_col == 0;
         y += if opens && self.live.headed(c.col_index) { lever } else { 0. };
         (height - y, opens, height)

@@ -242,3 +242,56 @@ fn every_row_of_a_list_of_figures_refers_to_its_place() {
     assert_eq!(rows, 2);
     assert_eq!(count(&pdf, "/Ref ["), rows);
 }
+
+/// The words between the start of a text object and the next one, with the
+/// place of the first glyph.
+fn starts(pdf: &Publication) -> Vec<(f64, f64)> {
+    let mut out = vec![];
+    streams::visit(&pdf.bytes, |s| {
+        for line in s.lines().filter(|l| l.contains(" Tm [")) {
+            let at = |k: usize| line.split(' ').nth(k).unwrap().parse().unwrap();
+            out.push((at(4), at(5)));
+        }
+    });
+    out
+}
+
+#[test]
+fn a_link_inside_a_word_from_right_to_left_takes_the_whole_word() {
+    for text in ["و[الكتاب](https://e.org) جديد", "[الكتاب](https://e.org)و جديد"] {
+        let found = read(&write(&arabic(text, json!({"direction": "rtl"}))));
+        let whole = text.replace(['[', ']'], "").replace("(https://e.org)", "");
+        let word = whole.split(' ').next().unwrap();
+        assert!(found.parts.iter().any(|p| p.1.trim() == word), "{:?}", found.parts);
+    }
+}
+
+#[test]
+fn a_soft_hyphen_does_not_divide_an_arabic_word() {
+    let text = "استخ\u{ad}دامات ".repeat(40);
+    let view = arabic(&text, json!({"direction": "rtl"}));
+    let lines: Vec<_> = view.pages().flat_map(pages::lines).map(|l| l.2).collect();
+    assert!(lines.len() > 3 && lines.iter().all(|l| !l.contains(['-', '\u{ad}'])), "{lines:?}");
+    assert!(lines.iter().all(|l| l.split_whitespace().all(|w| w == "استخدامات")), "{lines:?}");
+}
+
+#[test]
+fn a_vertical_line_reads_its_arabic_words_glyph_by_glyph() {
+    let text = "العربية كلمة طويلة";
+    let view = arabic(
+        &format!("Latin {text} words"),
+        json!({"layout": {"layoutType": "single", "writingMode": "vertical-rl"}}),
+    );
+    let pdf = write(&view);
+    let found = read(&pdf);
+    // No replacement holds a word, which a reader would turn round.
+    assert!(found.spans.iter().all(|s| s.chars().count() == 1), "{:?}", found.spans);
+    assert!(found.unread.is_empty());
+    let words: String = found.parts.iter().map(|p| p.1.as_str()).collect::<Vec<_>>().join(" ");
+    for word in text.split(' ') {
+        assert!(words.contains(word), "no {word} in {words}");
+    }
+    // The words go down the line.
+    let x = starts(&pdf)[0].0;
+    assert!(starts(&pdf).iter().filter(|p| (p.0 - x).abs() < 1.).count() > 3);
+}

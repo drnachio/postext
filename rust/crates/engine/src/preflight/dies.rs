@@ -51,7 +51,9 @@ impl Scan<'_> {
         for f in p.fragments.iter().filter(|f| !f.floating).chain(p.floats()) {
             for l in f.painted_lines().iter().filter(|l| !l.text().trim().is_empty()) {
                 let local = matches!(l.role, LineRole::Cell(..) | LineRole::Caption | LineRole::ResourceNote);
-                let at = if local { f.transform.bounds(l.bounds) } else { l.bounds };
+                // Where the letters stand, at either end of the line.
+                let ink = l.advance_bounds();
+                let at = if local { f.transform.bounds(ink) } else { ink };
                 lines.push((at, l, self.view.source(f.block)));
             }
         }

@@ -22,7 +22,6 @@ use crate::{
         art::Layout,
         geometry::{Order, Target},
     },
-    style::dim,
     vdt::{Decoration, DecorationSource, HeadingContent, RunningElement, RunningKind, RunningOwner},
 };
 use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
@@ -322,7 +321,6 @@ type Ink = (Decoration, DecorationSource);
 /// Add an element to the furniture of its page. A text without a word
 /// takes its place among the others and draws nothing.
 fn emit(
-    styles: &crate::Styles,
     master: &Master<'_>,
     ordinal: usize,
     item: typeset::Text,
@@ -355,6 +353,7 @@ fn emit(
                 let href = href.clone().filter(|_| placed.lines.iter().all(|l| l.line.text.is_empty()));
                 add(RunningKind::Box, None, Some(panel), href, vec![fill], false);
             }
+            let letter = placed.initial.as_ref().filter(|i| !i.lines.is_empty()).map(|i| i.element.bounds);
             let initial = placed.initial.map(|i| i.lines).unwrap_or_default();
             let lines = initial.into_iter().chain(placed.lines).filter(|l| !l.line.text.is_empty());
             let lines: Vec<_> = lines.map(Decoration::Text).collect();
@@ -363,6 +362,7 @@ fn emit(
                 add(RunningKind::Text, content, None, href, lines, e["overflow"] == "clip");
                 if let Some(element) = running.last_mut() {
                     element.cut = cut;
+                    element.initial = letter;
                 }
             }
         }
@@ -379,17 +379,8 @@ fn emit(
             add(RunningKind::Box, None, Some(panel), href, vec![fill], false);
         }
         HeadingContent::Rule(color) => {
-            // The ink starts where the box of the rule does. The box can be
-            // deeper than the line.
-            let dpi = styles.page.dpi;
-            let stroke = dim(&e["thickness"], dpi, styles.body.text.size, dpi / 144.);
-            let ink = if e["direction"] == "vertical" {
-                Rect { width: stroke, ..bounds }
-            } else {
-                Rect { height: stroke, ..bounds }
-            };
-            if stroke > 0. {
-                add(RunningKind::Rule, None, None, href, vec![Decoration::Fill(ink, color)], false);
+            if bounds.width > 0. && bounds.height > 0. {
+                add(RunningKind::Rule, None, None, href, vec![Decoration::Fill(bounds, color)], false);
             }
         }
     }
@@ -544,7 +535,7 @@ impl Cache {
                         extra.extend_from_slice(&item.issues);
                     }
                 }
-                emit(styles, &master, i, item, &mut running, &mut out);
+                emit(&master, i, item, &mut running, &mut out);
             }
             if slot == Slot::Template {
                 page.plates = plates.into();

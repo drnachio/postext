@@ -152,7 +152,7 @@ impl Layout<'_> {
             }
             "rule" => {
                 let stroke = dim(&e["thickness"], self.frames.dpi, styles.body.text.size, self.frames.dpi / 144.);
-                let bounds = if e["direction"] == "vertical" {
+                let bounds = if super::upright(e) {
                     p.rect(super::thickness(e, "width", p.width, stroke), p.height.unwrap_or(p.depth))
                 } else {
                     p.rect(p.width.unwrap_or(p.room), super::thickness(e, "height", p.height, stroke))
@@ -364,8 +364,17 @@ impl Layout<'_> {
             },
         };
         let on_page = map.bounds(bounds);
-        // The ink of a path can be smaller than its box, or cross it.
+        // The ink of a path can be smaller than its box, or cross it. That of
+        // a rule is as thick as the rule says, from the start of its box.
         let inked = match &content {
+            HeadingContent::Rule(_) => {
+                let stroke = dim(&e["thickness"], self.frames.dpi, styles.body.text.size, self.frames.dpi / 144.);
+                map.bounds(if super::upright(e) {
+                    Rect { width: stroke, ..bounds }
+                } else {
+                    Rect { height: stroke, ..bounds }
+                })
+            }
             HeadingContent::Drawing(shapes) if kind == "path" && !shapes.is_empty() => crate::paint::area(shapes),
             _ => on_page,
         };

@@ -219,6 +219,9 @@ pub(in crate::layout) struct Lists {
     previous_spacing: f64,
     /// A room to write in stands before the next item.
     pub(in crate::layout) parted: bool,
+    /// The last words are those that an exercise made. Its rooms to write in
+    /// have none.
+    pub(in crate::layout) made: bool,
     explained: Option<super::explained::Explained>,
 }
 
@@ -232,6 +235,12 @@ impl crate::layout::ListMarker {
 }
 
 impl Lists {
+    /// The lists around a box. Words that an exercise made at its end still
+    /// part them from the next item.
+    pub(in crate::layout) fn leave(self, outer: Self) -> Self {
+        Self { parted: outer.parted || self.made, made: outer.made || self.made, ..outer }
+    }
+
     fn level(
         &mut self,
         settings: &Settings<'_>,
@@ -343,7 +352,9 @@ impl Lists {
         let passes = |b: &&crate::Block| {
             b.footnote.is_some() || matches!(&b.kind, BlockKind::Begin(name) | BlockKind::End(name) if !parts(name))
         };
-        let next = (id.index + 1..chapter.len()).map_while(|i| chapter.block(i)).find(|b| !passes(b));
+        // The first words of an exercise are its own.
+        let asks = |b: &crate::Block| matches!(&b.kind, BlockKind::Begin(name) if &**name == "exercise");
+        let next = (id.index + 1..chapter.len()).map_while(|i| chapter.block(i)).find(|b| !passes(b) || asks(b));
         let ends = options.area || !item(next);
         let BlockKind::ListItem(kind, level, explicit) = b.kind else {
             self.active = None;
@@ -359,6 +370,7 @@ impl Lists {
             let before = (0..id.index).rev().map_while(|i| chapter.block(i)).find(|b| !passes(b));
             std::mem::take(&mut self.parted) || !item(before)
         };
+        self.made = false;
         if previous.is_none() {
             self.widths.fill(0.);
             self.bullets.fill(None);

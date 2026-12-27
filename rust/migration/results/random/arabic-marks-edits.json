@@ -1,0 +1,10 @@
+{
+ "kind": "arabic-marks",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 2,
+ "pages": 300,
+ "wrong": []
+}

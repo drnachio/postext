@@ -2,6 +2,7 @@
 //! use unrounded design pixels. Only the serialized edges use twips.
 use super::super::super::styles::{fonts, size};
 use super::{Result, Value, Write, Writer, Xml, dim, hex, twips};
+use crate::TextStyle;
 
 pub(super) struct Style {
     pub spec: Value,
@@ -37,13 +38,13 @@ impl Writer<'_> {
         let padding = if self.plain { 4. * dpi / 72. } else { dim(&spec["cellPadding"], dpi, px[0], 0.).max(0.) };
         let style = Style { spec, ids, px, pitch, padding, dpi, plain: self.plain };
         if !self.table_styles.contains_key(&style.ids[0]) {
-            self.table_styles.insert(style.ids[0].clone(), style.definitions(id, &body.family, &self.fonts)?);
+            self.table_styles.insert(style.ids[0].clone(), style.definitions(id, body, &self.fonts)?);
         }
         Ok(style)
     }
 }
 impl Style {
-    fn definitions(&self, id: &str, default: &str, plan: &super::super::super::fonts::Plan) -> Result<String> {
+    fn definitions(&self, id: &str, body: &TextStyle, plan: &super::super::super::fonts::Plan) -> Result<String> {
         let mut out = String::new();
         let label = if id.is_empty() { String::new() } else { format!(": {}", Xml(id)) };
         for i in 0..=1 {
@@ -60,9 +61,10 @@ impl Style {
                 props.push_str("<w:spacing");
             }
             let key = if header { "headerFontFamily" } else { "bodyFontFamily" };
-            let weight = if header && self.spec["headerBold"] == true { 700 } else { 400 };
+            let strong = header && self.spec["headerBold"] == true;
+            let weight = if strong { body.bold_weight } else { body.weight };
             let selected = plan.select(
-                self.spec[key].as_str().unwrap_or(default),
+                self.spec[key].as_str().unwrap_or(&body.family),
                 weight,
                 header && self.spec["headerItalic"] == true,
             );
@@ -86,6 +88,8 @@ impl Style {
             if header {
                 if self.plain || self.spec["headerBold"] == true {
                     run.push_str("<w:b/><w:bCs/>");
+                } else {
+                    run.push_str(r#"<w:b w:val="0"/><w:bCs w:val="0"/>"#);
                 }
                 if !self.plain && self.spec["headerItalic"] == true {
                     run.push_str("<w:i/><w:iCs/>");

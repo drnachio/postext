@@ -46,6 +46,11 @@ pub fn wrap(text: &str, width: usize, first: usize, runover: usize, code: Code) 
         line.push_str(word);
         used += len;
     }
+    // Text with no cells leaves its indent, so that it takes a line even at
+    // the top of a page.
+    if rows.is_empty() && used == 0 {
+        line = spaces(indent)
+    }
     if used != 0 || rows.is_empty() {
         rows.push(line)
     }

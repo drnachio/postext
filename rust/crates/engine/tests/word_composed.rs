@@ -90,7 +90,7 @@ fn a_composed_page_is_a_page_with_its_frames_in_order() {
     // The band of the title keeps its pale ink, and the page its colour.
     assert!(out.body.contains(r#"w:fill="114466""#) && out.body.contains(r#"name="ground FFF0DD""#));
     assert!(out.style("Postext Page title lesson 1 pale").contains(r#"<w:color w:val="FFFFFF"/>"#));
-    assert!(!out.style("Postext Heading pale 1").contains("FFFFFF"));
+    assert!(!out.style("Heading 1: pale").contains("FFFFFF"));
     // An empty ruled frame leaves its lines.
     assert_eq!(out.body.matches(r#"w:color="556677""#).count(), 6);
     // The page and the text after it have sections of their own.
@@ -126,6 +126,6 @@ fn the_paper_has_its_colour_and_headings_their_look() {
     assert!(out.settings.contains("<w:displayBackgroundShape/>"));
     let two = out.style("heading 2");
     assert!(two.contains("<w:caps/>") && two.contains(r#"<w:spacing w:val="20"/>"#), "{two}");
-    assert!(out.style("Postext Heading quiet 1").contains(r#"<w:sz w:val="62"/>"#));
+    assert!(out.style("Heading 1: quiet").contains(r#"<w:sz w:val="62"/>"#));
     assert!(out.body.contains(r#"<w:pStyle w:val="PostextHeadingquiet1"/>"#), "{}", out.body);
 }

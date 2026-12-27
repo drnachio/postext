@@ -895,6 +895,12 @@ impl Outline {
         changed
     }
 
+    /// The templates and the usual style of cross-references.
+    #[cfg(feature = "publication")]
+    pub(crate) fn defaults(&self) -> &Value {
+        &self.defaults
+    }
+
     pub(crate) fn reference_text<'a>(
         &self,
         key: &str,
@@ -954,6 +960,12 @@ impl Outline {
     /// The words of a heading, or the number that stands for them.
     pub(crate) fn title<'a>(&'a self, id: BlockId, b: &'a Block) -> &'a Text {
         self.titles.get(&id).unwrap_or(&b.text)
+    }
+
+    /// The number of a heading and its separator, as the settings write them.
+    #[cfg(feature = "publication")]
+    pub(crate) fn number(&self, id: BlockId) -> Option<&str> {
+        self.spaced.get(&id).or_else(|| self.prefixes.get(&id)).map(String::as_str)
     }
 
     /// Text of a block as measured in `style`. A heading set as formatted

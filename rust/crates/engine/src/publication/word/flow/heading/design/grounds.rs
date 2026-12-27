@@ -131,7 +131,7 @@ impl Writer<'_> {
                     self.rule(sheet, (e, *color, *thickness), (None, width), Props::default())?;
                 }
                 Content::Label(label) => {
-                    let style = self.design_style(owner.slot(), &e.key, label, None, e.on)?;
+                    let style = self.design_style(owner.slot(), &e.key, label, None, e.on, false)?;
                     for line in label.text.lines().filter(|l| !l.trim().is_empty()) {
                         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr>"#)?;
                         text_run(&mut self.body, line.trim(), "")?;

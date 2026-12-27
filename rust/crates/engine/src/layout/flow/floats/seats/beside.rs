@@ -3,7 +3,7 @@
 //! the column gets that band back and the lines that meet it are set short.
 //! Everything else goes on under the object, or ends the column above it.
 use super::{Column, FlowCursor, Item, Live, Seats, Slot};
-use crate::{Rect, layout::beside::Wrap};
+use crate::{Rect, layout::beside::Wrap, vdt::Role};
 use std::sync::Arc;
 
 /// Space that the lines from one of a paragraph on lose at each end.
@@ -11,6 +11,9 @@ pub(in crate::layout::flow) type Insets = Vec<[f64; 2]>;
 
 /// The outline of a picture. None for its whole box.
 type Bands = Option<Arc<[Rect]>>;
+
+/// Lines of room that let a block open its column under a box.
+const LEAST_ROOM: f64 = 6.;
 
 #[derive(Clone, Copy, PartialEq)]
 enum State {
@@ -34,12 +37,14 @@ pub(super) struct Beside {
     depth: f64,
     wrap: Arc<Wrap>,
     bands: Bands,
+    /// A box, which is no block of the text.
+    boxed: bool,
     state: State,
 }
 
 impl Beside {
     pub fn hole(column: usize, (y, depth): (f64, f64), wrap: Arc<Wrap>, bands: Bands) -> Self {
-        Self { column, y, depth, wrap, bands, state: State::Hole }
+        Self { column, y, depth, wrap, bands, boxed: false, state: State::Hole }
     }
 
     pub fn column(&self) -> usize {
@@ -53,7 +58,7 @@ impl Beside {
 
 /// Whether the text of an item may run beside an object.
 pub(in crate::layout::flow) fn runs(item: &Item) -> bool {
-    use crate::vdt::{LineRole, Role};
+    use crate::vdt::LineRole;
     let text = matches!(&item.content, super::Content::Text { kind: LineRole::Body, generated: None, .. });
     text && !item.style.span && matches!(item.role, Role::Paragraph | Role::Quote | Role::ListItem(_))
 }
@@ -88,7 +93,7 @@ impl Live {
         let column = slot.from;
         let Some((wrap, bands)) = seats.wraps(item, y, column).filter(|_| slot.to - slot.from == 1) else { return };
         let (y, state) = if slot.top { (y, State::Head(need)) } else { (self.edge(seats, column), State::Foot(need)) };
-        self.sheet.beside.push(Beside { column, y, depth: need, wrap, bands, state });
+        self.sheet.beside.push(Beside { column, y, depth: need, wrap, bands, boxed: false, state });
     }
 
     /// Where the text of a column must end, from the head of the page.
@@ -104,34 +109,80 @@ impl Live {
         // Its band ends on a grid line, even past the foot of the column.
         let end = top + item.height() + wrap.gap - 0.01;
         let depth = if seats.grid > 0. { (end / seats.grid).ceil() * seats.grid } else { used }.max(used) - top;
-        self.sheet.beside.push(Beside { column, y, depth, wrap, bands, state: State::Under(used) });
+        let boxed = matches!(item.content, super::Content::Inset(_));
+        self.sheet.beside.push(Beside { column, y, depth, wrap, bands, boxed, state: State::Under(used) });
     }
 
     /// The turn of an item in a column, before the objects that wait take
     /// theirs. Text can go back up beside the object above it. Anything
-    /// else clears the column.
-    pub fn alongside(&mut self, seats: &Seats<'_>, item: &Item, text: bool, cursor: &mut FlowCursor) {
+    /// else clears the column. An item that is cut to fit needs no room here.
+    pub fn alongside(&mut self, seats: &Seats<'_>, (item, cut): (&Item, bool), text: bool, cursor: &mut FlowCursor) {
         if !seats.alongside || self.sheet.beside.is_empty() {
             return;
         }
         let column = cursor.col_index as usize;
         let origin = self.sheet.top + self.sheet.columns[column].head;
+        let depth = self.depth(seats, cursor.col_index, false);
         for b in &mut self.sheet.beside {
             let State::Under(used) = b.state else { continue };
-            let next = text && item.skip == 0. && b.column == column && (cursor.used_height - used).abs() < 0.01;
-            if next {
+            if item.skip > 0. || b.column != column || (cursor.used_height - used).abs() >= 0.01 {
+                continue;
+            }
+            // It needs room enough, or it would stand past the foot. What is
+            // not divided needs its whole height.
+            let whole = !matches!(item.content, super::Content::Text { .. }) || matches!(item.role, Role::Heading(_));
+            let room = if cut {
+                0.
+            } else if whole {
+                item.height() * item.lines().max(1) as f64
+            } else {
+                item.height().min(LEAST_ROOM * item.style.text.leading)
+            };
+            let foot = if text { b.y } else { b.y + b.depth } - origin;
+            if b.boxed && cursor.blocks_in_col == 1 && foot + room <= depth {
+                self.sheet.unread = self.sheet.page.map(|page| (page, self.sheet.band, column));
+            }
+            if text {
                 cursor.used_height = b.y - origin;
                 (cursor.pending_spacing, cursor.exact_spacing) = (0., None);
                 b.state = State::OpenHead;
                 if let Some(page) = self.sheet.page {
                     self.sheet.space.shaped.insert((page, self.sheet.band, column as u32));
                 }
+            } else {
+                cursor.used_height = foot.max(used);
+                (cursor.pending_spacing, cursor.exact_spacing) = (0., None);
             }
         }
         self.sheet.beside.retain(|b| !matches!(b.state, State::Under(_)));
         if !text || item.skip > 0. {
             self.clear_beside(seats, cursor);
         }
+    }
+
+    /// A block that is not text goes on under an object that the text ran
+    /// beside. What waits takes the foot of the column before it does.
+    pub fn pass(&mut self, seats: &Seats<'_>, index: usize, item: &Item, cursor: &mut FlowCursor) {
+        let open = |b: &Beside| b.column == cursor.col_index as usize && b.state == State::OpenHead;
+        if matches!(item.content, super::Content::Inset(_)) || !self.sheet.beside.iter().any(open) {
+            return;
+        }
+        self.sheet.passing = true;
+        self.start(seats, index, Some(item), cursor);
+        self.sheet.passing = false;
+    }
+
+    /// Whether an object at the foot of a column stands clear of those that
+    /// the text ran beside.
+    pub(super) fn clear_of_beside(&self, column: usize, edge: f64) -> bool {
+        let meets = |b: &Beside| b.column == column && b.state == State::OpenHead && edge < b.y + b.depth - 0.01;
+        !self.sheet.beside.iter().any(meets)
+    }
+
+    /// Whether nothing but boxes that lines may run beside stands over the
+    /// next block of a column.
+    pub fn unread(&self, column: u32) -> bool {
+        self.sheet.page.is_some_and(|page| self.sheet.unread == Some((page, self.sheet.band, column as usize)))
     }
 
     /// The text left every column but `stay`. What it ran beside there

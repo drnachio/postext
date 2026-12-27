@@ -1,0 +1,123 @@
+{
+ "kind": "frame-content",
+ "seed": 1,
+ "cases": 200,
+ "equal": 147,
+ "sameLook": 27,
+ "different": 26,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].composed.frames[].imageScale missing",
+   "count": 13,
+   "different": 3,
+   "cases": [24, 56, 60, 91, 95, 104, 139, 147, 160, 163, 168, 169, 176],
+   "1.x": "0.8",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].floats[].direction extra",
+   "count": 9,
+   "different": 1,
+   "cases": [16, 63, 70, 78, 117, 120, 127, 146, 173],
+   "1.x": "None",
+   "native": "rtl"
+  },
+  {
+   "first": ".pages[].floats[].designOverlay.blocks[].bbox.x differs",
+   "count": 6,
+   "different": 6,
+   "cases": [52, 75, 124, 156, 172, 183],
+   "1.x": "650.8126921477046",
+   "native": "556.5452755905512"
+  },
+  {
+   "first": ".pages[].composed.log length",
+   "count": 5,
+   "different": 0,
+   "cases": [98, 113, 137, 140, 178],
+   "1.x": "1",
+   "native": "0"
+  },
+  {
+   "first": ".pages[].floats[].designOverlay.blocks[].bbox.width differs",
+   "count": 5,
+   "different": 5,
+   "cases": [37, 47, 92, 115, 131],
+   "1.x": "1135.958398951099",
+   "native": "946.9652230971128"
+  },
+  {
+   "first": ".pages[].composed.frames[].sourceEnd differs",
+   "count": 3,
+   "different": 0,
+   "cases": [31, 90, 103],
+   "1.x": "193",
+   "native": "478"
+  },
+  {
+   "first": ".pages[].floats[].lines[].bbox.width differs",
+   "count": 3,
+   "different": 3,
+   "cases": [30, 132, 162],
+   "1.x": "619.9999999999999",
+   "native": "600.1666666666666"
+  },
+  {
+   "first": ".pages[].composed.frames[].overflowPx differs",
+   "count": 2,
+   "different": 2,
+   "cases": [74, 79],
+   "1.x": "615.1187007874014",
+   "native": "705.1187007874014"
+  },
+  {
+   "first": ".pages[].floats[].lines[].bbox.x differs",
+   "count": 2,
+   "different": 2,
+   "cases": [71, 145],
+   "1.x": "593.1939632545932",
+   "native": "416.0286089238846"
+  },
+  {
+   "first": ".contentWarnings.frameCovered[].text differs",
+   "count": 1,
+   "different": 0,
+   "cases": [109],
+   "1.x": "hills and runs for many miles through a",
+   "native": "hills and runs for many miles through a "
+  },
+  {
+   "first": ".pages[].composed.frames[].centralBaselines.Open Sans extra",
+   "count": 1,
+   "different": 1,
+   "cases": [42],
+   "1.x": "None",
+   "native": "0.38"
+  },
+  {
+   "first": ".pages[].floats[].bbox.height differs",
+   "count": 1,
+   "different": 1,
+   "cases": [72],
+   "1.x": "149.99999999999997",
+   "native": "99.99999999999999"
+  },
+  {
+   "first": ".pages[].floats[].bbox.y differs",
+   "count": 1,
+   "different": 1,
+   "cases": [59],
+   "1.x": "630.9055118110236",
+   "native": "655.9055118110236"
+  },
+  {
+   "first": ".pages[].floats[].lines[].segments length",
+   "count": 1,
+   "different": 1,
+   "cases": [58],
+   "1.x": "27",
+   "native": "25"
+  }
+ ]
+}

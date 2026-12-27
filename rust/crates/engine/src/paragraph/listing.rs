@@ -164,6 +164,10 @@ impl<'a> Policy<'a> {
         let (numbered, first) = numbering(options.block, cfg);
         let mut labels = ctx.style.clone();
         labels.text.color = color(&cfg["lineNumberColor"], "#666666");
+        if labels.writing.vertical() {
+            // The numbers are turned like the code beside them.
+            Arc::make_mut(&mut labels.cjk)["uprightDigits"] = 0.into();
+        }
         let em = labels.text.size;
         let gap = dim(&cfg["lineNumberGap"], options.styles.page.dpi, em, em).max(0.);
         let gutter = if numbered {

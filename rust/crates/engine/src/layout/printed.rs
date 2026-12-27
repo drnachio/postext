@@ -143,9 +143,10 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
         }
     }
 
-    /// Whether the part to come is drawn instead of written.
-    pub fn area_next(&self) -> bool {
-        matches!(self.queue.front(), Some(Step::Part(Part::Area(..))))
+    /// Whether the part to come ends a list. The options of a question are
+    /// written as items, but their exercise prints them as paragraphs.
+    pub fn ends_list(&self) -> bool {
+        matches!(self.queue.front(), Some(Step::Part(Part::Area(..) | Part::Grid(_) | Part::Text(_) | Part::Open(..))))
     }
 
     /// Pass a solution or a hint that belongs to no exercise.

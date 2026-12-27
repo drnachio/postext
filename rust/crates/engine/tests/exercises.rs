@@ -219,3 +219,46 @@ fn reject_oversized_puzzles_before_allocating_the_board() {
     let v = engine().compose(&book(":::exercise {type=wordsearch size=999999999}\nFind.\n\n- WORLD\n:::", json!({})));
     assert!(matches!(v, Err(Error::Limit(_))));
 }
+
+/// Where the rows of a text start down the first page.
+fn rows(text: &str) -> Vec<(String, f64)> {
+    let px = |v: u32| json!({"value": v, "unit": "px"});
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let config = json!({
+        "page": {"width": px(620), "height": px(760), "dpi": 100,
+            "margins": {"top": px(60), "bottom": px(60), "left": px(60), "right": px(60)}},
+        "layout": {"layoutType": "single"},
+        "bodyText": {"fontFamily": "EB Garamond", "fontSize": px(14), "lineHeight": px(20)},
+        "headings": {"fontFamily": "EB Garamond"}
+    });
+    let doc = Document::book("Test", "en", vec![Chapter::new("0.md", "Chapter", text)], config).unwrap();
+    let book = engine.compose(&doc).unwrap();
+    let lines = book.page(0).unwrap().fragments.iter().flat_map(|f| f.lines.iter());
+    lines.map(|l| (l.text().to_owned(), l.bounds.y)).collect()
+}
+
+/// The words an exercise made part it from a list beside it, also through the
+/// end of a box. The values are those of 1.x.
+#[test]
+fn a_list_beside_an_exercise_keeps_its_margins() {
+    let at = |text: &str, words: &str| {
+        let rows = rows(text);
+        rows.iter().find(|r| r.0.contains(words)).unwrap_or_else(|| panic!("{rows:?}")).1
+    };
+    let list = "- first\n- second\n\n";
+    let choice = ":::exercise{type=choice}\nPick.\n\n- [x] a\n- [ ] b\n:::\n\n";
+    let items = ":::exercise{type=truefalse}\n- [x] a\n- [ ] b\n:::\n\n";
+    for asked in [choice, items] {
+        let after = at(&format!("{asked}{list}"), "first");
+        assert!((after - 150.1).abs() < 0.01, "{after}");
+        let boxed = at(&format!(":::callout\n{asked}:::\n\n{list}"), "first");
+        assert!((boxed - 201.).abs() < 0.01, "{boxed}");
+        let text = format!("Text.\n\n{list}{asked}");
+        let second = at(&text, "second");
+        assert!((second - 121.).abs() < 0.01, "{second}");
+        let rows = rows(&text);
+        let next = rows.iter().find(|r| r.1 > second + 1.).unwrap();
+        assert!((next.1 - 194.).abs() < 0.01, "{rows:?}");
+    }
+}

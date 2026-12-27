@@ -193,7 +193,8 @@ impl Scan {
                 };
                 l.line.runs.iter().filter(|r| !r.glyphs.is_empty()).filter(call).map(|r| r.size).collect()
             };
-            let mut own: Vec<&PlacedLine> = lines.iter().filter(|l| l.role.is_text()).collect();
+            let letter = |l: &PlacedLine| matches!(l.role, LineRole::Initial | LineRole::Hanging);
+            let mut own: Vec<&PlacedLine> = lines.iter().filter(|l| l.role.is_text() && !letter(l)).collect();
             let object = f.object.is_some();
             if object {
                 own = lines

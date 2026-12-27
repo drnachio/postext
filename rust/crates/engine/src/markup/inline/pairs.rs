@@ -83,19 +83,14 @@ pub(super) fn raised(s: &str, before: Option<char>, pieces: Within<'_>, budget: 
     closes(start).then_some(start)
 }
 
-/// Where the words of `[words]` end that hold no other bracket. With `marks`,
-/// the mark of an index inside them is taken out before.
-pub(super) fn label(s: &str, marks: bool, budget: &mut usize) -> Option<usize> {
+/// Where the words of `[words]` end that hold no other bracket.
+pub(super) fn label(s: &str, budget: &mut usize) -> Option<usize> {
     let mut chars = s.char_indices().skip(1);
     while let Some((i, c)) = chars.next() {
         *budget = budget.checked_sub(1)?;
         match c {
             '\\' => _ = chars.next(),
             ']' => return Some(i),
-            ':' if marks && s[i..].starts_with(":index[") => {
-                let end = i + 6 + label(&s[i + 6..], false, budget)?;
-                while chars.next().is_some_and(|(i, _)| i < end) {}
-            }
             _ => (),
         }
     }

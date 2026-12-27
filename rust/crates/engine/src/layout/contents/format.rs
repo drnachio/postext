@@ -165,16 +165,11 @@ impl<'a> Format<'a> {
             face.set_family(f);
         }
         if !field("numberFontSize").is_null() {
-            face.size = crate::style::pixels(field("numberFontSize"), page.dpi, em)?;
-            if !(0.01..=1e6).contains(&face.size) {
-                return Err(crate::Error::Configuration("contents number size out of range".into()));
-            }
+            face.size = crate::style::extent(crate::style::pixels(field("numberFontSize"), page.dpi, em)?)
+                .ok_or_else(|| crate::Error::Configuration("contents number size out of range".into()))?;
         }
-        face.weight = field("numberFontWeight")
-            .as_u64()
-            .or_else(|| field("fontWeight").as_u64())
-            .filter(|n| (1..=1000).contains(n))
-            .map_or(self.body.text.bold_weight, |w| w as u16);
+        let heavy = crate::style::weight(field("fontWeight"), self.body.text.bold_weight);
+        face.weight = crate::style::weight(field("numberFontWeight"), heavy);
         face.italic = false;
         face.color = Color::read(field("numberColor"), face.color);
         marker.align = Alignment::Left;
@@ -213,14 +208,10 @@ impl<'a> Format<'a> {
             face.family = f.into();
         }
         if !own["numberFontSize"].is_null() {
-            face.size = crate::style::pixels(&own["numberFontSize"], page.dpi, em)?;
-            if !(0.01..=1e6).contains(&face.size) {
-                return Err(crate::Error::Configuration("contents number size out of range".into()));
-            }
+            face.size = crate::style::extent(crate::style::pixels(&own["numberFontSize"], page.dpi, em)?)
+                .ok_or_else(|| crate::Error::Configuration("contents number size out of range".into()))?;
         }
-        if let Some(w) = own["numberFontWeight"].as_u64().filter(|n| (1..=1000).contains(n)) {
-            face.weight = w as u16;
-        }
+        face.weight = crate::style::weight(&own["numberFontWeight"], face.weight);
         face.italic = false;
         face.color = Color::read(&own["numberColor"], face.color);
         marker.align = Alignment::Left;

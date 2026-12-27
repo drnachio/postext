@@ -74,11 +74,52 @@ pub(super) struct Measure<'a> {
     pub slack: f64,
 }
 
+/// The paragraphs of one box, by the line that opens each of them.
 pub(super) struct Groups {
-    pub head: String,
-    pub tabs: Tabs,
-    pub split: Option<(usize, String)>,
+    heads: Vec<(usize, String, Tabs)>,
     pub justify_last: bool,
+}
+
+impl Groups {
+    /// The properties of the paragraph that opens at this line.
+    pub fn head(&self, line: usize) -> Option<&str> {
+        self.heads.iter().find(|h| h.0 == line).map(|h| &*h.1)
+    }
+
+    pub fn tabs(&self, line: usize) -> &[super::tabs::Stop] {
+        self.heads.iter().rev().find(|h| h.0 <= line).map_or(&[], |h| h.2.line(line - h.0))
+    }
+}
+
+/// The lines that cannot follow the one before in the same paragraph. Its
+/// first line can start anywhere, the others share the edges that their
+/// alignment holds. Words beside a drop cap or a figure do not.
+pub(super) fn cuts(
+    lines: &[PlacedLine],
+    align: Alignment,
+    start: impl Fn(&PlacedLine) -> f64,
+    end: impl Fn(&PlacedLine) -> f64,
+) -> Vec<usize> {
+    let rtl = lines[0].line.rtl;
+    let (held, far) = match align {
+        Alignment::Justify | Alignment::Center => (true, true),
+        Alignment::Right => (rtl, !rtl),
+        Alignment::Left => (!rtl, rtl),
+        Alignment::End => (false, true),
+        _ => (true, false),
+    };
+    let moved = |a: f64, b: f64| (a - b).abs() > 0.05;
+    let mut out = vec![];
+    let mut open = 0;
+    for i in 1..lines.len() {
+        if held && i > open + 1 && moved(start(&lines[i]), start(&lines[open + 1]))
+            || far && moved(end(&lines[i]), end(&lines[open]))
+        {
+            out.push(i);
+            open = i;
+        }
+    }
+    out
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -131,60 +172,78 @@ impl PageWriter<'_, '_> {
         let tail = &lines[lines.len() - 1];
         let rtl = first.line.rtl && edges != Edges::RtlMarker;
         let vertical = first.line.writing.vertical();
-        let end = ending(tail, align, text);
-        let force_end = end == Ending::Justify;
-        let separate = match end {
+        let ending = ending(tail, align, text);
+        let body = edges == Edges::RtlBody;
+        let near = |l: &PlacedLine| if body { Edges::right(l) } else { inline(l) };
+        let far = |l: &PlacedLine| match vertical {
+            _ if body => l.bounds.x,
+            true => l.bounds.y + l.line.measure,
+            false => Edges::right(l),
+        };
+        let mut opens = vec![0];
+        opens.extend(cuts(lines, align, near, far));
+        let last = opens[opens.len() - 1];
+        let separate = match ending {
             Ending::Right => true,
-            Ending::Justify => lines[..lines.len() - 1].iter().all(|l| l.line.space_ratio.is_none()),
+            Ending::Justify => lines[last..lines.len() - 1].iter().all(|l| l.line.space_ratio.is_none()),
             Ending::Ordinary => false,
         };
-        let split_at = lines.len() - usize::from(lines.len() > 1 && separate);
-        let group = &lines[..split_at];
-        let jc = match align {
-            _ if end == Ending::Right && split_at == lines.len() => "right",
-            Alignment::Justify
-                if (force_end && split_at == lines.len()) || group.iter().any(|l| l.line.space_ratio.is_some()) =>
-            {
-                "both"
-            }
-            Alignment::Center => "center",
-            Alignment::Right if !rtl => "right",
-            Alignment::Left if rtl => "right",
-            Alignment::End => "right",
-            _ => "left",
-        };
+        if separate && lines.len() - last > 1 {
+            opens.push(lines.len() - 1);
+        }
         let margin = twips(slack, dpi);
-        let mut indent = [margin, 0, 0];
-        if matches!(jc, "both" | "center") {
-            indent[1] = margin;
+        let mut heads = Vec::with_capacity(opens.len());
+        for (k, &from) in opens.iter().enumerate() {
+            let to = opens.get(k + 1).copied().unwrap_or(lines.len());
+            let group = &lines[from..to];
+            // Only the last line of the text can end in another way.
+            let end = if to == lines.len() { ending } else { Ending::Ordinary };
+            let jc = match align {
+                _ if end == Ending::Right && group.len() == 1 => "right",
+                Alignment::Justify
+                    if (end == Ending::Justify && group.len() == 1)
+                        || group.iter().any(|l| l.line.space_ratio.is_some()) =>
+                {
+                    "both"
+                }
+                Alignment::Center => "center",
+                Alignment::Right if !rtl => "right",
+                Alignment::Left if rtl => "right",
+                Alignment::End => "right",
+                _ => "left",
+            };
+            let mut indent = [margin, 0, 0];
+            if matches!(jc, "both" | "center") {
+                indent[1] = margin;
+            }
+            if jc == "right" {
+                indent = [0, margin, 0];
+            }
+            let lead = inline(&group[0]);
+            if body {
+                indent = bidi_indents(group, jc, rect, dpi);
+            } else if k > 0 && separate && to == lines.len() {
+                // The proof sign, or the full line that carries it.
+                let right = twips(rect.right() - lead - tail.line.measure, dpi);
+                indent = [if jc == "right" { 0 } else { twips(lead - rect.x, dpi) }, right, 0];
+            } else if edges != Edges::RtlMarker {
+                let normal = group.get(1).map_or(lead, &inline);
+                indent[0] += twips(normal - start, dpi);
+                indent[2] = twips(lead - normal, dpi);
+                if rtl && jc == "right" {
+                    // The end of a line set right to left is its left edge.
+                    indent = [0, twips(lead - rect.x, dpi).max(0), 0];
+                } else if !vertical && matches!(jc, "both" | "center" | "right") {
+                    indent[1] = twips(rect.right() - Edges::right(&group[0]), dpi).max(0);
+                }
+            }
+            let tabs = if (jc == "left" || jc == "both" && end != Ending::Justify) && !rtl && !vertical {
+                self.tabs(group, rect.x, indent[0])?
+            } else {
+                Tabs::default()
+            };
+            heads.push((from, paragraph(name, pitch, rtl, jc, indent, 0, tabs.xml())?, tabs));
         }
-        if jc == "right" {
-            indent = [0, margin, 0];
-        }
-        if edges == Edges::RtlBody {
-            indent = bidi_indents(group, jc, rect, dpi);
-        } else if group.len() == 1 && split_at < lines.len() {
-            indent[0] += twips(inline(first) - start, dpi);
-        } else if group.len() > 1 {
-            let normal = inline(&lines[1]);
-            indent[0] += twips(normal - start, dpi);
-            indent[2] = twips(inline(first) - normal, dpi);
-        }
-        let tabs = if (jc == "left" || jc == "both" && !force_end) && !rtl && !vertical {
-            self.tabs(group, rect.x, indent[0])?
-        } else {
-            Tabs::default()
-        };
-        let head = paragraph(name, pitch, rtl, jc, indent, 0, tabs.xml())?;
-        let split = if split_at < lines.len() {
-            let at = twips(inline(tail) - rect.x, dpi);
-            let right = twips(rect.right() - inline(tail) - tail.line.measure, dpi);
-            let (align, indent) =
-                if end == Ending::Right { ("right", [0, right, 0]) } else { ("both", [at, right, 0]) };
-            Some((split_at, paragraph(name, pitch, rtl, align, indent, 0, "")?))
-        } else {
-            None
-        };
-        Ok(Groups { head, tabs, split, justify_last: force_end })
+        Ok(Groups { heads, justify_last: ending == Ending::Justify })
     }
 }

@@ -1,0 +1,10 @@
+{
+ "kind": "formulas",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 313,
+ "pages": 663,
+ "wrong": []
+}

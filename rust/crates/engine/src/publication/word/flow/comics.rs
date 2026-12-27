@@ -159,8 +159,12 @@ impl Writer<'_> {
         let small = r#"<w:spacing w:before="0" w:after="60"/>"#;
         let flat = format!("{small}{SPACE}");
         let (id, name, role, p, r) = match role {
-            Role::Caption => ("PostextComiccaption", "Comic caption", "comic:caption", flat, "<w:i/><w:iCs/>".into()),
-            Role::Sound if self.plain => ("PostextComicsfx", "Comic sound", "comic:sfx", flat, "<w:b/><w:bCs/>".into()),
+            Role::Caption => {
+                ("PostextComiccaption", "Postext Comic caption", "comic:caption", flat, "<w:i/><w:iCs/>".into())
+            }
+            Role::Sound if self.plain => {
+                ("PostextComicsound", "Postext Comic sound", "comic:sfx", flat, "<w:b/><w:bCs/>".into())
+            }
             Role::Sound => {
                 let page = &self.styles.page;
                 let letters = Catalogue::from_styles(&self.styles, page.dpi)?;
@@ -176,12 +180,14 @@ impl Writer<'_> {
                 }
                 text.tracking = 0.;
                 let p = format!(r#"<w:keepLines/>{small}<w:ind w:firstLine="0"/><w:jc w:val="center"/>"#);
-                ("PostextComicsfx", "Comic sound", "comic:sfx", p, self.formatted_face(&text, caps, false)?)
+                ("PostextComicsound", "Postext Comic sound", "comic:sfx", p, self.formatted_face(&text, caps, false)?)
             }
-            _ if narrow => ("PostextComicpanelspeech", "Comic speech in a panel", "comic:speech", flat, String::new()),
+            _ if narrow => {
+                ("PostextComicspeechinapanel", "Postext Comic speech in a panel", "comic:speech", flat, String::new())
+            }
             _ => {
                 let p = format!(r#"{small}<w:ind w:left="360" w:hanging="360"/><w:jc w:val="left"/>"#);
-                ("PostextComicspeech", "Comic speech", "comic:speech", p, String::new())
+                ("PostextComicspeech", "Postext Comic speech", "comic:speech", p, String::new())
             }
         };
         self.listed(id, name, p, r)?;
@@ -282,7 +288,8 @@ impl Writer<'_> {
         let kind = script.strip().and_then(|s| s.kind).unwrap_or_default().trim();
         let styles = self.styles.clone();
         let settings = styles.caption_style(s.source.document.type_for_resource(kind))?;
-        self.body.push_str(r#"<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr>"#);
+        let style = self.caption_id(kind, &settings)?;
+        write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr>"#)?;
         if let Some(label) = label {
             self.numbered_label(s, label, kind, settings.as_ref())?;
         }

@@ -1,0 +1,10 @@
+{
+ "kind": "holes",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 515,
+ "pages": 858,
+ "wrong": []
+}

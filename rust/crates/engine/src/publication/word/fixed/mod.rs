@@ -1,7 +1,9 @@
 //! Position editable DrawingML text boxes, native tables and images on a
 //! page-sized section. Only the anchor paragraph participates in Word flow.
 mod comic;
+mod eastern;
 mod equations;
+mod exercise;
 mod fit;
 mod groups;
 mod heading;
@@ -12,13 +14,20 @@ mod substitution;
 mod table;
 mod tabs;
 mod text;
+mod written;
 use super::{Result, Writer, twips};
+use crate::paint::{Ink, outline};
 use crate::utf16::Utf16 as _;
 use crate::{
-    Fragment, Page, Rect, Snapshot, Stage, Transform,
+    Fragment, Page, PlacedLine, Rect, Snapshot, Stage, Transform,
+    markup::Text,
     runtime::Job,
-    vdt::{ComposedFrame, Decoration, DecorationSource, FramePanel, Image, Layer, LineRole, Object, Role},
+    vdt::{
+        ComposedFrame, ContentsDesign, Decoration, DecorationSource, FramePanel, GeneratedKind, Image, Layer, LineRole,
+        Object, PartContent, Role,
+    },
 };
+pub(super) use exercise::Items;
 use shape::Shape;
 use std::{collections::BTreeMap, fmt::Write};
 
@@ -35,6 +44,21 @@ struct PageWriter<'s, 'o> {
     tables: Vec<(Rect, String)>,
     foreground: Vec<Rect>,
     equations: equations::Pictures,
+    /// Where the words of the next box come from, when they are not those
+    /// of a paragraph.
+    authored: Option<Authored>,
+}
+
+/// A value in the Markdown that a box prints as it is.
+#[derive(Clone)]
+struct Authored {
+    text: Text,
+    /// Units at its start that the page sets by itself.
+    prefix: usize,
+    offset: usize,
+    chapter: usize,
+    block: String,
+    role: String,
 }
 
 use crate::publication::sheet_rect;
@@ -74,6 +98,7 @@ impl Writer<'_> {
                     tables: vec![],
                     foreground: vec![],
                     equations: equations::Pictures::default(),
+                    authored: None,
                 }
                 .place(count == total, job)?;
                 job.send(Stage::Export, count, Some(total))?;
@@ -87,8 +112,13 @@ impl PageWriter<'_, '_> {
     fn place(&mut self, last: bool, job: &Job<'_>) -> Result<()> {
         let w = twips(self.page.bounds.width, self.dpi);
         let h = twips(self.page.bounds.height, self.dpi);
-        if !(1..=31680).contains(&w) || !(1..=31680).contains(&h) {
-            return Err(crate::Error::Unsupported("page dimensions outside Word's 22 inch limit".into()));
+        if w.max(h) > 31680 && !self.writer.warnings.iter().any(|d| d.code == "docx.page-too-large") {
+            let message = format!(
+                "a {:.1} x {:.1} in page is larger than Word's 22 in limit, Word makes the page smaller and loses the drawings near its far edges",
+                w as f64 / 1440.,
+                h as f64 / 1440.
+            );
+            self.writer.warnings.push(crate::Diagnostic::warning("docx.page-too-large", message));
         }
         let landscape = if w > h { r#" w:orient="landscape""# } else { "" };
         let section = format!(
@@ -104,6 +134,12 @@ impl PageWriter<'_, '_> {
             self.shape(self.page.bounds, 0., Shape::Box { color: self.page.background, border: None, radius: 0. })?;
         }
         let page = self.page;
+        // The design of a part is under its title.
+        for (i, source) in page.decoration_sources.iter().enumerate() {
+            if matches!(source, DecorationSource::Part(_)) {
+                self.decoration(i, "design")?;
+            }
+        }
         for layer in page.layers() {
             job.cancel.check()?;
             let i = match layer {
@@ -132,9 +168,11 @@ impl PageWriter<'_, '_> {
             let f = &page.fragments[i];
             let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
             let band = self.page.heading_band(i).filter(|b| b.advanced);
-            let place = |w: &mut Self, f: &Fragment| match band {
-                Some(band) => w.heading(f, band, next),
-                None => w.fragment(f, next),
+            let part = self.page.part_band.as_deref().filter(|b| b.fragment == i);
+            let place = |w: &mut Self, f: &Fragment| match (band, part) {
+                (Some(band), _) => w.heading(f, band, next),
+                (_, Some(part)) => w.part(f, part),
+                _ => w.fragment(f, next),
             };
             if f.transform.factor() == 1. {
                 place(self, f)?;
@@ -170,7 +208,7 @@ impl PageWriter<'_, '_> {
         let page = self.page;
         for (i, source) in page.decoration_sources.iter().enumerate() {
             if source.is_template(over) {
-                self.decoration(i, "decoration")?;
+                self.decoration(i, "design")?;
             }
         }
         Ok(())
@@ -183,11 +221,34 @@ impl PageWriter<'_, '_> {
         }
         self.sized(frame.content_transform, |w, axes| {
             if let Some(line) = &panel.label {
-                w.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)?;
+                w.authored = w.frame_title(frame, std::slice::from_ref(line))?;
+                let written = w.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes);
+                w.authored = None;
+                written?;
             }
             let bounds = panel.title.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
-            w.text_box(None, &panel.title, "callout", bounds, None, axes)
+            w.authored = w.frame_title(frame, &panel.title)?;
+            let written = w.text_box(None, &panel.title, "callout", bounds, None, axes);
+            w.authored = None;
+            written
         })
+    }
+
+    /// The attribute of the fence that the title of a frame prints.
+    fn frame_title(&self, frame: &ComposedFrame, lines: &[PlacedLine]) -> Result<Option<Authored>> {
+        let printed: Vec<_> = lines.iter().map(|l| l.text().trim()).collect();
+        for key in ["title", "label"] {
+            let Some(at) = self.view.frame_attribute(self.page.index, &frame.name, key) else { continue };
+            let Some(chapter) = self.view.document().chapter(at.chapter) else { continue };
+            let raw = chapter.source.slice(at.bytes())?;
+            if raw.split_whitespace().eq(printed.iter().flat_map(|l| l.split_whitespace())) {
+                let chapter = at.chapter + self.chapter_base;
+                let block = format!("c{chapter}:frame{}", at.start.utf16);
+                let (text, role) = (Text::plain(&raw, 0), format!("attr:frame:{key}"));
+                return Ok(Some(Authored { text, prefix: 0, offset: at.start.utf16, chapter, block, role }));
+            }
+        }
+        Ok(None)
     }
 
     /// Write something that its place on the page makes smaller. Word has
@@ -314,6 +375,30 @@ impl PageWriter<'_, '_> {
         }
     }
 
+    fn contents(&mut self, design: &ContentsDesign, axes: Transform) -> Result<()> {
+        for e in design.elements.iter() {
+            match &e.content {
+                PartContent::Text { lines, .. } => {
+                    if let Some(panel) = &e.panel {
+                        self.panel(e.bounds, panel, axes)?;
+                    }
+                    for line in &design.lines[lines.clone()] {
+                        self.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)?;
+                    }
+                }
+                PartContent::Box(color) => self.block(e.bounds, *color, axes)?,
+                PartContent::Rule(color) => self.rule(axes.bounds(e.bounds), *color)?,
+                PartContent::Panel(panel) => self.panel(e.bounds, panel, axes)?,
+                PartContent::Drawing(shapes) => {
+                    let shapes = crate::paint::settled(shapes, e.effect.as_deref(), e.bounds);
+                    self.drawing(&shapes.iter().map(|s| s.transformed(axes)).collect::<Vec<_>>())?
+                }
+                PartContent::Image(image) => self.placed_image(image, false, axes)?,
+            }
+        }
+        Ok(())
+    }
+
     fn decoration(&mut self, i: usize, role: &str) -> Result<()> {
         let page = self.page;
         let element = page.running_at(i);
@@ -411,7 +496,7 @@ impl PageWriter<'_, '_> {
             }
         }
         match f.object.as_deref() {
-            Some(Object::Comic(board)) => self.comic(board, f.transform)?,
+            Some(Object::Comic(board)) => self.comic(f, board)?,
             Some(Object::Table(t)) => self.table(f, t)?,
             Some(Object::Image(img)) => {
                 self.placed_image(img, false, f.transform)?;
@@ -428,7 +513,26 @@ impl PageWriter<'_, '_> {
         {
             self.block(bounds, color, f.transform)?;
         }
+        // The row of a contents with a design has no words of its own.
+        if let Some(design) = f.contents_design() {
+            return self.contents(design, f.transform);
+        }
+        let generated = f.generated.as_deref();
+        if let Some(code) = generated.and_then(|g| g.code.as_deref()).filter(|_| f.first_line == 0) {
+            let ink = code.ink(f.bounds.origin());
+            let path = ink.rectangles().flat_map(outline::rectangle).collect();
+            let shape = crate::paint::Shape::filled(path, Ink::Solid(ink.color), crate::paint::Winding::NonZero);
+            self.drawing(&[shape.transformed(f.transform)])?;
+        }
+        let listed = generated.is_some_and(|g| matches!(g.kind, GeneratedKind::Contents(_) | GeneratedKind::Index(_)));
+        // The numbers beside a code do not cut it.
+        let sorted;
         let mut lines = f.lines.as_ref();
+        if f.role == Role::Code && f.lines.iter().any(|l| l.role == LineRole::Marker) {
+            let (numbers, code): (Vec<_>, Vec<_>) = lines.iter().cloned().partition(|l| l.role == LineRole::Marker);
+            sorted = [code, numbers].concat();
+            lines = &sorted;
+        }
         while let Some(first) = lines.first() {
             let n = lines.iter().take_while(|l| l.role == first.role).count();
             let (group, rest) = lines.split_at(n);
@@ -446,6 +550,7 @@ impl PageWriter<'_, '_> {
                     Role::Note(_) => "footnote",
                     Role::Code => "code",
                     Role::Callout => "callout",
+                    _ if listed => "list",
                     _ => "body",
                 },
             };

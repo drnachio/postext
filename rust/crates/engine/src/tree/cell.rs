@@ -27,12 +27,11 @@ pub(super) fn write(out: &mut Record, run: &GlyphRun) {
     out.flag("hangs", cell.has(Cell::HANGS));
 }
 
-/// How the author turned the characters of a vertical line.
+/// How the author turned characters. Only a vertical line shows it.
 pub(super) fn turned(out: &mut Record, line: &Line, span: &Span) {
     let Inline::Mark(name) = &span.role else { return };
     match name.as_ref() {
-        _ if !line.writing.vertical() => (),
-        "tcy" => _ = out.set("tcy", true),
+        "tcy" if line.writing.vertical() => _ = out.set("tcy", true),
         way @ ("upright" | "sideways") => _ = out.set("orientation", way),
         _ => (),
     }
@@ -87,7 +86,7 @@ pub(super) fn ruby(sheet: Sheet<'_>, reading: &Reading, style: &ParagraphStyle) 
 
 /// A piece of the text with the signs that make its letters longer, and the
 /// places of these. `at` is where it stands in the line.
-pub(super) fn lengthened(line: &Line, piece: &str, at: usize) -> Option<(String, Vec<usize>)> {
+pub(crate) fn lengthened(line: &Line, piece: &str, at: usize) -> Option<(String, Vec<usize>)> {
     let end = at + piece.utf16_len();
     let own: Vec<_> =
         line.kashida.iter().flat_map(|k| k.iter()).map(|&k| k as usize).filter(|k| *k > at && *k <= end).collect();

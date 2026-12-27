@@ -36,6 +36,8 @@ pub(super) struct Mark {
     pub path: Vec<String>,
     sort: Option<String>,
     reading: Option<String>,
+    /// The reading that its ruby gives, which files Japanese entries only.
+    ruby: Option<String>,
     pub see: Option<String>,
     pub also: Option<String>,
     pub main: bool,
@@ -86,7 +88,7 @@ pub(crate) fn names_nothing(a: &Annotation, config: &Value) -> bool {
 
 /// The words of a mark without the signs of their markup.
 fn visible(a: &Annotation, config: &Value) -> Text {
-    Parser::snippet(&a.label.replace("\\[", "[").replace("\\]", "]"), config)
+    Parser::term(&a.label.replace("\\[", "[").replace("\\]", "]"), config)
 }
 
 /// What a mark prints, as one line.
@@ -94,11 +96,18 @@ pub(super) fn words(a: &Annotation, config: &Value) -> String {
     collapsed(&visible(a, config).value).trim().to_owned()
 }
 
+/// The entry that a mark names, from the main one down.
+#[cfg(feature = "publication")]
+pub(crate) fn path(a: &Annotation, config: &Value) -> Vec<String> {
+    Mark::read((BlockId::default(), 0), 0, a, config).path
+}
+
 impl Mark {
     pub fn read((block, number): (BlockId, usize), base: i64, a: &Annotation, config: &Value) -> Self {
         let get = |key: &str| a.attrs.get(key).map(|s| s.trim()).filter(|s| !s.is_empty()).map(str::to_owned);
         let mut path: Vec<_> = levels(a.attrs.get("term").map_or("", String::as_str)).collect();
-        let mut reading = get("yomi").or_else(|| get("reading"));
+        let reading = get("yomi").or_else(|| get("reading"));
+        let mut kana = None;
         if !a.label.is_empty() {
             let visible = visible(a, config);
             let plain = collapsed(&visible.value);
@@ -107,7 +116,7 @@ impl Mark {
                 path.push(plain.clone());
             }
             if reading.is_none() && !sub && path.last() == Some(&plain) {
-                reading = ruby(&visible);
+                kana = ruby(&visible);
             }
         }
         path.extend(levels(a.attrs.get("sub").map_or("", String::as_str)));
@@ -121,6 +130,7 @@ impl Mark {
             path,
             sort: get("sort"),
             reading,
+            ruby: kana,
             see: get("see"),
             also: get("seealso"),
             main: a.attrs.get("main").is_some_and(|v| v != "false"),
@@ -134,12 +144,17 @@ impl Mark {
 
     /// Name of the anchor its page number leads to.
     pub fn target(&self) -> String {
-        let (chapter, block) = (self.block.chapter + 1, self.block.index + 1);
-        // A block can cross pages, so each mark is a place of its own.
-        match self.number {
-            0 => format!("index-mark-{chapter}-{block}"),
-            n => format!("index-mark-{chapter}-{block}-{}", n + 1),
-        }
+        target(self.block, self.number)
+    }
+}
+
+/// Name of the anchor of a mark, by its place among those of its block. A
+/// block can cross pages, so each one is a place of its own.
+pub(crate) fn target(block: BlockId, number: usize) -> String {
+    let (chapter, block) = (block.chapter + 1, block.index + 1);
+    match number {
+        0 => format!("index-mark-{chapter}-{block}"),
+        n => format!("index-mark-{chapter}-{block}-{}", n + 1),
     }
 }
 

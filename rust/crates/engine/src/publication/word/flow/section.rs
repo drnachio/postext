@@ -1,13 +1,16 @@
 //! A section describes the content before its end marker. Start the
 //! chapter at its first real width and coalesce adjacent pieces.
-use super::{BlockId, Result, Story, Writer, twips};
+use super::{BlockId, Result, Story, Writer, folios::notes, twips};
 use crate::{
     Block, BlockKind, HeadingSection, PageStyle, ParagraphStyle, Styles,
     layout::{
         furniture::RunningChapter,
         heading_story::{self, HeadingSource},
     },
-    publication::word::furniture::Running,
+    publication::word::{
+        columns::{columns, poured},
+        furniture::Running,
+    },
     style::PageBreak,
 };
 use std::{fmt::Write, sync::Arc};
@@ -68,6 +71,8 @@ pub(super) struct Section {
     styled: Option<usize>,
     /// The one it has come to, which its later pages are in.
     reached: Option<usize>,
+    /// Its left and right margins, when its style has less than the book.
+    sides: Option<[f64; 2]>,
     /// The styles in the colours of the part it begins in.
     tone: Option<Arc<Styles>>,
     /// The block that goes on after it on the same page, and the heading
@@ -146,7 +151,8 @@ impl Section {
             // A section that goes on from another gives its heads to the pages
             // after the one that it begins on.
             later: if tail || self.start == Start::Page { self.styled } else { self.reached },
-            page: writer.styles.page.clone(),
+            page: writer.papers[&None].clone(),
+            poured: writer.styles.page.clone(),
             styles,
             meta: &serde_json::Value::Null,
             opener: None,
@@ -161,11 +167,6 @@ impl Section {
     }
 }
 
-/// The columns that text runs in.
-fn columns(page: &PageStyle) -> (usize, i64) {
-    if page.columns > 1 { (page.columns, twips(page.gutter, page.dpi)) } else { (1, 0) }
-}
-
 impl Styles {
     /// The heading style that gives the running heads after a heading. One
     /// that is named takes over from the one before, whatever its level.
@@ -176,6 +177,14 @@ impl Styles {
         let ends = |i: usize| self.settings["headingStyles"][i]["sectionEnd"] == "heading";
         before.filter(|&(index, own)| level > own && !ends(index))
     }
+}
+
+/// The left and the right margins of a page of a style that has less than
+/// the book. One that has more keeps those of the book, for the design of its
+/// heading needs the room.
+fn wider(book: &PageStyle, own: &PageStyle) -> Option<[f64; 2]> {
+    let sides = [book.margins.left.min(own.margins.left), book.margins.right.min(own.margins.right)];
+    (columns(book).is_none() && sides != [book.margins.left, book.margins.right]).then_some(sides)
 }
 
 /// The heading style that the text is under after a block, or after the box
@@ -223,7 +232,11 @@ impl Writer<'_> {
         if let Some(known) = self.sheets.get(&section.index) {
             return Ok(known.clone());
         }
-        let sheet = self.styles.section(section.index)?.sheet.map(Arc::new);
+        let sheet = self.styles.section(section.index)?.sheet.map(|mut sheet| {
+            let page = poured(&sheet.page, sheet.body.rtl);
+            self.papers.insert(Some(section.index), std::mem::replace(&mut sheet.page, page));
+            Arc::new(sheet)
+        });
         self.sheets.insert(section.index, sheet.clone());
         Ok(sheet)
     }
@@ -267,11 +280,22 @@ impl Writer<'_> {
         if story.section.fills && start == Start::Continuous && !matches!(piece, Piece::Break) {
             start = Start::Page;
         }
+        let styled = story.headed.map(|h| h.0);
+        if let Piece::Heading(block, _) = piece
+            && crate::math::numbering::heading_style(block, &self.styles.settings).is_some()
+        {
+            let opens = start != Start::Continuous || story.section.start == Start::Chapter && !story.section.content;
+            story.sides = opens.then(|| wider(&self.styles.page, page)).flatten().zip(styled);
+        }
+        let sides = story.sides.filter(|(_, own)| Some(*own) == styled && !self.plain).map(|(sides, _)| sides);
+        let turned = !matches!(piece, Piece::Break) && story.section.sides != sides;
+        if turned && start == Start::Continuous && story.section.pending.is_some() {
+            start = Start::Page;
+        }
         let old = columns(&story.section.sheet.as_ref().unwrap_or(&self.styles).page);
         let other = !self.plain && columns(page) != old;
-        let change =
-            story.section.first.is_some() && (story.section.wide != wide || other || start != Start::Continuous);
-        let styled = story.headed.map(|h| h.0);
+        let change = story.section.first.is_some()
+            && (story.section.wide != wide || other || turned || start != Start::Continuous);
         if change {
             story.section.next = (start == Start::Continuous).then(|| (id, reached_in(&self.styles, story, id)));
             self.section(story, if start == Start::Continuous { SectionEnd::Band } else { SectionEnd::Page })?;
@@ -281,6 +305,9 @@ impl Writer<'_> {
         let tone = self.tone().clone();
         let s = &mut story.section;
         s.wide = wide;
+        if !matches!(piece, Piece::Break) || s.first.is_none() {
+            s.sides = sides;
+        }
         if s.first.is_none() {
             s.first = Some(id);
             s.led = matches!(piece, Piece::Heading(..));
@@ -335,7 +362,7 @@ impl Writer<'_> {
         let meta = &story.source.chapters[0].front.metadata;
         let chapter = story.chapter;
         let last = end == SectionEnd::Document;
-        let notes = !story.source.outline.notes.is_empty();
+        let noted = !story.source.outline.notes.is_empty();
         let wide = section.wide;
         let sheet = section.sheet.as_ref().unwrap_or(&self.styles).clone();
         // Word balances columns above a continuous section break.
@@ -375,26 +402,13 @@ impl Writer<'_> {
                     .filter(|&role| role != crate::DesignRole::Body || first_sheet && self.slots.hide_first)
             };
             let mut start = String::new();
-            if notes {
-                let conf = &self.styles.settings["footnotes"];
-                let restart = match conf["numbering"].as_str() {
-                    Some("page") if conf["placement"] != "chapterEnd" => "eachPage",
-                    Some("chapter" | "page") if !continuous => "eachSect",
-                    _ => "continuous",
+            if noted {
+                // The notes count from one at the title of a chapter.
+                let titled = || {
+                    let block = section.first.and_then(|id| story.source.chapters[id.chapter].block(id.index));
+                    section.led && block.is_some_and(|b| b.kind == BlockKind::Heading(1))
                 };
-                let format = match conf["numberFormat"].as_str() {
-                    Some("symbols") => "chicago",
-                    Some("lower-roman") => "lowerRoman",
-                    Some("upper-roman") => "upperRoman",
-                    Some("lower-alpha") => "lowerLetter",
-                    Some("upper-alpha") => "upperLetter",
-                    _ => "",
-                };
-                start.push_str("<w:footnotePr>");
-                if !format.is_empty() {
-                    write!(start, r#"<w:numFmt w:val="{format}"/>"#)?;
-                }
-                write!(start, r#"<w:numStart w:val="1"/><w:numRestart w:val="{restart}"/></w:footnotePr>"#)?;
+                start = notes(&self.styles, Some(first || !continuous && titled()));
             }
             if continuous {
                 start.push_str(r#"<w:type w:val="continuous"/>"#);
@@ -415,12 +429,19 @@ impl Writer<'_> {
                 // design is written in the flow.
                 let own = section.start == Start::Page && !section.led;
                 let mut m = if own { sheet.page.margins } else { self.styles.page.margins };
+                let paper =
+                    section.styled.filter(|_| own || section.sides.is_some()).and_then(|n| self.papers.get(&Some(n)));
+                let paper = paper.unwrap_or(&self.papers[&None]).clone();
+                if let Some([left, right]) = section.sides {
+                    (m.left, m.right) = (left, right);
+                }
                 let mut places = [self.styles.page.margins.top, self.styles.page.margins.bottom]
                     .map(|v| twips(v / 2., self.styles.page.dpi));
                 let mut titled = false;
                 if self.slots.present || foot.is_some() {
                     let run = Running {
-                        page: PageStyle { margins: m, ..self.styles.page.clone() },
+                        page: PageStyle { margins: paper.margins, ..self.papers[&None].clone() },
+                        poured: PageStyle { margins: m, ..self.styles.page.clone() },
                         recto: self.side(story, kind, first),
                         first: first_sheet,
                         opener,
@@ -451,12 +472,8 @@ impl Writer<'_> {
                     places[1]
                 )?;
                 story.folios.write(&mut self.body, &self.styles, first)?;
-                let (count, gutter) = columns(&sheet.page);
-                if count > 1 && !wide && !tail {
-                    write!(self.body, r#"<w:cols w:num="{count}" w:space="{gutter}"/>"#)?;
-                } else {
-                    self.body.push_str(r#"<w:cols w:space="720"/>"#);
-                }
+                let cols = columns(&sheet.page).filter(|_| !wide && !tail);
+                self.body.push_str(cols.as_deref().unwrap_or(r#"<w:cols w:space="720"/>"#));
                 if low {
                     self.body.push_str(r#"<w:vAlign w:val="bottom"/>"#);
                 }

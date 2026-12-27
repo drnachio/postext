@@ -1,0 +1,19 @@
+{
+ "kind": "vertical",
+ "seed": 1,
+ "cases": 200,
+ "equal": 198,
+ "sameLook": 2,
+ "different": 0,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".contentWarnings.resourceMoved missing",
+   "count": 2,
+   "different": 0,
+   "cases": [42, 104],
+   "1.x": "[{'kind': 'resourceMoved', 'resourceId': 'f1', 'emptyPx': 280, 'emptyMm': 47.5, ",
+   "native": "None"
+  }
+ ]
+}

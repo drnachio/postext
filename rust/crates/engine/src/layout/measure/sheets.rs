@@ -86,18 +86,23 @@ pub(super) struct Room {
     pub main: f64,
     pub wide: f64,
     pub side_text: bool,
+    /// The column that takes the rest of a part: the main one, or else the
+    /// narrowest.
+    pub rest: f64,
 }
 impl Room {
     /// `main` asks for the wide column of a page whose columns differ, and
     /// for the part page otherwise.
-    fn new(styles: &crate::Styles, main: bool) -> Self {
-        let part = (main && (styles.page.side.is_none() || !styles.page.side_text)).then(|| styles.part_body());
-        if let Some(Ok(part)) = part {
-            let measure = part.page.writing.measure(part.page.content_area(0));
-            return Self { measure, main: measure, wide: measure, side_text: false };
-        }
+    fn new(styles: &crate::Styles, (main, part): (bool, bool)) -> Self {
         let page = &styles.page;
         let mut frames = page.frames(0, styles.body.rtl);
+        let measures = frames.iter().map(|r| page.writing.measure(*r));
+        let rest = if main && !part { measures.fold(0., f64::max) } else { measures.fold(f64::INFINITY, f64::min) };
+        let part = (part || main && (styles.page.side.is_none() || !styles.page.side_text)).then(|| styles.part_body());
+        if let Some(Ok(part)) = part {
+            let measure = part.page.writing.measure(part.page.content_area(0));
+            return Self { measure, main: measure, wide: measure, side_text: false, rest };
+        }
         if main {
             frames.truncate(1);
         }
@@ -106,6 +111,7 @@ impl Room {
             main: page.writing.measure(frames[0]),
             wide: page.writing.measure(page.content_area(0)),
             side_text: page.side.is_some() && page.side_text,
+            rest,
         }
     }
 }
@@ -161,7 +167,8 @@ struct Cut {
 /// Where the geometry of the sheets changes.
 pub(super) struct Sheets {
     pub room: Room,
-    main: bool,
+    /// What is measured: the main column, or else the part page.
+    main: (bool, bool),
     /// The sheets stay as they are.
     held: bool,
     first: Arc<crate::Styles>,
@@ -171,7 +178,7 @@ pub(super) struct Sheets {
     reached: (usize, f64),
 }
 impl Sheets {
-    pub fn new(first: &Arc<crate::Styles>, main: bool, held: bool) -> Self {
+    pub fn new(first: &Arc<crate::Styles>, main: (bool, bool), held: bool) -> Self {
         let (room, current) = (Room::new(first, main), first.clone());
         Self { room, main, held, first: first.clone(), current, cuts: vec![], reached: (0, 0.) }
     }
@@ -262,11 +269,27 @@ impl Sheets {
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         let mut followed = false;
         for Cut { at, styles, door, left, broken } in self.cuts.into_iter().rev() {
-            runs.push(Run { styles, items: list.split_off(at), wide: vec![], door, left, broken: followed });
+            runs.push(Run {
+                styles,
+                items: list.split_off(at),
+                wide: vec![],
+                parted: vec![],
+                door,
+                left,
+                broken: followed,
+            });
             followed = broken;
         }
         if !list.is_empty() || runs.is_empty() {
-            runs.push(Run { styles: self.first, items: list, wide: vec![], door: None, left: None, broken: followed });
+            runs.push(Run {
+                styles: self.first,
+                items: list,
+                wide: vec![],
+                parted: vec![],
+                door: None,
+                left: None,
+                broken: followed,
+            });
         }
         runs.reverse();
         runs

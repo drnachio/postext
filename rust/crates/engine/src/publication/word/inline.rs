@@ -2,7 +2,7 @@
 //! introduce synthetic characters in the source map.
 use super::{Diagnostic, Result, Writer, Xml, flow::Story, map::Fragment, math};
 use crate::{
-    BlockId, BlockKind, Inline, SourceRange,
+    BlockId, BlockKind, Inline, ParagraphStyle, SourceRange,
     markup::{Span, Text},
 };
 use std::fmt::Write;
@@ -104,6 +104,9 @@ fn place(s: &Story<'_>, id: BlockId, text: &Text, span: &Span, i: usize) -> usiz
     block.and_then(same).unwrap_or(i)
 }
 
+/// A family, its weight and whether it is slanted.
+type Dress = (Box<str>, (u16, bool));
+
 impl Writer<'_> {
     /// Finish wp:docPr and register an external relationship for an
     /// active poster. A drawing link does not add a run to the review text.
@@ -111,6 +114,17 @@ impl Writer<'_> {
         let Some(url) = href else { return "/>".into() };
         self.links.push(url.to_owned());
         format!(r#"><a:hlinkClick r:id="rIdLink{}"/></wp:docPr>"#, self.links.len()).into()
+    }
+
+    /// The colour that a part gives to its links and references.
+    fn part_ink(&self) -> String {
+        let of = |styles: &crate::Styles| styles.body.text.reference_color;
+        match self.tone.as_ref().map(|t| of(&t.styles)) {
+            Some(own) if own != of(&self.styles) && !super::styles::pale(own, crate::Color::WHITE) => {
+                format!(r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, own.r, own.g, own.b)
+            }
+            _ => String::new(),
+        }
     }
 
     pub(super) fn link(&mut self, href: &str, note: bool, reference: bool) -> Option<String> {
@@ -162,6 +176,36 @@ impl Writer<'_> {
         (size * 144. / dpi).round()
     }
 
+    /// The family, the weight and the slant that a style gives to its text.
+    fn face_of(
+        &self,
+        s: &Story<'_>,
+        local: Option<&ParagraphStyle>,
+        kind: Option<&BlockKind>,
+        note: bool,
+    ) -> Result<Option<Dress>> {
+        let body = &self.styles.body.text;
+        let of = |t: &crate::TextStyle, italic| Some((Box::from(&*t.family), (t.weight, italic)));
+        if self.plain || s.piece {
+            return Ok(None);
+        }
+        if s.in_resource {
+            // A caption, or its note. The cells have styles of their own.
+            let doc = s.source.document;
+            let Some(resource) = s.citing.as_ref().and_then(|(key, _)| doc.resource(key)) else { return Ok(None) };
+            let look = self.styles.caption_style(doc.type_for_resource(resource.type_id()))?;
+            let own = look["fontFamily"].as_str().filter(|f| !f.is_empty());
+            return Ok(own.map_or_else(|| of(body, false), |f| Some((f.into(), (400, false)))));
+        }
+        Ok(match (local, kind) {
+            _ if note => of(body, false),
+            (Some(own), _) => of(&own.text, own.text.italic),
+            (_, Some(BlockKind::Quote)) => of(body, self.styles.quote.text.italic),
+            (_, Some(BlockKind::Paragraph | BlockKind::ListItem(..))) => of(body, false),
+            _ => None,
+        })
+    }
+
     pub(super) fn runs(
         &mut self,
         s: &mut Story<'_>,
@@ -195,11 +239,21 @@ impl Writer<'_> {
             .callout_style()
             .filter(|_| !note && !s.in_resource && matches!(kind, Some(BlockKind::Paragraph | BlockKind::ListItem(..))))
             .cloned();
-        let body =
-            local.is_some() || !s.in_resource && matches!(kind, Some(BlockKind::Paragraph | BlockKind::Resource(_)));
+        // The items of a list have the inks of the text too.
+        let body = local.is_some()
+            || !s.in_resource
+                && (matches!(kind, Some(BlockKind::Paragraph | BlockKind::Resource(_)))
+                    || !s.piece && matches!(kind, Some(BlockKind::ListItem(..))));
+        let face = self.face_of(s, local.as_deref(), kind, note)?;
         let mut marks = Vec::new().into_iter().peekable();
-        if !note && !s.in_resource && !s.piece {
-            marks = self.index_marks(s, id).into_iter().peekable();
+        if !s.in_resource && !s.piece {
+            // The cells of a table are written under the block that cites it.
+            // Any other block has all its marks, also on the lines before it.
+            let block = s.source.chapters[id.chapter].range(id.index).map(|r| r.start.utf16..=r.end.utf16);
+            let cell = matches!(kind, Some(BlockKind::Resource(_))) || !block.is_some_and(|r| r.contains(&base));
+            let own = base as i64..=range.end.utf16 as i64;
+            let held = self.index_marks(s, id).into_iter().filter(|(at, _)| !cell || own.contains(at));
+            marks = held.collect::<Vec<_>>().into_iter().peekable();
         }
         for (i, (span, raw)) in text.runs().enumerate() {
             let begins = text.original(span.range.start).map(|at| (base + at) as i64);
@@ -374,6 +428,18 @@ impl Writer<'_> {
                 self.warnings
                     .push(Diagnostic::warning("docxLink", "unavailable or unsupported link kept as text").at(range));
             }
+            if let Some((family, own)) = face.as_ref().filter(|_| atom.is_none() && !matches!(span.role, Inline::Code))
+                && !ink.contains("<w:rFonts ")
+                && (style.is_empty() || href.is_some())
+            {
+                let weight = if span.marks.bold { own.0.max(self.styles.body.text.bold_weight) } else { own.0 };
+                if let Some(name) = self.fonts.emphasis(family, *own, (weight, own.1 || span.marks.italic)) {
+                    ink.push_str(&super::styles::fonts(name));
+                }
+            }
+            if matches!(style, "Hyperlink" | "PostextReference") && !ink.contains("<w:color ") {
+                ink.push_str(&self.part_ink());
+            }
             let (props, flags) =
                 properties(span, style, self.plain || !body, &local.as_ref().unwrap_or(&self.styles.body).text);
             let props = if ink.is_empty() { props } else { super::objects::arranged(&props, &ink) };
@@ -384,6 +450,15 @@ impl Writer<'_> {
             } else {
                 let mut pos = span.range.start;
                 for c in visible.chars() {
+                    // The page ties the dash of a dialogue to its words. The
+                    // file has the space that was written.
+                    let tied = c == '\u{a0}' && pos == 1 && text.value.starts_with(['—', '–']);
+                    let spaced = || {
+                        let source = &s.source.document.chapter(range.chapter)?.source;
+                        let at = source.at_utf16(base + text.original(pos)?).ok()?.utf8;
+                        source.slice(at..at + 1).ok().filter(|c| c == " ")
+                    };
+                    let c = if tied && spaced().is_some() { ' ' } else { c };
                     let at = text.original(pos).map(|at| (base + at) as i64);
                     while page.is_none()
                         && let Some((_, mark)) = marks.next_if(|(mark, _)| at.is_some_and(|at| *mark <= at))

@@ -1,0 +1,184 @@
+//! Arabic words with a change of style, a mark or framed code beside them,
+//! on the page, in the document tree and in the files.
+#![cfg(feature = "pdf")]
+#[path = "common/pages.rs"]
+mod pages;
+
+use postext_compress::unzip;
+use postext_engine::{FontDescriptor, Format, GlyphRun, Line, Snapshot};
+use serde_json::{Value, json};
+
+macro_rules! amiri {
+    ($name:literal) => {
+        include_bytes!(concat!("../../../../apps/web/public/presets/alf-layla/fonts/Amiri-", $name, ".ttf"))
+    };
+}
+
+/// An Arabic text of 20 px. No sheet of the family is slanted in the
+/// repository, so the other weight stands for the slanted faces. Both have
+/// the same Arabic widths: the bold words are in another family.
+fn book(markdown: &str, own: Value) -> Snapshot {
+    let mut engine = pages::engine();
+    let (plain, bold) = (&amiri!("Regular")[..], &amiri!("Bold")[..]);
+    let wide = &include_bytes!("../../../../apps/web/public/presets/alf-layla/fonts/ArefRuqaa-Bold.ttf")[..];
+    for (weight, italic, face) in [(400, false, plain), (700, false, wide), (400, true, bold), (700, true, plain)] {
+        engine.register_font(FontDescriptor::new("Amiri").style(weight, italic), face).unwrap();
+    }
+    let mut config = json!({"locale":"ar","bodyText":{"fontFamily":"Amiri","fontSize":pages::px(20.),
+        "lineHeight":pages::px(32.),"textAlign":"left","firstLineIndent":pages::px(0.)}});
+    for (key, value) in own.as_object().unwrap() {
+        if key == "bodyText" {
+            value.as_object().unwrap().iter().for_each(|(k, v)| config[key][k] = v.clone());
+        } else {
+            config[key] = value.clone();
+        }
+    }
+    engine.compose(&pages::document(markdown, config, &[])).unwrap()
+}
+fn lines(view: &Snapshot) -> Vec<&Line> {
+    view.pages().flat_map(|p| p.lines()).map(|(_, l)| &*l.line).filter(|l| !l.text.is_empty()).collect()
+}
+fn run<'a>(lines: &[&'a Line], word: &str) -> &'a GlyphRun {
+    let all = lines.iter().flat_map(|l| l.runs.iter().map(|r| (&l.text[r.text.clone()], r)));
+    all.clone().find(|(text, _)| *text == word).unwrap_or_else(|| panic!("no {word}: {:?}", all.collect::<Vec<_>>())).1
+}
+fn advance(view: &Snapshot) -> f64 {
+    lines(view)[0].advance
+}
+fn segments(view: &Snapshot, line: usize) -> Vec<Value> {
+    let tree = view.document_tree();
+    tree["pages"][0]["columns"][0]["blocks"][0]["lines"][line]["segments"].as_array().unwrap().clone()
+}
+fn entries(bytes: &[u8]) -> String {
+    let parts = unzip(bytes, 0).unwrap();
+    let pages = parts.into_iter().filter(|e| e.name.ends_with(b"html"));
+    pages.map(|e| String::from_utf8(e.data).unwrap()).collect()
+}
+
+#[test]
+fn only_the_letters_of_other_scripts_are_slanted() {
+    let text = "قال *الكتاب* ثم *margins* هنا ***الأول*** و***page***.";
+    let slanted = |view: &Snapshot, word: &str| run(&lines(view), word).italic;
+    let view = book(text, json!({}));
+    let italic = book(text, json!({"bodyText":{"emphasis":"italic"}}));
+    // Its emphasis is the bold face unless the author asks for the slant.
+    assert!(!slanted(&view, "الكتاب") && run(&lines(&view), "الكتاب").weight == 700);
+    for (word, leans) in [("الكتاب", false), ("margins", true), ("الأول", false), ("page", true)] {
+        assert_eq!(slanted(&italic, word), leans, "{word}");
+    }
+    // The same in an English text, and in a quotation that is all slanted.
+    let quoted = json!({"locale":"en","blockquote":{"italic":true}});
+    let view = book("A *word* and *الكتاب* here.\n\n> The كلمة of *page* and *الأول*.", quoted);
+    for (word, leans) in [("word", true), ("الكتاب", false), ("The", true), ("كلمة", false), ("الأول", false)]
+    {
+        assert_eq!(slanted(&view, word), leans, "{word}");
+    }
+}
+
+#[test]
+fn the_files_have_upright_arabic_letters() {
+    let italic = json!({"bodyText":{"emphasis":"italic"}});
+    let upright = book("قال *الكتاب* ثم.", italic.clone());
+    let mixed = book("قال *الكتاب* ثم *margins*.", italic);
+    // A PDF has the faces that its words use.
+    let faces = |view: &Snapshot| {
+        let pdf = view.export(Format::Pdf).unwrap().bytes;
+        let name = b"/FontDescriptor";
+        pdf.windows(name.len()).filter(|w| w == name).count()
+    };
+    assert!(faces(&mixed) > faces(&upright), "{} {}", faces(&mixed), faces(&upright));
+    // The page paints the outlines that the text without emphasis has.
+    let outlines = |text: &str| {
+        let page = book(text, json!({"bodyText":{"emphasis":"italic"}})).export(Format::Html).unwrap().bytes;
+        let page = String::from_utf8(page).unwrap();
+        page.split("<path ").skip(1).map(|p| p[..p.find('>').unwrap()].to_owned()).collect::<Vec<_>>()
+    };
+    assert_eq!(outlines("قال *الكتاب* ثم."), outlines("قال الكتاب ثم."));
+    assert_ne!(outlines("قال *margins* ثم."), outlines("قال margins ثم."));
+    // A reader sets the text of the other files itself. 1.x lets it slant
+    // the words.
+    let words = "قال <em><span style=\"font-style:normal\">الكتاب</span></em> ثم <em>margins</em>.";
+    let html = String::from_utf8(mixed.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert!(html.contains(words), "{html}");
+    let epub = entries(&mixed.export(Format::Epub).unwrap().bytes);
+    assert!(epub.contains(words), "{epub}");
+    // Also in a quotation whose words are all slanted.
+    let quoted = book("> The كلمة of *page*.", json!({"locale":"en","blockquote":{"italic":true}}));
+    let epub = entries(&quoted.export(Format::Epub).unwrap().bytes);
+    assert!(epub.contains("The <span style=\"font-style:normal\">كلمة </span>of <em>page</em>."), "{epub}");
+    // Emphasis that is no slant needs nothing.
+    let plain = entries(&book("قال *الكتاب* ثم.", json!({})).export(Format::Epub).unwrap().bytes);
+    assert!(plain.contains("<em>الكتاب</em>"));
+}
+
+#[test]
+fn a_word_with_two_faces_has_the_width_of_its_letters() {
+    // Each letter keeps the form it has in the middle of the word, and the
+    // width of the face that prints it. 1.x gives the whole word that of
+    // one face and narrows or widens the others.
+    let of = |text: &str| advance(&book(text, json!({})));
+    let (plain, bold, both) = (of("الكتاب"), of("**الكتاب**"), of("ال**كتاب**"));
+    let parts = of("ال\u{200d}") + of("**\u{200d}كتاب**");
+    // The lam of Amiri has a shape of its own before a kaf.
+    assert!((both - parts).abs() < 0.1 && (both - plain).abs() > 1. && (both - bold).abs() > 1., "{parts} {both}");
+    let view = book("ال**كتاب** هنا", json!({}));
+    let word = &segments(&view, 0)[0];
+    assert_eq!(word["text"], "الكتاب");
+    let runs: Vec<_> = word["runs"].as_array().unwrap().iter().map(|r| r["text"].as_str().unwrap()).collect();
+    assert_eq!(runs, ["ال", "كتاب"]);
+    assert!((word["width"].as_f64().unwrap() - both).abs() < 0.01);
+    // A change of colour changes no letter, nor the space between two.
+    let colour = json!({"bodyText":{"emphasis":"color"}});
+    for word in ["وكلمة", "الكتاب", "ورقة"] {
+        for (at, _) in word.char_indices().skip(1) {
+            let text = format!("{}*{}*", &word[..at], &word[at..]);
+            let (one, two) = (of(word), advance(&book(&text, colour.clone())));
+            assert!((one - two).abs() < 0.01, "{text}: {one} {two}");
+        }
+    }
+}
+
+/// The breaker forgot its place in a paragraph once a line ended inside
+/// framed code, and set the rest from left to right.
+#[test]
+fn the_words_after_divided_code_keep_their_order() {
+    let code = json!({"bodyText":{"fontSize":pages::px(20.)},
+        "codeStyle":{"fontFamily":"Open Sans","inline":{"background":{"hex":"#eceae4","model":"hex"}}}});
+    let words = "الكتاب الأول في الصفحة مع كلمة ثم سطر نص ".repeat(2);
+    for skipped in 0..9 {
+        let start: Vec<_> = words.split(' ').skip(skipped).collect();
+        let view = book(&format!("{}`one two three four five six` page كلمة جميل", start.join(" ")), code.clone());
+        for line in lines(&view) {
+            let arabic = |r: &&GlyphRun| line.text[r.text.clone()].contains(|c| ('\u{621}'..='\u{64a}').contains(&c));
+            let mut words: Vec<_> = line.runs.iter().filter(arabic).collect();
+            words.sort_by_key(|r| r.text.start);
+            assert!(words.windows(2).all(|w| w[0].start > w[1].start), "{}", line.text);
+        }
+    }
+}
+
+#[test]
+fn a_label_is_read_by_its_first_letter() {
+    // The words of a label that begins with a Latin letter run to the right
+    // also among words that run to the left.
+    let view = book("كلمة :chip[one: كلمة two] هنا :chip[كلمة: one two] نص", json!({}));
+    let labels: Vec<_> = lines(&view)[0].runs.iter().filter_map(|r| r.chip.as_ref()?.label.clone()).collect();
+    let starts = |label: usize, words: [&str; 3]| {
+        let line = &labels[label].line;
+        words.map(|w| line.runs.iter().find(|r| &line.text[r.text.clone()] == w).unwrap().start)
+    };
+    let first = labels.iter().position(|l| l.text().starts_with("one")).unwrap();
+    let [one, word, two] = starts(first, ["one:", "كلمة", "two"]);
+    assert!(one < word && word < two);
+    let [word, one, two] = starts(1 - first, ["كلمة:", "one", "two"]);
+    assert!(word > two && two > one);
+}
+
+#[test]
+fn a_mark_ends_at_its_letters() {
+    let view = book("نص :mark[كلمة]: هنا", json!({}));
+    let tree = view.document_tree();
+    let line = &tree["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+    let word = line["segments"].as_array().unwrap().iter().find(|s| s["text"] == "كلمة:").unwrap();
+    assert_eq!((&word["mark"]["from"], &word["mark"]["to"]), (&json!(0), &json!(4)), "{word}");
+}

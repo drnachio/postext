@@ -465,7 +465,7 @@ pub(super) fn set(
         letter_spacing_px: p.text.tracking,
         em,
         tracking_cap: if p.justify_tracking > 0. { p.justify_tracking.min(em * 0.5) } else { em * 0.5 },
-        normal_space: ctx.faces.space,
+        normal_space: ctx.faces.cell_space,
         runt_penalty: p.runt.0,
         looseness: widths.looseness,
         label_length: ctx.text.label,
@@ -705,7 +705,12 @@ pub(super) fn set(
         let room = width - natural;
         if p.align == Alignment::Justify && !last && !loose && room > 0.01 && spaces > 0 {
             let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty();
-            pieces.iter_mut().filter(between).for_each(|s| s.width += room / spaces as f64);
+            // The spaces between characters are all set alike, also those of
+            // another face.
+            let own: f64 = pieces.iter_mut().filter(between).map(|s| s.width).sum();
+            let alike = loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO == 0;
+            let share = |s: &Piece| if alike { own / spaces as f64 } else { s.width } + room / spaces as f64;
+            pieces.iter_mut().filter(between).for_each(|s| s.width = share(s));
         }
         let justified =
             vertical && p.align == Alignment::Justify && !last && loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO == 0;

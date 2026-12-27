@@ -1,0 +1,91 @@
+{
+ "kind": "frame-stories",
+ "seed": 1,
+ "cases": 200,
+ "equal": 168,
+ "sameLook": 6,
+ "different": 26,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages length",
+   "count": 9,
+   "different": 9,
+   "cases": [3, 14, 41, 51, 65, 133, 152, 157, 182],
+   "1.x": "3",
+   "native": "2"
+  },
+  {
+   "first": ".pages[].composed.frames[].blockIds length",
+   "count": 7,
+   "different": 5,
+   "cases": [0, 28, 30, 34, 67, 94, 164],
+   "1.x": "0",
+   "native": "2"
+  },
+  {
+   "first": ".pages[].composed.frames[].overflowPx differs",
+   "count": 4,
+   "different": 4,
+   "cases": [74, 118, 132, 190],
+   "1.x": "435.4",
+   "native": "467.80000000000007"
+  },
+  {
+   "first": ".pages[].composed.frames[].scale differs",
+   "count": 3,
+   "different": 3,
+   "cases": [78, 92, 167],
+   "1.x": "0.925",
+   "native": "1"
+  },
+  {
+   "first": ".contentWarnings.frameOverflow[].proposals length",
+   "count": 2,
+   "different": 0,
+   "cases": [48, 120],
+   "1.x": "3",
+   "native": "4"
+  },
+  {
+   "first": ".contentWarnings.frameOverflow[].proposals[].value differs",
+   "count": 2,
+   "different": 0,
+   "cases": [154, 165],
+   "1.x": "0.725",
+   "native": "0.8"
+  },
+  {
+   "first": ".pages[].floats[].bbox.height differs",
+   "count": 2,
+   "different": 2,
+   "cases": [39, 172],
+   "1.x": "80",
+   "native": "120"
+  },
+  {
+   "first": ".pages[].composed.frames[].rect.height differs",
+   "count": 1,
+   "different": 1,
+   "cases": [179],
+   "1.x": "0",
+   "native": "293"
+  },
+  {
+   "first": ".pages[].composed.frames[].sourceEnd differs",
+   "count": 1,
+   "different": 1,
+   "cases": [98],
+   "1.x": "287",
+   "native": "291"
+  },
+  {
+   "first": ".pages[].floats[].lines[].text differs",
+   "count": 1,
+   "different": 1,
+   "cases": [156],
+   "1.x": "for many miles through a dry valley before it",
+   "native": "runs for many miles through a dry valley before"
+  }
+ ]
+}

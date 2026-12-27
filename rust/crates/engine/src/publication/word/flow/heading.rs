@@ -163,7 +163,7 @@ impl Writer<'_> {
         let h = Heading { id, block, range, anchors, outline, role, base, slot: String::new() };
         let plate = badge.map(|(b, _)| self.plate(b)).transpose()?;
         let number = badge.map(|(_, n)| n);
-        let prefix = s.source.outline.prefixes.get(&id).filter(|_| badge.is_none()).cloned().unwrap_or_default();
+        let prefix = s.source.outline.number(id).filter(|_| badge.is_none()).unwrap_or_default().to_owned();
         let look = Look {
             style: &style,
             props: "",
@@ -226,7 +226,7 @@ impl Writer<'_> {
                     self.heading_title(s, h, look(prefix, if moved { CONTINUE } else { "" }, false))?;
                 }
                 Content::Label(label) => {
-                    let style = self.design_style(&h.slot, &e.key, label, None, None)?;
+                    let style = self.design_style(&h.slot, &e.key, label, None, None, false)?;
                     let own = label.field.as_ref();
                     let field = own.and_then(|(key, r)| Some((key, envelope.units(s.source.document, r.clone())?)));
                     let lines = if let Some((key, src)) = field {

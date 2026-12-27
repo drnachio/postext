@@ -63,6 +63,8 @@ pub(crate) struct Element {
 pub(crate) struct Label {
     pub style: Box<ParagraphStyle>,
     pub align: &'static str,
+    /// Left is where the lines start, on a page set from right to left.
+    pub mirrored: bool,
     pub uppercase: bool,
     pub text: String,
     pub field: Option<(String, Range<usize>)>,
@@ -122,7 +124,11 @@ pub(in crate::layout) fn label_style(styles: &crate::Styles, e: &Value) -> Resul
     let mut p = design::face(styles, e)?;
     let leading = design::leading(e, &p);
     design::configure(&mut p, leading, styles.page.writing, false);
+    // The start of a text in the other direction is the end of the page's.
+    let turned = styles.page.mirrored_flow && e["direction"] == "ltr";
     let align = match e["align"].as_str() {
+        Some("start") if turned => "right",
+        Some("end") if turned => "left",
         Some("left" | "start") => "left",
         Some("right" | "end") => "right",
         Some("justify") => "both",
@@ -137,6 +143,7 @@ pub(in crate::layout) fn label_style(styles: &crate::Styles, e: &Value) -> Resul
         line: color(&shape["borderColor"]).filter(|_| width > 0.).map(|c| (c, width)),
         style: Box::new(p),
         align,
+        mirrored: false,
         uppercase: e["textTransform"] == "uppercase",
         text: String::new(),
         field: None,
@@ -291,6 +298,7 @@ impl Design<'_> {
                     // fits on the page is not taken for two.
                     let wrapped = letters().map(|w| (w * 0.45 / width.max(face.size)).ceil().max(1.)).sum::<f64>();
                     boxes[i] = Some(p.rect(width, p.height.unwrap_or(wrapped.max(1.) * face.leading)));
+                    label.mirrored = page.mirrored_flow;
                     if !plain {
                         ground::fit(&mut label, self.area.width, dpi);
                     }
@@ -372,7 +380,7 @@ impl Design<'_> {
                 }
                 Some("rule") => {
                     let thickness = dim(&e["thickness"], dpi, size, dpi / 144.);
-                    let vertical = e["direction"] == "vertical";
+                    let vertical = design::upright(e);
                     let across = |side: &str, given| design::thickness(e, side, given, thickness);
                     let (w, h) = if vertical {
                         (across("width", p.width), p.height.unwrap_or(p.depth))

@@ -1,0 +1,19 @@
+{
+ "kind": "wide-titles",
+ "seed": 1,
+ "cases": 200,
+ "equal": 195,
+ "sameLook": 3,
+ "different": 2,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 5,
+   "different": 2,
+   "cases": [22, 64, 76, 136, 145],
+   "1.x": "413.3858267716537",
+   "native": "189.58333333333331"
+  }
+ ]
+}

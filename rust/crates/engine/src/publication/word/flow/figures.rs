@@ -1,6 +1,6 @@
 //! Inline pictures and editable caption paragraphs. Reuse the manuscript
 //! counters and place the generated label outside the description bookmark.
-use super::super::{Xml, inline::text_run, map::figure_range};
+use super::super::{Xml, columns, inline::text_run, map::figure_range};
 use super::{Fragment, Result, Story, Writer, twips};
 use crate::markup::FigureWords;
 use crate::utf16::Utf16 as _;
@@ -51,7 +51,7 @@ impl Slot {
         let width = match placement("span").as_str() {
             // A box has the width that its picture takes.
             span if inner.is_some() && span != Some("side") => inner.unwrap_or(column),
-            _ if place.spans_page(page.columns, true) => page_width,
+            _ if place.spans_page(columns::crossed(page), true) => page_width,
             Some("side") => page.side.map_or(column, |frac| page_width * frac),
             _ => column,
         }
@@ -153,8 +153,14 @@ impl Writer<'_> {
             props.push_str("<w:i/>");
             flags.push('i');
         }
-        if !self.plain && settings["labelColor"] != settings["color"] && settings["labelColor"]["hex"].is_string() {
-            write!(props, r#"<w:color w:val="{}"/>"#, super::super::furniture::hex(&settings["labelColor"]))?;
+        // A part can have the label in a colour of its own.
+        let part = match &self.tone {
+            Some(tone) => Some(tone.styles.caption_style(s.source.document.type_for_resource(kind))?),
+            None => None,
+        };
+        let ink = part.as_ref().map_or(&settings["labelColor"], |own| &own["labelColor"]);
+        if !self.plain && *ink != settings["color"] && ink["hex"].is_string() {
+            write!(props, r#"<w:color w:val="{}"/>"#, super::super::furniture::hex(ink))?;
         }
         let mut log = Fragment::default();
         log.text = format!("{head}{number}{tail}");
@@ -202,9 +208,17 @@ impl Writer<'_> {
         if raw.is_empty() && !numbered {
             return Ok(());
         }
-        let style = if is_note { "PostextCaptionnote" } else { "Caption" };
+        let kind = s.source.document.type_for_resource(res.type_id());
+        let typed = kind.is_some_and(|k| k["captionStyle"].is_object());
+        let style = if is_note {
+            self.note_id(res.type_id(), settings, typed)?
+        } else {
+            self.caption_id(res.type_id(), settings)?
+        };
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>"#)?;
-        if !is_note && above {
+        if is_note && above {
+            self.body.push_str(r#"<w:keepNext w:val="0"/>"#);
+        } else if !is_note && above {
             write!(self.body, r#"<w:keepNext/><w:spacing w:before="{}"/>"#, self.figure_gap())?;
         } else if !is_note && !figure.text("note").trim().is_empty() {
             self.body.push_str(r#"<w:keepNext/><w:spacing w:after="0"/>"#);
@@ -350,7 +364,6 @@ impl Writer<'_> {
         if !s.local {
             self.review.resource(s.source.document, res)?;
         }
-        self.figures += 1;
         self.controls += 1;
         let doc = s.source.document;
         let chapter = &s.source.chapters[id.chapter];
@@ -368,7 +381,7 @@ impl Writer<'_> {
         let settings = settings.as_ref();
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
-        let span = res.placement_in(doc).spans_page(sheet.page.columns, true);
+        let span = res.placement_in(doc).spans_page(columns::crossed(&sheet.page), true);
         let crossing = self.band(s, id, super::Piece::Flow(span))?;
         if let Some(name) = self.anchors.get(res.id())
             && (!explicit || s.source.outline.targets.get(res.id()).is_some_and(|t| t.block == id))

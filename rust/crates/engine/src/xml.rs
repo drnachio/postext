@@ -24,7 +24,7 @@ fn escape(value: &str, f: &mut Formatter<'_>, apostrophes: bool) -> Result {
             '"' => "&quot;",
             '\'' if apostrophes => "&#39;",
             '\u{9}' | '\u{a}' | '\u{d}' => continue,
-            '\0'..='\u{1f}' | '\u{fffe}' | '\u{ffff}' => "\u{fffd}",
+            c if forbidden(c) => "\u{fffd}",
             _ => continue,
         };
         f.write_str(&value[start..i])?;
@@ -32,4 +32,13 @@ fn escape(value: &str, f: &mut Formatter<'_>, apostrophes: bool) -> Result {
         start = i + c.len_utf8();
     }
     f.write_str(&value[start..])
+}
+
+/// Whether XML has no way to write a character.
+fn forbidden(c: char) -> bool {
+    matches!(c, '\0'..='\u{8}' | '\u{b}' | '\u{c}' | '\u{e}'..='\u{1f}' | '\u{fffe}' | '\u{ffff}')
+}
+/// A text as it is read back from the XML that it was written in.
+pub(crate) fn readable(text: String) -> String {
+    if text.contains(forbidden) { text.replace(forbidden, "\u{fffd}") } else { text }
 }

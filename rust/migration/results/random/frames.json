@@ -1,0 +1,155 @@
+{
+ "kind": "frames",
+ "seed": 1,
+ "cases": 200,
+ "equal": 100,
+ "sameLook": 35,
+ "different": 65,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].composed.frames[].imageScale missing",
+   "count": 35,
+   "different": 16,
+   "cases": [7, 10, 12, 13, 17, 21, 27, 31, 39, 49, 55, 60, 66, 68, 70, 77, 79, 80, 85, 90, 91, 96, 103, 104, 105, 111, 169, 177, 183, 186, 187, 189, 192, 194, 196],
+   "1.x": "0.8",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].composed.log length",
+   "count": 12,
+   "different": 4,
+   "cases": [9, 14, 18, 30, 33, 48, 51, 54, 123, 160, 170, 176],
+   "1.x": "4",
+   "native": "3"
+  },
+  {
+   "first": ".pages[].floats[].designOverlay.blocks[].bbox.width differs",
+   "count": 11,
+   "different": 11,
+   "cases": [26, 50, 52, 107, 112, 115, 118, 124, 126, 133, 185],
+   "1.x": "1135.9583989510993",
+   "native": "520.3904199475065"
+  },
+  {
+   "first": ".pages[].lineNumbers.bbox.x differs",
+   "count": 7,
+   "different": 7,
+   "cases": [6, 37, 61, 92, 102, 117, 191],
+   "1.x": "300.46456692913387",
+   "native": "298.7645669291339"
+  },
+  {
+   "first": ".pages[].composed.frames[].overflowPx differs",
+   "count": 6,
+   "different": 6,
+   "cases": [15, 47, 84, 142, 144, 161],
+   "1.x": "550.9937007874014",
+   "native": "685.9937007874014"
+  },
+  {
+   "first": ".pages[].floats[].designOverlay.blocks[].bbox.x differs",
+   "count": 6,
+   "different": 6,
+   "cases": [86, 87, 116, 154, 155, 193],
+   "1.x": "768.922928368177",
+   "native": "674.6555118110236"
+  },
+  {
+   "first": ".pages[].floats[].direction extra",
+   "count": 6,
+   "different": 2,
+   "cases": [25, 36, 93, 143, 145, 175],
+   "1.x": "None",
+   "native": "rtl"
+  },
+  {
+   "first": ".pages[].floats[].lines[].bbox.width differs",
+   "count": 3,
+   "different": 3,
+   "cases": [73, 83, 163],
+   "1.x": "709.9999999999999",
+   "native": "683.2333333333332"
+  },
+  {
+   "first": ".pages[].composed.frames[].rect.height differs",
+   "count": 2,
+   "different": 2,
+   "cases": [34, 113],
+   "1.x": "365.62499999999994",
+   "native": "456.24999999999994"
+  },
+  {
+   "first": ".pages[].composed.frames[].scale differs",
+   "count": 2,
+   "different": 2,
+   "cases": [58, 151],
+   "1.x": "1",
+   "native": "0.6"
+  },
+  {
+   "first": ".pages[].composed.log[].areaMm2 differs",
+   "count": 2,
+   "different": 1,
+   "cases": [20, 157],
+   "1.x": "406.3",
+   "native": "410.5"
+  },
+  {
+   "first": ".pages[].floats[].lines[].measure extra",
+   "count": 2,
+   "different": 1,
+   "cases": [63, 140],
+   "1.x": "None",
+   "native": "{'x': 442.89868766404186, 'width': 490.5333333333334}"
+  },
+  {
+   "first": ".pages length",
+   "count": 1,
+   "different": 1,
+   "cases": [181],
+   "1.x": "5",
+   "native": "6"
+  },
+  {
+   "first": ".pages[].composed.frames[].centralBaselines.Open Sans extra",
+   "count": 1,
+   "different": 0,
+   "cases": [199],
+   "1.x": "None",
+   "native": "0.38"
+  },
+  {
+   "first": ".pages[].composed.frames[].sourceEnd differs",
+   "count": 1,
+   "different": 0,
+   "cases": [24],
+   "1.x": "151",
+   "native": "583"
+  },
+  {
+   "first": ".pages[].floats[].code.fit.lines differs",
+   "count": 1,
+   "different": 1,
+   "cases": [173],
+   "1.x": "3",
+   "native": "4"
+  },
+  {
+   "first": ".pages[].floats[].designOverlay.blocks[].bbox.y differs",
+   "count": 1,
+   "different": 1,
+   "cases": [130],
+   "1.x": "573.4645669291338",
+   "native": "523.4645669291339"
+  },
+  {
+   "first": ".pages[].floats[].lines[].text differs",
+   "count": 1,
+   "different": 1,
+   "cases": [106],
+   "1.x": "الكتاب في صفحة النص والحروف من كل فصل يبدأ السطر",
+   "native": "الكتاب في صفحة النص والحروف من كل فصل يبدأ السطر حتى"
+  }
+ ]
+}

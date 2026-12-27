@@ -267,6 +267,8 @@ pub(super) fn set(
     let divisible = greedy && divided;
     let mut at = 0;
     let mut pieces: Vec<Piece> = Vec::new();
+    let mut direction = super::direction::Cache::default();
+    let mut levels = (!input.code.is_empty() && measured.lines.len() > 1).then(|| direction.prepare(ctx)).flatten();
     for (i, line) in measured.lines.iter().enumerate() {
         pieces.clear();
         while at < input.units.len() && is_breaking_space_u16(input.units[at]) {
@@ -303,7 +305,9 @@ pub(super) fn set(
             let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
-            piece.context_script = super::script::tag(seg.script_context);
+            // A word with an ideograph or its marks is shaped alone.
+            let alone = seg.script_context != 0 && super::script::ideographic(&input.units[at..end]);
+            piece.context_script = if alone { 0 } else { super::script::tag(seg.script_context) };
             if loose && line.letter_spacing != 0. && !seg.is_space && !input.fixed(at) {
                 use postext_measure::rich::tokenize::joining_script_in;
                 if !joining_script_in(&input.units[at..end]) {
@@ -337,6 +341,16 @@ pub(super) fn set(
             super::ideographic::join(ctx, &mut pieces);
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
+        // The breaker loses its place in the text after a line that ends
+        // inside framed code, so its levels do not hold on the next ones.
+        if let Some(levels) = &mut levels {
+            levels.apply(worker, ink, ctx, &mut pieces)?;
+        }
+        let grown = if p.rtl && !p.script_context && line.space_ratio.is_none() {
+            super::direction::exact(worker, ink, ctx, &mut pieces)?
+        } else {
+            0.
+        };
         let width = widths.at(i).0;
         let mut output = ink.line(
             worker,
@@ -345,7 +359,7 @@ pub(super) fn set(
                 pieces: &pieces,
                 width,
                 indent: line.indent,
-                natural: line.content_width - removed,
+                natural: line.content_width - removed + grown,
                 ratio: line.space_ratio,
                 tracking: if loose { 0. } else { line.letter_spacing },
                 hyphenated: !line.is_last_line && input.after_joined_dash(at)

@@ -123,7 +123,7 @@ impl<'a> Wrapped<'a> {
                 None
             } else {
                 let cutting = ParagraphStyle { hyphenate, ..style.clone() };
-                label.cut(worker, &cutting, text, at, room, self.justify && hyphenate)?
+                Some(label.cut(worker, &cutting, text, at, room, self.justify && hyphenate)?)
             };
             if let Some(cut) = cut {
                 let last = cut.len().saturating_sub(1);

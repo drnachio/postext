@@ -1,0 +1,43 @@
+{
+ "kind": "long-tables",
+ "seed": 1,
+ "cases": 200,
+ "equal": 169,
+ "sameLook": 30,
+ "different": 1,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].availableHeight differs",
+   "count": 25,
+   "different": 0,
+   "cases": [5, 9, 16, 25, 33, 38, 51, 52, 55, 72, 74, 79, 86, 87, 99, 101, 104, 116, 145, 151, 160, 161, 164, 167, 173],
+   "1.x": "-2.373277559055083",
+   "native": "0"
+  },
+  {
+   "first": ".contentWarnings.resourceMoved extra",
+   "count": 3,
+   "different": 0,
+   "cases": [37, 128, 198],
+   "1.x": "None",
+   "native": "[{'kind': 'resourceMoved', 'sourceStart': 542, 'sourceEnd': 561, 'pageIndex': 0,"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 2,
+   "different": 0,
+   "cases": [108, 150],
+   "1.x": "162.5",
+   "native": "413.3858267716537"
+  },
+  {
+   "first": ".pages[].columns[].blocks length",
+   "count": 1,
+   "different": 1,
+   "cases": [118],
+   "1.x": "1",
+   "native": "0"
+  }
+ ]
+}

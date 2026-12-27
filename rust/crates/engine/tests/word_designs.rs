@@ -121,11 +121,11 @@ fn a_heading_names_the_part_that_it_stands_in() {
 #[test]
 fn numbers_on_a_ground_have_the_ink_of_its_text() {
     let out = file(&book("en", PARTS, designs()));
-    // The two of the book, and the ordered one in the ink of the part.
-    assert_eq!(out.numbering.matches("<w:abstractNum ").count(), 3);
+    // One list for the ink of the book and one for that of the part.
+    assert_eq!(out.numbering.matches("<w:abstractNum ").count(), 2);
     assert!(out.numbering.contains(r#"<w:color w:val="FFEEDD"/>"#));
     let used: Vec<_> = out.numbering.split("<w:abstractNumId w:val=\"").skip(1).map(|s| &s[..1]).collect();
-    assert_eq!(used, ["2", "1"]);
+    assert_eq!(used, ["0", "1"]);
     assert!(out.body.matches(r#"<w:color w:val="FFEEDD"/>"#).count() >= 3);
 }
 

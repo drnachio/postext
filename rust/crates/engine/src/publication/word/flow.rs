@@ -11,6 +11,7 @@ pub(super) mod group;
 pub(super) mod lists;
 mod section;
 use folios::Folios;
+pub(super) use folios::notes;
 pub(super) use section::Foot;
 use section::{Piece, Section, SectionEnd};
 mod code;
@@ -22,7 +23,7 @@ mod verse;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
     map::{Fragment, Origin},
-    numbering::List,
+    numbering::{self, Marker},
     twips,
 };
 use crate::layout::BodyBlock;
@@ -52,7 +53,9 @@ pub(super) struct Story<'a> {
     pub cancel: &'a CancellationToken,
     chapter: usize,
     counter: usize,
-    last_list: Option<bool>,
+    last_list: Option<numbering::Run>,
+    /// The margins of the pages under a heading style, and which it is.
+    sides: Option<([f64; 2], usize)>,
     boxes: Vec<callout::Open>,
     groups: Vec<group::Group>,
     pub(super) in_resource: bool,
@@ -239,6 +242,7 @@ impl Writer<'_> {
                 chapter: c,
                 counter: 0,
                 last_list: None,
+                sides: None,
                 boxes: Vec::new(),
                 groups: Vec::new(),
                 no_indent: false,
@@ -506,7 +510,7 @@ impl Writer<'_> {
                 && let Some((key, resource)) = source.outline.cited_float(source.document, key)
                 && track.placed.insert(key.clone())
             {
-                let columns = self.sheet(s).page.columns;
+                let columns = super::columns::crossed(&self.sheet(s).page);
                 let wide = !self.plain && resource.placement_in(source.document).spans_page(columns, true);
                 if wide && columns > 1 && s.nested() && s.boxes.is_empty() && s.sheets.is_empty() {
                     s.later.push((id, key.clone()));
@@ -594,7 +598,10 @@ impl Writer<'_> {
                 let named =
                     crate::math::numbering::heading_style(b, &tone.settings).and_then(|(_, v)| v["id"].as_str());
                 let own = tone.of(b);
-                style = self.heading_base(*n, named.map(|name| (name, &*own)))?;
+                style = match named {
+                    Some(name) => self.heading_base(*n, Some((name, &*own)))?,
+                    None => self.heading_in_part(*n)?,
+                };
                 let listed = s.source.outline.listed_heading(id);
                 let outline = if listed { n.saturating_sub(1).min(8) } else { 9 };
                 // The first line of a box is at its top.
@@ -640,43 +647,62 @@ impl Writer<'_> {
             }
             BlockKind::ListItem(kind, level, start) => {
                 let ordered = matches!(kind, ListKind::Ordered);
-                let name = if ordered { "ordered" } else { "unordered" };
+                let name = match kind {
+                    ListKind::Ordered => "ordered",
+                    ListKind::Bullet => "unordered",
+                    ListKind::Task(_) => "task",
+                };
                 role = format!("list:{name}:{level}");
                 let region = s.boxes.last();
                 style = region.map_or("ListParagraph", |o| o.design.list.as_str()).into();
-                let first = s.last_list != Some(ordered);
-                if first {
-                    let series = self.callouts.series(region, ordered, self.plain);
-                    let start = start.unwrap_or(1) as usize;
-                    self.list_starts.push(List { series, dress: self.dress, start, ink: None });
+                if let Some(design) = region.map(|o| &o.design).filter(|d| d.known()) {
+                    let look = (r#"<w:ind w:firstLine="0"/><w:contextualSpacing/>"#, "");
+                    self.own_style(&design.list, &design.list_name, &design.body, look)?;
                 }
-                s.last_list = Some(ordered);
+                let chapter = &s.source.chapters[id.chapter];
+                let items = |from: usize| (from..chapter.len()).map_while(|i| chapter.block(i)).map(|b| &b.kind);
+                let series = self.callouts.series(region, self.plain);
+                let item = (kind, *level, start.unwrap_or(1) as usize);
+                let (run, list, first) = self.list_of(s.last_list, item, series, || Marker::levels(items(id.index)));
+                s.last_list = Some(run);
+                let tail = match items(id.index + 1).next() {
+                    Some(BlockKind::ListItem(k, n, _)) => *n <= 1 && Marker::of(k) != run.first,
+                    _ => true,
+                };
                 let level = level.saturating_sub(1).min(8);
-                write!(
-                    p,
-                    r#"<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{}"/></w:numPr>"#,
-                    self.list_starts.len()
-                )?;
-                let tail = !s.source.chapters[id.chapter].block(id.index + 1).is_some_and(
-                    |next| matches!(&next.kind,BlockKind::ListItem(k,..) if matches!(k,ListKind::Ordered)==ordered),
-                );
+                write!(p, r#"<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{list}"/></w:numPr>"#)?;
                 let local = region.filter(|o| o.design.known()).map(|o| &o.design.lists);
                 let settings = crate::style::ListSettings::new(&self.styles, ordered, local);
                 let em = region.map_or(self.styles.body.text.size, |o| o.design.paragraph.text.size);
                 let dpi = self.styles.page.dpi;
-                let gap = |key: &str, default: f64| {
-                    twips(crate::style::pixels(settings.dimension(key), dpi, em).unwrap_or(em * default), dpi)
+                let size = |v: &serde_json::Value| crate::style::pixels(v, dpi, em).ok();
+                let gap = |key: &str, default: f64| twips(size(settings.dimension(key)).unwrap_or(em * default), dpi);
+                // An item after a deeper one has the space of its own list.
+                let between = match items(id.index + 1).next() {
+                    Some(BlockKind::ListItem(k, n, _)) if n.saturating_sub(1).min(8) < level => {
+                        let ordered = matches!(k, ListKind::Ordered);
+                        let next = crate::style::ListSettings::new(&self.styles, ordered, local);
+                        twips(size(next.dimension("itemSpacing")).unwrap_or(0.), dpi)
+                    }
+                    _ => gap("itemSpacing", 0.),
                 };
+                // A number much larger than the words does not open their line.
+                let number = settings.level(0).get("fontSize").unwrap_or(&settings.base["numberFontSize"]);
+                let tall = !self.plain && ordered && level == 0 && size(number).is_some_and(|px| px > em * 1.05);
+                let tall = tall && !b.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Math(_)));
+                let line = region.map_or(self.styles.body.text.leading, |o| o.design.paragraph.text.leading);
+                let line =
+                    if tall { format!(r#" w:line="{}" w:lineRule="exact""#, twips(line, dpi)) } else { String::new() };
                 let top = region.is_some_and(|o| o.body_start == self.body.len());
                 let before = if self.plain || top { 0 } else { gap("marginTop", 1.5) };
                 let after = match (self.plain, tail) {
                     (true, true) => 120,
                     (true, false) => 60,
                     (false, true) => gap("marginBottom", 1.5),
-                    (false, false) => gap("itemSpacing", 0.),
+                    (false, false) => between,
                 };
                 let begin = if first { format!(r#" w:before="{before}""#) } else { String::new() };
-                write!(p, r#"<w:spacing{begin} w:after="{after}"/><w:contextualSpacing w:val="0"/>"#)?;
+                write!(p, r#"<w:spacing{begin} w:after="{after}"{line}/><w:contextualSpacing w:val="0"/>"#)?;
                 if let Some(align) = s.named().map(|n| n.align).or_else(|| region.map(|o| o.design.align)) {
                     write!(p, r#"<w:jc w:val="{align}"/>"#)?;
                 }
@@ -714,7 +740,7 @@ impl Writer<'_> {
         }
         if s.no_indent
             && let Some(prefix) =
-                s.source.outline.prefixes.get(&id).filter(|s| !s.is_empty()).cloned().or_else(|| s.badge(id))
+                s.source.outline.number(id).filter(|s| !s.is_empty()).map(String::from).or_else(|| s.badge(id))
         {
             let marker = self.generated_text(s, &prefix)?;
             self.body.push_str(&marker);

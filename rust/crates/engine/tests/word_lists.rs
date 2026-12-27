@@ -156,3 +156,12 @@ fn a_picture_named_by_its_file_is_placed_with_its_caption() {
         assert!(xml.contains("<w:drawing>") && xml.contains("A lamp") && !xml.contains("::resource"));
     }
 }
+
+#[test]
+fn a_mark_on_the_line_after_a_paragraph_is_kept() {
+    let source =
+        "# One\n\nThe tide:index{term=\"tide\"} turns.\n:index{term=\"Ebb\" see=\"tide\"}\n\nMore.\n\n:::index\n:::";
+    let xml = body(&book(source, json!({})));
+    let marks: Vec<_> = xml.split(" XE ").skip(1).map(|m| m[..m.find('<').unwrap()].replace("&quot;", "")).collect();
+    assert_eq!(marks, ["tide ", "Ebb \\t See tide "]);
+}

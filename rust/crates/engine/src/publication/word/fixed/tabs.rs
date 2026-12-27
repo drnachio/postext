@@ -9,7 +9,8 @@ use std::{collections::BTreeMap, fmt::Write, ops::Bound::Excluded};
 #[derive(Clone, Copy)]
 pub(super) struct Stop {
     line: usize,
-    pub byte: usize,
+    /// Place of the blank in [super::written::runs].
+    pub at: usize,
     from: i64,
     to: i64,
     right: bool,
@@ -112,11 +113,12 @@ impl PageWriter<'_, '_> {
                 continue;
             }
             let at = placed.origin().x - left;
-            let mut runs = l.runs.iter().filter(|r| !r.text.is_empty()).peekable();
+            let written = super::written::runs(l);
+            let mut runs = written.iter().map(|r| &**r).enumerate().filter(|(_, r)| !r.text.is_empty()).peekable();
             let mut previous: Option<&GlyphRun> = None;
             let mut word = None;
             let last = l.runs.iter().rev().find(|r| !r.text.is_empty());
-            while let Some(r) = runs.next() {
+            while let Some((index, r)) = runs.next() {
                 let prev = previous.replace(r);
                 if !r.space {
                     if r.chip.is_none() && r.equation.is_none() {
@@ -124,10 +126,12 @@ impl PageWriter<'_, '_> {
                     }
                     continue;
                 }
-                let Some(&next) = runs.peek() else { break };
+                let Some(&(_, next)) = runs.peek() else { break };
                 let width = twips(r.advance, self.dpi);
                 let reset = prev.is_some_and(|p| {
-                    p.chip.is_some() || p.equation.is_none() && l.glyphs[p.glyphs.clone()].iter().any(|g| g.id == 0)
+                    let missing = || p.equation.is_none() && l.glyphs[p.glyphs.clone()].iter().any(|g| g.id == 0);
+                    // A box without words is a blank of its width.
+                    p.chip.as_ref().map_or_else(missing, |c| !c.text().is_empty())
                 });
                 if width < 180 && !reset {
                     continue;
@@ -156,7 +160,7 @@ impl PageWriter<'_, '_> {
                 let x = at + next.start + if right { next.advance } else { 0. };
                 tabs.marks.push(Stop {
                     line,
-                    byte: r.text.start,
+                    at: index,
                     from: twips(at + r.start, self.dpi),
                     to: twips(x, self.dpi),
                     right,
@@ -172,7 +176,7 @@ impl PageWriter<'_, '_> {
 mod tests {
     use super::{Stop, Tabs};
     fn stop(line: usize, from: i64, to: i64) -> Stop {
-        Stop { line, byte: 3, from, to, right: true, reset: false }
+        Stop { line, at: 3, from, to, right: true, reset: false }
     }
     fn plan(marks: &[Stop], indent: i64) -> Tabs {
         Tabs { marks: marks.into(), ..Default::default() }.resolve(indent).unwrap()

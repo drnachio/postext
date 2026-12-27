@@ -2,13 +2,14 @@
 //! the editable clusters even when they share the title's font run.
 use crate::utf16::Utf16 as _;
 use crate::vdt::{CutText, TextCut};
-use crate::{Composer, Line, ParagraphStyle, Result, WordDivision};
+use crate::{Composer, Line, ParagraphStyle, Result};
 use postext_measure::rich::tokenize::joins_letters;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) mod art;
 pub(super) mod connector;
+mod cut;
 mod division;
 pub(super) mod geometry;
 mod repeat;
@@ -176,6 +177,12 @@ pub(super) fn thickness(rule: &serde_json::Value, side: &str, given: Option<f64>
     given.filter(|_| rule["placement"]["size"][side] != "fill").unwrap_or(stroke)
 }
 
+/// Whether a rule runs down. A direction of text, which no rule has, does
+/// so too in 1.x.
+pub(super) fn upright(rule: &serde_json::Value) -> bool {
+    rule["direction"].as_str().is_some_and(|d| d != "horizontal")
+}
+
 pub(super) fn face(styles: &crate::Styles, v: &serde_json::Value) -> Result<ParagraphStyle> {
     // A design slot has its own face, size and color defaults.
     // Body overrides (including tracking) must stay in the frame.
@@ -194,7 +201,7 @@ pub(super) fn face(styles: &crate::Styles, v: &serde_json::Value) -> Result<Para
 /// Normalize paragraph settings that are shared by independent design
 /// elements. A label has its own leading, inset and line origins.
 pub(super) fn configure(style: &mut ParagraphStyle, height: Option<f64>, writing: crate::WritingMode, hyphenate: bool) {
-    style.text.leading = style.text.size * height.unwrap_or(1.2).clamp(0.1, 10.);
+    style.text.leading = style.text.size * height.unwrap_or(1.2).max(0.1);
     style.align = crate::Alignment::Left;
     style.first_indent = 0.;
     style.indent = 0.;
@@ -204,18 +211,22 @@ pub(super) fn configure(style: &mut ParagraphStyle, height: Option<f64>, writing
     style.hyphenate = hyphenate;
     style.runt.0 = 0.;
     style.optimal = false;
+    // A sign between words that run to the left keeps the shape it has
+    // there, also next to a Latin word.
+    style.script_context &= !style.rtl;
     style.text.bold_color = style.text.color;
     style.text.italic_color = style.text.color;
 }
 
 pub(super) fn leading(v: &serde_json::Value, style: &ParagraphStyle) -> Option<f64> {
     let h = &v["lineHeight"];
-    if h.is_object() {
+    let times = if h.is_object() {
         let size = style.text.size;
         Some(crate::style::dim(h, style.dpi, size, size * 1.2) / size)
     } else {
         h.as_f64().or_else(|| h.as_str()?.parse().ok())
-    }
+    };
+    times.filter(|n| *n > 0.)
 }
 
 /// Typography of an independent label. Insets stay in the local
@@ -305,7 +316,7 @@ fn mark(worker: &mut Composer, style: &ParagraphStyle, text: &str, width: f64) -
     Label::default().row(worker, style, text, 0, width)
 }
 impl Label {
-    fn row(
+    pub(super) fn row(
         &self,
         worker: &mut Composer,
         style: &ParagraphStyle,
@@ -374,89 +385,6 @@ impl Label {
         }
         let height = style.text.leading;
         Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
-    }
-}
-/// A row of a title: where it starts, its text and how it parts a word.
-type CutRow = (usize, String, Option<WordDivision>);
-
-impl Label {
-    /// Rows of a text, each with its place, where a row has the width that
-    /// its number tells. A word wider than its row starts one of its own and
-    /// is cut at a syllable or, without hyphenation, where the row ends. With
-    /// `fill`, a row takes the syllables of the next word that it has room for.
-    fn cut(
-        &self,
-        worker: &mut Composer,
-        style: &ParagraphStyle,
-        text: &str,
-        at: usize,
-        width: impl Fn(usize) -> f64,
-        fill: bool,
-    ) -> Result<Option<Vec<CutRow>>> {
-        // Joined letters are never parted.
-        if text.chars().any(joins_letters) {
-            return Ok(None);
-        }
-        let units = |byte: usize| text[..byte].utf16_len();
-        let measured = |worker: &mut Composer, row: usize, from: usize, to: usize| -> Result<bool> {
-            let width = width(row);
-            Ok(self.measured(worker, style, &text[from..to], at + units(from), width, None)?.natural <= width)
-        };
-        let mut rows = Vec::new();
-        let (mut begin, mut word) = (0, 0);
-        while word < text.len() {
-            let start = word + text[word..].find(|c| !breaking(c)).unwrap_or(text.len() - word);
-            let end = start + text[start..].find(breaking).unwrap_or(text.len() - start);
-            if start > begin && !measured(worker, rows.len(), begin, end)? {
-                let part = self.styled(&text[begin..end], at + units(begin));
-                let set = if fill { Some(worker.short(&part, style, width(rows.len()))?) } else { None };
-                let line = set.as_ref().and_then(|p| p.lines.first());
-                let line = line.filter(|l| l.hyphenated && !l.hard_hyphen && l.plain.end < part.units());
-                let stop = line.and_then(|l| crate::source::byte_of(&text[begin..end], l.plain.end)).map(|n| begin + n);
-                if let Some((line, stop)) = line.zip(stop.filter(|&n| n > start)) {
-                    rows.push((units(begin), line.text.to_string(), None));
-                    begin = stop;
-                } else {
-                    if !text[begin..start].trim().is_empty() {
-                        rows.push((units(begin), text[begin..start].to_owned(), None));
-                    }
-                    begin = start;
-                }
-            }
-            while !measured(worker, rows.len(), begin, end)? {
-                let width = width(rows.len());
-                let fits = |worker: &mut Composer, from: usize, to: usize| measured(worker, rows.len(), from, to);
-                if style.hyphenate {
-                    let part = self.styled(&text[begin..end], at + units(begin));
-                    let set = worker.short(&part, style, width)?;
-                    let line = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units());
-                    // A cut between two letters prints no hyphen here.
-                    if let Some(line) = line.filter(|l| l.word_divided != Some(WordDivision::Character)) {
-                        rows.push((units(begin), line.text.to_string(), Some(WordDivision::Syllable)));
-                        begin += crate::source::byte_of(&text[begin..end], line.plain.end)
-                            .ok_or(crate::Error::InvalidPosition)?;
-                        continue;
-                    }
-                }
-                let stops: Vec<_> = text[begin..end].grapheme_indices(true).skip(1).map(|(i, _)| begin + i).collect();
-                // Look near the start first: a row holds a small part of a
-                // very long word.
-                let (mut low, mut high) = (0, stops.len().min(32));
-                while high < stops.len() && fits(worker, begin, stops[high - 1])? {
-                    (low, high) = (high, high.saturating_mul(2).min(stops.len()));
-                }
-                while low < high {
-                    let middle = (low + high).div_ceil(2);
-                    if fits(worker, begin, stops[middle - 1])? { low = middle } else { high = middle - 1 }
-                }
-                let Some(&stop) = stops.get(low.max(1) - 1) else { break };
-                rows.push((units(begin), text[begin..stop].to_owned(), Some(WordDivision::Character)));
-                begin = stop;
-            }
-            word = end;
-        }
-        rows.push((units(begin), text[begin..].to_owned(), None));
-        Ok(Some(rows))
     }
 }
 fn breaking(c: char) -> bool {
@@ -622,20 +550,13 @@ pub(super) fn lines(
                     rest = &rest[end..];
                     prior = r.end;
                 }
-            } else if let Some(cut) = label.cut(worker, style, paragraph.trim_end(), at, |_| width, false)? {
-                for (start, text, divided) in cut {
+            } else {
+                for (start, text, divided) in label.cut(worker, style, paragraph.trim_end(), at, |_| width, false)? {
                     let mut line = label.row(worker, style, text.trim_end(), at + start, width)?;
                     if divided.is_some() {
                         Arc::make_mut(&mut line).word_divided = divided;
                     }
                     add(line, at + start, &label);
-                }
-            } else {
-                let shaped = label.styled(paragraph, at);
-                for part in worker.short(&shaped, style, width)?.lines.iter() {
-                    let text = part.text.trim_end();
-                    let line = label.row(worker, style, text, at + part.plain.start, width)?;
-                    add(line, at + part.plain.start, &label);
                 }
             }
             at += paragraph.utf16_len() + 1;

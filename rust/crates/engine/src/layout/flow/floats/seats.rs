@@ -317,6 +317,11 @@ struct Sheet {
     feet: Vec<Vec<(usize, usize, bool)>>,
     /// Objects that lines run beside, or may.
     beside: Vec<beside::Beside>,
+    /// The page, band and column where only boxes that lines may run beside
+    /// stand yet. The next block is the first one of its column.
+    unread: Option<(u32, usize, usize)>,
+    /// The next block goes on under what the text ran beside.
+    passing: bool,
     /// The dies of the runs that can still go through the open page.
     dies: Vec<holes::Placed>,
     /// The page and band whose holes are among the objects above, with the
@@ -595,7 +600,9 @@ impl Live {
     /// The depth of the frame that receives the text.
     pub fn depth(&self, seats: &Seats<'_>, column: u32, wide: bool) -> f64 {
         if self.sheet.part {
-            f64::INFINITY
+            // Nothing but notes takes room from the text of a part.
+            let c = &self.sheet.columns[0];
+            if seats.notes.is_empty() { f64::INFINITY } else { seats.height - c.foot - self.sheet.top - c.head }
         } else if wide {
             (0..seats.columns).map(|c| self.room(seats, c)).fold(f64::INFINITY, f64::min)
         } else {
@@ -764,6 +771,7 @@ impl Live {
             }
             c.used = part.used;
         }
+        s.unread = None;
         if item.wrap().is_some() && !wide {
             self.stands(seats, item, part.column as usize, (part.top, part.used));
         }
@@ -799,6 +807,7 @@ impl Live {
             return;
         }
         self.sheet.opener = false;
+        self.sheet.unread = None;
         if let Some((c, used)) = column {
             self.sheet.columns[c].used = used;
         }
@@ -903,6 +912,9 @@ impl Live {
             let column = &self.sheet.columns[c];
             if let Some(cut) = self.sheet.cut.filter(|_| !slot.top && !on_cut) {
                 return seat.edge >= cut - 0.01;
+            }
+            if !slot.top && self.sheet.passing && !self.clear_of_beside(c, seat.edge) {
+                return false;
             }
             let free = self.free(seats, c);
             let least = if column.held { LEAST_TEXT * seats.grid } else { 0. };
@@ -1457,8 +1469,10 @@ impl Live {
             for c in slot.from..slot.to {
                 s.feet[c].push((entry, s.space.placed.len() - 1, single));
             }
-            // Words beside a figure keep it where it is.
+            // Words beside a figure keep it where it is. On a vertical page
+            // the first object stays at the foot, and the others go over it.
             let plain = !aside
+                && !item.style.writing.vertical()
                 && !row
                 && item.wrap().is_none()
                 && !item.is_strip()

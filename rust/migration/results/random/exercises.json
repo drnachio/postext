@@ -1,0 +1,59 @@
+{
+ "kind": "exercises",
+ "seed": 1,
+ "cases": 200,
+ "equal": 91,
+ "sameLook": 96,
+ "different": 13,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].availableHeight differs",
+   "count": 86,
+   "different": 0,
+   "cases": [1, 2, 6, 7, 10, 12, 13, 14, 15, 18, 20, 22, 26, 27, 28, 29, 31, 32, 33, 35, 37, 42, 43, 45, 47, 49, 52, 56, 57, 58, 60, 63, 65, 66, 73, 75, 77, 79, 81, 82, 83, 84, 85, 90, 91, 96, 97, 98, 102, 107, 108, 110, 114, 116, 118, 120, 121, 122, 123, 124, 125, 135, 137, 139, 141, 144, 145, 147, 150, 155, 158, 159, 161, 165, 167, 171, 177, 178, 181, 185, 186, 189, 191, 195, 196, 197],
+   "1.x": "-860.654527559055",
+   "native": "0"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].tab.at differs",
+   "count": 10,
+   "different": 10,
+   "cases": [30, 38, 117, 131, 143, 148, 163, 166, 188, 193],
+   "1.x": "243.60236220472447",
+   "native": "206.10236220472447"
+  },
+  {
+   "first": ".contentWarnings.raggedLine[].sourceStart differs",
+   "count": 9,
+   "different": 0,
+   "cases": [54, 59, 72, 86, 129, 132, 133, 168, 194],
+   "1.x": "199",
+   "native": "224"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 2,
+   "different": 2,
+   "cases": [93, 101],
+   "1.x": "413.3858267716537",
+   "native": "379.16666666666663"
+  },
+  {
+   "first": ".contentWarnings.wordDividedByCharacter[].sourceStart differs",
+   "count": 1,
+   "different": 0,
+   "cases": [0],
+   "1.x": "315",
+   "native": "313"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 1,
+   "different": 1,
+   "cases": [157],
+   "1.x": "247.27690288713904",
+   "native": "273.3185695538058"
+  }
+ ]
+}

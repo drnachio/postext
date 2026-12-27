@@ -1,0 +1,35 @@
+{
+ "kind": "parts",
+ "seed": 1,
+ "cases": 200,
+ "equal": 194,
+ "sameLook": 4,
+ "different": 2,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].availableHeight differs",
+   "count": 2,
+   "different": 0,
+   "cases": [26, 164],
+   "1.x": "100.80380577427829",
+   "native": "154.97047244094495"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 2,
+   "different": 0,
+   "cases": [42, 145],
+   "1.x": "81.24999999999999",
+   "native": "54.16666666666667"
+  },
+  {
+   "first": ".pages[].contentArea.height differs",
+   "count": 2,
+   "different": 2,
+   "cases": [62, 74],
+   "1.x": "351.92749343832037",
+   "native": "413.3858267716537"
+  }
+ ]
+}

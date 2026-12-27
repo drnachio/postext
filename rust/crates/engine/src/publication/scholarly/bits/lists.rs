@@ -2,10 +2,12 @@
 //! after all front and body matter has been written.
 use super::super::metadata::{first, s};
 use super::{Item, Piece, Writer, escape, node, tag, text};
-use crate::{BlockKind, Error, Result};
+use crate::{
+    BlockKind, Error, Result,
+    language::collate::{Collator, Han},
+};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
 pub(super) fn title<'n>(lang: &str, kind: &'n str) -> &'n str {
     let i = match lang.split(['-', '_']).next().unwrap_or(lang) {
@@ -36,38 +38,36 @@ pub(super) fn title<'n>(lang: &str, kind: &'n str) -> &'n str {
         _ => return kind,
     })[i]
 }
-fn key(v: &str) -> String {
-    let norm = v.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase);
-    let mut out = String::new();
-    let mut it = norm.peekable();
-    while let Some(c) = it.next() {
-        if c.is_ascii_digit() {
-            let mut digits = c.to_string();
-            while let Some(n) = it.next_if(char::is_ascii_digit) {
-                digits.push(n);
-            }
-            let digits = digits.trim_start_matches('0');
-            out += &format!("0{:010}{digits}", digits.len());
-        } else {
-            out.push(c);
-        }
-    }
-    out
+/// Entries in the order of the text, which those that file alike keep.
+#[derive(Default)]
+struct Level {
+    list: Vec<Entry>,
+    named: BTreeMap<String, usize>,
 }
-type Level = BTreeMap<String, Entry>;
+impl Level {
+    fn entry(&mut self, term: String) -> &mut Entry {
+        let at = *self.named.entry(term).or_insert_with_key(|term| {
+            self.list.push(Entry { term: term.clone(), ..Entry::default() });
+            self.list.len() - 1
+        });
+        &mut self.list[at]
+    }
+}
 #[derive(Default)]
 struct Entry {
+    term: String,
     sort: String,
     rids: Vec<String>,
     see: Vec<String>,
     also: Vec<String>,
     children: Level,
 }
-fn entries(level: &Level, limit: usize) -> Result<String> {
-    let mut list = level.iter().collect::<Vec<_>>();
-    list.sort_by_cached_key(|(name, e)| key(if e.sort.is_empty() { name } else { &e.sort }));
+fn entries(level: &Level, order: &Collator, limit: usize) -> Result<String> {
+    let mut list = level.list.iter().collect::<Vec<_>>();
+    // Accents and capitals do not count.
+    list.sort_by_cached_key(|e| order.key(if e.sort.is_empty() { &e.term } else { &e.sort }).letters);
     let mut xml = String::new();
-    for (name, e) in list {
+    for e in list {
         let mut v = String::new();
         for rid in &e.rids {
             v += &tag("nav-pointer", &[("rid", rid)], "");
@@ -78,15 +78,22 @@ fn entries(level: &Level, limit: usize) -> Result<String> {
         for t in &e.also {
             v += &text("see-also-entry", t);
         }
-        v += &entries(&e.children, limit)?;
+        v += &entries(&e.children, order, limit)?;
         if !v.is_empty() {
-            xml += &node("index-entry", text("term", name) + &v);
+            xml += &node("index-entry", text("term", &e.term) + &v);
         }
         if xml.len() > limit {
             return Err(Error::Limit("publication bytes"));
         }
     }
     Ok(xml)
+}
+/// The order of the entries, by reading or strokes in Chinese.
+fn filing(lang: &str) -> Collator {
+    let tag = lang.to_lowercase();
+    let traditional = ["hant", "tw", "hk", "mo"].iter().any(|part| tag.split(['-', '_']).any(|p| p == *part));
+    let han = tag.starts_with("zh").then_some(if traditional { Han::Strokes } else { Han::Pinyin });
+    Collator::new(lang, han)
 }
 fn add(list: &mut Vec<String>, value: &str) {
     if !value.is_empty() && !list.iter().any(|k| k == value) {
@@ -173,13 +180,14 @@ impl Writer<'_> {
             (String::new(), title(&self.lang, if multiple { "main" } else { &names[0] }).to_owned())
         });
         let mut out = text("title", &caption);
+        let by = filing(&self.lang);
         for name in names {
             let list = lists.get_mut(&name).unwrap();
             if name != "symbols" {
                 list.sort_by_cached_key(|id| {
                     let v = &self.terms[*id].1;
                     let sort = first(v, &["sort", "yomi"]);
-                    key(if sort.is_empty() { headword(v, id) } else { sort })
+                    by.key(if sort.is_empty() { headword(v, id) } else { sort }).letters
                 });
             }
             let mut defs = String::new();
@@ -226,6 +234,7 @@ impl Writer<'_> {
             .collect();
         let mut indexes = BTreeMap::<&str, Level>::new();
         let mut unplaced = 0;
+        let config = self.book.document.config();
         for i in items {
             let rid = self.index.get(&i.id).or_else(|| self.heads.get(&i.id).map(|h| &h.xml_id));
             for a in i.b.annotations.iter().filter(|a| &*a.name == "index") {
@@ -234,23 +243,27 @@ impl Writer<'_> {
                 if name == "postext-glossary" {
                     continue;
                 }
-                let term = if get("term").is_empty() { &a.label } else { get("term") };
+                let path = crate::layout::book_index::path(a, config);
+                if path.is_empty() {
+                    continue;
+                }
                 let mut level = indexes.entry(name).or_default();
-                let mut path = term.split('!').map(str::trim).filter(|s| !s.is_empty()).peekable();
+                let mut path = path.into_iter().peekable();
                 let mut depth = 0;
                 while let Some(part) = path.next() {
                     depth += 1;
                     if depth > 32 {
                         return Err(Error::Limit("index depth"));
                     }
-                    let e = level.entry(part.to_owned()).or_default();
+                    let e = level.entry(part);
                     if path.peek().is_none() {
-                        let sort = if get("yomi").is_empty() { get("sort") } else { get("yomi") };
+                        let sort =
+                            ["yomi", "reading", "sort"].map(get).into_iter().find(|s| !s.is_empty()).unwrap_or("");
                         if !sort.is_empty() {
                             e.sort = sort.to_owned();
                         }
                         add(&mut e.see, get("see"));
-                        add(&mut e.also, get("seeAlso"));
+                        add(&mut e.also, get("seealso"));
                         if get("see").is_empty() {
                             if let Some(id) = rid.filter(|id| written.contains(id.as_str())) {
                                 add(&mut e.rids, id);
@@ -267,9 +280,12 @@ impl Writer<'_> {
             let (suffix, whose) = if unplaced == 1 { ("", "its entry has") } else { ("s", "their entries have") };
             self.warn("indexMarkUnplaced",format!("{unplaced} index mark{suffix} in text the BITS file cannot point to (a caption, a box heading): {whose} no pointer"),None);
         }
+        let by = filing(&self.lang);
         let mut xml = String::new();
+        let mut indexes: Vec<_> = indexes.into_iter().collect();
+        indexes.sort_by_cached_key(|(name, _)| by.key(name));
         for (name, level) in indexes {
-            let entries = entries(&level, self.asset_budget)?;
+            let entries = entries(&level, &by, self.asset_budget)?;
             if entries.is_empty() {
                 continue;
             }

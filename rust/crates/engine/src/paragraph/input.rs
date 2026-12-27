@@ -73,7 +73,7 @@ pub(super) struct Input {
     /// Book titles marked without brackets.
     pub titles: Vec<(u32, u32)>,
     /// Emphasized characters set with dots instead of slanting.
-    upright: Vec<Range<usize>>,
+    pub(super) upright: Vec<Range<usize>>,
     /// What the runs of the text ask to have drawn with them.
     pub decor: Vec<Option<std::sync::Arc<super::decor::Decor>>>,
 }
@@ -103,13 +103,16 @@ fn linguistic<'a>(
 struct Runs<'a> {
     text: &'a Text,
     plain_code: bool,
+    /// Citations and page numbers stand apart from the words beside them.
+    own: bool,
     next: usize,
     end: usize,
 }
 impl<'a> Runs<'a> {
     fn new(text: &'a Text, style: &ParagraphStyle) -> Option<Self> {
         let formatted = !text.spans.is_empty() && !super::plain_words(text, style);
-        formatted.then(|| Self { text, plain_code: style.inline_code.is_none(), next: 0, end: 0 })
+        let (plain_code, own) = (style.inline_code.is_none(), super::links::formatted(text, &style.text));
+        formatted.then_some(Self { text, plain_code, own, next: 0, end: 0 })
     }
 
     /// End of the run at a position that only moves forward.
@@ -118,7 +121,9 @@ impl<'a> Runs<'a> {
         while self.end <= at && self.next < spans.len() {
             let mut last = &spans[self.next];
             self.next += 1;
-            while let Some(more) = spans.get(self.next).filter(|s| super::links::joined(last, s, self.plain_code)) {
+            while let Some(more) =
+                spans.get(self.next).filter(|s| super::links::joined(last, s, (self.plain_code, self.own)))
+            {
                 last = more;
                 self.next += 1;
             }
@@ -140,6 +145,13 @@ impl<'a> Runs<'a> {
     }
 }
 
+/// Whether a soft hyphen of the source divides its word: only between two
+/// letters, marks or digits. Beside a bracket or a stop it is not printed.
+pub(super) fn divides(before: Option<char>, mut after: impl Iterator<Item = char>) -> bool {
+    let word = |c: char| c.is_alphanumeric() || unicode_normalization::char::is_combining_mark(c);
+    before.is_some_and(word) && after.find(|&c| c != '\u{ad}').is_some_and(word)
+}
+
 /// The first `units` of a word.
 fn head(word: &str, units: usize) -> &str {
     if units >= word.len() {
@@ -150,7 +162,7 @@ fn head(word: &str, units: usize) -> &str {
 
 /// Letters of the scripts written without spaces, whose words come from a
 /// list. A line ends between two of them as it does at a word space.
-fn word_list(c: u16) -> bool {
+pub(super) fn word_list(c: u16) -> bool {
     matches!(c, 0xe01..=0xecf | 0x1000..=0x109f | 0x1780..=0x17dd | 0xa9e0..=0xaa7f)
 }
 
@@ -369,6 +381,10 @@ impl Input {
             let beginning = self.units.len();
             let whole = space || url || reference_at(text, original..original + token.utf16_len());
             let formatted = if whole || compound { Cow::Borrowed(token) } else { linguistic(lang, token, style, run)? };
+            // The letters of a joining script connect: no soft hyphen divides
+            // such a word, not even one its author typed.
+            let joining = formatted.contains('\u{ad}')
+                && postext_measure::rich::tokenize::joining_script_in(&token.encode_utf16().collect::<Vec<_>>());
             let mut authored = token.chars().peekable();
             let mut chars = formatted.chars().peekable();
             while let Some(c) = chars.next() {
@@ -390,12 +406,13 @@ impl Input {
                     if present {
                         self.hidden.push(original);
                     }
-                    if !(url && c == '\u{ad}')
+                    if !((url || joining) && c == '\u{ad}')
                         && (present
                             || c != '\u{200b}'
                             || plain_slashes && (self.slash_breaks || style.text.host_shaping))
                         && previous.is_some_and(|p: char| !p.is_whitespace())
                         && next.is_some_and(|p| !p.is_whitespace())
+                        && (c != '\u{ad}' || !present || divides(previous, chars.clone()))
                     {
                         self.add_break(c == '\u{200b}');
                     }
@@ -495,6 +512,7 @@ impl Input {
         let fold = named.iter().position(|t| t.style.is_some_and(folded));
         let mut previous_span = None;
         let mut linked = false;
+        let look = (style.inline_code.is_none(), super::links::formatted(text, &style.text));
         let mut small_caps = style.small_caps;
         let mut capitals = vec![];
         for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
@@ -538,7 +556,7 @@ impl Input {
                     linked = link;
                 } else if start == next
                     && (!linked || !link)
-                    && previous_span.is_some_and(|prev| super::links::joined(prev, span, style.inline_code.is_none()))
+                    && previous_span.is_some_and(|prev| super::links::joined(prev, span, look))
                     && let Some(s) = self.spans.last_mut()
                 {
                     s.len += (end - start) as u32;
@@ -582,6 +600,19 @@ impl Input {
                         self.oriented.push((start..end, value));
                     }
                 }
+                // A blank in the pattern of a call belongs to it: the line does
+                // not part there, nor does it stretch. That of a number at the
+                // start of a note keeps its width.
+                let blank = |u: &u16| *u == 0x20;
+                if matches!(span.role, Inline::Footnote(_)) {
+                    self.units[start..end].iter_mut().filter(|u| blank(u)).for_each(|u| *u = 0xa0);
+                } else if start == 0 && text.numbered(0) {
+                    if super::cjk::route(raw, style, false) == super::cjk::Route::Cells {
+                        self.fixed.extend((0..end).filter(|&i| blank(&self.units[i])).map(|i| i as u32));
+                    } else {
+                        self.units[..end].iter_mut().filter(|u| blank(u)).for_each(|u| *u = 0xa0);
+                    }
+                }
                 let shift = match &span.role {
                     Inline::Footnote(_) if !style.note_inline => -0.333,
                     Inline::Mark(name) if &**name == "smallcaps" => {
@@ -601,7 +632,7 @@ impl Input {
                         0.
                     }
                     Inline::Mark(name) if &**name == "fixed-gap" => {
-                        self.fixed.push(start as u32);
+                        self.fixed.extend(start as u32..end as u32);
                         0.0
                     }
                     _ => 0.0,
@@ -642,6 +673,7 @@ impl Input {
         if next < self.units.len() {
             self.gap(next..self.units.len(), fold)
         }
+        self.stand_arabic(style);
         if !self.oriented.is_empty() {
             let spans = &self.oriented;
             self.breaks.retain(|b| {
@@ -745,7 +777,7 @@ impl Input {
         out
     }
 
-    /// Whether an emphasized character stands upright.
+    /// Whether a character of an emphasized run stands upright.
     pub fn stands(&self, at: usize) -> bool {
         self.upright.get(self.upright.partition_point(|r| r.end <= at)).is_some_and(|r| r.contains(&at))
     }

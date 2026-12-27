@@ -266,7 +266,7 @@ pub(crate) fn settings(args: &Args) -> Result<ExportOptions> {
 }
 
 pub fn logical(book: &Book, doc: &postext::engine::Document, args: &Args, report: &mut Report) -> Result<()> {
-    let options = settings(args)?;
+    let mut options = settings(args)?;
     let pef = args.command == "pef" || args.get("out").is_some_and(|s| input::ext(Path::new(s)) == "pef");
     let ext = args.get("format").unwrap_or(if pef { "pef" } else { "brf" });
     if !matches!(ext, "brf" | "pef") {
@@ -277,6 +277,10 @@ pub fn logical(book: &Book, doc: &postext::engine::Document, args: &Args, report
     }
     let name = format!("{}.{ext}", book.base);
     let path = Path::new(args.get("out").unwrap_or(&name));
+    // PEF is dated the day it is made, unless a date is given.
+    if ext == "pef" && options.metadata.date.is_empty() {
+        options.metadata.date = pdf::made()?[..10].into();
+    }
     let edition = doc.manuscript()?.braille(&options)?;
     report.diagnostics(doc.diagnostics());
     report.diagnostics(&edition.diagnostics);

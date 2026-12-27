@@ -799,6 +799,8 @@ pub(super) fn set(
         let joint = if !hyphen
             && !is_last
             && at == tokens[start].piece.units.start
+            // A line can end between the parts of framed code at no cost.
+            && ctx.input.example(at).is_none_or(|code| code.units.start == at)
             && (!plain || divided_words || ctx.input.word_end(at))
         {
             ctx.input.joint(at)

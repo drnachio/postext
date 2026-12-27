@@ -201,6 +201,7 @@ pub(super) fn build(
         let arc = b.bracket.map(|c| [x(c), (top + 1) as f64, if grid.rtl { -0.3 } else { 0.3 }]);
         grid.rules.extend(rules);
         grid.arcs.extend(arc);
+        grid.operations.push([top, left, top + b.height, left + b.width]);
         for (r, c, text, name) in b.cells {
             if c >= b.width || r >= b.height {
                 return Err(Error::Layout("invalid arithmetic cell".into()));

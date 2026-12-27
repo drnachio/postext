@@ -92,6 +92,7 @@ impl Writer<'_> {
             return Ok(None);
         };
         let name = value["name"].as_str().filter(|s| !s.is_empty());
+        let breaks = value["hyphenation"].as_bool();
         let Some(own) = value["id"].as_str().or(name) else { return Ok(None) };
         if let Some((known, _)) = self.paragraph_styles.get(own) {
             return Ok(Some(known.clone()));
@@ -107,7 +108,8 @@ impl Writer<'_> {
             id = format!("{base}{n}");
         }
         let align = if self.plain { "left" } else { styles::edge(paragraph.align, paragraph.rtl) };
-        let (p, r) = self.named_look(&paragraph, align)?;
+        let body = self.divides();
+        let (p, r) = self.named_look(&paragraph, align, breaks.unwrap_or(body))?;
         let mut xml = String::new();
         styles::style(&mut xml, &id, &name, false, &p, &r)?;
         let named = Named { id, paragraph, align };
@@ -115,9 +117,9 @@ impl Writer<'_> {
         Ok(Some(named))
     }
 
-    pub(super) fn named_look(&self, s: &ParagraphStyle, align: &str) -> Result<(String, String)> {
+    pub(super) fn named_look(&self, s: &ParagraphStyle, align: &str, breaks: bool) -> Result<(String, String)> {
         let mut p = String::new();
-        if self.plain || !s.hyphenate {
+        if self.plain || !breaks {
             p.push_str("<w:suppressAutoHyphens/>");
         }
         if self.plain {
@@ -136,7 +138,10 @@ impl Writer<'_> {
             t(s.text.leading).max(20)
         )?;
         let (left, turned) = (t(s.inset), t(s.indent).max(0));
-        write!(p, r#"<w:ind w:left="{}" w:right="{}""#, left + turned, t(s.end_inset.unwrap_or(0.)))?;
+        write!(p, r#"<w:ind w:left="{}""#, left + turned)?;
+        if let Some(end) = s.end_inset.map(t).filter(|&end| end != 0) {
+            write!(p, r#" w:right="{end}""#)?;
+        }
         // A first line may still stand in from the edge the turned lines hang from.
         let first = t(s.first_indent) - turned;
         let side = if first < 0 { "hanging" } else { "firstLine" };
@@ -145,7 +150,7 @@ impl Writer<'_> {
             p.push_str("<w:contextualSpacing/>");
         }
         write!(p, r#"<w:jc w:val="{align}"/>"#)?;
-        Ok((p, self.formatted_face(&s.text, s.uppercase, s.small_caps)?))
+        Ok((p, self.soft_face(&s.text, s.uppercase, s.small_caps)?))
     }
 
     /// Opens a scope that ends at the block `end`. Returns true when nothing
@@ -207,18 +212,27 @@ impl Writer<'_> {
 
     /// The first tag of a content control, which the caller closes.
     pub(super) fn control(&mut self, tag: &str, b: Option<&Block>) -> Result<()> {
-        self.controls += 1;
-        self.body.push_str("<w:sdt><w:sdtPr>");
         // Discard oversize aliases before allocating the JSON string.
         // Count at least six bytes of punctuation per attribute. A
         // UTF-16 unit encodes at most three UTF-8 bytes.
+        let mut name = String::new();
         if let Some(b) = b.filter(|b| !b.attrs.is_empty())
             && b.attrs.iter().map(|(k, v)| k.len() + v.len() + 6).sum::<usize>() <= 3 * 255
         {
             let alias = serde_json::to_string(&b.attrs).map_err(|e| crate::Error::Export(e.to_string()))?;
             if alias.utf16_len() <= 255 {
-                write!(self.body, r#"<w:alias w:val="{}"/>"#, super::super::Xml(&alias))?;
+                name = alias;
             }
+        }
+        self.named_control(tag, &name)
+    }
+
+    /// Opens a control with a name that the editor shows.
+    pub(super) fn named_control(&mut self, tag: &str, name: &str) -> Result<()> {
+        self.controls += 1;
+        self.body.push_str("<w:sdt><w:sdtPr>");
+        if !name.is_empty() {
+            write!(self.body, r#"<w:alias w:val="{}"/>"#, super::super::Xml(name))?;
         }
         write!(
             self.body,

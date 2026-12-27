@@ -1,0 +1,19 @@
+{
+ "kind": "closing-tables",
+ "seed": 1,
+ "cases": 200,
+ "equal": 199,
+ "sameLook": 0,
+ "different": 1,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 1,
+   "different": 1,
+   "cases": [59],
+   "1.x": "34.219160104987054",
+   "native": "27.08333333333337"
+  }
+ ]
+}

@@ -202,6 +202,9 @@ pub(super) struct Faces<'a> {
     stacks: &'a Stacks,
     pub substituted: bool,
     pub space: f64,
+    /// The space of a text in cells, which the setting for word spaces
+    /// leaves as it is.
+    pub cell_space: f64,
 }
 
 impl crate::ParagraphStyle {
@@ -209,6 +212,9 @@ impl crate::ParagraphStyle {
     /// request the upright face when the paragraph is already italic.
     pub(super) fn variant(&self, slot: usize) -> (u16, bool) {
         let emphasized = slot & 2 != 0;
+        if self.leans() {
+            return (if slot & 1 != 0 { self.text.bold_weight } else { self.text.weight }, !emphasized);
+        }
         let strong = slot & 1 != 0 || (emphasized && self.emphasis == crate::Emphasis::Bold);
         let italic = self.text.italic ^ (emphasized && self.emphasis == crate::Emphasis::Italic);
         (if strong { self.text.bold_weight } else { self.text.weight }, italic)
@@ -430,9 +436,10 @@ impl<'a> Faces<'a> {
             .words
             .measure(&mut worker.registry, &specs[0], &[32], false, false)
             .ok_or_else(|| Error::Layout("cannot measure the word space".into()))?;
-        let space = (m.advance + style.tracking + style.word_spacing).max(0.5);
+        let cell_space = m.advance + style.tracking;
+        let space = (cell_space + style.word_spacing).max(0.5);
         let central_em = if paragraph.writing.vertical() { worker.fonts.family_center(ids[0][0]) } else { 0. };
-        Ok(Self { specs, ids, more, stacks, substituted, space, central_em })
+        Ok(Self { specs, ids, more, stacks, substituted, space, cell_space, central_em })
     }
 
     fn group(slot: usize) -> Option<usize> {

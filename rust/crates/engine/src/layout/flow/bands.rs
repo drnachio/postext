@@ -70,6 +70,11 @@ impl Position {
     }
 }
 
+/// A box and the band of a heading in whole lines end with their column.
+fn held(item: &super::Item) -> bool {
+    item.boxed() || item.style.band.is_some()
+}
+
 pub(super) struct Bands<'a> {
     layout: &'a Pagination,
     frames: Vec<Rect>,
@@ -173,7 +178,7 @@ impl<'a> Bands<'a> {
                 origin,
                 geometry.styles.body.text.leading,
                 s,
-                item.boxed(),
+                held(item),
             );
             placed.y += origin;
             return place(&placed, frame);
@@ -196,7 +201,7 @@ impl<'a> Bands<'a> {
                 if self.layout.space.shaped.contains(&(s.page as u32, self.band, s.column as u32)) {
                     position.resume(s.y - s.before, top, height);
                 }
-                let placed = position.place(height, top, geometry.styles.body.text.leading, s, item.boxed());
+                let placed = position.place(height, top, geometry.styles.body.text.leading, s, held(item));
                 let column = if top == 0. {
                     frame
                 } else {

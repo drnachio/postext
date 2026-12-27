@@ -169,6 +169,8 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
 
 pub(super) fn faces(out: &mut Record, book: &Snapshot, prefix: &str, style: &ParagraphStyle) {
     let t = &style.text;
+    // Emphasis in a slanted heading row stands upright.
+    let slant = prefix != "header" || !t.italic;
     let mut face = |key: &'static str, weight: u16, italic: bool| {
         let key = if prefix.is_empty() {
             format!("{}{}", key[..1].to_lowercase(), &key[1..])
@@ -179,8 +181,8 @@ pub(super) fn faces(out: &mut Record, book: &Snapshot, prefix: &str, style: &Par
     };
     face("FontString", t.weight, t.italic);
     face("BoldFontString", t.bold_weight, t.italic);
-    face("ItalicFontString", t.weight, true);
-    face("BoldItalicFontString", t.bold_weight, true);
+    face("ItalicFontString", t.weight, slant);
+    face("BoldItalicFontString", t.bold_weight, slant);
 }
 
 /// All the words of a caption or of a note have its one colour.
@@ -211,7 +213,8 @@ pub(super) fn caption(
 ) -> Option<(ParagraphStyle, crate::Color)> {
     let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
-    let caption = inked(surrounding(sheet, f).overlay(&settings, &styles.page).ok()?);
+    let mut caption = inked(surrounding(sheet, f).overlay(&settings, &styles.page).ok()?);
+    caption.emphasis = crate::Emphasis::Italic;
     let label = crate::Color::read(&settings["labelColor"], caption.text.color);
     Some((caption, label))
 }
@@ -226,7 +229,10 @@ fn legend(
     let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
     let (caption, label_color) = caption(sheet, f, kind)?;
-    let note = inked(crate::layout::note_style(&settings, &surrounding(sheet, f), &styles.page).ok()?);
+    let mut note = inked(crate::layout::note_style(&settings, &surrounding(sheet, f), &styles.page).ok()?);
+    // The slant of a note is that of its words.
+    note.text.italic = false;
+    note.emphasis = crate::Emphasis::Italic;
     faces(out, sheet.book, "caption", &caption);
     faces(out, sheet.book, "note", &note);
     let ink = caption.text.color;
@@ -319,8 +325,8 @@ pub(super) fn field(
                     Some(Value::Bool(true)) if segment["kind"] == "space" => segment["bold"] = true.into(),
                     _ => bold = segment.get("bold").cloned(),
                 }
-            } else if label > 0 && segment["kind"] == "space" {
-                // After a label, a space has the marks of its passage.
+            } else if (label > 0 || matches!(placed.role, LineRole::Cell(..))) && segment["kind"] == "space" {
+                // After a label or in a cell, a space has the marks of its passage.
                 let mut spans = words.text.iter().flat_map(|t| t.spans.iter());
                 let marks = spans.find(|s| s.range.contains(&at)).map(|s| &s.marks);
                 if marks.is_some_and(|m| m.bold) {
@@ -333,16 +339,21 @@ pub(super) fn field(
             at += segment["text"].as_str().map_or(0, |t| t.utf16_len());
         }
         if !composed && let Some(parts) = fields.get_mut("segments").and_then(Value::as_array_mut) {
-            whole_label(parts);
+            let (homes, count) = whole_label(parts);
+            if homes.len() > count {
+                reorder(fields, &homes);
+            }
         }
     }
     out
 }
 
 /// A label whose signs come from two faces is one word all the same, but not
-/// where its direction turns.
-fn whole_label(parts: &mut Vec<Value>) {
+/// where its direction turns. Returns where each part went and how many are left.
+fn whole_label(parts: &mut Vec<Value>) -> (Vec<usize>, usize) {
+    let mut homes = vec![0; parts.len().min(1)];
     parts.dedup_by(|next, first| {
+        homes.push(homes.last().map_or(0, |n| n + 1));
         let named = |p: &Value| p["captionLabel"] == true && p["kind"] == "text";
         if !named(first) || !named(next) || first["level"] != next["level"] {
             return false;
@@ -351,8 +362,27 @@ fn whole_label(parts: &mut Vec<Value>) {
         let width = first["width"].as_f64().unwrap_or_default() + next["width"].as_f64().unwrap_or_default();
         first["text"] = words.into();
         first["width"] = width.into();
+        if let [.., before, last] = &mut homes[..] {
+            *last = *before;
+        }
         true
     });
+    (homes, parts.len())
+}
+
+/// The order in which the parts of a line are painted, after some were joined.
+fn reorder(line: &mut crate::tree::value::Map, homes: &[usize]) {
+    let Some(old) = line.shift_remove("order") else { return };
+    let places = old.as_array().into_iter().flatten().filter_map(|n| homes.get(n.as_u64()? as usize).copied());
+    let mut order: Vec<usize> = vec![];
+    places.for_each(|n| {
+        if !order.contains(&n) {
+            order.push(n);
+        }
+    });
+    if !order.is_sorted() {
+        line.insert("order", order.into());
+    }
 }
 
 /// The room before an aligned line is no part of it. What goes with its letters
@@ -462,10 +492,12 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &serde_json::Value) ->
     let whole = within(t.bounds);
     out.set("columnEdges", edges(&|r| [r.x, r.right()], whole.x));
     out.set("rowEdges", edges(&|r| [r.y, r.bottom()], whole.y));
+    // They keep their name where the borders are off.
+    let named = (settings["borders"] == false).then(|| settings["rules"].as_str().unwrap_or("grid"));
     out.set(
         "rules",
         match &t.rules {
-            TableRules::None => "none",
+            TableRules::None => named.unwrap_or("none"),
             TableRules::Grid => "grid",
             TableRules::Horizontal => "horizontal",
             TableRules::Outer => "outer",

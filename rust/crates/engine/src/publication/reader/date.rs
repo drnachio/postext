@@ -12,7 +12,10 @@ const AFTER: [&str; 15] =
 /// be read, and then the book declares no date.
 pub(super) fn w3c(value: &str) -> Option<String> {
     let value = value.trim();
-    if exact(value) { Some(value.to_owned()) } else { free(value) }
+    // A number that is no year of four digits, as the 0 of `date: 0000`,
+    // names no date.
+    let number = !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit());
+    if exact(value) { Some(value.to_owned()) } else { free(value).filter(|_| !number) }
 }
 
 fn number(s: &str) -> Option<usize> {
@@ -147,6 +150,8 @@ mod tests {
             "0000",
             "soon",
             "12",
+            "44",
+            "044",
         ] {
             assert_eq!(w3c(none), None, "{none}");
         }

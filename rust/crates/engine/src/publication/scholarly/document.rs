@@ -48,6 +48,12 @@ pub(super) struct Writer<'a> {
     pub heads: BTreeMap<BlockId, Heading>,
     pub heading_keys: BTreeMap<String, BlockId>,
     pub anchors: BTreeMap<String, String>,
+    /// Keys of the anchors that stand at the start of a text.
+    pub marks: BTreeMap<BlockId, Vec<String>>,
+    /// Boxes without any text, which are their own anchor.
+    pub boxes: BTreeMap<String, String>,
+    /// Anchors that a reference or a link names.
+    pub cited: BTreeSet<String>,
     pub formulas: BTreeMap<String, String>,
     pub formula_count: usize,
     pub macros: crate::math::Macros,
@@ -164,6 +170,9 @@ impl<'a> Writer<'a> {
             heads: BTreeMap::new(),
             heading_keys: BTreeMap::new(),
             anchors: BTreeMap::new(),
+            marks: BTreeMap::new(),
+            boxes: BTreeMap::new(),
+            cited: BTreeSet::new(),
             formulas: BTreeMap::new(),
             macros: crate::math::Macros::from_settings(&book.document().config()["math"]["macros"]),
             formula_count: 0,
@@ -203,10 +212,11 @@ impl<'a> Writer<'a> {
         if !self.bits
             && let Some(i) = items.iter().find(|i| i.id.chapter == 0 && !matches!(i.b.kind, BlockKind::Directive(_)))
             && matches!(i.b.kind, BlockKind::Heading(1))
-            && (s(&article["title"]).is_empty() || i.b.text.value.trim() == s(&article["title"]))
+            && (s(&article["title"]).is_empty() || plain(&i.b.text.value) == s(&article["title"]).trim())
         {
             self.title = Some(i.id);
         }
+        self.collect_marks(items);
         let mut sec = 0;
         for i in items {
             self.cancel.check()?;
@@ -223,14 +233,13 @@ impl<'a> Writer<'a> {
                         self.heading_keys.entry(key.into()).or_insert(i.id);
                         self.ids.fresh(key)
                     };
-                    let number = self
-                        .book
-                        .outline
-                        .prefixes
-                        .get(&i.id)
-                        .map_or("", |x| x.trim().trim_end_matches(['.', ':']))
-                        .to_owned();
-                    self.heads.insert(i.id, Heading { xml_id, title: i.b.text.value.to_string(), number });
+                    let outline = &self.book.outline;
+                    let printed = outline.title(i.id, i.b);
+                    // A number can stand for the title on the page.
+                    let own = (!std::ptr::eq(printed, &i.b.text)).then_some(&*printed.value);
+                    let number = own.or_else(|| outline.prefixes.get(&i.id).map(String::as_str)).unwrap_or("").trim();
+                    let number = number.strip_suffix(['.', ':']).unwrap_or(number).to_owned();
+                    self.heads.insert(i.id, Heading { xml_id, title: plain(&i.b.text.value), number });
                 }
                 BlockKind::Math(tex) => {
                     let mut id = None;
@@ -245,15 +254,13 @@ impl<'a> Writer<'a> {
                 BlockKind::Resource(key) => {
                     self.explicit.insert(key.to_string());
                 }
-                BlockKind::Begin(n) if &**n == "callout" && !key.is_empty() => {
-                    self.anchors.entry(key.into()).or_insert_with(|| self.ids.fresh(key));
-                }
                 _ => (),
             }
-            for mark in i.b.annotations.iter().filter(|a| &*a.name == "anchor") {
-                let key = mark.attrs.get("id").map_or(&*mark.label, String::as_str);
-                if !key.is_empty() && !self.heading_keys.contains_key(key) {
-                    self.anchors.entry(key.into()).or_insert_with(|| self.ids.fresh(key));
+            for key in self.marks.get(&i.id).into_iter().flatten() {
+                if !self.heading_keys.contains_key(key) && !self.anchors.contains_key(key) {
+                    // A heading is already the target of its section.
+                    let section = self.heads.get(&i.id).map(|h| h.xml_id.clone());
+                    self.anchors.insert(key.clone(), section.unwrap_or_else(|| self.ids.fresh(key)));
                 }
             }
             for span in i.b.text.spans.iter() {
@@ -263,6 +270,50 @@ impl<'a> Writer<'a> {
             }
         }
         Ok(())
+    }
+    /// Where the anchors stand. The one of a container is on its first text.
+    fn collect_marks(&mut self, items: &[Item<'_>]) {
+        for (n, i) in items.iter().enumerate() {
+            let own = i.b.annotations.iter().filter(|a| &*a.name == "anchor");
+            let own = own.map(|a| a.attrs.get("id").map_or(&*a.label, String::as_str).to_owned());
+            self.marks.entry(i.id).or_default().extend(own.filter(|key| !key.is_empty()));
+            for span in i.b.text.spans.iter() {
+                let key = match &span.role {
+                    Inline::Reference(key) => Some(&**key),
+                    Inline::Citation(raw) => self.sole_key(raw),
+                    _ => None,
+                };
+                if let Some(key) = key.map(str::to_owned) {
+                    self.cited.extend(crate::vdt::reference::unprefixed(&key).map(str::to_owned));
+                    self.cited.insert(key);
+                }
+                self.cited.extend(span.hyperlink().and_then(|h| h.strip_prefix('#')).map(str::to_owned));
+            }
+            let BlockKind::Begin(name) = &i.b.kind else { continue };
+            let key = i.attr("id").trim();
+            if key.is_empty() {
+                continue;
+            }
+            let end = if matches!(&**name, "page" | "composedPage") {
+                super::flow::end_of_group(items, n)
+            } else {
+                items.len()
+            };
+            let host = items[n + 1..end].iter().take_while(|h| h.id.chapter == i.id.chapter).find(|h| {
+                matches!(
+                    h.b.kind,
+                    BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..)
+                )
+            });
+            if let Some(host) = host {
+                self.marks.entry(host.id).or_default().insert(0, key.into());
+            } else if &**name == "callout" {
+                let id = self.ids.fresh(key);
+                self.boxes.insert(key.into(), id.clone());
+                self.anchors.insert(key.into(), id);
+            }
+        }
+        self.marks.retain(|_, keys| !keys.is_empty());
     }
     fn article(&mut self, items: &[Item<'a>], meta: &Value) -> Result<(String, Vec<String>)> {
         let mut parts = Parts::default();
@@ -286,6 +337,10 @@ impl<'a> Writer<'a> {
         let paragraphs = abstract_paragraphs(&inner);
         Ok((xml, paragraphs))
     }
+}
+/// The words of a title on one line, whatever its breaks on the page.
+fn plain(value: &str) -> String {
+    value.replace(['\u{2028}', '\u{fffc}'], " ").split_whitespace().collect::<Vec<_>>().join(" ")
 }
 fn abstract_paragraphs(inner: &str) -> Vec<String> {
     if inner.is_empty() {

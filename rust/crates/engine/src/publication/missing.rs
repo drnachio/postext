@@ -102,9 +102,9 @@ fn on_pages(
 impl Snapshot {
     /// The pictures of these pages whose file the project does not have,
     /// each once, as `missingImage`, and the faces that the words of their
-    /// drawings ask for in vain, as `svgFontUnavailable`. An export reports them itself. This is
-    /// for a program that draws the pages with a [`Rasterizer`](crate::publication::Rasterizer)
-    /// or its own painter.
+    /// drawings ask for in vain, as `svgFontUnavailable`. An export reports
+    /// them itself. This is for a program that draws the pages with the
+    /// `Rasterizer` of the `raster` feature or with its own painter.
     pub fn missing_pictures(&self, pages: impl IntoIterator<Item = usize>) -> Result<Vec<Diagnostic>> {
         on_pages(self, Medium::Screen, pages, &CancellationToken::new())
     }

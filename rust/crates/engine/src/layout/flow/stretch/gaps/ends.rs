@@ -27,6 +27,7 @@ pub(super) fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
             Content::Control(
                 Control::Break { .. }
                 | Control::PageFence
+                | Control::Leaf
                 | Control::Comic { .. }
                 | Control::Sheets(_)
                 | Control::Part(_)

@@ -71,14 +71,19 @@ impl Package {
         self.root.add("2", "metadata/core-properties", "docProps/core.xml")?;
         self.root.add("3", "extended-properties", "docProps/app.xml")?;
         let date = &m.modified;
+        let mut own = String::new();
+        // A name can have a comma of its own.
+        let creators = m.creators.join(if m.creators.iter().any(|c| c.contains(',')) { "; " } else { ", " });
+        for (name, value) in [("title", &m.title), ("creator", &creators), ("language", &m.language)] {
+            if !value.is_empty() {
+                write!(own, "<dc:{name}>{}</dc:{name}>", Xml(value))?;
+            }
+        }
         let core = format!(
-            r#"{DECL}<cp:coreProperties xmlns:cp="{OPC}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>{}</dc:title><dc:creator>{}</dc:creator><dc:language>{}</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">{date}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">{date}</dcterms:modified></cp:coreProperties>"#,
-            Xml(&m.title),
-            Xml(&m.creators.join(", ")),
-            Xml(&m.language)
+            r#"{DECL}<cp:coreProperties xmlns:cp="{OPC}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">{own}<dcterms:created xsi:type="dcterms:W3CDTF">{date}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">{date}</dcterms:modified></cp:coreProperties>"#
         );
         self.add("docProps/core.xml", "application/vnd.openxmlformats-package.core-properties", &core)?;
-        self.add("docProps/app.xml",&format!("{CT}.extended-properties"),&format!(r#"{DECL}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Postext</Application></Properties>"#))
+        self.add("docProps/app.xml",&format!("{CT}.extended-properties"),&format!(r#"{DECL}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Postext</Application><DocSecurity>0</DocSecurity></Properties>"#))
     }
     fn review(&mut self, part: map::MapPart) -> Result<()> {
         self.root.add("4", "custom-properties", "docProps/custom.xml")?;
@@ -132,8 +137,8 @@ impl Writer<'_> {
         if let Some(paper) = &paper {
             self.body.insert_str(0, paper);
         }
-        pkg.add("word/document.xml", &format!("{CT}.wordprocessingml.document.main"), &word("document", &self.body))?;
-        self.body = String::new();
+        let story = std::mem::take(&mut self.body);
+        pkg.add("word/document.xml", &format!("{CT}.wordprocessingml.document.main"), &word("document", &story))?;
         pkg.part("Styles", "styles", "styles.xml", "styles", &styles)?;
         let mut settings = String::new();
         if paper.is_some() {
@@ -145,12 +150,22 @@ impl Writer<'_> {
         if !self.fixed && !self.plain && self.styles.page.mirror {
             settings.push_str("<w:mirrorMargins/>");
         }
-        let hyphenate = !self.plain && !self.fixed && self.styles.body.hyphenate;
+        // Paragraphs that do not divide words say so in their style.
+        let hyphenate = !self.plain && !self.fixed && self.divides();
         write!(settings, r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="{hyphenate}"/>"#)?;
         if !self.fixed && !self.plain && self.slots.parity {
             settings.push_str("<w:evenAndOddHeaders/>");
         }
-        settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#);
+        settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/>"#);
+        // Word fills the pages of the contents and the index when it opens
+        // the file.
+        if [r#"w:val="ptx:toc""#, r#"w:val="ptx:index""#].iter().any(|tag| story.contains(tag)) {
+            settings.push_str(r#"<w:updateFields w:val="true"/>"#);
+        }
+        if !self.notes.is_empty() {
+            settings.push_str(&super::flow::notes(&self.styles, None));
+        }
+        settings.push_str(r#"<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#);
         for name in [
             "overrideTableStyleFontSizeAndJustification",
             "enableOpenTypeFeatures",
@@ -167,7 +182,13 @@ impl Writer<'_> {
         }
         settings.push_str("</w:compat><w:doNotAutoCompressPictures/>");
         pkg.part("Settings", "settings", "settings.xml", "settings", &settings)?;
-        pkg.part("WebSettings", "webSettings", "webSettings.xml", "webSettings", "<w:optimizeForBrowser/>")?;
+        pkg.part(
+            "WebSettings",
+            "webSettings",
+            "webSettings.xml",
+            "webSettings",
+            "<w:optimizeForBrowser/><w:allowPNG/>",
+        )?;
         let mut font_rels = Relationships::default();
         let font_table = self.fonts.take_parts(job.cancel, |i, data| {
             let path = format!("fonts/font{i}.odttf");

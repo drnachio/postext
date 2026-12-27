@@ -64,7 +64,7 @@ pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) 
 }
 pub(crate) use beside::Request;
 #[cfg(feature = "publication")]
-pub(crate) use objects::TableLook;
+pub(crate) use objects::{TableLook, header_rows};
 pub(crate) use objects::{cell_style, note_style, table_settings};
 mod opening;
 mod outline;
@@ -216,8 +216,18 @@ enum Control {
     // Close the current run. Unlike an explicit break, a fence never
     // requests a trailing blank page when nothing follows it.
     PageFence,
-    Comic { fence: usize, spread: bool, text: Option<Arc<[Option<Arc<crate::vdt::ComicText>>]>> },
-    Break { target: PageBreak, force: bool, manual: bool },
+    /// The page of a chapter that prints nothing.
+    Leaf,
+    Comic {
+        fence: usize,
+        spread: bool,
+        text: Option<Arc<[Option<Arc<crate::vdt::ComicText>>]>>,
+    },
+    Break {
+        target: PageBreak,
+        force: bool,
+        manual: bool,
+    },
     Part(Arc<crate::PageStyle>),
     EndPart,
     Number(Numbering),
@@ -230,6 +240,8 @@ struct Run {
     /// The same items at the measure of the wide column, for a page whose
     /// columns differ.
     wide: Vec<Item>,
+    /// And at that of a part page, where it is a third one.
+    parted: Vec<Item>,
     /// Set when the run starts below the head of a page. Its sheets come
     /// with the next one.
     door: Option<Box<measure::Door>>,
@@ -241,8 +253,9 @@ struct Run {
 impl Run {
     /// The same run, without its door.
     fn copy(&self) -> Self {
-        let (styles, items, wide) = (self.styles.clone(), self.items.clone(), self.wide.clone());
-        Self { styles, items, wide, door: None, left: None, broken: self.broken }
+        let (styles, items) = (self.styles.clone(), self.items.clone());
+        let (wide, parted) = (self.wide.clone(), self.parted.clone());
+        Self { styles, items, wide, parted, door: None, left: None, broken: self.broken }
     }
 }
 #[derive(Clone)]
@@ -351,7 +364,7 @@ impl Item {
     fn refused(&self) -> Option<beside::Refusal> {
         match &self.content {
             Content::Display(d) => d.refused,
-            Content::Inset(frame) if frame.floating.is_none() => frame.refused,
+            Content::Inset(frame) => frame.refused,
             _ => None,
         }
     }
@@ -412,6 +425,8 @@ struct Plan<'a> {
     /// Measure what has no measure of its own for the main column of the
     /// page instead of the narrowest one.
     main_measure: bool,
+    /// Then the part page, whatever the columns are.
+    part_measure: bool,
 }
 
 fn index(
@@ -632,6 +647,7 @@ fn compose_pages(
             max_continuations: session.continuations.limit(),
             only: None,
             main_measure: false,
+            part_measure: false,
         };
         parts = previous.and_then(|old| flow::revision::Revision::new(old, &chapters, &outline, &plan));
     }
@@ -655,6 +671,7 @@ fn compose_pages(
             max_continuations: session.continuations.limit(),
             only: None,
             main_measure: false,
+            part_measure: false,
         };
         work.heading_shifted = false;
         work.sheets.clear();

@@ -110,7 +110,7 @@ pub(super) fn label(
     let (bold, italic) = (marks.bold, marks.italic);
     let caps = !style.uppercase && (style.small_caps || marks.small_caps);
     let size = c.size.pixels(style.text.size);
-    if !(0.01..=1e6).contains(&size) {
+    if crate::style::extent(size) != Some(size) {
         return Err(Error::Limit("inline code size"));
     }
     let border = c.border.pixels(size);

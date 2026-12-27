@@ -78,7 +78,7 @@ fn lined(
     cut: impl Fn(&str) -> usize,
 ) -> Text {
     let mut b = Builder::default();
-    let first = range.start;
+    let (first, blank) = (range.start, !range.is_empty());
     for k in range {
         let raw = lines[k].slice(src);
         let cut = cut(raw);
@@ -87,7 +87,12 @@ fn lined(
         }
         b.plain(&raw[cut..], (lines[k].u16_start - start) as usize + cut);
     }
-    b.finish()
+    let text = b.finish();
+    match lines.get(first) {
+        // One line without words has a place, and no line has none.
+        Some(line) if blank && text.value.is_empty() => Text::plain("", (line.u16_start - start) as usize),
+        _ => text,
+    }
 }
 
 const DIGITS: [std::ops::RangeInclusive<char>; 3] = ['0'..='9', '\u{660}'..='\u{669}', '\u{6f0}'..='\u{6f9}'];

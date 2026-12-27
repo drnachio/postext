@@ -1,0 +1,27 @@
+{
+ "kind": "two-columns",
+ "seed": 1,
+ "cases": 200,
+ "equal": 191,
+ "sameLook": 1,
+ "different": 8,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].blocks[].bbox.y differs",
+   "count": 8,
+   "different": 8,
+   "cases": [13, 40, 79, 109, 155, 180, 189, 190],
+   "1.x": "525.72",
+   "native": "508.925"
+  },
+  {
+   "first": ".pages[].columns[].bbox.height differs",
+   "count": 1,
+   "different": 0,
+   "cases": [112],
+   "1.x": "500",
+   "native": "240"
+  }
+ ]
+}

@@ -94,7 +94,7 @@ pub(crate) fn hung<'a>(
             },
             Some("rule") => {
                 let stroke = dim(&e["thickness"], page.dpi, styles.body.text.size, page.dpi / 144.);
-                if e["direction"] == "vertical" {
+                if design::upright(e) {
                     (design::thickness(e, "width", p.width, stroke), p.height.unwrap_or(p.depth))
                 } else {
                     (p.width.unwrap_or(p.room), design::thickness(e, "height", p.height, stroke))

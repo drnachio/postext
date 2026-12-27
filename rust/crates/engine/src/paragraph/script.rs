@@ -7,7 +7,7 @@ use postext_measure::rich::tokenize::{
     doubled_cuts, is_breaking_space_u16, is_letterless_u16, measure_script_text_width, needs_bidi_u16,
     piece_script_u16, word_piece_script_u16,
 };
-use postext_measure::{FaceSlot, FontSpec};
+use postext_measure::{FaceSlot, FontSpec, cjk::classes::is_cjk_code_point};
 
 pub(super) const ARABIC: u32 = u32::from_be_bytes(*b"Arab");
 pub(super) fn tag(code: u8) -> u32 {
@@ -61,10 +61,13 @@ fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
     const TEST: &str = ".,:;!?()[]«»“”‘’'\"-–—/…*%&0123456789";
     let word = TEST.encode_utf16().collect::<Vec<_>>();
     let mut scratch = Vec::with_capacity(word.len() + 2);
+    // The first face answers. A sign that it lacks would take the others to
+    // another face, and the script with it.
+    let own = FontSpec::new(&spec.stack()[..spec.stack().len().min(1)], spec.px, spec.lang_id);
     let (mut lo, mut hi) = (f64::INFINITY, 0_f64);
     for code in [SC_LATN, SC_GREK, SC_CYRL, SC_ARAB] {
         let Some(w) =
-            measure_script_text_width(&mut worker.registry, &mut worker.words, spec, &word, code, false, &mut scratch)
+            measure_script_text_width(&mut worker.registry, &mut worker.words, &own, &word, code, false, &mut scratch)
         else {
             return false;
         };
@@ -228,6 +231,11 @@ pub(super) fn divided(input: &super::Input, unit: super::general::Unit) -> Vec<s
     out
 }
 
+/// Whether a word holds a letter or a mark of the ideographic scripts.
+pub(super) fn ideographic(word: &[u16]) -> bool {
+    char::decode_utf16(word.iter().copied()).flatten().any(|c| is_cjk_code_point(c as u32, false))
+}
+
 pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece, contexts: &mut ScriptResolver<'_>) {
     if !ctx.style.script_context
         || ctx.style.writing.vertical()
@@ -235,6 +243,7 @@ pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Pie
         || piece.units.is_empty()
         || ctx.input.example(piece.units.start).is_some()
         || !is_letterless_u16(&ctx.input.units[piece.units.clone()])
+        || ideographic(&ctx.input.units[piece.units.clone()])
         || !sensitive(worker, &ctx.faces.specs[piece.slot])
     {
         return;

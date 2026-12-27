@@ -85,7 +85,7 @@ impl Contents {
             // A box offers the cuts inside it before the one above it.
             if between
                 && let Content::Inset(frame) = &story[last.item].content
-                && (format.even || format.onward && !frame.grouped())
+                && (format.even || format.onward)
                 && let Some(row) = frame.divide(last.lines.start, last.height - 0.5, format.full)
                 && row > last.lines.start
                 && row < last.lines.end

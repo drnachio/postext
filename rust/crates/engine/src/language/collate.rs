@@ -177,6 +177,8 @@ pub(crate) struct Collator {
     capitals: bool,
     /// Punctuation does not count.
     shifted: bool,
+    /// An alif with a madda files as two of them.
+    madda: bool,
 }
 
 /// What a text files by. Equal letters can still differ in the rest.
@@ -193,8 +195,15 @@ impl Collator {
         let tag = super::tag::normalized(tag);
         let parts = super::tag::parts(&tag);
         let han = han.or((parts.language == "ja").then_some(Han::Kanji));
-        let mut out =
-            Self { han, first: vec![], own: HashMap::new(), marks: HashMap::new(), capitals: false, shifted: false };
+        let mut out = Self {
+            han,
+            first: vec![],
+            own: HashMap::new(),
+            marks: HashMap::new(),
+            capitals: false,
+            shifted: false,
+            madda: parts.language == "ar",
+        };
         let named = |script: &str| {
             root.languages.iter().find(|(key, _)| key.eq_ignore_ascii_case(&format!("{}-{script}", parts.language)))
         };
@@ -252,7 +261,7 @@ impl Collator {
             let at = root.scripts.partition_point(|&(start, _)| start <= class);
             if at > 0 {
                 key.letters.push(self.placed(root.scripts[at - 1].1, w.letter));
-            } else if self.shifted {
+            } else if self.shifted && c.is_none_or(ignored) {
                 return;
             } else {
                 key.letters.push(w.letter);
@@ -285,6 +294,16 @@ impl Collator {
         self.placed(Script::Han, 1 << 40 | ranked.map_or(1 << 36 | code, u64::from))
     }
 
+    /// The place of the two city names that are not read by the first sound
+    /// of their characters: Chongqing and Shenyang.
+    fn name(&self, root: &Root, chars: &[char]) -> Option<u64> {
+        match chars {
+            ['重', '庆', ..] => Some(self.ideograph(root, '虫') + 1),
+            ['沈', '阳', ..] => Some(self.ideograph(root, '沈') - 1),
+            _ => None,
+        }
+    }
+
     fn add(&self, key: &mut Key, chars: &[char], compatible: u16) {
         let root = root();
         let mut i = 0;
@@ -315,7 +334,29 @@ impl Collator {
                 key.cases.push(compatible);
                 continue;
             }
+            if self.han == Some(Han::Pinyin)
+                && let Some(weight) = self.name(root, &chars[i..])
+            {
+                key.letters.push(weight);
+                key.accents.push(COMMON);
+                key.cases.push(compatible);
+                i += 2;
+                continue;
+            }
             i += 1;
+            if self.madda && c == 'آ' {
+                self.add(key, &['ا', 'ا'], compatible);
+                continue;
+            }
+            // The stretch of an Arabic or N'Ko joint does not count.
+            if matches!(c, '\u{640}' | '\u{7fa}') {
+                continue;
+            }
+            let again = if self.han == Some(Han::Kanji) { i.checked_sub(2).map(|n| chars[n]) } else { None };
+            if let Some(kana) = again.and_then(|before| japanese::again(before, c)) {
+                self.add(key, &[kana], compatible);
+                continue;
+            }
             // Thai and Lao write some vowels before the consonant they follow.
             if matches!(c, '\u{e40}'..='\u{e44}' | '\u{ec0}'..='\u{ec4}')
                 && let Some(&next) = chars.get(i).filter(|n| matches!(n, '\u{e01}'..='\u{e2e}' | '\u{e81}'..='\u{eae}'))
@@ -391,6 +432,14 @@ impl Collator {
     pub fn same(&self, a: &str, b: &str) -> bool {
         self.key(a).letters == self.key(b).letters
     }
+}
+
+/// What a language that skips the punctuation skips. A sign such as + counts.
+fn ignored(c: char) -> bool {
+    use unicode_properties::GeneralCategoryGroup as Group;
+    matches!(c.general_category_group(), Group::Punctuation | Group::Separator)
+        || c.is_whitespace()
+        || c.general_category() == Category::ModifierLetter
 }
 
 fn digit(c: char) -> Option<u64> {

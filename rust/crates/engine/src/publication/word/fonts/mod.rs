@@ -4,8 +4,8 @@ mod names;
 mod sfnt;
 
 use super::{Writer, Xml, map};
-use crate::{CancellationToken, Diagnostic, Document, Error, FontFace, FontLibrary, Result, Styles};
-use serde_json::Value;
+use crate::project::cuts::{Cut, matching};
+use crate::{CancellationToken, Diagnostic, Document, Error, FontFace, FontLibrary, Result};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
@@ -70,26 +70,27 @@ fn request(s: &str) -> &str {
     s.split('@').next().unwrap_or(s).trim().trim_matches(['\'', '"'])
 }
 
-fn used(settings: &Value, names: &mut BTreeSet<String>) {
-    match settings {
-        Value::Object(object) => {
-            for (key, v) in object {
-                if (key == "fontFamily" || key.ends_with("FontFamily"))
-                    && let Some(s) = v.as_str()
-                {
-                    names.insert(request(s).to_lowercase());
-                } else if v.is_object() || v.is_array() {
-                    used(v, names);
-                }
-            }
-        }
-        Value::Array(values) => {
-            for v in values {
-                used(v, names);
-            }
-        }
-        _ => (),
+/// The faces that a book sets text in, as 1.x embeds them: every file that
+/// the book carries, those that come with the application, and of any other
+/// family the ones that answer for the weights that the book asks for.
+fn chosen<'a>(doc: &Document, library: &'a FontLibrary, name: &str, cuts: &[Cut]) -> Vec<&'a FontFace> {
+    let own = |f: &&FontFace| f.descriptor().family.eq_ignore_ascii_case(name);
+    let faces: Vec<_> = library.iter().map(|(_, f)| f).filter(own).collect();
+    if doc.fonts().iter().any(|f| f.family.eq_ignore_ascii_case(name)) {
+        return faces;
     }
+    let shipped: Vec<_> = faces.iter().map(|f| (f.descriptor().weight, f.descriptor().italic)).collect();
+    let mut wanted: Vec<Cut> = Vec::new();
+    #[cfg(feature = "bundled-fonts")]
+    if let Ok(bundled) = FontLibrary::bundled() {
+        wanted
+            .extend(bundled.iter().map(|(_, f)| f).filter(own).map(|f| (f.descriptor().weight, f.descriptor().italic)));
+    }
+    wanted.extend(cuts.iter().filter_map(|cut| matching(*cut, &shipped)));
+    let mut seen = BTreeSet::new();
+    wanted.retain(|cut| seen.insert(*cut));
+    let face = |cut: Cut| faces.iter().copied().find(|f| (f.descriptor().weight, f.descriptor().italic) == cut);
+    wanted.into_iter().filter_map(face).collect()
 }
 
 fn placement(name: &str, face: &FontFace, registered: &BTreeSet<String>) -> (String, Slot) {
@@ -143,6 +144,27 @@ impl Plan {
         }
     }
 
+    /// The family that holds the bold or the italic of a face, when the one
+    /// that a style names has no file of it. Word would draw one of its own.
+    pub fn emphasis<'a>(&'a self, family: &'a str, own: (u16, bool), asked: (u16, bool)) -> Option<&'a str> {
+        let base = self.select(family, own.0, own.1);
+        let slot = match (asked.0 > own.0 || base.bold, asked.1) {
+            (false, false) => return None,
+            (true, false) => Slot::Bold,
+            (false, true) => Slot::Italic,
+            (true, true) => Slot::BoldItalic,
+        };
+        let has = |f: &&Family| f.slots.contains_key(&slot);
+        let all = || self.families.iter().filter(|f| f.original.eq_ignore_ascii_case(request(family)));
+        if base.source.is_none() || all().filter(has).any(|f| f.name == base.name) {
+            return None;
+        }
+        let near = |f: &&Family| f.slots[&slot].source.descriptor().weight.abs_diff(asked.0);
+        let found = all().filter(has).min_by_key(near).map(|f| f.name.as_str());
+        let found = found.unwrap_or_else(|| self.select(family, asked.0, asked.1).name);
+        (found != base.name).then_some(found)
+    }
+
     pub fn multiple(&self, name: &str, size: i64, twips: i64) -> Option<i64> {
         let family = self.families.iter().find(|f| f.name == name)?;
         let own = family.slots.first_key_value()?.1.line_em? * size as f64 * 10.;
@@ -184,9 +206,6 @@ impl Plan {
                     Error::Unsupported(why) if why == "restricted" => {
                         ("docx.font.restricted", "outline embedding is restricted")
                     }
-                    Error::Unsupported(why) if why == "preview-print" => {
-                        ("docx.font.preview-print", "preview and print only, omitted from editable review")
-                    }
                     Error::Unsupported(why) if why == "variable" => {
                         ("docx.font.variable", "no static instance of variable font")
                     }
@@ -197,6 +216,11 @@ impl Plan {
                 return Ok(());
             }
         };
+        if !face.embedding().editable {
+            let message =
+                format!("{original} {}: preview and print only, Word does not let it be edited", slot.style());
+            log.push(Diagnostic::info("docx.font.preview-print", message));
+        }
         self.size += bytes.len();
         let i = found.unwrap_or_else(|| {
             let i = self.families.len();
@@ -254,10 +278,9 @@ impl Plan {
 }
 
 impl Writer<'_> {
-    pub(super) fn plan_fonts<'s>(
+    pub(super) fn plan_fonts(
         &mut self,
         doc: &Document,
-        styles: impl IntoIterator<Item = &'s Styles>,
         fonts: Option<&FontLibrary>,
         cancel: &CancellationToken,
     ) -> Result<()> {
@@ -275,60 +298,54 @@ impl Writer<'_> {
             project = doc.resolve_fonts(false, &mut self.warnings, |_| cancel.check())?;
             &project
         };
-        let mut wanted = BTreeSet::new();
-        for styles in styles {
-            used(&styles.settings, &mut wanted);
-        }
         let names = library.iter().map(|(_, f)| f.descriptor().family.to_lowercase()).collect::<BTreeSet<_>>();
         let mut private = BTreeMap::new();
         for f in doc.config()["customFonts"].as_array().into_iter().flatten() {
             if f["redistributable"] == false
                 && let Some(name) = f["name"].as_str()
             {
-                private.insert(name.to_lowercase(), (name, f["fallback"].as_str()));
+                private.insert(name.to_lowercase(), f["fallback"].as_str());
             }
         }
-        let mut withheld = BTreeSet::new();
-        for (_, face) in library.iter() {
+        // The families of the book's own files come first, used or not.
+        let mut asked: Vec<(String, Vec<Cut>)> = Vec::new();
+        let cuts = doc.font_cuts()?;
+        let own = doc.fonts().iter().map(|f| (f.family.to_string(), Vec::new()));
+        for (name, cuts) in own.chain(cuts) {
+            match asked.iter_mut().find(|(known, _)| known.eq_ignore_ascii_case(&name)) {
+                Some((_, known)) => known.extend(cuts),
+                None => asked.push((name, cuts)),
+            }
+        }
+        for (name, cuts) in &asked {
             cancel.check()?;
-            let d = face.descriptor();
-            let key = d.family.to_lowercase();
-            if !wanted.contains(&key) || private.contains_key(&key) {
-                continue;
-            }
-            if !d.redistributable {
-                if withheld.insert(key) {
-                    let message = format!("{} omitted from publication", d.family);
-                    self.warnings.push(Diagnostic::warning("font-withheld", message));
-                }
-                continue;
-            }
-            self.fonts.register(&d.family, face, &names, self.options.max_bytes, &mut self.warnings)?;
-        }
-        for (key, &(family, fallback)) in &private {
-            if !wanted.contains(key) {
-                continue;
-            }
-            let n = self.fonts.size;
-            if let Some(other) = fallback
-                && !private.contains_key(&other.to_lowercase())
-            {
-                for (_, face) in library.iter() {
-                    cancel.check()?;
+            let limit = self.options.max_bytes;
+            let Some(&fallback) = private.get(&name.to_lowercase()) else {
+                let mut withheld = false;
+                for face in chosen(doc, library, name, cuts) {
                     let d = face.descriptor();
-                    if d.redistributable && d.family.eq_ignore_ascii_case(other) {
-                        self.fonts.register(family, face, &names, self.options.max_bytes, &mut self.warnings)?;
+                    if d.redistributable {
+                        self.fonts.register(&d.family, face, &names, limit, &mut self.warnings)?;
+                    } else if !std::mem::replace(&mut withheld, true) {
+                        let message = format!("{} omitted from publication", d.family);
+                        self.warnings.push(Diagnostic::warning("font-withheld", message));
                     }
                 }
+                continue;
+            };
+            let n = self.fonts.size;
+            let fallback = fallback.filter(|other| !private.contains_key(&other.to_lowercase()));
+            for face in fallback.map_or(vec![], |other| chosen(doc, library, other, cuts)) {
+                if face.descriptor().redistributable {
+                    self.fonts.register(name, face, &names, limit, &mut self.warnings)?;
+                }
             }
-            if self.fonts.size > n {
-                self.warnings.push(Diagnostic::warning(
-                    "fontStoodIn",
-                    format!("{family} uses the permitted export fallback {}", fallback.unwrap()),
-                ));
-            } else {
-                self.warnings.push(Diagnostic::warning("fontWithheld", format!("{family} cannot be redistributed")));
-            }
+            self.warnings.push(match fallback.filter(|_| self.fonts.size > n) {
+                Some(other) => {
+                    Diagnostic::warning("fontStoodIn", format!("{name} uses the permitted export fallback {other}"))
+                }
+                None => Diagnostic::warning("fontWithheld", format!("{name} cannot be redistributed")),
+            });
         }
         Ok(())
     }

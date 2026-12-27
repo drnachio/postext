@@ -176,6 +176,27 @@ impl<'a> Look<'a> {
     }
 }
 
+/// Two backslashes that end a word divide the line, as in a caption. As many
+/// letters take their place, so that the ranges hold.
+fn forced(text: &Arc<Text>) -> Arc<Text> {
+    let mut value = String::new();
+    let mut from = 0;
+    for (at, mark) in text.value.match_indices("\\\\") {
+        if text.value[at + 2..].chars().next().is_none_or(char::is_whitespace) {
+            value += &text.value[from..at];
+            value += "\n ";
+            from = at + mark.len();
+        }
+    }
+    if from == 0 {
+        return text.clone();
+    }
+    value += &text.value[from..];
+    let mut broken = (**text).clone();
+    broken.value = value.into();
+    Arc::new(broken)
+}
+
 /// What no line can divide: the words, and each ideograph.
 fn pieces(text: &str) -> impl Iterator<Item = &str> {
     let ideograph = |c: char| {
@@ -362,7 +383,7 @@ impl Setter<'_, '_> {
         let rtl = !vertical && leftward(&text);
         let extent = if vertical { whole.height } else { whole.width };
         let width = spec["width"].as_f64().filter(|w| *w > 0.).map(|w| w * extent);
-        let (set, scale) = look.fit(self.worker, &text, length, &Room { width, vertical, rtl })?;
+        let (set, scale) = look.fit(self.worker, &forced(&text), length, &Room { width, vertical, rtl })?;
         let mut lines = vec![];
         paragraph_lines(&set.paragraph, 0., 0., LineRole::Generated, &mut lines);
         if lines.is_empty() {

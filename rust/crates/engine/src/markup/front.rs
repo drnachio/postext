@@ -1,6 +1,6 @@
 use crate::{Diagnostic, Offset, SourceRange};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 use yaml_rust2::parser::{Event, Parser};
 use yaml_rust2::scanner::TScalarStyle;
 
@@ -23,31 +23,180 @@ fn scalar(raw: String) -> Value {
         _ => (),
     }
     if raw.starts_with(['-', '+', '.']) || raw.starts_with(|c: char| c.is_ascii_digit()) {
-        let clean = raw.replace('_', "");
-        let digits = clean.trim_start_matches(['-', '+']);
-        let sign = if clean.starts_with('-') { -1 } else { 1 };
-        let radix = if let Some(hex) = digits.strip_prefix("0x") {
-            Some((hex, 16))
-        } else if let Some(bin) = digits.strip_prefix("0b") {
-            Some((bin, 2))
-        } else if digits.len() > 1 && digits.starts_with('0') && !digits.contains(['.', 'e', 'E']) {
-            Some((&digits[1..], 8))
-        } else {
-            None
-        };
-        if let Some((digits, radix)) = radix {
-            if let Ok(n) = i64::from_str_radix(digits, radix) {
-                return (sign * n).into();
-            }
-        } else if let Ok(n) = clean.parse::<i64>() {
-            return n.into();
-        } else if let Ok(n) = clean.parse::<f64>()
-            && n.is_finite()
-        {
-            return n.into();
+        if let Some(number) = number(&raw).or_else(|| sexagesimal(&raw)) {
+            return whole(number);
+        }
+        if let Some(day) = timestamp(&raw) {
+            return day.into();
         }
     }
     raw.into()
+}
+
+/// A number as JavaScript keeps it: `1984.0` and `1e3` are whole, and one
+/// without an end says nothing.
+fn whole(n: f64) -> Value {
+    if n.fract() != 0. {
+        return json!(n);
+    }
+    // Its shortest digits, then zeros.
+    format!("{n}").parse::<i64>().map_or(json!(n), Value::from)
+}
+
+/// The numbers of YAML 1.1: decimal, `0x`, `0b`, octal with a leading zero,
+/// and digits parted by `_`.
+fn number(raw: &str) -> Option<f64> {
+    let digits = raw.strip_prefix(['-', '+']).unwrap_or(raw);
+    let sign = if raw.starts_with('-') { -1. } else { 1. };
+    if matches!(digits, ".inf" | ".Inf" | ".INF") || matches!(raw, ".nan" | ".NaN" | ".NAN") {
+        return Some(f64::INFINITY);
+    }
+    let clean = digits.replace('_', "");
+    let counted = |digits: &str, radix: u32| {
+        let value = |n: f64, c: char| Some(n * f64::from(radix) + f64::from(c.to_digit(radix)?));
+        (!digits.is_empty()).then(|| digits.chars().try_fold(0., value))?
+    };
+    let based = if let Some(hex) = clean.strip_prefix("0x") {
+        counted(hex, 16)
+    } else if let Some(bin) = clean.strip_prefix("0b") {
+        counted(bin, 2)
+    } else if digits.len() > 1 && digits.starts_with('0') {
+        counted(&clean[1..], 8)
+    } else {
+        None
+    };
+    let float = clean.contains(['.', 'e', 'E']);
+    let plain = clean.starts_with(|c: char| c.is_ascii_digit())
+        || clean.strip_prefix('.').is_some_and(|c| c.starts_with(|c: char| c.is_ascii_digit()));
+    let decimal = plain && !digits.starts_with('_') && (float || clean.len() == 1 || !clean.starts_with('0'));
+    based.or_else(|| clean.parse::<f64>().ok().filter(|_| decimal)).map(|n| sign * n)
+}
+
+/// `12:30` is a number of base 60 in YAML 1.1.
+fn sexagesimal(raw: &str) -> Option<f64> {
+    let digits = raw.strip_prefix(['-', '+']).unwrap_or(raw);
+    let mut parts = digits.split(':');
+    let first = parts.next().filter(|p| p.starts_with(|c: char| matches!(c, '1'..='9')))?;
+    let mut total = number(first)?;
+    let mut parts = parts.peekable();
+    parts.peek()?;
+    while let Some(part) = parts.next() {
+        let (whole, rest) = part.split_once('.').filter(|_| parts.peek().is_none()).unwrap_or((part, ""));
+        let digits = |s: &str, also: char| s.chars().all(|c| c.is_ascii_digit() || c == also);
+        let value = whole.parse::<f64>().ok().filter(|n| *n < 60. && whole.len() < 3 && digits(whole, '0'))?;
+        let rest = Some(rest).filter(|r| digits(r, '_'))?.replace('_', "");
+        total = total * 60. + value + format!("0.{rest}0").parse::<f64>().ok()?;
+    }
+    Some(if raw.starts_with('-') { -total } else { total })
+}
+
+/// The day in UTC of a date with its time. Every output of 1.x keeps only the
+/// day. A date without a time stays as it is written.
+fn timestamp(raw: &str) -> Option<String> {
+    let digits = |s: &str, most: usize| (1..=most).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit());
+    let field = |s: &str, max: i64| s.parse::<i64>().ok().filter(|n| digits(s, 2) && *n <= max);
+    let (date, time) = raw.split_once(['T', 't', ' ', '\t'])?;
+    let mut date = date.split('-');
+    let year = date.next().filter(|y| y.len() == 4 && digits(y, 4))?.parse::<i64>().ok()?;
+    let (month, day) = (field(date.next()?, 12)?, field(date.next()?, 31)?);
+    if date.next().is_some() || month == 0 || day == 0 {
+        return None;
+    }
+    let time = time.trim_matches([' ', '\t']);
+    let end = time.find(|c: char| !c.is_ascii_digit() && c != ':' && c != '.').unwrap_or(time.len());
+    let (clock, zone) = time.split_at(end);
+    let (clock, part) = clock.split_once('.').unwrap_or((clock, "0"));
+    let mut clock = clock.split(':');
+    let mut next = |max: i64, long: usize| field(clock.next().filter(|s| s.len() >= long)?, max);
+    let (hour, minute, second) = (next(24, 1)?, next(59, 2)?, next(59, 2)?);
+    if clock.next().is_some() || part.is_empty() || !digits(part, part.len()) {
+        return None;
+    }
+    let zone = zone.trim_start_matches([' ', '\t']);
+    let shift = if zone.is_empty() || zone.eq_ignore_ascii_case("z") {
+        0
+    } else {
+        let sign = if zone.starts_with('-') { -1 } else { 1 };
+        let zone = zone.strip_prefix(['+', '-'])?;
+        let (h, m) = zone.split_once(':').unwrap_or((zone, "00"));
+        sign * (field(h, 99)? * 60 + field(m, 99).filter(|_| m.len() == 2)?)
+    };
+    // Days are counted from March, so that a leap day ends its year.
+    let (y, m) = (if month < 3 { year - 1 } else { year }, (month + 9) % 12);
+    let days = 365 * y + y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400) + (153 * m + 2) / 5 + day - 1;
+    let days = days + (hour * 3600 + minute * 60 + second - shift * 60).div_euclid(86_400);
+    let era = days.div_euclid(146_097);
+    let of = days.rem_euclid(146_097);
+    let year = (of - of / 1460 + of / 36_524 - of / 146_096) / 365;
+    let rest = of - (365 * year + year / 4 - year / 100);
+    let month = (5 * rest + 2) / 153;
+    let day = rest - (153 * month + 2) / 5 + 1;
+    let year = year + era * 400 + i64::from(month > 9);
+    let month = if month < 10 { month + 3 } else { month - 9 };
+    (0..=9999).contains(&year).then(|| format!("{year:04}-{month:02}-{day:02}"))
+}
+
+/// The front matter with quotes around each value that begins with a sign of
+/// YAML, as `title: *Emma* revisited` or `author: @ana`. Such a value is text.
+fn literal(source: &str) -> Cow<'_, str> {
+    let blank = |c: char| matches!(c, ' ' | '\t');
+    let indent = |line: &str| line.len() - line.trim_start_matches(blank).len();
+    let mut out = String::new();
+    let mut done = 0;
+    let mut at = 0;
+    // The lines further in than this belong to a value that is open.
+    let mut open = None;
+    let mut lines = source.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        let start = at;
+        at += line.len();
+        let body = line.trim_end();
+        let mut from = indent(body);
+        if body.len() == from || open.is_some_and(|n| from > n) {
+            continue;
+        }
+        open = None;
+        let mut column = from;
+        let mut item = false;
+        while let Some(rest) = body[from..].strip_prefix("- ") {
+            (column, item) = (from, true);
+            from = body.len() - rest.trim_start_matches(blank).len();
+        }
+        let own = &body[from..];
+        let colon = own.match_indices(':').map(|(i, _)| i).find(|i| own[i + 1..].starts_with(blank));
+        if let Some(i) = colon.filter(|_| !own.starts_with(['"', '\'', '[', '{', '#'])) {
+            column = from;
+            from += i + 1 + indent(&own[i + 1..]);
+        } else if !item {
+            continue;
+        }
+        let value = &body[from..];
+        let end = value.match_indices('#').map(|(i, _)| i).find(|&i| value[..i].ends_with(blank));
+        let value = value[..end.unwrap_or(value.len())].trim_end();
+        let folded = |v: &str| v.trim_start_matches(|c: char| matches!(c, '+' | '-' | '1'..='9')).is_empty();
+        let sign = match value.chars().next() {
+            Some('*' | '@' | '\x60' | '%' | '!' | '&') => true,
+            Some('-' | '?') => value.len() == 1 || value[1..].starts_with(blank),
+            Some('|' | '>') if !folded(&value[1..]) => true,
+            Some('|' | '>' | '"' | '\'' | '[' | '{') => {
+                open = Some(column);
+                false
+            }
+            _ => false,
+        };
+        // A value that goes on in the next line, or holds a field, stays.
+        let more = lines.peek().is_some_and(|l| !l.trim().is_empty() && indent(l) > column);
+        if sign && !more && !value.contains(": ") && !value.ends_with(':') {
+            let from = start + from;
+            out.extend([&source[done..from], "'", &value.replace('\'', "''"), "'"]);
+            done = from + value.len();
+        }
+    }
+    if done == 0 {
+        return source.into();
+    }
+    out.push_str(&source[done..]);
+    out.into()
 }
 
 // Drive the event API directly so no alias or include can expand before
@@ -56,7 +205,8 @@ pub(super) fn yaml(text: &str) -> std::result::Result<Value, String> {
     if text.len() > 8 << 20 {
         return Err("metadata exceeds 8 MiB".into());
     }
-    let mut parser = Parser::new_from_str(text);
+    let text = literal(text);
+    let mut parser = Parser::new_from_str(&text);
     let mut stack: Vec<(Value, Option<String>)> = vec![];
     let mut root = None;
     for _ in 0..250_000 {

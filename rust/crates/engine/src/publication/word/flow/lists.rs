@@ -1,6 +1,7 @@
 //! The lists that a book makes of itself: its contents, its indexes, the
 //! works it cites and the terms it defines. Word can make the first two
 //! again, so they are fields whose result is what the book lists.
+use super::super::columns;
 use super::{Block, BlockId, Fragment, Piece, Result, Story, Writer, twips};
 use crate::{
     Inline, ParagraphStyle, SourceRange,
@@ -52,7 +53,7 @@ fn quoted(s: &str) -> String {
 
 /// A term as an entry field has it, where a colon starts a subentry.
 fn term(s: &str) -> String {
-    let plain = crate::Parser::snippet(s, &serde_json::Value::Null).value;
+    let plain = crate::Parser::term(s, &serde_json::Value::Null).value;
     quoted(&plain).replace(':', "\\:")
 }
 
@@ -97,9 +98,7 @@ impl Writer<'_> {
         }
         let sheet = self.sheet(s);
         let page = &sheet.page;
-        let n = page.columns.max(1) as f64;
-        let width = page.content_area(0).width;
-        twips((width - (n - 1.) * page.gutter) / n, page.dpi)
+        twips(columns::measure(page), page.dpi)
     }
 
     /// The type of a paragraph of a list. The style of that name is made of
@@ -118,7 +117,7 @@ impl Writer<'_> {
         if self.plain {
             return Ok(String::new());
         }
-        self.formatted_face(&style.text, style.uppercase, style.small_caps)
+        self.soft_face(&style.text, style.uppercase, style.small_caps)
     }
 
     /// The space around a paragraph and its indents. `first` is where the
@@ -203,11 +202,11 @@ impl Writer<'_> {
         Ok((xml, log))
     }
 
-    fn field(&mut self, tag: &str, field: &Field, mut lines: Vec<Line>, empty: &str) -> Result<()> {
+    fn field(&mut self, (tag, name): (&str, &str), field: &Field, mut lines: Vec<Line>, empty: &str) -> Result<()> {
         if lines.is_empty() {
             lines.push(Line { style: empty.into(), props: String::new(), runs: String::new() });
         }
-        self.control(tag, None)?;
+        self.named_control(tag, name)?;
         let last = lines.len() - 1;
         for (i, line) in lines.iter().enumerate() {
             write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{}"/>{}</w:pPr>"#, line.style, line.props)?;
@@ -277,8 +276,11 @@ impl Writer<'_> {
             if second.is_some() {
                 set.after = 0.;
             }
-            let props = format!("{tabs}{}", self.setting(&set, (first, left)));
             let face = self.face(&row.style)?;
+            // The style has the space of an entry without a second line.
+            let props = format!("{tabs}{}", self.setting(&row.style, (first, left)));
+            self.listed(&style, &name, props, face.clone())?;
+            let props = format!("{tabs}{}", self.setting(&set, (first, left)));
             let (props, face) = self.listed(&style, &name, props, face)?;
             let mut runs = String::new();
             if numbered && self.plain {
@@ -329,7 +331,9 @@ impl Writer<'_> {
                 self.face(&set)?,
             )?;
         }
-        self.field("ptx:toc", &field, lines, empty)
+        self.field(("ptx:toc", "Table of contents"), &field, lines, empty)?;
+        s.section.close(true);
+        Ok(())
     }
 
     fn contents_part(
@@ -372,7 +376,9 @@ impl Writer<'_> {
         for row in s.source.outline.index_rows(s.source.document, b) {
             s.cancel.check()?;
             let parted = row.opens && !lines.is_empty();
-            if let Some(head) = &row.head {
+            // Word heads no entry that starts with a digit or a sign.
+            let lettered = row.text.value.trim_start().chars().next().is_some_and(char::is_alphabetic);
+            if let Some(head) = row.head.as_ref().filter(|_| lettered) {
                 heads = true;
                 let mut set = look.head.clone();
                 (set.before, set.after) = (look.before.0, 0.);
@@ -414,34 +420,43 @@ impl Writer<'_> {
             let face = self.face(&look.style)?;
             self.listed("Index1", "index 1", String::new(), face)?;
         }
-        self.field("ptx:index", &Field { code, locked: false }, lines, "Index1")
+        self.field(("ptx:index", "Index"), &Field { code, locked: false }, lines, "Index1")?;
+        s.section.close(true);
+        Ok(())
     }
 
-    /// The marks of the indexes in a block as fields that are not seen.
+    /// The marks of the indexes in a block as fields that are not seen,
+    /// also those of an index that the book does not print.
     pub(in crate::publication::word) fn index_marks(&self, s: &Story<'_>, id: BlockId) -> Vec<(i64, String)> {
-        let outline = &s.source.outline;
-        let mut out: Vec<_> = outline
-            .index_marks(id)
-            .map(|m| {
-                let path = m.path.iter().map(|t| term(t)).collect::<Vec<_>>().join(":");
-                let mut code = format!(r#"XE "{path}""#);
-                if m.main {
-                    code.push_str(r" \b");
-                }
-                let (see, also) = outline.index_words(m.index).unwrap_or_default();
-                if let Some((word, target)) = m.see.map(|t| (see, t)).or_else(|| m.also.map(|t| (also, t))) {
-                    code += &format!(r#" \t "{}""#, quoted(&format!("{word} {target}")));
-                }
-                if !m.index.is_empty() {
-                    code += &format!(r#" \f "{}""#, quoted(m.index));
-                }
-                let xml = format!(
-                    r#"<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> {} </w:instrText></w:r>{END}"#,
-                    Xml(&code)
-                );
-                (m.at, xml)
-            })
-            .collect();
+        let (doc, chapter) = (s.source.document, &s.source.chapters[id.chapter]);
+        let (Some(b), Some(r)) = (chapter.block(id.index), chapter.range(id.index)) else { return vec![] };
+        let mut out = vec![];
+        for a in b.annotations.iter().filter(|a| a.name.as_ref() == "index") {
+            let path = crate::layout::book_index::path(a, doc.config());
+            if path.is_empty() {
+                continue;
+            }
+            let get = |key: &str| a.attrs.get(key).map(|s| s.trim()).filter(|s| !s.is_empty());
+            let index = get("index").unwrap_or_default();
+            let mut code = format!(r#"XE "{}""#, path.iter().map(|t| term(t)).collect::<Vec<_>>().join(":"));
+            if a.attrs.get("main").is_some_and(|v| v != "false") {
+                code.push_str(r" \b");
+            }
+            let sent = [get("see"), get("seealso")];
+            if let Some(i) = sent.iter().position(Option::is_some) {
+                let [see, also] = s.source.outline.index_words(doc, index);
+                let word = if i == 0 { see } else { also };
+                code += &format!(r#" \t "{}""#, quoted(&format!("{word} {}", sent[i].unwrap_or_default())));
+            }
+            if !index.is_empty() {
+                code += &format!(r#" \f "{}""#, quoted(index));
+            }
+            let xml = format!(
+                r#"<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> {} </w:instrText></w:r>{END}"#,
+                Xml(&code)
+            );
+            out.push((r.start.utf16 as i64 + a.range.start, xml));
+        }
         out.sort_by_key(|m| m.0);
         out
     }
@@ -513,7 +528,7 @@ impl Writer<'_> {
             (known.id, String::new())
         } else {
             let look = crate::layout::glossary_look(&styles, None)?.unwrap_or_else(|| styles.body.clone());
-            let (p, r) = self.named_look(&look, "left")?;
+            let (p, r) = self.named_look(&look, "left", look.hyphenate)?;
             let id = "PostextGlossary";
             (id.to_owned(), self.listed(id, "Postext Glossary", p, r)?.0)
         };

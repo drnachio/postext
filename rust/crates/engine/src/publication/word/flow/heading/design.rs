@@ -216,7 +216,7 @@ impl Writer<'_> {
                         Owner::Heading(h, _) => (h.base.as_str(), h.outline),
                         Owner::Part(..) => ("PostextPart", 0),
                     };
-                    let style = self.design_style(owner.slot(), "title", label, Some(base), e.on)?;
+                    let style = self.design_style(owner.slot(), "title", label, Some(base), e.on, true)?;
                     if moved && props.page.is_empty() {
                         props.page = CONTINUE;
                     }
@@ -233,7 +233,8 @@ impl Writer<'_> {
                 }
                 Content::Label(_) => {
                     let band = open.as_ref().map(|o| sheet.fills[o.fill].bounds);
-                    self.labels(s, owner, &sheet, &elements[i..i + row], (band, room), props)?;
+                    let keep = i + row < elements.len();
+                    self.labels(s, owner, &sheet, &elements[i..i + row], (band, room, keep), props)?;
                 }
                 Content::Image(image) if e.behind => self.backdrop(&sheet, s, image, e.bounds, props.page)?,
                 Content::Image(image) => {

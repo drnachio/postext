@@ -133,7 +133,9 @@ pub(crate) fn same(one: &str, two: &str) -> bool {
 pub(crate) fn undivided(tag: &str) -> bool {
     let tag = normalized(tag);
     let tag = parts(&tag);
+    // Chinese and Japanese in Latin letters have no patterns either.
     tag.rtl()
+        || matches!(tag.language, "zh" | "ja" | "ko")
         || matches!(
             tag.script,
             "hans"

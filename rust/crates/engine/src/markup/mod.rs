@@ -170,6 +170,14 @@ impl Parser {
         item.text
     }
 
+    /// A term of the index. A formula, a reference or a label in it is
+    /// printed as it is written.
+    pub(crate) fn term(raw: &str, config: &Value) -> Text {
+        let mut out = text::Builder::new(raw.len());
+        inline::append_term(&mut out, raw, &Options::snippet(config));
+        out.finish()
+    }
+
     pub(crate) fn balloon(raw: &str) -> (Text, Box<[Isolate]>) {
         let mut item = Block::new(BlockKind::Paragraph, Offset::ZERO);
         let mut options = Options::new(&Value::Null);

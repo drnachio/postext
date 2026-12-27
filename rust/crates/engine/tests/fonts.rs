@@ -443,7 +443,7 @@ fn registration_and_requested_alias_order_invalidate_resolved_coverage() {
     assert!(covered.lines[0].runs.iter().all(|r| r.font == one));
     assert_eq!(covered.lines[0].missing_glyphs(), 0);
     let two = worker.typesetter().register_font("Alias", bytes).unwrap();
-    let bold = worker.typesetter().register_font(FontDescriptor::new("ALIAS").style(700, true), ARABIC).unwrap();
+    let bold = worker.typesetter().register_font(FontDescriptor::new("ALIAS").style(700, false), ARABIC).unwrap();
     assert_eq!(covered, worker.plain(source, &style, 500.).unwrap());
     style.text.fallback = ["Missing", " 'aLIas' ", "Arabic"].map(Arc::from).into();
     let alias = worker.plain(source, &style, 500.).unwrap();
@@ -451,6 +451,7 @@ fn registration_and_requested_alias_order_invalidate_resolved_coverage() {
     worker.clear_cache();
     assert_eq!(alias, worker.plain(source, &style, 500.).unwrap());
     style.text.weight = 600;
+    // Arabic letters stand upright in a slanted text.
     style.text.italic = true;
     let emphatic = worker.plain(source, &style, 500.).unwrap();
     assert!(emphatic.lines[0].runs.iter().all(|r| r.font == bold));
