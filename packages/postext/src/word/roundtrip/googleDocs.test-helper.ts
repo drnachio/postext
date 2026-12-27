@@ -23,7 +23,7 @@
 
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { decodeEntities, escapeXml, parseXml } from '../xml.js';
-import { LOOK_CAPS, LOOK_HIDDEN, styleLooks, type StyleLooks } from './looks.js';
+import { LOOK_CAPS, LOOK_HIDDEN, styleLooks, type StyleLooks } from './reading/looks.js';
 
 const KEPT_STYLE = /^(?:Heading[1-6]|Title|Subtitle)$/;
 

@@ -2,7 +2,7 @@
  * Forced line breaks in body text (#620): the parser reads a backslash at
  * the end of a source line, or `\\` in a line, of a paragraph, a quotation
  * or a list item as `BREAK_PLACEHOLDER` (U+2028), where the measurers end
- * the line (`measure/hardBreaks.ts`). A configuration stored before #620
+ * the line (`measure/breaks/hardBreaks.ts`). A configuration stored before #620
  * (`bodyText.hardLineBreaks: false`) lays such a block out as postext 1.22
  * read it, every backslash printed: the parser keeps that reading on the
  * block (`ContentBlock.literalBreaks`) and {@link literalBreaksFor} puts it

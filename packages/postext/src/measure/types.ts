@@ -257,7 +257,7 @@ export interface MeasureBlockOptions {
   keepBreaks?: BreakTrace;
   /** A line must start at this offset of the paragraph's text (#2275): the
    *  text before it and the text from it on are broken apart, as at a
-   *  forced line break (`measure/hardBreaks.ts`), with no character
+   *  forced line break (`measure/breaks/hardBreaks.ts`), with no character
    *  dropped. A frame that resumes a paragraph another frame began, in
    *  another style, starts at the first word that frame did not set.
    *  Every breaker honours it. Such a measurement is never cached. */

@@ -10,9 +10,9 @@ import { attr, child, children } from '../xml.js';
 import type { BlockView } from './blocks.js';
 import type { SourceEdit } from './edits.js';
 import { escapeTyped, makeKey, splitKey, wrapFlags } from './markup.js';
-import { mathSource } from './math.js';
-import type { AddedParagraph, ReadChar } from './read.js';
-import { OBJECT_CHAR, type ParaProps } from './walk.js';
+import { mathSource } from './math/math.js';
+import type { AddedParagraph, ReadChar } from './reading/read.js';
+import { OBJECT_CHAR, type ParaProps } from './reading/walk.js';
 
 interface StyleInfo {
   name: string;

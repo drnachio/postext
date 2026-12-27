@@ -2,15 +2,14 @@
  "$comment": "Files and directories still over the limits of scripts/source-size.mjs (#1276), with their size. CI fails when one grows or a new one appears; shrink this list, never grow it.",
  "files": {
   "packages/postext-folio/src/pageFlip.ts": 2120,
-  "packages/postext/src/exercises/runtime.ts": 1657,
-  "packages/postext-epub/src/reflowable/walk.ts": 1603,
-  "packages/postext/src/exercises/expand.ts": 1210,
-  "packages/postext-sandbox/src/sidebar/sections/callouts/CalloutStylesSection/CalloutStyleCard.tsx": 1068,
-  "packages/postext-sandbox/src/sidebar/sections/headings/HeadingStylesSection/HeadingStyleCard.tsx": 889,
+  "packages/postext/src/exercises/runtime.ts": 1650,
+  "packages/postext-epub/src/reflowable/walk.ts": 1583,
+  "packages/postext/src/exercises/expand.ts": 1184,
+  "packages/postext-sandbox/src/sidebar/sections/callouts/CalloutStylesSection/CalloutStyleCard.tsx": 1067,
+  "packages/postext-sandbox/src/sidebar/sections/headings/HeadingStylesSection/HeadingStyleCard.tsx": 888,
   "packages/postext/src/index.ts": 859,
   "packages/postext-sandbox/src/sidebar/sections/running/HeaderFooterSection/TextElementEditor.tsx": 824,
-  "packages/postext-epub/src/reflowable/xhtml.ts": 807,
-  "packages/postext-sandbox/src/sidebar/sections/writing/CjkSection.tsx": 750,
+  "packages/postext-sandbox/src/sidebar/sections/writing/CjkSection.tsx": 748,
   "packages/postext-sandbox/src/sidebar/sections/text/CodeStyleSection.tsx": 709
  },
  "dirs": {}

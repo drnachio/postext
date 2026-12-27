@@ -1,0 +1,108 @@
+// The module a session runs on and what its build can do.
+import type { Format } from './primitives.js';
+
+/** The transport is identical for a supplied WASM instance and N-API add-on. */
+export interface SessionABI {
+  readonly memory: { readonly buffer: ArrayBuffer };
+  px_version(): number;
+  px_new(): number;
+  px_close(handle: number): number;
+  px_prepare(handle: number, size: number): number;
+  px_call(handle: number, headerBytes: number): number;
+  px_len(handle: number): number;
+  px_data(handle: number): number;
+}
+
+/** Counts in a validated, retained PVDT v1 document. */
+export interface CompactInfo {
+  /** Only valid in the creating session until close or successful replacement. */
+  archive: number;
+  version: 1;
+  checksum: boolean;
+  byteLength: number;
+  stringCount: number;
+  f64Count: number;
+  deltaIntCount: number;
+  pages: number;
+  blocks: number;
+}
+export interface Capabilities {
+  /** Select CSS weight order or the nearest static cut when opening a document. */
+  fontMatching?: boolean;
+  /** Supports independent, retained PVDT queries when present. */
+  compactVdt?: 1;
+  /** `documentTree` and `pageTree` are available. */
+  documentTree?: boolean;
+  /** `treeChanges` writes only the pages that changed since a reading. */
+  treeChanges?: boolean;
+  /** A session can close its document and open another one. */
+  closeDocument?: boolean;
+  /** True if this build can open IDML without a host converter. */
+  idmlImport?: boolean;
+  /** Named module queries, placed modules and continuation mark reservations. */
+  composedModules?: boolean;
+  /** Generated contents rows include their source and the current destination. */
+  contentsEntries?: boolean;
+  /** Optional page design projection and section reading roles. */
+  pageDesigns?: boolean;
+  /** Review design text by configuration owner. */
+  contentInConfig?: boolean;
+  /** First mentions, printed caption labels and the origin of moved resources. */
+  mediaNotices?: boolean;
+  /** Read Markdown conversions and empty captions on demand. */
+  contentNotices?: boolean;
+  /** Pictures cut in nine whose insets do not fit. */
+  sliceNotices?: boolean;
+  /** Composed pages without a folio or a running head that their siblings draw. */
+  furnitureNotices?: boolean;
+  /** Frames that cover each other or run past what holds them, and decoration over their words. */
+  overlapNotices?: boolean;
+  /** Callout overflow diagnostics include the column and excess in layout pixels. */
+  calloutOverflow?: boolean;
+  /** Inspect apparent directives and embeds printed as literal text. */
+  markupNotices?: boolean;
+  /** Findings of the lines, names, written forms, contents and settings. */
+  textNotices?: boolean;
+  /** Inspect one video without loading any playback bytes. */
+  videoArtwork?: boolean;
+  /** Check compact project media declarations during open. */
+  bundleMedia?: boolean;
+  /** Query fitted frame lettering without loading the complete page. */
+  frameText?: boolean;
+  /** Callout geometry, title and label lines and authored field addresses. */
+  calloutFields?: boolean;
+  /** Group geometry and revision-scoped columnNotices are available. */
+  columnGroups?: boolean;
+  /** Reserved side slots and typed side-column configuration diagnostics. */
+  sideColumns?: boolean;
+  /** Detached initials, opening decisions, previews and font fallback selection. */
+  paragraphOpenings?: boolean;
+  /** Targeted tab queries, glyph detail and unplaced field previews. */
+  tabStops?: boolean;
+  /** Ruby bases, shaped pronunciations and speculative reading geometry. */
+  rubyReadings?: boolean;
+  /** Positioned predictions, code frames and vertical typography on detailed lines. */
+  previewGlyphs?: boolean;
+  /** Named target queries can return the placed fragment and its printed folio. */
+  referencePlacement?: boolean;
+  /** Authored link targets on detailed glyph runs, including predictions. */
+  runLinks?: boolean;
+  /** Logical text for labels, formulas and swatches in detailed lines. */
+  accessibleObjects?: boolean;
+  /** Typed word cuts, indexed findings and opt-in content review. */
+  wordDivisions?: boolean;
+  /** Inspect unrecognized settings before loading fonts or composing. */
+  unknownConfigKeys?: boolean;
+  /** Insertion point inside an editable block. */
+  caretAt?: boolean;
+  version: number;
+  /** Exposes equation runs and the targeted MathML operation. */
+  equations?: boolean;
+  formats: Format[];
+  /** These formats can be exported immediately after open(). */
+  manuscriptFormats?: Format[];
+  maxHeader: number;
+  maxInput: number;
+  bundledFonts: boolean;
+  pressProfiles: boolean;
+}

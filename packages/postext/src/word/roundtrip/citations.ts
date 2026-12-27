@@ -12,7 +12,7 @@ import { affixSpans, extractInlineCitations } from '../../parse/citations.js';
 import type { BlockAtom, BlockView } from './blocks.js';
 import { diffText, type Hunk } from './diff.js';
 import type { SourceEdit } from './edits.js';
-import { OBJECT_CHAR, PARA_CHAR } from './walk.js';
+import { OBJECT_CHAR, PARA_CHAR } from './reading/walk.js';
 
 /** Atoms whose text the citation processor prints. */
 export const CITATION_ATOMS: ReadonlySet<string> = new Set(['citation', 'citation-note']);

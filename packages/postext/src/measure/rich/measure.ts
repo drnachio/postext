@@ -1,6 +1,6 @@
 // The entry points measureRichBlock and measureRichSnippet, and
 // measureRichText breaking the tokens into lines (#1276: split out of rich.ts).
-import { FORCED_BREAK, measureForcedBreaks } from '../hardBreaks.js';
+import { FORCED_BREAK, measureForcedBreaks } from '../breaks/hardBreaks.js';
 import { measureGivenBreaks } from '../breaks/givenBreaks.js';
 import { placeTab } from '../tabs.js';
 import { type VDTLineSegment, type VDTLine, createBoundingBox } from '../../vdt.js';
@@ -9,7 +9,7 @@ import type { InlineSpan } from '../../parse/index.js';
 import { richTokensToItems, computeBreakpoints, reconstructRichLines } from '../../knuthPlass/index.js';
 import { type MeasureBlockOptions, type MeasuredBlock, lineStartAt, lineWidthAt, lineWidthFunction, uniformMeasureFrom, markInsetLines } from '../types.js';
 import { normalSpaceWidthFor, measureTextWidth, cleanSoftHyphens } from '../canvas.js';
-import { isRuntLastLine } from '../runts.js';
+import { isRuntLastLine } from '../breaks/runts.js';
 import { hasOverfullLine } from '../plain.js';
 import { justifiedSpaceRatios } from '../spaceRatios.js';
 import { trimChipLineEdges } from '../chipEdges.js';
@@ -106,7 +106,7 @@ function measureRichText(
   }
   // Forced line breaks (#620): the text between two of them is broken on
   // its own, by whichever breaker sets it, and the pieces stacked
-  // (`measure/hardBreaks.ts`); a line that must start at an offset
+  // (`measure/breaks/hardBreaks.ts`); a line that must start at an offset
   // (`options.breakAt`, #2275) is one more such break.
   if (plainText.includes(FORCED_BREAK) || options?.breakAt !== undefined) {
     return measureForcedBreaks(spans, maxWidthPx, lineHeightPx, options, (piece, opts) =>

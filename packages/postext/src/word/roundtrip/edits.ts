@@ -7,12 +7,12 @@
 
 import type { FragmentTarget } from '../anchors/types.js';
 import { diffText, type Hunk } from './diff.js';
-import type { DirectiveField } from './directiveFields.js';
+import type { DirectiveField } from './fields/directiveFields.js';
 import type { BlockView } from './blocks.js';
 import { escapeTyped, markupDeletable, splitKey, widenOverDelimiters, wrapFlags } from './markup.js';
-import { keepTag, mathUnchanged, mathSource } from './math.js';
+import { keepTag, mathUnchanged, mathSource } from './math/math.js';
 import { citationEdits } from './citations.js';
-import { isHolderChar, OBJECT_CHAR, PARA_CHAR } from './walk.js';
+import { isHolderChar, OBJECT_CHAR, PARA_CHAR } from './reading/walk.js';
 
 export interface SourceEdit {
   target: FragmentTarget;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyHunks, diffText, mapThrough } from './diff.js';
 import { markupDeletable, stripFlag, widenOverDelimiters, escapeTyped } from './markup.js';
-import { mathUnchanged, normalizeTex } from './math.js';
+import { mathUnchanged, normalizeTex } from './math/math.js';
 
 function rng(seed: number): () => number {
   let s = seed >>> 0;

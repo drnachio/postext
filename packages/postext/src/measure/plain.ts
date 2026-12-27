@@ -7,7 +7,7 @@ import { pretextSegmentsToItems, computeBreakpoints, reconstructPretextLines, ha
 import { type MeasureBlockOptions, type MeasuredBlock, lineStartAt, maxLineIndent, maxLineInset, SOFT_HYPHEN, lineWidthFunction, uniformMeasureFrom, markInsetLines, lineWidthAt } from './types.js';
 import { withLineEndHyphen, endsInsideGeminate, GEMINATE_DOT } from './geminate.js';
 import { normalSpaceWidthFor, cleanSoftHyphens, measureTextWidth } from './canvas.js';
-import { isRuntLastLine } from './runts.js';
+import { isRuntLastLine } from './breaks/runts.js';
 import { isBlankBody } from './spaces.js';
 import { justifiedSpaceRatios } from './spaceRatios.js';
 import { measureRichBlock } from './rich.js';
@@ -116,7 +116,7 @@ export function measureBlock(
   }
 
   // A forced line break (#620): the word-by-word breaker breaks the text
-  // between two of them on its own (`measure/hardBreaks.ts`).
+  // between two of them on its own (`measure/breaks/hardBreaks.ts`).
   if (hasForcedBreak) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }

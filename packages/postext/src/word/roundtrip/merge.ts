@@ -4,9 +4,9 @@
 // region changed on both sides is a conflict. Then the edits of one text
 // are applied from the end backwards.
 
-import { checkDirectiveEdits, directiveFields, sameDirective, type DirectiveField } from './directiveFields.js';
+import { checkDirectiveEdits, directiveFields, sameDirective, type DirectiveField } from './fields/directiveFields.js';
 import { diffText, mapThrough, type Hunk } from './diff.js';
-import { headingFields } from './headingField.js';
+import { headingFields } from './fields/headingField.js';
 import type { SourceEdit } from './edits.js';
 
 export interface PlacedEdit {

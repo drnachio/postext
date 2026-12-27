@@ -6,7 +6,8 @@ import type { BoundingBox } from '../../../vdt/document.js';
 import type { SlotLayoutExtras } from './slotLayout.js';
 import type { ResolvedPageTemplate } from '../../../composed/types.js';
 import type { ResolvedDesignSlot } from '../../../types/designElements.js';
-import type { VDTBlock, VDTColumn } from '../../../vdt/blocks.js';
+import type { VDTBlock } from '../../../vdt/blocks.js';
+import type { VDTColumn } from '../../../vdt/columns.js';
 
 /** How a step ends its turn of the loop: as `continue` or `break` would, or
  *  by falling through to the next step (undefined). */

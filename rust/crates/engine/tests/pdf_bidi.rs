@@ -208,6 +208,7 @@ fn a_tag_that_is_no_language_is_not_written() {
 }
 
 #[test]
+#[cfg(feature = "raster")]
 fn a_picture_of_a_design_without_a_description_is_an_artifact() {
     let own = || {
         json!({"pdfGeneration": {"conformance": ["pdfua-1"]},
@@ -229,6 +230,7 @@ fn a_picture_of_a_design_without_a_description_is_an_artifact() {
 }
 
 #[test]
+#[cfg(feature = "raster")]
 fn every_row_of_a_list_of_figures_refers_to_its_place() {
     let own = json!({"pdfGeneration": {"conformance": ["pdfua-2"]}});
     let more = [json!({"id":"hive","typeId":"figure","kind":"svg","createdAt":0,"updatedAt":0,"caption":"The hive",

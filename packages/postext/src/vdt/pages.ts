@@ -3,7 +3,8 @@
 // (#1276: split out of vdt.ts).
 import type { PageRole, FolioPaperConfig } from '../types.js';
 import type { NumeralStyle } from '../numerals/numbering.js';
-import type { VDTColumn, VDTBlock, VDTFootnoteArea } from './blocks.js';
+import type { VDTBlock } from './blocks.js';
+import type { VDTColumn, VDTFootnoteArea } from './columns.js';
 import type { VDTDesignSlot, VDTPathCommand } from './design.js';
 import type { BoundingBox } from './document.js';
 import type { VDTFlowFrame } from './flowFrames.js';

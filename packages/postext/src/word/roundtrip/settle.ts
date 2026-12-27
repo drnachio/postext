@@ -9,7 +9,7 @@
 
 import type { BlockView } from './blocks.js';
 import { diffText } from './diff.js';
-import { LOOK_CAPS, LOOK_HIDDEN } from './looks.js';
+import { LOOK_CAPS, LOOK_HIDDEN } from './reading/looks.js';
 import { FLAG_ORDER, makeKey, splitKey } from './markup.js';
 
 /** The format flags of a look (its letters without capitals and hidden). */

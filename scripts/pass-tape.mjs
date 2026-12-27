@@ -59,6 +59,8 @@ export const FIXED = {
   'pass/lines/listSpacing.ts:items': 'local to one call of planListSpacingShrink',
   'pass/lines/listSpacing.ts:fromSpacing': 'local to one call of planListSpacingShrink',
   'pass/lines/listSpacing.ts:placed': 'local to one call of planListSpacingShrink',
+  'pass/notes/continuation.ts:pieces': 'local to one call of takeNoteRows',
+  'pass/notes/continuation.ts:height': 'local to one call of takeNoteRows',
   // Made once the blocks are placed.
   'pass/setup/passFinish.ts:unplaced': 'made by the pass finish',
   'pass/setup/passFinish.ts:incorporated': 'made by the pass finish',

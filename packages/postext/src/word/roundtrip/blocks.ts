@@ -4,14 +4,14 @@
 // break (a word hyphenated into the next text box) is one hunk.
 
 import type { FragmentTarget, MapFragment } from '../anchors/types.js';
-import type { ReadChar, ReadFragment } from './read.js';
+import type { ReadChar, ReadFragment } from './reading/read.js';
 import { markdownOf } from './added.js';
 import { makeKey } from './markup.js';
-import { fixedTitle, directiveFields, directiveProperty, type DirectiveField } from './directiveFields.js';
-import { headingFields, type HeadingField } from './headingField.js';
+import { fixedTitle, directiveFields, directiveProperty, type DirectiveField } from './fields/directiveFields.js';
+import { headingFields, type HeadingField } from './fields/headingField.js';
 import { FixedEmphasis } from './fixedEmphasis.js';
 import { protectStatement } from './statement.js';
-import { PARA_CHAR } from './walk.js';
+import { PARA_CHAR } from './reading/walk.js';
 
 export interface BlockAtom {
   /** Extent in the exported text. */

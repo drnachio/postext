@@ -26,7 +26,7 @@ import { sliceSpan } from '../../parse/links.js';
 import type { VDTLine, VDTLineSegment } from '../../vdt.js';
 import type { MeasureBlockOptions, MeasuredBlock } from '../types.js';
 import { lineIndentAt, lineWidthAt } from '../types.js';
-import { pieceOptions } from '../hardBreaks.js';
+import { pieceOptions } from './hardBreaks.js';
 import { justifiedSpaceRatios } from '../spaceRatios.js';
 import { adjustLine } from '../../knuthPlass/breakpoints/adjust.js';
 import { trackSegments } from '../../knuthPlass/tracking.js';

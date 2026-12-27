@@ -1,19 +1,13 @@
-// Footnotes and sidenotes: their measures, the room the flow reserves for
-// them, chapter-end notes and setting them in their columns.
+// Footnotes and sidenotes: their measures and the room the flow reserves for
+// them. Chapter-end notes and setting notes in their columns are in notes/.
 // Part of the placement pass (pass.ts), split out of it in #1276.
 import { BuildCancelledError } from '../passTypes.js';
 import { type DropCapNote, type BlockMeasureContext, type MeasuredContentBlock, measureContentBlock } from '../../blocks/measureContentBlock.js';
 import { resolveParagraphStyle, type BlockStyle } from '../../styles.js';
 import { footnoteParagraphStyle, noteContentBlock, noteNumberPositionOf, footnoteIdsOfLines, type FootnoteNumbering } from '../../references/footnotes.js';
 import { dimensionToPx } from '../../../units.js';
-import { lineBaselineOffset } from '../../../measure/vertical.js';
-import { type VDTColumn, type VDTPage, type VDTLine, type VDTBlock, createBoundingBox, createVDTBlock, type ResolvedConfig, type VDTDocument } from '../../../vdt.js';
-import { createPageWithColumns, nextFlowColumn, resetLinePositions, type PlacementCursor } from '../../blocks/placement.js';
-import { trueBottom } from '../../floats/floatSlots.js';
-import { uncapBand } from '../../columns/bandCaps.js';
-import { applyStyleAttrs } from '../../blocks/buildHelpers.js';
-import { raggedLooseLines } from '../../text/raggedLines.js';
-import { resolvedDirection } from '../../config.js';
+import { type VDTColumn, type VDTPage, type VDTLine, type VDTBlock, type ResolvedConfig, type VDTDocument } from '../../../vdt.js';
+import { createPageWithColumns, nextFlowColumn, type PlacementCursor } from '../../blocks/placement.js';
 import type { MeasurementCache } from '../../../measure/index.js';
 import type { HeadingLevelResolver } from '../../sections/headingStyles.js';
 import type { CaptionCitations } from '../../references/citations.js';
@@ -24,8 +18,9 @@ import type { ResourceNumberingMap } from '../../resources/resourceNumbering.js'
 import type { OrderedListMetrics } from '../../text/lists.js';
 import type { PassState } from './state.js';
 import { passTape } from '../passTape.js';
-import { standsAsMade } from '../passMade.js';
-import { type NotePiece, type NoteQueue, remainingNotes, takeNoteRows } from './noteContinuation.js';
+import { type NotePiece, type NoteQueue, remainingNotes, takeNoteRows } from './notes/continuation.js';
+import { createChapterEndNotes } from './notes/chapterEnd.js';
+import { type ColumnNotes, createNoteSetting } from './notes/setting.js';
 
 /** What createNotes takes from the pass. */
 export interface NotesDeps {
@@ -160,7 +155,7 @@ export function createNotes(deps: NotesDeps) {
     Math.max(1, measureNote(id, width)?.measured.lines.length ?? 1) * noteStyle.lineHeightPx;
   /** The notes of a column: ids in order, and the room reserved for them,
    *  one slot per reservation (page coordinates). */
-  const columnNotesOf = new Map<VDTColumn, { ids: string[]; pieces?: Map<string, NotePiece>; slots: { top: number; height: number; ids: string[] }[] }>();
+  const columnNotesOf = new Map<VDTColumn, ColumnNotes>();
   const columnOfNotes = new Map<VDTColumn, VDTPage>();
   /** Height `ids` (not yet set) add to `col`'s foot: the separator zone
    *  when the column has no note yet, the notes and the gaps between. */
@@ -468,155 +463,11 @@ export function createNotes(deps: NotesDeps) {
     doc.pages.push(next);
     if (next.columns[0]) reserveNotes(next, next.columns[0], ids, anchor);
   };
-  /** `chapterEnd`: move the run of note paragraphs that closes a column
-   *  down to the column's true foot (under a band cap's cut, above any
-   *  bottom float band). */
-  const dropChapterEndNotes = (): void => {
-    for (const page of doc.pages) {
-      // A page kept from the build before has its notes where they go.
-      if (standsAsMade(page)) continue;
-      for (const col of page.columns) {
-        const blocks = col.blocks;
-        let first = blocks.length;
-        while (first > 0 && blocks[first - 1]!.footnoteNote !== undefined) first--;
-        if (first === blocks.length) continue;
-        const run = blocks.slice(first);
-        const last = run[run.length - 1]!;
-        const lastLine = last.lines[last.lines.length - 1];
-        const foot = lastLine ? lastLine.bbox.y + lastLine.bbox.height : last.bbox.y + last.bbox.height;
-        const d = trueBottom(col, uncappedBottoms) - foot;
-        if (d < 0.5) continue;
-        // A column of a band cut level (the closing band's trailing cap)
-        // takes its true foot back: the notes stand under the cut, and the
-        // column's box must still hold them, or the renderers clip them
-        // and the cap reads as one that ran past its cut and is dropped,
-        // leaving the band uneven (#1363). Its text stays where the cut
-        // set it.
-        if (uncappedBottoms.has(col)) uncapBand([col], uncappedBottoms);
-        for (const b of run) {
-          b.bbox = createBoundingBox(b.bbox.x, b.bbox.y + d, b.bbox.width, b.bbox.height);
-          for (const line of b.lines) {
-            line.bbox = createBoundingBox(line.bbox.x, line.bbox.y + d, line.bbox.width, line.bbox.height);
-            line.baseline += d;
-          }
-        }
-      }
-    }
-  };
-  /** `chapterEnd`: the separator rule over the notes of each column, set
-   *  in the space above them (`spaceBelowRule` over the first note). */
-  const ruleChapterEndNotes = (): void => {
-    const sep = resolved.footnotes.separator;
-    if (!sep.enabled || sep.width <= 0 || noteRulePx <= 0) return;
-    const color = sep.color?.hex ?? resolved.footnotes.color?.hex ?? bodyStyle.color;
-    for (const page of doc.pages) {
-      if (standsAsMade(page)) continue;
-      for (const col of page.columns) {
-        const at = col.blocks.findIndex((b, i) => b.footnoteNote !== undefined && col.blocks[i - 1]?.footnoteNote === undefined);
-        if (at < 0) continue;
-        const notes = col.blocks.slice(at).filter((b) => b.footnoteNote !== undefined);
-        const firstLine = notes[0]!.lines[0];
-        if (!firstLine) continue;
-        const top = firstLine.bbox.y - noteSpaceBelowRulePx - noteRulePx;
-        const last = notes[notes.length - 1]!;
-        (page.footnoteAreas ??= []).push({
-          columnIndex: col.index,
-          bbox: createBoundingBox(col.bbox.x, top, col.bbox.width, last.bbox.y + last.bbox.height - top),
-          noteIds: notes.map((b) => b.footnoteNote!),
-          rule: { x: col.bbox.x, y: top + noteRulePx / 2, width: col.bbox.width * sep.width, lineWidthPx: noteRulePx, color },
-        });
-      }
-    }
-  };
+  const { dropChapterEndNotes, ruleChapterEndNotes } = createChapterEndNotes({ doc, resolved, bodyStyle, uncappedBottoms, noteRulePx, noteSpaceBelowRulePx });
   /** Content index of the block citing each note (reading order). */
   const noteAnchor = new Map<string, number>();
   passTape().track('notes', { calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, placedNotes, columnNotesOf, columnOfNotes, spreadDeferred, pendingNotes, pendingCiter, noteAnchor, carry });
-  /** Set the notes in the room reserved for them: the reservations of a
-   *  column that touch (the usual case) make one stack in citation order
-   *  under the separator; a float band set between two leaves each its own
-   *  room. */
-  const setColumnNotes = (): void => {
-    for (const [col, entry] of columnNotesOf) {
-      const page = columnOfNotes.get(col)!;
-      // A page kept from the build before has its notes (#1639).
-      if (standsAsMade(page)) continue;
-      const regions: { top: number; bottom: number; ids: string[] }[] = [];
-      for (const slot of entry.slots) {
-        const last = regions[regions.length - 1];
-        if (last && Math.abs(slot.top + slot.height - last.top) < 0.5) {
-          last.top = slot.top;
-          last.ids.push(...slot.ids);
-        } else {
-          regions.push({ top: slot.top, bottom: slot.top + slot.height, ids: [...slot.ids] });
-        }
-      }
-      const x = col.bbox.x;
-      const width = col.bbox.width;
-      regions.forEach((region, r) => {
-        let y = region.top;
-        if (r === 0) {
-          const sep = resolved.footnotes.separator;
-          const rule = sep.enabled && sep.width > 0 && noteRulePx > 0
-            ? {
-                x,
-                y: y + noteSpaceAbovePx + noteRulePx / 2,
-                width: width * sep.width,
-                lineWidthPx: noteRulePx,
-                color: sep.color?.hex ?? noteStyle.color,
-              }
-            : undefined;
-          (page.footnoteAreas ??= []).push({
-            columnIndex: col.index,
-            bbox: createBoundingBox(x, region.top, width, region.bottom - region.top),
-            noteIds: entry.ids,
-            ...(rule ? { rule } : {}),
-          });
-          y += noteHeadPx;
-        }
-        region.ids.forEach((id, i) => {
-          if (r > 0 || i > 0) y += noteGapPx;
-          const piece = entry.pieces?.get(id);
-          const m = measureNote(id, piece?.width ?? width);
-          if (!m) return;
-          const name = piece?.from ? `fnc-${piece.from}-${id}` : `fn-${id}`;
-          const blk = createVDTBlock(name, 'paragraph', noteStyle.fontString, noteStyle.color, noteStyle.textAlign);
-          applyStyleAttrs(blk, noteStyle);
-          // The tracking the note was measured with (a runt taken up by
-          // setting it one line shorter, #662): painted with it too.
-          if (m.letterSpacingPx !== undefined) blk.letterSpacing = m.letterSpacingPx;
-          if (m.runtTracking !== undefined) blk.runtFix = { tracking: m.runtTracking };
-          const lines = piece ? m.measured.lines.slice(piece.from, piece.end) : m.measured.lines;
-          // Subtracting a far-away measured row from its baseline can lose
-          // precision. Translate the font axis once at its actual position.
-          const axis = piece && lineBaselineOffset(noteStyle.lineHeightPx, noteStyle.fontString);
-          blk.lines = resetLinePositions(raggedLooseLines(lines, noteStyle.textAlign), noteStyle.lineHeightPx).map((line) => ({
-            ...line,
-            bbox: createBoundingBox(line.bbox.x + x, line.bbox.y + y, line.bbox.width, line.bbox.height),
-            ...(line.measure ? { measure: { ...line.measure, x: line.measure.x + x } } : {}),
-            baseline: axis === undefined ? line.baseline + y : (line.bbox.y + y) + axis,
-          }));
-          const h = blk.lines.length * noteStyle.lineHeightPx;
-          blk.bbox = createBoundingBox(x, y, width, h);
-          blk.pageIndex = page.index;
-          blk.columnIndex = col.index;
-          blk.contentIndex = noteAnchor.get(id) ?? 0;
-          blk.footnoteNote = id;
-          if (m.contentBlock.direction !== undefined && m.contentBlock.direction !== resolvedDirection(resolved)) blk.direction = m.contentBlock.direction;
-          blk.dirty = false;
-          blk.snappedToGrid = false;
-          if (blk.lines.length > 0) {
-            blk.sourceStart = blk.lines[0]!.sourceStart;
-            blk.sourceEnd = blk.lines[blk.lines.length - 1]!.sourceEnd;
-          }
-          blk.sourceMap = m.absoluteSourceMap;
-          blk.plainPrefixLen = m.prefixLen;
-          (page.floats ??= []).push(blk);
-          doc.blocks.push(blk);
-          y += h;
-        });
-      });
-    }
-  };
+  const { setColumnNotes } = createNoteSetting({ doc, resolved, noteStyle, noteSpaceAbovePx, noteRulePx, noteHeadPx, noteGapPx, measureNote, columnNotesOf, columnOfNotes, noteAnchor });
   return {
     calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, measureCtx, notesPrefixCost,
     reserveCitedNotes, continueNotes, reserveLeftoverNotes, dropChapterEndNotes, ruleChapterEndNotes,

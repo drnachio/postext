@@ -1,7 +1,7 @@
 // A Word run can look italic because of its face, or look upright
 // despite authored emphasis. Interpret removal only with evidence
 // from the actual fixed export. A rebuilt map has its own look check.
-import type { RunSlant } from './walk.js';
+import type { RunSlant } from './reading/walk.js';
 
 export class FixedEmphasis {
   private recorded?: Uint8Array;

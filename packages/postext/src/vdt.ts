@@ -2,7 +2,8 @@ export { createBoundingBox, createVDTDocument, createVDTPage, createVDTColumn, c
 export type { BoundingBox, ResolvedConfig, VDTDocument, VDTCarriedOutlineEntry } from './vdt/document.js';
 export type { VDTSegmentMark, VDTSegmentStrike, VDTChipStrike, VDTChipRun, VDTSwatch, VDTChip, VDTInlineIcon, VDTLineSegment, VDTSegmentMarks, VDTAnnotationRun, VDTRuby, VDTKunten, VDTWarichu, VDTSegmentCharStyle } from './vdt/segments.js';
 export type { VDTLineHighlight, VDTLinkUnderline, VDTLineMark, VDTAnchor, VDTLine, VDTLineQr } from './vdt/lines.js';
-export type { VDTBlockType, VDTScoreInfo, TextAlign, VDTDropCap, VDTStripCaption, VDTBlock, ResolvedCalloutBlock, BalanceLever, VDTGridBalancing, VDTBalancing, VDTColumn, VDTExclusion, VDTExclusionContour, VDTContourSpan, VDTFootnoteArea } from './vdt/blocks.js';
+export type { VDTBlockType, VDTScoreInfo, TextAlign, VDTDropCap, VDTStripCaption, VDTBlock, ResolvedCalloutBlock } from './vdt/blocks.js';
+export type { BalanceLever, VDTGridBalancing, VDTBalancing, VDTColumn, VDTExclusion, VDTExclusionContour, VDTContourSpan, VDTFootnoteArea } from './vdt/columns.js';
 export { tableFrameOutline, tableCellFill, tableCellFillRects } from './vdt/resourceTables.js';
 export type { VDTResourceTableCellImage, VDTResourceTableCell, VDTResourceTableLayout, VDTTableStroke, RoundedOutline, TableCellFillRects, VDTCaptionBar, VDTTableSlice } from './vdt/resourceTables.js';
 export { resourceBlockToPage, resourceBlockToLocal, resourceBlockRectToPage } from './vdt/resources.js';

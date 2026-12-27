@@ -2,13 +2,12 @@
 // (or part opener), with its footnotes after the text.
 
 import { displayMathXhtml } from './mathAccess.js';
-import { bidiClassOf, comicPanelSvg, isHlsMimeType, mediaFragment, TASK_BOX_SIDE_EM, taskBoxSvgBody, taskBoxText, type ExerciseData, type ExerciseRecord, type VDTResourceVideo } from 'postext';
+import { comicPanelSvg, isHlsMimeType, mediaFragment, TASK_BOX_SIDE_EM, taskBoxSvgBody, taskBoxText, type ExerciseData, type ExerciseRecord, type VDTResourceVideo } from 'postext';
 import type {
   CalloutNode,
   ComicNode,
   FileModel,
   InlineItem,
-  LinkTarget,
   ListNode,
   Node,
   TableCellNode,
@@ -16,11 +15,10 @@ import type {
   TocNode,
   StanzaNode,
   CodeNode,
-  TabItem,
   VerseNode,
   WrapFloat,
 } from './model.js';
-import { bridgeLinks, formatKey, idOf, linkKey, wrapFormat, xmlAttr, xmlText } from './inline.js';
+import { idOf, xmlAttr, xmlText } from './inline.js';
 import { relativeHref } from './href.js';
 import { calloutDrawnXhtml, calloutHeadXhtml } from './calloutHead.js';
 import { nodesWithGlossaries } from './glossaryList.js';
@@ -32,344 +30,23 @@ const CODE_BOX_STYLE = '__postext-code';
 /** Style ids of the frameless boxes of `:::columns` groups in the running
  *  text (`postext` `FLOW_COLUMNS_STYLE_ID`, #634). */
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
-import type { BookModel, Loc } from './walk.js';
+import type { Loc } from './walk.js';
 import { cellImageXhtml, croppedImg, croppedVideo, figurePictureXhtml, figureScoreXhtml, scoreSystemSvg, tableStyleAttr } from './figures.js';
 import { conumSpans } from './conums.js';
+import { locHref, type SerializeContext } from './xhtml/context.js';
+import { InlineWriter } from './xhtml/inlineWriter.js';
 
-/** What a content document needs from the rest of the book. */
-export interface SerializeContext {
-  book: BookModel;
-  /** The book's title (`<title>` of a document without heading). */
-  bookTitle: string;
-  /** Href of a picture relative to the package document (`tint`: its copy
-   *  painted in that colour), or undefined. */
-  imageHref(fileId: string, tint?: string): string | undefined;
-  /** The href of a self-hosted video's file (#454), when the book carries it. */
-  videoHref?(fileId: string): string | undefined;
-  /** Href of the stylesheet relative to the package document. */
-  stylesheet: string;
-  /** Accessible name of a note's link back to its marker. */
-  backLabel(lang: string): string;
-  /** What a reader's answers to the exercises are kept under (#1231):
-   *  the book's. Default: each document's path. */
-  exerciseKey?: string;
-}
+export type { SerializeContext } from './xhtml/context.js';
+export { bidiLevels } from './xhtml/bidi.js';
 
 /** Cell alignments of a right-to-left book as logical values. */
 const CELL_ALIGN_RTL: Readonly<Record<string, string>> = { right: 'end' };
 
-function locHref(loc: Loc, from: FileModel): string {
-  return loc.file === from ? `#${loc.id}` : `${relativeHref(from.href, loc.file.href)}#${loc.id}`;
-}
-
-/** The level the first strong letter of `text` asks for over a paragraph
- *  at level `base`: the lowest odd level from `base` for a right-to-left
- *  letter (UAX #9 classes R, AL), the lowest even one for a left-to-right
- *  letter (L); undefined when it has none (spaces, digits, punctuation). */
-function strongLevel(text: string, base: number): number | undefined {
-  for (const ch of text) {
-    const cls = bidiClassOf(ch.codePointAt(0)!);
-    if (cls === 'L') return base % 2 === 0 ? base : base + 1;
-    if (cls === 'R' || cls === 'AL') return base % 2 === 1 ? base : base + 1;
-  }
-  return undefined;
-}
-
-/** Whether `items` hold a letter of either direction. */
-function hasStrong(items: readonly InlineItem[]): boolean {
-  return items.some((i) => i.t === 'raw' || (i.t === 'text' && strongLevel(i.text, 0) !== undefined));
-}
-
-/**
- * The embedding level of every item of a paragraph whose own level is
- * `base` (0 left to right, 1 right to left), or undefined when none rises
- * above it (every left-to-right paragraph of a left-to-right book, every
- * Arabic one with no Latin or digit run). The levels are the engine's
- * (`InlineItem.lvl`), as it resolved the paragraph with the author's
- * isolates (`:ltr[…]`, `:rtl[…]`). An item without one — a line with no
- * right-to-left run, a heading set from its source title, the space
- * that joins two lines — takes the level its first strong letter asks
- * for, and a neutral one (a space, a page start, an anchor, digits) the
- * lower of its neighbours' when both rise above `base`, else `base`: as
- * UAX #9 resolves a neutral between two runs of one direction (N1).
- */
-export function bidiLevels(items: readonly InlineItem[], base: number): number[] | undefined {
-  const known: (number | undefined)[] = items.map((item) => {
-    const lvl = item.t === 'text' || item.t === 'raw' ? item.lvl : undefined;
-    // Below the paragraph's level: a segment the engine gave no level of
-    // its own (a verse gap, an inserted mark).
-    if (lvl !== undefined && lvl >= base) return lvl;
-    return item.t === 'text' ? strongLevel(item.text, base) : undefined;
-  });
-  if (!known.some((l) => l !== undefined && l > base)) return undefined;
-  // The nearest known level after each item.
-  const after = new Array<number | undefined>(items.length);
-  for (let i = items.length - 1, next: number | undefined; i >= 0; i--) {
-    after[i] = next;
-    if (known[i] !== undefined) next = known[i];
-  }
-  const out = new Array<number>(items.length);
-  let prev: number | undefined;
-  for (let i = 0; i < items.length; i++) {
-    const own = known[i];
-    if (own !== undefined) {
-      out[i] = prev = own;
-      continue;
-    }
-    const next = after[i];
-    out[i] = prev !== undefined && next !== undefined ? Math.max(base, Math.min(prev, next)) : base;
-  }
-  return out;
-}
-
-class Writer {
-  private svgCount = 0;
+class Writer extends InlineWriter {
   private comicCount = 0;
   /** The exercises written so far (#1231): their records, for the
    *  exercise script. */
   exercises: { data: ExerciseData; records: ExerciseRecord[] } | null = null;
-  /** The direction the inline content written now is set in: the
-   *  document's, or a block's that differs from it. */
-  private dir: 'ltr' | 'rtl';
-
-  constructor(
-    private readonly ctx: SerializeContext,
-    private readonly file: FileModel,
-  ) {
-    this.dir = file.dir ?? 'ltr';
-  }
-
-  /** `write()` with the inline content in `dir` (when given). */
-  private within<T>(dir: 'ltr' | 'rtl' | undefined, write: () => T): T {
-    if (!dir || dir === this.dir) return write();
-    const saved = this.dir;
-    this.dir = dir;
-    try {
-      return write();
-    } finally {
-      this.dir = saved;
-    }
-  }
-
-  private target(link: LinkTarget): string | undefined {
-    const { book } = this.ctx;
-    let loc: Loc | undefined;
-    switch (link.kind) {
-      case 'url':
-        return link.href;
-      case 'anchor': case 'cite': case 'gloss':
-        loc = book.anchors.get(link.id);
-        break;
-      case 'resource':
-        loc = book.resources.get(link.id);
-        break;
-      case 'note':
-        loc = book.notes.get(`${link.doc}:${link.id}`);
-        break;
-      case 'page':
-        loc = book.pages.get(link.bookIndex)?.loc;
-        break;
-    }
-    return loc && loc.id ? locHref(loc, this.file) : undefined;
-  }
-
-  private openLink(link: LinkTarget): string | undefined {
-    const href = this.target(link);
-    if (href === undefined) return undefined;
-    const h = xmlAttr(href);
-    switch (link.kind) {
-      case 'url':
-        return `<a href="${h}">`;
-      case 'note':
-        return `<a epub:type="noteref" role="doc-noteref" class="pt-noteref" href="${h}"${link.first ? ` id="${idOf('fnref-', link.id)}"` : ''}>`;
-      case 'cite': return `<a class="pt-cite" href="${h}">`;
-      case 'gloss': return `<a class="pt-gls-ref" href="${h}">`;
-      case 'page':
-        return `<a class="pt-pageref" href="${h}">`;
-      default:
-        return `<a class="pt-ref" href="${h}">`;
-    }
-  }
-
-  /** An SVG with ids of its own: formulas reuse MathJax's glyph ids
-   *  (`MJX-…`), and a content document may hold each id once. */
-  private uniqueIds(markup: string): string {
-    if (!markup.includes('<svg') || !/\sid="/.test(markup)) return markup;
-    const suffix = `-s${++this.svgCount}`;
-    const ids = new Set([...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!));
-    return markup
-      .replace(/(\sid=")([^"]+)"/g, (_, a: string, id: string) => `${a}${id}${suffix}"`)
-      .replace(/((?:xlink:)?href="#)([^"]+)"/g, (whole, a: string, id: string) => (ids.has(id) ? `${a}${id}${suffix}"` : whole))
-      .replace(/url\(#([^)]+)\)/g, (whole, id: string) => (ids.has(id) ? `url(#${id}${suffix})` : whole));
-  }
-
-  private pageMark(bookIndex: number): string {
-    const page = this.ctx.book.pages.get(bookIndex);
-    if (!page) return '';
-    return `<span epub:type="pagebreak" role="doc-pagebreak" id="page-${bookIndex + 1}" aria-label="${xmlAttr(page.label)}"></span>`;
-  }
-
-  /** Inline items as markup. Runs set in the other direction than their
-   *  paragraph (a Latin name in Arabic text, an Arabic quotation in
-   *  English) are bidi isolates, `<span dir>`, nested as
-   *  deep as their levels go, so a reading system orders them as the
-   *  printed line did whatever its neighbours (#402). Runs with no letter
-   *  in them (digits, punctuation) resolve the same without one and are
-   *  left bare. */
-  inline(items: InlineItem[]): string {
-    if (items.some((i) => i.t === 'tab')) return this.tabbed(items);
-    const base = this.dir === 'rtl' ? 1 : 0;
-    const levels = bidiLevels(items, base);
-    return levels ? this.nested(items, levels, base) : this.flat(items);
-  }
-
-  /**
-   * Items holding tabs at their stops (#622). A reflowed page cannot keep
-   * the stops: each line of the text that holds a tab (lines end at the
-   * author's breaks, `<br/>`) is written as a flex row of the parts
-   * between its tabs. An end, centre or decimal stop, or one with a
-   * leader, is a filler that pushes the next part to the row's end, its
-   * leader a dotted or solid border; a start stop keeps the part before it
-   * at least as wide as in print, and the part after it takes the rest of
-   * the row and wraps there.
-   */
-  private tabbed(items: InlineItem[]): string {
-    const lines: InlineItem[][] = [[]];
-    for (const item of items) {
-      if (item.t === 'raw' && item.xhtml === '<br/>') lines.push([]);
-      else lines[lines.length - 1]!.push(item);
-    }
-    let out = '';
-    let prevRow = false;
-    lines.forEach((line, k) => {
-      const row = line.some((i) => i.t === 'tab');
-      if (k > 0 && !row && !prevRow) out += '<br/>';
-      prevRow = row;
-      if (!row) {
-        out += this.inline(line);
-        return;
-      }
-      const parts: InlineItem[][] = [[]], tabs: TabItem[] = [];
-      for (const item of line) {
-        if (item.t === 'tab') { tabs.push(item); parts.push([]); }
-        else parts[parts.length - 1]!.push(item);
-      }
-      out += `<span class="${!tabs.some((t) => t.fill) || (tabs.some((t) => !t.fill) && !tabs.some((t) => t.leader)) ? 'pt-tab-row pt-tab-cols' : 'pt-tab-row'}">`;
-      const first = tabs[0]!;
-      const leadingEnd = !first.fill && first.align === 'end' && first.atEm !== undefined &&
-        parts[0]!.every(item => item.t === 'page' || item.t === 'anchor');
-      if (leadingEnd) parts[1] = parts[0]!.concat(parts[1]!);
-      parts.forEach((part, j) => {
-        if (j === 0 && leadingEnd) return;
-        const tab = tabs[j], prev = j > 0 ? tabs[j - 1] : undefined;
-        const endCol = prev && !prev.fill && prev.align === 'end' && prev.atEm !== undefined;
-        const extra = endCol ? ' pt-tab-end' : prev && !prev.fill && !tab?.fill ? ' pt-tab-rest' : '';
-        // Only a leading end column starts at the row origin. Else the
-        // preceding part already paid the distance to this field (#2525).
-        let width = '';
-        if (j === 1 && leadingEnd) {
-          width = `min-width:${Math.round(first.atEm! * 100) / 100}em`;
-        } else if (tab && !tab.fill && tab.minEm !== undefined) {
-          const value = Math.round(Math.max(0, tab.minEm - 0.5) * 100) / 100;
-          width = tab.align === 'end' ? `width:${value}em;min-width:0;overflow-wrap:anywhere`
-            : `${extra === ' pt-tab-rest' ? 'max-width' : 'min-width'}:${value}em`;
-        }
-        out += `<span class="pt-tab-part${extra}"${width ? ` style="${width}"` : ''}>${this.inline(part)}</span>`;
-        if (tab) {
-          const leader = tab.leader ? ` pt-leader-${tab.leader === 'rule' ? 'rule' : 'dots'}` : '';
-          out += `<span class="${tab.fill ? 'pt-tab-fill' : 'pt-tab-gap'}${leader}" aria-hidden="true"></span>`;
-        }
-      });
-      out += '</span>';
-    });
-    return out;
-  }
-
-  private nested(items: InlineItem[], levels: readonly number[], base: number): string {
-    // A run above `base` with no letter in it (the digits of `١٤٤٥` or of
-    // a caption label) reads the same without an isolate: it stays with
-    // its neighbours, whose formats and links then make one element.
-    const lv = [...levels];
-    for (let i = 0; i < lv.length;) {
-      let j = i + 1;
-      if (lv[i]! > base) {
-        while (j < lv.length && lv[j]! > base) j++;
-        if (!hasStrong(items.slice(i, j))) lv.fill(base, i, j);
-      }
-      i = j;
-    }
-    let out = '';
-    let i = 0;
-    while (i < items.length) {
-      const above = lv[i]! > base;
-      let j = i + 1;
-      while (j < items.length && lv[j]! > base === above) j++;
-      const run = items.slice(i, j);
-      out += above
-        ? `<span dir="${base % 2 === 0 ? 'rtl' : 'ltr'}">${this.nested(run, lv.slice(i, j), base + 1)}</span>`
-        : this.flat(run);
-      i = j;
-    }
-    return out;
-  }
-
-  private flat(items: InlineItem[]): string {
-    // A tab never reaches here (see `tabbed`): one that did reads as a space.
-    const inl = bridgeLinks(items.map((it): InlineItem => (it.t === 'tab' ? { t: 'text', text: ' ', fmt: {} } : it))) as Exclude<InlineItem, TabItem>[];
-    let out = '';
-    let i = 0;
-    while (i < inl.length) {
-      const item = inl[i]!;
-      if (item.t === 'page') {
-        out += this.pageMark(item.bookIndex);
-        i++;
-        continue;
-      }
-      if (item.t === 'anchor') {
-        out += `<span id="${xmlAttr(item.id)}"></span>`;
-        i++;
-        continue;
-      }
-      // A run of items sharing one link.
-      const key = linkKey(item.link);
-      let j = i;
-      let body = '';
-      while (j < inl.length) {
-        const it = inl[j]!;
-        if (it.t === 'page' || it.t === 'anchor' || linkKey(it.link) !== key) break;
-        if (it.t === 'raw') {
-          body += this.uniqueIds(it.xhtml);
-          j++;
-          continue;
-        }
-        // Consecutive runs in one format are one element.
-        let text = it.text;
-        const fk = formatKey(it.fmt);
-        let k = j + 1;
-        while (k < inl.length) {
-          const nx = inl[k]!;
-          if (nx.t !== 'text' || linkKey(nx.link) !== key || formatKey(nx.fmt) !== fk) break;
-          text += nx.text;
-          k++;
-        }
-        body += wrapFormat(xmlText(text), it.fmt);
-        j = k;
-      }
-      const open = item.link ? this.openLink(item.link) : undefined;
-      out += open ? `${open}${body}</a>` : body;
-      i = j;
-    }
-    return out;
-  }
-
-  private dirAttr(dir: 'ltr' | 'rtl' | undefined): string {
-    return dir ? ` dir="${dir}"` : '';
-  }
-
-  private classAttr(cls: readonly (string | false | undefined)[] | undefined): string {
-    const list = (cls ?? []).filter(Boolean);
-    return list.length > 0 ? ` class="${list.join(' ')}"` : '';
-  }
 
   nodes(nodes: readonly Node[]): string {
     return nodesWithGlossaries(nodes, (n) => this.node(n), (inl) => this.inline(inl));

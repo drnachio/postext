@@ -3,10 +3,10 @@
 // the current book and report each one.
 
 import type { Resource } from '../../types/resources/resources.js';
-import { directiveProperty } from './directiveFields.js';
+import { directiveProperty } from './fields/directiveFields.js';
 import { protectedFigures } from './figures.js';
-import { fieldCopies } from './copies.js';
-import { safeHeadingEdits } from './headingField.js';
+import { fieldCopies } from './fields/copies.js';
+import { safeHeadingEdits } from './fields/headingField.js';
 import { addedEdits } from './added.js';
 import { ambiguousHeading, buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
 import { splitKey, withoutCode } from './markup.js';
@@ -15,16 +15,16 @@ import { blockHunks, hunkEdits, type SourceEdit } from './edits.js';
 import { isCitationNote } from './citations.js';
 import { exportVariantName } from '../anchors/exportMap.js';
 import { formatEdits } from './formats.js';
-import { neverMarked } from './lost.js';
+import { neverMarked } from './reading/lost.js';
 import { mergeText, type PlacedEdit } from './merge.js';
-import { readExportedDocx, type AddedParagraph, type ReadComment, type ReadDocx } from './read.js';
-import type { RebuiltMap } from './rebuild.js';
-import { looseText } from './align.js';
-import { furnitureKey } from './selfRead.js';
+import { readExportedDocx, type AddedParagraph, type ReadComment, type ReadDocx } from './reading/read.js';
+import type { RebuiltMap } from './reading/rebuild.js';
+import { looseText } from './reading/align.js';
+import { furnitureKey } from './reading/selfRead.js';
 import { settleLooks, writtenHidden } from './settle.js';
-import { fieldName, setField, targetKey, textsOf, type TextTarget } from './targets.js';
+import { fieldName, setField, targetKey, textsOf, type TextTarget } from './fields/targets.js';
 import type { DocxComment, DocxEdit, DocxEditResult, DocxEditSource } from './types.js';
-import { OBJECT_CHAR, PARA_CHAR } from './walk.js';
+import { OBJECT_CHAR, PARA_CHAR } from './reading/walk.js';
 
 /** A block marker at the start of a block's source (`## `, `- `, `> `). */
 const BLOCK_MARKER_RE = /^(?:#{1,6}[ \t]+|[ \t]*(?:[-*+]|\d+[.)])[ \t]+|[ \t]*>[ \t]?)/;
