@@ -235,13 +235,15 @@ A result is for that kind of edit only, and for the engine of its day.
 
 | Edit | Day | Time |
 | --- | --- | --- |
-| [One sheet that stands alone](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474), 5,000 pages | 20 December | 0.0343 / 0.0373 / 0.0391 |
+| [One sheet that stands alone](BENCHMARKS.md#edits-of-composed-pages-again), 5,000 pages | 28 December | 0.044 / 0.046 / 0.052 |
+| [The same, with a labelled picture](BENCHMARKS.md#edits-of-composed-pages-again) | 28 December | 0.044 / 0.045 / 0.048 |
 | [A word in balanced columns](BENCHMARKS.md#letters-in-balanced-columns-2701), 320 pages in one chapter | 25 December | 0.15 / 21.42 / 21.94 |
 | [A sentence, the same book](BENCHMARKS.md#a-sentence-in-a-long-chapter-2026-12-26-2701) | 26 December | 15.74 / 21.90 / 22.64 |
 | [A clause](BENCHMARKS.md#sentences-in-books-of-many-chapters-2701), 2,399 pages in 200 chapters | 25 December | 0.76 / 2.51 / 4.93 |
 | [A title](BENCHMARKS.md#edits-that-change-blocks-titles-or-sheets-2701), 2,443 pages in 200 chapters with contents | 25 December | 19.93 / 21.65 / 21.80 |
 
-A sheet that has a picture with labels takes a longer way since 27 December, and it has not been timed.
+[Whole books by step, and each format](BENCHMARKS.md#the-engine-of-28-december-2026-2444-2448-2474),
+were timed on 28 December.
 
 In the [layout worker](BENCHMARKS.md#both-engines-in-the-layout-worker-of-a-browser-2725)
 of a browser, the median letter took 2.5 to 6.5 ms with the native engine and

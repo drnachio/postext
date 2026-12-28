@@ -22812,3 +22812,252 @@ are 75 percent of it. The types stay as they are. Rare fields in a box of their 
 without its tag leave a run in 112 bytes, 18 percent less memory in all, and change most of the public fields. A box for
 the rare fields alone saves under 10 percent. The numbers of a glyph need their 50 bytes: `f32` or 16-bit lengths would
 lose values.
+
+## The engine of 28 December 2026 (#2444, #2448, #2474)
+
+All the tables of this section are of commit 6a560a1151, release build,
+Apple M4 with 10 cores and 32 GiB, macOS 27.2, Rust 1.99.0. No other build or
+test ran. The desktop applications stayed open, and the load of the machine
+was between 2.7 and 6.8.
+
+### Each step of a whole book
+
+```sh
+cargo build --release -p postext-engine --all-features --example stage_cost   # in rust/
+ROUNDS=21 python3 rust/migration/stage-costs.py stages.ndjson
+```
+
+[Every sample](results/stages.ndjson). Times in ms, p50 / p95 / p99. With 21
+processes for each book, p99 of the cold times is the slowest one. "Cold" is
+the first composition of a process and "warm" a new composition of the whole
+book in the same session. The `mixed` books are generated. The steps are
+those of [COMPOSITION.md](COMPOSITION.md). Shaping is a part of "Measure" and
+has no time of its own.
+
+| Book | Pages | Passes | Processes | Memory, MB | Requests, cold | Bytes asked, cold, MB | Heap, cold, MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| don-quijote | 142 | 2 | 21 | 263 | 804,510 | 156 | 55 |
+| openstax-fisica | 122 | 2 | 21 | 210 | 981,345 | 201 | 57 |
+| senales | 56 | 2 | 21 | 133 | 234,580 | 66 | 24 |
+| mixed:100 | 100 | 2 | 21 | 155 | 1,005,566 | 173 | 52 |
+| mixed:500 | 498 | 2 | 21 | 664 | 4,987,610 | 846 | 253 |
+| mixed:1000 | 994 | 2 | 21 | 1,271 | 9,984,251 | 1,693 | 502 |
+| mixed:5000 | 4,959 | 2 | 21 | 6,284 | 51,370,393 | 9,272 | 2,529 |
+
+**Cold**
+
+| Book | First page | Whole book | Read | Number | Measure | Place | Build | Finish | PDF |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| don-quijote | 42.48 / 43.86 / 43.87 | 52.98 / 54.42 / 54.61 | 0.55 / 0.56 / 0.57 | 0.45 / 0.46 / 0.48 | 35.91 / 37.03 / 37.68 | 10.36 / 10.79 / 10.94 | 5.46 / 5.58 / 5.58 | 0.31 / 0.32 / 0.33 | 90 / 91 / 131 |
+| openstax-fisica | 67.65 / 69.34 / 69.82 | 79.46 / 80.98 / 81.19 | 3.03 / 3.05 / 3.06 | 2.02 / 2.07 / 2.09 | 58.02 / 59.31 / 60.12 | 12.86 / 12.97 / 13.16 | 3.02 / 3.13 / 3.16 | 0.39 / 0.40 / 0.41 | 246 / 250 / 274 |
+| senales | 21.47 / 21.88 / 22.71 | 27.31 / 27.79 / 28.64 | 0.39 / 0.40 / 0.40 | 0.34 / 0.36 / 0.37 | 21.26 / 21.69 / 22.51 | 3.10 / 3.16 / 3.19 | 2.07 / 2.12 / 2.12 | 0.17 / 0.18 / 0.19 | 44.72 / 45.31 / 60.72 |
+| mixed:100 | 44.81 / 45.67 / 46.63 | 54.75 / 56.25 / 57.13 | 1.76 / 1.80 / 1.80 | 0.32 / 0.34 / 0.34 | 31.74 / 32.40 / 33.12 | 17.82 / 18.49 / 18.64 | 2.76 / 2.86 / 2.93 | 0.36 / 0.38 / 0.41 | 63.43 / 64.40 / 64.67 |
+| mixed:500 | 168 / 173 / 175 | 223 / 228 / 231 | 7.11 / 7.20 / 7.29 | 1.34 / 1.38 / 1.38 | 132 / 137 / 139 | 64.17 / 65.43 / 65.56 | 14.76 / 15.01 / 15.19 | 2.75 / 2.90 / 2.91 | 319 / 329 / 331 |
+| mixed:1000 | 326 / 334 / 351 | 442 / 459 / 468 | 13.54 / 13.74 / 13.95 | 2.80 / 2.84 / 2.85 | 254 / 261 / 277 | 137 / 138 / 142 | 30.19 / 30.85 / 32.85 | 6.12 / 6.27 / 6.64 | 635 / 646 / 663 |
+| mixed:5000 | 1,721 / 1,731 / 1,745 | 2,537 / 2,561 / 2,572 | 65.71 / 68.51 / 72.42 | 15.37 / 16.06 / 16.77 | 1,324 / 1,333 / 1,345 | 927 / 939 / 945 | 162 / 165 / 169 | 41.09 / 44.28 / 49.44 | 3,217 / 3,261 / 3,292 |
+
+**Warm**
+
+| Book | First page | Whole book | Read | Number | Measure | Place | Build | Finish | PDF |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| don-quijote | 29.16 / 29.89 / 30.72 | 37.57 / 38.58 / 39.16 | 0.51 / 0.53 / 0.54 | 0.37 / 0.38 / 0.39 | 28.88 / 29.61 / 30.40 | 3.77 / 3.86 / 3.87 | 3.80 / 3.99 / 4.06 | 0.30 / 0.33 / 0.36 | 85.22 / 86.24 / 86.94 |
+| openstax-fisica | 43.06 / 44.17 / 44.70 | 53.83 / 55.10 / 55.43 | 3.04 / 3.10 / 3.11 | 0.56 / 0.58 / 0.58 | 41.01 / 42.19 / 42.55 | 6.13 / 6.33 / 6.48 | 2.61 / 2.70 / 2.79 | 0.40 / 0.42 / 0.43 | 242 / 246 / 252 |
+| senales | 12.81 / 13.39 / 13.75 | 18.06 / 18.58 / 19.08 | 0.36 / 0.37 / 0.41 | 0.25 / 0.26 / 0.27 | 12.60 / 13.15 / 13.50 | 3.00 / 3.10 / 3.15 | 1.67 / 1.76 / 1.81 | 0.17 / 0.18 / 0.18 | 42.15 / 42.52 / 42.68 |
+| mixed:100 | 31.55 / 32.42 / 43.10 | 40.89 / 41.79 / 52.89 | 1.69 / 1.72 / 2.06 | 0.29 / 0.31 / 0.33 | 27.65 / 28.55 / 34.34 | 8.51 / 8.77 / 13.61 | 2.45 / 2.53 / 2.61 | 0.35 / 0.38 / 0.38 | 62.63 / 63.51 / 63.79 |
+| mixed:500 | 155 / 159 / 163 | 208 / 213 / 220 | 7.02 / 7.14 / 7.50 | 1.38 / 1.41 / 1.45 | 124 / 127 / 131 | 59.35 / 60.43 / 64.34 | 13.44 / 13.67 / 13.86 | 2.83 / 2.92 / 3.26 | 316 / 321 / 326 |
+| mixed:1000 | 311 / 315 / 326 | 425 / 428 / 439 | 13.42 / 13.59 / 13.78 | 2.86 / 2.93 / 3.21 | 240 / 244 / 253 | 134 / 136 / 137 | 27.53 / 28.05 / 28.08 | 6.28 / 6.42 / 6.62 | 632 / 646 / 655 |
+| mixed:5000 | 1,680 / 1,720 / 2,377 | 2,492 / 2,534 / 3,338 | 65.34 / 66.22 / 79.30 | 16.20 / 16.43 / 19.59 | 1,279 / 1,312 / 1,921 | 941 / 955 / 1,108 | 150 / 153 / 163 | 40.32 / 45.68 / 47.24 | 3,219 / 3,252 / 3,264 |
+
+| Book | Fonts | Open | Session |
+| --- | ---: | ---: | ---: |
+| don-quijote | 0.08 / 0.08 / 0.08 | 1.49 / 1.53 / 4.92 | 3.29 / 3.51 / 11.68 |
+| openstax-fisica | 0.08 / 0.08 / 0.08 | 1.48 / 1.52 / 4.28 | 3.94 / 4.53 / 11.33 |
+| senales | 0.07 / 0.08 / 0.08 | 1.45 / 1.51 / 4.81 | 5.36 / 5.82 / 10.16 |
+| mixed:100 | 0.07 / 0.07 / 0.07 | 0.40 / 0.42 / 0.42 | 0.48 / 0.50 / 0.51 |
+| mixed:500 | 0.07 / 0.08 / 0.08 | 1.13 / 1.20 / 1.30 | 0.48 / 0.52 / 0.53 |
+| mixed:1000 | 0.07 / 0.08 / 0.08 | 2.03 / 2.07 / 2.12 | 0.48 / 0.49 / 0.50 |
+| mixed:5000 | 0.08 / 0.09 / 0.09 | 9.61 / 10.21 / 10.56 | 0.50 / 0.53 / 0.53 |
+
+- The time of a book grows with its pages up to 1,000. From 994 to 4,959
+  pages, 5.0 times as many, the whole book takes 5.7 times as long.
+- A session that composes everything again saves a quarter to a third of the
+  time in the short books and 2 to 7 percent from 500 pages on. An edit does
+  not compose everything again. See the next table.
+- The first page of these books needs most of the time of the book, because the
+  numbers and references of all the chapters are read before.
+
+### Edits of composed pages, again
+
+The [method of 20 December](#isolated-frame-edits-in-a-long-textbook-2446-2474),
+with the current engine. The second series puts a label on the first picture
+of each page. Samples: [without labels](results/composed/edits-final.ndjson) and
+[with labels](results/composed/edits-labelled.ndjson).
+
+| Pages | Edit | Without labels, p50 / p95 / p99 ms | With labels, p50 / p95 / p99 ms |
+| ---: | --- | ---: | ---: |
+| 100 | Same length | 0.039 / 0.040 / 0.043 | 0.039 / 0.044 / 0.045 |
+| 100 | +53 bytes | 0.041 / 0.062 / 0.064 | 0.046 / 0.062 / 0.064 |
+| 100 | Another number of lines | 0.067 / 0.109 / 0.112 | 0.064 / 0.109 / 0.114 |
+| 500 | Same length | 0.040 / 0.040 / 0.040 | 0.040 / 0.041 / 0.051 |
+| 500 | +53 bytes | 0.048 / 0.065 / 0.070 | 0.046 / 0.066 / 0.067 |
+| 500 | Another number of lines | 0.066 / 0.111 / 0.114 | 0.070 / 0.113 / 0.120 |
+| 1,000 | Same length | 0.042 / 0.043 / 0.045 | 0.042 / 0.043 / 0.046 |
+| 1,000 | +53 bytes | 0.047 / 0.068 / 0.069 | 0.050 / 0.068 / 0.070 |
+| 1,000 | Another number of lines | 0.070 / 0.115 / 0.117 | 0.075 / 0.115 / 0.120 |
+| 5,000 | Same length | 0.044 / 0.046 / 0.052 | 0.044 / 0.045 / 0.048 |
+| 5,000 | +53 bytes | 0.061 / 0.076 / 0.090 | 0.054 / 0.073 / 0.076 |
+| 5,000 | Another number of lines | 0.079 / 0.125 / 0.130 | 0.080 / 0.123 / 0.128 |
+
+All the other sheets keep their pages in both series. A sheet with a labelled
+picture had to compose its whole chapter for some days, 27 ms in a book of
+100 pages. Now it is as fast as the others. The first layout of 5,000 pages takes
+2,783 ms without labels and 2,831 ms with them, one observation each, and
+the first page is ready after 195 and 204 ms. Resident memory after the layout is
+1,692 and 1,730 MB.
+
+`placed-bench.py` on 20 pages of the Spanish textbook, 101 samples
+([file](results/composed/placed-final.json)), against the first measurement:
+
+| Stage | First, p50 / p95 / p99 ms | Now, p50 / p95 / p99 ms | Requests now | Bytes asked now |
+| --- | ---: | ---: | ---: | ---: |
+| Open in memory | 0.076 / 0.085 / 0.087 | 0.052 / 0.056 / 0.059 | 2,417 | 218,088 |
+| First page | 10.997 / 11.533 / 11.973 | 2.688 / 2.735 / 2.837 | | |
+| Session and complete layout | 11.208 / 11.789 / 12.231 | 11.726 / 11.965 / 12.388 | 102,909 | 19,061,444 |
+| Edit | 2.877 / 3.172 / 3.287 | 0.056 / 0.076 / 0.077 | 405 | 68,873 |
+| Hit | 0.007 / 0.009 / 0.010 | 0.005 / 0.006 / 0.007 | 2 | 4,768 |
+
+The complete layout takes 5 percent longer than the first version, which
+did not have all the rules of 1.x.
+
+### Each format with both commands
+
+```sh
+python3 rust/migration/format-costs.py POSTEXT_NATIVE BOOK...
+```
+
+Every run is a new process that opens the book, composes it and writes the
+file. Seven rounds, in ms. 1.x runs with Bun and its library is the compiled
+one of `packages/postext/dist`. Its command has no SCORM and no PEF.
+
+`don-quijote`
+
+| Format | Program | Time, median / slowest | CPU, median | Memory, MB | File, bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PDF | 1.x | 1,235 / 1,259 | 2,359 | 839 | 21,082,369 |
+| PDF | native | 166 / 171 | 414 | 162 | 21,250,160 |
+| PDF/UA-1 | 1.x | 1,233 / 1,244 | 2,311 | 803 | 21,082,369 |
+| PDF/UA-1 | native | 167 / 168 | 418 | 163 | 21,250,160 |
+| PDF/X-4 | 1.x | 1,506 / 1,530 | 2,881 | 830 | 22,878,676 |
+| PDF/X-4 | native | 281 / 287 | 530 | 187 | 23,014,698 |
+| HTML | 1.x | 716 / 720 | 1,215 | 998 | 40,766,157 |
+| HTML | native | 170 / 172 | 351 | 163 | 39,216,919 |
+| EPUB, fixed | 1.x | 1,310 / 1,331 | 1,958 | 936 | 22,852,383 |
+| EPUB, fixed | native | 252 / 252 | 773 | 220 | 23,284,449 |
+| EPUB, reflowable | 1.x | 943 / 946 | 1,523 | 732 | 21,931,462 |
+| EPUB, reflowable | native | 208 / 211 | 442 | 199 | 21,102,002 |
+| Word | 1.x | 514 / 517 | 644 | 542 | 21,750,953 |
+| Word | native | 71 / 74 | 164 | 101 | 21,757,966 |
+| IDML | 1.x | 2,065 / 2,075 | 2,849 | 1,231 | 20,585,854 |
+| IDML | native | 350 / 352 | 1,079 | 248 | 20,579,003 |
+| JATS | 1.x | 260 / 260 | 371 | 331 | 246,409 |
+| JATS | native | 26 / 27 | 24 | 57 | 246,409 |
+| BITS | 1.x | 265 / 268 | 378 | 355 | 261,236 |
+| BITS | native | 27 / 28 | 26 | 59 | 261,236 |
+| SCORM | 1.x | error Unknown command "scorm" | | | |
+| SCORM | native | 101 / 103 | 335 | 160 | 20,652,675 |
+| BRF | 1.x | 261 / 263 | 363 | 322 | 229,805 |
+| BRF | native | 21 / 21 | 20 | 19 | 239,151 |
+| PEF | 1.x | error Unknown command "pef" — did you mean "pdf"? | | | |
+| PEF | native | 20 / 21 | 19 | 20 | 832,958 |
+| Image of a page | 1.x | 566 / 571 | 985 | 448 | 133,704 |
+| Image of a page | native | 85 / 87 | 271 | 127 | 189,126 |
+
+`openstax-fisica`
+
+| Format | Program | Time, median / slowest | CPU, median | Memory, MB | File, bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PDF | 1.x | 3,314 / 3,551 | 5,721 | 1,684 | 9,517,903 |
+| PDF | native | 354 / 360 | 1,092 | 143 | 10,469,069 |
+| PDF/UA-1 | 1.x | 3,310 / 3,327 | 5,719 | 1,680 | 9,517,903 |
+| PDF/UA-1 | native | 354 / 356 | 1,094 | 144 | 10,469,069 |
+| PDF/X-4 | 1.x | 4,731 / 4,764 | 7,679 | 1,819 | 19,324,699 |
+| PDF/X-4 | native | 665 / 676 | 1,919 | 205 | 20,928,690 |
+| HTML | 1.x | 1,504 / 1,513 | 3,018 | 1,373 | 21,513,633 |
+| HTML | native | 231 / 233 | 362 | 131 | 27,143,066 |
+| EPUB, fixed | 1.x | 2,286 / 2,298 | 4,010 | 1,549 | 5,371,189 |
+| EPUB, fixed | native | 323 / 324 | 1,178 | 184 | 9,104,234 |
+| EPUB, reflowable | 1.x | 1,907 / 1,911 | 3,535 | 1,163 | 4,101,518 |
+| EPUB, reflowable | native | 664 / 676 | 922 | 159 | 7,056,519 |
+| Word | 1.x | 855 / 862 | 1,544 | 523 | 3,542,222 |
+| Word | native | 87 / 89 | 160 | 65 | 3,542,437 |
+| IDML | 1.x | 2,513 / 2,529 | 4,411 | 1,674 | 4,699,770 |
+| IDML | native | 586 / 592 | 1,087 | 231 | 8,493,040 |
+| JATS | 1.x | 633 / 652 | 1,170 | 840 | 1,237,560 |
+| JATS | native | 49 / 49 | 47 | 40 | 1,237,560 |
+| BITS | 1.x | 660 / 688 | 1,197 | 1,304 | 1,250,108 |
+| BITS | native | 50 / 52 | 48 | 43 | 1,250,108 |
+| SCORM | 1.x | error Unknown command "scorm" | | | |
+| SCORM | native | 586 / 593 | 836 | 143 | 6,814,680 |
+| BRF | 1.x | 299 / 304 | 435 | 293 | 304,490 |
+| BRF | native | 35 / 35 | 33 | 25 | 357,176 |
+| PEF | 1.x | error Unknown command "pef" — did you mean "pdf"? | | | |
+| PEF | native | 33 / 33 | 32 | 26 | 1,245,217 |
+| Image of a page | 1.x | 1,582 / 1,588 | 3,056 | 936 | 1,171,968 |
+| Image of a page | native | 149 / 151 | 282 | 116 | 1,459,821 |
+
+Some native files are larger than those of 1.x:
+
+- HTML and EPUB draw the words of vector figures as outlines ([ADR 422](DECISIONS.md#422-words-of-svg-figures-as-outlines-in-html-and-epub)).
+  A page of a fixed EPUB in Latin script is a drawing with the outlines of its letters, under a
+  transparent text.
+- The pictures of formulas in an InDesign file also carry the formula in MathML.
+
+### The same format again in one session
+
+```sh
+cargo build --release -p postext-engine --all-features --example export_repeat   # in rust/
+python3 rust/migration/export-repeats.py rust/target/release/examples/export_repeat BOOK...
+```
+
+Seven processes for each format. Each one opens and composes the book, which
+is not timed, and writes the format six times. Every file was the same as the
+first of its process. Memory is the largest resident size, with the
+composition and a copy of the file.
+
+`don-quijote`
+
+| Format | First, median / slowest | Next, median / slowest | Memory, MB | File, bytes |
+| --- | ---: | ---: | ---: | ---: |
+| pdf | 91.6 / 95.8 | 86.0 / 89.5 | 285 | 21,250,160 |
+| html | 92.0 / 99.6 | 86.6 / 91.4 | 386 | 39,216,822 |
+| html-reflowable | 23.2 / 23.3 | 19.0 / 19.4 | 314 | 28,736,976 |
+| epub-fixed | 59.8 / 61.5 | 58.3 / 59.0 | 309 | 22,903,558 |
+| epub | 20.6 / 21.3 | 16.3 / 17.3 | 274 | 20,721,111 |
+| docx | 54.1 / 55.3 | 49.4 / 51.4 | 287 | 21,757,956 |
+| idml | 272.2 / 281.1 | 260.7 / 270.4 | 366 | 20,579,003 |
+| jats | 7.0 / 7.2 | 2.5 / 3.0 | 125 | 246,409 |
+| bits | 7.7 / 7.9 | 2.7 / 2.9 | 124 | 261,236 |
+| scorm | 24.1 / 24.7 | 18.4 / 20.2 | 273 | 20,652,675 |
+| brf | 9.8 / 10.1 | 9.5 / 9.8 | 87 | 239,151 |
+| pef | 9.0 / 9.2 | 8.7 / 10.0 | 88 | 832,922 |
+
+`openstax-fisica`
+
+| Format | First, median / slowest | Next, median / slowest | Memory, MB | File, bytes |
+| --- | ---: | ---: | ---: | ---: |
+| pdf | 249.1 / 253.1 | 245.2 / 257.1 | 199 | 10,469,069 |
+| html | 126.7 / 127.7 | 123.7 / 125.5 | 281 | 27,093,653 |
+| html-reflowable | 62.3 / 62.9 | 59.3 / 60.2 | 214 | 17,413,317 |
+| epub-fixed | 132.0 / 135.5 | 129.9 / 135.0 | 221 | 8,887,885 |
+| epub | 474.5 / 477.7 | 468.1 / 481.3 | 218 | 6,765,435 |
+| docx | 67.6 / 68.9 | 65.7 / 67.1 | 134 | 3,542,411 |
+| idml | 472.5 / 473.4 | 465.1 / 480.3 | 310 | 8,493,040 |
+| jats | 25.8 / 26.1 | 23.7 / 24.0 | 119 | 1,237,560 |
+| bits | 26.7 / 26.9 | 24.3 / 24.9 | 121 | 1,250,108 |
+| scorm | 470.3 / 472.6 | 465.9 / 475.9 | 215 | 6,739,946 |
+| brf | 16.1 / 16.2 | 15.7 / 15.9 | 88 | 357,176 |
+| pef | 15.1 / 15.4 | 14.5 / 110.8 | 89 | 1,245,181 |
+
+A second export saves at most some 12 ms: what the session keeps for it is
+small beside the work of writing. The memory in this table is therefore the
+one of an export and not of a cache that grows.
