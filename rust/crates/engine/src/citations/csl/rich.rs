@@ -1,6 +1,6 @@
 //! Small, unescaped typographic runs. Markup is created only at an output
 //! boundary. User text cannot become an HTML tag or an XML attribute.
-use super::Node;
+use super::{Node, mark};
 use std::fmt::Write;
 
 /// Position relative to the surrounding baseline.
@@ -123,35 +123,50 @@ impl Rich {
         self.0.iter().map(|r| r.text.len() + r.href.as_ref().map_or(0, String::len)).sum()
     }
     pub(super) fn first(&self) -> Option<char> {
-        self.0.first()?.text.chars().next()
+        self.0.iter().flat_map(|r| r.text.chars()).find(|c| !mark::is(*c))
     }
     pub(super) fn last(&self) -> Option<char> {
-        self.0.last()?.text.chars().next_back()
+        self.0.iter().rev().flat_map(|r| r.text.chars().rev()).find(|c| !mark::is(*c))
     }
+    /// Remove the last character, wherever it stands.
     pub(super) fn pop(&mut self) -> Option<char> {
-        let r = self.0.last_mut()?;
-        let c = r.text.pop();
-        if r.text.is_empty() {
-            self.0.pop();
-        }
-        c
+        let (i, at, c) =
+            self.0.iter().enumerate().rev().find_map(|(i, r)| {
+                r.text.char_indices().rev().find(|(_, c)| !mark::is(*c)).map(|(at, c)| (i, at, c))
+            })?;
+        self.0[i].text.remove(at);
+        self.0.retain(|r| !r.text.is_empty());
+        Some(c)
     }
-    pub(super) fn trim(&mut self) {
+    pub(super) fn trim_start(&mut self) {
         if let Some(f) = self.0.first_mut() {
             f.text = f.text.trim_start().to_owned();
         }
+    }
+    pub(super) fn trim(&mut self) {
+        self.trim_start();
         if let Some(f) = self.0.last_mut() {
             f.text.truncate(f.text.trim_end().len());
         }
         self.0.retain(|v| !v.text.is_empty());
     }
+    /// Add what follows. The sign that a style puts before it meets the end
+    /// of what is written, as one after it does.
     pub(super) fn push(&mut self, mut other: Self) {
-        if self.last() == Some('.')
-            && other.first() == Some('.')
-            && other.0.first().is_some_and(|r| r.text.len() == 1 || r.text[1..].starts_with(char::is_whitespace))
+        if let Some(run) = other.0.first_mut()
+            && let Some(c @ ('.' | ',' | ';' | ':')) = run.text.chars().next()
+            && (run.text.len() == 1 || run.text[1..].starts_with(char::is_whitespace))
+            && !self.is_empty()
+            && !self.0.last().is_some_and(|run| run.text.ends_with(mark::SEALED))
         {
-            self.pop();
+            run.text.remove(0);
+            other.0.retain(|r| !r.text.is_empty());
+            self.literal(c.encode_utf8(&mut [0; 4]));
         }
+        self.join(other);
+    }
+    /// Add a text as it is.
+    pub(super) fn join(&mut self, mut other: Self) {
         if let (Some(a), Some(b)) = (self.0.last_mut(), other.0.first_mut())
             && a.format == b.format
             && a.href == b.href
@@ -174,15 +189,6 @@ impl Rich {
         }
         self.literal(right);
     }
-    pub(super) fn literal(&mut self, s: &str) {
-        let Some(c) = s.chars().next() else {
-            return;
-        };
-        let same = matches!(c, '.' | ',' | ';' | ':') && self.last() == Some(c);
-        let sentence = c == '.' && matches!(self.last(), Some('?' | '!' | '。'));
-        let v = if same || sentence { &s[c.len_utf8()..] } else { s };
-        self.push(Self::text(v));
-    }
     pub(super) fn append(&mut self, v: Self, delimiter: &str) {
         if v.is_empty() {
             return;
@@ -199,10 +205,20 @@ impl Rich {
         self.0.retain(|r| !r.text.is_empty());
     }
     pub(super) fn format(&mut self, n: &Node) {
+        const STYLED: [&str; 5] = ["font-style", "font-weight", "font-variant", "text-decoration", "vertical-align"];
+        if !STYLED.iter().any(|key| n.has(key)) {
+            return;
+        }
+        if let Some(last) = self.0.last_mut()
+            && !last.text.ends_with(mark::EDGE)
+        {
+            last.text.push(mark::EDGE);
+        }
         for run in &mut self.0 {
             let f = &mut run.format;
-            if matches!(n.get("font-style"), "italic" | "oblique") {
-                f.italic = !f.italic;
+            match n.get("font-style") {
+                "italic" | "oblique" => f.italic = true,
+                _ => (),
             }
             if n.get("font-weight") == "bold" {
                 f.bold = true;

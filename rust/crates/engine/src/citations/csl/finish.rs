@@ -1,4 +1,9 @@
-use super::{Cite, Processor, Rich, Vertical};
+use super::{
+    Cite, Processor, Rich, Vertical,
+    mark::{BOUND, UNBOUND},
+};
+use crate::citations::east;
+use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
 fn wide(s: &str) -> String {
     let mut out = String::new();
@@ -24,9 +29,6 @@ fn wide(s: &str) -> String {
     }
     out
 }
-/// Stands in an abbreviation whose stop keeps an ordinary space after it.
-/// No text can hold this noncharacter, which has no other use.
-pub(super) const UNBOUND: char = '\u{fdd0}';
 
 fn nbsp(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -50,63 +52,34 @@ fn nbsp(s: &str) -> String {
     out += &s[previous..];
     out
 }
-fn punctuate(mut v: String, close: &str) -> String {
-    if close.is_empty() || !v.contains(close) {
-        return v;
+/// The letters or the figure of a raised character.
+fn raised(c: char) -> Option<&'static str> {
+    #[rustfmt::skip]
+    const LETTERS: &[(char, &str)] = &[
+        ('ª', "a"), ('²', "2"), ('³', "3"), ('¹', "1"), ('º', "o"), ('ʰ', "h"), ('ʲ', "j"), ('ʳ', "r"), ('ʷ', "w"), ('ʸ', "y"),
+        ('ˡ', "l"), ('ˢ', "s"), ('ˣ', "x"), ('ᴬ', "A"), ('ᴮ', "B"), ('ᴰ', "D"), ('ᴱ', "E"), ('ᴳ', "G"), ('ᴴ', "H"), ('ᴵ', "I"),
+        ('ᴶ', "J"), ('ᴷ', "K"), ('ᴸ', "L"), ('ᴹ', "M"), ('ᴺ', "N"), ('ᴼ', "O"), ('ᴾ', "P"), ('ᴿ', "R"), ('ᵀ', "T"), ('ᵁ', "U"),
+        ('ᵂ', "W"), ('ᵃ', "a"), ('ᵇ', "b"), ('ᵈ', "d"), ('ᵉ', "e"), ('ᵍ', "g"), ('ᵏ', "k"), ('ᵐ', "m"), ('ᵒ', "o"), ('ᵖ', "p"),
+        ('ᵗ', "t"), ('ᵘ', "u"), ('ᵛ', "v"), ('ᵝ', "β"), ('ᵞ', "γ"), ('ᵟ', "δ"), ('ᵠ', "φ"), ('ᵡ', "χ"), ('⁰', "0"), ('ⁱ', "i"),
+        ('⁴', "4"), ('⁵', "5"), ('⁶', "6"), ('⁷', "7"), ('⁸', "8"), ('⁹', "9"), ('⁺', "+"), ('⁻', "−"), ('⁼', "="), ('⁽', "("),
+        ('⁾', ")"), ('ⁿ', "n"), ('℠', "SM"), ('™', "TM"),
+    ];
+    if c < 'ª' {
+        return None;
     }
-    for c in [',', '.'] {
-        v = v.replace(&format!("{close}{c}"), &format!("{c}{close}"));
-    }
-    for mark in ["?", "!"] {
-        v = v.replace(&format!("{mark}.{close}"), &format!("{mark}{close}"));
-    }
-    v
+    LETTERS.binary_search_by_key(&c, |(c, _)| *c).ok().map(|i| LETTERS[i].1)
 }
 pub(super) fn clean(p: &Processor, v: &mut Rich, bib: bool) {
     let et_al = p.term("et-al", "", false);
     let bind = et_al.replace(' ', "\u{a0}");
     let zh = !bib && p.tag.starts_with("zh") && !p.is_note() && !p.is_numeric();
-    let quote = p.term("close-quote", "", false);
-    let inside = p.option("punctuation-in-quote");
+    v.resolve(p);
     v.trim();
-    let mut quoted = false;
     for r in &mut v.0 {
         if r.href.is_some() {
             continue;
         }
         let mut text = std::mem::take(&mut r.text);
-        if text.contains('"') {
-            let mut out = String::new();
-            for c in text.chars() {
-                if c == '"' {
-                    out += if quoted { quote } else { p.term("open-quote", "", false) };
-                    quoted = !quoted;
-                } else {
-                    out.push(c);
-                }
-            }
-            text = out;
-        }
-        if text.contains('\'') {
-            let mut last = false;
-            text = text
-                .chars()
-                .map(|c| {
-                    let v = if last && c == '\'' { '’' } else { c };
-                    last = c.is_alphanumeric();
-                    v
-                })
-                .collect();
-        }
-        if !quote.is_empty() {
-            if inside {
-                text = punctuate(text, quote);
-            } else if text.contains(quote) {
-                for mark in ["?", "!"] {
-                    text = text.replace(&format!("{mark}{quote}."), &format!("{mark}{quote}"));
-                }
-            }
-        }
         if !bib && text.contains(". ") {
             text = nbsp(&text);
         }
@@ -128,10 +101,13 @@ pub(super) fn clean(p: &Processor, v: &mut Rich, bib: bool) {
         if bind != et_al && text.contains(et_al) {
             text = text.replace(et_al, &bind);
         }
+        if text.contains(BOUND) {
+            text = text.replace(BOUND, "\u{a0}");
+        }
         r.text = text;
     }
     v.0.retain(|v| !v.text.is_empty());
-    let superchars = ['ª', 'º', 'ᵉ', 'ᵒ'];
+    let superchars = |c: char| raised(c).is_some();
     if v.runs().iter().any(|r| r.href.is_none() && r.text.contains(superchars)) {
         let mut converted = Rich::default();
         for r in std::mem::take(&mut v.0) {
@@ -146,16 +122,7 @@ pub(super) fn clean(p: &Processor, v: &mut Rich, bib: bool) {
                 }
                 let mut format = r.format;
                 format.vertical = Vertical::Superscript;
-                converted.0.push(super::Run {
-                    text: match c {
-                        "ª" => "a",
-                        "ᵉ" => "e",
-                        _ => "o",
-                    }
-                    .into(),
-                    format,
-                    href: None,
-                });
+                converted.0.push(super::Run { text: c.chars().filter_map(raised).collect(), format, href: None });
                 start = i + c.len();
             }
             if start < r.text.len() {
@@ -197,27 +164,43 @@ pub(super) fn locator(p: &Processor, html: &mut Rich, cite: &Cite) {
         html.append(Rich::text(loc), " ");
     }
 }
-pub(super) fn affixes(cite: &Cite, v: &mut Rich, composite: bool) {
-    if v.is_empty() {
-        return;
-    }
+pub(super) fn affixes(p: &Processor, cite: &Cite, v: &mut Rich, composite: bool) {
     if !cite.prefix.is_empty() {
-        let mut prefix = cite.prefix_runs();
-        if !prefix.last().is_some_and(char::is_whitespace) {
+        let mut prefix = cite.prefix_runs().quoted(p);
+        let mut apart = cite.prefix.chars().nth(1).is_some() || !cite.prefix.starts_with(['"', '’', '”', '»']);
+        apart &= prefix.last().is_some_and(parts);
+        while prefix.last().is_some_and(char::is_whitespace) {
+            prefix.pop();
+            apart = true;
+        }
+        if apart {
             prefix.literal(" ");
         }
         prefix.push(std::mem::take(v));
         *v = prefix;
     }
     if !composite {
-        suffix(cite, v);
+        // 1.x sets a figure and a tag against the citation: "20011".
+        suffix(p, cite, v, |c| c.is_alphanumeric() && !east(c) || matches!(c, '&' | '(' | '['));
     }
 }
-pub(super) fn suffix(cite: &Cite, v: &mut Rich) {
+/// Whether words that the author wrote before a citation and that end so are
+/// apart from it. Opening signs, dashes and East Asian text are not.
+fn parts(c: char) -> bool {
+    c.is_alphanumeric() && !east(c) || "!\"&'),.:;?]»’”×÷".contains(c)
+}
+/// The same for the words after a citation with its author in the text.
+pub(super) fn apart(c: char) -> bool {
+    !c.is_whitespace() && c.general_category_group() != GeneralCategoryGroup::Punctuation
+}
+/// Set the words after a citation, with a space before those that `parts`.
+pub(super) fn suffix(p: &Processor, cite: &Cite, v: &mut Rich, parts: impl Fn(char) -> bool) {
     if !cite.suffix.is_empty() {
-        if cite.suffix.starts_with(char::is_alphanumeric) {
+        let words = cite.suffix_runs().quoted(p);
+        if words.first().is_some_and(parts) {
             v.literal(" ");
         }
-        v.push(cite.suffix_runs());
+        // The author's words stay outside the quotation that they follow.
+        if v.closes() { v.join(words) } else { v.push(words) }
     }
 }

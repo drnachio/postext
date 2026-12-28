@@ -91,6 +91,8 @@ fn number(s: &str) -> u32 {
 
 struct Root {
     letters: HashMap<char, Weight>,
+    /// Those of ASCII again, which most words have alone.
+    ascii: [Option<Weight>; 128],
     marks: HashMap<char, Weight>,
     pairs: HashMap<char, &'static str>,
     /// First class of each script, in order, after those of the digits.
@@ -113,6 +115,7 @@ fn root() -> &'static Root {
         let (letters, sections) = data.split_at(data.find("\n@marks").unwrap_or(data.len()));
         let mut out = Root {
             letters: HashMap::new(),
+            ascii: [None; 128],
             marks: HashMap::new(),
             pairs: HashMap::new(),
             scripts: vec![],
@@ -129,7 +132,11 @@ fn root() -> &'static Root {
             for (accent, group) in (0..).zip(line.split('\t')) {
                 for (case, c) in (0..).zip(group.chars()) {
                     let accent = if accent == 0 { COMMON } else { VARIANT + accent };
-                    out.letters.insert(c, Weight { letter: u64::from(at) << 16, accent, case });
+                    let weight = Weight { letter: u64::from(at) << 16, accent, case };
+                    out.letters.insert(c, weight);
+                    if let Some(place) = out.ascii.get_mut(c as usize) {
+                        *place = Some(weight);
+                    }
                 }
             }
             if out.digits > 0
@@ -173,6 +180,10 @@ pub(crate) struct Collator {
     first: Vec<Script>,
     /// Its letters of its own, of up to three characters.
     own: HashMap<&'static str, Weight>,
+    /// The characters of the longest of them.
+    longest: usize,
+    /// Whether any of them is a letter of ASCII.
+    ascii: bool,
     marks: HashMap<char, u16>,
     capitals: bool,
     /// Punctuation does not count.
@@ -199,6 +210,8 @@ impl Collator {
             han,
             first: vec![],
             own: HashMap::new(),
+            longest: 0,
+            ascii: false,
             marks: HashMap::new(),
             capitals: false,
             shifted: false,
@@ -226,6 +239,12 @@ impl Collator {
         out
     }
 
+    /// The same order without the punctuation and the spaces.
+    pub fn without_punctuation(mut self) -> Self {
+        self.shifted = true;
+        self
+    }
+
     /// `n<ñ=Ñ` puts one letter after another, and a tab parts two that
     /// differ in accent.
     fn letters(&mut self, root: &Root, line: &'static str) {
@@ -244,6 +263,8 @@ impl Collator {
                     weight.case = 0;
                 }
             }
+            self.longest = self.longest.max(text[..end].chars().count());
+            self.ascii |= text[..end].is_ascii();
             self.own.insert(&text[..end], weight);
             rest = &text[end..];
         }
@@ -281,7 +302,15 @@ impl Collator {
 
     fn known(&self, root: &Root, c: char) -> Option<Weight> {
         let mut buffer = [0; 4];
-        self.own.get(&*c.encode_utf8(&mut buffer)).or_else(|| root.letters.get(&c)).copied()
+        let own = if self.own.is_empty() || c.is_ascii() && !self.ascii {
+            None
+        } else {
+            self.own.get(&*c.encode_utf8(&mut buffer)).copied()
+        };
+        own.or_else(|| match root.ascii.get(c as usize) {
+            Some(weight) => *weight,
+            None => root.letters.get(&c).copied(),
+        })
     }
 
     fn ideograph(&self, root: &Root, c: char) -> u64 {
@@ -310,8 +339,8 @@ impl Collator {
         while i < chars.len() {
             let c = chars[i];
             // A letter of two or three characters.
-            if !self.own.is_empty() {
-                let found = (2..=3.min(chars.len() - i)).rev().find_map(|n| {
+            if self.longest > 1 {
+                let found = (2..=self.longest.min(3).min(chars.len() - i)).rev().find_map(|n| {
                     let text: String = chars[i..i + n].iter().collect();
                     Some((n, *self.own.get(text.as_str())?))
                 });
@@ -422,8 +451,12 @@ impl Collator {
     }
 
     pub fn key(&self, text: &str) -> Key {
-        let mut key = Key::default();
         let chars: Vec<_> = text.nfc().collect();
+        let mut key = Key {
+            letters: Vec::with_capacity(chars.len()),
+            accents: Vec::with_capacity(chars.len()),
+            cases: Vec::with_capacity(chars.len()),
+        };
         self.add(&mut key, &chars, 0);
         key
     }

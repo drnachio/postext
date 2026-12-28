@@ -1,5 +1,6 @@
 //! ZIP directory and XML parsing. Only known styles and locales are cached.
 //! A caller-supplied style remains owned by the caller's processor.
+use super::mark;
 use crate::{Error, Result};
 use postext_compress::{ZipMember, zip_index};
 use std::{
@@ -95,7 +96,48 @@ pub(super) struct Node {
     pub attrs: Vec<(String, String)>,
     pub text: String,
     pub kids: Vec<Node>,
+    /// Nothing changes the letters of what it prints or goes around it.
+    pub bare: bool,
+    /// What a condition asks, value by value.
+    pub tests: Vec<(Test, String)>,
 }
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Test {
+    Variable,
+    Type,
+    Locator,
+    Numeric,
+    Uncertain,
+    Disambiguate,
+    Position,
+}
+impl Test {
+    fn of(attribute: &str) -> Option<Self> {
+        Some(match attribute {
+            "variable" => Self::Variable,
+            "type" => Self::Type,
+            "locator" => Self::Locator,
+            "is-numeric" => Self::Numeric,
+            "is-uncertain-date" => Self::Uncertain,
+            "disambiguate" => Self::Disambiguate,
+            "position" => Self::Position,
+            _ => return None,
+        })
+    }
+}
+/// The attributes that do.
+const DRESS: [&str; 10] = [
+    "text-case",
+    "strip-periods",
+    "font-style",
+    "font-weight",
+    "font-variant",
+    "text-decoration",
+    "vertical-align",
+    "quotes",
+    "prefix",
+    "suffix",
+];
 impl Node {
     pub fn attr(&self, name: &str) -> Option<&str> {
         self.attrs.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
@@ -115,6 +157,23 @@ impl Node {
     pub fn elements<'a>(&'a self, kind: &'a str) -> impl Iterator<Item = &'a Self> {
         self.kids.iter().filter(move |n| n.tag == kind)
     }
+    /// Whether an element, or one inside it, passes a test.
+    fn any(&self, test: &impl Fn(&Self) -> bool) -> bool {
+        test(self) || self.kids.iter().any(|n| n.any(test))
+    }
+    /// Whether an element inside, or in a macro that it calls, has an attribute.
+    fn mentions(&self, key: &str, macros: &BTreeMap<String, Node>) -> bool {
+        let mut seen = std::collections::BTreeSet::new();
+        let mut left = vec![self];
+        while let Some(n) = left.pop() {
+            if n.has(key) {
+                return true;
+            }
+            left.extend(&n.kids);
+            left.extend(n.attr("macro").filter(|id| seen.insert(*id)).and_then(|id| macros.get(id)));
+        }
+        false
+    }
     fn copy(n: roxmltree::Node<'_, '_>, depth: u8) -> Result<Self> {
         if depth >= 60 {
             return Err(Error::Limit("CSL nesting"));
@@ -122,12 +181,24 @@ impl Node {
         if n.attributes().any(|a| a.value().len() > 4096 || (a.name() == "initialize-with" && a.value().len() > 64)) {
             return Err(Error::Limit("CSL attribute"));
         }
-        let attrs = n.attributes().map(|a| (a.name().to_owned(), a.value().to_owned())).collect();
+        let attrs =
+            n.attributes().map(|a| (a.name().to_owned(), mark::stripped(a.value()).into_owned())).collect::<Vec<_>>();
+        let bare = !attrs.iter().any(|(key, _)| DRESS.contains(&key.as_str()));
         let kind = n.tag_name().name();
-        let text =
-            if !n.children().any(|c| c.is_element()) { n.text().unwrap_or("").to_owned() } else { String::new() };
+        let mut tests = Vec::new();
+        if matches!(kind, "if" | "else-if") {
+            for (name, values) in &attrs {
+                let Some(test) = Test::of(name) else { continue };
+                tests.extend(values.split_whitespace().map(|v| (test, v.to_owned())));
+            }
+        }
+        let text = if !n.children().any(|c| c.is_element()) {
+            mark::stripped(n.text().unwrap_or("")).into_owned()
+        } else {
+            String::new()
+        };
         let kids = n.children().filter(|n| n.is_element()).map(|c| Self::copy(c, depth + 1)).collect::<Result<_>>()?;
-        Ok(Node { tag: kind.to_owned(), attrs, text, kids })
+        Ok(Node { tag: kind.to_owned(), attrs, text, kids, bare, tests })
     }
     fn parse(xml: &str, root: &str) -> Result<Self> {
         if xml.len() > 2 * 1024 * 1024 {
@@ -164,15 +235,18 @@ impl Locale {
                 "terms" => {
                     for term in v.elements("term") {
                         let value = |k| term.child(k).map_or_else(|| term.text.clone(), |n| n.text.clone());
-                        let name = term.get("name");
+                        // An ordinal that belongs to one number only has a name of its own.
+                        let whole = term.get("match") == "whole-number" && term.get("name") != "ordinal";
+                        let name = match term.get("match") {
+                            _ if whole => format!("{}=", term.get("name")),
+                            "last-two-digits" => format!("{}~", term.get("name")),
+                            _ => term.get("name").into(),
+                        };
                         if let Some(gender) = term.attr("gender") {
-                            out.genders.insert(name.into(), gender.into());
+                            out.genders.insert(name.clone(), gender.into());
                         }
                         let form = term.attr("gender-form").or_else(|| term.attr("form")).unwrap_or("long");
-                        out.terms
-                            .entry(name.into())
-                            .or_default()
-                            .insert(form.into(), [value("single"), value("multiple")]);
+                        out.terms.entry(name).or_default().insert(form.into(), [value("single"), value("multiple")]);
                     }
                 }
                 _ => (),
@@ -196,7 +270,19 @@ pub(super) struct Style {
     pub numeric: bool,
     pub note: bool,
     pub locator: bool,
+    /// Whether citations go back to the number of the first note.
+    pub note_numbers: bool,
     pub explicit_year_suffix: bool,
+    /// Whether something is said only of works that read the same.
+    pub ambiguous: bool,
+    /// Whether citations can set initials.
+    pub initials: bool,
+    /// Whether any layout is for the works in some languages.
+    pub languages: bool,
+    /// Whether any "et al." is in italics.
+    pub italic_others: bool,
+    /// Whether each citation tells the given names of its people apart.
+    pub tells_names: bool,
     pub chinese: bool,
 }
 impl Style {
@@ -283,9 +369,35 @@ impl Style {
         }
         numeric |= contains(citation, "citation-number", &BTreeMap::new(), &mut BTreeSet::new(), 0);
         let locator = contains(citation, "locator", &macros, &mut BTreeSet::new(), 0);
+        let note_numbers = contains(citation, "first-reference-note-number", &macros, &mut BTreeSet::new(), 0);
         let note = root.get("class") == "note";
+        let ambiguous = raw.contains(" disambiguate=");
+        let italic_others = {
+            let italic = |n: &Node| n.tag == "et-al" && n.get("font-style") == "italic";
+            root.any(&italic) || macros.values().any(|n| n.any(&italic))
+        };
+        let languages = root.any(&|n| n.tag == "layout" && n.has("locale"));
+        let tells_names = root.child("citation").is_some_and(|n| {
+            n.is("disambiguate-add-givenname") && matches!(n.get("givenname-disambiguation-rule"), "" | "by-cite")
+        });
+        let initials = root.child("citation").is_some_and(|n| n.mentions("initialize-with", &macros));
         let explicit_year_suffix = raw.contains("variable=\"year-suffix\"") || raw.contains("variable='year-suffix'");
         let chinese = raw.contains("gb-t-7714") || raw.contains("GB/T 7714");
-        Ok(Self { root, macros, locales, numeric, note, locator, explicit_year_suffix, chinese })
+        Ok(Self {
+            root,
+            macros,
+            locales,
+            numeric,
+            note,
+            locator,
+            note_numbers,
+            explicit_year_suffix,
+            ambiguous,
+            initials,
+            tells_names,
+            italic_others,
+            languages,
+            chinese,
+        })
     }
 }

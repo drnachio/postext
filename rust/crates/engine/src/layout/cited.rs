@@ -3,10 +3,10 @@
 //! address and has a separate revision-local identity in the VDT.
 use super::{Content, Item, Outline, Plan, outline::note_label};
 use crate::{
-    Alignment, BlockId, BlockKind, CancellationToken, Composer, Diagnostic, Document, Error, Inline, ParagraphStyle,
-    ParsedChapter, Result, Styles,
+    Alignment, BlockId, BlockKind, CancellationToken, Composer, Diagnostic, Document, Error, Inline, Offset,
+    ParagraphStyle, ParsedChapter, Result, Styles,
     citations::csl::{Edition, Entry},
-    markup::{Marks, Span, Text},
+    markup::{Block, Marks, Span, Text},
     style::dim,
     vdt::{Generated, GeneratedKind, LineRole, ReferenceKind, ReferenceTarget, Role},
 };
@@ -39,7 +39,7 @@ struct Read<'a> {
 }
 impl<'a> Read<'a> {
     fn count(&mut self, edition: &'a Edition, index: usize) {
-        if edition.output().citations[index].is_empty() {
+        if edition.printed(index).is_none() {
             return;
         }
         self.section = Some(edition.context().occurrences()[index].section);
@@ -126,7 +126,7 @@ impl Citations {
         note: Option<(&str, bool)>,
         noted: (bool, bool),
     ) -> Option<Text> {
-        let marker = edition.output().citations.get(index).filter(|m| !m.is_empty())?;
+        let marker = edition.printed(index)?;
         let cluster = &edition.context().clusters()[index];
         let first = cluster.items.iter().find(|it| edition.entry(&it.id).is_some());
         let target = first.filter(|_| links).map(|it| format!("#ref-{}", it.id));
@@ -187,14 +187,42 @@ pub(crate) fn entries(styles: &Styles, label: usize) -> Result<ParagraphStyle> {
     Ok(p)
 }
 
+/// A last chapter without text gets a block where the works are listed: it
+/// opens a page of its own, and the list stands on it. A block of an earlier
+/// revision goes when the list has another place.
+pub(crate) fn place_works(doc: &Document, chapters: &mut [Arc<ParsedChapter>], settings: &serde_json::Value) {
+    let listed = |b: &Block| matches!(&b.kind, BlockKind::Directive(name) if name.as_ref() == "bibliography");
+    let Some((last, before)) = chapters.split_last_mut() else { return };
+    let ours = last.len() == 1 && last.block(0).is_some_and(|b| listed(b) && b.length == Offset::ZERO);
+    if !ours && !last.is_empty() {
+        return;
+    }
+    let bib = &settings["citations"]["bibliography"];
+    let given = |c: &ParsedChapter| !c.front.metadata["nocite"].is_null();
+    let cites = |b: &Block| b.own_spans().any(|s| matches!(s.role, Inline::Citation(_)));
+    let wanted = bib["auto"] != false
+        && bib["scope"] != "chapter"
+        && !before.iter().flat_map(|c| c.blocks()).any(listed)
+        && (given(last)
+            || before.iter().any(|c| given(c) || c.blocks().any(cites))
+            || bib["includeUncited"] == true
+            || doc.resources().iter().any(cited_words));
+    if wanted != ours {
+        let block = Block::new(BlockKind::Directive("bibliography".into()), Offset::ZERO);
+        let items = wanted.then(|| (Arc::new(block), Offset::ZERO));
+        Arc::make_mut(last).blocks = crate::sequence::Sequence::from_items(items);
+    }
+}
+/// Whether the caption or the note of a resource may cite.
+fn cited_words(r: &crate::Resource) -> bool {
+    ["caption", "note"].iter().any(|key| r.metadata()[key].as_str().is_some_and(|s| s.contains('@')))
+}
+
 impl Outline {
     pub(super) fn may_cite(&self, doc: &Document, chapters: &[Arc<ParsedChapter>]) -> bool {
         let given =
             |c: &Arc<ParsedChapter>| !c.front.metadata["nocite"].is_null() || !c.front.metadata["references"].is_null();
-        let cites = |r: &crate::Resource| {
-            ["caption", "note"].iter().any(|key| r.metadata()[key].as_str().is_some_and(|s| s.contains('@')))
-        };
-        self.needs_citations || chapters.iter().any(given) || doc.resources().iter().any(cites)
+        self.needs_citations || chapters.iter().any(given) || doc.resources().iter().any(cited_words)
     }
 
     pub(super) fn prepare_citations(
@@ -254,8 +282,6 @@ impl Outline {
             }
         }
         let mut next = 0;
-        // A last chapter without text has no place for the list.
-        let last = chapters.iter().rposition(|c| !c.is_empty());
         for (chapter, c) in chapters.iter().enumerate() {
             let mut active = Read::default();
             let continuous = matches!(foot["numbering"].as_str(), Some("document" | "book"));
@@ -367,7 +393,7 @@ impl Outline {
             let tail = if chapter_lists {
                 !active.listed && !active.here.is_empty()
             } else {
-                !ctx.placed() && Some(chapter) == last
+                !ctx.placed() && chapter + 1 == chapters.len()
             };
             if automatic
                 && tail

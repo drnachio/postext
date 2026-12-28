@@ -2,7 +2,7 @@
 //! text and reads the emphasis of what is left. A text in which one crosses
 //! the other is read here in the same way: the brackets of each link become
 //! two marks, and the address leaves the text. Source positions stay exact.
-use super::{Format, Inline, Reader, close, flanks, gfm, pairs, units};
+use super::{Format, Inline, Reader, close, flanks, gfm, pairs, units, word};
 use postext_parse::arena::OPT_GFM;
 
 const OPEN: char = '\u{e1a3}';
@@ -198,6 +198,12 @@ impl Reader<'_, '_> {
                 if object { close(rest, '[', ']', &mut self.fuel).map(|end| from + end + 1) } else { None }
             }
             '[' if self.bracketed(tail) => close(tail, '[', ']', &mut self.fuel).map(|end| end + 1),
+            // "[see *also* @key]" cites with its emphasis.
+            '[' if self.cites() => {
+                let end = close(tail, '[', ']', &mut self.fuel)?;
+                self.cluster(&tail[1..end], &tail[end + 1..], before).then_some(end + 1)
+            }
+            '@' if !before.is_some_and(word) => self.narrative(tail, before),
             _ => None,
         }
     }

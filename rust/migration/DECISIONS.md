@@ -13029,7 +13029,7 @@ None of these changes where a line ends.
 
 ## 474. Braille has the citations and the list of works of the printed book
 
-Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out.
+Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out. ADR 475 changes how citations in headings and cells, and a last chapter without text, are written.
 
 - A citation in braille has the label that the print shows. Each engine takes it from its own citation processor, in the same pass that prepares the page. There is no second implementation.
 - This applies to body text, quotes, lists, verse, notes and captions. A citation in a box title or a cell stays as written, with its emphasis. A key that no work has stays as in the source, as in the print.
@@ -13057,6 +13057,73 @@ Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out.
 - The braille of those 42 books was turned back to text and compared with the printed PDF. No printed label is missing.
 - 21 cases are stored with the pages and the warnings of 1.x in `braille-citations.json`. The script beside it writes them.
 - 550 random documents in 22 styles and 12 languages were written by both engines. 196 are the same. 377 were also compared with the PDF of each engine, and the braille follows the print in both.
+
+## 475. Citations and works are written as citeproc-js writes them, except for its faults
+
+Status: accepted (2026-12-28). Issue #2800. It changes three points of decision 474.
+
+### Context
+
+The native processor wrote the citations of the public books as 1.x does, but not those of other works. In 12,000 generated cases, 27,833 of 97,238 citations and 25,227 of 75,247 works were different. The causes were names, particles, dates, numbers, the steps that tell works apart, the order of the works, and signs that meet.
+
+### Decision
+
+The native processor follows CSL 1.0.2. Where the standard leaves something open, it writes what citeproc-js writes. We only run citeproc-js and read what it prints. None of its code is copied, because of its licence.
+
+- Works that read the same are told apart in the order of the standard: more names, given names, the condition of the style, and then the letter of the year. A name is added only where it helps. "J.K." and "J K" are one person where the style prints initials.
+- Signs are kept apart from the text until the end. Only then are quotes, brackets, spaces and full stops joined. The characters that mark them inside the program (U+FDD0 to U+FDEF) are taken out of what the user writes and out of custom styles.
+- A label in the place of a citation, such as "chap. 2", is read as in 1.x.
+- Particles, "Jr", and names in Chinese, Japanese, Korean, Arabic and mixed scripts have the form that their own script asks for.
+- A range of pages has no spaces around its sign. The short forms of a style also apply to pages such as "8n11564-8n1568".
+
+Around the processor, these points are as in 1.x:
+
+- a citation in a heading or in a cell is printed as it is written;
+- `[@a][@b]` gives two works by name, and with a space between them they are two citations;
+- `@key` in the words of a link is text;
+- a last chapter without text gets a page for the list of works;
+- emphasis inside a citation does not end the emphasis of the sentence around it;
+- a citation that prints nothing in its style leaves nothing in the text.
+
+### Not copied from 1.x
+
+`CONFORMANCE.md` has the full table with a reason for each row. The main faults are:
+
+- the prefix of a narrative citation is printed twice, and its title loses italics and quotes;
+- error messages of the program are printed inside citations;
+- brackets are missing, doubled or of the wrong kind;
+- a year stands alone after the work of another author;
+- works without author are joined with a comma in the place of the semicolon;
+- the letter of the year, or the initial that tells two authors apart, is missing when the other work is only in the list;
+- "ibid." is compared with the place of the wrong work;
+- numbers that begin again in each chapter remember the chapters before;
+- "van" is lost from "van Gogh" in numbered styles, and "and" is changed inside the name of an organisation;
+- "AD" is printed only before the year 500. The standard gives it to years of fewer than four digits.
+
+### How it is checked
+
+- 241 stored cases have the values of citeproc-js and run with the tests. These values are never changed to hide a difference.
+- In the 12,000 generated cases, 4,204 citations and 3,220 works still differ, and 3 lists have another order. These differences were not all sorted one by one. The causes that came up more than a few times were read. They are faults of 1.x or one of the open cases.
+- 1,500 whole books were read as braille by both versions. 158 differ, all by a fault of 1.x.
+- The 508 controls and the 48 editions of the Cookbook are identical.
+- 17,280 random edits gave the same pages as a fresh composition.
+- Random works and styles must end without a panic.
+- The public CSL suite has 838 cases that can be run. 1.x passes 745. The native processor passes 671, and passed 513 before. The suite has no licence file, so it is not stored here.
+
+### Still different
+
+- 74 cases of the public suite pass only in 1.x. They use parts of CSL that no bundled style uses. A custom style that uses them can differ.
+- A person with only a family name, first of several authors, can stand in another place of the list.
+- In Chicago, three works by "Jane K.", "J.K." and "J K" can stand in another order.
+- "freiherr von" and "Von", titles that differ only in their signs, and "p. 4" as the place of a time stamp in GOST can differ.
+
+### Speed
+
+The new steps cost 7 to 35 % more instructions in the benchmark workloads. With 1,000 works, IEEE costs 18 % more, Chicago notes 26 %, APA and MLA 34 %, GB/T 7714 author-date 57 % and ISO 690 author-date 73 %. The last two did almost none of this work before. Eight works that share 600 authors took minutes in a build for tests, and now take one second.
+
+### Limits kept
+
+There is no new dependency, no unsafe code, no change to the shared kernels or to TypeScript, and no break in the public API.
 
 ## 476. Braille has the words of chips, the notes of verse and the notes of figures
 

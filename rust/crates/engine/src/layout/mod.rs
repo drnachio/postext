@@ -34,7 +34,7 @@ mod looks;
 #[cfg(feature = "publication")]
 pub(crate) use {
     book_index::{Format as IndexLook, IndexRow},
-    cited::entries as bibliography_look,
+    cited::{entries as bibliography_look, place_works},
     contents::Listing,
     furniture::around,
     glossary::{entries as glossary_look, margin::face as definition_look},
@@ -594,6 +594,8 @@ fn compose_pages(
         }
         chapters.push(chapter);
     }
+    #[cfg(feature = "csl")]
+    cited::place_works(doc, &mut chapters, &session.styles.settings);
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;
     let front = chapters.first().map_or(&serde_json::Value::Null, |c| &c.front.metadata);
     let previous = revision.as_ref().map(|r| r.previous);

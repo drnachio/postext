@@ -3,6 +3,8 @@
 //! A processor is immutable. It can be shared across editions and threads.
 //! The mutable numbering, name disambiguation and note position state belongs
 //! to one call. Neither bibliographic data nor style XML can resolve a file.
+mod ambiguity;
+mod case;
 mod catalog;
 mod cluster;
 mod context;
@@ -13,11 +15,14 @@ pub use edition::{Edition, bibliography_title};
 mod evaluate;
 mod finish;
 mod locale;
+mod mark;
 mod names;
+mod number;
 mod order;
+mod particle;
 mod process;
 mod rich;
-use crate::{CancellationToken, Result};
+use crate::{CancellationToken, Result, format_numeral};
 pub use catalog::{CLDR_LICENSE, locales, notices, pick_locale, styles};
 use catalog::{Locale, Node, Style};
 pub use rich::{Formatting, Rich, Run, Vertical};
@@ -129,26 +134,68 @@ pub struct Output {
 pub struct Processor {
     style: Arc<Style>,
     locale: Arc<Locale>,
+    /// The main locale of the language, for what a regional one leaves out.
+    base: Option<Arc<Locale>>,
     fallback: Arc<Locale>,
     pub(crate) tag: &'static str,
     options: Options,
+    /// The marks around a quotation and around one inside it.
+    marks: Arc<[String; 4]>,
+    /// Those that a reference is written with.
+    read: Arc<[String; 4]>,
+    /// The language of each layout that names its own.
+    layouts: Arc<BTreeMap<String, Processor>>,
 }
 impl Processor {
     /// Compile a catalog identifier or a complete independent CSL XML style.
     pub fn new(style: &str, locale: &str) -> Result<Self> {
-        let tag = pick_locale(locale);
-        Ok(Self {
-            style: Style::load(style)?,
+        let style = Style::load(style)?;
+        let mut out = Self::with_style(style.clone(), pick_locale(locale))?;
+        let areas = ["citation", "bibliography"].into_iter().filter_map(|area| style.root.child(area));
+        let mut layouts = BTreeMap::new();
+        for tag in areas.flat_map(|area| area.elements("layout")).flat_map(|n| n.get("locale").split_whitespace()) {
+            if !layouts.contains_key(tag) {
+                let mut layout = Self::with_style(style.clone(), if tag == "en" { "en-US" } else { pick_locale(tag) })?;
+                layout.read = out.marks.clone();
+                layouts.insert(tag.to_owned(), layout);
+            }
+        }
+        out.layouts = Arc::new(layouts);
+        Ok(out)
+    }
+    fn with_style(style: Arc<Style>, tag: &'static str) -> Result<Self> {
+        let mut out = Self {
+            style,
             locale: Locale::load(tag)?,
+            base: match tag {
+                "pt-BR" => Some(Locale::load("pt-PT")?),
+                "zh-TW" => Some(Locale::load("zh-CN")?),
+                _ => None,
+            },
             fallback: Locale::load("en-US")?,
             tag,
             options: Options::default(),
-        })
+            marks: Default::default(),
+            read: Default::default(),
+            layouts: Default::default(),
+        };
+        out.marks = ["open-quote", "close-quote", "open-inner-quote", "close-inner-quote"]
+            .map(|name| out.term(name, "", false).to_owned())
+            .into();
+        out.read = out.marks.clone();
+        Ok(out)
     }
     /// Configure an edition while sharing the same immutable style and locale.
     pub fn with_options(mut self, options: Options) -> Self {
         self.options = options;
         self
+    }
+    fn quotes(&self) -> [&str; 4] {
+        std::array::from_fn(|i| self.marks[i].as_str())
+    }
+    /// The processor in the language of a layout.
+    fn within(&self, layout: &Node) -> &Self {
+        layout.get("locale").split_whitespace().next().and_then(|tag| self.layouts.get(tag)).unwrap_or(self)
     }
     /// Resolved locale identifier.
     pub fn locale(&self) -> &'static str {
@@ -175,7 +222,7 @@ impl Processor {
         selection: Option<&[String]>,
         cancel: &CancellationToken,
     ) -> Result<Output> {
-        process::render(self, items, clusters, selection, cancel)
+        process::render(self, &mark::plain_items(items), &mark::plain_clusters(clusters), selection, cancel)
     }
 }
 fn s(v: &Value) -> &str {
@@ -190,6 +237,11 @@ fn list(v: &Value) -> &[Value] {
         Value::Null => &[],
         _ => std::slice::from_ref(v),
     }
+}
+/// A field of a work or a person. They have few, so that a look at each one
+/// is faster than the hash of its name.
+fn field<'a>(v: &'a Value, name: &str) -> &'a Value {
+    v.as_object().and_then(|fields| fields.iter().find(|(key, _)| *key == name)).map_or(&Value::Null, |(_, v)| v)
 }
 fn present(v: &Value) -> bool {
     match v {

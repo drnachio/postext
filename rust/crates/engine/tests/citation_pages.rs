@@ -265,3 +265,177 @@ fn a_folded_citation_leaves_the_name_and_the_full_stop_to_its_sentence() {
     assert!(t.contains(" says. Then Ana García"), "{t}");
     assert!(t.ends_with(".."), "{t}");
 }
+
+/// The lines of each page of a book, as 1.x prints them.
+fn printed(v: &Snapshot) -> Vec<Vec<String>> {
+    let lines = |p: &postext_engine::vdt::Page| p.lines().map(|(_, l)| l.text().to_owned()).collect();
+    v.pages().map(lines).collect()
+}
+fn chapters(texts: &[&str]) -> Document {
+    let chapters = texts.iter().enumerate().map(|(i, t)| Chapter::new(format!("{i}.md"), "", *t)).collect();
+    Document::book("Book", "en", chapters, json!({"citations":{},"layout":{"layoutType":"single"}})).unwrap()
+}
+const COLE: &str = "Cole, L. (2020). A useful book. Example Press.";
+
+#[test]
+fn headings_and_brackets_side_by_side_keep_the_signs_of_1x() {
+    let raw = "# Salt [see *this* @a]\n\nOne [@b].\n\n## As @b says\n\nMore [@a][@b], *so* [@a] [@b] and @a[@b].";
+    let lines = printed(&compose(raw, json!({"bibliography":{"auto":false}}))).concat().join(" ");
+    assert_eq!(
+        lines,
+        "Salt [see this @a] One (García & Tan, 2019). As @b says More [Cole (2020)][García & Tan (2019)], so (Cole, 2020) \
+         (García & Tan, 2019) and Cole (2020)(García & Tan, 2019)."
+    );
+}
+
+#[test]
+fn a_name_in_the_words_of_a_link_does_not_cite() {
+    let v = compose("See [the page of @a](https://example.org) and @a.", json!({"bibliography":{"auto":false}}));
+    assert_eq!(printed(&v).concat(), ["See the page of @a and Cole (2020)."]);
+}
+
+#[test]
+fn a_table_cell_reads_the_emphasis_around_a_citation() {
+    let table = json!({"id":"tab","typeId":"table","kind":"table","caption":"By [see *this* @b]",
+        "table":{"model":{"rows":[[{"content":"A [see *this* @a]"},{"content":"[@a, *own* words]"}]]}}});
+    let manifest = json!({"version":2,"id":"book","name":"Book","locale":"en","configVersion":postext_engine::CONFIG_VERSION,
+        "chapters":[{"title":"One","file":"0.md"}],"config":{"citations":{},"layout":{"layoutType":"single"}},"resources":[table]});
+    let chapter = Chapter::new("0.md", "One", format!("One [@a].\n\n::resource{{id=\"tab\"}}{BIB}"));
+    let doc = postext_engine::OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
+    let v = engine().compose(&doc).unwrap();
+    let all = printed(&v).concat();
+    for words in ["A [see this @a]", "[@a, own words]"] {
+        let line = v.pages().flat_map(|p| p.lines()).map(|(_, l)| l).find(|l| l.text() == words);
+        let line = line.unwrap_or_else(|| panic!("{words}: {all:?}"));
+        assert!(line.line.runs.iter().any(|r| r.italic), "{words}");
+    }
+    assert!(all.iter().any(|l| l.contains("By (see this García & Tan, 2019)")), "{all:?}");
+}
+
+#[test]
+fn a_last_chapter_without_text_has_the_list_on_its_page() {
+    let first = format!("One [@a].{BIB}");
+    let page = |lines: &[&str]| lines.iter().map(|l| (*l).to_owned()).collect::<Vec<_>>();
+    for last in ["", "---\ntitle: End\n---\n"] {
+        let v = engine().compose(&chapters(&[&first, last])).unwrap();
+        assert_eq!(printed(&v), [page(&["One (Cole, 2020)."]), page(&["References", COLE])], "{last:?}");
+    }
+    let v = engine().compose(&chapters(&[&first, "", ""])).unwrap();
+    assert_eq!(printed(&v), [page(&["One (Cole, 2020)."]), page(&[]), page(&["References", COLE])]);
+    // With nothing to list there is nothing to put there.
+    let v = engine().compose(&chapters(&["One.", ""])).unwrap();
+    assert!(printed(&v).concat() == ["One."], "{:?}", printed(&v));
+}
+
+#[test]
+fn the_list_of_an_empty_last_chapter_follows_the_edits() {
+    let first = format!("One [@a].{BIB}");
+    let engine = engine();
+    let mut session = engine.session(chapters(&[&first, ""])).unwrap();
+    let mut v = session.compose().unwrap();
+    let edits = [(0, 4..8, "two"), (0, 4..7, "[@b]"), (1, 0..0, "End.\n"), (1, 0..5, "")];
+    for (chapter, range, words) in edits {
+        let update = session.edit(Edit::new(&v, chapter, range, words)).unwrap();
+        v = update.snapshot;
+        let fresh = engine.compose(v.document()).unwrap();
+        assert_eq!(printed(&v), printed(&fresh), "{words:?}");
+        assert!(v.pages().eq(fresh.pages()), "{words:?}");
+    }
+    assert_eq!(printed(&v).last().unwrap()[0], "References");
+}
+
+#[test]
+fn a_citation_with_emphasis_inside_emphasis_still_cites() {
+    let raw = "A *long italic with [see *also* @a] and @b [p. 3, *his* words] in it*, **bold [@a, *own* words]**.";
+    let v = compose(raw, json!({"bibliography":{"auto":false}}));
+    assert_eq!(
+        printed(&v).concat().join(" "),
+        "A long italic with (see also Cole, 2020) and García & Tan (2019, p.\u{a0}3, his words) in it, bold (Cole, 2020, \
+         own words)."
+    );
+}
+
+#[test]
+fn a_citation_that_prints_nothing_leaves_no_trace_of_its_key() {
+    let mla = json!({"style":"modern-language-association","bibliography":{"auto":false}});
+    let v = compose("The year [-@a] holds.\n\n[-@a]\n\nSo [-@a, p. 3].", mla);
+    let all = printed(&v).concat().join(" ");
+    assert!(!all.contains('@') && all.contains("holds") && all.contains('3'), "{all}");
+    let numeric = lines("As @far and @many say.", json!({"citations":{"style":"ieee"}}));
+    assert_eq!(numeric[0], "As Ruiz [1] and Gil et\u{a0}al. [2] say.");
+}
+
+/// Edits taken at random in and around citations, works and notes. The
+/// pages are always those of the same text composed from nothing.
+/// `POSTEXT_SEQUENCES=n` multiplies them and `POSTEXT_SEED=n` changes them.
+#[test]
+fn random_edits_of_citations_match_a_fresh_book() {
+    const PIECES: [&str; 22] = [
+        "[@a]",
+        "[-@b, p. 3]",
+        "@c",
+        "@a [p. 2]",
+        "[see *also* @b; @c]",
+        "[@d]",
+        "*",
+        "[",
+        "]",
+        "@",
+        ";",
+        "\n\n",
+        "[^n]",
+        "\u{fdd0}",
+        " and more",
+        ", 2020",
+        "Cole",
+        "García",
+        "{",
+        "\"",
+        "\n:::bibliography\n:::\n",
+        "",
+    ];
+    const MORE: &str = "\n\n:::references{format=bibtex}\n@book{c, author={Cole, Ann}, title={A third book}, year=2020}\n\
+        @book{d, author={Cole, Les}, title={Its sequel}, year=2020}\n:::\n";
+    let env = |name: &str, other: u64| std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(other);
+    let mut seed = env("POSTEXT_SEED", 27) ^ 0x5eed_2800;
+    let mut below = |n: usize| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (seed >> 33) as usize % n
+    };
+    let engine = engine();
+    for style in
+        ["apa", "ieee", "chicago-notes-bibliography", "modern-language-association", "iso690-numeric-en", "oscola"]
+    {
+        let config = json!({"citations":{"style":style},"layout":{"layoutType":"single"},
+            "page":{"width":{"value":90,"unit":"mm"},"height":{"value":110,"unit":"mm"}}});
+        let texts = [
+            format!(
+                "# One\n\nThe first [@a] of *all [@b] the* books, as @c says.\n\nMore [@a; @c].[^n]\n\n[^n]: See [@b].{BIB}"
+            ),
+            format!("# Two\n\nAgain [@d] and @a [p. 4].\n\n> Quoted [@b, p. 2].\n\n- One [@c]\n- Two [@d]{MORE}"),
+        ];
+        let texts = texts.iter().enumerate().map(|(i, t)| Chapter::new(format!("{i}.md"), "", t.as_str())).collect();
+        let doc = Document::book("Book", "en", texts, config).unwrap();
+        let mut session = engine.session(doc).unwrap();
+        let mut v = session.compose().unwrap();
+        for n in 0..env("POSTEXT_SEQUENCES", 1) * 12 {
+            let chapter = below(2);
+            let text = v.document().chapter(chapter).unwrap().source.text().into_owned();
+            let fit = |mut at: usize| {
+                while !text.is_char_boundary(at) {
+                    at -= 1;
+                }
+                at
+            };
+            let start = fit(below(text.len() + 1));
+            let end = fit((start + [0, 0, 1, 3, 12][below(5)]).min(text.len())).max(start);
+            let new = PIECES[below(PIECES.len())];
+            let what = format!("{style} {n}: {chapter} {start}..{end} {new:?} in {text}");
+            v = session.edit(Edit::new(&v, chapter, start..end, new)).unwrap().snapshot;
+            let fresh = engine.compose(v.document()).unwrap();
+            assert_eq!(printed(&v), printed(&fresh), "{what}");
+            assert!(v.pages().eq(fresh.pages()), "{what}");
+            assert_eq!(v.diagnostics(), fresh.diagnostics(), "{what}");
+        }
+    }
+}

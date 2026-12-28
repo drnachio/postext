@@ -1,5 +1,5 @@
 //! Pieces that 1.x reads before the emphasis of a text: code, formulas,
-//! calls of notes, references, pictures. A mark inside one closes nothing
+//! calls of notes, references, citations, pictures. A mark inside one closes nothing
 //! outside it.
 use super::{Context, Reader};
 use std::ops::Range;
@@ -46,13 +46,13 @@ impl Reader<'_, '_> {
         if self.opts.balloon
             || self.context == Context::Design
             || !raw.contains(MARKS)
-            || !raw.contains(['\x60', '$', '[', '<', '{'])
+            || !raw.contains(['\x60', '$', '[', '<', '{', '@'])
         {
             return found;
         }
         let kept = self.fuel;
         let mut pos = 0;
-        while let Some(next) = raw[pos..].find(['\\', '\x60', '$', '[', '<', ':', '!']) {
+        while let Some(next) = raw[pos..].find(['\\', '\x60', '$', '[', '<', ':', '!', '@']) {
             if self.fuel == 0 {
                 break;
             }

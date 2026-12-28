@@ -1053,11 +1053,166 @@ text outside these Markdown parts are excluded. The initial result was
 paths. The independent parse also matches 583 full records, all cluster
 fields including note positions and emphasized affixes, and selected IDs.
 
-These are differential tests over the bundled data and specified controls.
-The whole CSL test suite, general language collation, additional custom
-styles and full book integration remain separate gates. The processor
-retains a legacy no-printed-form marker when a repeated note has no first
-number. `Output::empty_forms` identifies those clusters to native consumers.
+The processor retains a legacy no-printed-form marker when a repeated note
+has no first number. `Output::empty_forms` identifies those clusters to
+native consumers.
+
+#### Generated citations and works
+
+[csl-cases.mjs](csl-cases.mjs) writes citations and works from a seed, in
+any of the 22 styles and 21 locales, with the values of 1.x. Its kinds are
+names, titles, dates, types, numbers, clusters, repeated citations, works
+that read the same, signs, and all of them at once. Two more kinds, `fields`
+and `order`, give every field a hard value and the lists many authors who
+are nearly the same. They are written only with `--only fields,order`. The
+same command always gives the same file. The addon and the formatter need
+no change.
+
+```sh
+node rust/migration/csl-cases.mjs "$out/cases" --seed 1 --count 2400
+"$probe" <"$out/cases" >"$out/cases-native"
+python3 "$check" differences "$out/cases" "$out/cases-native" --show 2
+```
+
+`differences` compares the letters and their formatting, however the tags
+are nested. These five files are the last ones read. Two were written by a
+second generator, which knows nothing of the first one, and look for hard
+names, dates, numbers and signs.
+
+| | Compared | Before | Now |
+| --- | ---: | ---: | ---: |
+| Cases that differ | 12,000 | 10,134 | 3,590 |
+| Citations that differ | 97,238 | 27,833 | 4,204 |
+| Works that differ | 75,247 | 25,227 | 3,220 |
+| Lists in another order | 12,000 | 1,910 | 3 |
+
+Every cause seen more than a few times was looked for and read. What is
+left is in the table of faults of 1.x below, or in the open cases after it.
+The differences were not all sorted one by one.
+
+| Fault of 1.x | Why it is not copied |
+| --- | --- |
+| The prefix of a narrative citation is printed twice, before the author and in the brackets | The prefix is given once |
+| A narrative citation loses the italics and quotation marks of a title that stands for the author | CSL formats the title in the same way everywhere |
+| A work without author is joined to the next one with a comma, or with nothing, in the place of the semicolon of the style, and a narrative citation repeats "Anon" | The sign between works does not depend on their authors |
+| A citation has the year alone after the work of another author, `(Ann 2020; Kim 2018; 2021)` | The year would be that of Kim |
+| A numbered style writes `d’ Aubignac` with a space, `"van Happel"` with the quotes that keep the name whole, and "Gogh" for "van Gogh" in a sentence | Other citations of the same name are right |
+| A numbered style changes "and" inside the name of an organisation, "Food et Drug Office" | It is part of the name |
+| A citation with nothing to print has `[CSL STYLE ERROR: reference with no printed form.]` in the middle of a cluster | It is a message, not text. A note with nothing else keeps it, see above |
+| MLA loses the opening bracket after a suppressed author, and GB/T 7714 prints `(; Doe)` | The brackets belong to the whole citation |
+| Brackets in a field change the kind or the number of the brackets around it, `(1999].`, `(b]` | A bracket closes the one that was opened |
+| "n.s. 4" is printed as "s. 4", and "S12–S19" as "S12–19" | The number loses letters that the author wrote |
+| The first sign of a title is lost in styles with a column of numbers, ".NET" becomes "NET" | It is part of the title |
+| A digit or a letter is glued to what follows, `20011` for "2001" and "1" | They are two numbers |
+| A range has a hyphen in some places and a dash in others, "4a5-4a9" and "8n11564–8n1568" | Both are ranges |
+| The second date of a range has brackets of its own, `(2019–(2021))`, or loses its hyphens or a space | The affixes of a date go once around the range (CSL 1.0.2) |
+| SIST 02 leaves a bracket open | The style closes it |
+| `<` and `>` of an address are escaped twice | The address does not work |
+| ISO 690 numeric turns the italics of `<i>Isis</i> studies` inside out in some works and not in others | The style asks for italics around a title once |
+| A letter after the year, or the initial that tells two authors apart, comes late or not at all where the other work is only in the list or is cited later | Every citation of a work needs the same form, that of the list |
+| A work without need of a letter has one, or a work without a date has "b" | A letter only tells two works apart |
+| GB/T 7714-2025 with a range of years never gets letters or given names | Two works read the same |
+| ISO 690 and GOST put the letter of the year after the date of access or of an event too | The letter belongs to the year of the work |
+| Names added to tell two works apart stay when they do not help, or are missing when they would | CSL 1.0.2 adds them only where they help |
+| Works of one author are not together when one of them is cited later | The style sets them together |
+| A person with only a given name is not in short citations | The person is the author |
+| A comma follows a prefix that ends in a quotation, `He said “so.” , [2]` | Nobody wrote it |
+| Rows of note numbers lose the sign between them in some places | The style gives the sign |
+| `ibid.` is used after a citation with a place, or an empty one, in the same note, and the place is compared with that of the first work of the citation before | CSL 1.0.2 asks for the same place as the work just before |
+| "AD" is printed only before the year 500 | CSL 1.0.2 gives it to years of fewer than four digits |
+| `language: EN` is not English in GB/T 7714 | The name of a language has no case (BCP 47) |
+| A word in raised letters or after nested quotes keeps its small letter in a title in capitals | The words around it have theirs |
+| OSCOLA prints `——` for a title that is the same as the one before | The dash stands for the author |
+| Two full stops, `Salt..` or `et al..`, and none in other works of the same style | One is enough |
+| An entry moves to the next work when a work prints nothing (personal communications) | Each work has its own entry |
+| "et al." of an English work is in the language of the book in some GB/T 7714 entries, and not in others | The two rules of 1.x change with the order of the works |
+| A Greek capital keeps or loses its accent depending on the letters after it | Greek capitals have no accent |
+
+These rare cases are open:
+
+- a person with a family name alone, "de Saussure", who is first of several
+  authors can stand in another place of the list than in 1.x (four of 550
+  lists that were written to look for it);
+- in Chicago, three works whose authors differ only in "Jane K.", "J.K." and
+  "J K" can stand in another order;
+- two people who differ only in "freiherr von" and "Von" are not told apart
+  as in 1.x;
+- two titles that differ only in their signs, such as «vie» and "vie :", can
+  stand in another order;
+- in GOST numeric, "p. 4" as the place of a time stamp keeps its "p.", and
+  1.x prints a space.
+
+[241 cases](csl-cases.json) with 1,176 citations and 872 works are stored
+with the values of 1.x, and cover the corrected causes in all styles and
+locales. The ones named `round2` come from the second generator. Write the
+values again, or make a new file from any list of cases, with `--from`:
+
+```sh
+node rust/migration/csl-cases.mjs "$out/stored" --from rust/migration/csl-cases.json
+cargo test --manifest-path rust/Cargo.toml --locked -p postext-engine --test csl_cases
+```
+
+#### The public CSL suite
+
+[csl-suite.mjs](csl-suite.mjs) reads a copy of the test suite of the
+Citation Style Language project. The suite has no licence file, so nothing
+of it is stored here. Its text says that it is there to test processors,
+and it was only run. Give the folder `processor-tests/humans` of a copy.
+
+```sh
+node rust/migration/csl-suite.mjs "$suite/processor-tests/humans" "$out/suite"
+"$probe" <"$out/suite" >"$out/suite-native"
+python3 "$check" suite "$out/suite" "$out/suite-native" --show 3
+```
+
+Of its 845 cases, 838 were run. Seven give the author or the place by hand,
+which the public functions do not take.
+
+| | Before | Now |
+| --- | ---: | ---: |
+| 1.x gives the result of the suite | 745 | 745 |
+| The native processor gives it | 513 | 671 |
+| Both processors write the same | 577 | 744 |
+| Only the native processor gives it | 1 | 0 |
+
+The 74 cases that only 1.x passes use parts of CSL that no style of the
+catalog uses: citation labels, letters of the year that a style sets apart
+from the date, names that take their form from the bibliography, counts
+over several variables, quotation marks in the text of a style, and dates
+that do not exist. Custom styles that use them can differ.
+
+#### Citations around the processor
+
+[Document cases](braille-citations.ts) and [page tests](../crates/engine/tests/citation_pages.rs)
+have the values of 1.x for these points.
+
+- A citation in a heading is printed as it is written, `[@key]`.
+- `[@a][@b]` gives the two works by name, as 1.x reads it. With a space
+  between them they are two citations.
+- `@key` in the words of a link is text.
+- A citation in a cell is printed as it is written, with its emphasis set.
+- A last chapter without text gets a page for the list of works.
+- Emphasis inside a citation, `[see *also* @key]`, does not end the emphasis
+  of the sentence around it.
+- A citation that prints nothing in its style, such as `[-@key]` in MLA,
+  leaves nothing in the text.
+
+1,500 whole books were written from a seed and read as braille by both
+versions. They mix 22 styles and 16 languages, works in BibTeX, YAML and
+JSON, headings, tables, notes, lists, boxes and quotations. 158 differ, all
+by a fault of 1.x in the table above or by one of these:
+
+- with numbers that begin again in each chapter, 1.x keeps the numbers and
+  the order of the chapters before;
+- 1.x loses a sign between the numbers of a note, or a bracket;
+- 1.x prints the message `CSL STYLE ERROR` in the text;
+- 1.x loses the italics or the quotation marks of a title in a sentence.
+
+Random edits in and around citations, works and notes leave the pages of
+the same text composed from nothing. 17,000 edits in six styles were made
+with `random_edits_of_citations_match_a_fresh_book`.
+[Random works and styles](../crates/engine/tests/csl_hostile.rs) must end
+without a panic, and may not print an internal sign.
 
 ### CSL in JATS, BITS and the native CLI
 

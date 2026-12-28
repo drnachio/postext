@@ -1,6 +1,6 @@
 //! The document's own citation settings, applied once to a sequence of
 //! parsed chapters. Output paths borrow this representation.
-use super::{Cluster, Context, Entry, Options, Output, Processor, Rich, Vertical, names, s};
+use super::{Cluster, Context, Entry, Options, Output, Processor, Rich, Vertical, list, names, present, s};
 use crate::{BlockId, CancellationToken, Document, Error, ParsedChapter, Result, citations::east};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -202,15 +202,22 @@ impl Edition {
     pub fn section(&self, number: usize) -> Option<&[Entry]> {
         self.sections.get(&number).map(Vec::as_slice)
     }
-    /// Look up the formatted text in the source block. Empty or unresolved
-    /// citations return None so the consumer can keep the author's spelling.
+    /// The formatted text of a citation. It is empty where the style says
+    /// nothing, such as MLA of a work without its author and with no page.
+    /// None if no work is known, so that the author's spelling stays.
+    pub(crate) fn printed(&self, index: usize) -> Option<&Rich> {
+        let known = |c: &Cluster| c.items.iter().any(|cite| self.context.references().get(&cite.id).is_some());
+        self.output.citations.get(index).filter(|_| self.context.clusters().get(index).is_some_and(known))
+    }
+    /// Look up the formatted text in the source block. Unresolved citations
+    /// return None so the consumer can keep the author's spelling.
     pub fn marker(&self, block: BlockId, span: usize) -> Option<&Rich> {
-        self.output.citations.get(self.index(block, span)?).filter(|v| !v.is_empty())
+        self.printed(self.index(block, span)?)
     }
     /// Retrieve a citation in a resource caption or note at its span ordinal.
     pub fn caption(&self, resource: &str, part: &str, span: usize) -> Option<&Rich> {
         let index = self.captions.get(&(resource.into(), part.into(), span))?;
-        self.output.citations.get(*index).filter(|v| !v.is_empty())
+        self.printed(*index)
     }
 }
 
@@ -271,16 +278,28 @@ pub fn bibliography_title(tag: &str) -> &'static str {
     }
 }
 
+/// The authors before a number, in the letters of the first one and not in
+/// the language of the book.
 fn narrative_name(p: &Processor, record: &Value) -> String {
-    let mut name = names::narrative(p, record);
-    if !name.contains(east) {
-        let arabic = name.chars().any(|c| matches!(c,'\u{0600}'..='\u{06ff}'|'\u{0750}'..='\u{077f}'));
-        let and = format!(" {} ", p.term("and", "", false));
-        name = name.replace(&and, if arabic { " و" } else { " & " });
-        let term = p.term("et-al", "", false);
-        if !term.is_empty() {
-            name = name.replace(term, if arabic { "وآخرون" } else { "et al." });
-        }
+    let listed = list(if present(&record["author"]) { &record["author"] } else { &record["editor"] });
+    let mut people = listed.iter().filter(|person| !names::truncated(person)).map(names::family);
+    let Some(mut name) = people.next() else {
+        return String::new();
+    };
+    let (second, more) = (people.next(), people.next().is_some());
+    let japanese = p.tag.starts_with("ja");
+    let (and, others) = if name.contains(east) {
+        if japanese { (p.term("and", "", false), p.term("et-al", "", false)) } else { ("、", "等") }
+    } else if name.contains(|c| matches!(c, '\u{0600}'..='\u{06ff}' | '\u{0750}'..='\u{077f}')) {
+        (" و", " وآخرون")
+    } else {
+        (" & ", " et al.")
+    };
+    if more || second.as_ref().map_or(0, |_| 1) + 1 < listed.len() {
+        name += others;
+    } else if let Some(second) = second {
+        name += and;
+        name += &second;
     }
     name
 }
@@ -368,7 +387,8 @@ fn numeric(p: &Processor, cluster: &Cluster, ctx: &Context, numbers: &BTreeMap<S
         }
     }
     if let Some(last) = known.last() {
-        super::finish::suffix(last, &mut out);
+        super::finish::suffix(p, last, &mut out, super::finish::apart);
+        out.resolve(p);
     }
     out
 }

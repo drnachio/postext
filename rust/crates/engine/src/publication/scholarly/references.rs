@@ -271,6 +271,7 @@ impl<'a> Citations<'a> {
         }
         let label = self
             .marker(address, span)
+            .filter(|rich| !rich.is_empty())
             .map(|rich| escape(&rich.plain()))
             .unwrap_or_else(|| format!("[{}]", numbers.join(",")));
         tag("xref", &[("ref-type", "bibr"), ("rid", &targets.join(" "))], label)

@@ -68,7 +68,13 @@ pub(crate) fn design_text(value: &str) -> Text {
 
 pub(crate) fn inline_affix(value: &str) -> Text {
     let mut out = text::Builder::new(value.len());
-    inline::append(&mut out, &mut vec![], value, 0, &Options { calls: false, ..Options::new(&Value::Null) });
+    inline::append(
+        &mut out,
+        &mut vec![],
+        value,
+        0,
+        &Options { calls: false, cites: false, ..Options::new(&Value::Null) },
+    );
     out.finish()
 }
 
@@ -221,9 +227,10 @@ impl Parser {
 
     /// Parse a table cell. Each authored newline is an unconditional
     /// line break. Preserve whitespace and UTF-16 offsets, including
-    /// indentation on list items and the second unit of CRLF.
+    /// indentation on list items and the second unit of CRLF. A citation
+    /// is text as it is written.
     pub fn cell(raw: &str, config: &Value) -> Text {
-        let options = Options::snippet(config);
+        let options = Options { cites: false, ..Options::snippet(config) };
         let mut builder = text::Builder::new(raw.len());
         let mut start = 0;
         let mut annotations = Vec::new();

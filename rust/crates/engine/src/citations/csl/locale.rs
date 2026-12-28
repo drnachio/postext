@@ -9,6 +9,7 @@ impl Processor {
             .into_iter()
             .filter_map(|tag| self.style.locales.iter().find(|l| l.lang.eq_ignore_ascii_case(tag)))
             .chain([self.locale.as_ref()])
+            .chain(self.base.as_deref())
     }
     /// A locale term after applying the style's language overrides. An empty
     /// form requests the long form. An unknown term returns the empty string.
@@ -31,30 +32,34 @@ impl Processor {
         forms.iter().find_map(|f| self.fallback.term(name, f, plural)).unwrap_or("")
     }
     pub(super) fn date_format(&self, form: &str) -> Option<&Node> {
-        self.sources().find_map(|l| l.dates.get(form))
+        // The dates of a style with a layout for each language are American.
+        let shared = self.style.locales.iter().filter(|l| self.style.languages && l.lang.is_empty());
+        let shared = shared.chain(self.style.languages.then_some(self.fallback.as_ref()));
+        shared.chain(self.sources()).find_map(|l| l.dates.get(form))
     }
     pub(super) fn option(&self, key: &str) -> bool {
         self.sources().find_map(|l| l.options.attr(key)) == Some("true")
     }
     pub(super) fn ordinal(&self, n: usize, long: bool, variable: &str) -> String {
+        let gender = self.sources().find_map(|l| l.genders.get(variable)).map_or("long", String::as_str);
+        let genders = [gender, "long", "feminine", "masculine"];
         if long {
-            let v = self.term(&format!("long-ordinal-{n:02}"), "", false);
-            if !v.is_empty() {
-                return v.into();
+            let name = format!("long-ordinal-{n:02}");
+            let word = self.sources().find_map(|l| genders.into_iter().find_map(|form| l.term(&name, form, false)));
+            if let Some(word) = word.filter(|v| !v.is_empty()) {
+                return word.into();
             }
         }
-        let gender = self.sources().find_map(|l| l.genders.get(variable)).map_or("long", String::as_str);
+        let whole = format!("ordinal-{n:02}=");
+        let two = format!("ordinal-{:02}~", n % 100);
         let digits = format!("ordinal-{:02}", n % 100);
         let last = format!("ordinal-{:02}", n % 10);
+        // A language gives the endings of its own gender first.
         let suffix = self
             .sources()
             .find_map(|l| {
-                [&*digits, &*last, "ordinal"].into_iter().find_map(|key| {
-                    l.term(key, gender, false)
-                        .or_else(|| l.term(key, "long", false))
-                        .or_else(|| l.term(key, "feminine", false))
-                        .or_else(|| l.term(key, "masculine", false))
-                })
+                let keys = [&*whole, &*two, &*digits, &*last, "ordinal"];
+                genders.into_iter().find_map(|gender| keys.into_iter().find_map(|key| l.term(key, gender, false)))
             })
             .unwrap_or("");
         format!("{n}{suffix}")

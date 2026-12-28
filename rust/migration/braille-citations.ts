@@ -82,6 +82,23 @@ and 7 [@cat2018, p. 3]
 :::
 
 `;
+const heads = `# Salt [@ann2020]
+
+Text [@bob2019].
+
+## As @bob2019 *says*
+
+More [@ann2020].
+
+### See [see *this* @cat2018, p. 3]
+
+> # Quoted [@ann2020]
+
+End.
+`;
+const beside = `One [@ann2020][@bob2019]. Two [@ann2020] [@bob2019]. Three [@ann2020][@bob2019][@cat2018]. Four @ann2020[@bob2019].
+Five [@ann2020, p. 2][see @bob2019]. Six [@ann2020](page) and [@ann2020][mark].
+`;
 const map = [{ id: 'map', typeId: 'figure', kind: 'bitmap', caption: 'A map after [@cat2018], *with @bob2019*', altText: 'Roads', createdAt: 0, updatedAt: 0 },
   { id: 'plan', typeId: 'figure', kind: 'bitmap', caption: 'A plan of @nobody [p. *3*] and [@nobody, *own* words]', altText: 'By [@ann2020, *Mary*]', createdAt: 0, updatedAt: 0 }];
 const cited = (style: string, more = {}) => ({ citations: { style, ...more } });
@@ -107,6 +124,12 @@ const cases: [string, string, object, string[]][] = [
   ['captions with numbers', 'en', cited('ieee'), [works + cells]],
   ['works nobody defines', 'en', cited('apa'), ['One [@nobody] and @other [p. 3].\n\n:::bibliography\n']],
   ['narrow pages', 'en', { ...cited('ieee'), braille: { cellsPerLine: 14, linesPerPage: 7 } }, [works + text]],
+  ['headings', 'en', cited('apa'), [works + heads]],
+  ['headings with numbers', 'en', cited('ieee'), [works + heads]],
+  ['brackets side by side', 'en', cited('apa'), [works + beside]],
+  ['numbers side by side', 'en', cited('ieee', { marker: 'superscript' }), [works + beside]],
+  ['a last chapter with nothing', 'en', cited('apa'), [`${works}# Salt\n\nOne [@ann2020].\n`, '']],
+  ['a last chapter with data only', 'en', cited('ieee'), [`${works}# Salt\n\nOne [@ann2020].\n`, '---\ntitle: End\n---\n']],
 ];
 const out = [];
 for (const [name, lang, own, markdown] of cases) {

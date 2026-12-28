@@ -1082,6 +1082,43 @@ peak RSS on macOS (`/usr/bin/time -l`). The host runs use citeproc-js.
 This comparison concerns the measured catalog, citations and outputs.
 It cannot establish equivalence for arbitrary CSL extensions.
 
+The [correction of the citations and works](CONFORMANCE.md#generated-citations-and-works)
+added the steps that tell works apart, and the order of the works in each
+citation. The machine was busy, so the two versions were compared by the
+instructions of the whole program (`/usr/bin/time -l`), which do not depend
+on the load. Each workload was repeated 3,000 times. Reading the input and
+writing the output are included in both.
+
+| Workload, million instructions | Before | Now |
+| --- | ---: | ---: |
+| Research article, APA | 1.58 | 2.14 |
+| APA, Spanish | 5.45 | 6.81 |
+| IEEE, US English | 2.46 | 2.73 |
+| GB/T 7714 numeric, Chinese | 2.43 | 2.60 |
+| SIST02, Japanese | 2.13 | 2.59 |
+| Chicago notes, US English | 10.35 | 12.06 |
+
+A list of 1,000 works with 1,001 citations, one of them of all the works,
+was run once in six styles.
+
+| Style, million instructions and peak MB | Before | Now |
+| --- | ---: | ---: |
+| APA | 834 / 15.6 | 1,119 / 18.9 |
+| Chicago notes | 1,425 / 18.2 | 1,801 / 22.9 |
+| IEEE | 342 / 14.8 | 402 / 17.1 |
+| ISO 690 author-date, Spanish | 438 / 14.5 | 756 / 20.4 |
+| MLA | 811 / 15.4 | 1,085 / 20.9 |
+| GB/T 7714 author-date, Chinese | 424 / 14.3 | 664 / 17.9 |
+
+The increase is work that the old version left out: it did not tell the
+works apart by their names, or order each citation. ISO 690 and GB/T 7714
+had almost none of it. To make room for it, conditions are read once with
+the style, the fields of a work are found without a hash, the letters of
+ASCII have a table in the collation, and the text of a work is kept between
+the steps. Authors whom many works share are skipped at once: eight works
+with the same 600 authors took minutes in a build for tests, and take one
+second.
+
 ### Inline labels and fields
 
 Generate both controls serially and leave other CPU jobs idle. Run

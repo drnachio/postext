@@ -61,6 +61,10 @@ fn east(c: char) -> bool {
     matches!(c as u32,0x3000..=0x30ff|0x3400..=0x9fff|0xf900..=0xfaff|0xff01..=0xff60|0x20000..=0x323af)
 }
 
+/// Whether an `@` after this letter is that of an address.
+fn word(c: char) -> bool {
+    (c.is_alphanumeric() && !crate::citations::east(c)) || matches!(c, '_' | '\\')
+}
 /// Letters that emphasis can touch as if a space stood between them. Korean
 /// ones count too: its particles follow a word without a space.
 fn unspaced(c: char) -> bool {
@@ -746,11 +750,7 @@ impl Reader<'_, '_> {
                             size = Some(len);
                         }
                     }
-                    '@' if !self.opts.balloon
-                        && !before.is_some_and(|v| {
-                            (v.is_alphanumeric() && !crate::citations::east(v)) || matches!(v, '_' | '\\')
-                        }) =>
-                    {
+                    '@' if !self.opts.balloon && !before.is_some_and(word) => {
                         let token = tail
                             .split(|ch: char| !(ch.is_alphanumeric() || "@_.:-".contains(ch)))
                             .next()
@@ -759,23 +759,12 @@ impl Reader<'_, '_> {
                         if let Some((role, attrs)) = cross_reference(token) {
                             self.object("\u{2063}", at..at + units(token), role, f, attrs);
                             size = Some(token.len());
-                        } else if self.opts.cites
-                            && !matches!(before, Some('@' | ']' | '-'))
-                            && let Some(key) = crate::citations::key(&tail[1..])
+                        } else if self.cites()
+                            // The words of a link stay the link's.
+                            && !matches!(f.role, Inline::Link(_))
+                            && !f.attrs.contains_key("href")
+                            && let Some(end) = self.narrative(tail, before)
                         {
-                            let mut end = key.len() + 1;
-                            let rest = &tail[end..];
-                            if let Some(after) =
-                                rest.strip_prefix(char::is_whitespace).unwrap_or(rest).strip_prefix('[')
-                                && let Some(n) = self.find(after, ']')
-                                && !after[..n].contains('@')
-                                && !after[..n].trim().is_empty()
-                                // A note called after the key is no locator.
-                                && self.call(&rest[rest.len() - after.len() - 1..]).is_none()
-                                && !after[n + 1..].starts_with(['(', '{', '['])
-                            {
-                                end += rest.len() - after.len() + n + 1;
-                            }
                             let source = &tail[..end];
                             self.object(
                                 "\u{e1a9}",
@@ -929,6 +918,44 @@ impl Reader<'_, '_> {
         Some((Some(self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()), stop))
     }
 
+    /// Whether `[@key]` and `@key` cite here. A heading and the words of a
+    /// design print them as they are written.
+    fn cites(&self) -> bool {
+        self.opts.cites && !matches!(self.context, Context::Heading | Context::Design)
+    }
+
+    /// Whether these brackets cite.
+    fn cluster(&self, text: &str, suffix: &str, before: Option<char>) -> bool {
+        self.cites()
+            && !self.opts.balloon
+            && text.contains('@')
+            // Brackets side by side hold a name and not a note of their own.
+            && !matches!(before, Some(']' | '!'))
+            && !suffix.starts_with(['[', '{', '('])
+            && !suffix.strip_prefix(':').is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_alphabetic()))
+            && text.split(';').all(|part| crate::citations::cluster_item(part.trim()).is_some())
+    }
+
+    /// The length of a citation in the sentence, `@key` or `@key [p. 3]`.
+    fn narrative(&mut self, tail: &str, before: Option<char>) -> Option<usize> {
+        if !self.cites() || matches!(before, Some('@' | ']' | '-')) {
+            return None;
+        }
+        let end = crate::citations::key(&tail[1..])?.len() + 1;
+        let rest = &tail[end..];
+        if let Some(after) = rest.strip_prefix(char::is_whitespace).unwrap_or(rest).strip_prefix('[')
+            && let Some(n) = self.find(after, ']')
+            && !after[..n].contains('@')
+            && !after[..n].trim().is_empty()
+            // A note called after the key is no locator.
+            && self.call(&rest[rest.len() - after.len() - 1..]).is_none()
+            && !after[n + 1..].starts_with(['(', '{', '['])
+        {
+            return Some(end + rest.len() - after.len() + n + 1);
+        }
+        Some(end)
+    }
+
     /// The note that `[^id]` calls here, where calls are read.
     fn call<'s>(&self, t: &'s str) -> Option<&'s str> {
         let read = self.opts.calls && self.context != Context::Heading && self.context != Context::Design;
@@ -968,11 +995,7 @@ impl Reader<'_, '_> {
             };
             self.scan(text, at + 1, &crossing::linked(f, url), depth + 1);
             return Some(end + 1 + stop);
-        } else if self.opts.cites
-            && !self.opts.balloon
-            && text.contains('@')
-            && text.split(';').all(|part| crate::citations::cluster_item(part.trim()).is_some())
-        {
+        } else if self.cluster(text, suffix, before) {
             let source = &t[..=end];
             self.object("\u{e1a9}", at..at + units(source), Inline::Citation(source.into()), f, Attributes::new());
         } else {

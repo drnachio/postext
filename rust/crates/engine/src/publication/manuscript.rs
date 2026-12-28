@@ -41,7 +41,9 @@ impl Document {
             chapters.push(Arc::new(parser.chapter(self, c)?));
             job.send(Stage::Parse, c + 1, Some(count))?;
         }
-        let outline = Outline::build(self, &chapters, self.resolved_styles()?.as_ref());
+        let styles = self.resolved_styles()?;
+        crate::layout::place_works(self, &mut chapters, &styles.settings);
+        let outline = Outline::build(self, &chapters, styles.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(Manuscript { document: self, chapters, outline, fonts: None, exercises: None, sketch: false })
     }

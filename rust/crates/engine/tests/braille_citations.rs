@@ -38,7 +38,7 @@ fn cells(text: &str) -> String {
 fn citations_and_works_have_the_pages_of_1x() {
     let data: Value = serde_json::from_str(CASES).unwrap();
     let cases = data["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 21);
+    assert_eq!(cases.len(), 27);
     for case in cases {
         let chapters: Vec<_> = case["chapters"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect();
         let edition = read(&chapters, case["lang"].as_str().unwrap(), case["config"].clone(), &data["resources"]);
@@ -55,10 +55,9 @@ fn citations_and_works_have_the_pages_of_1x() {
 }
 
 #[test]
-fn a_heading_has_the_label_of_the_printed_page() {
-    // 1.x prints the source there, and the native page the label.
+fn a_heading_prints_the_citation_as_it_is_written() {
     let out = text("# Salt [@ann]\n\nText.", json!({}));
-    assert!(out.starts_with(&format!("{} {}", cells("Salt (Ann, 2020)"), cells("Text."))), "{out}");
+    assert!(out.starts_with(&format!("{} {}", cells("Salt [@ann]"), cells("Text."))), "{out}");
 }
 
 #[test]
@@ -66,7 +65,9 @@ fn a_last_chapter_without_text_does_not_lose_the_list() {
     let first = format!("{WORKS}One [@ann].");
     let edition = read(&[&first, "---\ntitle: End\n---\n"], "en", json!({}), &json!([]));
     let pages = lines(&edition);
-    assert!(pages.iter().flatten().any(|l| l.trim() == cells("References")), "{pages:?}");
+    let page = pages.iter().position(|p| p.iter().any(|l| l.trim() == cells("References")));
+    assert_eq!(page, Some(pages.len() - 1), "{pages:?}");
+    assert!(!pages[pages.len() - 1].iter().any(|l| l.contains(&cells("One"))), "{pages:?}");
 }
 
 #[test]
