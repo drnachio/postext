@@ -153,6 +153,9 @@ fn spaced(list: &mut Vec<Item>, cuts: &mut [Cut]) {
     }
 }
 
+/// The blocks of the items after a change inside a composed page.
+type Inside = Vec<BlockId>;
+
 /// The start of a run of items, and its door when it opens no page.
 struct Cut {
     at: usize,
@@ -259,6 +262,37 @@ impl Sheets {
         }
     }
 
+    /// The changes at titles that a composed page has outside its frames,
+    /// each with the text that follows it so far.
+    pub fn inside(&self, page: BlockId, list: &[Item]) -> Vec<Inside> {
+        let within = |cut: &&Cut| cut.door.as_ref().or(cut.left.as_ref()).is_some_and(|d| d.id > page);
+        let count = self.cuts.iter().rev().take_while(within).count();
+        let ids = |cut: &Cut| list.get(cut.at..).unwrap_or_default().iter().map(|i| i.id).collect();
+        self.cuts[self.cuts.len() - count..].iter().map(ids).collect()
+    }
+
+    /// That page is closed now. Its frames are one item of the list, and the
+    /// text outside them stands after it, in the same order. The notes that
+    /// the frames call, `framed`, stay with them.
+    pub fn after(&mut self, inside: Vec<Inside>, framed: &[BlockId], (list, notes): (&mut Vec<Item>, &mut Vec<Item>)) {
+        if inside.is_empty() {
+            return;
+        }
+        let sheets = |i: &Item| matches!(i.content, Content::Control(Control::Sheets(_)));
+        let from = list.iter().rposition(sheets).map_or(0, |n| n + 1);
+        let first = self.cuts.len() - inside.len();
+        for (cut, ids) in self.cuts[first..].iter_mut().zip(inside) {
+            cut.at = ids.iter().rev().fold(list.len(), |at, id| {
+                // What the frames took is not found here.
+                list[from..at].iter().rposition(|i| i.id == *id).map_or(at, |n| from + n)
+            });
+        }
+        let (own, rest): (Vec<_>, Vec<_>) = notes.drain(..).partition(|n| framed.contains(&n.id));
+        *notes = rest;
+        self.cuts[first..].iter_mut().for_each(|cut| cut.at += own.len());
+        list.splice(from..from, own);
+    }
+
     /// Forget the changes in text that has been left out of the list.
     pub fn within(&mut self, len: usize) {
         self.cuts.retain(|c| c.at < len);
@@ -269,6 +303,11 @@ impl Sheets {
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         let mut followed = false;
         for Cut { at, styles, door, left, broken } in self.cuts.into_iter().rev() {
+            // A title in a frame can change the sheets, and no text of the
+            // flow follows before the next change or the end.
+            if at >= list.len() {
+                continue;
+            }
             runs.push(Run {
                 styles,
                 items: list.split_off(at),

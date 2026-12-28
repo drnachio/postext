@@ -8,7 +8,10 @@ use crate::{
     vdt::{LineRole, Role},
 };
 use postext_layout::paginate::{AGAIN, ColumnTurn, FlowMargins};
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 mod rows;
 use rows::Rows;
@@ -30,11 +33,24 @@ pub(super) struct Fitting<'a, 'p> {
     pub others: &'a others::Others,
     pub stats: &'a mut Statistics,
     pub original: &'a mut BTreeMap<usize, Paragraph>,
+    /// What the placements leave to the decision about later edits.
+    pub trace: &'a mut Trace,
     /// Paragraphs that balancing set a line longer or shorter, and the
     /// measure they were set at.
     pub keep: BTreeMap<usize, f64>,
     /// The placement before, when this one changes a few of its items.
     pub kept: Option<&'a mut Kept>,
+}
+
+/// What no line of the last placement shows, and an edit has to know.
+#[derive(Default)]
+pub(super) struct Trace {
+    /// Items whose lines were broken for another place.
+    pub tried: BTreeSet<usize>,
+    /// What each chapter asks of balancing.
+    pub asks: Vec<super::Asks>,
+    /// A decision belongs to more than one chapter.
+    pub whole: bool,
 }
 
 impl<'p> Fitting<'_, 'p> {
@@ -48,6 +64,7 @@ impl<'p> Fitting<'_, 'p> {
             others: self.others,
             stats: self.stats,
             original: self.original,
+            trace: self.trace,
             keep: self.keep.clone(),
             kept: None,
         }
@@ -98,6 +115,7 @@ pub(super) fn place(
         cancel: job.cancel,
         stats: fit.stats,
         proposals: fit.original,
+        tried: &mut fit.trace.tried,
         keep: &fit.keep,
         shaped: BTreeMap::new(),
         active: None,
@@ -179,6 +197,7 @@ pub(super) struct Turns<'a> {
     stats: &'a mut Statistics,
     cancel: &'a CancellationToken,
     proposals: &'a mut BTreeMap<usize, Paragraph>,
+    tried: &'a mut BTreeSet<usize>,
     /// What the lines of a proposal lose beside an object.
     shaped: BTreeMap<usize, floats::Insets>,
     active: Option<Current>,
@@ -359,6 +378,7 @@ impl<'a> Turns<'a> {
             }
             self.cancel.check()?;
             self.stats.measured += 1;
+            self.tried.insert(index);
             base.reflow(self.worker, &base.style, &Measures::uniform(&width))?
         } else {
             if let Some(c) = &current {
@@ -377,6 +397,7 @@ impl<'a> Turns<'a> {
                 None => paragraph.clone(),
             };
             self.cancel.check()?;
+            self.tried.insert(index);
             fixed::tail(self.worker, base, &base.style, &mut p, first, &Measures::uniform(&width))?;
             self.stats.measured += 1;
             p
@@ -452,6 +473,7 @@ impl<'a> Turns<'a> {
         shape.extend_from_slice(insets);
         self.cancel.check()?;
         self.stats.measured += 1;
+        self.tried.insert(index);
         let rows = Rows::new(insets, width, &base.style, first == 0);
         let mut next = if first == 0 {
             base.reflow(self.worker, &base.style, &rows.measures(&width))?
@@ -560,6 +582,7 @@ impl<'a> Turns<'a> {
             return Ok(None);
         }
         self.asked = Some((index, first));
+        self.tried.insert(index);
         self.cancel.check()?;
         self.stats.measured += 1;
         let width = self.width(t);

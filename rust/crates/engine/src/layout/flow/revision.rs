@@ -2,7 +2,7 @@
 //! chapter starts on a fresh sheet, so its text stands while nothing that it
 //! reads from the book changes. When the chapters before it take more or
 //! fewer sheets, its own move, and only what prints a folio is drawn again.
-use super::{Page, Pages, Plan, Result, Role, chapter::Only, coloured};
+use super::{Asks, Page, Pages, Plan, Result, Role, chapter::Only, coloured};
 use crate::{
     BlockId, BlockKind, Composer, Diagnostic, HeadingSection, Offset, ParsedChapter, Snapshot, Statistics,
     layout::{Changes, Outline, Working, furniture::RunningChapter, lists_book, measure},
@@ -53,6 +53,8 @@ struct Unit {
     /// Resources that no chapter before it asks for.
     seen: BTreeSet<Arc<str>>,
     stale: bool,
+    /// What it asked of the balancing of the book.
+    asks: Asks,
     /// Its first sheet in the last revision, whose text it still has.
     kept: Option<usize>,
     influence: Vec<(BlockId, Influence)>,
@@ -144,6 +146,7 @@ impl<'a> Revision<'a> {
                     restarts: Vec::new(),
                     seen: BTreeSet::new(),
                     stale,
+                    asks: old.asks.get(chapter).copied().unwrap_or_default(),
                     influence: Vec::new(),
                     findings: Vec::new(),
                 });
@@ -190,12 +193,21 @@ impl<'a> Revision<'a> {
         let mut seen = BTreeMap::<Arc<str>, usize>::new();
         let mut lost = false;
         let mut shifted = false;
+        let steps = Asks::all(&self.old.asks).steps();
+        let mut asks: Vec<Asks> = Vec::with_capacity(self.units.len());
         for chapter in 0..self.units.len() {
             job.cancel.check()?;
+            asks.extend(chapter.checked_sub(1).map(|before| self.units[before].asks));
+            let left = Asks::left(&asks);
+            let same = self
+                .old
+                .asks
+                .get(..chapter)
+                .is_some_and(|before| Asks::bears(&[self.units[chapter].asks], Asks::left(before), left));
             let begin = Begin::of(&pages);
             let first = pages.ready.len();
             let unit = &mut self.units[chapter];
-            let fits = !unit.stale && !lost && !unit.seen.iter().any(|key| seen.contains_key(key));
+            let fits = !unit.stale && !lost && same && !unit.seen.iter().any(|key| seen.contains_key(key));
             if fits && begin == unit.begin && unit.pages[0].index == first {
                 let end = BlockId { chapter: chapter + 1, index: 0 };
                 let heading = plan.outline.chapters.range(..end).next_back().map(|(_, c)| c.clone());
@@ -212,7 +224,8 @@ impl<'a> Revision<'a> {
                 seen.extend(unit.seen.iter().map(|key| (key.clone(), chapter)));
                 continue;
             }
-            let only = Only::after(pages, chapter, seen.clone(), self.total);
+            let Some(left) = left else { return Ok(None) };
+            let only = Only::after(pages, chapter, seen.clone(), (self.total, steps, left));
             let plan = Plan { only: Some(&only), ..*plan };
             let mut found = Vec::new();
             work.heading_shifted = false;
@@ -241,6 +254,7 @@ impl<'a> Revision<'a> {
                 return Ok(None);
             }
             unit.findings = found;
+            unit.asks = work.asks.get(chapter).copied().unwrap_or_default();
             unit.begin = begin;
             unit.kept = None;
             unit.stale = work.heading_shifted;
@@ -255,6 +269,12 @@ impl<'a> Revision<'a> {
             self.unreserved &= work.unreserved;
         }
         work.heading_shifted = shifted;
+        // A step that the whole book takes or leaves reaches every chapter.
+        asks.extend(self.units.last().map(|unit| unit.asks));
+        let own = |c: usize| self.units[c].kept.is_none();
+        if Asks::all(&asks).steps() != steps || Asks::meet(&self.old.asks, own) || Asks::meet(&asks, own) {
+            return Ok(None);
+        }
         let total = pages.ready.len();
         if total != std::mem::replace(&mut self.total, total) && prints_total(plan) {
             return Ok(None);
@@ -323,6 +343,7 @@ impl<'a> Revision<'a> {
         work.seen = BTreeMap::new();
         work.influence.clear();
         work.restarts.clear();
+        work.asks = self.units.iter().map(|u| u.asks).collect();
         let mut kept = Vec::with_capacity(self.units.len());
         for (chapter, unit) in self.units.into_iter().enumerate() {
             work.seen.extend(unit.seen.into_iter().map(|key| (key, chapter)));
@@ -390,6 +411,8 @@ fn sideless(plan: &Plan<'_>) -> bool {
     !page.mirror
         && !page.writing.vertical()
         && page.side.is_none()
+        // A title can go on to a page that faces its text.
+        && plan.styles.settings["headings"]["keepWithNextSpread"] != true
         && settings.is_some_and(|s| s.iter().all(|(key, v)| !flows(key) || !prints(v, SIDES)))
         && plan.doc.resources().iter().all(|r| !prints(r.metadata(), SIDES))
         && plan

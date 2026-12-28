@@ -79,7 +79,7 @@ mod sections;
 mod symbols;
 mod verse;
 use flow::chapter;
-pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
+pub(crate) use flow::{Asks, Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Limits, Moved, Trial, Tried, Working};
 pub(crate) use scopes::{Cache as ScopeCache, PageStyles, chapter_settings};
@@ -536,6 +536,15 @@ fn read_ahead(session: &Session, doc: &Document, cancel: &CancellationToken) -> 
     parallel::map(&chapters, workers, parser, |parser, &c| (!cancel.is_cancelled()).then(|| parser.chapter(doc, c)))
 }
 
+/// Two pages that look the same can still have other remedies to offer for a
+/// frame that is too short.
+fn same_shortfalls(a: &Page, b: &Page) -> bool {
+    match (&a.composed, &b.composed) {
+        (Some(a), Some(b)) => a.shortfalls.tells(&b.shortfalls),
+        _ => true,
+    }
+}
+
 /// Nothing when the document must be composed again with the notes of
 /// `beside`.
 fn compose_pages(
@@ -797,7 +806,7 @@ fn compose_pages(
         for index in 0..result.len() {
             let page = &result[index];
             if let Some(old) = previous.pages.get(index)
-                && (Arc::ptr_eq(old, page) || old == page)
+                && (Arc::ptr_eq(old, page) || old == page && same_shortfalls(old, page))
                 && page.facing_page().is_none_or(|other| {
                     // A facing page stores no second copy of the story.
                     // Treat a change in the borrowed ink as damage even
@@ -816,6 +825,7 @@ fn compose_pages(
     }
     let seen = std::mem::take(&mut work.seen);
     let sheets = Arc::new(std::mem::take(&mut work.sheets));
+    let asks: Arc<[Asks]> = std::mem::take(&mut work.asks).into();
     let restarts: Arc<[usize]> = std::mem::take(&mut work.restarts).into();
     if result.iter().any(|page| page.composed.is_some()) {
         flow::fixed::check_overflows(
@@ -864,6 +874,7 @@ fn compose_pages(
         chapters,
         pages,
         restarts,
+        asks,
         unreserved,
         tail,
         sheets,

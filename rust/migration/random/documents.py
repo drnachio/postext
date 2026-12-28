@@ -523,13 +523,152 @@ def cjk_lines(c):
                          headings={'fontFamily': face}, cjk=settings, locale='ja' if japanese else 'zh-Hans')
 
 
+# For the edits: settings that meet in no other kind, and books of several chapters.
+
+def mixed(c):
+    body, config = beside(c, c.chance(.7))
+    other, balanced = two_columns(c)
+    config['headings'] = balanced['headings']
+    if c.chance(.5):
+        config['layout']['layoutType'] = 'double'
+    config['calloutStyles'] += [{'id': 'box'}, {'id': 'top', 'placement': 'top'}, {'id': 'plain'}]
+    if c.chance(.3):
+        config['footnotes'] = {'placement': c.pick('chapterEnd', 'column')}
+    if c.chance(.3):
+        config['parts'] = {'page': c.chance(.5)}
+    if c.chance(.2):
+        config['lineNumbers'] = {'enabled': True}
+    if c.chance(.3):
+        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'content': c.pick('{chapterTitle} {pageNumber}', '{pageCount}')}]}
+    width, height = config['page']['width']['value'] - 100, c.int(100, 260)
+    at = {'anchor': {'to': 'trim', 'edge': 'top-left'}, 'offset': {'x': px(50), 'y': px(80 + height)}}
+    frames = [{'name': 'a', 'width': px(width), 'height': c.pick(px(height), 'auto'), **c.pick({}, {'next': 'b'}, {'columns': 2})},
+              {'name': 'b', 'width': px(width), 'height': px(200), 'placement': at, 'overflow': {'continueIn': 'next-page'}}]
+    config['pageTemplates'] = [{'id': 'p', 'frames': frames}]
+    page = lambda: f'::::page{{template=p}}\n:::frame{{slot=a}}\n{join(c.pick(c.par, c.items, c.note, c.box)() for _ in range(c.int(1, 4)))}:::\n::::'
+    toc = lambda: ':::toc{levels=2}\n:::'
+    rule = lambda: c.pick(':::pagebreak', ':::columnbreak', ':::space{lines=2}')
+    link = lambda: c.par()[:-1] + ' :ref{id="f0"}.' if c.resources else c.par()
+    more = [c.note, c.note, c.note, page, toc, rule, group, link, lambda: c.part('' if c.chance(.5) else c.par(3, 40))]
+    for piece in other[1:c.int(2, 8)]:
+        body.insert(c.int(0, len(body)), piece)
+    for _ in range(c.int(1, 5)):
+        make = c.pick(*more)
+        body.insert(c.int(0, len(body)), make(c) if make is group else make())
+    return body, config
+
+
+def books(c):
+    """Chapters of one kind, in the settings of the first of them."""
+    kind = c.pick(*(k for k in KINDS if k not in ('books', 'settings', 'arabic-marks', 'cjk-lines')))
+    c.label, c.chapters, config, resources = kind, [], None, []
+    for n in range(c.int(2, 4)):
+        part = Case(f'{kind} {c.draw()}')
+        body, settings = KINDS[kind](part)
+        config = config or settings
+        text = join(body)
+        # A resource belongs to the book.
+        for r in part.resources:
+            text = text.replace(f'"{r["id"]}"', f'"{r["id"]}-{n}"')
+            resources.append({**r, 'id': f'{r["id"]}-{n}'})
+        if c.chance(.7):
+            text = f'# {part.words(1, 4)}\n\n{text}'
+        c.chapters.append({'file': f'{n}.md', 'title': part.words(1, 4), 'markdown': text})
+    if c.chance(.3):
+        c.chapters[0]['markdown'] = ':::toc{levels=2}\n:::\n\n' + c.chapters[0]['markdown']
+    c.resources = resources
+    return [], config
+
+
+def settings(c):
+    """A few chapters under settings that count or decide over the pages of the book."""
+    page = {'width': mm(c.pick(110, 150)), 'height': mm(c.pick(90, 130)), 'dpi': 150, 'mirror': c.chance(.4)}
+    config = {'page': page, 'layout': {'layoutType': c.pick('single', 'double', 'double', 'oneAndHalf')}, 'headings': {}, 'footnotes': {},
+              'calloutStyles': [{'id': 'note'}, {'id': 'top', 'placement': 'top'}, {'id': 'foot', 'placement': 'bottom'}],
+              'bodyText': {'fontSize': pt(10), 'lineHeight': pt(13), 'textAlign': c.pick('justify', 'left')}}
+    choices = [('layout', 'pullFloatsToCitation', True), ('layout', 'alignFloatsAcrossColumns', True), ('layout', 'floatsAtCitingPage', True),
+               ('layout', 'columnBalancing', c.chance(.5)), ('footnotes', 'placement', c.pick('chapterEnd', 'column')),
+               ('footnotes', 'numbering', c.pick('page', 'column', 'spread', 'chapter')),
+               ('lineNumbers', 'enabled', True), ('headings', 'keepWithNextSpread', True), ('bodyText', 'hyphenateAcrossColumns', False),
+               ('headings', 'balancing', {'fillShortColumns': True, 'closingBox': c.pick('first', 'last', 'off')}),
+               ('headings', 'balancing', {'enabled': False}), ('parts', 'page', c.chance(.5)),
+               ('headings', 'balancing', {'maxLinesPerHeading': c.int(1, 3), 'beforeSpan': c.chance(.5)}),
+               ('header', 'elements', [{'id': 'h', 'kind': 'text', 'content': c.pick('{chapterTitle} {pageNumber}', '{pageCount}')}]),
+               ('headings', 'levels', [{'level': 1, 'breakBefore': c.pick('page', 'odd', 'none'), 'span': c.pick('page', 'column')}])]
+    for _ in range(c.int(1, 6)):
+        section, name, value = c.pick(*choices)
+        config.setdefault(section, {})[name] = value
+    c.chapters, names = [], []
+
+    def title():
+        names.append(f'h{len(names)}')
+        return f'{c.head()} {{#{names[-1]}}}'
+
+    def lead():
+        name = c.pick('h0', 'h1', 'h3', 'h7')
+        return f'{c.words(3, 40)} {c.pick(f":ref{{id={name}}}", f":ref{{id={name} form=page}}", f"[there](#{name})")}.'
+
+    def cited():
+        name = c.figure(c.pick({}, {'span': 'page'}, {'position': 'top'}, {'position': 'bottom'}), width=c.pick(300, 700))
+        return f'{c.words(3, 60)} :ref{{id="{name}"}}.'
+
+    made = [c.par, c.par, c.par, title, title, c.items, c.note, c.note, cited, cited, lead, c.box, lambda: c.box(kind='top'),
+            lambda: c.box(kind='foot'), lambda: c.par(3, 30)[:-1] + f' :index[{c.words(1, 2)}].', lambda: c.listing(1, 12),
+            lambda: ':::space{lines=2}\n:::']
+    count = c.pick(1, 2, 3, 4)
+    for n in range(count):
+        body = [c.pick(*made)() for _ in range(c.int(4, 14))]
+        if c.chance(.8):
+            body.insert(0, title())
+        if n == 0 and c.chance(.3):
+            body.insert(0, ':::toc{levels=2}\n:::')
+        if n == count - 1 and c.chance(.2):
+            body.append(':::index\n:::')
+        if n and c.chance(.15):
+            body.insert(0, c.part())
+        c.chapters.append({'file': f'{n}.md', 'title': c.words(1, 4), 'markdown': join(body)})
+    return [], config
+
+
+def passages(c):
+    """Words that what stands around them reads: colons, first words, terms, tabs, lines that are counted."""
+    page = {'width': mm(c.pick(90, 130)), 'height': mm(c.pick(80, 110)), 'dpi': 150}
+    body = {'fontSize': pt(10), 'lineHeight': pt(13)}
+    for name, value in (('colonListRoom', 'line'), ('keepColonWithList', False), ('avoidWidowsInLists', False), ('hyphenateAcrossColumns', False),
+                        ('snapTopToGrid', True), ('firstLineIndent', pt(0)), ('textAlign', 'left')):
+        if c.chance(.2):
+            body[name] = value
+    config = {'page': page, 'layout': {'layoutType': c.pick('single', 'double', 'double')}, 'bodyText': body, 'math': {'keepWithLeadIn': c.chance(.4)},
+              'headings': {'balancing': {'enabled': c.chance(.5)}},
+              'paragraphStyles': [{'id': 'entry', 'fontStyle': 'italic'}, {'id': 'close', 'keepWithNext': True}]}
+    if c.chance(.4):
+        config['lineNumbers'] = {'enabled': True, 'every': c.pick(1, 5)}
+    if c.chance(.5):
+        words = c.pick('{firstMark.entry} {lastMark.entry}', '{firstMark.h2}', '{chapterTitle}', '{sectionTitle} {pageNumber}')
+        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'content': words}]}
+    colon = lambda: c.par(3, 30)[:-1] + c.pick(':', ':', '.', ' : ', ':*', '')
+    rows = lambda low, high: '\n'.join(c.pick('', '  ') + c.words(3, 9) for _ in range(c.int(low, high)))
+    verse = lambda: ':::verse\n' + '\n\n'.join(rows(2, 5) for _ in range(c.int(1, 3))) + '\n:::'
+    lead = lambda: colon() + '\n\n' + c.pick(lambda: c.items(), verse, lambda: '$$a+b$$', lambda: c.items(mark='1. '), c.box, c.par)()
+    styled = lambda: f':::paragraphs{{style={c.pick("entry", "close")}}}\n' + '\n\n'.join(f'**{c.words(1, 2)}.** {c.par(3, 25)}' for _ in range(c.int(1, 5))) + '\n:::'
+    columns = lambda: ':::columns{count=2}\n' + c.pick(c.items, lambda: c.par() + '\n\n' + c.par(), lead)() + '\n:::'
+    names = 'delta', 'ebb', 'none'
+    terms = lambda: ':::terms\ndelta:\n  short: D.\n  long: Delta of a river\nebb:\n  term: ebb\n  description: The tide goes out.\n:::'
+    marked = lambda: f'{c.words(2, 30)} :mark[{c.words(1, 3)}] {c.words(1, 5)} :gls{{{c.pick(*names)}}} {c.words(1, 9)} :tab {c.int(1, 99)}'
+    seen = lambda: f':::when{{audience={c.pick("teacher", "student")}}}\n{c.par()}\n:::\n:::otherwise\n{c.par()}\n:::'
+    nested = lambda: c.par(3, 20)[:-1] + ':\n\n- ' + colon() + '\n  - ' + c.par(3, 9) + '\n  - ' + c.par(3, 9) + '\n- ' + c.par(3, 20)
+    made = [lead, lead, lead, lead, nested, verse, styled, columns, marked, marked, seen, terms, c.head, c.head, c.par, c.par, c.note,
+            lambda: ':::space\n:::', lambda: ':::glossary\n:::']
+    return [c.pick(*made)() for _ in range(c.int(6, 22))], config
+
+
 KINDS = {
     'before-part': before_part, 'formulas': formulas, 'closing-tables': closing_tables, 'wide-titles': wide_titles, 'parts': parts,
     'part-text': part_text, 'chapter-notes': chapter_notes, 'vertical': vertical, 'other-sheets': other_sheets, 'listings': listings,
     'long-tables': long_tables, 'exercises': exercises, 'foot-boxes': foot_boxes, 'frame-content': frame_content, 'frames': frames,
     'frame-stories': frame_stories, 'frame-columns': frame_columns, 'wrap': lambda c: beside(c, False), 'holes': lambda c: beside(c, True),
     'two-columns': two_columns, 'arabic-marks': arabic_marks,
-    'cjk-lines': cjk_lines,
+    'cjk-lines': cjk_lines, 'mixed': mixed, 'books': books, 'settings': settings, 'passages': passages,
 }
 
 
@@ -538,6 +677,8 @@ def case(kind, seed, n):
     c = Case(key)
     body, config = KINDS[kind](c)
     more = {'about': c.label} if hasattr(c, 'label') else {}
+    if hasattr(c, 'chapters'):
+        more['chapters'] = c.chapters
     return {'key': key, 'markdown': join(body), 'config': config, 'resources': c.resources, **more}
 
 

@@ -13,8 +13,10 @@ use crate::{BlockId, Paragraph, runtime::Job, vdt::Influence};
 use std::{cell::OnceCell, collections::BTreeSet, ops::Range};
 
 mod ahead;
+mod common;
 mod gaps;
 mod propose;
+pub(crate) use common::{Asks, Left, Steps};
 use gaps::{Candidate, GROWN, Key, Kind, Segment};
 use propose::Trial;
 
@@ -22,6 +24,8 @@ use propose::Trial;
 const ROUNDS: usize = 10;
 /// Rounds of a document, before and again after its closing cuts.
 const DOCUMENT_ROUNDS: usize = ROUNDS * 3;
+// Asks has a bit for each round, before the closing cuts and after.
+const _: () = assert!(DOCUMENT_ROUNDS * 2 <= u64::BITS as usize);
 /// Room under a box that no longer counts, in layout units.
 const BOX_EPS: f64 = 0.5;
 
@@ -40,6 +44,8 @@ pub(super) struct Levers {
     pub asked: BTreeMap<usize, super::cuts::Asked>,
     /// Leave the bands that end a section uncut.
     pub open: bool,
+    /// This placement looks for the cuts of the balanced text.
+    pub later: bool,
     /// White that keeps figures level.
     pub pads: super::floats::Pads,
     /// Pictures that can lose a part to stay with their citation.
@@ -57,6 +63,7 @@ impl Levers {
             caps: None,
             asked: BTreeMap::new(),
             open: false,
+            later: false,
             pads: BTreeMap::new(),
             crops: BTreeSet::new(),
         }
@@ -76,6 +83,10 @@ impl Levers {
     /// above it, at most `before`, and the lines that it runs long.
     pub fn added(&self, item: usize, piece: u32, before: f64) -> f64 {
         self.piece(item, piece).min(before).max(0.) + if piece == 0 { self.longer(item) } else { 0. }
+    }
+    /// The closing bands look for their cuts.
+    pub fn seeks(&self) -> bool {
+        self.caps.is_none() && !self.open
     }
     pub fn idle(&self) -> bool {
         self.lines.is_empty() && self.longer.is_empty()
@@ -222,6 +233,9 @@ struct Driver<'r, 'a, 'b, 'p, 'j> {
     /// The last placement that was read, and what was found in it.
     found: (Marks, Vec<Segment>),
     ahead: ahead::Ahead,
+    /// The chapters in the placement whose cuts are kept, from which the
+    /// segments come.
+    stand: common::Stand,
 }
 
 /// What balancing did to a run.
@@ -255,13 +269,17 @@ pub(super) fn balance(
     let exits = placed.caps.values().any(|c| c.exit.is_some());
     // A band that its cut left level can have been short before it.
     let exits = exits || placed.caps.values().any(|c| c.closing && c.short);
-    if !exits && segments.iter().all(Segment::settled) {
+    // A chapter set again alone goes on where its book does.
+    let steps = round.fit.plan.only.and_then(|o| o.steps);
+    let runs = steps.is_some_and(|s| s.runs);
+    common::look(&mut round.fit.trace.asks, (round.items, round.floats), placed, &segments);
+    if !exits && !runs && segments.iter().all(Segment::settled) {
         return Ok(Outcome::default());
     }
     for gap in segments.iter().flat_map(|s| s.gaps.iter()) {
         influence.extend(gap.candidates.iter().map(|c| (round.items[c.item].id, Influence::Offered)));
     }
-    if !exits && segments.iter().flat_map(|s| s.gaps.iter()).all(|g| g.candidates.is_empty()) {
+    if !exits && !runs && segments.iter().flat_map(|s| s.gaps.iter()).all(|g| g.candidates.is_empty()) {
         return Ok(Outcome::default());
     }
     let (pads, crops) = (given.pads.clone(), given.crops.clone());
@@ -279,8 +297,9 @@ pub(super) fn balance(
         kept: Kept::default(),
         found: Default::default(),
         ahead: ahead::Ahead::default(),
+        stand: common::Stand::default(),
     };
-    driver.settle(placed)?;
+    driver.settle(placed, steps)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
     let Driver { applied, notes, mut read, exhausted, mut levers, .. } = driver;
     levers.set(&applied, round.items, grid);
@@ -310,29 +329,32 @@ fn kept(pulled: &Pulled, applied: &Applied) -> BTreeMap<usize, f64> {
 impl Driver<'_, '_, '_, '_, '_> {
     /// Fill the columns with the closing bands open, then cut those bands
     /// and fill what the cuts left short.
-    fn settle(&mut self, placed: &mut Pagination) -> Result<()> {
+    fn settle(&mut self, placed: &mut Pagination, steps: Option<Steps>) -> Result<()> {
         let page = &self.on.plan.styles.page;
         let cuts = page.balance && page.columns > 1;
-        let closing = placed.caps.values().any(|c| c.closing);
+        let closing = steps.map_or_else(|| placed.caps.values().any(|c| c.closing), |s| s.closing);
         let mut given = None;
         self.levers.open = cuts;
         if closing {
             // Lines set for a column of another width, and reduced
             // pictures, belong to the last placement.
             let mut own = self.on.fit.original.is_empty();
+            self.ask_set(Asks::RESET);
             let open = self.place()?;
             own &= self.on.fit.original.is_empty();
+            self.ask_set(Asks::RESET);
             let last = std::mem::replace(placed, open);
-            given = own.then_some(last);
+            given = steps.map_or(own, |s| !s.again).then_some(last);
             // A chapter is cut by the height of its text before balancing.
             self.levers.asked = std::mem::take(&mut placed.asked);
             self.reset(placed);
         }
-        self.rounds(placed)?;
+        self.rounds(placed, false)?;
+        self.stale |= steps.is_some_and(|s| s.again);
         if !cuts {
             return self.finish(placed);
         }
-        self.levers.open = false;
+        (self.levers.open, self.levers.later) = (false, true);
         self.levers.caps = None;
         self.kept.forget();
         let idle = self.applied.lines.is_empty() && self.applied.loose.is_empty();
@@ -344,11 +366,15 @@ impl Driver<'_, '_, '_, '_, '_> {
                 self.stale = false;
             }
         }
-        if placed.caps.values().any(|c| c.closing) {
+        let cut: Vec<usize> = common::cut(self.on.items, placed, |c| c.closing).collect();
+        let fills = !cut.is_empty() || steps.is_some_and(|s| s.cut);
+        self.ask(cut, Asks::CUT);
+        if fills {
             self.refused = Refused::default();
             self.segments.clear();
             self.reset(placed);
-            self.rounds(placed)?;
+            self.rounds(placed, true)?;
+            self.stale |= steps.is_some_and(|s| s.last);
         }
         self.finish(placed)
     }
@@ -356,6 +382,11 @@ impl Driver<'_, '_, '_, '_, '_> {
     fn finish(&mut self, placed: &mut Pagination) -> Result<()> {
         if std::mem::take(&mut self.stale) {
             *placed = self.place()?;
+            // The cuts go by the page. A chapter that starts on another one
+            // gets those of its neighbours.
+            if self.levers.caps.is_some() && self.on.plan.chapters.len() > 1 {
+                self.on.fit.trace.whole |= common::Stand::read(self.on.items, placed).starts != self.stand.starts;
+            }
         }
         Ok(())
     }
@@ -412,12 +443,15 @@ impl Driver<'_, '_, '_, '_, '_> {
         round.floats.place(&plan, round.items, round.job, &mut self.notes, Some(fit))
     }
 
-    fn rounds(&mut self, placed: &mut Pagination) -> Result<()> {
+    /// `later` after the closing cuts.
+    fn rounds(&mut self, placed: &mut Pagination, later: bool) -> Result<()> {
+        let what = |ask: Asks| if later { ask.later() } else { ask };
         let grid = self.on.plan.styles.body.text.leading;
         self.levers.caps = Some(placed.caps.clone());
+        self.stand = common::Stand::read(self.on.items, placed);
         self.kept.forget();
         let mut ended = false;
-        for _ in 0..DOCUMENT_ROUNDS {
+        for n in 0..DOCUMENT_ROUNDS {
             // Lines set for a side column. A trial puts others in their place.
             let set = !self.on.fit.original.is_empty();
             let accepted = std::mem::take(&mut self.applied.lines);
@@ -434,6 +468,17 @@ impl Driver<'_, '_, '_, '_, '_> {
                 break;
             }
             let quiet = trials.iter().flatten().all(|t| t.lines.is_empty() && t.won.is_empty());
+            if !quiet {
+                let pages = &self.stand.of;
+                let own = trials.iter().zip(&self.segments).filter_map(|(t, s)| {
+                    let t = t.as_ref()?;
+                    let moves = !t.lines.is_empty() || !t.won.is_empty();
+                    pages.get(&s.text).copied().filter(|_| moves)
+                });
+                let own: Vec<usize> = own.collect();
+                self.ask(own, what(Asks::TRIED));
+                self.ask_set(what(Asks::BROKEN));
+            }
             self.applied.lines = lines;
             let next = if quiet {
                 None
@@ -448,25 +493,39 @@ impl Driver<'_, '_, '_, '_, '_> {
                 let pairs = || self.segments.iter().zip(found);
                 pairs().position(|(a, b)| a.pages != b.pages).unwrap_or(pairs().len())
             });
+            let mut moved = BTreeSet::new();
+            if let Some((next, found)) = next.as_ref().filter(|_| self.on.plan.chapters.len() > 1) {
+                let stand = common::Stand::read(self.on.items, next);
+                moved = common::moved((&self.stand, &self.segments), (&stand, found));
+                let of = &self.stand.of;
+                let tried = trials.iter().zip(&self.segments).filter(|(t, _)| t.is_some());
+                let tried = tried.filter_map(|(_, s)| of.get(&s.text).copied()).collect();
+                self.round(n + if later { DOCUMENT_ROUNDS } else { 0 }, &moved, tried);
+            }
             let gone = OnceCell::new();
-            let mut kept = 0;
+            let mut kept = vec![];
             let mut refused = 0;
             for (at, trial) in trials.into_iter().enumerate() {
                 let Some(trial) = trial else { continue };
                 let after =
                     next.as_ref().map(|(placed, found)| After { placed, found, level: at <= level, gone: &gone });
                 if self.judge(at, trial, &proposed, after) {
-                    kept += 1;
+                    kept.push(self.segments[at].text);
                 } else {
                     refused += 1;
                 }
             }
             self.grow();
             if let Some((next, _)) = next {
-                if kept > 0 {
+                if !kept.is_empty() {
+                    let of = &self.stand.of;
+                    let kept: Vec<usize> = kept.iter().filter_map(|page| of.get(page).copied()).collect();
+                    self.on.fit.trace.whole |= kept.iter().any(|c| moved.contains(c));
+                    self.ask(kept, what(Asks::MOVED));
                     *placed = next;
                     self.stale = refused > 0;
                 } else if set || !self.on.fit.original.is_empty() || !self.on.floats.is_empty() {
+                    self.ask_set(what(Asks::BROKEN));
                     self.stale = true;
                 }
             }

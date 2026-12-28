@@ -177,8 +177,11 @@ impl Session {
         let doc = edit.apply(&self.document)?;
         let after = SourceRange { end: before.start + Offset::len_of(edit.text), ..before };
         let old_count = old.as_ref().map_or(0, Snapshot::page_count);
-        let (snapshot, damage, reflow) = self.refresh(&doc, &edit, old.as_ref(), &mut job)?;
-        job.send(Stage::Complete, snapshot.page_count(), Some(snapshot.page_count()))?;
+        let (snapshot, damage, reflow) = self.or_as_before(|session| {
+            let done = session.refresh(&doc, &edit, old.as_ref(), &mut job)?;
+            job.send(Stage::Complete, done.0.page_count(), Some(done.0.page_count()))?;
+            Ok(done)
+        })?;
         let removed_pages = old_count.min(snapshot.page_count())..old_count;
         self.document = doc;
         self.current = Some(snapshot.clone());

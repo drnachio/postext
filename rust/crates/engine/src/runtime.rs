@@ -376,10 +376,26 @@ impl Session {
     }
     fn compose_ready(&mut self, job: &mut Job<'_>) -> Result<Snapshot> {
         let document = self.document.clone();
-        let result = layout::compose(self, &document, job)?;
-        job.send(Stage::Complete, result.page_count(), Some(result.page_count()))?;
+        let result = self.or_as_before(|session| {
+            let result = layout::compose(session, &document, job)?;
+            job.send(Stage::Complete, result.page_count(), Some(result.page_count()))?;
+            Ok(result)
+        })?;
         self.current = Some(result.clone());
         Ok(result)
+    }
+    /// Work for a revision that can fail or be cancelled. The names that are
+    /// not divided are then those of the revision that stays, as the lines
+    /// kept from it were set with them.
+    pub(crate) fn or_as_before<T>(&mut self, work: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        #[cfg(feature = "csl")]
+        let names = self.composer.name_words();
+        let done = work(self);
+        #[cfg(feature = "csl")]
+        if done.is_err() {
+            self.composer.keep_name_words(names);
+        }
+        done
     }
 }
 

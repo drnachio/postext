@@ -179,7 +179,7 @@ pub enum FitChange {
 }
 
 /// What a frame that is short of its content went through.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Shortfall {
     pub frame: Arc<str>,
     pub steps: Box<[FitStep]>,
@@ -194,6 +194,13 @@ pub(crate) struct Shortfalls(pub Option<Arc<[Shortfall]>>);
 impl PartialEq for Shortfalls {
     fn eq(&self, _: &Self) -> bool {
         true
+    }
+}
+
+impl Shortfalls {
+    /// Whether both would tell the reader the same.
+    pub fn tells(&self, other: &Self) -> bool {
+        self.0 == other.0
     }
 }
 

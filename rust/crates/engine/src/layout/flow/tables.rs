@@ -126,7 +126,7 @@ impl Flow {
             if self.escaped() {
                 return Ok(false);
             }
-            self.open_band(plan, seats, (index, Row::Line(start)), out);
+            self.open_band(plan, seats, (index, Row::Line(start)), items[index].id.chapter, out);
             let other = others.and_then(|o| o.at(index, (self.cursor.page_index, self.cursor.col_index)));
             let item = other.map_or(&items[index], |o| o);
             let table = divided(item, config).unwrap_or(table);

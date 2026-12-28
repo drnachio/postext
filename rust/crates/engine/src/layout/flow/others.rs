@@ -300,6 +300,19 @@ impl Others {
         self.items.get(&index)
     }
 
+    /// The blocks with words in the objects that have more than one measure.
+    /// Their place depends on the lines of each.
+    pub fn words(&self, items: &[Item], mut tell: impl FnMut(BlockId)) {
+        fn visit(item: &Item, tell: &mut impl FnMut(BlockId)) {
+            match &item.content {
+                Content::Inset(frame) => frame.items().for_each(|child| visit(child, tell)),
+                Content::Text { .. } => tell(item.id),
+                _ => (),
+            }
+        }
+        self.items.keys().chain(self.parted.keys()).for_each(|&i| visit(&items[i], &mut tell));
+    }
+
     /// Whether lines may run beside some object in the wide column.
     pub fn beside(&self) -> bool {
         self.items.values().any(|i| i.wrap().is_some())

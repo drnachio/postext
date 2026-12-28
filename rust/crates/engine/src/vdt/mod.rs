@@ -148,6 +148,8 @@ pub struct VisualDocument {
     // retained measurements after an independently verified page break.
     pub(crate) tail: Option<Arc<crate::layout::Tail>>,
     pub(crate) restarts: Arc<[usize]>,
+    // What each chapter asked of the balancing of the book.
+    pub(crate) asks: Arc<[crate::layout::Asks]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,
     // What an edit of one chapter reads from the others.

@@ -303,10 +303,19 @@ impl Composer {
         self.kept = Default::default();
         &mut self.languages
     }
-    /// Names of the cited authors, which are not divided.
+    /// Names of the cited authors, which are not divided. Tells whether they
+    /// are others than before.
     #[cfg(feature = "csl")]
     pub(crate) fn keep_names<'a>(&mut self, names: impl Iterator<Item = &'a str>) -> bool {
-        let changed = self.languages.keep_names(names);
+        self.keep_name_words(Languages::words_of(names).into())
+    }
+    #[cfg(feature = "csl")]
+    pub(crate) fn name_words(&self) -> Arc<std::collections::BTreeSet<String>> {
+        self.languages.names()
+    }
+    #[cfg(feature = "csl")]
+    pub(crate) fn keep_name_words(&mut self, words: Arc<std::collections::BTreeSet<String>>) -> bool {
+        let changed = self.languages.keep_names(words);
         if changed {
             self.labels = None;
             self.marks = Default::default();

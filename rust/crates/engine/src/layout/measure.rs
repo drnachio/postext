@@ -604,6 +604,8 @@ fn walk(
         let from = list.len();
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = again.map(Again::sheet);
+        let mut page_at = BlockId { chapter, index: 0 };
+        let mut sheet_notes = vec![];
         if let Some(page) = again {
             local = page.opening.local.clone();
         }
@@ -835,6 +837,8 @@ fn walk(
                 if scopes.is_empty() {
                     list.append(&mut leaving);
                     page.start = list.len();
+                    page_at = id;
+                    sheet_notes.clear();
                     page.opening = Some(Opening { local: local.clone(), ordinal: source.ordinal() });
                     active = Some(page);
                     lists.active = None;
@@ -854,7 +858,9 @@ fn walk(
                 let styles = colours.as_deref().unwrap_or(plan.styles);
                 let sheet = &Plan { styles, main: styles, ..*plan };
                 let trials = super::flow::fixed::Trials::new(sheet, &mut routes, work, worker, stats);
+                let inside = sheets.inside(page_at, &list);
                 page.finish(sheet, &mut list, diagnostics, job, trials)?;
+                sheets.after(inside, &sheet_notes, (&mut list, &mut notes));
                 due = Some(list.len());
                 if !plan.main_measure
                     && notes.is_empty()
@@ -1607,6 +1613,7 @@ fn walk(
                             } else if let Some(item) =
                                 note(from, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
                             {
+                                sheet_notes.extend(frame.map(|_| item.id));
                                 notes.push(item)
                             }
                         }

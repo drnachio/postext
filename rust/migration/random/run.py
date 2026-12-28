@@ -2,12 +2,14 @@
 """Set documents made at random with 1.x and with the native engine, and
 count the trees that are equal.
 
-    run.py [KIND ...] [--count 100] [--seed 1] [--work DIR] [--out DIR] [--edits N]
+    run.py [KIND ...] [--count 100] [--seed 1] [--work DIR] [--out DIR] [--edits N [--wide]]
 
 DIR of `--work` takes the cases and both trees, and that of `--out` one report
 for each kind. NATIVE names the example `document_tree`, and README.md the
 other variables. With `--edits` the native engine edits each case N times
-instead, and compares the result with a new composition.
+instead, and compares the result with a new composition. `--wide` also moves,
+repeats and removes passages and blocks, changes fences and attributes, and
+takes edits back, in every chapter.
 """
 import argparse, collections, json, os, pathlib, re, subprocess, sys, tempfile, time
 import documents
@@ -132,13 +134,14 @@ def compare(kind, cases, reference, native):
     return {**counts, 'groups': sorted(groups.values(), key=lambda g: (-g['count'], g['first']))}
 
 
-def edited(kind, cases, folder, count):
+def edited(kind, cases, folder, count, wide):
     given, out = folder / f'{kind}.jsonl', folder / f'{kind}.edits'
-    done = subprocess.run([NATIVE, given, out], capture_output=True, text=True, env={**os.environ, 'EDITS': str(count)})
+    done = subprocess.run([NATIVE, given, out], capture_output=True, text=True,
+                          env={**os.environ, 'EDITS': str(count), **({'WIDE': '1'} if wide else {})})
     if done.returncode:
         sys.exit(f'{kind}: {done.stderr[:400]}')
     rows = done.stdout.splitlines()
-    wrong = [r[:200] for r in rows if re.search(r' edit \d+ at ', r)]
+    wrong = [r[:200] for r in rows if re.search(r' edit \d+ in \d+ at ', r)]
     pages = [r.split() for r in rows if ' kept ' in r and r not in wrong]
     return {'cases': len(cases), 'edited': len(pages), 'editsOfEach': count, 'keptPages': sum(int(r[-3]) for r in pages),
             'pages': sum(int(r[-1]) for r in pages), 'wrong': wrong}
@@ -153,6 +156,7 @@ def main():
     ask.add_argument('--work', type=pathlib.Path)
     ask.add_argument('--out', type=pathlib.Path)
     ask.add_argument('--edits', type=int)
+    ask.add_argument('--wide', action='store_true')
     asked = ask.parse_args()
     unknown = set(asked.kinds) - set(documents.KINDS)
     if unknown:
@@ -164,7 +168,7 @@ def main():
         cases = [json.dumps(documents.case(kind, asked.seed, n), ensure_ascii=False) + '\n' for n in range(asked.count)]
         (work / f'{kind}.jsonl').write_text(''.join(cases), encoding='utf-8')
         if asked.edits:
-            report = edited(kind, cases, work, asked.edits)
+            report = edited(kind, cases, work, asked.edits, asked.wide)
             print(f'{kind:15}', *(f'{k} {len(v) if k == "wrong" else v}' for k, v in report.items()), flush=True)
         else:
             both = []

@@ -209,6 +209,7 @@ mention a difference in passing may be missing here. Before the default changes,
 | Painted letters, vertical text, designs in several scripts and citation styles | [470](DECISIONS.md#470-every-public-chapter-that-differs-has-its-cause-and-painted-letters-are-compared-too) |
 | Holes that keep boxes, titles and tables away, and stories that jump with templates, spreads and modules | [471](DECISIONS.md#471-blocks-keep-clear-of-holes-and-jumps-templates-spreads-and-modules-go-on-together) |
 | Lines that a paragraph gives with `{breaks="…"}` | [472](DECISIONS.md#472-a-paragraph-keeps-the-lines-that-it-gives) |
+| Edits that give the pages of a new composition | [473](DECISIONS.md#473-an-edit-knows-what-the-composition-before-tried-and-what-each-chapter-asked-for) |
 | Citations and works in braille | [474](DECISIONS.md#474-braille-has-the-citations-and-the-list-of-works-of-the-printed-book) |
 | Citations and works in every bundled style | [475](DECISIONS.md#475-citations-and-works-are-written-as-citeproc-js-writes-them-except-for-its-faults) |
 | Words of chips, notes of verse and notes of figures in braille | [476](DECISIONS.md#476-braille-has-the-words-of-chips-the-notes-of-verse-and-the-notes-of-figures) |

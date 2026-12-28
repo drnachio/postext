@@ -482,6 +482,7 @@ impl Prepared {
             max_pages: plan.max_pages,
             levers: &super::stretch::NONE,
             joint: super::Joint::WHOLE,
+            left: None,
         };
         if !stories.iter().flatten().all(remake::supple) {
             trials.sheet = Some(Box::new(self.again(self.plan.template.clone(), self.formats.clone())));

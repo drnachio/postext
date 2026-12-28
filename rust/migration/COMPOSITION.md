@@ -78,6 +78,24 @@ Each shorter way checks its own conditions and gives up when one is not met.
 [14,840 edits](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs)
 were compared with a new composition, and the pages were the same.
 
+A chapter that is set alone has to know what the rest of the book did to it. Each composition keeps this for every chapter
+(`flow/stretch/common.rs`, ADR 473):
+
+- what the chapter asked of the balancing of the columns. Some steps are taken in the whole book as soon as one chapter asks for them, so
+  the chapter set alone takes the steps of its book, and stands only while the book still takes them;
+- whether its last band left something to the cuts of the next chapter, and whether the next chapter reads it;
+- the marks of its last title across the page, which the first text of the next chapter still finds;
+- the rounds of balancing that moved the chapters after it, and those that tried something in it. A round that moved one chapter says
+  nothing about another one that it tried after it.
+
+When one of these changes for another chapter, the book is composed as a whole. It is too, after every edit, while a decision of one
+chapter cannot be told apart from those of the others: a figure found no place, or the rounds ran out. A paragraph that was tried at
+another measure is marked even if the trial was not kept, and an edit in it does not take the shortest way.
+
+A paragraph that ends with a colon stays with the list after it, so an edit that puts or removes that colon does not take the shortest way
+either. An edit that fails or is cancelled leaves nothing to the next one: the words of the names of the cited authors, which are not
+divided, are again those of the revision that stays.
+
 ## Composed pages beside 1.x
 
 State of 28 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the

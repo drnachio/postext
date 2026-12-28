@@ -6,6 +6,11 @@
 //!
 //! With `EDITS=n` each case is edited n times instead, and the tree that
 //! [HeldTree] brings up to date is compared with the one written whole.
+//! With `WIDE=1` too, the edits also remove, copy and repeat passages and
+//! blocks, change fences and attributes, and take earlier edits back, in any
+//! chapter of a book. A case can have its own `edits`, each
+//! `[chapter, from, to, text]` with places in bytes, and `TRACE=1` prints
+//! those of a case so.
 //!
 //! A file `*.jsonl` has one case in each line and is set in every pinned
 //! face, those of the published books too, found in `POSTEXT_NAMED_FONTS`.
@@ -102,10 +107,83 @@ fn differs(a: &Value, b: &Value, path: String) -> Option<String> {
     }
 }
 
+/// A place for an edit in a text, what it replaces and what it writes. `all`
+/// adds those of `WIDE=1` to the letters.
+fn change(text: &str, all: bool, next: &mut dyn FnMut(usize) -> usize) -> (std::ops::Range<usize>, String) {
+    let whole = |mut at: usize| {
+        at = at.min(text.len());
+        while !text.is_char_boundary(at) {
+            at -= 1;
+        }
+        at
+    };
+    let at = whole(next(text.len()));
+    let kind = if all { next(16) } else { 8 };
+    if kind < 6 {
+        // A block with the blank line after it.
+        let from = text[..at].rfind("\n\n").map_or(0, |n| n + 2);
+        let to = text[at..].find("\n\n").map_or(text.len(), |n| at + n + 2).max(from);
+        let length = next(300);
+        let passage = whole(at)..whole(at + length);
+        let target = whole(next(text.len()));
+        let start = text[..target].rfind("\n\n").map_or(0, |n| n + 2);
+        return match kind {
+            0 => (passage, String::new()),
+            1 => (target..target, text[passage].into()),
+            2 => (from..to, String::new()),
+            3 => (start..start, text[from..to].into()),
+            4 => (from..from, format!("{}\n\n", text[passage].replace('\n', " ").trim())),
+            _ => {
+                let end = whole(target + next(200)).max(target);
+                (target..end, text[passage].into())
+            }
+        };
+    }
+    // The fences, and the lines with attributes, one of them changed.
+    let rows = || text.split_inclusive('\n').scan(0, |n, row| Some((std::mem::replace(n, *n + row.len()), row)));
+    let marked: Vec<_> = rows().filter(|(_, row)| row.starts_with(":::") || row.contains('{')).collect();
+    if kind < 8 && !marked.is_empty() {
+        let (from, row) = marked[next(marked.len())];
+        let inside = row.trim_end();
+        let words: Vec<_> = inside.match_indices([' ', '{']).map(|(n, _)| n + 1).collect();
+        return match next(6) {
+            0 => (from..from + row.len(), String::new()),
+            1 => (from..from, "\n".into()),
+            2 | 3 if !words.is_empty() => {
+                // An attribute or a word of the line goes.
+                let a = from + words[next(words.len())];
+                let b = text[a..].find([' ', '}', '\n']).map_or(text.len(), |n| a + n);
+                (a..b, String::new())
+            }
+            4 if inside.contains('{') => {
+                let more = ["placement=top ", "span=page ", "wrap=left ", "width=0.4 ", "count=3 ", "number=II "];
+                let a = from + inside.find('{').unwrap() + 1;
+                (a..a, more[next(more.len())].into())
+            }
+            _ => {
+                let a = from + whole(from + next(inside.len() + 1)).saturating_sub(from).min(inside.len());
+                let b = a + text[a..].chars().next().map_or(0, char::len_utf8);
+                (a..b, if next(2) == 0 { "" } else { "2" }.into())
+            }
+        };
+    }
+    let gone = text[at..].chars().next().map_or(0, char::len_utf8);
+    match next(8) {
+        0 => (at..at + gone, String::new()),
+        1 => (at..at, " ".into()),
+        2 => (at..at, "\n\n".into()),
+        3 => (at..at + gone, "z".into()),
+        _ => (at..at, "e".into()),
+    }
+}
+
 /// Edit each case `count` times at places that depend on its number only,
 /// and compare the tree brought up to date with the one written whole, and
 /// the edited pages and findings with those of a new composition.
-fn edits(engine: &Engine, key: &str, doc: postext_engine::Document, count: usize) {
+fn edits(engine: &Engine, case: &Value, doc: postext_engine::Document, count: usize) {
+    let key = case["key"].as_str().unwrap();
+    let listed = case["edits"].as_array();
+    let count = listed.map_or(count, Vec::len);
     let mut session = engine.session(doc).unwrap();
     let Ok(first) = session.compose() else { return };
     let mut held = HeldTree::new(&first);
@@ -116,28 +194,54 @@ fn edits(engine: &Engine, key: &str, doc: postext_engine::Document, count: usize
         (seed >> 33) as usize % most.max(1)
     };
     let (mut kept, mut all) = (0, 0);
+    let [wide, trace] = ["WIDE", "TRACE"].map(|name| std::env::var_os(name).is_some());
+    let mut done = Vec::<(usize, std::ops::Range<usize>, String)>::new();
     for n in 0..count {
         let view = session.snapshot().unwrap().clone();
-        let source = view.document().chapter(0).unwrap().source.clone();
+        let chapter = if wide { next(view.document().chapter_count()) } else { 0 };
+        let source = view.document().chapter(chapter).unwrap().source.clone();
         let text = source.slice(0..source.len().utf8).unwrap().into_owned();
-        let mut at = next(text.len());
-        while !text.is_char_boundary(at) {
-            at -= 1;
+        // Now and then the writer takes the last edit back.
+        let taken = if listed.is_none() && wide && next(6) == 0 { done.pop() } else { None };
+        let back = taken.is_some();
+        let taken = taken.or_else(|| {
+            let e = &listed?[n];
+            let number = |i: usize| e[i].as_u64().unwrap() as usize;
+            Some((number(0), number(1)..number(2), e[3].as_str().unwrap().to_owned()))
+        });
+        let (chapter, range, put) = taken.unwrap_or_else(|| {
+            let (range, put) = change(&text, wide, &mut next);
+            (chapter, range, put)
+        });
+        let old = view.document().chapter(chapter).unwrap().source.slice(range.clone()).unwrap().into_owned();
+        let update = session.edit(Edit::new(&view, chapter, range.clone(), &put));
+        let shown: String = put.chars().take(60).collect();
+        if trace {
+            println!("{key} makes {}", json!([chapter, range.start, range.end, put]));
         }
-        let gone = text[at..].chars().next().map_or(0, char::len_utf8);
-        let (end, put) = match next(8) {
-            0 => (at + gone, ""),
-            1 => (at, " "),
-            2 => (at, "\n\n"),
-            3 => (at + gone, "z"),
-            _ => (at, "e"),
+        let (at, end, put) = (range.start, range.end, put.len());
+        let told = match update {
+            Ok(update) => {
+                held.edited(&update);
+                format!("{chapter} at {at}..{end} {shown:?} ({:?})", update.reflow)
+            }
+            Err(e) => {
+                // What the session refuses, a new composition refuses.
+                if wide
+                    && let Ok(doc) = view.document().replace(chapter, range, &shown)
+                    && shown.len() == put
+                    && engine.compose(&doc).is_ok()
+                {
+                    println!("{key} edit {n} in {chapter} at {at}..{end} {shown:?}: refused {e}");
+                }
+                continue;
+            }
         };
-        match session.edit(Edit::new(&view, 0, at..end, put)) {
-            Ok(update) => held.edited(&update),
-            Err(_) => continue,
+        if !back {
+            done.push((chapter, at..at + put, old));
         }
         // Now and then the reader misses a state.
-        if next(5) == 0 && n + 1 < count {
+        if listed.is_none() && next(5) == 0 && n + 1 < count {
             continue;
         }
         let now = session.snapshot().unwrap();
@@ -157,18 +261,18 @@ fn edits(engine: &Engine, key: &str, doc: postext_engine::Document, count: usize
         }
         tree = changes;
         if let Some(found) = differs(&tree, &now.document_tree(), String::new()) {
-            println!("{key} edit {n} at {at}..{end} {put:?}: {found}");
+            println!("{key} edit {n} in {told}: {found}");
             tree = now.document_tree();
         }
         let fresh = engine.compose(now.document()).unwrap();
         if let Some(found) = differs(&tree, &fresh.document_tree(), String::new()) {
-            println!("{key} edit {n} at {at}..{end} {put:?}: not as new {found}");
+            println!("{key} edit {n} in {told}: not as new {found}");
         }
-        let told = |book: &postext_engine::Snapshot| {
+        let found = |book: &postext_engine::Snapshot| {
             book.findings().into_iter().map(|f| (f.chapter, f.details)).collect::<Vec<_>>()
         };
-        if told(now) != told(&fresh) {
-            println!("{key} edit {n} at {at}..{end} {put:?}: other findings than new");
+        if found(now) != found(&fresh) {
+            println!("{key} edit {n} in {told}: other findings than new");
         }
     }
     println!("{key} kept {kept} of {all}");
@@ -250,7 +354,7 @@ fn main() {
         let doc = document(case, pdf);
         if let Ok(count) = std::env::var("EDITS") {
             if let Ok(doc) = doc {
-                edits(&engine, case["key"].as_str().unwrap(), doc, count.parse().unwrap());
+                edits(&engine, case, doc, count.parse().unwrap());
             }
             continue;
         }

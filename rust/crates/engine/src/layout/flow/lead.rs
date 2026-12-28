@@ -1,8 +1,14 @@
 //! A paragraph that introduces a list or a poem keeps its last line with
 //! the start of what it introduces.
 use super::{Content, FlowLead, Geometry, Item};
-use crate::vdt::Role;
+use crate::{Paragraph, vdt::Role};
 use postext_layout::paginate::{OrphanWidowConfig, choose_paragraph_split};
+
+/// Whether the words end with a colon, which ties them to a list below.
+pub(in crate::layout) fn introduces(paragraph: &Paragraph) -> bool {
+    let line = paragraph.lines.last();
+    line.is_some_and(|l| l.text.trim_end().ends_with([':', '：', '︰', '﹕']))
+}
 
 /// The rule between two consecutive blocks, if there is one. The caller
 /// fills in the position of the first.
@@ -15,10 +21,7 @@ pub(super) fn between(plan: &Geometry<'_>, item: &Item, next: &Item) -> Option<F
         |it: &Item| plan.chapters.get(it.id.chapter).and_then(|c| c.block(it.id.index)).is_some_and(|b| b.verse);
     let body = &plan.styles.settings["bodyText"];
     let list = matches!(next.role, Role::ListItem(_));
-    let colon = || {
-        let line = paragraph.lines.last();
-        line.is_some_and(|l| l.text.trim_end().ends_with([':', '：', '︰', '﹕']))
-    };
+    let colon = || introduces(paragraph);
     let poem = matches!(next.role, Role::Paragraph) && verse(next) && !verse(item);
     if !(poem || list && body["keepColonWithList"] != false && colon()) {
         return None;

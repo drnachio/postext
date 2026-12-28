@@ -170,6 +170,9 @@ pub(crate) struct Outline {
     pub(super) fences: super::leaves::Fences,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
+    /// Those of a composition that starts from the numbers of another one,
+    /// before it does. A note that no page shows has this number.
+    unshown: BTreeMap<(usize, Arc<str>), String>,
     /// The notes stand at the end of their chapter.
     pub endnotes: bool,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
@@ -865,7 +868,7 @@ impl Outline {
     /// Start from the numbers that the pages of `other` gave to the notes.
     pub fn recall_numbers(&mut self, other: &Self, styles: &Styles) {
         if self.counts_by_page(styles) && self.note_numbers.keys().eq(other.note_numbers.keys()) {
-            self.note_numbers.clone_from(&other.note_numbers);
+            self.unshown = std::mem::replace(&mut self.note_numbers, other.note_numbers.clone());
             #[cfg(feature = "csl")]
             if let Some(pages) = self.citation_pages.as_mut() {
                 pages.refresh(&self.note_numbers);
@@ -900,9 +903,11 @@ impl Outline {
         let Some(mode @ ("page" | "column" | "spread")) = settings["numbering"].as_str() else { return false };
         let mut counts = BTreeMap::<(usize, usize), usize>::new();
         let mut changed = false;
+        let mut unshown = self.unshown.clone();
         for page in pages {
             for note in page.notes().filter(|f| f.first_line == 0) {
                 let crate::vdt::Role::Note(id) = &note.role else { continue };
+                unshown.remove(&(note.block.chapter, id.clone()));
                 let key = match mode {
                     "spread" => ((page.index + styles.page.before).div_ceil(2), 0),
                     "page" => (page.index, 0),
@@ -917,6 +922,12 @@ impl Outline {
                         changed = true;
                     }
                 }
+            }
+        }
+        for (note, number) in unshown {
+            if self.note_numbers.get(&note).is_some_and(|n| *n != number) {
+                self.note_numbers.insert(note, number);
+                changed = true;
             }
         }
         #[cfg(feature = "csl")]

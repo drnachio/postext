@@ -3,8 +3,9 @@
 use super::{block::Names, frame::encode, page};
 use crate::tree::value::{Value, json};
 use crate::{
-    BlockKind, Offset, Page, Result, Snapshot, SourceRange, Update,
-    vdt::{Fragment, GeneratedKind, Object},
+    Block, BlockId, BlockKind, Inline, Offset, Page, Result, Snapshot, SourceRange, Update,
+    markup::Span,
+    vdt::{Fragment, GeneratedKind, LineRole, Object},
 };
 use std::sync::Arc;
 
@@ -85,6 +86,85 @@ fn numbered<'a>(book: &'a Snapshot, f: &Fragment) -> Option<&'a str> {
     Some(book.reference_target(id)?.number.as_ref())
 }
 
+/// The source that a block tells. The parts drawn for an exercise have the
+/// words of all of it, and the lines of a poem count from its first stanza.
+fn passage(book: &Snapshot, block: BlockId) -> Option<SourceRange> {
+    let own = book.source(block)?;
+    if let Some(e) = book.exercises().at(block) {
+        let last = book.source(BlockId { index: e.end.checked_sub(1)?, ..e.start })?;
+        return Some(SourceRange { end: last.end, ..book.source(e.start)? });
+    }
+    if !book.block(block)?.verse {
+        return Some(own);
+    }
+    let first = |index: &usize| {
+        let stanza = book.block(BlockId { index: *index, ..block }).filter(|b| b.verse);
+        stanza.and_then(|b| b.model.as_ref()).is_some_and(|m| m["stanza"] == 0)
+    };
+    let index = (0..=block.index).rev().find(first).unwrap_or(0);
+    Some(SourceRange { end: own.end, ..book.source(BlockId { index, ..block })? })
+}
+
+/// Whether each block is of the kind that it was, with its attributes. A
+/// block tells the page break before it, and the text that stands before
+/// that break. The lines of a poem count from another place when its stanzas
+/// belong to another poem.
+fn same_kinds(a: &Snapshot, b: &Snapshot) -> bool {
+    let (Some(a), Some(b)) = (a.chapter(0), b.chapter(0)) else { return false };
+    let stanza = |b: &Block| b.model.as_ref().filter(|_| b.verse).map(|m| (m["stanza"].clone(), m["last"].clone()));
+    let same = |(a, b): (&Block, &Block)| {
+        std::ptr::eq(a, b) || a.kind == b.kind && a.attrs == b.attrs && a.verse == b.verse && stanza(a) == stanza(b)
+    };
+    a.len() == b.len() && a.blocks().zip(b.blocks()).all(same)
+}
+
+/// Whether a link or a reference leads to another page than it did. It tells
+/// that page, although it can print nothing of it.
+fn leads_away(old: &Snapshot, now: &Snapshot) -> bool {
+    let page = |book: &Snapshot, key: &str| book.reference_location(key).map(|l| l.page);
+    let keys = now.reference_targets().map(|(key, _)| key);
+    let moved: Vec<&str> = keys.filter(|key| page(old, key) != page(now, key)).collect();
+    if moved.is_empty() {
+        return false;
+    }
+    let named = |key: &str| {
+        let key = key.trim_start_matches('#');
+        moved.binary_search(&now.reference_key(key).unwrap_or(key)).is_ok()
+    };
+    let leads = |s: &Span| match &s.role {
+        Inline::Reference(key) => named(key),
+        _ => s.hyperlink().is_some_and(|link| link.starts_with('#') && named(link)),
+    };
+    let chapter = now.chapter(0);
+    chapter.into_iter().flat_map(|c| c.blocks()).any(|b| b.text.spans.iter().any(leads))
+        || now.document().resources().iter().any(|r| {
+            let written = r.metadata().to_string();
+            moved.iter().any(|key| written.contains(key))
+        })
+}
+
+/// Whether the words of a fragment have another text or other marks, though
+/// its lines are the same. The first use of a term, or its definition, can
+/// change what a paragraph tells far away from it: the part of the paragraph
+/// on this page tells the places of all its words.
+fn reads_other(old: &Snapshot, now: &Snapshot, f: &Fragment) -> bool {
+    fn other<T: PartialEq>(a: Option<&T>, b: Option<&T>) -> bool {
+        !matches!((a, b), (Some(a), Some(b)) if std::ptr::eq(a, b)) && a != b
+    }
+    other(old.block(f.block), now.block(f.block))
+        || other(old.line_text(f, LineRole::Body), now.line_text(f, LineRole::Body))
+}
+
+/// The page that a row of a list of contents leads to.
+fn listed(book: &Snapshot, f: &Fragment) -> Option<usize> {
+    let GeneratedKind::Contents(entry) = &f.generated.as_ref()?.kind else { return None };
+    let place = match entry.resource {
+        Some(_) => book.contents_destination(f),
+        None => book.locations(entry.destination.unwrap_or(entry.target)).first().copied(),
+    };
+    place.map(|l| l.page)
+}
+
 /// The edits kept between two readings. After more of them the reader has
 /// the whole tree, so one that never comes back costs no memory.
 const EDITS: usize = 1024;
@@ -123,8 +203,9 @@ impl HeldTree {
     /// The reader has this tree from now on.
     ///
     /// The whole tree, without `moves`, is for a book of several chapters
-    /// and for an edit of a fence, of attributes or of the number of blocks,
-    /// and after more than 1,024 edits.
+    /// for an edit of a fence, of attributes, or of the number or the kind of
+    /// the blocks, when a reference leads to another page, and after more than
+    /// 1,024 edits.
     pub fn update(&mut self, now: &Snapshot) -> serde_json::Value {
         self.changes(now).into()
     }
@@ -139,7 +220,13 @@ impl HeldTree {
         let single = now.document().chapter_count() == 1 && old.document().chapter_count() == 1;
         // The numbers of the blocks follow from where the figures are named.
         let numbers = |book: &Snapshot| book.chapters.get(0).and_then(|c| c.exchange.clone());
-        if wide || !single || numbers(&old) != numbers(now) || Names::of(&old) != names {
+        if wide
+            || !single
+            || numbers(&old) != numbers(now)
+            || Names::of(&old) != names
+            || !same_kinds(&old, now)
+            || leads_away(&old, now)
+        {
             return now.tree();
         }
         let mut touched: Vec<SourceRange> = vec![];
@@ -149,7 +236,7 @@ impl HeldTree {
         }
         // The rows of the contents count from the end of the front matter.
         let front = now.chapter(0).is_some_and(|c| c.front.body.utf16 > 0);
-        let listed =
+        let counted =
             |f: &Fragment| front && f.generated.as_ref().is_some_and(|g| matches!(g.kind, GeneratedKind::Contents(_)));
         let alone = |page: &Arc<Page>| {
             let reached = |range: SourceRange| {
@@ -157,7 +244,13 @@ impl HeldTree {
             };
             old.pages.get(page.index).is_some_and(|before| Arc::ptr_eq(before, page))
                 && !page.fragments.iter().any(|f| {
-                    listed(f) || now.source(f.block).is_none_or(reached) || numbered(now, f) != numbered(&old, f)
+                    counted(f)
+                        || passage(now, f.block).is_none_or(reached)
+                        || numbered(now, f) != numbered(&old, f)
+                        || listed(now, f) != listed(&old, f)
+                        || reads_other(&old, now, f)
+                        // The parts of a block are numbered, and a listing tells its words in each.
+                        || now.locations(f.block) != old.locations(f.block)
                 })
         };
         // The half of a spread that shows a frame of the other one tells its text.

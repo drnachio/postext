@@ -1,6 +1,6 @@
 //! Figures across the page that wait when the text reaches a box as wide.
 //! They stand at the cut above the box, where the text that names them ends.
-use super::{Flow, FlowCursor, Geometry, Item, Pagination, Slice, cuts, floats, panels};
+use super::{Flow, FlowCursor, Geometry, Item, Pagination, Slice, floats, panels};
 
 impl Pagination {
     /// How many slices stand up to the text of `item`, itself with
@@ -70,7 +70,7 @@ impl Flow {
             self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
             (self.under_opener, self.opener_above) = (None, false);
             self.live.enter(seats, page, self.band, self.top, false);
-            self.cutting = cuts::Cutting::unknown((page as usize, self.band));
+            self.cutting = self.cutting.unknown((page as usize, self.band));
         }
     }
 }

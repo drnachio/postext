@@ -121,6 +121,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         max_pages: usize::MAX,
         levers: &super::stretch::NONE,
         joint: super::Joint::WHOLE,
+        left: None,
     };
     let placement = placement(&plan, &items, job)?;
     if placement.slices.len() != items.len() {

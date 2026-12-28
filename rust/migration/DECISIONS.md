@@ -13027,6 +13027,52 @@ None of these changes where a line ends.
 - After random edits, a document always has the pages of a new composition.
 - The text taken from 150 PDF files has no given hyphen in it. Only text that runs off the page is lost, and 1.x loses the same.
 
+## 473. An edit knows what the composition before tried and what each chapter asked for
+
+Status: accepted (2026-12-28), #2444.
+
+**Problem.** After an edit, the pages, the document tree and the findings must be those of a new composition of the same text. Documents made at random showed edits where they were not. Most causes were of one kind: the composition before had used something that its result does not show, and the edit did not know it.
+
+**Decision.** Each composition keeps these things, and an edit reads them.
+
+**Rules for a paragraph.**
+
+- A paragraph that was tried at another measure is marked, even if the trial was not kept. An edit in it does not take the shortest way.
+- The words of a box or a figure that has more than one measure are marked too.
+- An edit that changes the indentation of a list item, its mark or the spaces after it does not take the shortest way. Other items count from that place.
+- An edit that puts a colon at the end of a paragraph, or takes it away, does not take the shortest way. The colon ties the paragraph to the list, the poem or the formula after it.
+- When lines are kept, the lines themselves are compared, not only their number.
+
+**Rules for a chapter.** Each chapter keeps:
+
+- what it asked of the balancing of the columns. Some steps are taken in the whole book as soon as one chapter asks for them. A chapter set alone takes the steps of its book;
+- whether its last band left something to the cuts of the next chapter, and whether the next chapter reads it;
+- the marks of its last title across the page, which the first text of the next chapter still finds;
+- the rounds of balancing that moved chapters, and those that tried something in it.
+
+When one of these changes for another chapter, the book is composed as a whole. It is also composed as a whole after every edit when one chapter cannot be told apart from the others. Examples are a figure without a place that may stand at the head of its page, and balancing that used all its rounds.
+
+`headings.keepWithNextSpread` now counts as a setting that depends on left and right pages. A chapter with it is set again when it moves.
+
+**Rules for pages and trees.**
+
+- A page that looks the same is kept only if its frames also offer the same remedies.
+- A note that no page shows gets the number that a new composition gives it.
+- The tree of a reader (`HeldTree`) sends a page again when it tells something that stands on another page: the parts of a listing or of an exercise, the lines of a poem, or the page that a row of the contents leads to.
+- It also sends a page again when the text or the marks of one of its blocks changed, although its lines are the same. This happens when a paragraph goes on over two pages and a term in its second part is now used for the first time.
+- It sends the whole tree when a block changes its kind, when a stanza goes to another poem, or when a link or a reference leads to another page.
+
+**An edit that does not end.** An edit that fails or is cancelled leaves nothing to the next one. With `citations.hyphenateNames: false` the names of the cited authors are not divided. These names are now again those of the revision that stays.
+
+**Two faults of new compositions.**
+
+- A cut of the columns is counted in lines. When the line was a part of a table a little deeper than the column, the cut was below the foot of the column, and the composition never ended. A cut now stops at the foot of the column.
+- A composed page with a title of another section style outside its frames, or with titles of two sections in two frames, stopped the engine. The place where the geometry of the page changes is now found again when the page closes.
+
+**Checks.** `random/run.py` has four new kinds (`mixed`, `books`, `settings`, `passages`) and the option `--wide`, which also removes, copies and repeats passages, changes fences and attributes, and takes edits back. The first 25 kinds with seeds 1 to 8 and 4 or 12 edits, and all 26 kinds with seeds 11 to 16 and 12 wide edits, have 0 wrong, with 200 cases each. A second search typed and took back words letter by letter, moved blocks, replaced whole chapters and cancelled edits, also in the Guide and the Cookbook. After the corrections it has 0 wrong. The trees of 10,400 random documents, the Guide, the Cookbook and 2,761 composed cases are the same as before when they are composed new. `tests/kept_state.rs` has a small book or a test for each cause.
+
+**Cost.** A letter in a paragraph takes the same way, the same time and the same number of allocations as before. A sentence that changes the lines in two columns can take about 5 % more time. The other edits measured take the same time within the noise.
+
 ## 474. Braille has the citations and the list of works of the printed book
 
 Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out. ADR 475 changes how citations in headings and cells, and a last chapter without text, are written.

@@ -218,6 +218,7 @@ impl Isolated {
             max_pages: 1,
             levers: &super::super::stretch::NONE,
             joint: crate::layout::flow::Joint::WHOLE,
+            left: None,
         };
         let mut found = false;
         for members in &self.stories {

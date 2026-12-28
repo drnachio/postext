@@ -6,6 +6,8 @@ use postext_measure::rich::tokenize::joining_script_in;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+#[cfg(feature = "csl")]
+use std::sync::Arc;
 use unicode_normalization::UnicodeNormalization;
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
 
@@ -314,16 +316,26 @@ fn lower(word: &str) -> String {
 }
 
 impl Languages {
-    /// Keep the words of these names whole where they start with a capital.
-    /// An exception of the document wins. Tells whether the set changed.
-    pub(crate) fn keep_names<'a>(&mut self, names: impl Iterator<Item = &'a str>) -> bool {
-        let kept: BTreeSet<String> = names
+    /// The words of these names that start with a capital.
+    #[cfg(feature = "csl")]
+    pub(crate) fn words_of<'a>(names: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
+        names
             .flat_map(|name| runs(name, Class::Name).map(move |range| &name[range]))
             .filter(|word| capital(word))
             .map(lower)
-            .collect();
-        let changed = kept != self.names;
-        self.names = kept;
+            .collect()
+    }
+    /// The words that are kept whole where they start with a capital.
+    #[cfg(feature = "csl")]
+    pub(crate) fn names(&self) -> Arc<BTreeSet<String>> {
+        self.names.clone()
+    }
+    /// Keep these words whole where they start with a capital. An exception
+    /// of the document wins. Tells whether the set changed.
+    #[cfg(feature = "csl")]
+    pub(crate) fn keep_names(&mut self, names: Arc<BTreeSet<String>>) -> bool {
+        let changed = names != self.names;
+        self.names = names;
         changed
     }
 

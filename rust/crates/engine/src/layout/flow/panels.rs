@@ -246,7 +246,7 @@ impl Flow {
             if self.escaped() {
                 return Ok(false);
             }
-            self.open_band(plan, seats, (index, Row::Part(start)), out);
+            self.open_band(plan, seats, (index, Row::Part(start)), items[index].id.chapter, out);
             if self.cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }

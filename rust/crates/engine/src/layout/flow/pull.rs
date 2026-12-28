@@ -101,6 +101,9 @@ impl Round<'_, '_, '_, '_> {
             off(floats, items, placed).into_iter().filter_map(|o| Some((short(&o)?, o))).collect::<Vec<_>>()
         };
         let missed = reach(placed, self.items, self.floats);
+        // Whether the figures of one chapter come back depends on those of
+        // the others.
+        self.fit.trace.whole |= !missed.is_empty() && self.plan.chapters.len() > 1;
         let mut pages: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
         for (px, o) in &missed {
             let need = (((px - 0.5) / grid).ceil() as usize).max(1);
@@ -239,6 +242,7 @@ impl Round<'_, '_, '_, '_> {
             return Ok(());
         }
         let mut pads = self.floats.level(self.items, placed, &levers.pads);
+        self.fit.trace.whole |= (!pads.is_empty() || !levers.pads.is_empty()) && self.plan.chapters.len() > 1;
         if same_pads(&pads, &levers.pads) {
             return Ok(());
         }

@@ -82,6 +82,10 @@ pub(in crate::layout) struct Only<'a> {
     pub total: usize,
     /// The section in force before it.
     pub section: Option<Arc<crate::HeadingSection>>,
+    /// The steps that balancing takes in the whole book, when it has others.
+    pub steps: Option<super::Steps>,
+    /// What the chapter before leaves to it.
+    pub left: super::Left,
     /// Its sheets in the book, when it has to keep them.
     old: Option<(&'a Snapshot, &'a Book)>,
     /// The sheets before it.
@@ -111,12 +115,20 @@ impl<'a> Only<'a> {
         let total = old.page_count();
         let from = RefCell::default();
         let section = old.page(start).filter(|_| chapter > 0).and_then(|p| p.section.clone());
-        own.then_some(Self { chapter, start, pages: begins..end, seen, total, section, old: Some((old, book)), from })
+        let steps = (old.chapters.len() > 1).then(|| super::Asks::all(&old.asks).steps());
+        let left = super::Asks::left(&old.asks[..chapter.min(old.asks.len())])?;
+        let old = Some((old, book));
+        own.then_some(Self { chapter, start, pages: begins..end, seen, total, section, steps, left, old, from })
     }
 
     /// A chapter that goes on after `from` and can take any number of
     /// sheets. The last of them has text of the chapter before.
-    pub(super) fn after(from: Pages, chapter: usize, seen: BTreeMap<Arc<str>, usize>, total: usize) -> Self {
+    pub(super) fn after(
+        from: Pages,
+        chapter: usize,
+        seen: BTreeMap<Arc<str>, usize>,
+        (total, steps, left): (usize, super::Steps, super::Left),
+    ) -> Self {
         let first = from.ready.len();
         Self {
             chapter,
@@ -125,6 +137,8 @@ impl<'a> Only<'a> {
             seen,
             total,
             section: from.ready.last().and_then(|p| p.section.clone()),
+            steps: Some(steps),
+            left,
             old: None,
             from: RefCell::new(Some(from)),
         }
@@ -330,6 +344,21 @@ pub(in crate::layout) fn attempt(
         }
     }
     let Some(mut pages) = settled.filter(|pages| only.quiet(pages, &session.styles)) else { return Ok(None) };
+    let mut asks = old.asks.to_vec();
+    if let (Some(own), Some(now)) = (asks.get_mut(at), work.asks.get(at)) {
+        *own = *now;
+    }
+    if only.steps.is_some_and(|steps| steps != super::Asks::all(&asks).steps()) {
+        return Ok(None);
+    }
+    if super::Asks::meet(&old.asks, |c| c == at) || super::Asks::meet(&asks, |c| c == at) {
+        return Ok(None);
+    }
+    // The next chapter goes on from the last band and title of this one.
+    let left = |asks: &[super::Asks]| super::Asks::left(&asks[..asks.len().min(at + 1)]);
+    if !super::Asks::bears(&asks[asks.len().min(at + 1)..], left(&old.asks), left(&asks)) {
+        return Ok(None);
+    }
     opening::findings(doc, &pages, &chapters, &mut found);
 
     let mut damage = Vec::new();
@@ -385,6 +414,9 @@ pub(in crate::layout) fn attempt(
     snapshot.statistics.passes = stats.passes;
     if *snapshot.restarts != *restarts {
         snapshot.restarts = restarts.into();
+    }
+    if *snapshot.asks != *asks {
+        snapshot.asks = asks.into();
     }
     snapshot.unreserved &= work.unreserved && stats.passes == 1;
     // The certificate of the closing paragraphs names those of the last

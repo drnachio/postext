@@ -207,6 +207,7 @@ pub(in crate::layout) fn resume(
         max_pages,
         levers: &super::stretch::NONE,
         joint: super::Joint::WHOLE,
+        left: None,
     };
     let config = run_config(&plan);
     let seats = floats::Seats::none(&plan);

@@ -36,9 +36,12 @@ mod tables;
 pub(super) mod turns;
 mod unwrapped;
 use joints::Joint;
+pub(super) use lead::introduces;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
+pub(crate) use stretch::Asks;
+use stretch::{Left, Steps};
 pub(super) use turns::guarded;
 
 use super::inset::Span;
@@ -126,6 +129,13 @@ struct Pagination {
     fixed: BTreeMap<usize, (usize, usize)>,
     parts: BTreeMap<usize, (crate::BlockId, Arc<crate::PageStyle>)>,
     space: floats::Space,
+    /// Whether the last band of a chapter left something to the cuts of the
+    /// next one.
+    spills: BTreeMap<usize, bool>,
+    /// What each chapter leaves of its last title across the page.
+    rests: BTreeMap<usize, u8>,
+    /// The chapters whose cuts depend on the band before them.
+    reads: std::collections::BTreeSet<usize>,
 }
 /// The first of several adjacent parity blanks can inherit a mark from
 /// the page after the last one. Group them as the cursor advances. A
@@ -265,6 +275,8 @@ struct Geometry<'a> {
     levers: &'a stretch::Levers,
     /// How the run meets the ones beside it.
     joint: Joint,
+    /// A chapter set alone, and what the one before it leaves to its cuts.
+    left: Option<(usize, stretch::Left)>,
 }
 
 const RUN_LIMIT: usize = 4096;
@@ -407,6 +419,31 @@ struct Flow {
     cutting: cuts::Cutting,
 }
 impl Flow {
+    /// The marks of the last title across the page. They stay for the text
+    /// after it, even that of the next chapter.
+    fn rest(&mut self) -> [&mut bool; 5] {
+        [
+            &mut self.opener_above,
+            &mut self.opener_keeps,
+            &mut self.opener_snaps,
+            &mut self.deferred_cap,
+            &mut self.reentered,
+        ]
+    }
+
+    /// The text enters item `i`. The first one of a chapter finds what the
+    /// chapter before left.
+    fn enters(&mut self, plan: &Geometry<'_>, items: &[Item], i: usize, out: &mut Pagination) {
+        let own = items[i].id.chapter;
+        let before = items[..i].iter().rev().find(|item| !matches!(item.content, Content::Control(_)));
+        let Some(before) = before.map(|item| item.id.chapter).filter(|&c| c != own) else { return };
+        if let Some((_, left)) = plan.left.filter(|(chapter, _)| *chapter == own) {
+            self.rest().into_iter().enumerate().for_each(|(n, mark)| *mark = left.rest & 1 << n != 0);
+        }
+        let rest = self.rest().into_iter().enumerate().fold(0, |all, (n, mark)| all | u8::from(*mark) << n);
+        out.rests.insert(before, rest);
+    }
+
     fn reserve(&mut self, out: &mut Pagination, entry: (usize, usize), max_pages: usize) -> Result<()> {
         let p = self.cursor.page_index;
         if p as usize >= max_pages {
@@ -780,7 +817,7 @@ impl Flow {
             t.forget(offset + usize::from(continuation > 0));
         }
         let section = self.cursor.page_index;
-        self.open_band(plan, seats, (offset, cuts::Row::Line(continuation)), out);
+        self.open_band(plan, seats, (offset, cuts::Row::Line(continuation)), items[0].id.chapter, out);
         let opening =
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
         let wide = items[0].style.span
@@ -1020,7 +1057,10 @@ impl Flow {
                 },
             );
         };
-        let limit = self.cutting.cut.filter(|_| !wide).map_or(cfg.col_height - below, |cut| cut - self.top);
+        // A line of the band can be a part of a table deeper than the column.
+        // A cut below the foot would send it on from page to page for ever.
+        let cut = self.cutting.cut.filter(|_| !wide);
+        let limit = cut.map_or(cfg.col_height - below, |cut| (cut - self.top).min(cfg.col_height));
         solve(limit, &mut self.output, true, &mut live);
         let titles = begins.trailing_headings > 0 && begins.trailing_headings == begins.blocks_in_col;
         if self.output.blocks_consumed == 0 && titles && !wide && self.opener_above {
@@ -1398,7 +1438,7 @@ impl Flow {
             self.top = 0.0;
             self.band = 0;
             // The band began inside this run. Nothing can come back to it.
-            self.cutting = cuts::Cutting::unknown((self.cursor.page_index as usize, 0));
+            self.cutting = self.cutting.unknown((self.cursor.page_index as usize, 0));
         }
         if wide {
             self.band += 1;
@@ -1701,8 +1741,11 @@ fn placement_with(
             // The page goes on below the objects.
             flow.clear(plan, seats, i, false)?;
         }
+        if resumed.is_none() {
+            flow.enters(plan, items, i, &mut out);
+        }
         let row = resumed.unwrap_or_default();
-        flow.open_band(plan, seats, (i, row), &out);
+        flow.open_band(plan, seats, (i, row), item.id.chapter, &mut out);
         // Before the band can be cut: what heads it is not part of the cut.
         let cut = across || panels::can_split(item, config) || tables::any(std::slice::from_ref(item), config);
         let at = (flow.cursor.page_index, flow.cursor.col_index);
@@ -2229,6 +2272,7 @@ pub(super) fn paginate(
 ) -> Result<Vec<Arc<Page>>> {
     work.influence.clear();
     work.whole = false;
+    work.asks = vec![Default::default(); plan.chapters.len()];
     work.steps = [diagnostics.len(); 3];
     let several = runs.len() > 1 || !plan.scopes.uniform();
     let mut settled = Vec::<Settled>::with_capacity(runs.len());
@@ -2349,12 +2393,15 @@ fn place(
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
         joint,
+        left: plan.only.map(|only| (only.chapter, only.left)),
     };
     let mut floats = floats::Floats::collect(&mut items, plan);
     let others = others::Others::new(plan, work, &items, wide, parted);
     floats.measure(plan, worker, &items, &others)?;
     let mut widths = floats::widths::Widths::default();
     let mut original = BTreeMap::new();
+    let asks = std::mem::take(&mut work.asks);
+    let mut trace = turns::Trace { asks, ..Default::default() };
     let fit = turns::Fitting {
         plan,
         worker,
@@ -2363,6 +2410,7 @@ fn place(
         others: &others,
         stats,
         original: &mut original,
+        trace: &mut trace,
         keep: Default::default(),
         kept: None,
     };
@@ -2382,10 +2430,11 @@ fn place(
     }
     // A figure that may head the page that names it is found past it, and
     // the text is placed again under it.
+    let mut shared = false;
     for round in 0.. {
         let mut changed = floats.drop_heads(&items, &placed);
         if round < floats::HEAD_ROUNDS {
-            changed |= floats.propose_heads(&items, &placed);
+            changed |= floats.propose_heads(plan, &items, &placed, &mut shared);
         }
         if !changed {
             break;
@@ -2410,14 +2459,21 @@ fn place(
     }
     round.settle(&mut placed, balanced.levers.take().unwrap_or(levers))?;
     diagnostics.extend(floats.missed_pins(plan, &items, &placed));
-    influence.extend(original.keys().map(|&i| (items[i].id, Influence::Pinned)));
+    // A trial at another measure counts too, although it leaves no trace.
+    let turns::Trace { mut tried, asks, whole } = trace;
+    tried.extend(original.keys().copied());
+    influence.extend(tried.iter().map(|&i| (items[i].id, Influence::Pinned)));
+    others.words(&items, |id| {
+        influence.insert(id, Influence::Pinned);
+    });
     // Beside an object and in a side column, a trial that leaves no trace
     // may have broken the lines of any of these again.
     if !original.is_empty() || floats.alongside || plan.styles.page.side.is_some() {
         influence.values_mut().for_each(|h| *h = Influence::Pinned);
     }
     work.unreserved = floats.is_empty() && !balanced.moved;
-    work.whole |= balanced.exhausted;
+    work.whole |= balanced.exhausted || whole || shared;
+    work.asks = asks;
     work.influence.append(&mut influence);
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
@@ -2472,6 +2528,7 @@ fn publish(
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
         joint: Joint::WHOLE,
+        left: None,
     };
     let first = pages.ready.len();
     if first > span.end

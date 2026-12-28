@@ -323,6 +323,14 @@ impl Floats {
         Ok(())
     }
 
+    /// The items that leave the text, or make it run beside them.
+    pub(super) fn objects<'a>(&'a self, items: &'a [Item]) -> impl Iterator<Item = usize> + 'a {
+        let notes = self.notes.list.iter().map(|n| n.item);
+        let named = self.queue.iter().map(|e| e.item).chain(notes).chain(self.asides.iter().map(|a| a.item));
+        let wraps = (0..items.len()).filter(|&i| items[i].wrap().is_some());
+        named.chain(self.margins.iter().copied()).chain(wraps)
+    }
+
     pub(super) fn is_empty(&self) -> bool {
         !self.alongside
             && self.queue.is_empty()
@@ -679,11 +687,21 @@ impl Floats {
         items: &mut [Item],
         base: &Space,
         job: &Job<'_>,
-        fit: Option<&mut turns::Fitting<'_, '_>>,
+        mut fit: Option<&mut turns::Fitting<'_, '_>>,
     ) -> Result<Pagination> {
         let (text, objects) = items.split_at_mut(self.regular);
         let seats = Seats::new(plan, self, objects, base);
-        turns::place(plan, text, &seats, job, fit)
+        let placed = turns::place(plan, text, &seats, job, fit.as_deref_mut())?;
+        if let Some(fit) = fit {
+            for (&chapter, &left) in &placed.spills {
+                fit.trace.asks[chapter].spills(plan.levers.later, left);
+            }
+            for (&chapter, &rest) in &placed.rests {
+                fit.trace.asks[chapter].rests(rest);
+            }
+            placed.reads.iter().for_each(|&chapter| fit.trace.asks[chapter].reads(plan.levers.later));
+        }
+        Ok(placed)
     }
 
     /// Join the objects to the text they stand with.

@@ -126,6 +126,10 @@ pub(super) struct Cutting {
     fresh: bool,
     /// Text left the page of this band under a cut a line or more higher.
     spilled: bool,
+    /// The chapter of the text that opens the band.
+    chapter: Option<usize>,
+    /// It is the first band of that chapter.
+    begins: bool,
     /// The same of the band before. Its text would have changed where this
     /// one starts, so this one keeps its first cut.
     pushed: bool,
@@ -136,26 +140,27 @@ pub(super) struct Cutting {
 pub(super) struct Closed {
     key: Option<(usize, usize)>,
     cut: Option<f64>,
-    flags: [bool; 5],
+    chapter: Option<usize>,
+    flags: [bool; 6],
 }
 
 impl From<Closed> for Cutting {
-    fn from(Closed { key, cut, flags }: Closed) -> Self {
-        let [settled, short, fresh, spilled, pushed] = flags;
-        Self { key, start: None, search: None, cut, settled, short, fresh, spilled, pushed }
+    fn from(Closed { key, cut, chapter, flags }: Closed) -> Self {
+        let [settled, short, fresh, spilled, pushed, begins] = flags;
+        Self { key, start: None, search: None, cut, chapter, settled, short, fresh, spilled, pushed, begins }
     }
 }
 
 impl Cutting {
     /// The band, once no cut is sought for it.
     pub fn closed(&self) -> Option<Closed> {
-        let flags = [self.settled, self.short, self.fresh, self.spilled, self.pushed];
-        self.search.is_none().then_some(Closed { key: self.key, cut: self.cut, flags })
+        let flags = [self.settled, self.short, self.fresh, self.spilled, self.pushed, self.begins];
+        self.search.is_none().then_some(Closed { key: self.key, cut: self.cut, chapter: self.chapter, flags })
     }
 
-    /// A band whose start was not kept.
-    pub fn unknown(key: (usize, usize)) -> Self {
-        Self { key: Some(key), ..Self::default() }
+    /// A band of the same text whose start was not kept.
+    pub fn unknown(&self, key: (usize, usize)) -> Self {
+        Self { key: Some(key), chapter: self.chapter, ..Self::default() }
     }
 
     /// The cut under trial levels the band of a section that ends there.
@@ -181,14 +186,25 @@ impl Flow {
         plan: &Geometry<'_>,
         seats: &floats::Seats<'_>,
         (item, row): (usize, Row),
-        out: &Pagination,
+        chapter: usize,
+        out: &mut Pagination,
     ) {
         let key = (self.cursor.page_index as usize, self.band);
         if !self.replays || self.cutting.key == Some(key) {
             return;
         }
         let begins = self.cursor.col_index == 0 && (self.cursor.blocks_in_col == 0 || self.top > 0.);
-        self.cutting = Cutting { key: Some(key), pushed: self.cutting.spilled, ..Cutting::default() };
+        let mut pushed = self.cutting.spilled;
+        // The cuts of a chapter start with what the one before it left.
+        let before = self.cutting.chapter.filter(|&c| c != chapter);
+        if let Some(before) = before.filter(|_| plan.levers.seeks()) {
+            if let Some((_, left)) = plan.left.filter(|(own, _)| *own == chapter) {
+                pushed = left.cuts[usize::from(plan.levers.later)];
+            }
+            out.spills.insert(before, pushed);
+        }
+        self.cutting =
+            Cutting { key: Some(key), chapter: Some(chapter), begins: before.is_some(), pushed, ..Cutting::default() };
         if !begins || out.parts.contains_key(&key.0) {
             return;
         }
@@ -399,7 +415,11 @@ impl Flow {
                     return Verdict::Again;
                 }
                 let cut = self.cutting.cut.expect("a cut");
-                if !s.sure && end != End::Box && !s.lowered && s.held.is_none() && !self.cutting.pushed {
+                let tries = !s.sure && end != End::Box && !s.lowered && s.held.is_none();
+                if tries && self.cutting.begins {
+                    out.reads.extend(self.cutting.chapter);
+                }
+                if tries && !self.cutting.pushed {
                     // One try at the lines that every column leaves empty.
                     let (mut free, mut n) = (0, 0);
                     let added = self.added(plan, out, columns);

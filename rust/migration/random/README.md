@@ -17,6 +17,7 @@ python3 random/documents.py wrap 100 1 wrap.jsonl                 # kind, count,
 python3 random/run.py --count 200 --seed 1 --out results/random   # every kind
 python3 random/run.py wrap holes --work DIR                       # two kinds; DIR keeps the cases and both trees
 python3 random/run.py --count 100 --edits 4 --out results/random  # edited trees against new ones, native engine only
+python3 random/run.py --count 200 --edits 12 --wide               # also passages, blocks, fences, attributes and undo
 ```
 
 `../page-images.py cases OUT FILE.jsonl` compares the printed pages of such a file as pictures.
@@ -37,6 +38,7 @@ python3 random/run.py --count 100 --edits 4 --out results/random  # edited trees
 | 455 | wrap, holes |
 | 456 | two-columns, arabic-marks |
 | 457 | listings, long-tables, exercises, foot-boxes, frame-stories, frame-columns |
+| 473 | mixed, books, settings, passages |
 | [Pictures](../CONFORMANCE.md#printed-pages-of-composed-pages-2474) | cjk-lines |
 
 The generators of decisions 452 and 454 were lost, and their kinds were written again from the cases stored in

@@ -204,7 +204,7 @@ pub struct Languages {
     common: Tables<Dictionary>,
     segments: Tables<WordSegDict>,
     /// Words of the cited authors' names, which are never divided.
-    names: BTreeSet<String>,
+    names: Arc<BTreeSet<String>>,
 }
 
 impl Languages {

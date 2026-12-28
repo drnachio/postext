@@ -5,7 +5,10 @@ use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
     Snapshot, Source, Statistics,
-    layout::{Limits, Measured, SheetPlan, Trial, Tried, links, measure::check_equations, outline::needs_math_lookup},
+    layout::{
+        Limits, Measured, SheetPlan, Trial, Tried, flow::introduces, links, measure::check_equations,
+        outline::needs_math_lookup,
+    },
     runtime::Job,
     sequence::Sequence,
     vdt::{ChapterIndex, Entry, Influence, LineRole, Role},
@@ -125,6 +128,13 @@ fn self_contained(raw: &str, item: bool) -> bool {
         && !raw.strip_suffix(' ').unwrap_or(raw).ends_with([' ', '\t'])
 }
 
+/// The indentation of an item, its mark and the spaces after it.
+fn lead(raw: &str) -> &str {
+    let mark = raw.trim_start_matches(' ');
+    let words = mark.trim_start_matches(|c| c != ' ').trim_start_matches(' ');
+    &raw[..raw.len() - words.len()]
+}
+
 pub(super) fn prepare(
     session: &mut Session,
     edit: &Edit<'_>,
@@ -190,7 +200,9 @@ pub(super) fn prepare(
     let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
     let end = range.end.utf8 - edit.bytes.len() + edit.text.len();
     let raw = next.slice(range.start.utf8..end)?;
-    if !self_contained(&raw, item) {
+    // The items under it, and those after it, count from the place of its
+    // words.
+    if !self_contained(&raw, item) || item && lead(&raw) != lead(&before) {
         return Ok(None);
     }
     // Code keeps a variable as it is written, and it can open in one block
@@ -413,10 +425,10 @@ impl Change {
 
     pub fn fits(&self, view: &Snapshot) -> bool {
         self.safe(view)
-            && view
-                .entry(self.id)
-                .and_then(|e| e.measured.as_ref())
-                .is_some_and(|p| same_rows(&p.paragraph, &self.measured.paragraph))
+            && view.entry(self.id).and_then(|e| e.measured.as_ref()).is_some_and(|p| {
+                let (old, new) = (&p.paragraph, &self.measured.paragraph);
+                same_rows(old, new) && introduces(old) == introduces(new)
+            })
     }
 
     fn safe(&self, view: &Snapshot) -> bool {
@@ -489,7 +501,15 @@ impl Change {
                     next += 1;
                 }
             } else {
-                next += rows(f);
+                // A box in another column, or a paragraph that a column
+                // divides, can have lines of its own.
+                for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
+                    let same = |b: &Arc<crate::Line>| Arc::ptr_eq(b, &l.line) || **b == *l.line;
+                    if !self.linked && !stood.lines.get(next).is_some_and(same) {
+                        return false;
+                    }
+                    next += 1;
+                }
             }
         }
         next == stood.lines.len()

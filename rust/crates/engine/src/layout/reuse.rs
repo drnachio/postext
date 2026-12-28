@@ -191,6 +191,8 @@ pub(super) struct Working<'a> {
     pub unreserved: bool,
     /// A page or a decision belongs to more than one chapter.
     pub whole: bool,
+    /// What each chapter asked of the balancing of the book.
+    pub asks: Vec<super::Asks>,
     /// The chapter that first asks for each resource.
     pub seen: BTreeMap<Arc<str>, usize>,
     pub heading_positions: std::collections::BTreeMap<BlockId, super::headings::Location>,
@@ -267,6 +269,7 @@ impl<'a> Working<'a> {
             influence: BTreeMap::new(),
             unreserved: false,
             whole: false,
+            asks: vec![Default::default(); chapters.len()],
             seen: BTreeMap::new(),
             heading_positions: Default::default(),
             heading_shifted: false,

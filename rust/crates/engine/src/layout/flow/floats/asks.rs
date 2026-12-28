@@ -68,6 +68,14 @@ impl Ask {
     }
 }
 
+impl Ask {
+    /// Whether some float of the book may head its page.
+    fn any_heads(plan: &Plan<'_>) -> bool {
+        let given = |r: &Resource| *r.placement_in(plan.doc).get("citingPage") == true;
+        plan.styles.settings["layout"]["floatsAtCitingPage"] == true || plan.doc.resources().iter().any(given)
+    }
+}
+
 /// Floats that head the page that names them, by their place in the queue.
 /// They are found on a finished placement and set in the next one.
 #[derive(Default)]
@@ -188,9 +196,35 @@ impl Floats {
         self.queue.iter().filter(figure).filter_map(line).collect()
     }
 
+    /// Whether a chapter follows a page without text, whose break counts as
+    /// none, so that its own first page can have heads.
+    fn bare(&self, items: &[Item], flow: &Pagination, own: usize) -> bool {
+        let mut before = own;
+        flow.slices.iter().filter(|s| !s.floating).any(|s| {
+            let chapter = items[s.item].id.chapter;
+            let starts = chapter > before;
+            before = before.max(chapter);
+            starts && !flow.space.opened.contains(&(s.page as u32))
+        })
+    }
+
     /// The floats of `flow` that went past the page or the column that names
     /// them, and would fit at its head.
-    pub(in crate::layout::flow) fn propose_heads(&mut self, items: &[Item], flow: &Pagination) -> bool {
+    pub(in crate::layout::flow) fn propose_heads(
+        &mut self,
+        plan: &Plan<'_>,
+        items: &[Item],
+        flow: &Pagination,
+        shared: &mut bool,
+    ) -> bool {
+        // One left without a place may hold those of the chapters after it.
+        let several = plan.chapters.len() > 1;
+        let own = plan.only.map_or(0, |only| only.chapter);
+        if several && !*shared && Ask::any_heads(plan) {
+            let set: BTreeSet<_> = flow.slices.iter().filter(|s| s.floating).map(|s| s.item).collect();
+            *shared = self.queue.iter().any(|e| items[e.item].id.chapter >= own && !set.contains(&e.item))
+                || self.bare(items, flow, own);
+        }
         if !self.queue.iter().any(|e| e.ask.heads) {
             return false;
         }
@@ -204,6 +238,10 @@ impl Floats {
         // a place comes after every page.
         let mut last: BTreeMap<Option<&str>, u32> = BTreeMap::new();
         for (at, entry) in self.queue.iter().enumerate() {
+            // The chapters before one set alone have none of theirs here.
+            if items[entry.item].id.chapter < own {
+                continue;
+            }
             let place = landed.get(&entry.item).map_or(u32::MAX, |l| l.0);
             let sooner = last.get(&entry.kind.as_deref()).copied();
             last.insert(entry.kind.as_deref(), sooner.map_or(place, |page| page.max(place)));
