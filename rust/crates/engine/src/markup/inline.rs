@@ -40,6 +40,17 @@ struct Format {
     attrs: Attributes,
 }
 
+impl Format {
+    /// The base of a reading, which never joins the text before it.
+    fn base(&self) -> Self {
+        Self {
+            marks: self.marks.clone(),
+            role: Inline::Ruby("".into(), true),
+            attrs: annotations::inherited(&self.attrs),
+        }
+    }
+}
+
 impl Default for Format {
     fn default() -> Self {
         Self { marks: Marks::default(), role: Inline::Text, attrs: Attributes::new() }
@@ -726,7 +737,7 @@ impl Reader<'_, '_> {
                     }
                     '[' => size = self.bracket(tail, before, at, f, depth),
                     ':' => size = self.mark(tail, at, f, depth),
-                    '{' => size = self.ruby(tail, at, f),
+                    '{' => size = self.ruby(tail, at, f, depth),
                     '@' if self.opts.balloon
                         && !before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '\\')) =>
                     {
@@ -970,15 +981,19 @@ impl Reader<'_, '_> {
         Some(end + 1)
     }
 
-    fn ruby(&mut self, t: &str, at: usize, f: &Format) -> Option<usize> {
+    fn ruby(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
         let end = self.find(t, '}')?;
         let (base, rt) = t[1..end].split_once('|')?;
         if !base.chars().any(is_ruby_base_char) || rt.trim().is_empty() || t[1..end].contains('{') {
             return None;
         }
         let start = self.out.reading_start();
-        self.out.push(base, at + 1, &f.marks, Inline::Ruby("".into(), true), &f.attrs, None);
-        self.out.reading(start, rt, &f.attrs, &f.role);
+        if [":chip[", ":conum[", "[^"].iter().any(|m| base.contains(m)) {
+            self.scan(base, at + 1, &f.base(), depth + 1);
+        } else {
+            self.out.push(base, at + 1, &f.marks, Inline::Ruby("".into(), true), &f.attrs, None);
+        }
+        self.out.reading(start, rt, &f.attrs, (&f.role, &f.attrs));
         Some(end + 1)
     }
 
@@ -1101,7 +1116,12 @@ impl Reader<'_, '_> {
                     range: range.start as i64..range.end as i64,
                     anchor: inner_at as i64,
                 });
-                self.emit(&t[..n], at, f);
+                // One with nothing to draw stands as written. Its words are
+                // read like any others.
+                let (open, close) = (name.len() + 2, name.len() + 2 + text?.len());
+                self.emit(&t[..open], at, f);
+                self.scan(text?, inner_at, f, depth + 1);
+                self.emit(&t[close..n], at + units(&t[..close]), f);
             }
             _ => {
                 let body = text.filter(|s| !s.is_empty())?;
@@ -1118,13 +1138,8 @@ impl Reader<'_, '_> {
                         };
                         let start = self.out.reading_start();
                         // Prevent the base from merging with preceding text.
-                        let base = Format {
-                            marks: f.marks.clone(),
-                            role: Inline::Ruby("".into(), true),
-                            attrs: annotations::inherited(&f.attrs),
-                        };
-                        self.scan(body, inner_at, &base, depth + 1);
-                        self.out.reading(start, rt, &inner.attrs, &f.role);
+                        self.scan(body, inner_at, &f.base(), depth + 1);
+                        self.out.reading(start, rt, &inner.attrs, (&f.role, &f.attrs));
                         return Some(n);
                     }
                     "ref" | "swatch" | "icon" => return None,

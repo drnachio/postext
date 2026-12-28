@@ -1,7 +1,7 @@
 // `postext brf` and `postext build --brf` (#1977): the BRF of a small
 // book, its page size from the options, and the PEF of the same pages.
 import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -65,5 +65,18 @@ describe('postext brf', () => {
     const brf = readFileSync(join(dir, 'verse.brf'), 'latin1');
     expect(brf).toContain('  ,A KEY ^1WORD4\r\n\r\n,ONE"<#A">');
     expect(brf).toContain('"<#A"> ,TWO4');
+  }, 60_000);
+  it('writes once a table that the text only refers to', () => {
+    const dir = book();
+    const table = { model: { headerRowCount: 1, rows: [[{ content: 'Name' }], [{ content: 'Salt' }]] } };
+    mkdirSync(join(dir, 'res'));
+    writeFileSync(join(dir, 'res', 'resources.json'), JSON.stringify([{ id: 'tab', typeId: 'table', kind: 'table', caption: 'Values', table }]));
+    writeFileSync(join(dir, 'cited.md'), 'One :ref{id="tab"}.\n\nTwo :ref{id="tab"}.\n');
+    const r = run(['brf', 'cited.md', '--resources', 'res', '-o', 'cited.brf', '--offline', '--json'], dir);
+    expect(r.code).toBe(0);
+    const brf = readFileSync(join(dir, 'cited.brf'), 'latin1').replace(/\s+/g, ' ');
+    expect(brf).toContain(',ONE ,TAB4 #A4 ,TABLE #A3 ,VALUES');
+    expect(brf).toContain(',SALT ,TWO ,TAB4 #A4');
+    expect(brf.split(',SALT')).toHaveLength(2);
   }, 60_000);
 });

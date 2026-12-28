@@ -7,6 +7,7 @@ import type { InlineSpan } from '../parse/types.js';
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
 import { numberFieldText } from '../parse/formFields.js';
 import { CONUM_CHIP_STYLE } from '../parse/inlineFormatting.js';
+import { resourceRefId } from '../pipeline/references/crossRefs.js';
 import { chipContextOf, resolveChipSpans } from '../pipeline/text/chips.js';
 import { formulaKey } from './math.js';
 import type { BrailleContext } from './context.js';
@@ -25,12 +26,19 @@ export function noteNumber(ctx: BrailleContext, id: string): number {
   return n;
 }
 
-function refText(ctx: BrailleContext, sp: InlineSpan): string {
+/** The words that a reference prints. */
+export function refText(ctx: BrailleContext, sp: InlineSpan): string {
   const ref = sp.ref!;
   if (ref.text) return ref.text;
   if (ref.anchor) return ctx.headingTitles.get(ref.resourceId) ?? sp.text.replace(/￼/g, '');
-  if (!ctx.numbers.resources[ref.resourceId]) return sp.text.replace(/￼/g, '');
-  return resourceRefLabel(ref, ctx.numbers, ctx.resourceList, ctx.resolved);
+  const resourceId = resourceRefId(ref.resourceId, (id) => ctx.resources.has(id));
+  if (!ctx.numbers.resources[resourceId]) {
+    // One of a type that the book does not have prints no number.
+    const typeId = ctx.resources.get(resourceId)?.typeId;
+    if (typeId !== undefined && !ctx.numbers.resourceTypes.some((t) => t.id === typeId)) return '?';
+    return sp.text.replace(/￼/g, '');
+  }
+  return resourceRefLabel({ ...ref, resourceId }, ctx.numbers, ctx.resourceList, ctx.resolved);
 }
 
 /** Whether `span` is a chip of the text (`:chip[…]`, `:conum[…]`). The

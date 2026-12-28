@@ -1,6 +1,7 @@
 use super::{
     BLANK, Edition, Grade, MathCode, Settings, nemeth,
     pager::Pager,
+    placed::{self, Placed},
     translate::{Translator, Words},
     wrap,
 };
@@ -54,9 +55,11 @@ impl Manuscript<'_> {
         let (settings, diagnostics) = options.braille.resolve(&cfg["braille"], lang);
         let styles = document.resolved_styles()?;
         let printed = self.outline.printing_citations(document, &self.chapters, &styles, job.cancel)?;
+        let outline = printed.as_ref().unwrap_or(&self.outline);
         let mut writer = Writer {
             book: self,
-            outline: printed.as_ref().unwrap_or(&self.outline),
+            placed: Placed::read(self, outline, &styles, job)?,
+            outline,
             styles: &styles,
             numbers: NumberStyle::resolve(&cfg["pdfGeneration"]["forms"], lang),
             settings,
@@ -103,13 +106,13 @@ impl Manuscript<'_> {
             writer.notes.clear();
             writer.last = Last::Other;
             writer.counters.clear();
-            let mut defs = BTreeMap::<Arc<str>, Cow<'_, Text>>::new();
+            let mut defs = BTreeMap::<Arc<str>, (BlockId, Cow<'_, Text>)>::new();
             for (index, b) in chapter.blocks().enumerate() {
                 job.cancel.check()?;
                 let id = BlockId { chapter: c, index };
                 writer.works(id, true);
                 if let Some(key) = &b.footnote {
-                    defs.entry(key.clone()).or_insert_with(|| writer.text(id, &b.text));
+                    defs.entry(key.clone()).or_insert_with(|| (id, writer.text(id, &b.text)));
                 } else {
                     // A note of the style of the citations.
                     for (span, _) in
@@ -118,10 +121,11 @@ impl Manuscript<'_> {
                         if let Some((_, Some(note))) = writer.outline.cited(id, span)
                             && let GeneratedKind::CitationNote(key) = &note.kind
                         {
-                            defs.insert(key.clone(), Cow::Owned(note.text.generated()));
+                            defs.insert(key.clone(), (id, Cow::Owned(note.text.generated())));
                         }
                     }
                     writer.block(b, id);
+                    writer.placed(id);
                 }
                 writer.works(id, false);
                 writer.pager.check()?;
@@ -135,9 +139,12 @@ impl Manuscript<'_> {
                 let mut i = 0;
                 while i < writer.order.len() {
                     job.cancel.check()?;
-                    if let Some(def) = defs.get(&writer.order[i]) {
+                    if let Some((id, def)) = defs.get(&writer.order[i]) {
                         let text = writer.spans(def, &format!("({}) ", i + 1));
                         writer.pager.block(&text, 1, 3);
+                        if chapter.block(id.index).is_some_and(|b| b.footnote.is_some()) {
+                            writer.placed(*id);
+                        }
                     }
                     i += 1;
                 }
@@ -163,6 +170,8 @@ impl Manuscript<'_> {
 fn has_chip(text: &Text) -> bool {
     text.spans.iter().any(|s| matches!(&s.role, Inline::Object(kind, _) if matches!(&**kind, "chip" | "conum")))
 }
+const LABELS: &str = "The labels on a picture are left out of the braille edition";
+const NO_MUSIC: &str = "A music score is left out: music braille is not written here";
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Last {
     Other,
@@ -203,6 +212,8 @@ struct Writer<'a> {
     book: &'a Manuscript<'a>,
     /// The outline of the book, with its citations as the print has them.
     outline: &'a Outline,
+    /// The resources that the print places from a reference.
+    placed: Placed,
     styles: &'a Styles,
     /// How the value of a number field is shown.
     numbers: NumberStyle,
@@ -362,8 +373,8 @@ impl<'a> Writer<'a> {
     fn snippet(&mut self, s: &str, prefix: &str) -> String {
         self.spans(&Parser::uncited(s, self.book.document.config()), prefix)
     }
-    /// The characters of a poem with its citations as they are printed, the
-    /// calls of its notes and the words of its chips.
+    /// The characters of a poem with its citations as they are printed, its
+    /// references, the calls of its notes and the words of its chips.
     fn poem(&mut self, text: &Text) -> String {
         let mut raised = Raised::default();
         let mut out = String::with_capacity(text.value.len());
@@ -371,6 +382,7 @@ impl<'a> Writer<'a> {
             out.push_str(raised.before(Some((span, value))));
             match &span.role {
                 Inline::Citation(source) => out.push_str(source),
+                Inline::Reference(key) => out.push_str(&self.reference(key, &span.attrs)),
                 Inline::Footnote(id) => out.push_str(&self.call(id)),
                 Inline::Object(kind, label) => match self.chip(span, kind, label) {
                     Some((told, own)) => {
@@ -414,6 +426,7 @@ impl<'a> Writer<'a> {
     fn block(&mut self, b: &'a Block, id: BlockId) {
         match &b.kind {
             BlockKind::Heading(level) => {
+                self.drawn(b);
                 let outline = self.outline;
                 let prefix = outline.prefixes.get(&id).map_or("", String::as_str);
                 let text = self.spans(&self.text(id, outline.title(id, b)), prefix);
@@ -502,10 +515,30 @@ impl<'a> Writer<'a> {
                 self.pager.rule('⠛');
                 self.pager.blank();
             }
-            BlockKind::Resource(key) => self.resource(b, key),
-            BlockKind::Score(_) => {
-                self.warn("braille.skipped", "A music score is left out: music braille is not written here".into())
+            BlockKind::Begin(name) if name.as_ref() == "frame" => {
+                if ["title", "label"].iter().any(|key| b.attrs.get(*key).is_some_and(|s| !s.trim().is_empty())) {
+                    let words = "The title and the label of a `:::frame` are left out of the braille edition";
+                    self.warn("braille.skipped", words.into());
+                }
             }
+            BlockKind::Begin(name) if matches!(name.as_ref(), "composedPage" | "part") => self.drawn(b),
+            BlockKind::Resource(key) => {
+                if b.figure.as_ref().is_some_and(|f| !f.labels.is_empty()) {
+                    self.warn("braille.skipped", LABELS.into());
+                }
+                if self.placed.is_repeated(id) {
+                    return;
+                }
+                if let Some(mut resource) = self.book.document.block_resource(b) {
+                    // An image of Markdown is described where it stands.
+                    let own = b.model.as_deref().filter(|m| m["kind"] == "image").map_or(&Value::Null, |m| &m["alt"]);
+                    if own.as_str().is_some_and(|s| !s.is_empty()) && resource["altText"] != *own {
+                        resource.to_mut()["altText"] = own.clone();
+                    }
+                    self.resource(&resource, key);
+                }
+            }
+            BlockKind::Score(_) => self.warn("braille.skipped", NO_MUSIC.into()),
             BlockKind::Directive(name) => match name.as_ref() {
                 "space" => {
                     self.enter(Last::Other);
@@ -518,8 +551,28 @@ impl<'a> Writer<'a> {
             _ => (),
         }
     }
-    fn resource(&mut self, b: &Block, key: &str) {
-        let Some(resource) = self.book.document.block_resource(b) else { return };
+    /// Tell what the design of a heading or a page prints and braille has not.
+    fn drawn(&mut self, b: &Block) {
+        let (pictures, words) = placed::drawn(self.book, self.styles, b);
+        if pictures {
+            let words = "The pictures of the design of a page are left out of the braille edition";
+            self.warn("braille.skipped", words.into());
+        }
+        if words {
+            let words = "The words that a composed page takes from its attributes are left out of the braille edition";
+            self.warn("braille.skipped", words.into());
+        }
+    }
+    /// The resources that the print places from a reference in a block, or in
+    /// the box that it closes.
+    fn placed(&mut self, id: BlockId) {
+        for key in self.placed.after(id).to_vec() {
+            if let Some(resource) = self.book.document.resource(&key) {
+                self.resource(resource.metadata(), &key);
+            }
+        }
+    }
+    fn resource(&mut self, resource: &Value, key: &str) {
         let label = self
             .outline
             .resources
@@ -530,7 +583,8 @@ impl<'a> Writer<'a> {
         let caption =
             [&label, raw(&resource["caption"])].into_iter().filter(|s| !s.is_empty()).collect::<Vec<&str>>().join(": ");
         // Its citations as printed, or as written where nothing resolves them.
-        let cited = self.outline.cited_caption(key).map(Cow::Borrowed).or_else(|| {
+        let kept = self.keeps(key, resource, "caption");
+        let cited = self.outline.cited_caption(key).filter(|_| kept).map(Cow::Borrowed).or_else(|| {
             let text = raw(&resource["caption"]);
             let text = text.contains('@').then(|| Parser::snippet(text, self.book.document.config()))?;
             text.spans.iter().any(|s| matches!(s.role, Inline::Citation(_))).then_some(Cow::Owned(text))
@@ -543,13 +597,19 @@ impl<'a> Writer<'a> {
                 None if caption.is_empty() => String::new(),
                 None => self.snippet(&caption, ""),
             };
-            let note = self.closing_note(key, raw(&resource["note"]));
+            let note = self.closing_note(key, resource);
             self.table(&resource["table"]["model"], &caption, &note);
             return;
         }
         let alt = raw(resource.get("altText").unwrap_or(&resource["alt"]));
         let words = [caption.as_str(), alt].into_iter().filter(|s| !s.trim().is_empty()).collect::<Vec<_>>().join(". ");
-        let note = self.closing_note(key, raw(&resource["note"]));
+        let note = self.closing_note(key, resource);
+        if resource["kind"] == "score" {
+            self.warn("braille.skipped", NO_MUSIC.into());
+        } else if words.is_empty() {
+            let words = format!("The picture \"{key}\" has no caption and no description: braille has no words for it");
+            self.warn("braille.skipped", words);
+        }
         if words.is_empty() && note.is_empty() {
             return;
         }
@@ -576,13 +636,20 @@ impl<'a> Writer<'a> {
         }
         self.pager.blank();
     }
+    /// Whether the words of a resource are its own, and not those that a
+    /// figure of the chapter gives it. The citations found belong to them.
+    fn keeps(&self, key: &str, resource: &Value, word: &str) -> bool {
+        self.book.document.resource(key).is_none_or(|r| r.metadata()[word] == resource[word])
+    }
     /// The note printed under a figure or a table. It follows the caption, so
     /// the listed rows of a table do not come between them.
-    fn closing_note(&mut self, key: &str, note: &str) -> String {
+    fn closing_note(&mut self, key: &str, resource: &Value) -> String {
+        let note = raw(&resource["note"]);
         if note.trim().is_empty() {
             return String::new();
         }
-        let text = self.outline.cited_note(key).map(Cow::Borrowed);
+        let kept = self.keeps(key, resource, "note");
+        let text = self.outline.cited_note(key).filter(|_| kept).map(Cow::Borrowed);
         let text = text.unwrap_or_else(|| Cow::Owned(Parser::snippet(note, self.book.document.config())));
         self.spans(&text, "")
     }
@@ -605,6 +672,15 @@ impl<'a> Writer<'a> {
         );
         let n = model["headerRowCount"].as_u64().map_or(default, |n| n.min(rows.len() as u64) as usize);
         let heads = n.checked_sub(1).and_then(|n| rows.get(n)).and_then(Value::as_array);
+        let shown = |c: &Value| c["hiddenBy"].is_null() || c["hiddenBy"] == false;
+        let pictured = |c: &Value| {
+            let picture = c["image"]["resourceId"].as_str().and_then(|key| self.book.document.resource(key));
+            shown(c) && picture.is_some_and(|r| !raw(&r.metadata()["altText"]).trim().is_empty())
+        };
+        if rows.iter().filter_map(Value::as_array).flatten().any(pictured) {
+            let words = "The pictures in the cells of a table are left out of the braille edition";
+            self.warn("braille.skipped", words.into());
+        }
         self.pager.blank();
         if !caption.is_empty() {
             self.pager.block(caption, 5, 5);
@@ -613,7 +689,7 @@ impl<'a> Writer<'a> {
             self.pager.block(note, 7, 5);
         }
         for row in rows.iter().skip(n).filter_map(Value::as_array) {
-            for (i, c) in row.iter().filter(|c| c["hiddenBy"].is_null() || c["hiddenBy"] == false).enumerate() {
+            for (i, c) in row.iter().filter(|c| shown(c)).enumerate() {
                 let head = if i == 0 { None } else { heads.and_then(|h| h.get(i)) }.map_or("", |h| raw(&h["content"]));
                 let mut words = Words::default();
                 if !head.is_empty() {

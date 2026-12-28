@@ -13079,12 +13079,12 @@ Status: accepted (2026-12-28), #2801. Changes ADR 464 and ADR 474, which left th
 
 **Not changed.** The gap of an exercise is a chip inside the engine, and its words are the answer. Braille must not give the answer away, so the gap still writes nothing and gives the warning about `U+E1A0`.
 
-**Not solved: figures and tables that the text only refers to.** The print places a figure or a table when the text has a `:ref` to it. Braille writes it only where `::resource` stands. So these figures and tables are missing from braille in both engines, with their captions, rows and notes. This was so before. Correcting it changes books that have none of the three things of this decision, so it needs its own issue.
+**Not solved here: figures and tables that the text only refers to.** ADR 477 corrects this. The print places a figure or a table when the text has a `:ref` to it. Braille writes it only where `::resource` stands. So these figures and tables are missing from braille in both engines, with their captions, rows and notes. This was so before. Correcting it changes books that have none of the three things of this decision, so it needs its own issue.
 
 **Still different.**
 
 - With a note style of citations, 1.x can write two full stops when a caption or a note of a figure ends in a citation and a full stop. The native engine writes one. This was already so in captions.
-- A chip or a note call inside the base of `:ruby` is written by 1.x. The native engine loses it when it reads the text, in print and in braille. A chip inside an `:icon` that has no picture is written as source by the native engine.
+- A chip or a note call inside the base of `:ruby` is written by 1.x. The native engine loses it when it reads the text, in print and in braille. A chip inside an `:icon` that has no picture is written as source by the native engine. ADR 477 corrects both.
 
 **Checked.**
 
@@ -13094,3 +13094,63 @@ Status: accepted (2026-12-28), #2801. Changes ADR 464 and ADR 474, which left th
 - 2400 random documents with chips, verse notes and figure notes, without formulas or references, gave the same bytes and warnings in both engines. In 400 of them each chip was also replaced by its plain words, and the braille was the same.
 - 400 random documents without these three things gave the same bytes before and after, in both engines.
 - 25 cases are stored with the pages and the warnings of the corrected 1.x in `braille-words.json`. The script beside it writes them. The 21 cases of ADR 474 keep their values.
+
+## 477. Braille has the figures and tables that the text refers to, and a reading keeps its chips and notes
+
+Status: accepted (2026-12-28), #2802. Changes ADR 464 and ADR 476, which left these things out.
+
+**Figures and tables placed from a `:ref`.** The print puts such a figure or table in the first free place after the text that cites it. Braille has no free places of that kind. Both engines now write it in BRF and PEF by these rules:
+
+- It is written once in the whole book, after the block with the first reference to it. It has its label and number, its caption, its description or its rows, and its note.
+- One that has a `::resource` anywhere in the book, also in a later chapter, is written there and not at the reference.
+- A second `::resource` of a figure or table that floats writes nothing, because the print sets it once. A second one of position `here` is written again, as in the print. One of position `paragraph` that the text cites before its `::resource` is written at the first citation.
+- References count when the print sets them: in text, headings, lists, quotes, boxes, verse, exercises, frames, and the text panels of a comic. References in captions, cells, chips and the notes of figures place nothing, as in the print.
+- "After the block" means:
+  - after the whole list, for a list item;
+  - after the outermost box, for text in a box;
+  - after the text that a heading opens, for a heading;
+  - after the rest of the paragraph, when a formula stands inside it.
+- A note places its figures only when the notes stand at the end of the chapter. The figure follows the note. A note at the foot of a column places nothing.
+- A figure with the position `here` needs a `::resource`. A `:ref` or a link to its address does not place it. A figure with the position `paragraph` is not placed from a note.
+- Every kind of resource that has a number is placed: pictures, vector figures, tables, diagrams and videos. A score gives its caption and note, and the warning about music.
+- Hints, solutions that are printed nowhere, and exercises laid over a page place nothing.
+- Numbers follow the order of the source, as in the native print.
+- A `:::figure` that gives its own caption, description or note has those words in braille. 1.x wrote the words of the resource, and the native engine did so when these cited a work.
+
+**Other things that the print shows.**
+
+- 1.x now writes the images and the diagrams of the Markdown, which braille lost without a warning. The native engine already did. It now uses the description of the Markdown image, not that of the file.
+- 1.x now writes the label of a short reference such as `@fig:map`, and both engines write the references in verse.
+- 1.x now writes `?` for a reference to a resource whose type the book does not have, as the print does. It wrote nothing.
+- `braille.skipped` now names more things that braille leaves out:
+  - a picture with no caption and no description;
+  - the title and the label of a `:::frame`;
+  - the labels on a picture;
+  - the described pictures in the cells of a table;
+  - the described pictures in the design of a heading, a part or a composed page. A picture without a description in a design is an ornament, and gives no warning;
+  - the words that a composed page takes from its attributes.
+
+**Readings and signs, only in the native engine.**
+
+- A chip, a note call, a reference or a formula inside the base of `:ruby` is kept, in print and in braille. This is also so in the short form `{base|reading}`. A reading for the whole base stands over the first piece of text. When each sign has its own reading, an object counts as one sign, as in 1.x.
+- An `:icon` with nothing to draw is still printed as it is written. The chips, notes and emphasis inside it are now read, and several spaces together count as one, as in 1.x.
+
+**Still different.**
+
+- When a `paragraph` figure is cited only in a note, 1.x writes its number in braille and the native engine writes nothing. The two prints differ there too.
+- 1.x writes nothing in braille for `:ref{id="#b"}`, or for a reference to an address that the book does not have. The native engine writes what its print shows.
+- 1.x writes the title of a heading whose number replaces it. The native engine writes only the number, as the print does.
+- In the short form `{base|reading}`, the native engine prints emphasis and references as they are written when the base has no chip or note. A Markdown link inside an `:icon` without a picture is broken by 1.x.
+- The 1.x print orders some numbers in another way when exercises are shuffled, when solutions are moved, and in notes at the foot. It also loses a table cited in a text panel of a comic, and a figure first cited in a foot note of an earlier chapter. The native print loses some figures cited only in the notes at the end of a chapter. Braille has them all in both engines.
+- The native print shows the caption of the resource, and not the one that a `:::figure` gives, when the caption of the resource cites a work. Braille has the caption of the `:::figure`.
+- A citation inside the own words of a `:::figure` is in braille as it is written.
+- The number and the title of a `:::part` are not in braille, and there is no warning. This is older than this change.
+
+**Checked.**
+
+- 2433 whole books, all the public bundles in all their languages, were written in BRF and PEF by both engines before and after. The 170 that have a figure or table with only a reference changed. The others that changed have Markdown images, diagrams, short references or figures with their own words, and one of them is native. The rest have the same bytes, or only a new warning. The number that is equal in both engines went from 2048 to 2259, and none that was equal is different now.
+- A mark was put in every caption, note, row and description of the 1922 books with resources. No mark is missing or repeated in braille. Every mark that the PDF of either engine shows is in braille. The native engine could not print 37 of the books here, because a press profile is not on the computer.
+- 4000 random documents were compared. 3980 give the same braille and warnings in both engines. The other 20 have the `paragraph` figure cited only in a note. 1000 of them were also printed by both engines, and braille has every figure and table that a print shows.
+- 1000 random documents with readings and signs were compared with 1.x. 854 are equal, and 70 were before. In the others, emphasis in a reading starts with a space, as before this change.
+- The document trees of 647 public books have the same bytes before and after.
+- 36 cases are stored with the pages and the warnings of the corrected 1.x in `braille-placed.json`. The script beside it writes them. The cases of ADR 474 and ADR 476 keep their values.

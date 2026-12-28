@@ -7,6 +7,7 @@ import type { ResolvedConfig } from '../vdt.js';
 import type { BookNumbers } from '../word/semantic/engineNumbers.js';
 import type { CodeTable } from './codes.js';
 import type { BraillePager } from './pager.js';
+import type { PlacedResources } from './placed.js';
 import type { TranslateOptions } from './translate.js';
 import type { BrailleWarning } from './types.js';
 
@@ -29,7 +30,11 @@ export interface BrailleContext {
   math: Map<string, string>;
   numbers: BookNumbers;
   resolved: ResolvedConfig;
+  /** The resources, with the words that the figures of the chapter give
+   *  them. */
   resources: Map<string, Resource>;
+  /** What the print places in another way than block by block. */
+  placed: PlacedResources;
   resourceList: Resource[];
   /** The captions that cite a work, their citations written out. */
   citedCaptions: ReadonlyMap<string, InlineSpan[]>;

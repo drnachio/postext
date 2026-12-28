@@ -7,9 +7,12 @@ import { extractFrontmatter, metadataText } from '../parse/frontmatter.js';
 import { formNumberStyle } from '../parse/formFields.js';
 import { CHIP_PLACEHOLDER, withoutChips } from '../parse/inlineFormatting.js';
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
-import type { ContentBlock } from '../parse/types.js';
+import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import { resolveAllConfig, resolvedLocale } from '../pipeline/config.js';
 import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
+import { diagramsOf } from '../defaults/resources/diagrams.js';
+import { withFigureWords } from '../pipeline/resources/figureWords.js';
+import { figurePlacementOf, withGfmResources } from '../pipeline/resources/gfmResources.js';
 import type { Resource } from '../types.js';
 import { buildTree } from '../word/semantic/blocks.js';
 import { parseChapter } from '../word/semantic/chapter.js';
@@ -21,6 +24,7 @@ import type { BrailleContext } from './context.js';
 import { spanFormulas } from './inline.js';
 import { brailleFormulas } from './math.js';
 import { BraillePager } from './pager.js';
+import { placedResources } from './placed.js';
 import { translateText, type TranslateReport } from './translate.js';
 import type { BrailleDocumentOptions, BrailleResult, BrailleWarning } from './types.js';
 import { BrailleWalk } from './walk.js';
@@ -84,19 +88,23 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   const parseOptions = codeParseOptions(resolved) ?? {};
   let parsed = options.chapters.map((c) => parseChapter(c, parseOptions));
   const resources: Resource[] = [...(options.resources ?? [])];
-  // The pipe tables of GitHub-flavoured Markdown carry their resource.
+  // The resources that Markdown makes: its tables, its images and its
+  // diagrams.
   for (const pc of parsed) {
-    for (const b of pc.blocks) {
-      const gfm = b.gfm;
-      if (gfm?.construct === 'table' && !resources.some((r) => r.id === gfm.resource.id)) resources.push(gfm.resource);
+    for (const r of withGfmResources(pc.blocks, options.resources, diagramsOf(resolved).resourceType, figurePlacementOf(resolved))) {
+      if (!resources.some((x) => x.id === r.id)) resources.push(r);
     }
   }
   // The citations and the lists of works as the print writes them (#2797).
   // A book that names no language is in the one asked for.
   const named = config.locale?.trim() || config.bodyText?.hyphenation?.locale?.trim();
+  // The words that a figure gives its resource are those of its chapter.
+  const worded = parsed.map((pc) => withFigureWords(resources, pc.blocks));
   const cited = await printedCitations(parsed, resolved, resources, named ? resolvedLocale(resolved) : lang);
   if (cited) parsed = parsed.map((pc, i) => ({ ...pc, blocks: cited.chapters[i]! }));
   const numbers = bookNumbers(parsed, config, resolved, resources);
+  const byId = new Map(resources.map((r) => [r.id, r]));
+  const placement = placedResources(parsed, resolved, byId, numbers.resourceTypes);
 
   // Every formula, written before the pages are set.
   const formulas: { tex: string; display: boolean }[] = [];
@@ -104,7 +112,7 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     if (md && md.includes('$')) spanFormulas(parseInlineSnippetSpans(md), formulas);
   };
   const headingTitles = new Map<string, string>();
-  const placed = new Set<string>();
+  const placed = new Set([...placement.after.values()].flat());
   for (const pc of parsed) {
     for (const b of pc.blocks) {
       if (b.type === 'resourceBlock') placed.add(b.resourceId ?? '');
@@ -114,8 +122,9 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
       snippet(b.containerAttrs?.title);
     }
   }
-  for (const r of resources) {
+  for (const r of new Set([resources, ...worded].flat())) {
     snippet(r.caption);
+    snippet(r.altText);
     if (placed.has(r.id)) snippet(r.note);
     for (const row of r.table?.model.rows ?? []) for (const c of row) snippet(c.content);
   }
@@ -128,9 +137,9 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   const pager = new BraillePager(settings.cellsPerLine, settings.linesPerPage, table);
   const ctx: BrailleContext = {
     settings, table, translate, pager, math, numbers, resolved,
-    resources: new Map(resources.map((r) => [r.id, r])), resourceList: resources, headingTitles,
-    citedCaptions: cited?.captions ?? new Map(),
-    citedNotes: cited?.notes ?? new Map(),
+    resources: byId, placed: placement, resourceList: resources, headingTitles,
+    citedCaptions: new Map(),
+    citedNotes: new Map(),
     fieldNumbers: formNumberStyle(config.pdfGeneration?.forms, lang),
     chapter: { index: 0, headingNumbers: [], notes: new Map(), defs: new Map() },
     warn,
@@ -149,7 +158,14 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     pager.newPage();
   }
 
+  /** The citations of the captions or the notes, without those of the ones
+   *  that a figure of the chapter replaces: they belong to other words. */
+  const citedIn = (all: Map<string, InlineSpan[]> | undefined, word: 'caption' | 'note') =>
+    new Map([...(all ?? [])].filter(([id]) => ctx.resources.get(id)?.[word] === byId.get(id)?.[word]));
   parsed.forEach((pc, ci) => {
+    ctx.resources = new Map(worded[ci]!.map((r) => [r.id, r]));
+    ctx.citedCaptions = citedIn(cited?.captions, 'caption');
+    ctx.citedNotes = citedIn(cited?.notes, 'note');
     const defs = new Map<string, ContentBlock>();
     for (const b of pc.blocks) if (b.footnoteDef !== undefined && !defs.has(b.footnoteDef)) defs.set(b.footnoteDef, b);
     ctx.chapter = { index: ci, headingNumbers: numbers.headings[ci] ?? [], notes: new Map(), defs };

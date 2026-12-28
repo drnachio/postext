@@ -164,6 +164,7 @@ feature to publish SCORM`, `enable the raster feature to encode images`, `enable
 | Braille | A character without a sign in the code of the book | `braille.untranslated` | Left out |
 | | An accented letter, or a sign, that the code lacks | `braille.accentDropped`, `braille.borrowedSign` | Written without the accent, or with the sign of UEB |
 | | A score, or a block such as a comic | `braille.skipped` | Left out |
+| | A picture without a caption or a description, the labels on a picture, the pictures in the cells of a table, the title of a `:::frame`, the pictures in the design of a heading, a part or a page, or the words that a page takes from its attributes | `braille.skipped` | Left out |
 | | A formula without signs in Nemeth, a proof tree among them | `braille.mathFallback` | Its TeX in literary braille |
 | | Grade 2 in a language other than English | `braille.gradeUnavailable` | Grade 1 |
 | IDML | Text from right to left | `text.rtl` | Written from left to right. The direction is set in InDesign |
@@ -210,6 +211,7 @@ mention a difference in passing may be missing here. Before the default changes,
 | Lines that a paragraph gives with `{breaks="…"}` | [472](DECISIONS.md#472-a-paragraph-keeps-the-lines-that-it-gives) |
 | Citations and works in braille | [474](DECISIONS.md#474-braille-has-the-citations-and-the-list-of-works-of-the-printed-book) |
 | Words of chips, notes of verse and notes of figures in braille | [476](DECISIONS.md#476-braille-has-the-words-of-chips-the-notes-of-verse-and-the-notes-of-figures) |
+| Figures and tables that the text refers to in braille, and chips and notes in a reading | [477](DECISIONS.md#477-braille-has-the-figures-and-tables-that-the-text-refers-to-and-a-reading-keeps-its-chips-and-notes) |
 | Text, marks and sections | 327, 328, 337, 345, 346, 347, 349, [407](DECISIONS.md#407-justified-texts-of-a-design) |
 | Notes, indexes, tables and boxes | 330, 331, 338, 340, 342 |
 | Figures, holes in the leaves and columns | 336, 341, 343, 344, [348](DECISIONS.md#348--holes-through-the-leaves-2688), [404](DECISIONS.md#404-give-a-figure-the-place-its-author-asks-for), [405](DECISIONS.md#405-figures-around-openers-page-wide-boxes-and-closing-columns) |

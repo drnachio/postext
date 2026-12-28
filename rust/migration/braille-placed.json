@@ -1,0 +1,3005 @@
+{
+ "resources": [
+  {
+   "id": "map",
+   "caption": "A map of [@ann]",
+   "altText": "Roads",
+   "note": "Source: *INE* and $x$.",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "plan",
+   "caption": "A plan",
+   "note": "See :ref{id=\"map\"}.",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "tree",
+   "caption": "A tree",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "near",
+   "caption": "Near",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0,
+   "placement": {
+    "position": "paragraph"
+   }
+  },
+  {
+   "id": "here",
+   "caption": "Here",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0,
+   "placement": {
+    "position": "here"
+   }
+  },
+  {
+   "id": "bare",
+   "typeId": "plain",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "film",
+   "typeId": "figure",
+   "kind": "video",
+   "caption": "A film",
+   "altText": "Waves",
+   "video": {
+    "provider": "youtube",
+    "src": "abc"
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "song",
+   "typeId": "figure",
+   "kind": "score",
+   "caption": "A song",
+   "score": {
+    "format": "abc",
+    "source": "X:1\nK:C\nCDEF|"
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "tab",
+   "typeId": "table",
+   "kind": "table",
+   "caption": "Values",
+   "note": "In grams.",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "table": {
+    "model": {
+     "headerRowCount": 1,
+     "rows": [
+      [
+       {
+        "content": "Name"
+       },
+       {
+        "content": "Mass"
+       }
+      ],
+      [
+       {
+        "content": "Salt"
+       },
+       {
+        "content": "As in :ref{id=\"map\"}"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "signs",
+   "typeId": "table",
+   "kind": "table",
+   "caption": "Signs",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "table": {
+    "model": {
+     "rows": [
+      [
+       {
+        "content": "Stop",
+        "image": {
+         "resourceId": "map"
+        }
+       }
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "text",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"map\"}, two :ref{id=\"tab\"} and :ref{id=\"map\"}.\n\nNext :ref{id=\"map\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A1 TWO ,TAB4 #A AND ,FIG4",
+     "#A4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "  ,NEXT ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "works in a caption",
+   "lang": "es",
+   "config": {
+    "locale": "es",
+    "citations": {
+     "style": "apa"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\n\nUno :ref{id=\"map\"} [@ann].\n\nDos."
+   ],
+   "pages": [
+    [
+     "                 .BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  .UNO .FIG' #A <.ANN1 #BJBJ>'",
+     "",
+     "      <.FIGURA #A3 .A MAP OF <.ANN1",
+     "    #BJBJ>' .ROADS>",
+     "      .SOURCE3 .I.N.E AND X'",
+     "",
+     "  .DOS'",
+     "",
+     "    .REFERENCIAS",
+     "",
+     ".ANN1 .M' <#BJBJ>' .SALT'",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a place of its own",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"map\"} :ref{id=\"near\"}.\n\nTwo.\n\n::resource{id=\"map\"}\n\n::resource{id=\"near\"}\n\nLast :ref{id=\"map\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A ,FIG4 #B4",
+     "  ,TWO4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "      @.<,FIGURE #B3 ,NEAR@.>",
+     "",
+     "  ,LAST ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a place in a later chapter",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"map\"} :ref{id=\"plan\"}.",
+    "Two :ref{id=\"plan\"} :ref{id=\"tree\"}.\n\n::resource{id=\"map\"}",
+    "Three :ref{id=\"tree\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A ,FIG4 #B4",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "      ,SEE ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "  ,TWO ,FIG4 #B ,FIG4 #C4",
+     "",
+     "      @.<,FIGURE #C3 ,A TREE@.>",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ],
+    [
+     "  ,THREE ,FIG4 #C4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #D"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "heading",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "# One :ref{id=\"map\"}\n\n:::space{lines=1}\n:::\n\n## Two\n\n- First\n- Second\n\nNext.\n\n### Last :ref{id=\"tree\"}"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "            ,ONE ,FIG4 #A4A",
+     "",
+     "    ,TWO",
+     "",
+     "_4 ,FIRST",
+     "_4 ,SECOND",
+     "",
+     "      @.<,FIGURE #A4A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,NEXT4",
+     "",
+     "      ,LAST ,FIG4 #A4B",
+     "",
+     "      @.<,FIGURE #A4B3 ,A TREE@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "list and quotation",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "1. One :ref{id=\"map\"}\n2. Two :ref{id=\"tab\"}\n   - Sub\n3. Three\n\n> Quoted :ref{id=\"tree\"}\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "#A4 ,ONE ,FIG4 #A",
+     "#B4 ,TWO ,TAB4 #A",
+     "  _4 ,SUB",
+     "#C4 ,THREE",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "  ,QUOTED ,FIG4 #B",
+     "",
+     "      @.<,FIGURE #B3 ,A TREE@.>",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "boxes and groups",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::callout\nIn :ref{id=\"map\"}.\n\nMore.\n:::\n\n:::columns\nA :ref{id=\"tree\"}.\n\nB.\n:::\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "7777777777777777777777777777777777777777",
+     "  ,IN ,FIG4 #A4",
+     "  ,MORE4",
+     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,A ,FIG4 #B4",
+     "",
+     "      @.<,FIGURE #B3 ,A TREE@.>",
+     "",
+     "  ,B4",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "verse",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::verse\nA line :ref{id=\"map\"}\nand more\n:::\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     ",A LINE ,FIG4 #A",
+     "AND MORE",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a formula inside a paragraph",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"map\"}\n$$\nx\n$$\ngoes on.\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A",
+     "    _% X _:",
+     "  GOES ON4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "notes at the foot",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One[^n].\n\nNext :ref{id=\"tree\"}.\n\n[^n]: N :ref{id=\"map\"} and :ref{id=\"tree\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE\"<#A\">4",
+     "  ,NEXT ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "------",
+     "\"<#A\"> ,N ,FIG4 #B AND ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "notes at the end",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "footnotes": {
+     "placement": "chapterEnd"
+    }
+   },
+   "chapters": [
+    "One[^b] and[^a].\n\n[^a]: A :ref{id=\"map\"}.\n\n[^b]: B :ref{id=\"tree\"}[^c].\n\n[^c]: C :ref{id=\"tab\"}.\n\n[^d]: D :ref{id=\"plan\"}.",
+    "Two :ref{id=\"map\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE\"<#A\"> AND\"<#B\">4",
+     "",
+     "------",
+     "\"<#A\"> ,B ,FIG4 #B\"<#C\">4",
+     "",
+     "      @.<,FIGURE #B3 ,A TREE@.>",
+     "",
+     "\"<#B\"> ,A ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "\"<#C\"> ,C ,TAB4 #A4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "  ,TWO ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "captions and cells",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"plan\"} :ref{id=\"tab\"}.\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A ,TAB4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A PLAN@.>",
+     "      ,SEE 4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a place that needs a block",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"here\"} and [a link](#map).\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A AND A LINK4",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "kinds",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"film\"} and :ref{id=\"song\"}.\n\nNext.\n\n::resource{id=\"bare\"}"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A AND ,FIG4 #B4",
+     "",
+     "      @.<,FIGURE #A3 ,A FILM4 ,WAVES@.>",
+     "",
+     "      @.<,FIGURE #B3 ,A SONG@.>",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: A music score is left out: music braille is not written here",
+    "braille.skipped: The picture \"bare\" has no caption and no description: braille has no words for it"
+   ]
+  },
+  {
+   "name": "short references",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "markdown": {
+     "compat": "gfm"
+    }
+   },
+   "chapters": [
+    "One @fig:map and [@tbl:tab].\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A AND ,TAB4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a chip",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :chip[see :ref{id=\"map\"}].\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE SEE 3REF_<ID\"70MAP0_>4",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "exercise",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::exercise{type=\"choice\"}\nWhich :ref{id=\"map\"}?\n\n- [x] This :ref{id=\"plan\"}\n- [ ] That\n\n:::hint\nLook at :ref{id=\"tree\"}.\n:::\n\n:::solution\nSee :ref{id=\"tab\"}.\n:::\n:::\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,WHICH ,FIG4 #A8",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     ".<X.> ,THIS ,FIG4 #B",
+     ".< .> ,THAT",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "      ,SEE ,FIG4 #A4",
+     "",
+     "  ,LOOK AT ,FIG4 #C4",
+     "  ,SEE ,TAB4 #A4",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "solution after",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "exercises": {
+     "solutions": {
+      "placement": "after"
+     }
+    }
+   },
+   "chapters": [
+    ":::exercise{type=\"choice\"}\nWhich :ref{id=\"map\"}?\n\n- [x] This :ref{id=\"plan\"}\n- [ ] That\n\n:::hint\nLook at :ref{id=\"tree\"}.\n:::\n\n:::solution\nSee :ref{id=\"tab\"}.\n:::\n:::\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,WHICH ,FIG4 #A8",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     ".<X.> ,THIS ,FIG4 #B",
+     ".< .> ,THAT",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "      ,SEE ,FIG4 #A4",
+     "",
+     "  ,LOOK AT ,FIG4 #C4",
+     "  ,SEE ,TAB4 #A4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "solution in a list",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "exercises": {
+     "solutions": {
+      "placement": "directive"
+     }
+    }
+   },
+   "chapters": [
+    ":::exercise{type=\"choice\"}\nWhich :ref{id=\"map\"}?\n\n- [x] This :ref{id=\"plan\"}\n- [ ] That\n\n:::hint\nLook at :ref{id=\"tree\"}.\n:::\n\n:::solution\nSee :ref{id=\"tab\"}.\n:::\n:::\n\nNext.\n\n:::solutions\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,WHICH ,FIG4 #A8",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     ".<X.> ,THIS ,FIG4 #B",
+     ".< .> ,THAT",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "      ,SEE ,FIG4 #A4",
+     "",
+     "  ,LOOK AT ,FIG4 #C4",
+     "  ,SEE ,TAB4 #A4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN ,FIG4 #A",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The `:::solutions` block is left out of the braille edition"
+   ]
+  },
+  {
+   "name": "solution of the book",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "exercises": {
+     "solutions": {
+      "placement": "directive"
+     }
+    }
+   },
+   "chapters": [
+    ":::exercise{type=\"choice\"}\nWhich :ref{id=\"map\"}?\n\n- [x] This :ref{id=\"plan\"}\n- [ ] That\n\n:::hint\nLook at :ref{id=\"tree\"}.\n:::\n\n:::solution\nSee :ref{id=\"tab\"}.\n:::\n:::\n\nNext.\n\n:::solutions{scope=\"book\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,WHICH ,FIG4 #A8",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     ".<X.> ,THIS ,FIG4 #B",
+     ".< .> ,THAT",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "      ,SEE ,FIG4 #A4",
+     "",
+     "  ,LOOK AT ,FIG4 #C4",
+     "  ,SEE ,TAB4 #A4",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The `:::solutions` block is left out of the braille edition"
+   ]
+  },
+  {
+   "name": "composed page",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "pageTemplates": [
+     {
+      "id": "t",
+      "decoration": {
+       "elements": [
+        {
+         "id": "art",
+         "kind": "image",
+         "resourceId": "{attr.art}",
+         "placement": {
+          "anchor": {
+           "to": "page"
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "main",
+        "flow": true,
+        "rect": {
+         "x": 0,
+         "y": 0,
+         "width": 100,
+         "height": 120
+        }
+       },
+       {
+        "name": "foto",
+        "rect": {
+         "x": 0,
+         "y": 125,
+         "width": 60,
+         "height": 60
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "chapters": [
+    "::::page{template=\"t\" art=\"map\"}\nFlow :ref{id=\"tree\"}.\n\n:::frame{slot=\"foto\" title=\"A title\"}\nIn :ref{id=\"tab\"}\n:::\n::::\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,FLOW ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "  ,IN ,TAB4 #A",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The pictures of the design of a page are left out of the braille edition",
+    "braille.skipped: The title and the label of a `:::frame` are left out of the braille edition"
+   ]
+  },
+  {
+   "name": "comic page",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One.\n\n:::page{split=\"* | *\"}\n::panel{art=map}\nBob: Hi\n::panel{text}\nPanel :ref{id=\"tab\"}.\n:::\n\nNext :ref{id=\"tree\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE4",
+     "  ,PANEL ,TAB4 #A4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 ,AS IN",
+     "",
+     "  ,NEXT ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The `:::page` block is left out of the braille edition"
+   ]
+  },
+  {
+   "name": "diagrams and images",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"flow\"}.\n\n```mermaid {#flow caption=\"A flow\" alt=\"From A to B\"}\ngraph TD; A-->B\n```\n\n![Hills](p.png \"A title\")\n\nNext."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A FLOW4 ,FROM ,A",
+     "    TO ,B@.>",
+     "",
+     "      @.<,FIGURE #B3 ,A TITLE4 ,HILLS@.>",
+     "",
+     "  ,NEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "readings and signs",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A :ruby[word[^n] :chip[key] :ref{id=\"map\"}]{rt=\"yo\"} b.\n\nA :icon[x :chip[key *k*] [^m]]{id=\"none\"} b.\n\n[^n]: N.\n\n[^m]: M."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A WORD\"<#A\"> KEY ,FIG4 #A B4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,A 3ICON.<X KEY .1K",
+     "\"<#B\">.>_<ID\"70NONE0_> B4",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "\"<#B\"> ,M4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "readings of each sign",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A :ruby[漢[^n]字:chip[k]]{rt=\"a b c d\"} {漢:conum[1]字[^m]|x} b.\n\n:::verse\nA :ruby[:chip[key]]{rt=\"yo\"} :icon[:chip[k]]{x=\"1\"}\n:::\n\n[^n]: N.\n\n[^m]: M."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A \"<#A\">K #A\"<#B\"> B4",
+     "",
+     ",A KEY 3ICON.<K.>_<X\"70#A0_>",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "\"<#B\"> ,M4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"漢\" ×2, \"字\" ×2"
+   ]
+  },
+  {
+   "name": "placed twice",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One.\n\n::resource{id=\"map\"}\n\nTwo.\n\n:::callout\n::resource{id=\"map\"}\n:::\n\nIn :ref{id=\"near\"}.\n\n::resource{id=\"near\"}\n\n::resource{id=\"near\"}",
+    "::resource{id=\"here\"}\n\n::resource{id=\"here\"}\n\n::resource{id=\"map\"}\n\nLast."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,TWO4",
+     "",
+     "7777777777777777777777777777777777777777",
+     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "",
+     "  ,IN ,FIG4 #B4",
+     "",
+     "      @.<,FIGURE #B3 ,NEAR@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "      @.<,FIGURE #C3 ,HERE@.>",
+     "",
+     "      @.<,FIGURE #C3 ,HERE@.>",
+     "",
+     "  ,LAST4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "placed twice, not after a citation",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "::resource{id=\"near\"}\n\nIn :ref{id=\"near\"}.\n\n::resource{id=\"near\"}"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "      @.<,FIGURE #A3 ,NEAR@.>",
+     "",
+     "  ,IN ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,NEAR@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "frames of a page",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "pageTemplates": [
+     {
+      "id": "t",
+      "decoration": {
+       "elements": [
+        {
+         "id": "art",
+         "kind": "image",
+         "resourceId": "{attr.art}",
+         "placement": {
+          "anchor": {
+           "to": "page"
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "main",
+        "flow": true,
+        "rect": {
+         "x": 0,
+         "y": 0,
+         "width": 100,
+         "height": 120
+        }
+       },
+       {
+        "name": "foto",
+        "rect": {
+         "x": 0,
+         "y": 125,
+         "width": 60,
+         "height": 60
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "chapters": [
+    "::resource{id=\"map\"}\n\n::::page{template=\"t\"}\nFlow.\n\n::resource{id=\"map\"}\n\n:::frame{slot=\"foto\"}\n::resource{id=\"map\"}\n:::\n::::\n\n::resource{id=\"map\"}"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "  ,FLOW4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "words of a figure",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "apa"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\n\nOne [@ann].\n\n:::figure{resource=\"map\" caption=\"Mine of [@ann] $z$\" alt=\"Hills\"}\n:::",
+    "::resource{id=\"map\"}\n\n:::figure{resource=\"tree\"}\n::note[Drawn.]\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE \"<,ANN1 #BJBJ\">4",
+     "",
+     "      @.<,FIGURE #A3 ,MINE OF .<@AANN.>",
+     "    _% Z _:4 ,HILLS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "      @.<,FIGURE #B3 ,A TREE@.>",
+     "      ,DRAWN4",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,M4 \"<#BJBJ\">4 .1,SALT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "words in a later chapter",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"map\"}.",
+    ":::figure{resource=\"map\" caption=\"Mine\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "      @.<,FIGURE #A3 ,MINE4 ,ROADS@.>",
+     "      ,SOURCE3 .1,,INE AND _% X _:4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "labels and pictures in cells",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::figure{resource=\"tree\"}\n::label[Trunk]{at=\"10,10\"}\n:::\n\nSee :ref{id=\"signs\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "  ,SEE ,TAB4 #A4",
+     "",
+     "    ,TABLE #A3 ,SIGNS",
+     ",STOP",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The labels on a picture are left out of the braille edition",
+    "braille.skipped: The pictures in the cells of a table are left out of the braille edition"
+   ]
+  },
+  {
+   "name": "design of a heading",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "headingStyles": [
+     {
+      "id": "opener",
+      "advancedDesign": {
+       "enabled": true,
+       "slot": {
+        "elements": [
+         {
+          "id": "art",
+          "kind": "image",
+          "resourceId": "{attr.art}",
+          "placement": {
+           "anchor": {
+            "to": "page"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "art",
+        "kind": "image",
+        "resourceId": "map",
+        "placement": {
+         "anchor": {
+          "to": "page"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    "# One {style=\"opener\" art=\"map\"}\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The pictures of the design of a page are left out of the braille edition"
+   ]
+  },
+  {
+   "name": "design of a part",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "headingStyles": [
+     {
+      "id": "opener",
+      "advancedDesign": {
+       "enabled": true,
+       "slot": {
+        "elements": [
+         {
+          "id": "art",
+          "kind": "image",
+          "resourceId": "{attr.art}",
+          "placement": {
+           "anchor": {
+            "to": "page"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "art",
+        "kind": "image",
+        "resourceId": "map",
+        "placement": {
+         "anchor": {
+          "to": "page"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{title=\"A\"}\n:::\n\n# One {style=\"opener\" art=\"tree\"}\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The pictures of the design of a page are left out of the braille edition"
+   ]
+  },
+  {
+   "name": "words of a page",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "pageTemplates": [
+     {
+      "id": "t",
+      "decoration": {
+       "elements": [
+        {
+         "id": "k",
+         "kind": "text",
+         "content": "{attr.kicker}",
+         "placement": {
+          "anchor": {
+           "to": "page"
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "main",
+        "flow": true,
+        "rect": {
+         "x": 0,
+         "y": 0,
+         "width": 100,
+         "height": 120
+        }
+       },
+       {
+        "name": "foto",
+        "rect": {
+         "x": 0,
+         "y": 125,
+         "width": 60,
+         "height": 60
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "chapters": [
+    "::::page{template=\"t\" kicker=\"News\"}\nFlow.\n::::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,FLOW4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The words that a composed page takes from its attributes are left out of the braille edition"
+   ]
+  },
+  {
+   "name": "a type that the book does not have",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One :ref{id=\"bare\"} and :ref{id=\"bare\" text=\"this\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE 8 AND THIS4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.skipped: The picture \"bare\" has no caption and no description: braille has no words for it"
+   ]
+  },
+  {
+   "name": "none of them",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "# Title\n\nText *with* a note[^n].\n\n::resource{id=\"tree\"}\n\nAs in :ref{id=\"tree\"}.\n\n[^n]: N.\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                 ,TITLE",
+     "",
+     "  ,TEXT .1WITH A NOTE\"<#A\">4",
+     "",
+     "      @.<,FIGURE #A4A3 ,A TREE@.>",
+     "",
+     "  ,AS IN ,FIG4 #A4A4",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  }
+ ]
+}

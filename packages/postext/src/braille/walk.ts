@@ -12,11 +12,14 @@ import type { Node } from '../word/semantic/blocks.js';
 import { BLANK, cell } from './cells.js';
 import { citedSnippet, noteOptions } from './citations.js';
 import type { BrailleContext } from './context.js';
-import { chipSpans, hasChipWords, noteNumber, snippetCells, spansCells } from './inline.js';
+import { chipSpans, hasChipWords, noteNumber, refText, snippetCells, spansCells } from './inline.js';
 import { formulaKey } from './math.js';
+import { warnDesign } from './placed.js';
 import { translateText } from './translate.js';
 import { BIBLIOGRAPHY_STYLE_ID } from '../pipeline/references/citations.js';
 import { resourceRefLabel } from '../word/semantic/engineNumbers.js';
+
+const NO_MUSIC = 'A music score is left out: music braille is not written here';
 
 type Kind = 'list' | 'quote' | 'other';
 
@@ -49,9 +52,21 @@ export class BrailleWalk {
 
   nodes(nodes: readonly Node[]): void {
     for (const n of nodes) {
-      if ('block' in n) this.block(n.block);
-      else this.container(n.container, n.children);
+      if ('block' in n) {
+        if (n.block.footnoteDef !== undefined) continue;
+        this.block(n.block);
+        this.placed(n.block);
+      } else {
+        this.container(n.container, n.children);
+        if (n.end) this.placed(n.end);
+      }
     }
+  }
+
+  /** The resources that the print places from a reference in `b`, or in
+   *  the box that it closes. */
+  private placed(b: ContentBlock): void {
+    for (const id of this.ctx.placed.after.get(b) ?? []) this.resource(id);
   }
 
   private container(b: ContentBlock, children: Node[]): void {
@@ -71,6 +86,7 @@ export class BrailleWalk {
       return;
     }
     if (b.containerAttrs?.style === BIBLIOGRAPHY_STYLE_ID) return this.works(children);
+    warnDesign(b, this.ctx.resolved, this.ctx.resources, this.ctx.warn);
     // Parts, exercises, columns, composed pages: their content in order.
     this.nodes(children);
   }
@@ -131,9 +147,11 @@ export class BrailleWalk {
         return;
       }
       case 'resourceBlock':
-        return this.resource(b);
+        if (b.figure?.labels.length) ctx.warn('skipped', 'The labels on a picture are left out of the braille edition');
+        if (!ctx.placed.repeated.has(b)) this.resource(b.resourceId ?? '');
+        return;
       case 'score':
-        ctx.warn('skipped', 'A music score is left out: music braille is not written here');
+        ctx.warn('skipped', NO_MUSIC);
         return;
       case 'directive':
         return this.directive(b);
@@ -145,6 +163,7 @@ export class BrailleWalk {
   private heading(b: ContentBlock): void {
     const { ctx } = this;
     const { pager } = ctx;
+    warnDesign(b, ctx.resolved, ctx.resources, ctx.warn);
     const level = b.level ?? 1;
     const index = ctx.chapter.headingNumbers.length ? this.headingIndex(b) : -1;
     const number = index >= 0 ? ctx.chapter.headingNumbers[index] : undefined;
@@ -185,13 +204,14 @@ export class BrailleWalk {
     const { ctx } = this;
     this.enter('other');
     ctx.pager.blank();
-    // The numbers of its notes and the words of its chips in their place;
-    // a poem's emphasis is not written.
+    // The numbers of its notes, its references and the words of its chips
+    // in their place; a poem's emphasis is not written.
     const words = (s: InlineSpan): string => {
       if (s.footnote) return `(${noteNumber(ctx, s.footnote.id)})`;
+      if (s.ref) return refText(ctx, s);
       return hasChipWords(s) ? chipSpans(ctx, s).map((w) => w.text).join('') : s.text;
     };
-    const text = b.spans.some((s) => s.footnote || hasChipWords(s)) ? b.spans.map(words).join('') : b.text;
+    const text = b.spans.some((s) => s.footnote || s.ref || hasChipWords(s)) ? b.spans.map(words).join('') : b.text;
     for (const line of text.split('\n')) {
       const cells = translateText(line.replace(/\t/g, ' '), ctx.translate);
       if (cells) ctx.pager.block(cells, 1, 3);
@@ -220,10 +240,9 @@ export class BrailleWalk {
     ctx.pager.block(mark + BLANK + body, first, first + 2);
   }
 
-  private resource(b: ContentBlock): void {
+  private resource(id: string): void {
     const { ctx } = this;
-    const id = b.resourceId ?? '';
-    const r: Resource | undefined = ctx.resources.get(id) ?? (b.gfm?.construct === 'table' ? b.gfm.resource : undefined);
+    const r = ctx.resources.get(id);
     if (!r) return;
     const label = ctx.numbers.resources[r.id]?.number ? resourceRefLabel({ resourceId: r.id, style: 'full' }, ctx.numbers, ctx.resourceList, ctx.resolved) : '';
     const caption = [label, r.caption ?? ''].filter(Boolean).join(': ');
@@ -235,6 +254,8 @@ export class BrailleWalk {
     // A picture: its caption and description in a transcriber's note.
     const words = [caption, r.altText ?? ''].filter((t) => t.trim()).join('. ');
     const note = this.noteCells(r);
+    if (r.kind === 'score') ctx.warn('skipped', NO_MUSIC);
+    else if (!words) ctx.warn('skipped', `The picture "${r.id}" has no caption and no description: braille has no words for it`);
     if (!words && !note) return;
     const { table } = ctx;
     ctx.pager.blank();
@@ -265,6 +286,10 @@ export class BrailleWalk {
     const heads = model.headerRowCount ?? (model.rows[0]?.every((c) => c.isHeader) ? 1 : 0);
     const header = heads > 0 ? model.rows[heads - 1]!.map((c) => c.content) : [];
     pager.blank();
+    const pictured = (c: (typeof model.rows)[number][number]): boolean => !c.hiddenBy && !!ctx.resources.get(c.image?.resourceId ?? '')?.altText?.trim();
+    if (model.rows.some((row) => row.some(pictured))) {
+      ctx.warn('skipped', 'The pictures in the cells of a table are left out of the braille edition');
+    }
     if (caption) pager.block(caption, 5, 5);
     const note = this.noteCells(r);
     if (note) pager.block(note, 7, 5);
@@ -315,7 +340,9 @@ export class BrailleWalk {
         done.add(id);
         more = true;
         const def = defs.get(id);
-        if (def) ctx.pager.block(spansCells(ctx, def.spans, `(${n}) `), 1, 3);
+        if (!def) continue;
+        ctx.pager.block(spansCells(ctx, def.spans, `(${n}) `), 1, 3);
+        this.placed(def);
       }
     }
   }

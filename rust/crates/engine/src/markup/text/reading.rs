@@ -16,7 +16,16 @@ impl Builder {
         Start { byte: self.value.len(), span: self.spans.len(), unit: self.units }
     }
 
-    pub(in crate::markup) fn reading(&mut self, start: Start, rt: &str, props: &Attributes, context: &Inline) {
+    /// Set the reading of what was written since `start`. `around` has the
+    /// role and the attributes of the text that the base is part of.
+    pub(in crate::markup) fn reading(
+        &mut self,
+        start: Start,
+        rt: &str,
+        props: &Attributes,
+        around: (&Inline, &Attributes),
+    ) {
+        let context = around.0;
         let base = &self.value[start.byte..];
         if base.is_empty() || start.span == self.spans.len() {
             return;
@@ -35,9 +44,13 @@ impl Builder {
         }
         let count = base.graphemes(true).count();
         let paired = !group && count == labels.len() && labels.iter().all(|l| !l.is_empty());
-        if !paired || count == 1 {
+        let objects = self.spans[start.span..].iter().any(|s| s.replacement.is_some());
+        if !paired || count == 1 && !objects {
+            let kept = if objects { self.spans.split_off(start.span) } else { vec![] };
+            self.spans.extend(kept.first().cloned());
             let first = &mut self.spans[start.span];
             first.range = start.unit..self.units;
+            first.replacement = None;
             let name = if paired {
                 labels[0].to_owned()
             } else {
@@ -50,6 +63,10 @@ impl Builder {
             carry(&first.attrs, &mut attrs);
             first.attrs = attrs;
             self.spans.truncate(start.span + 1);
+            if objects {
+                let base = self.spans.pop().unwrap();
+                self.reading_around(base, kept, around);
+            }
             return;
         }
 
@@ -70,6 +87,11 @@ impl Builder {
                 style += 1;
             }
             let end = at + g.utf16_len();
+            if styles[style].replacement.is_some() {
+                self.spans.extend((styles[style].range.start == at).then(|| styles[style].clone()));
+                at = end;
+                continue;
+            }
             let mut attrs = attrs.clone();
             attrs.extend(inherited(&styles[style].attrs));
             self.spans.push(Span {
@@ -80,6 +102,27 @@ impl Builder {
                 replacement: None,
             });
             at = end;
+        }
+    }
+
+    /// A chip, the call of a note or another object in the base of a group
+    /// keeps its own span. The text before the first object, or after it when
+    /// none is before, has the reading. The rest of the base is plain text.
+    fn reading_around(&mut self, base: Span, kept: Vec<Span>, (role, attrs): (&Inline, &Attributes)) {
+        let plain = Span { role: role.clone(), attrs: attrs.clone(), ..base.clone() };
+        let mut next = Some(base);
+        let mut text = false;
+        for mut span in kept {
+            let object = span.replacement.is_some();
+            if object {
+                span.marks = plain.marks.clone();
+                self.spans.push(span);
+            } else if text {
+                self.spans.last_mut().unwrap().range.end = span.range.end;
+            } else {
+                self.spans.push(Span { range: span.range, ..next.take().unwrap_or_else(|| plain.clone()) });
+            }
+            text = !object;
         }
     }
 }

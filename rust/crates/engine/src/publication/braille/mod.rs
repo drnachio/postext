@@ -5,6 +5,7 @@ mod document;
 mod encode;
 mod nemeth;
 mod pager;
+mod placed;
 mod translate;
 pub use cells::{BLANK, ascii, cell, unicode};
 pub use nemeth::nemeth;
