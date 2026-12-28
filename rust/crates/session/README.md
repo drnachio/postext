@@ -172,7 +172,8 @@ end. To check a build of either kind:
 
 ```sh
 node --expose-gc rust/migration/session-cancel.mjs postext_session.wasm --browser
-MALLOC_ARENA_MAX=1 node --expose-gc rust/migration/session-cancel.mjs postext-session.node
+cc -shared -fPIC -o trim.so rust/migration/trim.c   # Linux with glibc
+LD_PRELOAD=$PWD/trim.so node --expose-gc rust/migration/session-cancel.mjs postext-session.node --trim
 node --expose-gc rust/migration/session-cancel.mjs postext-session.node --pools
 ```
 
@@ -192,10 +193,10 @@ node --expose-gc rust/migration/session-memory.mjs postext_session.wasm 1000000 
 
 A native host frees everything too, but its allocator can keep the pages. The
 engine composes long books on several threads, and glibc and macOS hold the
-empty pools of those threads for the next job. After eight cancelled jobs of
+pages that those threads leave empty for the next job. After eight cancelled jobs of
 5,000 pages on macOS, 22 MB were allocated in a process that showed 4.4 GB.
-More jobs use the same pools. If a server on glibc needs the memory back at
-once, start it with `MALLOC_ARENA_MAX=1`, or limit the threads of the engine.
+More jobs use the same pages. A server on glibc that needs them back at once
+can call `malloc_trim(0)`. `MALLOC_ARENA_MAX=1` does not give them back.
 
 ### Retained compact archives
 

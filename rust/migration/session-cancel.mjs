@@ -1,14 +1,15 @@
 // A call cannot be interrupted, so a long job has a worker of its own, and
 // ending the worker cancels it.
-//   node --expose-gc session-cancel.mjs SESSION.wasm|ADDON.node [--browser] [--pools]
+//   node --expose-gc session-cancel.mjs SESSION.wasm|ADDON.node [--browser] [--trim|--pools]
 // It ends workers in the middle of a composition and checks that no reply
 // comes, that the thread ends, that its memory comes back, and that a
 // session of this thread works on during and after.
 //
-// The addon composes long books on several threads, and glibc has a pool of
-// memory for each, which it gives back to the system late and in part. With
-// MALLOC_ARENA_MAX=1 there is one pool, and the memory has to come back after
-// each job. With --pools it may stay, but more jobs must not add to it.
+// The addon composes long books on several threads, and glibc keeps the empty
+// pages that they leave for the next job. With --trim, and the library of
+// trim.c, it is asked to give them back, and the memory has to be that of the
+// start after each job. With --pools it may stay, but more jobs must not add
+// to it.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -38,6 +39,7 @@ async function main() {
   own.registerFont(font,{family:'EB Garamond'});
   own.open(book(3),{config});
   own.compose();
+  const first=process.memoryUsage().rss/1048576;
   const before=own.export('html');
   const at={chapter:0,start:book(3).indexOf('The bees')};
   at.end=at.start+3;
@@ -60,7 +62,7 @@ async function main() {
     await job.worker.terminate();
     if(whole>1500)break;
   }
-  const pools=process.argv.includes('--pools'),jobs=pools?16:8;
+  const pools=process.argv.includes('--pools'),trim=process.argv.includes('--trim'),jobs=pools?16:8;
   const ended=[],rss=[];
   for(let i=0;i<jobs;i++){
     const job=start(sections);
@@ -81,6 +83,7 @@ async function main() {
     if(wasm)assert.ok(ended.at(-1)<whole/4,`a worker of ${whole} ms ended after ${ended.at(-1)} ms`);
     globalThis.gc();
     await wait(50);
+    if(trim){process.kill(process.pid,'SIGUSR2');await wait(200);}
     rss.push(Math.round(process.memoryUsage().rss/1048576));
   }
   assert.equal(own.revision,jobs*4);
@@ -88,8 +91,9 @@ async function main() {
   // The memory of the cancelled jobs is not kept.
   const [early,late]=[rss.slice(0,jobs/2),rss.slice(jobs/2).sort((a,b)=>a-b)];
   assert.ok((pools?late[jobs/4]:late.at(-1))<=Math.max(...early)*1.1+16,`memory after each job: ${rss} MiB`);
+  if(trim)assert.ok(Math.max(...rss)<first*1.5+64,`memory of ${Math.round(first)} MiB before and ${rss} MiB after each job`);
   own.close();
-  const report={backend:wasm?'wasm':'node',runtime:process.version,sections,pages,wholeMs:Math.round(whole),endedMs:ended,rssMiB:rss};
+  const report={backend:wasm?'wasm':'node',runtime:process.version,sections,pages,wholeMs:Math.round(whole),startMiB:Math.round(first),endedMs:ended,rssMiB:rss};
   if(process.argv.includes('--browser')){
     const {cancelInBrowser}=await import('./session-browser.mjs');
     report.browser=await cancelInBrowser(readFileSync(file),entry,font,book(sections),config);
