@@ -397,7 +397,8 @@ pub(super) fn note(
         .as_ref()
         .map_or_else(|| plan.outline.text(target, b, plan.labels, plan.exercises, &mut vec![]), |g| g.text.clone());
     let mut text = resolved.note(n, gap, !inline);
-    explained::cite(&mut text, &plan.chapters[target.chapter], target.index, &style, plan);
+    let explain = style.callout_numbers.explain;
+    explained::cite(&mut text, &plan.chapters[target.chapter], target.index, explain, &plan.styles.locale);
     if let Some(dir) = b.attrs.get("dir") {
         Arc::make_mut(&mut style).rtl = dir == "rtl";
     }
@@ -1372,7 +1373,7 @@ fn walk(
             } else {
                 plan.outline.styled(id, b, plan.labels, &style, worker, diagnostics)?
             };
-            explained::cite(&mut text, c, index, &style, plan);
+            explained::cite(&mut text, c, index, style.callout_numbers.explain, &plan.styles.locale);
             if matches!(b.kind, BlockKind::Diagram(_))
                 || b.text.spans.iter().any(|s| !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_)))
             {

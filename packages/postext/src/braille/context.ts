@@ -2,6 +2,7 @@
 
 import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import type { Resource, ResolvedBrailleConfig } from '../types.js';
+import type { FormNumberStyle } from '../parse/formFields.js';
 import type { ResolvedConfig } from '../vdt.js';
 import type { BookNumbers } from '../word/semantic/engineNumbers.js';
 import type { CodeTable } from './codes.js';
@@ -32,6 +33,10 @@ export interface BrailleContext {
   resourceList: Resource[];
   /** The captions that cite a work, their citations written out. */
   citedCaptions: ReadonlyMap<string, InlineSpan[]>;
+  /** The same for the notes under figures and tables. */
+  citedNotes: ReadonlyMap<string, InlineSpan[]>;
+  /** How the value of a number field is shown. */
+  fieldNumbers: FormNumberStyle;
   /** A heading's title, by its `{#id}`, for references to it. */
   headingTitles: Map<string, string>;
   chapter: BrailleChapterState;

@@ -6,19 +6,29 @@
 // has no text of its own (a picture), and tables in the listed format.
 
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
-import type { ContentBlock } from '../parse/types.js';
+import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import type { Resource } from '../types.js';
 import type { Node } from '../word/semantic/blocks.js';
 import { BLANK, cell } from './cells.js';
-import { citedCaption } from './citations.js';
+import { citedSnippet, noteOptions } from './citations.js';
 import type { BrailleContext } from './context.js';
-import { noteNumber, snippetCells, spansCells } from './inline.js';
+import { chipSpans, hasChipWords, noteNumber, snippetCells, spansCells } from './inline.js';
 import { formulaKey } from './math.js';
 import { translateText } from './translate.js';
-import { BIBLIOGRAPHY_STYLE_ID, CITATION_NOTE_PREFIX } from '../pipeline/references/citations.js';
+import { BIBLIOGRAPHY_STYLE_ID } from '../pipeline/references/citations.js';
 import { resourceRefLabel } from '../word/semantic/engineNumbers.js';
 
 type Kind = 'list' | 'quote' | 'other';
+
+/** A column's heading before each of its cells: as it is written, or read
+ *  when it holds a chip, whose words it then has. */
+function columnHead(head: string | undefined): string | InlineSpan[] {
+  if (!head) return '';
+  const text = head.replace(/\s+/g, ' ').trim();
+  if (!/:(?:chip|conum)\[/.test(text)) return `${text}: `;
+  const spans = parseInlineSnippetSpans(text);
+  return spans.some(hasChipWords) ? [...spans, { text: ': ', bold: false, italic: false }] : `${text}: `;
+}
 
 /** The walk of one chapter's tree. */
 export class BrailleWalk {
@@ -175,10 +185,13 @@ export class BrailleWalk {
     const { ctx } = this;
     this.enter('other');
     ctx.pager.blank();
-    // The number of the note a note style sets a citation in (#2797).
-    const text = b.spans.some((s) => s.footnote?.id.startsWith(CITATION_NOTE_PREFIX))
-      ? b.spans.map((s) => (s.footnote?.id.startsWith(CITATION_NOTE_PREFIX) ? `(${noteNumber(ctx, s.footnote.id)})` : s.text)).join('')
-      : b.text;
+    // The numbers of its notes and the words of its chips in their place;
+    // a poem's emphasis is not written.
+    const words = (s: InlineSpan): string => {
+      if (s.footnote) return `(${noteNumber(ctx, s.footnote.id)})`;
+      return hasChipWords(s) ? chipSpans(ctx, s).map((w) => w.text).join('') : s.text;
+    };
+    const text = b.spans.some((s) => s.footnote || hasChipWords(s)) ? b.spans.map(words).join('') : b.text;
     for (const line of text.split('\n')) {
       const cells = translateText(line.replace(/\t/g, ' '), ctx.translate);
       if (cells) ctx.pager.block(cells, 1, 3);
@@ -214,20 +227,33 @@ export class BrailleWalk {
     if (!r) return;
     const label = ctx.numbers.resources[r.id]?.number ? resourceRefLabel({ resourceId: r.id, style: 'full' }, ctx.numbers, ctx.resourceList, ctx.resolved) : '';
     const caption = [label, r.caption ?? ''].filter(Boolean).join(': ');
-    const cited = ctx.citedCaptions.get(r.id) ?? citedCaption(r.caption);
+    const cited = ctx.citedCaptions.get(r.id) ?? citedSnippet(r.caption);
     this.enter('other');
     if (r.kind === 'table' && r.table) {
       return this.table(r, cited ? spansCells(ctx, cited, label && `${label}: `) : caption && snippetCells(ctx, caption));
     }
     // A picture: its caption and description in a transcriber's note.
     const words = [caption, r.altText ?? ''].filter((t) => t.trim()).join('. ');
-    if (!words) return;
+    const note = this.noteCells(r);
+    if (!words && !note) return;
     const { table } = ctx;
     ctx.pager.blank();
-    const alt = r.altText?.trim() ? parseInlineSnippetSpans(`. ${r.altText}`) : [];
-    const cells = cited ? spansCells(ctx, [...cited, ...alt], label && `${label}: `) : snippetCells(ctx, words);
-    ctx.pager.block(table.noteOpen + cells + table.noteClose, 7, 5);
+    if (words) {
+      const alt = r.altText?.trim() ? parseInlineSnippetSpans(`. ${r.altText}`) : [];
+      const cells = cited ? spansCells(ctx, [...cited, ...alt], label && `${label}: `) : snippetCells(ctx, words);
+      ctx.pager.block(table.noteOpen + cells + table.noteClose, 7, 5);
+    }
+    if (note) ctx.pager.block(note, 7, 5);
     ctx.pager.blank();
+  }
+
+  /** The note printed under a figure or a table (#2801): it follows the
+   *  caption, so the listed rows of a table do not come between them. */
+  private noteCells(r: Resource): string {
+    const { ctx } = this;
+    if (!r.note?.trim()) return '';
+    const inline = noteOptions(ctx.resolved);
+    return spansCells(ctx, ctx.citedNotes.get(r.id) ?? citedSnippet(r.note, undefined, inline) ?? parseInlineSnippetSpans(r.note, inline));
   }
 
   /** A table in the listed format: each row's first cell at cell 1, the
@@ -240,13 +266,14 @@ export class BrailleWalk {
     const header = heads > 0 ? model.rows[heads - 1]!.map((c) => c.content) : [];
     pager.blank();
     if (caption) pager.block(caption, 5, 5);
+    const note = this.noteCells(r);
+    if (note) pager.block(note, 7, 5);
     for (const row of model.rows.slice(heads)) {
       const cells = row.filter((c) => !c.hiddenBy);
       if (cells.length === 0) continue;
       pager.block(snippetCells(ctx, cells[0]!.content), 1, 5);
       cells.slice(1).forEach((c, i) => {
-        const head = header[i + 1];
-        const text = snippetCells(ctx, c.content, head ? `${head.replace(/\s+/g, ' ').trim()}: ` : '');
+        const text = snippetCells(ctx, c.content, columnHead(header[i + 1]));
         if (text) pager.block(text, 3, 5);
       });
     }

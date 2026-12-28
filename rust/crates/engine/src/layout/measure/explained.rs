@@ -54,7 +54,7 @@ fn lines(rows: &[i64], locale: &str) -> String {
 
 /// Link each `:conum[n]` to the listing it names, else to the last one with
 /// a name. Where listings show no numbers it stands for their lines.
-pub(super) fn cite(text: &mut Text, chapter: &ParsedChapter, index: usize, style: &ParagraphStyle, plan: &Plan<'_>) {
+pub(in crate::layout) fn cite(text: &mut Text, chapter: &ParsedChapter, index: usize, explain: Explain, locale: &str) {
     let number = |s: &Span| match &s.role {
         Inline::Object(kind, n) if &**kind == "conum" => n.trim().parse::<u64>().ok(),
         _ => None,
@@ -79,13 +79,13 @@ pub(super) fn cite(text: &mut Text, chapter: &ParsedChapter, index: usize, style
         };
         // Also inside the text of another link.
         span.attrs.insert("href".into(), format!("#{id}-{n}"));
-        if style.callout_numbers.explain != Explain::Lines {
+        if explain != Explain::Lines {
             continue;
         }
         let found = rows(chapter, at, Some(n)).and_then(|mut rows| rows.remove(&n)).unwrap_or_default();
-        let mut label = lines(&found, &plan.styles.locale);
+        let mut label = lines(&found, locale);
         // German keeps the capital of its nouns.
-        if !plan.styles.locale.to_ascii_lowercase().starts_with("de") {
+        if !locale.to_ascii_lowercase().starts_with("de") {
             let mut letters = label.chars();
             let first = letters.next().into_iter().flat_map(char::to_lowercase);
             label = first.chain(letters).collect();

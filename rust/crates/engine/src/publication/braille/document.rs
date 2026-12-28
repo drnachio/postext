@@ -6,9 +6,12 @@ use super::{
 };
 use crate::{
     Block, BlockId, BlockKind, CancellationToken, Diagnostic, ExportOptions, Inline, Manuscript, Parser, Result, Stage,
+    forms::{Field, Kind, NumberStyle},
     layout::Outline,
     markup::{Attributes, ListKind, Span, Text},
+    paragraph::conum::LINES,
     runtime::Job,
+    style::{Explain, Glyph, Styles},
     vdt::GeneratedKind,
 };
 use serde_json::Value;
@@ -54,6 +57,8 @@ impl Manuscript<'_> {
         let mut writer = Writer {
             book: self,
             outline: printed.as_ref().unwrap_or(&self.outline),
+            styles: &styles,
+            numbers: NumberStyle::resolve(&cfg["pdfGeneration"]["forms"], lang),
             settings,
             diagnostics,
             pager: Pager::new(settings, options.max_bytes),
@@ -67,7 +72,8 @@ impl Manuscript<'_> {
             order: Vec::new(),
             notes: BTreeMap::new(),
         };
-        let front = &self.chapters[0].front.metadata;
+        let none = Value::Null;
+        let front = self.chapters.first().map_or(&none, |c| &c.front.metadata);
         let title = if !meta.title.is_empty() {
             meta.title.clone()
         } else {
@@ -153,6 +159,10 @@ impl Manuscript<'_> {
         })
     }
 }
+/// Whether a text has a chip or the number of a callout.
+fn has_chip(text: &Text) -> bool {
+    text.spans.iter().any(|s| matches!(&s.role, Inline::Object(kind, _) if matches!(&**kind, "chip" | "conum")))
+}
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Last {
     Other,
@@ -193,6 +203,9 @@ struct Writer<'a> {
     book: &'a Manuscript<'a>,
     /// The outline of the book, with its citations as the print has them.
     outline: &'a Outline,
+    styles: &'a Styles,
+    /// How the value of a number field is shown.
+    numbers: NumberStyle,
     chapter: usize,
     settings: Settings,
     pager: Pager,
@@ -254,6 +267,15 @@ impl<'a> Writer<'a> {
         if let Some(s) = outline.resource_key(key).and_then(|k| outline.resources.get(k)) {
             return s.reference(attrs);
         }
+        let label = self.target(key, attrs);
+        if !label.contains('\u{e1a0}') {
+            return label;
+        }
+        // The title of a heading stands without its chips, as in print.
+        crate::markup::part::without_chips(&Text::plain(&label, 0)).value.trim().to_owned()
+    }
+    fn target(&self, key: &str, attrs: &Attributes) -> String {
+        let outline = self.outline;
         let Some(target) = crate::vdt::reference::find(&outline.targets, key) else { return String::new() };
         // The pages of the print are not those of this edition.
         if target.needs_folio(attrs, outline.defaults()) {
@@ -263,7 +285,37 @@ impl<'a> Writer<'a> {
     }
     /// The text of a block with its citations as they are printed.
     fn text(&self, id: BlockId, text: &'a Text) -> Cow<'a, Text> {
-        self.outline.with_citations(id, text).map_or(Cow::Borrowed(text), Cow::Owned)
+        let mut text = self.outline.with_citations(id, text).map_or(Cow::Borrowed(text), Cow::Owned);
+        if self.styles.body.callout_numbers.explain == Explain::Lines && has_chip(&text) {
+            crate::layout::cite_lines(text.to_mut(), &self.book.chapters[id.chapter], id.index, self.styles);
+        }
+        text
+    }
+    /// What a chip is read as: its words, the number of a callout, or the
+    /// description of a field and its value as it is shown. An empty field with
+    /// no description is read as its name. The gap of an exercise is none,
+    /// since its words are the answer.
+    fn chip(&self, span: &Span, kind: &str, words: &str) -> Option<(Option<String>, Text)> {
+        if kind == "conum" {
+            let look = &self.styles.body.callout_numbers;
+            let glyph = if look.explain == Explain::Markers { look.list } else { Glyph::Plain };
+            let number = words.trim().parse::<u32>().map_or_else(|_| words.trim().into(), |n| n.to_string());
+            let lines = span.attrs.get(LINES).cloned();
+            return Some((None, Text::plain(&lines.unwrap_or_else(|| glyph.text(&number)), 0)));
+        }
+        if kind != "chip" {
+            return None;
+        }
+        let text = Parser::chip(words, self.book.document.config());
+        let Some(field) = Field::parse(&span.attrs) else { return Some((None, text)) };
+        let value = text.value.trim();
+        let told = field.tooltip.as_deref().map(str::trim).filter(|s| !s.is_empty());
+        if value.is_empty() {
+            return Some((None, Text::plain(told.unwrap_or(&field.name), 0)));
+        }
+        let shown =
+            if field.kind == Kind::Number { Text::plain(&field.display(value, &self.numbers), 0) } else { text };
+        Some((told.map(|s| format!("{s}: ")), shown))
     }
     fn spans(&mut self, text: &Text, prefix: &str) -> String {
         let mut words = Words::default();
@@ -293,6 +345,15 @@ impl<'a> Writer<'a> {
                 // One that nothing resolves stands as written.
                 Inline::Citation(source) => words.text(source, mark.bold, mark.italic),
                 Inline::Object(kind, _) if kind.as_ref() == "tab" => words.plain(" "),
+                Inline::Object(kind, label) => match self.chip(span, kind, label) {
+                    Some((told, own)) => {
+                        words.text(told.as_deref().unwrap_or_default(), mark.bold, mark.italic);
+                        for (s, value) in own.runs() {
+                            words.text(value, mark.bold || s.marks.bold, mark.italic || s.marks.italic);
+                        }
+                    }
+                    None => words.text(value, mark.bold, mark.italic),
+                },
                 _ => words.text(value, mark.bold, mark.italic),
             }
         }
@@ -301,7 +362,8 @@ impl<'a> Writer<'a> {
     fn snippet(&mut self, s: &str, prefix: &str) -> String {
         self.spans(&Parser::uncited(s, self.book.document.config()), prefix)
     }
-    /// The characters of a poem with its citations as they are printed.
+    /// The characters of a poem with its citations as they are printed, the
+    /// calls of its notes and the words of its chips.
     fn poem(&mut self, text: &Text) -> String {
         let mut raised = Raised::default();
         let mut out = String::with_capacity(text.value.len());
@@ -309,8 +371,14 @@ impl<'a> Writer<'a> {
             out.push_str(raised.before(Some((span, value))));
             match &span.role {
                 Inline::Citation(source) => out.push_str(source),
-                // The note of a citation. The marks of other notes are not written in verse.
-                Inline::Footnote(id) if id.starts_with("__cite-") => out.push_str(&self.call(id)),
+                Inline::Footnote(id) => out.push_str(&self.call(id)),
+                Inline::Object(kind, label) => match self.chip(span, kind, label) {
+                    Some((told, own)) => {
+                        out.push_str(told.as_deref().unwrap_or_default());
+                        out.push_str(&own.value);
+                    }
+                    None => out.push_str(value),
+                },
                 _ => out.push_str(value),
             }
         }
@@ -475,16 +543,20 @@ impl<'a> Writer<'a> {
                 None if caption.is_empty() => String::new(),
                 None => self.snippet(&caption, ""),
             };
-            self.table(&resource["table"]["model"], &caption);
+            let note = self.closing_note(key, raw(&resource["note"]));
+            self.table(&resource["table"]["model"], &caption, &note);
             return;
         }
         let alt = raw(resource.get("altText").unwrap_or(&resource["alt"]));
         let words = [caption.as_str(), alt].into_iter().filter(|s| !s.trim().is_empty()).collect::<Vec<_>>().join(". ");
-        if words.is_empty() {
+        let note = self.closing_note(key, raw(&resource["note"]));
+        if words.is_empty() && note.is_empty() {
             return;
         }
         let t = self.translator.table;
-        let cells = if let Some(text) = cited {
+        let cells = if words.is_empty() {
+            String::new()
+        } else if let Some(text) = cited {
             let mut words = Words::default();
             words.plain(&head);
             self.append(&mut words, &text);
@@ -496,10 +568,37 @@ impl<'a> Writer<'a> {
             self.snippet(&words, "")
         };
         self.pager.blank();
-        self.pager.block(&format!("{}{cells}{}", t.value("noteOpen"), t.value("noteClose")), 7, 5);
+        if !words.is_empty() {
+            self.pager.block(&format!("{}{cells}{}", t.value("noteOpen"), t.value("noteClose")), 7, 5);
+        }
+        if !note.is_empty() {
+            self.pager.block(&note, 7, 5);
+        }
         self.pager.blank();
     }
-    fn table(&mut self, model: &Value, caption: &str) {
+    /// The note printed under a figure or a table. It follows the caption, so
+    /// the listed rows of a table do not come between them.
+    fn closing_note(&mut self, key: &str, note: &str) -> String {
+        if note.trim().is_empty() {
+            return String::new();
+        }
+        let text = self.outline.cited_note(key).map(Cow::Borrowed);
+        let text = text.unwrap_or_else(|| Cow::Owned(Parser::snippet(note, self.book.document.config())));
+        self.spans(&text, "")
+    }
+    /// The heading of a column before each of its cells: as it is written, or
+    /// read when it holds a chip, whose words it then has.
+    fn column_head(&mut self, words: &mut Words, head: &str) {
+        let head = head.split_whitespace().collect::<Vec<_>>().join(" ");
+        let read = [":chip[", ":conum["].iter().any(|m| head.contains(m));
+        let read = read.then(|| Parser::uncited(&head, self.book.document.config())).filter(has_chip);
+        match read {
+            Some(text) => self.append(words, &text),
+            None => words.plain(&head),
+        }
+        words.plain(": ");
+    }
+    fn table(&mut self, model: &Value, caption: &str, note: &str) {
         let Some(rows) = model["rows"].as_array() else { return };
         let default = usize::from(
             rows.first().and_then(Value::as_array).is_some_and(|r| r.iter().all(|c| c["isHeader"] == true)),
@@ -510,14 +609,18 @@ impl<'a> Writer<'a> {
         if !caption.is_empty() {
             self.pager.block(caption, 5, 5);
         }
+        if !note.is_empty() {
+            self.pager.block(note, 7, 5);
+        }
         for row in rows.iter().skip(n).filter_map(Value::as_array) {
             for (i, c) in row.iter().filter(|c| c["hiddenBy"].is_null() || c["hiddenBy"] == false).enumerate() {
-                let prefix = if i == 0 { None } else { heads.and_then(|h| h.get(i)) }
-                    .map(|h| raw(&h["content"]))
-                    .filter(|s| !s.is_empty())
-                    .map(|s| format!("{}: ", s.split_whitespace().collect::<Vec<_>>().join(" ")))
-                    .unwrap_or_default();
-                let text = self.snippet(raw(&c["content"]), &prefix);
+                let head = if i == 0 { None } else { heads.and_then(|h| h.get(i)) }.map_or("", |h| raw(&h["content"]));
+                let mut words = Words::default();
+                if !head.is_empty() {
+                    self.column_head(&mut words, head);
+                }
+                self.append(&mut words, &Parser::uncited(raw(&c["content"]), self.book.document.config()));
+                let text = self.translator.words(&mut words, self.settings.grade);
                 if i == 0 || !text.is_empty() {
                     self.pager.block(&text, if i == 0 { 1 } else { 3 }, 5)
                 }

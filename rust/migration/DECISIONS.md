@@ -13048,7 +13048,7 @@ Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out.
 - The two processors do not write every label in the same way. Examples are an author repeated in one citation, the names of a narrative citation, ranges of numbers, and the punctuation of the GB/T 7714 notes. Braille shows the same differences.
 - The native print of a cell shows the asterisks of the emphasis inside a citation. Braille and 1.x write the emphasis.
 
-**The same in both, and not solved.** The words of a chip are lost in braille. The calls of the author's own notes in verse, and the note of a resource, are not written.
+**The same in both, and not solved** (changed later: ADR 476). The words of a chip are lost in braille. The calls of the author's own notes in verse, and the note of a resource, are not written.
 
 **Checked.**
 
@@ -13057,3 +13057,40 @@ Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out.
 - The braille of those 42 books was turned back to text and compared with the printed PDF. No printed label is missing.
 - 21 cases are stored with the pages and the warnings of 1.x in `braille-citations.json`. The script beside it writes them.
 - 550 random documents in 22 styles and 12 languages were written by both engines. 196 are the same. 377 were also compared with the PDF of each engine, and the braille follows the print in both.
+
+## 476. Braille has the words of chips, the notes of verse and the notes of figures
+
+Status: accepted (2026-12-28), #2801. Changes ADR 464 and ADR 474, which left these three things out.
+
+- A chip is written as its words, in their place. This applies to body text, headings, lists, quotes, boxes, cells, captions, notes, verse and right-to-left text.
+- The emphasis written inside a chip is kept, and so is the emphasis of the text around it. The bold or italic of the chip's style is form, so braille does not write it. Verse has no emphasis in braille, so a chip in verse has none.
+- A chip is read as assistive technology reads it in the tagged PDF:
+  - A form field has its description and its value as the field shows it, such as "How you pay: Check". A field with no description has only its value. An empty field has its description, or its name when it has none.
+  - The number of a code callout is written as the number. When the listings show no numbers, it is written as the lines, such as "line 3".
+  - A chip without words writes nothing, and there is no warning.
+- A formula, a reference or a citation inside a chip stays as written, as in the 1.x print.
+- The call of a note in verse is written as in prose. All the notes of a chapter share one order, and their text is at the end of the chapter.
+- The note of a figure or a table is a block of its own after the caption. It starts at cell 7 and continues at cell 5. In a table it comes before the rows. It stands outside the signs of the transcriber's note, because it is text of the book. Its citations are written as the print writes them. A figure with only a note writes that note.
+- The heading of a column is repeated before each cell as it is written, as before. A heading with a chip is read first, so that the words of the chip appear.
+- A reference that shows the title of a heading does not repeat the chips of that title.
+- A bundle that holds only a design has no chapters. The native engine stopped with a panic there. It now writes the title page, as 1.x does.
+
+**1.x changed too.** Both engines lost these words, so both were corrected in the same way.
+
+**Not changed.** The gap of an exercise is a chip inside the engine, and its words are the answer. Braille must not give the answer away, so the gap still writes nothing and gives the warning about `U+E1A0`.
+
+**Not solved: figures and tables that the text only refers to.** The print places a figure or a table when the text has a `:ref` to it. Braille writes it only where `::resource` stands. So these figures and tables are missing from braille in both engines, with their captions, rows and notes. This was so before. Correcting it changes books that have none of the three things of this decision, so it needs its own issue.
+
+**Still different.**
+
+- With a note style of citations, 1.x can write two full stops when a caption or a note of a figure ends in a citation and a full stop. The native engine writes one. This was already so in captions.
+- A chip or a note call inside the base of `:ruby` is written by 1.x. The native engine loses it when it reads the text, in print and in braille. A chip inside an `:icon` that has no picture is written as source by the native engine.
+
+**Checked.**
+
+- The 602 stored books were written by both engines before and after, in BRF and PEF. 115 changed, the same 115 in both engines, and each has one of the three things in its source. All 419 books without them have the same bytes and warnings in 1.x. In the native engine 410 do, and the other 9 are the designs that stopped before. No book that was equal in both engines is different now.
+- In the changed books, one new kind of difference between the engines appears: the place of one space after "arctg" in a formula, in one book in three languages.
+- 183 books that could have these things were printed by 1.x, and 181 by the native engine. Two need a press profile that the test build did not have. The words of the chips in text and lists, of the notes called in verse and of the notes of placed figures were looked up in the braille of both engines and in the PDF. None is missing in braille.
+- 2400 random documents with chips, verse notes and figure notes, without formulas or references, gave the same bytes and warnings in both engines. In 400 of them each chip was also replaced by its plain words, and the braille was the same.
+- 400 random documents without these three things gave the same bytes before and after, in both engines.
+- 25 cases are stored with the pages and the warnings of the corrected 1.x in `braille-words.json`. The script beside it writes them. The 21 cases of ADR 474 keep their values.

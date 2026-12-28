@@ -39,6 +39,7 @@ pub(crate) use {
     furniture::around,
     glossary::{entries as glossary_look, margin::face as definition_look},
     inset::icon_present,
+    logical::cite_lines,
     looks::{Look, radii},
     outline::ResourceLabel,
 };

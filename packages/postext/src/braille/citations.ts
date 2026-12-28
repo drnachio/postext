@@ -9,6 +9,7 @@ import { bookCitationContexts, needsCitationContext } from '../citations/context
 import { ensureCitationEngine } from '../citations/registry.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
+import type { InlineFormatOptions } from '../parse/inlineFormatting.js';
 import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import type { Resource } from '../types.js';
 import type { ResolvedConfig } from '../vdt.js';
@@ -19,14 +20,21 @@ export interface PrintedCitations {
   chapters: ContentBlock[][];
   /** The captions that cite, by resource id. */
   captions: Map<string, InlineSpan[]>;
+  /** The notes under figures and tables that cite, by resource id. */
+  notes: Map<string, InlineSpan[]>;
 }
 
-/** A caption with its citations written out, or as they are written where
- *  nothing resolves them; undefined when it has none. */
-export function citedCaption(caption: string | undefined, own?: CaptionCitations): InlineSpan[] | undefined {
-  if (!caption?.includes('@')) return undefined;
-  const spans = parseInlineSnippetSpans(caption, { citations: true });
-  return spans.some((s) => s.citation) ? resolveCitationSpans(spans, own?.caption) : undefined;
+/** A caption or a note with its citations written out (`own`), or as they
+ *  are written where nothing resolves them; undefined when it has none. */
+export function citedSnippet(text: string | undefined, own?: CaptionCitations['caption'], inline?: InlineFormatOptions): InlineSpan[] | undefined {
+  if (!text?.includes('@')) return undefined;
+  const spans = parseInlineSnippetSpans(text, { ...inline, citations: true });
+  return spans.some((s) => s.citation) ? resolveCitationSpans(spans, own) : undefined;
+}
+
+/** How the note under a figure or a table is read, as the print reads it. */
+export function noteOptions(resolved: ResolvedConfig): InlineFormatOptions {
+  return { plusUnderline: resolved.bodyText.plusUnderline === true };
 }
 
 /** The formatted citations with every raised number between parentheses, as
@@ -63,14 +71,18 @@ export async function printedCitations(
   await ensureCitationEngine();
   const contexts = bookCitationContexts(sources, resources);
   const captions = new Map<string, InlineSpan[]>();
+  const notes = new Map<string, InlineSpan[]>();
   const chapters = parsed.map((pc, i) => {
     const processed = processCitations(contexts[i]!, resolved, citationLocale(resolved, locale));
     const applied = applyCitations(pc.blocks, contexts[i]!, processed && numbersOnTheLine(processed), resolved, locale);
     for (const [id, own] of applied.captions) {
-      const caption = citedCaption(resources.find((r) => r.id === id)?.caption, own);
+      const r = resources.find((x) => x.id === id);
+      const caption = citedSnippet(r?.caption, own.caption);
       if (caption) captions.set(id, caption);
+      const note = citedSnippet(r?.note, own.note, noteOptions(resolved));
+      if (note) notes.set(id, note);
     }
     return applied.blocks;
   });
-  return { chapters, captions };
+  return { chapters, captions, notes };
 }

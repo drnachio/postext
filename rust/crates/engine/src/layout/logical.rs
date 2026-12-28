@@ -8,6 +8,13 @@ use crate::{
 };
 use std::sync::Arc;
 
+/// Give each code callout cited in a text the lines it stands for, in an
+/// edition whose listings show no numbers.
+#[cfg(feature = "publication")]
+pub(crate) fn cite_lines(text: &mut Text, chapter: &ParsedChapter, index: usize, styles: &Styles) {
+    super::measure::explained::cite(text, chapter, index, styles.body.callout_numbers.explain, &styles.locale);
+}
+
 impl Outline {
     /// The count of a heading, in the digits of the book.
     pub(crate) fn heading_number(&self, id: BlockId, styles: &Styles) -> Option<String> {
@@ -100,6 +107,13 @@ impl Outline {
     #[cfg(feature = "csl")]
     pub(crate) fn cited_caption(&self, key: &str) -> Option<&Text> {
         self.citation_pages.as_ref()?.captions.get(key)
+    }
+
+    /// The note under a resource with its citations as they are printed, when
+    /// it has any.
+    #[cfg(feature = "csl")]
+    pub(crate) fn cited_note(&self, key: &str) -> Option<&Text> {
+        self.citation_pages.as_ref()?.resource_notes.get(key)
     }
 
     /// What stands for the citation in one run of a block, and the note that

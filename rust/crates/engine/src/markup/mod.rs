@@ -197,6 +197,15 @@ impl Parser {
         out.finish()
     }
 
+    /// The words of a chip with their emphasis. A formula, a reference or a
+    /// citation in them is text as it is written, as 1.x prints it.
+    #[cfg(feature = "publication")]
+    pub(crate) fn chip(raw: &str, config: &Value) -> Text {
+        // No formula is read, so a dollar needs no backslash.
+        let raw = raw.replace("\\$", "$");
+        Self::term(&raw.split_whitespace().collect::<Vec<_>>().join(" "), config)
+    }
+
     pub(crate) fn balloon(raw: &str) -> (Text, Box<[Isolate]>) {
         let mut item = Block::new(BlockKind::Paragraph, Offset::ZERO);
         let mut options = Options::new(&Value::Null);

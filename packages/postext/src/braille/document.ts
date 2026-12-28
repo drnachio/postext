@@ -4,6 +4,8 @@
 
 import { resolveBrailleConfig } from '../defaults/output/braille.js';
 import { extractFrontmatter, metadataText } from '../parse/frontmatter.js';
+import { formNumberStyle } from '../parse/formFields.js';
+import { CHIP_PLACEHOLDER, withoutChips } from '../parse/inlineFormatting.js';
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
 import type { ContentBlock } from '../parse/types.js';
 import { resolveAllConfig, resolvedLocale } from '../pipeline/config.js';
@@ -23,7 +25,8 @@ import { translateText, type TranslateReport } from './translate.js';
 import type { BrailleDocumentOptions, BrailleResult, BrailleWarning } from './types.js';
 import { BrailleWalk } from './walk.js';
 
-const plain = (b: ContentBlock): string => b.text.replace(/[\u2028￼]/g, ' ').replace(/\s+/g, ' ').trim();
+/** A heading's title in a reference to it, without its chips, as in print. */
+const plain = (b: ContentBlock): string => (b.text.includes(CHIP_PLACEHOLDER) ? withoutChips(b.text) : b.text).replace(/[\u2028￼]/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Pages as a BRF file: Braille ASCII, CR LF line ends, a form feed after
  *  each page. */
@@ -101,8 +104,10 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     if (md && md.includes('$')) spanFormulas(parseInlineSnippetSpans(md), formulas);
   };
   const headingTitles = new Map<string, string>();
+  const placed = new Set<string>();
   for (const pc of parsed) {
     for (const b of pc.blocks) {
+      if (b.type === 'resourceBlock') placed.add(b.resourceId ?? '');
       if (b.type === 'mathDisplay' && b.tex) formulas.push({ tex: b.tex, display: true });
       spanFormulas(b.spans, formulas);
       if (b.type === 'heading' && b.attrs?.id && !headingTitles.has(b.attrs.id)) headingTitles.set(b.attrs.id, plain(b));
@@ -111,6 +116,7 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   }
   for (const r of resources) {
     snippet(r.caption);
+    if (placed.has(r.id)) snippet(r.note);
     for (const row of r.table?.model.rows ?? []) for (const c of row) snippet(c.content);
   }
   const translate = { table, grade: settings.grade, report };
@@ -124,6 +130,8 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     settings, table, translate, pager, math, numbers, resolved,
     resources: new Map(resources.map((r) => [r.id, r])), resourceList: resources, headingTitles,
     citedCaptions: cited?.captions ?? new Map(),
+    citedNotes: cited?.notes ?? new Map(),
+    fieldNumbers: formNumberStyle(config.pdfGeneration?.forms, lang),
     chapter: { index: 0, headingNumbers: [], notes: new Map(), defs: new Map() },
     warn,
   };

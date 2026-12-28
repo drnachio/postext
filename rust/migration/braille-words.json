@@ -1,0 +1,1870 @@
+{
+ "resources": [
+  {
+   "id": "map",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "altText": "Roads",
+   "caption": "A map of *old* :chip[Key **bold**]{style=\"key\"} roads",
+   "note": "Source: **INE**, :chip[2020]{style=\"key\"}, [@ann] and $x^2$."
+  },
+  {
+   "id": "plan",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "note": "Only a note."
+  },
+  {
+   "id": "plain",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "caption": "No note",
+   "altText": "Trees"
+  },
+  {
+   "id": "tab",
+   "typeId": "table",
+   "kind": "table",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "caption": "Values",
+   "note": "A :ref{id=\"map\"} and *more*.",
+   "table": {
+    "model": {
+     "headerRowCount": 1,
+     "rows": [
+      [
+       {
+        "content": "Name"
+       },
+       {
+        "content": "The **big** :chip[Head]{style=\"key\"} one"
+       }
+      ],
+      [
+       {
+        "content": "A :chip[cell]{style=\"key\"}"
+       },
+       {
+        "content": ":chip[B *it*]"
+       }
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "the words of a chip",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    "The :chip[first word]{style=\"key\"} of the list. A:chip[b]c, :chip[A] :chip[12]."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,THE FIRST WORD OF THE LIST4 ,ABC1 ,A",
+     "#AB4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "emphasis",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    "*An italic :chip[chip **both**] here* and **bold :chip[x y]** :chip[plain *it* `co*de` ~~old~~ x^2^ H~2~O]."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  .7,AN ITALIC CHIP ^1BOTH HERE.' AND",
+     "^1BOLD ^1X ^1Y PLAIN .1IT CO\"9DE OLD X#B",
+     ",H#B,O4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "written text",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":chip[$x^2$] :chip[a \\] b] :chip[:ref{id=\"map\"}] :chip[@ann] :chip[a -- b \"q\" \\*n\\*] :chip[\\$5 $6$] :chip[\\u00FC\\u5B57]."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  @SX@5#B@S A .> B 3REF_<ID\"70MAP0_>",
+     "@AANN A -- B 8Q0 \"9N\"9 @S#E @S#F@S",
+     "_*U#JJ,,FC_*,'U#E,B#EG4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "chips without words",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A :chip[ ]{style=\"key\"} b :chip[]{style=\"key\"} c :chip[  a   b  ] d."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A B 3CHIP.<.>_<STYLE\"70KEY0_> C A B",
+     "D4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "fields",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A :chip[ ]{field=\"pos.qty\"} b :chip[ ]{field=\"q\" tooltip=\"Quantity here\"} c :chip[1200.5]{field=\"p\" format=\"currency\" tooltip=\"Price\"} d :chip[**w** x]{field=\"t\"} *:chip[-3]{field=\"r\" format=\"integer\"}* :chip[0,5]{field=\"s\" format=\"percent\"} :chip[ ]{field=\"u\" tooltip=\" \"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A POS4QTY B ,QUANTITY HERE C ,PRICE3",
+     "@E #A1BJJ4EJ D ^1W X -.1#C #J1E U4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "fields in Spanish",
+   "lang": "es",
+   "config": {
+    "locale": "es",
+    "pdfGeneration": {
+     "forms": {
+      "currency": "EUR",
+      "currencyBefore": false
+     }
+    }
+   },
+   "chapters": [
+    "A :chip[ ]{field=\"pos.qty\"} b :chip[ ]{field=\"q\" tooltip=\"Quantity here\"} c :chip[1200.5]{field=\"p\" format=\"currency\" tooltip=\"Price\"} d :chip[**w** x]{field=\"t\"} *:chip[-3]{field=\"r\" format=\"integer\"}* :chip[0,5]{field=\"s\" format=\"percent\"} :chip[ ]{field=\"u\" tooltip=\" \"}."
+   ],
+   "pages": [
+    [
+     "                 .BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  .A POS'QTY B .QUANTITY HERE C .PRICE3",
+     "#A'BJJ1EJ .E.U.R D W X -#C #J1E U'",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "headings",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    "# One :chip[Key]{style=\"key\"}\n\n## :chip[Two] *more*\n\nText.\n\n### :chip[Three]\n\nEnd."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "               ,ONE ,KEY",
+     "",
+     "    ,TWO .1MORE",
+     "  ,TEXT4",
+     "",
+     "      ,THREE",
+     "  ,END4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "lists, quotations and boxes",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "- An :chip[item] here\n  1. :chip[Sub]\n- [x] :chip[Done]\n\n> A :chip[quote]\n\n:::callout{title=\"Box :chip[t *i*]\"}\nIn :chip[box].\n:::\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "_4 ,AN ITEM HERE",
+     "  #A4 ,SUB",
+     ".<X.> ,DONE",
+     "",
+     "  ,A QUOTE",
+     "",
+     "7777777777777777777777777777777777777777",
+     "    ,BOX T .1I",
+     "  ,IN BOX4",
+     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "cells",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "| A :chip[h] | **B** |\n|---|---|\n| :chip[1] | 2 |\n\nThen\n\n| A | B :chip[h *i*] |\n|---|---|\n| :chip[1] | 2 |\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "#A",
+     "  \"9\"9,B\"9\"93 #B",
+     "",
+     "  ,THEN",
+     "",
+     "#A",
+     "  ,B H .1I3 #B",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "cells of a list",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "braille": {
+     "cellsPerLine": 16
+    }
+   },
+   "chapters": [
+    "| Name :chip[h] | **Bold** one |\n|---|---|\n| :chip[first] thing | A long cell |\n| Second | :chip[*it*] |\n"
+   ],
+   "pages": [
+    [
+     "     ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "              #A"
+    ],
+    [
+     "FIRST THING",
+     "  \"9\"9,BOLD\"9\"9",
+     "    ONE3 ,A LONG",
+     "    CELL",
+     ",SECOND",
+     "  \"9\"9,BOLD\"9\"9",
+     "    ONE3 .1IT",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "              #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "captions and their notes",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\nOne.\n\n::resource{id=\"map\"}\n\n::resource{id=\"plan\"}\n\n::resource{id=\"tab\"}\n\n::resource{id=\"plain\"}\n\nTwo."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF .1OLD",
+     "    ,KEY ^1BOLD ROADS4 ,ROADS@.>",
+     "      ,SOURCE3 ^1,,INE1 #BJBJ1 \"<,ANN1",
+     "    #BJBJ\"> AND _% X^2 _:4",
+     "",
+     "      @.<,FIGURE #B@.>",
+     "      ,ONLY A NOTE4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,A ,FIG4 #A AND .1MORE4",
+     ",A CELL",
+     "  ,THE ^1BIG ,HEAD ONE3 ,B .1IT",
+     "",
+     "      @.<,FIGURE #C3 ,NO NOTE4 ,TREES@.>",
+     "",
+     "  ,TWO4",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,M4 \"<#BJBJ\">4 .1,SALT4",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "captions and their notes in grade 2",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ],
+    "braille": {
+     "grade": 2
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\nOne.\n\n::resource{id=\"map\"}\n\n::resource{id=\"plan\"}\n\n::resource{id=\"tab\"}\n\n::resource{id=\"plain\"}\n\nTwo."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP ( .1OLD ,KEY",
+     "    ^1BOLD ROADS4 ,ROADS@.>",
+     "      ,SOURCE3 ^1,,INE1 #BJBJ1 \"<,ANN1",
+     "    #BJBJ\"> & _% X^2 _:4",
+     "",
+     "      @.<,FIGURE #B@.>",
+     "      ,ONLY A NOTE4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,A ,FIG4 #A & .1M4",
+     ",A CELL",
+     "  ,! ^1BIG ,HEAD ONE3 ;,B .1X",
+     "",
+     "      @.<,FIGURE #C3 ,NO NOTE4 ,TREES@.>",
+     "",
+     "  ,TWO4",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ;,M4 \"<#BJBJ\">4 .1,SALT4",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "captions and their notes with notes of works",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ],
+    "citations": {
+     "style": "chicago-notes-bibliography"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\nOne.\n\n::resource{id=\"map\"}\n\n::resource{id=\"plan\"}\n\n::resource{id=\"tab\"}\n\n::resource{id=\"plain\"}\n\nTwo."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF .1OLD",
+     "    ,KEY ^1BOLD ROADS4 ,ROADS@.>",
+     "      ,SOURCE3 ^1,,INE1 #BJBJ1 ,MARY",
+     "    ,ANN1 .1,SALT \"<#BJBJ\">4 AND _% X^2",
+     "    _:4",
+     "",
+     "      @.<,FIGURE #B@.>",
+     "      ,ONLY A NOTE4",
+     "",
+     "    ,TABLE #A3 ,VALUES",
+     "      ,A ,FIG4 #A AND .1MORE4",
+     ",A CELL",
+     "  ,THE ^1BIG ,HEAD ONE3 ,B .1IT",
+     "",
+     "      @.<,FIGURE #C3 ,NO NOTE4 ,TREES@.>",
+     "",
+     "  ,TWO4",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,MARY4 .1,SALT4 #BJBJ4",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "notes in order",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "One[^n].\n\n:::verse\nA line[^v] here\nwith :chip[a **b**] and[^n]\nx[^w] *it*\n:::\n\nEnd[^z] :chip[k][^n].\n\n[^n]: A :chip[note].\n\n[^v]: Verse.\n\n[^w]: W.\n\n[^z]: Z.\n",
+    "Next[^n].\n\n:::verse\nLine[^m]\n:::\n\n[^n]: N.\n\n[^m]: M.\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE\"<#A\">4",
+     "",
+     ",A LINE\"<#B\"> HERE",
+     "WITH A B AND\"<#A\">",
+     "X\"<#C\"> IT",
+     "",
+     "  ,END\"<#D\"> K\"<#A\">4",
+     "",
+     "------",
+     "\"<#A\"> ,A NOTE4",
+     "\"<#B\"> ,VERSE4",
+     "\"<#C\"> ,W4",
+     "\"<#D\"> ,Z4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "  ,NEXT\"<#A\">4",
+     "",
+     ",LINE\"<#B\">",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "\"<#B\"> ,M4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "notes and works in verse",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "chicago-notes-bibliography"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n:::\nOne[^n].\n\n:::verse\nTwo[@ann]\nThree[^v]\n:::\n\n[^n]: N.\n\n[^v]: See [@ann].\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE\"<#A\">4",
+     "",
+     ",TWO\"<#B\">",
+     ",THREE\"<#C\">",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,MARY4 .1,SALT4 #BJBJ4",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "\"<#B\"> ,MARY ,ANN1 .1,SALT \"<#BJBJ\">4",
+     "\"<#C\"> ,SEE ,ANN1 .1,SALT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "notes in half lines",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::verse\nOne[^a] || two :chip[b]\nThree || four[^b]\n:::\n\n[^a]: A.\n\n[^b]: B.\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     ",ONE\"<#A\"> TWO B",
+     ",THREE FOUR\"<#B\">",
+     "",
+     "------",
+     "\"<#A\"> ,A4",
+     "\"<#B\"> ,B4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "right to left",
+   "lang": "ar",
+   "config": {
+    "locale": "ar",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    "هذا :chip[مفتاح **غامق** 12]{style=\"key\"} في النص :chip[Enter] ثم 5.\n\n:::verse\nقفا[^n] نبك || من ذكرى :chip[حبيب]\n:::\n\n[^n]: حاشية :chip[Key].\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ^1 #AB ,ENTER #E4",
+     "",
+     "\"<#A\">",
+     "",
+     "------",
+     "\"<#A\"> ,KEY4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"ه\" ×1, \"ذ\" ×2, \"ا\" ×6, \"م\" ×4, \"ف\" ×3, \"ت\" ×1, \"ح\" ×3, \"غ\" ×1, \"ق\" ×2, \"ي\" ×3, \"ل\" ×1, \"ن\" ×3, …"
+   ]
+  },
+  {
+   "name": "both directions",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "He said :rtl[שלום :chip[עולם *x*] y] and :ltr[ab :chip[cd]] :mark[m :chip[n] *o*] [li :chip[nk] z](http://a.b)."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,HE SAID .1X Y AND AB CD M N .1O LI NK",
+     "Z4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"ש\" ×1, \"ל\" ×2, \"ו\" ×2, \"ם\" ×2, \"ע\" ×1"
+   ]
+  },
+  {
+   "name": "numbers of the code",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "```js {#lst}\nconst a = 1; // <1>\nb(); // <2>\nc(); // <2>\n```\n\n1. First\n2. Second :conum[1]\n\nSee :conum[2] and :conum[1]{of=\"lst\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "CONST A \"7 #A2 _/_/ @<#A@>",
+     "B\"<\">2 _/_/ @<#B@>",
+     "C\"<\">2 _/_/ @<#B@>",
+     "",
+     "#A4 ,FIRST",
+     "#B4 ,SECOND #A",
+     "",
+     "  ,SEE #B AND #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "lines of the code",
+   "lang": "es",
+   "config": {
+    "locale": "es",
+    "codeStyle": {
+     "callouts": {
+      "enabled": true,
+      "show": "lines"
+     }
+    }
+   },
+   "chapters": [
+    "```js {#lst}\nconst a = 1; // <1>\nb(); // <2>\nc(); // <2>\n```\n\n1. First\n2. Second\n\nSee :conum[2] and :conum[1]{of=\"lst\"}."
+   ],
+   "pages": [
+    [
+     "                 .BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "CONST A \"7 #A2",
+     "B<>2",
+     "C<>2",
+     "",
+     "#A' .FIRST",
+     "#B' .SECOND",
+     "",
+     "  .SEE L/NEAS #B--#C AND L/NEA #A'",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.borrowedSign: Signs the es code lacks were written with their UEB sign: \"=\" ×1"
+   ]
+  },
+  {
+   "name": "numbers in parentheses",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "codeStyle": {
+     "callouts": {
+      "enabled": true,
+      "glyph": "circled",
+      "list": {
+       "glyph": "parenthesised"
+      }
+     }
+    }
+   },
+   "chapters": [
+    "```js {#lst}\nconst a = 1; // <1>\nb(); // <2>\nc(); // <2>\n```\n\nSee :conum[2]."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "CONST A \"7 #A2",
+     "B\"<\">2",
+     "C\"<\">2",
+     "",
+     "  ,SEE \"<#B\">4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "numbers of the code everywhere",
+   "lang": "de",
+   "config": {
+    "locale": "de",
+    "codeStyle": {
+     "callouts": {
+      "enabled": true,
+      "show": "lines"
+     }
+    }
+   },
+   "chapters": [
+    "```js {#lst}\nconst a = 1; // <1>\nb(); // <2>\nc(); // <2>\n```\n\n# H :conum[1]\n\nSee[^a] :conum[1].\n\n[^a]: At :conum[2].\n\n:::verse\nv :conum[2]\n:::\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "CONST A \"7 #A2",
+     "B\"<\">2",
+     "C\"<\">2",
+     "",
+     "              ,H ,ZEILE #A",
+     "",
+     "  ,SEE\"<#A\"> ,ZEILE #A4",
+     "",
+     "V ,ZEILEN #B,-#C",
+     "",
+     "------",
+     "\"<#A\"> ,AT ,ZEILEN #B,-#C4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "grade 2",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "braille": {
+     "grade": 2
+    }
+   },
+   "chapters": [
+    "The :chip[the] and :chip[a **the** b] :chip[you]s."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,! ! & A ^1! ;B YOUS4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "underline and quotation marks",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "bodyText": {
+     "plusUnderline": true
+    },
+    "typography": {
+     "quotes": true
+    }
+   },
+   "chapters": [
+    "A ++u++ :chip[++v++ w] \"x :chip[\"b\"] y\"."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A U V W 8X 8B0 Y04",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "none of them",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "chipStyles": [
+     {
+      "id": "key",
+      "bold": true
+     }
+    ]
+   },
+   "chapters": [
+    "# Title\n\nText *with* a note[^n].\n\n:::verse\nA *line*\n:::\n\n::resource{id=\"plain\"}\n\n[^n]: N.\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                 ,TITLE",
+     "",
+     "  ,TEXT .1WITH A NOTE\"<#A\">4",
+     "",
+     ",A LINE",
+     "",
+     "      @.<,FIGURE #A4A3 ,NO NOTE4",
+     "    ,TREES@.>",
+     "",
+     "------",
+     "\"<#A\"> ,N4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  }
+ ]
+}

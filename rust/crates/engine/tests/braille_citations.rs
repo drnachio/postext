@@ -85,10 +85,9 @@ fn a_character_that_shows_nothing_is_named_by_its_code() {
 }
 
 #[test]
-fn a_poem_writes_the_notes_of_its_citations_only() {
+fn a_poem_writes_its_own_notes_and_those_of_its_citations() {
     let poem = ":::verse\nOne[^n]\nTwo[@ann]\n:::\n\n[^n]: Three.";
     let out = text(poem, json!({"citations":{"style":"chicago-notes-bibliography","bibliography":{"auto":false}}}));
-    let line = cells("(1) Mary Ann");
-    assert!(out.starts_with(&format!("{} {}", cells("One"), cells("Two(1)"))) && out.contains(&line), "{out}");
-    assert!(!out.contains(&cells("Three")), "{out}");
+    assert!(out.starts_with(&format!("{} {}", cells("One(1)"), cells("Two(2)"))), "{out}");
+    assert!(out.contains(&format!("{} {}", cells("(1) Three."), cells("(2) Mary Ann"))), "{out}");
 }

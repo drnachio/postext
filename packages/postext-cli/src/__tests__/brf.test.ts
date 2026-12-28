@@ -56,4 +56,14 @@ describe('postext brf', () => {
     expect(brf).toContain('    ,REF');
     expect(brf).toContain(',ANN1 ,M4 "<#BJBJ">4');
   }, 60_000);
+  it('writes the words of a chip and the notes of a verse', () => {
+    const dir = book();
+    writeFileSync(join(dir, 'verse.md'), 'A :chip[key **word**].\n\n:::verse\nOne[^n]\n:::\n\n[^n]: Two.\n');
+    const r = run(['brf', 'verse.md', '-o', 'verse.brf', '--offline', '--json'], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).not.toContain('braille.');
+    const brf = readFileSync(join(dir, 'verse.brf'), 'latin1');
+    expect(brf).toContain('  ,A KEY ^1WORD4\r\n\r\n,ONE"<#A">');
+    expect(brf).toContain('"<#A"> ,TWO4');
+  }, 60_000);
 });
