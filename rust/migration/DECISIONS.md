@@ -12840,7 +12840,7 @@ the words of a reference in small letters.
 **More kept differences.** The words of a syntax error, the page of a finding that 1.x gives without one, and a resource without a type, which
 the native engine refuses.
 
-**Still open.** The attribute `{breaks="…"}` is not read. One photo in a frame is made smaller than it needs to be. When the room is an exact
+**Still open.** One photo in a frame is made smaller than it needs to be. When the room is an exact
 number of millimetres, the last bit of the sum decides the advice in both engines. A figure inside a long box stays in it, and 1.x takes it
 out.
 
@@ -12971,3 +12971,58 @@ with other values in the tree and 11 differ because of 1.x; before, none had the
 of 1.x, from 17, and 4 differ in more than values of the tree. 2,285 older composed cases did not change. After four edits each, the composed
 cases equal fresh ones. In 28 runs of 200 random chapters five edits leave an old value in the tree; the same five are there without these
 changes.
+
+## 472. A paragraph keeps the lines that it gives
+
+Status: accepted (2026-12-28), #2798.
+
+**Problem.** A converter can write where the lines of a paragraph end: `{breaks="28,61-"}`. A number is a place in the text, in UTF-16 units. A `-` cuts a word there and prints a hyphen. A line can have a hash of its text: `28:a1b2c3`. 1.x keeps these lines. The native engine removed the attribute and divided the paragraph as any other.
+
+**Decision.** The native engine keeps the lines as 1.x does.
+
+**Rules.**
+
+- The attribute is read at the end of a paragraph only. If its value has an error, it is printed as text. In list items, quotations, cells and verse it is also printed as text. A footnote does not use it.
+- The hash belongs to each line. There is no separate `breaksHash` attribute.
+- The lines are kept from the first one on. The first line whose hash or place does not fit ends the list. The words after it are divided as normal text.
+- A place does not fit when it is out of order, outside the text, inside a word without `-`, or beside a space with `-`.
+- A forced break in the paragraph cancels all given lines.
+- Each line is set whole and then justified to its own measure. Tracking helps up to `maxJustifyTracking`. A line that is still too loose is left ragged.
+- A line that is too wide starts at the start of its measure in every alignment, and leaves the column at its end. In right-to-left text it starts at the right and leaves at the left. The engine gives no overflow finding for it, because the author chose its width.
+- An opening bracket at the start of a given line does not move the line into the indent.
+- The engine does not make such a paragraph tighter to save a short last line.
+- When the paragraph goes on in another column, page, box or linked frame, the lines still to set are kept. Beside a frame that pushes the text away they are not, as in 1.x.
+- The hyphen is painted only. It is not in the text of the PDF, in HTML, in a copy or under the pointer. The document tree marks its line with `givenBreakHyphen`.
+- Reflowable HTML, EPUB, Word, JATS, braille and reflowed IDML ignore the attribute.
+- The space between an ideograph and a Latin word is not a word space when a line before a forced break or a given line is justified.
+- In the document tree of a right-to-left page, a space without width stays after its word.
+
+**Kept from 1.x, but it looks wrong.** With a drop cap, the places count from the letter after the initial. Places written for the whole paragraph normally do not fit, and the paragraph is divided as normal text.
+
+**Not copied.**
+
+- When a justified line is too wide even without spaces, 1.x lets its words overlap. The native engine sets them side by side.
+- In columns of two widths, 1.x can move a paragraph to the wide column and leave its lines at the narrow measure, or the other way round.
+- 1.x prints given lines over a frame that pushes the text at the left.
+- 1.x can cut an emoji in two halves.
+- 1.x gives a line a source place one unit late when a written hyphen follows the given one.
+- After small capitals, 1.x prints a smaller hyphen. The native hyphen has the size of any other hyphen.
+
+**Still different.**
+
+- The source range of a box, a frame or a note ends after the attribute. In 1.x it ends before it.
+- With extra spaces around the attribute, the source end of the last line is 1 or 2 units away.
+- An underline or a strike also covers the hyphen.
+- In a justified Arabic line with tracking, digits can stand up to 2.4 pt from their place in 1.x.
+
+None of these changes where a line ends.
+
+**Shared kernels.** The parser leaves the attribute in the text of the paragraph, and the engine reads it there. No kernel, dependency or public function changed.
+
+**Checked.**
+
+- 135 cases are stored with the values of 1.x: 39 in `chapter-rules.json` and 96 in `tree/breaks-sample.json`.
+- 1,450 random documents in Latin, Arabic and Japanese were compared with 1.x, after a first set of 185. In 105 of the 1,450 the attribute adds a difference. All were sorted by class, and the classes are the ones above, a rounding tie, or small differences in the tree that move no line.
+- 503 public chapters and 1,450 random documents without the attribute give the same bytes as before.
+- After random edits, a document always has the pages of a new composition.
+- The text taken from 150 PDF files has no given hyphen in it. Only text that runs off the page is lost, and 1.x loses the same.

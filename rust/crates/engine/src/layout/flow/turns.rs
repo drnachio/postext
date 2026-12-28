@@ -460,7 +460,8 @@ impl<'a> Turns<'a> {
             let tracked = placed.tightened.unwrap_or(0.) != 0.;
             let mut set = |shorten| -> Result<Paragraph> {
                 let mut p = placed.clone();
-                fixed::rest(self.worker, base, &base.style, &mut p, (first, shorten), &rows.measures(&width))?;
+                let cut = fixed::Cut { line: first, shorten, given: true };
+                fixed::rest(self.worker, base, &base.style, &mut p, cut, &rows.measures(&width))?;
                 Ok(p)
             };
             // Its placed lines cannot take the letters that the others need.

@@ -173,6 +173,7 @@ impl Builder {
             jumps: self.jumps.into(),
             expansions: Default::default(),
             label: 0,
+            given: None,
             spans: self.spans.into(),
         }
     }
@@ -276,6 +277,7 @@ impl Text {
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text.label = self.label;
+        text.given.clone_from(&self.given);
         text
     }
 
@@ -370,6 +372,7 @@ impl Text {
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text.label = self.label;
+        text.given.clone_from(&self.given);
         text
     }
     pub(crate) fn display_math(tex: &str, length: usize, enabled: bool) -> Self {
@@ -407,6 +410,7 @@ impl Text {
             spans.insert(0, first);
         }
         text.spans = spans.into();
+        text.given = None;
         text
     }
 
@@ -586,6 +590,7 @@ impl Text {
         text.set_map(projection.into_iter());
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
+        text.given.clone_from(&self.given);
         text
     }
 }
@@ -619,6 +624,7 @@ impl Text {
                 jumps,
                 expansions: self.expansions.clone(),
                 label: self.label.saturating_sub(start),
+                given: self.given_from(start).map(Into::into),
                 spans,
             },
             skip,
@@ -667,6 +673,7 @@ impl Text {
                 jumps,
                 expansions: self.expansions.clone(),
                 label: self.label.saturating_sub(start).min(units),
+                given: None,
                 spans,
             };
             out.push(Fragment { text, start, spans: span });
@@ -866,6 +873,8 @@ impl Text {
                 jumps: jumps.into(),
                 expansions: self.expansions.clone(),
                 label: 0,
+                // 1.x counts the places from the letter after the initial.
+                given: self.given.clone(),
             },
             indices,
         ))

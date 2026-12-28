@@ -30,7 +30,7 @@ pub(in crate::layout) use routes::Routes;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
-pub(super) use trials::{rest, tail};
+pub(super) use trials::{Cut, rest, tail};
 
 /// Where the sheet of a spread folds, on one of its pages.
 pub(super) fn fold(styles: &crate::Styles, page: &crate::Page) -> Option<crate::layout::labels::Fold> {

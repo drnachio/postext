@@ -727,14 +727,14 @@ pub(super) fn write(
         space.set("labelTab", true);
     }
     callouts(&mut out, sheet, f, line);
-    pens.resize(out.len(), f64::INFINITY);
+    // The number of a code line comes after its text, piece by piece.
+    pens.extend((pens.len()..out.len()).map(|n| 1e9 + n as f64));
     let mut order: Vec<_> = (0..out.len()).collect();
     if line.runs.iter().any(|r| r.level > 0) || sheet.axes.0[0] < 0. {
-        order.sort_by(|&a, &b| pens[a].total_cmp(&pens[b]));
-        // The page is mirrored: its lines are painted from their start.
-        if sheet.axes.0[0] < 0. {
-            order.reverse();
-        }
+        // A mirrored page paints its lines from their start. A space that has
+        // no room left stays after its word.
+        let mirrored = sheet.axes.0[0] < 0.;
+        order.sort_by(|&a, &b| if mirrored { pens[b].total_cmp(&pens[a]) } else { pens[a].total_cmp(&pens[b]) });
     }
     let same = order.iter().enumerate().all(|(i, &n)| i == n);
     (out.into_iter().map(Value::from).collect(), (!same).then_some(order))

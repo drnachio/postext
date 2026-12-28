@@ -315,7 +315,10 @@ impl Trials<'_, '_> {
                     if cut == 0 {
                         *paragraph = record.reflow(self.worker, &item.style, &m)?;
                     } else {
-                        super::trials::tail(self.worker, record, &item.style, paragraph, cut, &m)?;
+                        // 1.x cuts the text itself here, and the words after
+                        // the cut keep no line.
+                        let cut = super::Cut { line: cut, shorten: false, given: false };
+                        super::rest(self.worker, record, &item.style, paragraph, cut, &m)?;
                     }
                     // An RTL indent moves the logical leading edge. A mask at
                     // the physical left also moves the native line origin.

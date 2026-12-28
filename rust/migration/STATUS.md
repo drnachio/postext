@@ -207,6 +207,7 @@ mention a difference in passing may be missing here. Before the default changes,
 | Lines of Chinese, Japanese and Korean: marks that hang and words that stay whole | [469](DECISIONS.md#469-characters-measured-one-by-one-are-painted-one-by-one-and-a-mark-that-hangs-is-outside-the-line) |
 | Painted letters, vertical text, designs in several scripts and citation styles | [470](DECISIONS.md#470-every-public-chapter-that-differs-has-its-cause-and-painted-letters-are-compared-too) |
 | Holes that keep boxes, titles and tables away, and stories that jump with templates, spreads and modules | [471](DECISIONS.md#471-blocks-keep-clear-of-holes-and-jumps-templates-spreads-and-modules-go-on-together) |
+| Lines that a paragraph gives with `{breaks="…"}` | [472](DECISIONS.md#472-a-paragraph-keeps-the-lines-that-it-gives) |
 | Text, marks and sections | 327, 328, 337, 345, 346, 347, 349, [407](DECISIONS.md#407-justified-texts-of-a-design) |
 | Notes, indexes, tables and boxes | 330, 331, 338, 340, 342 |
 | Figures, holes in the leaves and columns | 336, 341, 343, 344, [348](DECISIONS.md#348--holes-through-the-leaves-2688), [404](DECISIONS.md#404-give-a-figure-the-place-its-author-asks-for), [405](DECISIONS.md#405-figures-around-openers-page-wide-boxes-and-closing-columns) |

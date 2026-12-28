@@ -227,6 +227,8 @@ pub struct Text {
     /// comma or middle dot. The mark belongs to the number: a numeral that
     /// opens the title does not close it up.
     pub(crate) label: usize,
+    /// Where the paragraph says that its lines end.
+    pub(crate) given: Option<Arc<super::given::Given>>,
 }
 
 impl Text {
@@ -363,6 +365,7 @@ impl Text {
             jumps: Arc::default(),
             expansions: Arc::default(),
             label: 0,
+            given: None,
         }
     }
 }

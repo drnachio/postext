@@ -626,17 +626,26 @@ pub(in crate::layout::flow) fn tail(
     cut: usize,
     measures: &Measures<'_>,
 ) -> Result<()> {
-    rest(worker, record, base, paragraph, (cut, false), measures)
+    rest(worker, record, base, paragraph, Cut { line: cut, shorten: false, given: true }, measures)
 }
 
-/// With `shorten` the lines after the cut take up a short last one, as those
-/// of a whole paragraph do.
+/// Where a paragraph goes on in another measure.
+#[derive(Clone, Copy)]
+pub(in crate::layout::flow) struct Cut {
+    pub line: usize,
+    /// The lines after the cut take up a short last one, as those of a whole
+    /// paragraph do.
+    pub shorten: bool,
+    /// They still end where the paragraph says.
+    pub given: bool,
+}
+
 pub(in crate::layout::flow) fn rest(
     worker: &mut Composer,
     record: &crate::layout::Measured,
     base: &crate::ParagraphStyle,
     paragraph: &mut crate::Paragraph,
-    (cut, shorten): (usize, bool),
+    Cut { line: cut, shorten, given }: Cut,
     measures: &Measures<'_>,
 ) -> Result<()> {
     use crate::Error;
@@ -658,7 +667,10 @@ pub(in crate::layout::flow) fn rest(
     // The 1.x exchange always uses word spans after a forced text cut
     // beside a mask, even after the story resumes in an open measure.
     let resumed_wrap = first.resumed_wrap || !measures.indents.is_empty();
-    let (tail, drop_spans) = record.text.remainder(start)?;
+    let (mut tail, drop_spans) = record.text.remainder(start)?;
+    if !given {
+        tail = tail.unpinned();
+    }
     let mut style = base.clone();
     // The leading lines are already placed. A runt in the
     // suffix cannot change their tracking or their first indent.

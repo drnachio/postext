@@ -15,7 +15,7 @@ use postext_parse::utf16::utf16_len;
 use std::ops::Range;
 use whole::Within;
 
-fn units(s: &str) -> usize {
+pub(super) fn units(s: &str) -> usize {
     utf16_len(s.as_bytes()) as usize
 }
 
@@ -81,6 +81,16 @@ pub(super) fn read_lines(
     };
     let quote = matches!(item.kind, BlockKind::Quote);
     let list = matches!(item.kind, BlockKind::ListItem(..));
+    let mut raw = raw;
+    let mut given = None;
+    if item.kind == BlockKind::Paragraph
+        && !(item.verse || snippet || opts.balloon)
+        && let Some((words, value, lines)) = super::given::split(raw, offset)
+    {
+        item.attrs.insert("breaks".to_owned(), value.to_owned());
+        raw = words;
+        given = Some(lines);
+    }
     let kept = opts.config["bodyText"]["hardLineBreaks"] != false;
     let mut builder = Builder::new(raw.len());
     let mut annotations = vec![];
@@ -159,14 +169,6 @@ pub(super) fn read_lines(
                 None => builder.plain(between, at),
             }
         }
-        if t.ends_with('}')
-            && let Some((words, blob)) = t[..t.len() - 1].rsplit_once(" {")
-            && blob.contains("breaks")
-            && let Some(value) = attrs(blob).remove("breaks")
-        {
-            item.attrs.insert("breaks".to_owned(), value);
-            t = words.trim_end();
-        }
         if let Some(j) = &mut joined {
             j.lines.push(j.units);
             j.push(t, begin);
@@ -197,6 +199,7 @@ pub(super) fn read_lines(
         }
     }
     item.text = builder.finish_inline();
+    item.text.given = given.map(Into::into);
     item.annotations = annotations.into();
 }
 

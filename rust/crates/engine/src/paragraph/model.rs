@@ -285,6 +285,7 @@ impl Line {
             hard_hyphen: false,
             inserted_hyphen: false,
             repeated_hyphen: false,
+            given_hyphen: false,
             last: true,
             overfull: false,
             number_overflow: false,
@@ -394,6 +395,9 @@ pub struct Line {
     /// Its first hyphen repeats the one that ends the line before, and is
     /// no part of the text.
     pub repeated_hyphen: bool,
+    /// Its last hyphen stands where the paragraph says, and is no part of
+    /// the text.
+    pub(crate) given_hyphen: bool,
     /// This is the end of the paragraph or of a forced line.
     pub last: bool,
     /// The line remains wider than the measure.
@@ -451,6 +455,7 @@ impl Line {
             hard_hyphen: false,
             inserted_hyphen: false,
             repeated_hyphen: false,
+            given_hyphen: false,
             last: true,
             overfull: false,
             ..self.clone()

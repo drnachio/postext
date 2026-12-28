@@ -464,6 +464,36 @@ impl Ink {
         Ok(out)
     }
 
+    /// The pieces of a line that cuts its last word where the paragraph
+    /// says, with the hyphen. An object is not cut.
+    fn divided(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, pieces: &[Piece]) -> Result<Option<Vec<Piece>>> {
+        let Some(at) = pieces.iter().rposition(|p| !p.space) else { return Ok(None) };
+        let last = &pieces[at];
+        let code = ctx.input.example(last.units.start).is_some();
+        if last.hyphen || ctx.input.fixed(last.units.start) && !code {
+            return Ok(None);
+        }
+        let mut mark = Piece::new(last.units.end..last.units.end, last.slot, last.level, false, 0.);
+        mark.hyphen = true;
+        mark.rotation = u8::from(ctx.style.writing.vertical());
+        mark.width = self.measure(worker, ctx, &mark)?;
+        let mut out = pieces[..=at].to_vec();
+        // A character in a cell of its own, or in a frame, has no letters
+        // beside it.
+        let cell = last.combined || last.form != Form::Ordinary || last.rotation != mark.rotation;
+        let units = &ctx.input.units[last.units.clone()];
+        let wide = |&u: &u16| postext_measure::cjk::classes::is_cjk_code_point(u32::from(u), false);
+        out[at].hyphen = !(code || cell || units.last().is_some_and(wide));
+        // The dot of `l·l` stays before a hyphen that the paragraph gives.
+        out[at].hyphen &= !out[at].replaces_dot(ctx.input);
+        if out[at].hyphen {
+            out[at].width += mark.width;
+        } else {
+            out.push(mark);
+        }
+        Ok(Some(out))
+    }
+
     pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
         let filled;
         // The pieces of a line of verse live here once they are resized.
@@ -473,8 +503,22 @@ impl Ink {
             spec.natural = filled.iter().map(|p| p.width).sum();
             spec.pieces = &filled;
         }
+        let ended;
+        if let Some(given) = self.close.and_then(|c| c.given).filter(|_| spec.last) {
+            spec.width = given.width;
+            spec.indent = given.indent;
+            spec.last = given.last;
+            if given.hyphen
+                && let Some(pieces) = self.divided(worker, ctx, spec.pieces)?
+            {
+                ended = pieces;
+                spec.pieces = &ended;
+                spec.natural = ended.iter().map(|p| p.width).sum();
+                spec.hyphenated = true;
+            }
+        }
         let closed;
-        if spec.last
+        if (spec.last || self.close.is_some_and(|c| c.given.is_some()))
             && let Some(close) = &mut self.close
             && let Some(pieces) = close.apply(ctx, &mut spec)
         {
@@ -521,13 +565,14 @@ impl Ink {
             plain.end = ctx.input.map[end] as usize;
         }
         let mut source = ctx.text.original_range(plain.clone()).ok_or(Error::InvalidPosition)?;
+        let words = ctx.text.given.as_ref().map_or(ctx.length, |g| g.end.min(ctx.length));
         if plain.start == 0 {
             source.start = 0
         } else if let Some(at) = ctx.text.escape_at(plain.start) {
             source.start = source.start.min(at);
         }
         if plain.end == ctx.text.units() {
-            source.end = ctx.length
+            source.end = words
         } else if let Some(at) = ctx.text.escape_at(plain.end) {
             source.end = source.end.max(at).min(ctx.length);
         } else if let Some(next) = ctx.text.original(plain.end) {
@@ -994,7 +1039,10 @@ impl Ink {
         } else {
             spec.width - (pen - hang)
         };
-        let alignment = align.offset(rtl, slack) - ahead;
+        // A line that the paragraph gives keeps its start when it is too wide.
+        let given = self.close.is_some_and(|c| c.given.is_some());
+        let from = if given && slack < 0. { Alignment::Start } else { align };
+        let alignment = from.offset(rtl, slack) - ahead;
         let mut long: Vec<u32> = vec![];
         for (p, at) in spec.pieces.iter().zip(&offsets).filter(|(p, _)| !p.kashida.is_empty()) {
             long.extend(p.kashida.iter().enumerate().map(|(k, &i)| at.1 as u32 + i - k as u32));
@@ -1002,7 +1050,8 @@ impl Ink {
         let kashida = (!long.is_empty()).then(|| long.into());
         // Visual order can differ from the byte order of the string.
         cuts.sort_unstable_by_key(|cut| cut.byte);
-        let over = pen > spec.width + 1e-8;
+        // Its width is the choice of the author, and no word of it is at fault.
+        let over = !given && pen > spec.width + 1e-8;
         let number_overflow = over && super::number::protected(&word);
         let word_overflow = number_overflow
             || (over
@@ -1056,6 +1105,7 @@ impl Ink {
             hard_hyphen: spec.hard,
             inserted_hyphen: last.hyphen,
             repeated_hyphen: first.lead,
+            given_hyphen: false,
             last: spec.last,
             overfull: pen > spec.width + 0.5,
         }))

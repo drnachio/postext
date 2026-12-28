@@ -35,8 +35,10 @@ impl Line {
     /// there are no replacements. For a caret, source mapping, or
     /// glyph lookup always use the original line offsets.
     pub fn accessible_text(&self) -> Cow<'_, str> {
-        if !self.text.contains(['\u{2064}', '\u{e1a0}', '\u{fffc}']) {
-            return Cow::Borrowed(&self.text);
+        // The hyphen that a paragraph gives is no part of its text.
+        let text = if self.given_hyphen { self.text.strip_suffix('-').unwrap_or(&self.text) } else { &*self.text };
+        if !text.contains(['\u{2064}', '\u{e1a0}', '\u{fffc}']) {
+            return Cow::Borrowed(text);
         }
         let mut boxes = self
             .runs
@@ -51,20 +53,20 @@ impl Line {
             })
             .collect::<Vec<_>>();
         if boxes.is_empty() {
-            return Cow::Borrowed(&self.text);
+            return Cow::Borrowed(text);
         }
         boxes.sort_unstable_by_key(|(r, _)| r.start);
-        let mut out = String::with_capacity(self.text.len());
+        let mut out = String::with_capacity(text.len());
         let mut at = 0;
         for (range, name) in boxes {
             if at > range.start || range.is_empty() {
                 continue;
             }
-            out.push_str(&self.text[at..range.start]);
+            out.push_str(&text[at..range.start]);
             out.push_str(&name);
             at = range.end;
         }
-        out.push_str(&self.text[at..]);
+        out.push_str(&text[at..]);
         Cow::Owned(out)
     }
 }

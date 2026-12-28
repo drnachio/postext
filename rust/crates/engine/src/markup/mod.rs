@@ -22,6 +22,7 @@ pub(crate) use extended::{properties as line_attributes, tokens as attribute_tok
 mod figure;
 pub(crate) mod front;
 mod gfm;
+pub(crate) mod given;
 pub(crate) use gfm::{definitions as link_definitions, key as link_label};
 mod inline;
 mod label;

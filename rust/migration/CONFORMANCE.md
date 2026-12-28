@@ -16920,7 +16920,7 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 
 ### Validators on the native outputs (#2448)
 
-Executable built from 96f97bf6ff with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28
+Executable built from 8243a84eb5 with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28
 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS. The layout and some writers have changed since that
 commit: only the recipes that CI checks are newer.
 
@@ -16930,7 +16930,7 @@ JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/valida
 
 The script writes each of the 591 public books that have chapters four times and keeps one line for each book. Run it again to go on. `ONLY`, `EVERY`, `CHECK`, `OFFLINE` and `KEEP` are explained at its head. The full run takes much longer than a minute; eight books take about one.
 
-| Check | Files | Pass, 26 December | Pass, 27 December |
+| Check | Files | Pass, 26 December | Pass, 28 December |
 | --- | ---: | ---: | ---: |
 | PDF/A-2u | 591 | 570 | 590 |
 | PDF/UA-1 | 591 | 540 | 590 |
@@ -16971,11 +16971,20 @@ $bun rust/migration/bidi-publication.ts compare "$out/1.x" "$out/rust"
 
 The specimens are the texts of the 1.x suite `bidiTagging.test.ts`, in Amiri and IBM Plex Sans Arabic, in an English and in an Arabic book. The Hebrew letters are merged into the Arabic face, so that the choice of faces plays no part. They are not the file of the reporter.
 
-On 27 December 2026, after decision 441, the four native files give their paragraphs and cells as written, with the language of each run.
-Poppler finds every right-to-left word outside the vocalised paragraph, and veraPDF accepts PDF/UA-1 and PDF/A-2u. Before that change none
-of the four did ([results of that day](results/validators/bidi.ndjson)). Poppler gives none of the 20 distinct words of the vocalised
-Arabic paragraph as written, from either writer. These readers extract text. No native file has been read in Acrobat or with a screen
-reader: the readers of #2417 had files of 1.x.
+On 28 December 2026 the four native files give their paragraphs and cells as written, with the language of each run. Poppler finds every
+right-to-left word, also those of the vocalised paragraph, and veraPDF accepts PDF/UA-1. The files of 1.x do the same. Two things differ
+([results](results/validators/bidi.ndjson)): the lengthening stroke of Amiri has one entry in the native character map and two in that of
+1.x, and a paragraph with its own language has it on the paragraph in the native tree and on a span of each run in that of 1.x.
+
+The same files were read with the engines of two common readers:
+
+| Engine | Used by | Native against 1.x |
+| --- | --- | --- |
+| PDFKit of macOS 27.2.1 | Preview | The same text. In the Arabic book the number of the caption of the table comes on lines of its own |
+| PDFium 161 | Chrome and Edge | The same text in the English book. In the Arabic book PDFium reads the English paragraph backwards from 1.x and in order from the native file |
+
+Neither engine gives the vocalised Arabic words whole, from either writer. These readers extract text. No native file has been read in
+Acrobat or with a screen reader: the readers of #2417 had files of 1.x.
 
 ### JATS, BITS, PEF and Word
 
@@ -17192,7 +17201,7 @@ Every case that differs was read. Some have more than one cause.
 | Room in whole millimetres | Small 1023, 1193 and 1195 | The room is a whole number, and the last bit of the sum decides if it is rounded down | Neither |
 | `raggedLine` of an exercise | Random exercises 3, 11, 38 and 39 | The range starts at the fence in 1.x and at the text in the native engine | Native |
 | `resourceMoved` | Random long tables 31 | 1.x does not tell of a table that it tried to divide and then moved whole | Native |
-| `{breaks="…"}` | Small 145 | The native engine does not read this attribute yet | 1.x |
+| `{breaks="…"}` | Small 145 | The native engine did not read this attribute. It does since [decision 472](DECISIONS.md#472-a-paragraph-keeps-the-lines-that-it-gives) | Corrected |
 | Size of a photo in a frame | Small 1125 | The native engine reduces the photo to 0.875 where 0.95 fits | 1.x |
 
 126 documents near the corrected rules, 36 kinds of titles and three pairs of an exercise were set with both engines, and 110, 34 and 2 have the same findings. Of the others, two differ in form: a hard break in a cut title, and a formula where only text can be. In a title in capitals, 1.x leaves the words of a reference in small letters. It loses the space in `:ref{text="the plan"}`. It leaves out the maximum height of a frame that goes on. It takes a figure that a long box holds out of the box.

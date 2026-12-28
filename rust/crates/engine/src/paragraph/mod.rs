@@ -30,6 +30,7 @@ pub(crate) mod faces;
 mod fit;
 mod forced;
 mod general;
+mod given;
 mod ideographic;
 mod ink;
 pub(crate) use ink::orientation;
@@ -67,6 +68,7 @@ mod upright;
 pub(crate) mod verse;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
+use crate::utf16::Utf16 as _;
 use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typesetter, markup::Text};
 use faces::Faces;
 use ink::{Context, Ink};
@@ -97,6 +99,8 @@ pub(crate) fn unstyled(text: &Text, style: &ParagraphStyle) -> bool {
     // Rows of the generated lists are set as formatted text: a word wider
     // than its column is divided with a hyphen.
     !style.rtl
+        // A paragraph that gives its lines is set as formatted text.
+        && !text.is_given()
         && !(style.repeat_hyphen && repeat::compound(&text.value))
         && style.rows.is_none()
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
@@ -358,7 +362,7 @@ impl Composer {
             return Ok(None);
         }
         let closes = style.justify_breaks && text.value.contains(forced::BREAKS);
-        if style.fill.is_some() || style.tighten.is_some() || closes {
+        if style.fill.is_some() || style.tighten.is_some() || closes || text.is_given() {
             let set = self.again(text, length, style, measures)?;
             return Ok(Some(set).filter(|p| p.lines.len() == count && !p.runt));
         }
@@ -515,7 +519,7 @@ impl Composer {
         {
             return self.spread(natural, count, (text, length), style, measures);
         }
-        let Some(maximum) = style.tighten else { return Ok(natural) };
+        let Some(maximum) = style.tighten.filter(|_| !text.is_given()) else { return Ok(natural) };
         if !natural.runt || measures.looseness != 0 || natural.lines.len() < 2 {
             return Ok(natural);
         }
@@ -621,7 +625,7 @@ impl Composer {
         let short = std::cell::Cell::new(false);
         let mut compose =
             |segment: forced::Segment<'_>, lines: &mut Vec<Arc<Line>>, trial: shorten::Trial<'_>| -> Result<_> {
-                let forced::Segment { raw, offset, last, start, looseness } = segment;
+                let forced::Segment { raw, offset, last, start, looseness, given } = segment;
                 let own = first.as_ref().filter(|_| offset == 0);
                 let style = if let Some(own) = own {
                     own
@@ -637,6 +641,15 @@ impl Composer {
                 let split_words = split_words && own.is_none();
                 let shifted;
                 let mut widths = Widths::new(style, measures, start)?;
+                let whole;
+                let mut line = None;
+                let style = if let Some(hyphen) = given {
+                    let last = offset + raw.utf16_len() >= text.units();
+                    (line, widths, whole) = given::whole(style, &widths, hyphen, last);
+                    &whole
+                } else {
+                    style
+                };
                 widths.looseness = looseness;
                 if start > 0 && !widths.avoid.is_empty() {
                     shifted = widths
@@ -650,7 +663,7 @@ impl Composer {
                 if !prepared {
                     self.input.prepare(&mut self.languages, text, raw, offset, style, (&passages, false))?;
                 }
-                let plain = !verse
+                let plain = !(verse || text.is_given())
                     && text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
                     && matches!(text.spans[0].role, crate::Inline::Text);
@@ -697,8 +710,16 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
+                let first_line = lines.len();
                 let words = matches!(route, cjk::Route::Words | cjk::Route::Quoted) && !fields;
-                self.ink.close = (closes && !last && words).then(forced::Close::default);
+                self.ink.close = match line {
+                    Some(line) => {
+                        let justify = line.justify && !fields;
+                        let given = Some(forced::Given { justify, ..line });
+                        Some(forced::Close { given, ..Default::default() })
+                    }
+                    None => (closes && !last && words).then(forced::Close::default),
+                };
                 let result = if fields {
                     aligned = true;
                     None
@@ -737,10 +758,20 @@ impl Composer {
                     )?;
                     (last && short, emergency)
                 };
+                if given == Some(true) {
+                    for line in lines[first_line..].iter_mut().filter(|l| l.inserted_hyphen) {
+                        Arc::make_mut(line).given_hyphen = true;
+                    }
+                }
                 short.set(self.ink.close.take().is_some_and(|c| c.short));
                 Ok(status)
             };
-        let Some(forced::Outcome { mut lines, runt, emergency }) =
+        let kept = text.kept_lines();
+        let set = if !kept.is_empty() {
+            Some(given::set(&text.value, &kept, measures.looseness, |piece, lines| {
+                compose(piece, lines, shorten::Trial::Paint)
+            })?)
+        } else {
             shorten::set(&text.value, measures.looseness, target, |piece, lines, trial| {
                 if piece.last || !closes {
                     return compose(piece, lines, trial);
@@ -749,9 +780,8 @@ impl Composer {
                     Ok((compose(piece, lines, shorten::Trial::Paint)?, short.replace(false)))
                 })
             })?
-        else {
-            return Ok(None);
         };
+        let Some(forced::Outcome { mut lines, runt, emergency }) = set else { return Ok(None) };
         if aligned {
             self.leaders(&mut lines, style)?;
         }

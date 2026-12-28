@@ -1,7 +1,7 @@
 //! A forced break consumes one source unit. It neither ends a paragraph
 //! nor resets the running line index used by measures and insets.
 use super::ink::{Context, Ink, LineSpec, Piece};
-use super::{Line, Result};
+use super::{Cell, Line, Result};
 use crate::utf16::Utf16 as _;
 use postext_linebreak::adjust_line;
 use postext_measure::rich::tokenize::joining_script_in;
@@ -16,6 +16,8 @@ pub(super) struct Segment<'a> {
     pub last: bool,
     pub start: usize,
     pub looseness: i32,
+    /// The line that the paragraph gives, for a segment that is one.
+    pub given: Option<bool>,
 }
 
 pub(super) struct Outcome<L> {
@@ -24,7 +26,7 @@ pub(super) struct Outcome<L> {
     pub emergency: bool,
 }
 impl<L> Outcome<L> {
-    fn record(&mut self, (runt, emergency): (bool, bool)) {
+    pub fn record(&mut self, (runt, emergency): (bool, bool)) {
         self.runt = runt;
         self.emergency |= emergency;
     }
@@ -36,13 +38,31 @@ impl<L> Outcome<L> {
 pub(super) struct Close {
     /// The line has no word space, or too few for its measure.
     pub short: bool,
+    /// The line ends where the paragraph says.
+    pub given: Option<Given>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Given {
+    pub width: f64,
+    /// A bracket that opens the line does not move it, as it does the first
+    /// line of a paragraph.
+    pub indent: f64,
+    pub hyphen: bool,
+    pub justify: bool,
+    pub last: bool,
 }
 
 impl Close {
     pub fn apply(&mut self, ctx: &Context<'_>, spec: &mut LineSpec<'_>) -> Option<Vec<Piece>> {
         let style = ctx.style;
+        if self.given.is_some_and(|line| !line.justify || line.last) {
+            return None;
+        }
         let spaces = spec.pieces.iter().filter(|p| p.space).count() as f64;
-        self.short = spaces == 0.;
+        // The room between an ideograph and a Latin word is no word space.
+        let own = spec.pieces.iter().filter(|p| p.space && !p.cell.has(Cell::GAP)).count() as f64;
+        self.short = own == 0.;
         if self.short {
             return None;
         }
@@ -62,11 +82,13 @@ impl Close {
             let text = String::from_utf16_lossy(&ctx.input.units[p.units.clone()]);
             let joins =
                 p.space || ctx.input.fixed(p.units.start) || joining_script_in(&ctx.input.units[p.units.clone()]);
-            if joins { 0. } else { text.graphemes(true).count() as f64 }
+            // 1.x counts the hyphen of a given line as one more letter.
+            let mark = if p.hyphen { 1. } else { 0. };
+            if joins { 0. } else { text.graphemes(true).count() as f64 + mark }
         };
         let chars = spec.pieces.iter().map(count).sum();
         let room = spec.width - spec.pieces.iter().map(|p| p.width).sum::<f64>();
-        let give = |share: f64| spaces * space * share.max(0.);
+        let give = |share: f64| own * space * share.max(0.);
         let stretch = give(style.max_space - 1.);
         let tracking =
             adjust_line(room, stretch, give(1. - style.min_space), chars, style.justify_tracking, true).tracking;
@@ -124,7 +146,7 @@ pub(super) fn set<'a, L>(
         let start = result.lines.len();
         let last = parts.peek().is_none();
         let separate = wanted != 0 && (!last || offset != 0);
-        let piece = Segment { raw, offset, last, start, looseness: if separate { 0 } else { wanted } };
+        let piece = Segment { raw, offset, last, start, looseness: if separate { 0 } else { wanted }, given: None };
         let status = compose(piece, &mut result.lines)?;
         if separate {
             trials.push((piece, result.lines.len() - start, result.emergency));

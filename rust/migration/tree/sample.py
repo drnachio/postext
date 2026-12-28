@@ -7,6 +7,7 @@ cases where the native tree has the same ones, as the reference of
     sample.py REFERENCE NATIVE COUNT CASES > composed-sample.json
     sample.py REFERENCE NATIVE lines CASES > book-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > detail-sample.json
+    sample.py REFERENCE NATIVE 0 CASES KEY... > breaks-sample.json
 
 With CASES each tree goes with its case, and keeps the frames of its pages.
 With `lines` every case is kept, down to its lines without their pieces.
@@ -31,7 +32,8 @@ COMPOSED = {'composed', 'frames', 'name', 'rect', 'declaredRect', 'rotate', 'sca
 # What the cases that are named keep as well.
 DETAIL = {'warichu', 'upper', 'lower', 'upperDy', 'lowerDy', 'runs', 'dx', 'dy',
           'kunten', 'kaeri', 'okuri', 'tate', 'sideMarker', 'inserted', 'highlights', 'marks', 'opacity', 'comic', 'panels', 'polygon',
-          'balloons', 'designOverlay', 'paragraphLayout', 'indentEm', 'textAlign', 'footnoteNote', 'paragraphStyleId', 'justifiedSpaceRatio'}
+          'balloons', 'designOverlay', 'paragraphLayout', 'indentEm', 'textAlign', 'footnoteNote', 'paragraphStyleId', 'justifiedSpaceRatio',
+          'ragged', 'raggedSpaceRatio', 'letterSpacing', 'givenBreakHyphen'}
 
 
 def kept(value, path=''):

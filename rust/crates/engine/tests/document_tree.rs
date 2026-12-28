@@ -141,8 +141,9 @@ fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
 #[test]
 fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     let mut cases: Vec<Value> = vec![];
-    // The second file has pages as the IDML import writes them.
-    for file in ["detail-sample", "idml-sample"] {
+    // The second file has pages as the IDML import writes them, and the third
+    // paragraphs that say where their lines end.
+    for file in ["detail-sample", "idml-sample", "breaks-sample"] {
         let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/{file}.json")).unwrap();
         cases.extend(serde_json::from_str::<Vec<Value>>(&text).unwrap());
     }
@@ -154,7 +155,7 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["wraps"] = all.into_iter().filter(|w| w["kind"] == "textWrap").collect();
         bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &tree));
     }
-    assert!(cases.len() >= 29 && bad.is_empty(), "{}", bad.join("\n"));
+    assert!(cases.len() >= 125 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// A box beside the text takes no room of its column: the notice of a figure
@@ -780,4 +781,21 @@ fn both_halves_of_a_spread_are_brought_up_to_date() {
         }
     }
     assert_eq!(halves, 1);
+}
+
+/// The number of a code line has no place in its text. On a mirrored page
+/// its pieces come first, in the order of 1.x.
+#[test]
+fn the_number_of_a_code_line_comes_first_on_a_mirrored_page() {
+    let book = compose(
+        "```js\nf() // <1>\n```\n1. One.",
+        json!({"direction":"rtl","codeStyle":{"callouts":{"enabled":true}}}),
+        json!([]),
+    );
+    let tree = book.document_tree();
+    let blocks = tree["pages"][0]["columns"][0]["blocks"].as_array().unwrap();
+    let line = blocks.iter().flat_map(|b| b["lines"].as_array().into_iter().flatten()).find(|l| l["text"] == "f()");
+    let line = line.unwrap_or_else(|| panic!("{blocks:?}"));
+    assert_eq!(line["segments"].as_array().unwrap().len(), 4, "{line}");
+    assert_eq!(line["order"], json!([3, 2, 1, 0]));
 }

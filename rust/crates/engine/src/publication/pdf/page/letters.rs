@@ -70,6 +70,23 @@ impl<'a> Output<'a> {
             return self.marked(p, None, r, Reading::Leader(&line.line));
         }
         let r = if r.text == "\t" && !line.line.tabs().is_empty() { Letters { text: " ", ..r } } else { r };
+        // The hyphen that the paragraph gives is painted, not read.
+        if line.line.given_hyphen && r.run.text.end == line.text().len() && r.text.len() == r.run.text.len() {
+            let cut = p.units.len().saturating_sub(1);
+            match r.glyphs {
+                [_] if r.text.len() == 1 => return self.marked(p, p.state.tag, r, Reading::Detached),
+                [_, .., g] if g.cluster as usize == cut => {
+                    let n = r.glyphs.len() - 1;
+                    self.letters(p, slice(r, line, 0, n)?)?;
+                    return self.marked(p, p.state.tag, slice(r, line, n, 1)?, Reading::Detached);
+                }
+                [g, .., _] if g.cluster as usize == cut => {
+                    self.letters(p, slice(r, line, 1, r.glyphs.len() - 1)?)?;
+                    return self.marked(p, p.state.tag, slice(r, line, 0, 1)?, Reading::Detached);
+                }
+                _ => (),
+            }
+        }
         let mut node = p.state.tag;
         let reading = line.line.reading_index(r.run);
         if !p.state.nested
