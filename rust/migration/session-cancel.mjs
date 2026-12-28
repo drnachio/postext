@@ -1,9 +1,14 @@
 // A call cannot be interrupted, so a long job has a worker of its own, and
 // ending the worker cancels it.
-//   node --expose-gc session-cancel.mjs SESSION.wasm|ADDON.node [--browser]
+//   node --expose-gc session-cancel.mjs SESSION.wasm|ADDON.node [--browser] [--pools]
 // It ends workers in the middle of a composition and checks that no reply
 // comes, that the thread ends, that its memory comes back, and that a
 // session of this thread works on during and after.
+//
+// The addon composes long books on several threads, and glibc has a pool of
+// memory for each, which it gives back to the system late and in part. With
+// MALLOC_ARENA_MAX=1 there is one pool, and the memory has to come back after
+// each job. With --pools it may stay, but more jobs must not add to it.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -55,8 +60,9 @@ async function main() {
     await job.worker.terminate();
     if(whole>1500)break;
   }
+  const pools=process.argv.includes('--pools'),jobs=pools?16:8;
   const ended=[],rss=[];
-  for(let i=0;i<8;i++){
+  for(let i=0;i<jobs;i++){
     const job=start(sections);
     await job.composing;
     await wait(whole*0.2);
@@ -77,10 +83,11 @@ async function main() {
     await wait(50);
     rss.push(Math.round(process.memoryUsage().rss/1048576));
   }
-  assert.equal(own.revision,8*4);
+  assert.equal(own.revision,jobs*4);
   assert.deepEqual(own.export('html'),before);
-  // The memory of eight cancelled jobs is not kept.
-  assert.ok(Math.max(...rss.slice(4))<=Math.max(...rss.slice(0,4))*1.1+16,`memory after each job: ${rss} MiB`);
+  // The memory of the cancelled jobs is not kept.
+  const [early,late]=[rss.slice(0,jobs/2),rss.slice(jobs/2).sort((a,b)=>a-b)];
+  assert.ok((pools?late[jobs/4]:late.at(-1))<=Math.max(...early)*1.1+16,`memory after each job: ${rss} MiB`);
   own.close();
   const report={backend:wasm?'wasm':'node',runtime:process.version,sections,pages,wholeMs:Math.round(whole),endedMs:ended,rssMiB:rss};
   if(process.argv.includes('--browser')){
