@@ -275,7 +275,7 @@ fn kind(name: &str) -> Option<Kind> {
         _ => return None,
     })
 }
-pub(super) fn pair(s: &str) -> Option<(&str, &str)> {
+pub(crate) fn pair(s: &str) -> Option<(&str, &str)> {
     let marks = ["->", "→", "⟶"].iter().filter_map(|sep| Some((s.find(sep)?, sep.len())));
     let (at, length) = marks.min()?;
     Some((s[..at].trim(), s[at + length..].trim()))
@@ -336,13 +336,16 @@ pub(super) fn options(s: &str) -> (Vec<String>, Vec<usize>, bool) {
     }
     (raw, right, choice)
 }
-pub(super) fn visible_text(b: &Block) -> String {
+pub(crate) fn visible_text(b: &Block) -> String {
     b.text
         .runs()
         .map(|(s, text)| match &s.role {
             Inline::Object(k, inner) if &**k == "gap" => options(inner).0.into_iter().next().unwrap_or_default(),
             // Its source stands for a formula where only text can be.
             Inline::Math(tex) if text == "\u{fffc}" => tex.to_string(),
+            // A chip says its words, and a drawing says none.
+            Inline::Object(k, label) if &**k == "chip" => crate::markup::inline_affix(label).value.to_string(),
+            Inline::Object(k, _) if matches!(&**k, "swatch" | "icon") => String::new(),
             _ => text.to_owned(),
         })
         .collect::<String>()

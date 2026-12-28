@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 
 pub use areas::{AnswerBox, Field, Paper};
 pub(crate) use areas::{Layer, Pen};
-pub(crate) use build::resolve;
+pub(crate) use build::{pair, resolve, visible_text};
 pub use grading::{Answer, Verdict, normalize};
 pub(crate) use looks::{Inks, Looks, ems};
 pub use settings::DigitalSettings;

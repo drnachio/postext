@@ -131,15 +131,17 @@ fn compose(text: &str, config: Value) -> postext_engine::Snapshot {
 }
 
 #[test]
-fn words_divided_in_the_columns_to_join_lead_to_their_item() {
+fn words_divided_in_the_columns_to_join_lead_to_their_side() {
     let text =
         ":::exercise{type=match}\nJoin.\n\n- cat -> gato\n- Incomprehensibilities -> Counterrevolutionaries\n:::\n";
     let book = compose(text, narrow());
     let found: Vec<_> = book.findings().into_iter().filter(|f| f.kind().starts_with("wordDivided")).collect();
-    let start = text.find("- Incom").unwrap() as u64;
     let texts: Vec<_> = found.iter().map(|f| f.details["text"].as_str().unwrap()).collect();
     assert!(["In-", "com-", "pre-", "hen-", "sibil-", "Cou"].iter().all(|t| texts.contains(t)), "{texts:?}");
-    assert!(found.iter().all(|f| f.details["sourceStart"] == start), "{found:?}");
+    // The ranges of 1.x: each word leads to its own side of the pair.
+    let ranges: Vec<_> = found.iter().map(|f| (&f.details["sourceStart"], &f.details["sourceEnd"])).collect();
+    let (left, right) = ((&json!(47), &json!(68)), (&json!(72), &json!(94)));
+    assert_eq!(ranges, [[right; 5], [left; 5]].concat());
 }
 
 #[test]

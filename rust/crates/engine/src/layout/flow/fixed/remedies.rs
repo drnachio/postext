@@ -86,6 +86,8 @@ struct Outcome {
     divides: bool,
     /// Its text went on getting smaller until its longest word fitted.
     whole: bool,
+    /// Its height, if the story goes on to another page.
+    cut: Option<f64>,
 }
 
 impl Review<'_, '_, '_, '_> {
@@ -162,9 +164,16 @@ impl Review<'_, '_, '_, '_> {
             (.., Some(m)) => m.frames().collect(),
             _ => vec![],
         };
+        // The other frames of a group take no room on a page that was added
+        // for one of them.
+        let stands = |i: &&usize| {
+            let name = design.frames()[**i]["name"].as_str().unwrap_or_default();
+            let at = self.info.frames.iter().position(|f| f.name.as_ref() == name);
+            at.is_some_and(|at| self.info.continuation == 0 || self.height(at) > 0.)
+        };
         let mut steps = vec![FitStep::Free];
         let leans = |(i, other): (usize, &Value)| i != k && anchor(other) == Some(name);
-        if peers.len() > 1 || design.frames().iter().enumerate().any(leans) {
+        if peers.iter().filter(stands).count() > 1 || design.frames().iter().enumerate().any(leans) {
             steps.push(FitStep::Push);
         }
         let holds =
@@ -173,7 +182,8 @@ impl Review<'_, '_, '_, '_> {
         let pictures = fit["scaleImages"] != false
             && fit["imageMinScale"].as_f64().is_none_or(|v| v < 1.)
             && (holds(k, &picture) || peers.iter().any(|&i| holds(i, &picture)));
-        let stack = settings.is_some_and(|g| g["kind"] != "grid") && group.is_some_and(|s| s.frames.len() > 1);
+        let stack = settings.is_some_and(|g| g["kind"] != "grid")
+            && group.is_some_and(|s| s.frames.iter().filter(stands).count() > 1);
         let shrink = fit["shrinkText"] != false
             && fit["minScale"].as_f64().unwrap_or(0.9) < 1.
             && holds(k, &super::remake::worded);
@@ -218,7 +228,7 @@ impl Review<'_, '_, '_, '_> {
         let name = &self.info.frames[self.i].name;
         let mut sheets = set.pages.iter().filter(|s| s.info.continuation == self.info.continuation);
         let Some(info) = sheets.find(|s| s.info.half == self.info.half).map(|s| &s.info) else {
-            return Ok(Some(Outcome { scale: 1., divides: false, whole: false }));
+            return Ok(Some(Outcome { scale: 1., divides: false, whole: false, cut: None }));
         };
         let Some(frame) = info.frame(name) else { return Ok(None) };
         if frame.overflow > 0.5 {
@@ -227,7 +237,9 @@ impl Review<'_, '_, '_, '_> {
         let k = input.plan.template.frame_index(name);
         let divides = k.and_then(|k| self.story(k)).is_some_and(|s| divides(&stories[s]));
         let whole = k.is_some_and(|k| input.formats[k].whole);
-        Ok(Some(Outcome { scale: frame.scale, divides, whole }))
+        let onward = set.pages.iter().any(|s| s.info.continuation > self.info.continuation);
+        let cut = onward.then(|| self.input.page.page_to_flow(self.input.page.trim()).bounds(frame.rect).height);
+        Ok(Some(Outcome { scale: frame.scale, divides, whole, cut }))
     }
 
     fn place(&mut self, input: &mut Prepared, stories: &mut [Vec<Item>]) -> Result<Option<Set>> {
@@ -281,7 +293,13 @@ impl Review<'_, '_, '_, '_> {
             let last = self.info.continuation > 0
                 && self.story(k).is_some_and(|s| design.chain(&self.input.plan.stories[s].head).len() > 1)
                 && !design.order().iter().any(|step| step.group.is_some() && step.frames.contains(&k));
-            if last || self.attempt(patched)?.is_some() {
+            // No frame is higher than its page.
+            let trim = self.input.page.trim();
+            let page = self.input.page.page_to_flow(trim).bounds(trim).height;
+            // Nor does it help to raise it past the room that it has, though
+            // the rest of a story would find other pages.
+            let reaches = |o: Outcome| o.cut.is_none_or(|height| height > (want - 1.) * mm);
+            if want * mm <= page + 0.5 && (last || self.attempt(patched)?.is_some_and(reaches)) {
                 out.push(FitChange::Highest { path: path(f, "maxHeight"), height: want });
             }
         }
@@ -324,7 +342,8 @@ impl Review<'_, '_, '_, '_> {
             }
         }
 
-        let onward = f["overflow"]["continueIn"].as_str().is_some_and(|s| !s.is_empty()) || self.received(k);
+        let ruled = |key: &str| f["overflow"][key].as_str().is_some_and(|s| !s.is_empty());
+        let onward = ruled("continueIn") || ruled("unusedRule") || self.received(k);
         if holds && !onward {
             out.push(FitChange::Continue { path: path(f, "overflow/continueIn") });
         }

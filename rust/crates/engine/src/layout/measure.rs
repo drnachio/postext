@@ -35,8 +35,19 @@ fn role(b: &Block) -> Role {
 }
 
 /// Whether a paragraph opens at the edge of its measure, see [stands_flush].
-/// A float or a box that left the text does not count.
-fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item], group: bool) -> bool {
+/// A float or a box that left the text does not count. The story of a frame
+/// opens a box, whatever stands before it in the source.
+fn opens_flush(
+    plan: &Plan<'_>,
+    page: Option<&super::flow::fixed::Prepared>,
+    (chapter, index, b): (usize, usize, &Block),
+    list: &[Item],
+    group: bool,
+) -> bool {
+    let after_heading = plan.styles.settings["bodyText"]["indentAfterHeading"] == false;
+    if flush_in_box(plan.doc, after_heading) && page.is_some_and(|p| p.opens_story(&plan.chapters[chapter], index)) {
+        return true;
+    }
     let gone = |at: usize| {
         // The box comes after all the text before it.
         list.iter()
@@ -47,6 +58,12 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &
             .map(|i| i.id.index)
     };
     stands_flush((plan.doc, plan.styles), &plan.chapters[chapter], (index, b), group, gone)
+}
+
+/// Whether the first paragraph of a box has no indent. It does what the one
+/// after a heading does, unless the settings say it.
+fn flush_in_box(doc: &crate::Document, after_heading: bool) -> bool {
+    doc.config()["bodyText"]["indentFirstInBox"].as_bool().map_or(after_heading, |indented| !indented)
 }
 
 /// Whether a paragraph has no indent for what stands before it: a heading or
@@ -76,11 +93,7 @@ pub(crate) fn stands_flush(
         return false;
     }
     let after_heading = settings["bodyText"]["indentAfterHeading"] == false;
-    // What a box does follows what headings do, unless it is written.
-    let in_box = match &doc.config()["bodyText"]["indentFirstInBox"] {
-        serde_json::Value::Bool(v) => !v,
-        _ => after_heading,
-    };
+    let in_box = flush_in_box(doc, after_heading);
     if !after_heading && !in_box {
         return false;
     }
@@ -281,7 +294,10 @@ fn alone(scopes: &[(inset::Scope, Lists)]) -> bool {
 // body typography, including for a figure inserted after a reference.
 fn resource_measure(scopes: &[(inset::Scope, Lists)], width: f64) -> objects::Measure<'_> {
     match scopes.last() {
-        Some((scope, _)) => objects::Measure::Inset(scope.measure(), &scope.body),
+        Some((scope, _)) => {
+            let margins = scopes.iter().map(|(scope, _)| scope.margins()).sum();
+            objects::Measure::Inset(scope.measure(), &scope.body, margins)
+        }
         None => objects::Measure::Column(width),
     }
 }
@@ -1133,7 +1149,7 @@ fn walk(
                                 body: enclosing,
                                 frame: frame_words(plan, &scopes, frame),
                                 flowing: frame.is_none() && scopes.is_empty(),
-                                flush: opens_flush(plan, chapter, index, b, &list, alone(&scopes)),
+                                flush: opens_flush(plan, active.as_ref(), (chapter, index, b), &list, alone(&scopes)),
                             };
                             stats.measured +=
                                 rows.append(&mut list, &mut margins, plan, worker, (id, b.length.utf16), room)?;
@@ -1250,7 +1266,7 @@ fn walk(
             } else if matches!(b.kind, BlockKind::Paragraph)
                 && style.first_indent != 0.
                 && style.indent == 0.
-                && opens_flush(plan, chapter, index, b, &list, alone(&scopes))
+                && opens_flush(plan, active.as_ref(), (chapter, index, b), &list, alone(&scopes))
             {
                 Arc::make_mut(&mut style).first_indent = 0.;
             } else if matches!(b.kind, BlockKind::Heading(_)) {

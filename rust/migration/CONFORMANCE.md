@@ -9293,9 +9293,10 @@ The two copies of `postext-guide.postext` chapter 10 move a single
 space from face ordinal 50 to 54, with both run and glyph counters
 changing by one. The 61 same-face checks still pass and 49 of 61
 named-family results still match. That was the last run of these 61
-documents, on 22 December. The rules of the layout have changed since
-(ADR 391, 392 and 452 to 460), so the comparison has to run again
-([#2474](https://github.com/drnachio/postext/issues/2474)). All 512 full and retained Arabic
+documents by geometry, on 22 December. The rules of the layout have changed
+since (ADR 391, 392 and 452 to 460). 59 of them, all but the two copies
+of the guide, were [compared as pictures](#printed-pages-of-composed-pages-2474)
+on 27 December. All 512 full and retained Arabic
 line checks are byte-identical to their prior captures.
 
 ## Editing ordinary paragraphs across columns and pages (#2580)
@@ -16359,7 +16360,7 @@ comparison covers the places and not the reports of divided words. The chapters 
 
 ### The document tree of a native book (#2702)
 
-2,144 of the 2,209 stored chapters give the same tree as 1.x, field by field: pages, lines, segments, designs, boxes, tables, notes,
+2,136 of the 2,209 stored chapters give the same tree as 1.x, field by field: pages, lines, segments, designs, boxes, tables, notes,
 marks, comics, exercises and warnings. ADR 408 explains the differences that are kept. `migration/tree/reference.mjs` writes the trees of
 1.x, the
 `document_tree` example those of the engine, and `compare.py` compares them. `tests/document_tree.rs` keeps ordinary chapters,
@@ -16379,10 +16380,10 @@ The comparison also found faults of the layout, now corrected:
 
 | Cases | Same tree as 1.x |
 | --- | --- |
-| stored chapters | 2,144 of 2,209 |
+| stored chapters | 2,136 of 2,209 |
 | chapters of the published books, with their faces, pictures and music | 392 of 431 |
-| the same for the Spanish editions of the cookbook | 198 of 222 |
-| the guide in twelve languages | 171 of 252 |
+| the same for the Spanish editions of the cookbook | 194 of 222 |
+| the guide in twelve languages | 172 of 252 |
 
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
 
@@ -16400,8 +16401,10 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 - kashida could be added inside the label of a reference or a note call;
 - the word bank of a Japanese exercise was not in the order of JIS X 0208.
 
-The causes of the other 39 were checked one by one on 27 December (ADR 456). No line of text stands elsewhere, except where the table
-says so. "Open" marks a cause that is not proven yet.
+The causes of the 39 of the first comparison were checked one by one on 27 December (ADR 456). No line of text stands elsewhere, except
+where the table says so. "Open" marks a cause that is not proven yet. On 28 December `katakana-majiri-proclamation` became equal, and
+`tahqiq-critical-edition` has a design text with the room of its Latin parentheses. The guide, the Spanish editions and the published books
+are [listed chapter by chapter](#the-chapters-that-still-differ-one-by-one).
 
 | Chapter | What differs | Cause |
 | --- | --- | --- |
@@ -16417,26 +16420,322 @@ says so. "Open" marks a cause that is not proven yet.
 | `stepped-verse-lesenka` (en, ru) | 9 names of styles | 1.x gives two passages the same one |
 | `proper-name-marks`, `vertical-notes-and-sidenotes` (en) | marks, at most 0.5 px | 1.x places them from a fixed 0.38 em and not from the face |
 | `balloon-kinds`, `comic-epub-guided-view`, `comic-page-splitters`, `tebeo-album-page` (ja) | how a line is cut in pieces | the native tree names the face that lends a glyph |
-| `bulaq-framed-page`, `arabic-research-article` (en), the shared design in Arabic | one notice | 1.x takes the marks from the bounds of the face |
+| `bulaq-framed-page`, `arabic-research-article` (en), the shared design in Arabic | one notice | 1.x compares whole words, and the native engine their ink |
 | `variable-font-axes` (en) | 8 widths | the replay of 1.x lacks one instance of the face |
-| `ai-preprint-prompt-exemplars`, `korean-essay-word-breaks`, `primary-workbook-activities`, `thesis-abbreviations-and-glossary` (en) | widths, at most 1.3 px | open: kerning beside a link or a space |
+| `ai-preprint-prompt-exemplars` (en) | how three lines are cut in pieces | the lines have the same width |
+| `korean-essay-word-breaks`, `primary-workbook-activities`, `thesis-abbreviations-and-glossary` (en) | widths, at most 1.3 px | open: kerning beside a space or a quotation mark |
 | `chinese-exercise-book` (zh) | a bullet, 1.9 px | open |
 | `manual-see-page-references`, `proof-sheet-diagnostics` (en) | the source of one block | open |
-| `nights-ordinal-headings`, `haiku-and-tanka`, `kanbun-kundoku`, `zhuyin-vertical-reader`, `katakana-majiri-proclamation` (en), `markdown-from-other-tools` (ar) | 1 to 6 recorded values | open |
-
-The Spanish editions have the same causes. Three of them also need faces that the replay does not have (`accessible-tagged-pdf`,
-`print-ready-pdf`, `boxes-split-float-pin`), and are equal with them. In `songbook-melody-words-chords` 1.x leaves a heading alone at the
-foot of a page (#2766). In the guide, the chapters in Japanese and Chinese differ in the centre line of faces without 中 (1.7 px, and
-about 15 px in chapter 6), and those in Arabic in words with a change of style (#2795).
+| `nights-ordinal-headings`, `haiku-and-tanka`, `kanbun-kundoku`, `zhuyin-vertical-reader` (en), `markdown-from-other-tools` (ar) | 1 to 6 recorded values | open |
 
 `HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
 Three of every four pages are not written again.
+
+#### The chapters that still differ, one by one
+
+The guide in twelve languages, the Spanish editions of the Cookbook and the published books were compared again on 28 December, after ADR 467.
+
+| Set | Before | Now |
+| --- | ---: | ---: |
+| 252 chapters of the guide | 172 | 172 |
+| 222 Spanish chapters of the Cookbook | 194 | 194 |
+| 147 chapters of the published books | 106 | 109 |
+| 431 chapters of the first comparison | 392 | 392 |
+| 2,209 stored chapters | 2,146 | 2,148, and 2,136 since [decision 471](DECISIONS.md#471-blocks-keep-clear-of-holes-and-jumps-templates-spreads-and-modules-go-on-together) |
+
+"Before" is the engine of ADR 467 with the tools of today. The 171 of the guide counted a value that only 1.x writes (`editionLocale`), and
+the 198 of the Spanish editions counted three recipes that need faces the replay does not have. In the Spanish editions
+`katakana-majiri-proclamation` is equal now, and `tahqiq-critical-edition` differs on purpose. Many corrections change letters in chapters
+that differ for another reason too, so the counts move less than the pages.
+
+The comparison found these faults of the native engine, now corrected:
+
+- a word with a hyphen that divides no line lost the kerning across it when the paragraph had a link or a style (`BY-SA`);
+- the words of justified Thai text were measured letter by letter where a style begins;
+- the page of a part ignored the margins that the character grid gives to the page;
+- in vertical text a short number among Latin words stood upright. It lies on its side with its sentence, as
+  `configuration-east-asian-en.mdx` says, and the tree records it. The sign of `4×3` and such numbers were painted up to 8 pt off;
+- two digits set in one square were wider than the square in a line that is full;
+- ideographs lay on their side in inline code and in labels of vertical text;
+- the calls of notes and raised words of vertical text stood about 4 pt on the wrong side of the line;
+- the tone marks of vertical zhuyin stood 0.8 em too low;
+- a formula of its own on a vertical page was painted beside its line, up to 25 px off, and the tree gave it another baseline;
+- a design text of Latin words in an Arabic face had a gap after a number in parentheses. The room came from the wide Arabic parentheses and
+  the painted ones are the narrow Latin ones. 1.x has the same wrong width and does not centre the line. The native width is now that of
+  the painted letters.
+
+A second review took the causes one by one, with reduced documents, 1,090 random ones and the widths of HarfBuzz. It found these faults,
+also corrected:
+
+- digits and Latin letters of a vertical line took emphasis dots (clreq 5.3.1 gives them none);
+- in a vertical line that is full, words with a number and a letter or a sign (`F-16`, `A4×3`) were painted beside their place;
+- a short number beside a Latin letter of another style stood upright;
+- a design text with `direction: "auto"` took the direction of the document, and not that of its first letter;
+- the ink of an Arabic word in two styles (`markInk`) counted only the first part;
+- the full stop after an address of a reference list lost its kerning with `citations.bibliography.doi: "text"`;
+- the IEEE style left out `[Online]` before the address of a work without a date of access. A group that prints text counts as a variable for
+  the group around it (CSL 1.0.2). In 43,916 citations and entries of 22 styles, 264 more are those of 1.x, and none was lost.
+
+`python3 chapters.py REFERENCE NATIVE --fields 6` writes the first columns of these tables. "Values" counts the values that differ. A line
+stands elsewhere when it is broken at another word or is on another page or column. The pixels are those of a page at 300 dpi.
+
+The guide. In Japanese and Chinese the big number of the opening page also stands 48 px away, for the same cause.
+
+| Chapter | First value that differs (1.x → native) | Values | A line of text elsewhere | Cause | Decision or issue |
+| --- | --- | ---: | --- | --- | --- |
+| en/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| en/8 | `page.columns[].bbox.height` 2537.01 → 2535 | 2 | no | 1.x loses the closing cut of the column | 456 |
+| en/11 | `block.design.bbox.x` 1683.89 → 1684.12 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| es/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| es/11 | `block.design.bbox.x` 635.66 → 635.89 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| ca/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| ca/8 | `block.line.passages[][]` 45 → 46 | 3 | no | highlight that ends with the hyphen of a divided word | 409 |
+| ca/11 | `block.design.bbox.x` 635.66 → 635.89 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| fr/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| fr/11 | `block.design.bbox.x` 1683.89 → 1684.12 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| it/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| it/8 | `block.line.passages[][]` 45 → 46 | 3 | no | highlight that ends with the hyphen of a divided word | 409 |
+| it/11 | `block.design.bbox.x` 635.66 → 635.89 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| pt-BR/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| pt-BR/11 | `block.design.bbox.x` 635.66 → 635.89 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| de/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| de/8 | `block.line.passages[][]` 45 → 46 | 6 | no | highlight that ends with the hyphen of a divided word; 1.x loses the closing cut of the column | 409, 456 |
+| de/11 | `block.line.piece.width` 34.58 → 34.22 | 8 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off; a last line of words with a frame is wider than its column in 1.x, and the native engine narrows its em spaces | 456 |
+| de/13 | `block.line.piece.width` 61.6 → 60.93 | 2 | no | the kerning of `I,` is counted on the other side of a cut; the line has the same width, and HarfBuzz gives the native pieces | 433 |
+| el/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| el/8 | `block.line.passages[][]` 41 → 42 | 5 | no | highlight that ends with the hyphen of a divided word | 409 |
+| el/11 | `block.design.bbox.x` 635.66 → 635.89 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| ru/5 | `float.table.cells[].line.text` | 11 | no | a code span that holds a grave accent; fault of 1.x | #2743 |
+| ru/8 | `block.line.passages[][]` 41 → 42 | 1 | no | highlight that ends with the hyphen of a divided word | 409 |
+| ru/11 | `block.design.bbox.x` 1683.89 → 1684.12 | 4 | no | round dots are circles; those of 1.x are 0.2 to 1.6 px off | 456 |
+| ar/2 | `block.line.linkUnderlines[].x` 0 → 199.35 | 6 | no | order of two link underlines; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461 |
+| ar/3 | `block.line.bbox.width` 811.65 → 810.63 | 3 | no | words with a change of style, shaped in two faces; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, #2795 |
+| ar/4 | `block.line.markInk.below` 13.45 → 17.45 | 2 | no | the ink of Arabic marks, which HarfBuzz confirms, or their notice | 409, 413 |
+| ar/5 | `float.table.cells[].line.order` | 16 | no | order in which the pieces of framed code are recorded; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, 409 |
+| ar/6 | `block.line.markInk.below` 11.9 → 11.2 | 4 | no | words with a change of style, shaped in two faces; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, #2795 |
+| ar/7 | `block.line.markInk.below` 13.45 → 17.45 | 2 | no | the ink of Arabic marks, which HarfBuzz confirms, or their notice | 409, 413 |
+| ar/8 | `block.line.bbox.width` 924.45 → 929.55 | 16 | no | words with a change of style, shaped in two faces; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, #2795 |
+| ar/9 | `block.line.order` | 2 | no | order in which the pieces of framed code are recorded; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, 409 |
+| ar/10 | `block.line.order` | 2 | no | order in which the pieces of framed code are recorded; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, 409 |
+| ar/11 | `block.line.bbox.width` 852.48 → 849.8 | 38 | no | `●○○` in another fallback face; round dots of 1.x are ellipses; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 409, 456 |
+| ar/12 | `block.line.markInk.below` 15.1 → 17.45 | 4 | no | words with a change of style, shaped in two faces; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, #2795 |
+| ar/13 | `block.line.bbox.width` 928.5 → 933.95 | 10 | no | words with a change of style, shaped in two faces; the ink of Arabic marks, which HarfBuzz confirms, or their notice | 461, #2795 |
+| ar/14 | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| ar/15 | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| ar/16 | `block.line.markInk.below` 14.15 → 17.45 | 1 | no | the ink of Arabic marks, which HarfBuzz confirms, or their notice | 409, 413 |
+| ar/17 | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| ar/19 | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| ja/0 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 2 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/2 | `page.flow.centralBaselines.Geist Mono` 0.33 → 0.38 | 1 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/3 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 4 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/4 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 20 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/5 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 43 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/6 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 7 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/7 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 12 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/8 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 8 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/9 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 12 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/10 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 21 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph; `dashAdvances` too | 456 |
+| ja/11 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 28 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/12 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 24 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/13 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 20 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/14 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 15 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/15 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 24 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/16 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 59 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/17 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 23 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| ja/19 | `page.flow.centralBaselines.Geist Mono` 0.33 → 0.38 | 4 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph; `dashAdvances` too | 456 |
+| ja/20 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 2 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/0 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 2 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/2 | `page.flow.centralBaselines.Geist Mono` 0.33 → 0.38 | 1 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/3 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 4 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/4 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 16 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/5 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 30 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/6 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 7 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/7 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 12 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/8 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 6 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/9 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 12 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/10 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 21 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph; `dashAdvances` too | 456 |
+| zh-Hans/11 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 32 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/12 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 24 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/13 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 20 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/14 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 15 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/15 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 25 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/16 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 56 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/17 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 23 | no (1.70 px) | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+| zh-Hans/19 | `page.flow.centralBaselines.Geist Mono` 0.33 → 0.38 | 4 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph; `dashAdvances` too | 456 |
+| zh-Hans/20 | `page.flow.centralBaselines.Fraunces` 0.27 → 0.38 | 2 | no | centre line of a face without 中: 0.38 em; 1.x measures the box of the missing glyph | 456 |
+
+The Spanish editions of the Cookbook.
+
+| Chapter | First value that differs (1.x → native) | Values | A line of text elsewhere | Cause | Decision or issue |
+| --- | --- | ---: | --- | --- | --- |
+| `accessible-tagged-pdf` | `block.line.bbox.width` 693.75 → 574.69 | 196 | yes, 4 | a face that the replay lacks | — |
+| `amendment-redline` | `block.line.passages[][]` 61 → 62 | 8 | no | edge of a highlight at the hyphen of a divided word | 409 |
+| `arabic-novel-right-bound` | `block.line.markInk.above` 14.94 → 25.93 | 2 | no | the ink of Arabic marks, which HarfBuzz confirms, or their notice | 409, 413 |
+| `arabic-research-article` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `bilingual-metascience-essay` | `block.line.segments` 18 → 17 | 36 | no | the sign after a citation is a piece of its own in 1.x | 409 |
+| `boxes-split-float-pin` | `.pages` 5 → 4 | 5328 | yes, 221 | a face that the replay lacks | — |
+| `bulaq-framed-page` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `clinical-paper-line-edges` | `block.line.highlights[].width` 41.94 → 40.36 | 5 | no | edge of a highlight at the hyphen of a divided word | 409 |
+| `colour-coded-study-highlights` | `block.line.highlights[].width` 183.14 → 182.7 | 9 | no | edge of a highlight at the hyphen of a divided word | 409 |
+| `die-cut-window-cover` | `page.columns[].availableHeight` 438.78 → 1045.28 | 1 | no | 1.x loses the closing cut | 456 |
+| `haiku-and-tanka` | `block.line.piece.ruby.jukugo` missing | 6 | no | the record `jukugo` of a reading | 409 |
+| `kanbun-kundoku` | `page.header.blocks[].clip` True → False | 4 | no | `clip` of a header text that nothing cuts | 408 |
+| `korean-essay-word-breaks` | `block.line.piece.width` 265.72 → 266.3 | 42 | no | **open**: kerning of a quotation mark beside Hangul | #2790 |
+| `nights-ordinal-headings` | `block.line.order` missing | 4 | no | order recorded for an address read from the left | 456 |
+| `primary-workbook-activities` | `block.line.bbox.width` 681.57 → 682.33 | 2 | no | **open**: kerning beside an em space, 0.75 px | #2790 |
+| `print-ready-pdf` | `.pages` 5 → 4 | 1838 | yes, 70 | a face that the replay lacks | — |
+| `proof-sheet-diagnostics` | `block.sourceStart` 1381 → 1412 | 1 | no | source of a block after a fence: 1.x counts the line of the fence | 456 |
+| `proper-name-marks` | `block.line.marks[].y` 4.38 → 4.88 | 23 | no | side marks stand from the centre of the face; 1.x uses a fixed 0.38 em (0.5 px) | 456 |
+| `prose-without-stacks` | `block.line.passages[][]` 56 → 57 | 4 | no | edge of a highlight at the hyphen of a divided word | 409 |
+| `puzzle-page-upside-down-answers` | `page.columns[].bbox.height` 1452.76 → 1291.67 | 4 | no | 1.x loses the closing cut | 456 |
+| `self-checking-course-module` | `.anchors[].y` 304.49 → 159.82 | 4 | no | 4 anchors; the link of 1.x leads to the next exercise | 456 |
+| `songbook-melody-words-chords` | `block.bbox.y` 742.42 → 713.25 | 18 | yes, a heading | 1.x leaves a heading alone at the foot of a page | #2766 |
+| `stepped-verse-lesenka` | `block.line.piece.charStyle.id` 0 → 1 | 9 | no | number of the style of each passage; 1.x gives two passages the same one | 409 |
+| `tahqiq-critical-edition` | `page.openerBand.blocks[].line.xOffset` 40.45 → 44.26 | 4 | no | a number among Latin words in a design text has the room of its Latin parentheses; 1.x measures the Arabic ones and paints the Latin | the last point above |
+| `thai-declaration-word-breaks` | `block.line.text` | 12 | yes, 2 | 1.x breaks inside a word | #2747 |
+| `variable-font-axes` | `block.line.bbox.width` 300 → 296.76 | 484 | yes, 11 | one instance of the variable face that the replay lacks | #2726 |
+| `vertical-notes-and-sidenotes` | `block.line.marks[].y` -21.01 → -21.06 | 8 | no | side marks stand from the centre of the face; 1.x uses a fixed 0.38 em (0.06 px) | 456 |
+| `zhuyin-vertical-reader` | `page.header.blocks[].clip` True → False | 4 | no | `clip` of a header text that nothing cuts | 408 |
+
+The published books.
+
+| Chapter | First value that differs (1.x → native) | Values | A line of text elsewhere | Cause | Decision or issue |
+| --- | --- | ---: | --- | --- | --- |
+| `alf-layla/101-frame` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/102-merchant-jinni` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/103-fisherman-jinni` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/104-porter-ladies` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/105-three-apples` | `.contentWarnings.arabicMarksExceedLeading` 3 → 1 | 5 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/106-hunchback` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/107-anis-al-jalis` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/108-ghanim` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/109-umar-numan` | `.contentWarnings.arabicMarksExceedLeading` 8 → 1 | 6 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/110-nuzhat-wedding` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/115-kan-ma-kan` | `.contentWarnings.arabicMarksExceedLeading` 7 → 1 | 5 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/120-alaeddin-shamat` | `.contentWarnings.arabicMarksExceedLeading` 3 → 2 | 7 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/125-yemeni-six-slave-girls` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/130-ali-misri` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/135-sindbad` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/140-g-utbah` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/150-ali-nur-maryam` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/155-abdallah-sea` | `.contentWarnings.arabicMarksExceedLeading` 3 → 1 | 2 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/160-abdallah-fadil` | `.contentWarnings` missing | 1 | no | 1.x warns where the marks of two words over each other could meet, and the native engine only where their ink does (a notice) | 409, 413 |
+| `alf-layla/902-credits` | `block.line.bbox.width` 1419.15 → 1414.12 | 18 | no | `←` in another fallback face | 409 |
+| `bioquimica-feduchi/01-las-bases-de-la-bioquimica` | `page.columns[].availableHeight` 1172.83 → 1173.23 | 49 | no | fallback faces of α, ⇌ and other signs | 409 |
+| `deep-sky/03-solar` | `block.line.bbox.width` 1089.84 → 1088.96 | 3 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `deep-sky/05-galaxies` | `block.line.bbox.width` 1106.25 → 1105.32 | 5 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `deep-sky/06-cosmos` | `block.line.bbox.width` 1123.57 → 1122.13 | 6 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `don-quijote/06-capitulo-04` | `block.line.bbox.width` 942.99 → 942.11 | 15 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `don-quijote/13-capitulo-11` | `block.line.bbox.width` 980.39 → 979.52 | 3 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `don-quijote/17-creditos` | `block.line.bbox.width` 446.93 → 447.6 | 14 | no | pieces cut at a dash or in an address; HarfBuzz gives the native widths | 433 |
+| `kokoro/01-kami` | `block.line.segments` 6 → 2 | 14 | no | pieces cut at the ideographic space | 409 |
+| `kokoro/903-colophon` | `page.openerBand.blocks[].line.width` 685.06 → 684.56 | 1 | no | **open**: 0.5 px of kerning in a design text | #2790 |
+| `openstax-fisica/03-02-vectores` | `page.columns[].availableHeight` 2704.72 → 1989.01 | 128 | no | a figure cited on page 38 stands in the free side column of that page; 1.x sets it a page later (first free place, `document-format-resources`) | 413 |
+| `pintura-espanola/07-05-juan-de-pareja` | `float.sourceStart` 3398 → 3174 | 1 | no | place in the source of a printed address | 413 |
+| `senales/02-editorial` | `page.columns[].bbox.height` 660 → 708.15 | 9 | no | empty columns at the end of a band are recorded or not | 413 |
+| `senales/03-aire` | `block.sourceStart` 10686 → 10622 | 5 | no | place in the source of a printed address | 413 |
+| `senales/04-agua` | `page.columns[].bbox.height` 550 → 598.15 | 15 | no | empty columns at the end of a band are recorded or not | 413 |
+| `senales/05-suelo` | `block.line.sourceEnd` 8266 → 8404 | 2 | no | place in the source of a printed address | 413 |
+| `senales/06-quimicos` | `page.columns` 6 → 8 | 6 | no | empty columns at the end of a band are recorded or not | 413 |
+| `senales/08-industria` | `block.line.sourceEnd` 10018 → 10171 | 4 | no | place in the source of a printed address | 413 |
+| `senales/09-ruido` | `page.columns` 3 → 5 | 2 | no | empty columns at the end of a band are recorded or not | 413 |
+
+#### The letters that are painted
+
+The trees have the places of lines and pieces, and not of letters. `glyphs.mjs` prints chapters with the PDF writer of 1.x, the example
+`document_tree` with the native one, and `glyphs.py` compares the glyphs and the distance between their origins. A printed face numbers its
+glyphs anew, so the script knows a glyph by its outline, and pairs it with the nearest one of the same outline and size on the page. It
+needs PyMuPDF and fontTools.
+
+```sh
+cd rust/migration/tree
+node chapters.mjs OUT guide                   # the cases: OUT/in0.jsonl
+node glyphs.mjs CASES.jsonl ONE               # ONE/<n>.pdf, 1.x
+document_tree CASES.jsonl TWO --pdf           # TWO/<n>.pdf, native
+python3 glyphs.py CASES.jsonl ONE TWO --show 5
+```
+
+A sample of 49 public chapters in Latin, Greek, Cyrillic, Arabic, Chinese, Japanese, Korean, Thai and Devanagari letters. Distances are in
+points. "Only" counts the glyphs without a partner within 3 pt.
+
+| Chapter | Pages | Glyphs of 1.x | In both | Only in 1.x | Only in the native engine | Median | 99 % | Greatest | Over 0.05 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| guide/en/3 | 7 | 10527 | 10527 | 0 | 0 | 0.000 | 0.007 | 0.219 | 37 |
+| guide/en/7 | 5 | 8986 | 8986 | 0 | 0 | 0.000 | 0.000 | 0.224 | 26 |
+| guide/es/3 | 7 | 10431 | 10431 | 0 | 0 | 0.000 | 0.007 | 0.144 | 33 |
+| guide/es/7 | 5 | 9096 | 9096 | 0 | 0 | 0.000 | 0.000 | 0.304 | 32 |
+| guide/de/3 | 7 | 10627 | 10627 | 0 | 0 | 0.000 | 0.014 | 0.219 | 43 |
+| guide/de/7 | 5 | 9459 | 9459 | 0 | 0 | 0.000 | 0.000 | 0.219 | 24 |
+| guide/fr/3 | 7 | 10385 | 10385 | 0 | 0 | 0.000 | 0.007 | 0.176 | 31 |
+| guide/fr/7 | 5 | 8950 | 8950 | 0 | 0 | 0.000 | 0.000 | 0.304 | 22 |
+| guide/ca/3 | 7 | 10318 | 10318 | 0 | 0 | 0.000 | 0.007 | 0.208 | 29 |
+| guide/ca/7 | 5 | 9141 | 9141 | 0 | 0 | 0.000 | 0.000 | 0.176 | 22 |
+| guide/it/3 | 7 | 10508 | 10508 | 0 | 0 | 0.000 | 0.007 | 0.176 | 40 |
+| guide/it/7 | 5 | 9506 | 9506 | 0 | 0 | 0.000 | 0.000 | 0.288 | 30 |
+| guide/pt-BR/3 | 7 | 10133 | 10133 | 0 | 0 | 0.000 | 0.007 | 0.192 | 29 |
+| guide/pt-BR/7 | 5 | 9148 | 9148 | 0 | 0 | 0.000 | 0.000 | 0.256 | 18 |
+| guide/el/3 | 8 | 9833 | 9833 | 0 | 0 | 0.000 | 0.046 | 0.333 | 94 |
+| guide/el/7 | 5 | 8989 | 8989 | 0 | 0 | 0.000 | 0.066 | 0.333 | 158 |
+| guide/ru/3 | 7 | 9007 | 9007 | 0 | 0 | 0.000 | 0.050 | 0.190 | 91 |
+| guide/ru/7 | 5 | 7803 | 7802 | 1 | 1 | 0.000 | 0.059 | 0.242 | 114 |
+| guide/ar/3 | 7 | 8016 | 8012 | 4 | 4 | 0.000 | 0.002 | 0.246 | 5 |
+| guide/ar/7 | 5 | 7192 | 7188 | 4 | 4 | 0.000 | 0.003 | 0.005 | 0 |
+| guide/ja/3 | 7 | 4255 | 4254 | 1 | 1 | 0.000 | 0.001 | 0.760 | 28 |
+| guide/ja/7 | 5 | 3656 | 3646 | 10 | 10 | 0.000 | 0.407 | 0.760 | 134 |
+| guide/zh-Hans/3 | 7 | 4047 | 4046 | 1 | 1 | 0.000 | 0.001 | 0.001 | 0 |
+| guide/zh-Hans/7 | 5 | 3586 | 3577 | 9 | 9 | 0.000 | 0.407 | 0.407 | 116 |
+| bunko-novel-furigana | 9 | 3979 | 3979 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| vertical-novel-right-bound | 11 | 5112 | 5112 | 0 | 0 | 0.000 | 0.002 | 0.002 | 0 |
+| vertical-newspaper-tiers | 2 | 1868 | 1868 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| japanese-technical-manual | 5 | 3059 | 3059 | 0 | 0 | 0.000 | 0.720 | 0.810 | 161 |
+| genko-yoshi-manuscript | 3 | 1173 | 1173 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| chinese-novel-horizontal | 7 | 3652 | 3652 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| chinese-dictionary-page | 4 | 3099 | 3099 | 0 | 0 | 0.000 | 0.000 | 0.008 | 0 |
+| tang-poems-facing-english | 10 | 3830 | 3830 | 0 | 0 | 0.000 | 0.000 | 0.100 | 1 |
+| vocalised-classical-prose | 4 | 4120 | 4120 | 0 | 0 | 0.000 | 0.004 | 0.004 | 0 |
+| bulaq-framed-page | 6 | 6541 | 6541 | 0 | 0 | 0.000 | 0.000 | 0.004 | 0 |
+| qasida-diwan-page | 4 | 4221 | 4221 | 0 | 0 | 0.000 | 0.003 | 0.004 | 0 |
+| arabic-newspaper-two-columns | 2 | 8182 | 8182 | 0 | 0 | 0.000 | 0.005 | 0.005 | 0 |
+| greek-maths-textbook | 3 | 3143 | 3143 | 0 | 0 | 0.000 | 0.000 | 0.104 | 3 |
+| homer-polytonic-facing-translation | 6 | 3662 | 3662 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| monotonic-greek-novel | 7 | 6006 | 6006 | 0 | 0 | 0.000 | 0.000 | 0.341 | 3 |
+| russian-physics-textbook | 4 | 3391 | 3391 | 0 | 0 | 0.000 | 0.000 | 0.291 | 4 |
+| kobzar-ukrainian-poems | 6 | 1818 | 1818 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0 |
+| russian-novel-notes-by-page | 10 | 11071 | 11071 | 0 | 0 | 0.000 | 0.000 | 0.105 | 2 |
+| spanish-pocket-novel | 5 | 5076 | 5076 | 0 | 0 | 0.001 | 0.020 | 0.061 | 11 |
+| polish-novel-chapter | 9 | 8285 | 8285 | 0 | 0 | 0.000 | 0.000 | 0.189 | 33 |
+| ieee-conference-paper | 2 | 8233 | 8233 | 0 | 0 | 0.000 | 0.000 | 0.200 | 4 |
+| hindi-story-chapter | 10 | 9323 | 9323 | 0 | 0 | 0.000 | 0.000 | 0.004 | 0 |
+| thai-declaration-word-breaks | 9 | 5772 | 5720 | 52 | 52 | 0.000 | 0.001 | 0.004 | 0 |
+| korean-essay-word-breaks | 3 | 1869 | 1865 | 4 | 4 | 0.000 | 0.720 | 1.440 | 187 |
+| justification-lab | 3 | 5364 | 5364 | 0 | 0 | 0.000 | 0.000 | 0.162 | 1 |
+| all | | 325448 | 325362 | 86 | 86 | 0.000 | 0.013 | 1.440 | 1566 |
+
+All 474 chapters of the guide and of the Spanish Cookbook were printed too, during the second review and before its last corrections:
+2,809,025 glyphs of 1.x, 99.3 % with a partner, half of them at 0.000 pt, 99 % within 0.089 pt and the farthest at 2.99 pt. Most of those
+without a partner are in the four recipes whose faces the replay lacks and in words inside pictures, which this print leaves out.
+
+What the distances are:
+
+- up to 0.3 pt along lines that are not justified: the PDF of 1.x writes rounded widths, and the error adds up;
+- 0.2 to 0.5 pt in a hyphen at the end of a line: the native engine kerns it with its word, as HarfBuzz does;
+- up to 2 pt in some words with signs and digits (`7,00` in Inria Serif): the PDF of 1.x applies the kerning of some pairs twice. HarfBuzz
+  gives the native places, which are also those of the tree of 1.x;
+- 0.4 pt in the code of vertical Chinese and Japanese pages, and 12 pt in their big numbers: the centre line of a face without 中 (ADR 456);
+- about 2.5 pt in digits and `…` inside inline code of vertical text, when `codeStyle.inline` gives the code a look of its own: 1.x gives
+  them a whole square and prints them over the next letter;
+- `١.٢` in the label of a reference in Arabic (`شكل ١.٢`): 1.x paints `٢.١`. The native order is the one of the Unicode bidirectional algorithm;
+- up to 2.8 pt in the joined letters of `handwriting-workbook`: 1.x moves the pen by the offset of the joining stroke;
+- 0.5 to 2.2 pt after `。` and `、` beside kana, and beside Hangul: **open**, kerning in the text of ideographs (#2790);
+- at most 0.5 pt in some letters of `recipe-card` and `reading-primer-syllables`: **open**.
+
+`letters.py` keeps 19 small cases with the places of 1.x in `letters-sample.json`, and `tests/painted_letters.rs` checks them.
 
 #### Whole books with their own faces
 
 | Cases | Same tree as 1.x |
 | --- | --- |
-| 147 chapters of the eleven published books (`tree/presets.ts`) | 104 |
+| 147 chapters of the eleven published books (`tree/presets.ts`) | 109 |
 | the 21 chapters that isolated the faults then (`tree/book-sample.json` has more now) | 21 |
 
 ADR 413 has the rules and the differences that are kept. The comparison found these faults, now corrected:
@@ -16541,6 +16840,76 @@ The comparison ran in colour, and 406 books are the same. What is left in the ot
 
 The 591 books take 45 s of the native command, added up, and more than 850 s of 1.x. The books with music, which it engraves itself
 (ADR 425), are 5 titles of them. In `packages/postext-rust/tests/music.rs` a score is compared with the drawing of 1.x.
+
+### Printed pages of composed pages (#2474)
+
+Composed pages had been compared as trees. This run compares them as pictures. Both engines print the same request with the same font
+files, and Poppler paints both PDFs at 144 dpi:
+
+    POSTEXT_NAMED_FONTS=FACES POSTEXT_LETTER_DIST=packages/postext/dist \
+      python3 rust/migration/page-images.py cases OUT [MORE]
+
+Without `MORE` there are 150 requests: the 9 from InDesign files, the 91 of `tree/composed-sample.json`, the 23 inputs of
+`composed/cases.mjs`, 2 school units and 25 chapters of public books that have composed pages. They have turned, scaled and vertical
+frames, spreads, linked frames, labels, overlaps, repeated content, exercises and decorations. `MORE` is a file of
+`tree/composed-cases.mjs`, or one of `random/documents.py` (`*.jsonl`). A picture that a case does not bring is replaced by a drawing with another mark in each corner, so that a turn
+or a crop shows. Case text in an East Asian, Arabic or Hebrew script is set in a face that has it.
+
+| Set, 27 December | Requests | That differ | Pages | That differ |
+| --- | ---: | ---: | ---: | ---: |
+| In the repository | 150 | 31 | 379 | 59 |
+| With the 2,533 generated cases | 2,683 | 248 | 5,359 | 427 |
+
+No request failed in either engine. The pages that differ were looked at by kind of case. They have these causes:
+
+| What differs | Where | Cause |
+| --- | --- | --- |
+| Kana after `す。` or `れ、` moved by up to 0.08 em, and justified lines short by as much | `illustrated-timeline-spread` and `children-textbook-pages` in Japanese, `ribbons`, `initials` | Fault of the native engine, corrected: it kerned characters that had been measured one by one |
+| Text or pictures below the foot of a short frame | 320 pages of 173 requests, `mixedfit`, `links`, `focused/fit` | On purpose: 1.x cuts them (ADR 454) |
+| The rest of a story after a group of columns | `mixedfit/columns-next-page` | On purpose (ADR 392, 457) |
+| Letter spacing of the part of a paragraph in the next frame | `splitwrap`, `links/narrow-justify` | On purpose (ADR 313) |
+| `vertical-lr`, and the page number of a mark at the fold | `spreads/vertical-left`, `exclusions/vertical-lr`, `pagemarks/edge` | On purpose (ADR 391) |
+| The line through a completed task | `tasks`, `framelists` | On purpose: at the height that the face asks for (ADR 337) |
+| Letters that the face lacks | `idml-cjk-rtl` page 2, `scalars`, `symbols/arabic-chosen` | 1.x prints boxes, or nothing. The native engine takes the letter from another face of the document, and closes up the boxes |
+| A yellow band under words | `idml-styles` | 1.x paints a mark whose colour is transparent (`#ffffff00`, as its own import of IDML writes it) in the usual yellow |
+| Spikes on the outlines of labels | Maps of `children-textbook-pages`, `school-atlas-labelled-maps` | Fault of 1.x (ADR 424) |
+| Width of the plates of Chinese labels | `children-textbook-pages` in Chinese | 1.x measures the letters of ZCOOL KuaiLe 1 em wide, and the face says 0.92 em |
+| The gap beside a `:swatch` in a line from right to left | `school-atlas-labelled-maps` in Arabic | 1.x puts it on the outer side |
+| Leaders and page numbers of vertical contents, 1 pt to one side | `children-textbook-pages` in Chinese and Japanese, `contents/frame-vertical` | 1.x does not centre them in the column if their face is not that of the entry (ADR 203) |
+| A turned frame on a page read from the right | `autosize/rtl-turned`, `ribbons/r-rotated`, `ribbonfit/r-rotated` | 1.x turns it against the clock. Its documentation says clockwise, also on mirrored pages |
+| Short lines of a frame read from the right on a vertical page | `ribbons/v-rtl-*`, `ribbonfit/v-rtl*` | The PDF of 1.x sets them at the foot. Its tree and its HTML set them at the head |
+| The full stop that ends a Japanese line in a paragraph read from the right | `ribbons/r-lake`, `r-river` | 1.x leaves it at the right. The Unicode rules for direction put it at the left |
+| The accent of a dropped initial | `initials/cluster`, `pair` | 1.x prints it beside the letter |
+| Numbers of a list beside an obstacle | `exclusions/numbered` | 1.x leaves them on the obstacle |
+| A few dozen pixels in the edges of letters and thin lines | `idml-anchored`, `idml-tables`, `magazine-threaded-frames`, `ribbonfit/r-ltr` and others | Noise of the raster: letters less than half a pixel apart |
+
+A second run, on 28 December, took ordinary pages with random Japanese and Chinese lines: 300 documents of the kind `cjk-lines` of
+[random](random/README.md), seed 1. Before the corrections 160 of them differed, on 328 pages. Now 75 differ, on 105 pages. The first run
+gives the same 248 requests and 427 pages with these corrections. They are:
+
+| What differed | Cause |
+| --- | --- |
+| Characters after a full stop or a comma moved, as in the first table | The native engine kerned them |
+| Centred and right-aligned lines with a mark that hangs, moved by the width of the mark or half of it | The native engine counted the mark in the alignment |
+| Justified lines with a space and a mark that hangs | The native engine took the width of the mark from the spaces, to none in a narrow line |
+| `*…*` with a Korean letter outside and a punctuation mark inside | The native engine left the asterisks |
+| Korean words divided in a paragraph that has a hyphen or a dash in a word, and hyphens in divided Korean and Japanese words | The native engine used the rules for Latin words |
+
+What is left in those 75 documents:
+
+- 1.x pads both ends of a highlight that goes on in another line (ADR 337). This is the most common difference.
+- 1.x cuts text at the edge of the column, and the native engine shows it (ADR 454).
+- 1.x prints a box title or a running head in one string, with the kerning of the face. The letters are up to 1 px apart.
+- 7 documents break a justified paragraph at other places. Both results follow the rules for the ends of lines. The cause was not found.
+
+In a line read from the right, 1.x counts a mark that hangs when it stands at the right. The documentation leaves such marks out of the
+alignment, and the native engine does so on both sides.
+
+In 200 random Korean documents, 101 have a line that breaks at another place than in 1.x (119 before). 1.x can part a word after a
+closing quotation mark, and puts `…` at the start of a line, against its own rule for Korean. A native paragraph with a break inside a
+word, as after a hyphen, still fills its lines one by one.
+
+The cases print with the settings of screen PDFs. Special inks and die-cuts are not in this run.
 
 ### The native engine in the layout worker (#2725)
 
@@ -16782,4 +17151,52 @@ None stops the book. Decisions 446, 449 and 450 have the kept differences. `math
 
 ## The findings of whole books and of small ones (#2680)
 
-[findings/replay.mjs](findings/replay.mjs) asks 1.x for the findings of each public book, whole and by chapter, and [replay.py](findings/replay.py) compares them with those that `document_tree` writes. On 27 December 2026, 893 of 1,032 cases of the Cookbook, the documentation and the guide have the same list, 595 of 617 of the showcase and 895 of 973 small layouts. Decision 447 has the reasons for the rest. `samples.json` and `layouts.json` are stored and tested, and cover 138 of the 140 kinds with `books.json`.
+[findings/replay.mjs](findings/replay.mjs) asks 1.x for the findings of each public book, whole and by chapter, and [replay.py](findings/replay.py) compares them with those that `document_tree` writes. The small layouts come from the unit tests of 1.x, with [small.py](findings/small.py), and the random ones from [random](random) with seed 2680. On 28 December 2026:
+
+| Set | Cases | Same findings | Different |
+| --- | ---: | ---: | ---: |
+| Cookbook, documentation and guide | 952 | 913 | 39 |
+| Showcase | 617 | 597 | 20 |
+| Small layouts | 1,223 | 1,179 | 44 |
+| Random: formulas, parts and foot boxes | 120 | 120 | 0 |
+| Random: exercises | 40 | 36 | 4 |
+| Random: long tables | 40 | 39 | 1 |
+| Random: content of frames | 40 | 39 | 1 |
+
+The first set had 1,032 cases. 80 of them hold only a design, with no text to compose, and are no longer counted. The set of 973 small layouts was made again, larger, because its first list was not kept.
+
+Before the changes of this round 1,168 of the small layouts, 230 of the random documents and the same 913 and 597 books had the same findings. No case was lost. The findings also have the same order in all the 234 random documents.
+
+Every case that differs was read. Some have more than one cause.
+
+| Finding | Cases | Cause | Right |
+| --- | --- | --- | --- |
+| `unknownResourceId` | technical book with cross-references | The range of `@id` without brackets goes on to the next reference or the end of the paragraph in 1.x | Native |
+| `gfmConverted` | Markdown from other tools, ten languages | 1.x gives the page of the block after the table, and the table is on the next one | Native |
+| `glyphFallback`, `glyphFallbackAt` | Guide in Arabic and Japanese, three Japanese comics | 1.x does not read chips and comics | Native |
+| `arabicMarksExceedLeading` | Guide in Arabic, 20 of the showcase, small 102 and 774 | Two faults of 1.x: it compares each word at its mirrored place with ink that it does not mirror, and it paints the words with their stops at the left, so it compares other letters. With both corrected, every report of 1.x has one here. Six reports more are left here, near the limit: outlines against pixels | Native |
+| `glyphFallback`, `glyphFallbackAt`, also the style of the face | Small 251, 303, 360, 384, 482, 483, 489, 490, 888 and 1145 | 1.x does not check chips, list marks and the marks of long tables. In 1145 it slants the mark in Arabic of a frame that goes on, and Arabic has no slanted letters | Native |
+| `emptyCaption` | Small 103 and 147 | The native engine points at the line that places the figure | Both |
+| Page of a finding | Small 496 and 691 | 1.x gives no page | Native |
+| Wording of a syntax error | Small 17 | Each engine has its own YAML reader | Both |
+| Words that are too wide | Small 95, 96, 97 and 341 | 1.x tells of a page-wide title twice: for its design, and for the lines of the heading that it does not print | Native |
+| `numberOverflow` | Small 178 and 179 | 1.x misses it in a narrow column | Native |
+| Place where a word is divided | Small 255 and 282 | 1.x adds the hyphen without its kerning | Native |
+| `imageScale` of a frame | Small 809 and 817, random content of frames 17 | 1.x gives a scale to a picture that it prints at full size | Native |
+| Findings of a side box | Small 956 | 1.x loses the box. The native engine prints it on an added page | Native |
+| Findings of a running head | Small 970 | 1.x prints the text over a title that is deeper than the page | Native |
+| `frameCovered` | Small 1045, 1067, 1097 and 1161 | 1.x measures the natural width of the line or its last space | Native |
+| `calloutOverflow` | Small 1172, 1173 and 1211 | After many figures that wait, 1.x prints a box past the foot, or prints it one page later | Native |
+| No list | Small 49 | The resource has no type. The native engine refuses the project, and 1.x reads it | Both |
+| Changes that a frame needs | Small 1144 and 1163 | 1.x does not let a linked frame of automatic height grow, and leaves out the maximum height on a page that a story goes on to | Native |
+| Room in whole millimetres | Small 1023, 1193 and 1195 | The room is a whole number, and the last bit of the sum decides if it is rounded down | Neither |
+| `raggedLine` of an exercise | Random exercises 3, 11, 38 and 39 | The range starts at the fence in 1.x and at the text in the native engine | Native |
+| `resourceMoved` | Random long tables 31 | 1.x does not tell of a table that it tried to divide and then moved whole | Native |
+| `{breaks="…"}` | Small 145 | The native engine does not read this attribute yet | 1.x |
+| Size of a photo in a frame | Small 1125 | The native engine reduces the photo to 0.875 where 0.95 fits | 1.x |
+
+126 documents near the corrected rules, 36 kinds of titles and three pairs of an exercise were set with both engines, and 110, 34 and 2 have the same findings. Of the others, two differ in form: a hard break in a cut title, and a formula where only text can be. In a title in capitals, 1.x leaves the words of a reference in small letters. It loses the space in `:ref{text="the plan"}`. It leaves out the maximum height of a frame that goes on. It takes a figure that a long box holds out of the box.
+
+After four edits each, 2,520 random documents with two seeds, the small layouts, the Cookbook, the documentation and the guide have the pages and findings of a new composition. `random/run.py --edits` compares both now; before, it only compared the tree with itself.
+
+The numbers of the small layouts are their places in the list of `small.py`. The last two rows are open faults. The faults corrected in this round are in decision 468. `samples.json` and `layouts.json` are stored and tested, and cover 138 of the 140 kinds with `books.json`.

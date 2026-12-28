@@ -89,7 +89,7 @@ fn placed(lines: &[PlacedLine]) -> Option<Alignment> {
         return Some(Alignment::Justify);
     }
     lines.iter().map(|l| &l.line).find(|l| l.measure - l.advance > 0.5).map(|l| {
-        let (free, at) = (l.measure - l.advance, l.alignment);
+        let (free, at) = (l.measure - l.advance + l.hung(), l.alignment);
         if (at - free / 2.).abs() < 0.1 {
             Alignment::Center
         } else if (at > free / 2.) != l.rtl {

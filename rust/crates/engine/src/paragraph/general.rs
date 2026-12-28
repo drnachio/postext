@@ -24,6 +24,12 @@ pub(super) struct Unit {
     pub number: bool,
     pub composite: bool,
 }
+/// Whether a letter or a digit follows this grapheme, which is one too.
+fn between_letters(grapheme: &str, next: &[u16]) -> bool {
+    let next = char::decode_utf16(next.iter().copied()).next().and_then(|c| c.ok());
+    [grapheme.chars().next(), next].iter().all(|c| c.is_some_and(char::is_alphanumeric))
+}
+
 pub(super) fn units(
     worker: &mut Typesetter,
     segmentation: &mut Segmentation<'_>,
@@ -37,6 +43,8 @@ pub(super) fn units(
         && input.addresses.is_empty()
         && super::plain_greedy(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&input.units));
+    // Unicode divides Korean between any two syllables.
+    let whole = super::cjk::keeps_words(ctx.style);
     let mut breaks = segmentation.lang.line_breaks(&text)?.into_iter().peekable();
     let mut discretionary = input.breaks.iter().peekable();
     let levels = segmentation.direction.paragraph(ctx);
@@ -82,6 +90,7 @@ pub(super) fn units(
             && !(input.units[b - 1] == u16::from(b'-')
                 && input.spans.binary_search_by_key(&(b as u32), |s| s.start).is_ok())
             && (space || host || !super::dash::closed(&input.units, b))
+            && (space || !whole || !between_letters(g, &input.units[b..]))
             // The slash policy already supplied all ordinary opportunities.
             && input.units[b - 1] != u16::from(b'/')
         {
@@ -349,9 +358,12 @@ pub(super) fn emergency(
                 trial.units.end = at;
                 // A word can end in one or more full-em spaces.
                 // Keep the mark between letters, never beside the cell.
+                // Nor does one stand beside an ideograph or a Korean syllable.
+                let wide =
+                    |u: u16| u == 0x3000 || postext_measure::cjk::classes::is_cjk_code_point(u32::from(u), false);
                 trial.hyphen = ctx.input.units[at - 1] != b'-' as u16
-                    && ctx.input.units[at - 1] != 0x3000
-                    && ctx.input.units[at] != 0x3000;
+                    && !wide(ctx.input.units[at - 1])
+                    && !wide(ctx.input.units[at]);
                 trial.context_script = piece.context_script;
                 super::script::fragment(ctx, piece, &mut trial, initial);
                 trial.width = if slashed && trial.hyphen {
@@ -510,8 +522,11 @@ pub(super) fn set(
     // A language's own shaping measures a word whole, and its two
     // sides again at the cut a line uses.
     let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style);
-    // The hyphen or dash inside a word is such a cut as well.
-    let shaped = !ctx.style.optimal && !ctx.style.writing.vertical() && !ctx.style.text.shaping_language().is_empty();
+    // The hyphen or dash inside a word is such a cut as well, except in
+    // text of one style without a language, set part by part.
+    let shaped = !ctx.style.optimal
+        && !ctx.style.writing.vertical()
+        && !(ctx.style.text.shaping_language().is_empty() && super::plain_words(ctx.text, ctx.style));
     let dash = |units: &[u16]| shaped && units.iter().any(|c| *c == 0x2D || (0x2010..=0x2015).contains(c));
     // So is a slash, or a typed U+200B.
     let joined = |word: &std::ops::Range<usize>| {
@@ -672,10 +687,12 @@ pub(super) fn set(
         pieces.clear();
         let mut dictionary = false;
         let mut hyphen = false;
+        // The syllables of a word can fit where none of them fits with its mark.
         let mark_overflows =
-            !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
+            !plain && z > start && z < tokens.len() && last.is_none() && tokens[z - 1].end == Some(true);
         let mut parts = Vec::new();
-        if (z == start || mark_overflows) && split_words && by_words && ctx.style.zone.is_some() {
+        let several = mark_overflows && z > start + 1;
+        if (z == start || mark_overflows) && split_words && by_words && (several || ctx.style.zone.is_some()) {
             parts = super::forced::rejoin(worker, ink, ctx, &mut tokens, start)?;
         }
         if (z == start || mark_overflows)
@@ -697,7 +714,7 @@ pub(super) fn set(
             pieces.push(cut.head);
             tokens[start].piece = cut.rest;
             // A line no wider than the zone takes no dictionary break.
-            if ctx.style.zone.is_some_and(|zone| widths.at(n + 1).0 > zone) {
+            if ctx.style.zone.map_or(several, |zone| widths.at(n + 1).0 > zone) {
                 super::forced::reopen(worker, ink, ctx, &mut tokens, start, parts)?;
             }
         } else {

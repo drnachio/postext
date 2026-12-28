@@ -181,6 +181,9 @@ pub(in crate::layout) struct Format {
     /// Its text is smaller than it needs to be to fit, for the sake of a
     /// word that is wider than the frame.
     pub(super) whole: bool,
+    /// The page before held nothing of the story, so the frame begins on this
+    /// one, with its label and its title.
+    pub(super) begins: bool,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub(super) dress: Dress,
@@ -192,6 +195,16 @@ pub(in crate::layout) struct Format {
     pub count: usize,
     pub gap: f64,
     pub direction: Option<bool>,
+}
+
+/// The frame that a story goes on in.
+#[derive(Clone, Copy)]
+pub(super) struct Facing {
+    pub mode: crate::WritingMode,
+    /// The room across the lines of one column of vertical text.
+    pub room: Option<f64>,
+    /// Whether the story can leave it for another frame.
+    pub goes: bool,
 }
 /// The box style of a frame, with what its looks change in it.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -312,6 +325,7 @@ impl Format {
             keep_heading: styles.settings["headings"]["keepWithNext"] != false,
             deferred: false,
             whole: false,
+            begins: false,
             even: false,
             onward: false,
             full: styles.page.writing.depth(styles.page.content_area(0)),
@@ -338,6 +352,12 @@ impl Format {
     // line coordinates live in the larger, unscaled inner rectangle.
     pub fn column(&self, r: Rect, index: usize) -> Rect {
         self.column_at(r, index, self.scale)
+    }
+    /// This frame at a scale, for a story that comes to it from another one.
+    pub(super) fn facing(&self, scale: f64, goes: bool) -> Facing {
+        let mode = self.body.writing;
+        let room = self.max_depth.filter(|_| mode.vertical() && self.count == 1);
+        Facing { mode, room: room.map(|depth| depth / scale), goes }
     }
     /// The width of all its columns, for a line that goes across them.
     pub(super) fn whole_measure(&self) -> f64 {

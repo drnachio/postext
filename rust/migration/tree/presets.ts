@@ -31,8 +31,12 @@ for (const book of books) {
     const step = Math.max(1, Math.floor(chapters.length / 12));
     chapters = chapters.filter((_: any, i: number) => i < 12 || (i - 12) % step === 0);
   }
+  // A design of the settings can name a picture that no chapter names.
+  const settings = JSON.stringify(config);
   for (const c of chapters) {
-    const resources = loaded.resources.filter((r: any) => c.markdown.includes(r.id));
+    const resources = loaded.resources.filter(
+      (r: any) => c.markdown.includes(r.id) || settings.includes(JSON.stringify(r.id)),
+    );
     const key = `${book}/${c.file.split('/').pop()}`;
     appendFileSync(`${out}/${book}.in.jsonl`, `${JSON.stringify({ key, markdown: c.markdown, config, resources })}\n`);
     count++;

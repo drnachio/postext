@@ -214,6 +214,12 @@ impl Scope {
         self.frame.group.as_ref().map_or(self.frame.inner, |g| g.width)
     }
 
+    /// The depth that its sides and its title take from what it holds.
+    pub(in crate::layout) fn margins(&self) -> f64 {
+        let f = &self.frame;
+        f.top + f.bottom + f.first.height + f.first.gap
+    }
+
     pub(in crate::layout) fn is_group(&self) -> bool {
         self.frame.group.is_some()
     }

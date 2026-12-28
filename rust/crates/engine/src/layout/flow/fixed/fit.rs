@@ -269,6 +269,12 @@ fn fill(
     out
 }
 
+/// Whether the story of a frame can go on in another one.
+pub(super) fn goes_on(input: &Prepared, k: usize) -> bool {
+    let frame = &input.plan.template.frames()[k];
+    !frame["next"].is_null() || off_page(&input.source, frame)
+}
+
 pub(super) fn excess(story: &[Item], format: &super::Format, capacity: f64) -> f64 {
     if format.count == 1 {
         return (natural(story) - capacity).max(0.);
@@ -402,16 +408,7 @@ fn collect(
         }
         let origin = input.received.get(&s);
         let mut at = origin.map_or_else(Cursor::default, |c| c.cursor);
-        let mut leaf = origin.map_or(0, |c| c.leaf);
-        if let Some(incoming) = origin.filter(|c| c.leaf > 0) {
-            while leaves.get(leaf).is_some_and(|boxes| chain.iter().any(|&k| boxes[k].story.is_some())) {
-                leaf += 1;
-            }
-            if incoming.leaf != leaf {
-                trials.as_deref_mut().ok_or(Error::InvalidPosition)?.routes.relink(incoming, id(input, chain[0], leaf));
-            }
-        }
-        let arrived = leaf;
+        let mut leaf = 0;
         let last = trials.as_deref().map_or(usize::MAX, |t| t.plan.max_continuations);
         if leaf >= geometry.max_pages {
             return Err(Error::Limit("pages"));
@@ -450,6 +447,10 @@ fn collect(
         'story: loop {
             job.cancel.check()?;
             let first = at;
+            let before = prev;
+            // A story from another page goes on before its text shrinks. On
+            // the last page that it can have, there is nothing else to try.
+            let final_page = origin.is_some() && leaf == last && chain.len() == 1;
             for (p, &k) in chain.iter().enumerate() {
                 if at.item >= story.len() && p > 0 {
                     // Smaller text can end before the last frame.
@@ -501,6 +502,10 @@ fn collect(
                     leaves[page][frame].cut = Some(item.clone());
                 }
                 let slot = (bounded && !force).then_some((format, capacity));
+                measured.face(mode);
+                if let Some(trials) = trials.as_deref_mut() {
+                    trials.facing = Some(format.facing(scale, !end || next_page));
+                }
                 measured.ensure(story, at, measure, slot, |items, from| {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.resize(
                         items,
@@ -516,7 +521,7 @@ fn collect(
                     linked_pictures: search.pictures().zip(chain.last().copied()),
                     ..BoxContent::default()
                 };
-                let came = origin.filter(|_| leaf == arrived && p == 0);
+                let came = origin.filter(|_| leaf == 0 && p == 0);
                 if let Some(c) = came {
                     content.from = Some(c.from.clone());
                     content.from_chapter = (c.chapter != input.chapter).then_some(c.chapter);
@@ -540,7 +545,7 @@ fn collect(
                     let band = input.band(k, rects[k], scale);
                     let restore = masked_width.filter(|w| (*w - measure).abs() <= 1e-8);
                     masked_width = band.is_some().then_some(measure);
-                    if (p > 0 || leaf != arrived || search.scale().is_some()) && (band.is_some() || restore.is_some()) {
+                    if (p > 0 || leaf > 0 || search.scale().is_some()) && (band.is_some() || restore.is_some()) {
                         trials
                             .as_deref_mut()
                             .ok_or(Error::InvalidPosition)?
@@ -550,35 +555,9 @@ fn collect(
                 let window = measured.story(story);
                 content.place(window, &mut at, format, capacity - inset, force, settings);
                 let mut bottom = None;
-                if next_page
-                    && at.item < story.len()
-                    && let Some((target, goal)) =
-                        f["overflow"]["continueIn"].as_str().and_then(|rule| input.source.jump(rule))
-                {
-                    let name = f["name"].as_str().unwrap_or_default();
-                    seat = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reserve(
-                        input,
-                        (&target, goal.as_deref()),
-                        &meta.head,
-                        name,
-                        job,
-                    )?;
-                    if seat.is_none() {
-                        // The page is there, and comes too early.
-                        let before = trials.as_deref().is_some_and(|t| t.has_page(&target, input.chapter));
-                        let message = format!("Frame {name} has no later page named {target}");
-                        let mut warning = Diagnostic::warning("continueTargetMissing", message)
-                            .at(input.source.fence.range)
-                            .with("template", input.source.fence.template())
-                            .with("frame", name)
-                            .with("fenceIndex", input.source.index)
-                            .with("target", target.as_str())
-                            .with("configPath", f["configPath"].as_str().unwrap_or_default());
-                        if before {
-                            warning = warning.with("before", true);
-                        }
-                        diagnostics.push(warning);
-                    }
+                if next_page && at.item < story.len() {
+                    let trials = trials.as_deref_mut().ok_or(Error::InvalidPosition)?;
+                    seat = trials.jump(input, k, &meta.head, diagnostics, job)?;
                 }
                 if next_page
                     && at.item < story.len()
@@ -623,27 +602,27 @@ fn collect(
                 if leaf == 0 {
                     content.overflow = content.overflow.max(placement.missing(k));
                 }
-                if chain.len() > 1
+                let linked = chain.len() > 1 && leaf == 0 && origin.is_none();
+                if (linked || final_page)
                     && end
-                    && leaf == 0
-                    && origin.is_none()
                     && !next_page
                     && trials.as_deref().is_some_and(|t| {
                         search.retry(t, story, &f["fit"], content.overflow)
-                            || search.undivide(
-                                t,
-                                story,
-                                (design, &chain),
-                                |n| (if n == p { &content } else { &leaves[leaf][chain[n]] }).divides(story),
-                                content.overflow,
-                            )
+                            || linked
+                                && search.undivide(
+                                    t,
+                                    story,
+                                    (design, &chain),
+                                    |n| (if n == p { &content } else { &leaves[leaf][chain[n]] }).divides(story),
+                                    content.overflow,
+                                )
                     })
                 {
                     for &slot in &chain {
                         leaves[leaf][slot] = BoxContent::default();
                     }
                     at = first;
-                    prev = None;
+                    prev = before;
                     // Rewind the whole chain. The preceding trial may
                     // have the same last width as the new opening frame.
                     masked_width = None;
@@ -671,6 +650,7 @@ fn collect(
                 }
                 if let Some(seat) = seat {
                     content.to = Some(seat.id());
+                    content.transfer = true;
                     content.to_chapter = (seat.chapter() != input.chapter).then_some(seat.chapter());
                     let origin = Origin {
                         item: input.start,
@@ -681,6 +661,7 @@ fn collect(
                         page: input.at + leaf,
                         mark: f["overflow"]["fromMark"].as_str().map(Arc::from),
                         width: format.measure,
+                        columns: (format.count, format.gap),
                     };
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.outgoing.push(Delivery {
                         seat,
@@ -713,6 +694,9 @@ fn collect(
             slot.overflow = amount;
         }
     }
+    if let Some(trials) = trials {
+        trials.facing = None;
+    }
     Ok(leaves)
 }
 
@@ -726,7 +710,8 @@ struct SheetBuilder<'a> {
 }
 impl SheetBuilder<'_> {
     fn instances(&self) -> Option<Box<crate::vdt::ModuleWindow>> {
-        let source = self.input.modules.as_ref()?;
+        // A sheet of another template has none of them.
+        let source = self.input.modules.as_ref().filter(|_| !self.input.plan.template.instances().is_empty())?;
         let page = &self.input.page;
         let physical = page.flow_to_page(page.trim());
         let delta = if self.half.is_some_and(|half| (half == 1) != design::reverse_sides(page)) {
@@ -1001,6 +986,15 @@ impl SheetBuilder<'_> {
                         let item = &self.stories[story][part.item];
                         let last = data.pieces.len() == piece_number + 1;
                         let item = content.cut.as_ref().filter(|old| last && old.id == item.id).unwrap_or(item);
+                        // Its last frame can be written in another direction.
+                        let mut own = None;
+                        let shown = if matches!(item.content, Content::Text { .. }) && item.style.writing != mode {
+                            let own: &mut Item = own.insert(item.clone());
+                            Arc::make_mut(&mut own.style).writing = mode;
+                            &*own
+                        } else {
+                            item
+                        };
                         // A composed story reserves the exact rise above
                         // the body, without snapping it to the page grid.
                         let rise = if part.lines.start == 0 { item.initial().map_or(0., |i| i.rise) } else { 0. };
@@ -1019,9 +1013,9 @@ impl SheetBuilder<'_> {
                             grid_end: false,
                             floating: false,
                         };
-                        let placement = fragment(&geometry, item, &slice, bounds);
+                        let placement = fragment(&geometry, shown, &slice, bounds);
                         let first = fragments.len();
-                        append(&geometry, item, &slice, placement, &mut ids, &mut fragments, None);
+                        append(&geometry, shown, &slice, placement, &mut ids, &mut fragments, None);
                         item.titles(&fragments, first, &mut titles);
                     }
                 }
@@ -1055,7 +1049,7 @@ impl SheetBuilder<'_> {
                 .panel
                 .as_ref()
                 .filter(|_| !empty_sender && self.boxed(boxes, k))
-                .map(|p| p.place(r, self.continuation, scale));
+                .map(|p| p.place(r, if format.begins { 0 } else { self.continuation }, scale));
             let filled = panel.is_some() || content.columns.iter().any(|c| !c.pieces.is_empty());
             if filled && !empty_sender && f["rules"].is_object() {
                 let sizes = (input.page.dpi, self.geometry.styles.body.text.size);
@@ -1188,22 +1182,27 @@ pub(super) fn place(
         if let Some(k) = input.plan.template.frame_index(&input.plan.stories[s].head) {
             let format = &input.formats[k];
             let area = input.page.writing.depth(input.page.content_area(input.at));
-            trials.stand(story, Cursor::default(), (format, format.measure, 1.), area, job)?;
+            let room = (area, goes_on(input, k));
+            trials.stand(story, Cursor::default(), (format, format.measure, 1.), room, job)?;
         }
     }
     let mut sizing = measurements(input, stories);
     trials.intrinsic(input, stories, &mut sizing, job)?;
     sizing.turn = continued::Turn::first(input, geometry.styles, trials.plan.max_continuations != usize::MAX);
     if sizing.turn.is_some() {
-        return continued::paginate(input, geometry, stories, job, trials, sizing);
+        return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
     }
     let mut pages = vec![];
+    let mut turn = 0;
     loop {
         job.cancel.check()?;
         if pages.len() >= geometry.max_pages {
             return Err(Error::Limit("pages"));
         }
         let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
+        if trials.stand_cut(input, stories, &mut sizing, &boxes, job)? {
+            boxes = sizing.resolve(input, geometry.styles.body.text.size);
+        }
         trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
         if linked::follow(input, geometry, stories, &mut sizing, &mut boxes, job, trials)? {
             boxes.linked.clone_from(&sizing.linked);
@@ -1213,22 +1212,21 @@ pub(super) fn place(
             return assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials));
         }
         let leaves = collect(input, geometry, stories, &boxes, diagnostics, job, Some(trials))?;
-        for content in &leaves {
-            if pages.len() >= geometry.max_pages {
-                return Err(Error::Limit("pages"));
-            }
-            let sheet =
-                SheetBuilder { input, geometry, stories, placement: &boxes, continuation: pages.len(), half: None };
-            pages.push(sheet.single(content));
+        let later = (leaves.len() > 1).then(|| boxes.later(&input.plan.template));
+        for (n, content) in leaves.iter().enumerate() {
+            let placement = later.as_ref().filter(|_| n > 0).unwrap_or(&boxes);
+            SheetBuilder { input, geometry, stories, placement, continuation: turn, half: None }
+                .append(&mut pages, content, job)?;
+            turn += 1;
         }
         let Some(next) = boxes.next else { break };
         if next <= sizing.first_module {
             return Err(Error::Layout("a module row made no progress".into()));
         }
         sizing.first_module = next;
-        sizing.final_module_turn = pages.len() >= trials.plan.max_continuations;
+        sizing.final_module_turn = turn >= trials.plan.max_continuations;
     }
-    Ok(Set { spread: false, pages })
+    Ok(Set { spread: input.plan.template.spread(), pages })
 }
 
 pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
@@ -1256,6 +1254,10 @@ pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::gr
     let template = &input.plan.template;
     let mut heights = vec![0.; template.frames().len()];
     for (s, story) in stories.iter().enumerate() {
+        // One that waits for an added page has no room on this one.
+        if input.received.get(&s).is_some_and(|origin| origin.leaf > 0) {
+            continue;
+        }
         if let Some(k) = template.frame_index(&input.plan.stories[s].head) {
             heights[k] = height(story, &input.formats[k], input.formats[k].scale);
         }
@@ -1288,7 +1290,10 @@ pub(super) fn assemble(
     let spread = input.plan.template.spread();
     let leaves = collect(input, geometry, stories, placement, diagnostics, job, trials)?;
     let mut pages = vec![];
+    let later = (leaves.len() > 1 && !input.plan.template.instances().is_empty())
+        .then(|| placement.later(&input.plan.template));
     for (continuation, boxes) in leaves.iter().enumerate() {
+        let placement = later.as_ref().filter(|_| continuation > 0).unwrap_or(placement);
         SheetBuilder { input, geometry, stories, placement, continuation, half: None }
             .append(&mut pages, boxes, job)?;
     }

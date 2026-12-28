@@ -174,8 +174,7 @@ impl Solver<'_> {
         let mut plan = Rows::new(areas, design, root, &ids, bounds);
         let can_move = !self.sizing.final_module_turn
             && self.sizing.settled.is_none()
-            && !design.spread()
-            && self.sizing.turn.is_none()
+            && self.sizing.turn.as_ref().is_none_or(|turn| turn.routed())
             && !self.sizing.heights.is_empty()
             && design.groups()[root]["overflow"]["continueIn"] == "next-page";
         let mut candidate = None;

@@ -11,6 +11,8 @@
 //   python3 replay.py EXPECTED.jsonl OWN.jsonl
 //   POSTEXT_FACES=cli bun replay.mjs stored layouts.json
 //
+// `small.py` makes the cases of the small layouts from the unit tests of 1.x.
+//
 // The last one writes again what 1.x says of the small books that
 // `tests/layouts_of_findings.rs` composes, in the faces of the command. A
 // book with `faces` of its own comes after those without.
@@ -89,7 +91,7 @@ if(command==='read'){
         p.registerFontCoverage(family,400,'normal',new Uint8Array(bytes));
       }
       const found=await told({chapters:[{title:'One',file:'1.md',markdown}],config,resources,locale:config.locale??'en'});
-      book.findings=found.filter(w=>all.kinds.includes(w.kind)).map(({chapter,blockId,labelId,...w})=>w);
+      book.findings=found.filter(w=>all.kinds.includes(w.kind)).map(({chapter,blockId,...w})=>w);
     }
     writeFileSync(file,JSON.stringify(all,null,1)+'\n');
   }

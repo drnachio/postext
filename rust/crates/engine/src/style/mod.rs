@@ -421,13 +421,16 @@ impl Styles {
         }
         // Part openers inherit this edition's margins and body style.
         // Factory values are examples for the default page size only.
-        if full["parts"]["margins"].is_object() {
-            for side in ["top", "bottom", "left", "right", "mirror"] {
-                if config["parts"]["margins"][side].is_null() {
-                    full["parts"]["margins"][side] = full["page"]["margins"][side].clone();
+        let part_margins = |full: &mut Value| {
+            if full["parts"]["margins"].is_object() {
+                for side in ["top", "bottom", "left", "right", "mirror"] {
+                    if config["parts"]["margins"][side].is_null() {
+                        full["parts"]["margins"][side] = full["page"]["margins"][side].clone();
+                    }
                 }
             }
-        }
+        };
+        part_margins(&mut full);
         if full["parts"]["bodyStyle"].is_object() {
             for (key, section, source) in [
                 ("fontFamily", "bodyText", "fontFamily"),
@@ -534,6 +537,10 @@ impl Styles {
         let body = &full["bodyText"];
         let mut main = ParagraphStyle::read(body, &page, locale, full["direction"] == "rtl")?;
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
+        if grid.is_some() {
+            // The grid moves the margins that a part takes from the page.
+            part_margins(&mut full);
+        }
         let body = &full["bodyText"];
         let notes = &full["footnotes"];
         main.note_inline = matches!(notes["markerPosition"].as_str(), Some("inline" | "side"))

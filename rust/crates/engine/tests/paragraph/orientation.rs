@@ -236,3 +236,96 @@ fn composition_samples_the_axis_in_the_same_order_as_the_measurement_host() {
 
 #[path = "orientation/cells.rs"]
 mod cells;
+
+#[test]
+fn characters_measured_one_by_one_are_painted_one_by_one() {
+    // The face sets the full stop 0.08 em closer to す and the comma 0.06 em
+    // further from れ. 1.x keeps each in its cell (`cellPieces`), so the
+    // letters after them and the end of the line stay in their places.
+    let mut worker = composer();
+    let mut style = (*stroke_style("Noto", "ja").body).clone();
+    style.writing = WritingMode::Horizontal;
+    for text in ["リンクとは何か。クリックす。私は見た。", "これ、それ、あれ。", "す。"] {
+        let block = worker.plain(text, &style, 400.).unwrap();
+        let line = &block.lines[0];
+        assert_eq!(line.missing_glyphs(), 0);
+        assert_eq!(line.glyphs.len(), text.chars().count());
+        for (i, g) in line.glyphs.iter().enumerate() {
+            assert!((g.pen - 12. * i as f64).abs() < 0.02, "{text} {i} {g:?}");
+        }
+        assert_eq!(line.source, 0..text.chars().count());
+    }
+    // Characters that keep their places stay in one run.
+    let block = worker.plain("クリックす。", &style, 400.).unwrap();
+    let line = &block.lines[0];
+    let runs = line.runs.iter().map(|r| line.run_text(r).unwrap()).collect::<Vec<_>>();
+    assert_eq!(runs, ["クリック", "す", "。"]);
+}
+
+#[test]
+fn a_mark_that_hangs_takes_no_part_in_the_alignment() {
+    // Twelve characters of 20 px and a full stop past the measure. 1.x sets
+    // the line by its characters (`lineInkExtent`), as if the stop were not
+    // there.
+    let mut worker = composer();
+    let mut styled = |align: &str| {
+        let style = Styles::resolve(
+            &json!({"cjk":{"hangingPunctuation":"force"},"bodyText":{"textAlign":align,"fontFamily":"Noto",
+                "fontSize":{"unit":"px","value":20},"firstLineIndent":{"unit":"px","value":0}}}),
+            "ja",
+        )
+        .unwrap();
+        let block = worker.plain("これは水の上の春の庭。これは水の上", &style.body, 210.).unwrap();
+        let line = &block.lines[0];
+        assert_eq!(&*line.text, "これは水の上の春の庭。");
+        (line.alignment, line.glyphs[0].pen, line.glyphs.last().unwrap().pen)
+    };
+    assert_eq!(styled("left"), (0., 0., 200.));
+    assert_eq!(styled("center"), (5., 0., 200.));
+    assert_eq!(styled("right"), (10., 0., 200.));
+}
+
+#[test]
+fn a_space_keeps_its_width_beside_a_mark_that_hangs() {
+    // The room for the spaces of a full line does not pay for the stop.
+    let mut worker = composer();
+    let style = Styles::resolve(
+        &json!({"cjk":{"hangingPunctuation":"force","latinSpacing":{"unit":"em","value":0}},
+            "bodyText":{"textAlign":"justify","fontFamily":"Noto","fontSize":{"unit":"px","value":20},
+                "firstLineIndent":{"unit":"px","value":0}}}),
+        "ja",
+    )
+    .unwrap();
+    // The room that the characters share out can be a hair over the measure.
+    for tenth in 0..60 {
+        let width = 210. + f64::from(tenth) / 10.;
+        let block = worker.plain("水\u{2002}これは水の上の春庭。これは水の上", &style.body, width).unwrap();
+        let line = &block.lines[0];
+        assert_eq!(&*line.text, "水\u{2002}これは水の上の春庭。");
+        let space = line.runs.iter().find(|r| r.space).unwrap();
+        assert!((space.advance - 10.).abs() < 0.01, "{width} {space:?}");
+    }
+}
+
+#[test]
+fn korean_words_stay_whole_beside_a_word_with_a_hyphen() {
+    // "Never between two letters", say the settings of 1.x.
+    let mut worker = composer();
+    let style = Styles::resolve(
+        &json!({"bodyText":{"textAlign":"left","fontFamily":"Noto","fontSize":{"unit":"px","value":20},
+            "firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false}}}),
+        "ko",
+    )
+    .unwrap();
+    let text = "그는 말했다 그리고 갔다 다섯 좋다 산-들 한글을 읽는 사람은 천천히 걸었다";
+    let block = worker.plain(text, &style.body, 130.).unwrap();
+    assert!(block.lines.len() > 3);
+    for line in &block.lines[..block.lines.len() - 1] {
+        let next = text[text.char_indices().nth(line.source.end).unwrap().0..].chars().next();
+        assert!(next == Some(' ') || line.text.ends_with('-'), "{:?} {next:?}", line.text);
+    }
+    // A word longer than the line is divided, without a mark (`fitToken`).
+    let block = worker.plain("사람은 산-들 가나다라마바사아자차카", &style.body, 130.).unwrap();
+    let lines: Vec<_> = block.lines.iter().map(|l| (&*l.text, l.inserted_hyphen)).collect();
+    assert_eq!(lines, [("사람은 산-들", false), ("가나다라마바", false), ("사아자차카", false)]);
+}

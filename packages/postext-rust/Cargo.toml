@@ -14,7 +14,12 @@ repository = "https://github.com/drnachio/postext"
 readme = "README.md"
 keywords = ["typesetting", "pdf", "epub", "markdown", "book"]
 categories = ["text-processing", "api-bindings"]
-include = ["src/**", "examples/**", "tests/**", "rust/crates/**", "packages/**", "README.md", "LICENSE", "Cargo.toml"]
+# The tests run in the staged folder. The archive has a limit of 10 MiB and
+# goes without their faces and samples.
+include = [
+    "src/**", "examples/**", "tests/**", "rust/crates/**", "packages/**", "README.md", "LICENSE", "Cargo.toml",
+    "!packages/**/__tests__/**", "!packages/**/__fixtures__/**",
+]
 
 [features]
 default = ["publication", "bundled-fonts", "download"]

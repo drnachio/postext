@@ -1071,7 +1071,7 @@ impl<'a> Sheet<'a> {
     }
 
     /// Both sides of a pair as ranges of its text.
-    fn sides(text: &Text) -> Option<[Range<usize>; 2]> {
+    pub fn sides(text: &Text) -> Option<[Range<usize>; 2]> {
         let (at, len) = ["->", "→", "⟶"].iter().find_map(|s| text.value.find(s).map(|at| (at, s.len())))?;
         let units = |s: &str| s.utf16_len();
         let value = &text.value;

@@ -520,6 +520,12 @@ pub(super) fn write(
             start += part.utf16_len();
             pieces(part, from, text, (entry || row, wide), parted)
         });
+        let lying = if code || run.rotation != 1 || !line.writing.vertical() {
+            0
+        } else {
+            crate::paragraph::cjk::upright_digits(style)
+        };
+        let parts = parts.flat_map(|piece| cell::numbers(piece, lying));
         let ordered = glyphs.is_sorted_by_key(|g| g.cluster);
         let before = n.checked_sub(1).map_or(0, |n| runs[n].text.end);
         let mut turn = line.text.get(before..run.text.start).filter(|s| !s.is_empty() && s.chars().all(directs));
@@ -612,6 +618,7 @@ pub(super) fn write(
                 segment.flag("autospace", run.cell.has(Cell::GAP));
             } else {
                 cell::write(&mut segment, run);
+                cell::laid(&mut segment, run, piece, lying);
                 cell::beside(&mut segment, run, piece);
                 if let Some((text, signs)) = cell::lengthened(line, piece, end - piece.utf16_len()) {
                     segment.set("text", text).set("kashida", signs);

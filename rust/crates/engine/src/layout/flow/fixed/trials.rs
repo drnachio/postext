@@ -11,6 +11,8 @@ pub(in crate::layout) struct Trials<'a, 'b> {
     pub(super) sheet: Option<Box<Prepared>>,
     pub(super) routes: &'a mut super::Routes,
     pub(super) outgoing: Vec<super::routes::Delivery>,
+    /// The frame that a story goes on in.
+    pub(super) facing: Option<super::design::Facing>,
     pub work: &'a mut Working<'b>,
     pub worker: &'a mut Composer,
     pub stats: &'a mut Statistics,
@@ -23,7 +25,7 @@ impl<'a, 'b> Trials<'a, 'b> {
         worker: &'a mut Composer,
         stats: &'a mut Statistics,
     ) -> Self {
-        Self { plan, routes, originals: None, sheet: None, outgoing: vec![], work, worker, stats }
+        Self { plan, routes, originals: None, sheet: None, outgoing: vec![], facing: None, work, worker, stats }
     }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
@@ -247,7 +249,7 @@ impl Trials<'_, '_> {
             if sizing.hidden(n) && order.is_some() {
                 continue;
             }
-            if index.is_some_and(|s| input.received.contains_key(&s)) {
+            if !routed && index.is_some_and(|s| input.received.contains_key(&s)) {
                 continue;
             }
             let k = if routed && index.is_some() {
@@ -312,7 +314,7 @@ impl Trials<'_, '_> {
                 if let Some(s) = owner {
                     fitter.enlarge(format, (k, start, top), &mut stories[s], sizing);
                 }
-                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
+                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self, job)? {
                     continue;
                 }
                 can_continue = false;
@@ -335,7 +337,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self)?;
+                    sizing.forward(input, k, stories, boxes, self, job)?;
                 }
                 continue;
             }
@@ -352,7 +354,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self)?;
+                    sizing.forward(input, k, stories, boxes, self, job)?;
                 }
                 continue;
             }
@@ -379,7 +381,7 @@ impl Trials<'_, '_> {
                     next
                 };
                 let area = input.page.writing.depth(input.page.content_area(input.at));
-                self.stand(&mut candidate, start, (format, measure(scale), scale), area, job)?;
+                self.stand(&mut candidate, start, (format, measure(scale), scale), (area, false), job)?;
                 // The pictures keep the size on the page that they already have.
                 if let Some(&(by, _)) = sizing.pictures.get(&k) {
                     let items = &mut candidate[start.item..];
@@ -460,7 +462,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self)?;
+                    sizing.forward(input, k, stories, boxes, self, job)?;
                 }
             }
         }
@@ -518,6 +520,12 @@ impl Trials<'_, '_> {
         self.remeasure(items, cursor, width, None, false, job)
     }
 
+    /// Whether the frame that a story goes on in has another writing mode.
+    pub(super) fn turns(&self, items: &[Item], from: super::fit::Cursor) -> bool {
+        let rest = items.get(from.item..).unwrap_or_default();
+        self.facing.is_some_and(|f| rest.iter().any(|item| item.style.writing != f.mode))
+    }
+
     pub(super) fn remeasure(
         &mut self,
         items: &mut [Item],
@@ -531,13 +539,19 @@ impl Trials<'_, '_> {
         use crate::{Error, vdt::Role};
         use std::sync::Arc;
         let mut lists = Lists::default();
+        let facing = receiver.map(|frame| frame.body.writing).or(self.facing.map(|f| f.mode));
+        let same_width = same_width && !self.turns(items, cursor);
         if !same_width {
             self.remake(items, cursor, width, job)?;
         }
+        let stands = self.facing.filter(|_| !same_width).and_then(|f| Some((f.room?, f.goes)));
         for i in cursor.item..items.len() {
             job.cancel.check()?;
             let area = items.get(i + 1).is_some_and(Item::written);
             let item = &mut items[i];
+            if let Some(mode) = facing.filter(|&mode| mode != item.style.writing) {
+                Arc::make_mut(&mut item.style).writing = mode;
+            }
             let list = matches!(item.role, Role::ListItem(_));
             if !list {
                 lists.active = None;
@@ -594,6 +608,9 @@ impl Trials<'_, '_> {
             }
             tail(self.worker, record, &item.style, paragraph, cut, &Measures::uniform(&width))?;
             self.stats.measured += 1;
+        }
+        if let Some(room) = stands {
+            self.stand_in(items, cursor, width, room, job)?;
         }
         Ok(())
     }

@@ -87,6 +87,28 @@ fn stood(frame: &Frame, out: &mut Vec<f64>) {
     }
 }
 
+impl super::groups::Boxes {
+    /// Whether a frame of a vertical page that sets its own depth was cut and
+    /// holds something that stands upright.
+    pub(super) fn cuts_upright(&self, input: &Prepared, story: &[Item], natural: f64, k: usize) -> bool {
+        let format = &input.formats[k];
+        let upright = |item: &Item| match &item.content {
+            Content::Display(d) => standing(d),
+            Content::Inset(frame) => {
+                let mut widths = vec![];
+                stood(frame, &mut widths);
+                !widths.is_empty()
+            }
+            _ => false,
+        };
+        format.body.writing.vertical()
+            && format.max_depth.is_none()
+            && !self.skip(k)
+            && natural - format.body.writing.depth(self.rects[k]) > 0.5
+            && story.iter().any(upright)
+    }
+}
+
 /// Whether an item has text to set smaller. A picture, a table or a box with
 /// nothing else has none.
 pub(super) fn worded(item: &Item) -> bool {
@@ -139,19 +161,31 @@ impl Trials<'_, '_> {
     }
 
     /// What stands upright in vertical text goes across it, and is as wide as
-    /// the room that its frame has left there.
+    /// the room that its frame has left there. The gap below it takes none if
+    /// what follows goes on in another frame.
     pub(super) fn stand(
         &mut self,
         items: &mut [Item],
         from: Cursor,
         (format, measure, scale): (&super::Format, f64, f64),
-        area: f64,
+        (area, goes): (f64, bool),
         job: &Job<'_>,
     ) -> Result<()> {
         if !format.body.writing.vertical() || format.count != 1 {
             return Ok(());
         }
         let whole = format.max_depth.unwrap_or(area - format.padding.top - format.padding.bottom) / scale;
+        self.stand_in(items, from, measure, (whole, goes), job)
+    }
+
+    pub(super) fn stand_in(
+        &mut self,
+        items: &mut [Item],
+        from: Cursor,
+        measure: f64,
+        (whole, goes): (f64, bool),
+        job: &Job<'_>,
+    ) -> Result<()> {
         for i in from.item..items.len() {
             let boxed = match &items[i].content {
                 Content::Display(d) if standing(d) => None,
@@ -168,7 +202,7 @@ impl Trials<'_, '_> {
             let above = super::fit::remaining(&items[..=i], from)
                 - super::fit::depth(&items[i], 0..super::fit::count(&items[i]));
             let last = !items[i + 1..].iter().any(|item| item.lines() > 0);
-            let below = if last { 0. } else { items[i].style.after };
+            let below = if last || goes { 0. } else { items[i].style.after };
             let mut left = (whole - above - below).max(1.);
             if let Some(widths) = boxed {
                 // What stands in a box shares the room that its words leave.
@@ -181,6 +215,31 @@ impl Trials<'_, '_> {
             self.remake_in(&mut items[i..=i], Cursor::default(), (measure, Some(left)), job)?;
         }
         Ok(())
+    }
+
+    /// What stands upright in a frame that its group cut is as wide as the
+    /// room that the cut left. Says whether any changed.
+    pub(super) fn stand_cut(
+        &mut self,
+        input: &Prepared,
+        stories: &mut [Vec<Item>],
+        sizing: &mut super::groups::Sizing,
+        boxes: &super::groups::Boxes,
+        job: &Job<'_>,
+    ) -> Result<bool> {
+        let mut changed = false;
+        for (s, story) in stories.iter_mut().enumerate() {
+            let Some(k) = input.plan.template.frame_index(&input.plan.stories[s].head) else { continue };
+            if !boxes.cuts_upright(input, story, sizing.heights[k], k) {
+                continue;
+            }
+            let format = &input.formats[k];
+            let room = (format.body.writing.depth(boxes.rects[k]), super::fit::goes_on(input, k));
+            self.stand(story, Cursor::default(), (format, format.measure, 1.), room, job)?;
+            sizing.heights[k] = super::fit::height(story, format, format.scale);
+            changed = true;
+        }
+        Ok(changed)
     }
 
     fn remake_in(
@@ -198,11 +257,22 @@ impl Trials<'_, '_> {
             return Ok(false);
         }
         let Some(mut page) = self.sheet.take() else { return Ok(false) };
+        // The room of one object is not that of the next one to be made.
+        let rooms: Vec<_> = page.formats.iter().map(|format| format.max_depth).collect();
         for format in &mut page.formats {
             format.measure = width;
+            if let Some(frame) = self.facing {
+                if frame.mode != format.body.writing {
+                    Arc::make_mut(&mut format.body).writing = frame.mode;
+                }
+                format.max_depth = frame.room.or(format.max_depth);
+            }
             format.max_depth = depth.or(format.max_depth);
         }
         let made = self.make(&page, items, job);
+        for (format, room) in page.formats.iter_mut().zip(rooms) {
+            format.max_depth = room;
+        }
         self.sheet = Some(page);
         let Some(made) = made? else { return Ok(false) };
         let mut found = BTreeMap::<BlockId, VecDeque<Content>>::new();

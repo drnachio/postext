@@ -13,8 +13,8 @@ pub(crate) mod tag;
 pub use breaks::{Break, BreakKind};
 pub use exceptions::{ExceptionFile, ExceptionList, ExceptionMerge};
 pub use rules::Hyphenation;
-pub(crate) use tag::divides_words;
 pub use tag::right_to_left;
+pub(crate) use tag::{divides_words, first_letter_rtl};
 mod packed {
     include!("../../data/languages.rs");
 }

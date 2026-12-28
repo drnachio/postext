@@ -22,6 +22,8 @@ pub(crate) struct HeadingSource<'a> {
     pub chapters: &'a [std::sync::Arc<crate::ParsedChapter>],
     pub outline: &'a crate::layout::Outline,
     pub styles: &'a crate::Styles,
+    /// The folio of each block, for a title that refers to a page.
+    pub labels: Option<&'a crate::layout::Labels>,
 }
 
 pub(super) struct Fields<'a> {
@@ -43,7 +45,13 @@ pub(super) struct Fields<'a> {
 
 impl<'a> Plan<'a> {
     pub(in crate::layout) fn headings(&self) -> HeadingSource<'a> {
-        HeadingSource { doc: self.doc, chapters: self.chapters, outline: self.outline, styles: self.styles }
+        HeadingSource {
+            doc: self.doc,
+            chapters: self.chapters,
+            outline: self.outline,
+            styles: self.styles,
+            labels: Some(self.labels),
+        }
     }
 }
 
@@ -89,11 +97,10 @@ impl<'a> Fields<'a> {
         }
         .trim();
         // A design repeats the title as the heading prints it.
-        let heading = if head.property("textTransform") == "uppercase" {
-            std::borrow::Cow::Owned(heading.in_capitals())
-        } else {
-            std::borrow::Cow::Borrowed(heading)
-        };
+        let mut heading = plan.outline.written(heading, plan.labels);
+        if head.property("textTransform") == "uppercase" {
+            heading = std::borrow::Cow::Owned(heading.in_capitals());
+        }
         Ok(Self {
             block,
             heading,

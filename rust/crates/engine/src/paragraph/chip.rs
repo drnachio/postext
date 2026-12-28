@@ -8,6 +8,7 @@ use crate::{
     vdt::LineRole,
 };
 mod skin;
+pub(super) mod upright;
 pub(crate) use skin::{LabelStyle, pick};
 use std::sync::Arc;
 
@@ -239,6 +240,9 @@ impl Composer {
             if let Some(mut line) = self.label_line(&input, &mut inner)? {
                 if let Some(pen) = look.pen.filter(|_| field.is_none()) {
                     pen.set(&mut line);
+                }
+                if style.writing.vertical() {
+                    upright::stand(&mut line, super::cjk::region(style));
                 }
                 actual = line.advance;
                 placed = Some(seated(line, 0., ascent));

@@ -126,7 +126,10 @@ pub(super) fn set(
     // Text without a style, and without a cut of the dictionary, is measured
     // by the parts between its other breaks. A slash or a typed U+200B at a
     // line's end divides no word there.
-    let undivided = !contextual && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
+    // Words that come from a list are measured with the word they touch.
+    let undivided = !contextual
+        && !input.units.iter().any(|&u| super::input::word_list(u))
+        && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
     // The parts of a word are measured from its start, in the square of its
     // length. Those of a pasted file are measured one by one.
     let endless = !contextual && endless(input);
@@ -154,11 +157,8 @@ pub(super) fn set(
                 && input.addresses.is_empty()
                 && !contextual
                 && !p.rtl
-                && (ctx.text.spans.len() == 1
-                    || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
-                && ctx.text.spans.iter().all(|s| {
-                    s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
-                }),
+                && ctx.text.spans.len() == 1
+                && ctx.text.spans.iter().all(|s| s.marks == Default::default() && s.role == crate::Inline::Text),
     };
     let cells = super::vertical::Cells::new(ctx);
     // A word with a fallback U+3000 often needs a shaped advance.

@@ -76,10 +76,15 @@ def join(parts, order):
     which the pieces are painted."""
     out, homes = [], []
     for p in parts:
-        look = {k: v for k, v in p.items() if k not in ('text', 'width', 'sourceText')}
+        # The places of the signs that make letters longer count from the
+        # start of their piece.
+        look = {k: v for k, v in p.items() if k not in ('text', 'width', 'sourceText', 'kashida')}
         if out and p['kind'] in ('text', 'space') and set(look) <= PLAIN and look == out[-1][0]:
             if 'sourceText' in p or 'sourceText' in out[-1][1]:
                 out[-1][1]['sourceText'] = out[-1][1].get('sourceText', out[-1][1]['text']) + p.get('sourceText', p['text'])
+            if 'kashida' in p:
+                before = len(out[-1][1]['text'])
+                out[-1][1]['kashida'] = out[-1][1].get('kashida', []) + [before + k for k in p['kashida']]
             out[-1][1]['text'] += p['text']
             out[-1][1]['width'] += p['width']
         else:
@@ -295,6 +300,14 @@ def unseen(d):
     return d['kind'] == 'path' and 'dieCut' in d and not {'fill', 'stroke', 'effects'} & set(d)
 
 
+def tinted(d):
+    """A box filled with a colour without opacity paints nothing."""
+    fill = d.get('box', {}).get('backgroundColor')
+    if not isinstance(fill, str) or not re.fullmatch('#[0-9a-fA-F]{6}00', fill):
+        return d
+    return {**d, 'box': {k: v for k, v in d['box'].items() if k != 'backgroundColor'}}
+
+
 def bordered(d):
     """All painters ask for the colour and the width of a border. 1.x writes
     one without the other."""
@@ -471,7 +484,8 @@ def settle(v):
     if 'partMarks' in v and 'pages' in v:
         v = ranked(v)
     if 'pages' in v:
-        v = measured(v)
+        # The name of the edition is what the host asked for, not the layout.
+        v = measured({k: x for k, x in v.items() if k != 'editionLocale'})
     if 'pages' in v and 'contentWarnings' in v:
         v = converted(v)
     if 'frames' in (v.get('composed') or {}):
@@ -533,7 +547,7 @@ def settle(v):
         if k == 'callout':
             x = {i: y for i, y in x.items() if i in ('styleId', 'part', 'continued')}
         if k == 'designOverlay':
-            seen = [ruled(bordered(d)) for d in x['blocks'] if not unseen(d)]
+            seen = [ruled(bordered(tinted(d))) for d in x['blocks'] if not unseen(d)]
             x = {**x, 'blocks': sorted((worded(plain(indented(cut(connected(inked(d)))))) for d in surfaces(seen)), key=place)}
         if k == 'floats' and 'composed' not in v:
             x = grouped(x)
@@ -558,7 +572,7 @@ def settle(v):
         if k == 'chip' and 'runs' in x:
             x = chip(x)
         if k == 'blocks' and 'bbox' in v:
-            x = [ruled(bordered(plain(cut(connected(inked(d)))))) if 'kind' in d else d for d in x if 'kind' not in d or not unseen(d)]
+            x = [ruled(bordered(tinted(plain(cut(connected(inked(d))))))) if 'kind' in d else d for d in x if 'kind' not in d or not unseen(d)]
         if k == 'segments':
             # No reader paints the look of a space.
             x = [{i: y for i, y in s.items() if i not in ('bold', 'italic', 'color', 'fontString')} if s['kind'] == 'space' and 'leader' not in s else s for s in x]
@@ -717,4 +731,5 @@ def main():
             print(f'{len(keys):5} {n:7} {path} {how}  {first}')
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -80,7 +80,7 @@ were compared with a new composition, and the pages were the same.
 
 ## Composed pages beside 1.x
 
-State of 27 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the
+State of 28 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the
 reasons and the counts. Where 1.x is at fault, its issue is named if there is one.
 
 ### Different on purpose
@@ -110,6 +110,17 @@ reasons and the counts. Where 1.x is at fault, its issue is named if there is on
 | Code that goes on in a narrower frame | Broken again, with every word | Loses words | 454 |
 | `:::space` in a divided story | Kept once | Kept under each part | [457](DECISIONS.md#457-empty-chapters-parts-listings-tables-and-groups-of-columns-are-divided-as-in-1x) |
 | The rest of a story when the last frame of an added page takes nothing | More pages open | Printed past the frame | 457 |
+| `rotate` on a page read from the right | Clockwise, as the documentation says | Against the clock | [Pictures](CONFORMANCE.md#printed-pages-of-composed-pages-2474) |
+| A mark with a transparent colour | Paints nothing | Painted yellow | The same |
+| An upright table in a box or in `:::columns` of vertical text | Divided between the columns, or between pages with its box | Laid flat, against the [guide of Chinese pages](../../docs/chinese-layout-en.mdx) | 454 |
+| Modules that go on from a template with `overflowTemplate` | Open a page of their own template, which has a place for them | Their texts go to a frame of the other template | |
+| `{page}` in the mark of a story that goes on through `template:` | The page where it goes on | A page further on, because two frames have the same name | |
+| The link to the next frame, on a page added by `template:` | In the tree | Missing | |
+| The order of the notices when a story and modules go on together | By page and frame | Those of the modules first | |
+| A story that goes on to an `overflowTemplate` without frames | Stays in the template of its page, with a place for it | Lost: 380 of 731 letters in a short document | |
+
+The PDF pages of both engines were compared as pictures too: 150 requests, 379 pages, and 59 pages differ
+([CONFORMANCE.md](CONFORMANCE.md#printed-pages-of-composed-pages-2474) has the causes and the command).
 
 Two rules look like faults and are those of 1.x: in a frame, an object with `wrap` has no text beside it, and frames do
 not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-in-every-direction-and-wrap-gives-the-notices-of-1x)).
@@ -118,13 +129,16 @@ not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-i
 
 - **Groups of `:::columns` in linked frames.** Between a quarter and a third of the random stories differ in more than the
   source ranges they record. Columns that run beside each other stay together between frames (457).
-- **A table too large for a vertical frame** settles on another scale (454).
+- **A vertical frame that is too small** makes its pictures smaller in 1.x before the text overflows. The native engine
+  gives a picture in a box all the room that is left and prints the rest past the foot.
 - **Small values of narrow justified lines** in frames: their tracking (391).
 - **Random frames.** 1,224 of 1,400 frames with content chosen at random have the tree of 1.x. The other 176 were not put
   in a list by cause (454).
-- **Not compared yet:** a jump to a named page together with a change of template, a spread and modules that flow. Each of
-  them is tested alone, in `tests/fixed_jumps.rs`, `fixed_templates.rs`, `fixed_transfers.rs` and `fixed_modules.rs`. The nine
-  pages from InDesign files were last compared on 22 December, before many changes of the layout.
+
+A named jump together with a change of template, a spread and modules that flow is compared in
+[`composed/combined.mjs`](composed/combined.mjs): 228 cases. 83 have the tree of 1.x and 134 have the same pages with other
+values in the tree. The other 11 are the modules with `overflowTemplate` and the page numbers of the table above. Before,
+none of the 144 cases about spreads had the tree of 1.x, and in 121 of them the pages were others.
 
 ### Refused, or left as text
 

@@ -57,7 +57,7 @@ fn unpaired(text: &str) -> bool {
             count += 1;
         }
         let after = text[at + count..].chars().next();
-        let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() && !super::east(c));
+        let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() && !super::unspaced(c));
         let (mut opens, mut closes) =
             (after.is_none_or(|c| !c.is_whitespace()), before.is_none_or(|c| !c.is_whitespace()));
         match c {

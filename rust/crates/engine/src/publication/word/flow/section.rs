@@ -131,6 +131,7 @@ impl Section {
             chapters: &source.chapters,
             outline: &source.outline,
             styles: &styles,
+            labels: None,
         };
         let part = next.and_then(|id| headings.part_of(id));
         // Word finds the title of each page when they all have one style.

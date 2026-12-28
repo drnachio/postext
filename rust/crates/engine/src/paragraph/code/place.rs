@@ -84,6 +84,7 @@ impl Example {
                         && before.weight == item.weight
                         && before.italic == item.italic
                         && before.space == item.space
+                        && before.rotation == item.rotation
                 };
                 run.span = Some(self.span as u32);
                 run.link_span = link;
@@ -94,7 +95,7 @@ impl Example {
                 if run.text.end > bytes.end {
                     return Err(Error::InvalidPosition);
                 }
-                run.rotation = u8::from(vertical);
+                run.rotation = (item.rotation + u8::from(vertical)) % 4;
                 run.start += pen;
                 run.ink = item.ink.map(|r| mapping.bounds(r));
                 runs.push(run);

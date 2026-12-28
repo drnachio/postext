@@ -199,6 +199,15 @@ impl Part {
     }
 }
 
+/// Whether the numbers and signs of a line are shaped as Latin text.
+pub(super) fn latin_line(style: &ParagraphStyle, line: &str) -> bool {
+    !style.writing.vertical()
+        && style.script_context
+        && !style.text.host_shaping
+        && !style.rtl
+        && (line.is_ascii() || line.chars().all(|c| u32::from(c) <= 0xff))
+}
+
 pub(super) fn script(s: &str) -> u32 {
     if s.is_ascii() {
         return if s.bytes().any(|b| b.is_ascii_alphabetic()) { u32::from_be_bytes(*b"Latn") } else { 0 };
@@ -491,7 +500,9 @@ impl Ink {
         let vertical = style.writing.vertical();
         let (height, baseline) =
             if let Some((_, eq)) = ctx.input.equations.first().filter(|(_, eq)| eq.formula.display()) {
-                (eq.layout.height(), eq.layout.ascent)
+                // A turned line is measured from its left edge, which is the foot
+                // of a formula that lies on its side.
+                (eq.layout.height(), if vertical { eq.layout.height() - eq.layout.ascent } else { eq.layout.ascent })
             } else {
                 let height = style.text.leading;
                 (height, height * if vertical { 0.5 } else { 0.8 })
@@ -555,11 +566,7 @@ impl Ink {
         // The 1.x painter uses Latin for a neutral, eight-bit line in
         // document mode. Keep the requested context policy, including
         // the explicit opt-out on a line of digits in an Arabic book.
-        let latin_line = !vertical
-            && style.script_context
-            && !style.text.host_shaping
-            && !style.rtl
-            && (word.is_ascii() || word.chars().all(|c| u32::from(c) <= 0xff));
+        let latin_line = latin_line(style, &word);
         let mut order = vec![];
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
         let mut letter_edges = Vec::new();
@@ -594,13 +601,19 @@ impl Ink {
         // The room between two scripts is set, as the words are.
         let shared = |p: &Piece| p.space && !p.cell.has(Cell::GAP);
         let spaces = spec.pieces.iter().filter(|p| shared(p)).count();
-        let word_width: f64 = spec.pieces.iter().filter(|p| !shared(p)).map(|p| p.width).sum();
+        let word_width: f64 =
+            spec.pieces.iter().filter(|p| !shared(p) && !p.cell.has(Cell::HANGS)).map(|p| p.width).sum();
         // Justified text can also compress spaces on an overfull final
         // line. Preserve the natural box and the solver's reported ratio.
         let justify = spec.ratio.is_some()
             || (style.align == Alignment::Justify && spec.natural > spec.width && !word.contains('\t'));
         let space_width =
             if spaces > 0 && justify { Some(((spec.width - word_width) / spaces as f64).max(0.0)) } else { None };
+        // A mark that hangs past the measure takes no part in the alignment.
+        // In a line from right to left it can come first.
+        let hung = |p: &Piece| p.cell.has(Cell::HANGS);
+        let hang: f64 = spec.pieces.iter().filter(|p| hung(p)).map(|p| p.width).sum();
+        let ahead = if order.first().is_some_and(|&i| hung(&spec.pieces[i as usize])) { hang } else { 0. };
         for id in order {
             let index = id as usize;
             let p = &spec.pieces[index];
@@ -691,13 +704,20 @@ impl Ink {
                 let run_start = glyphs.len();
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
-                let shift = p.shift
-                    + ctx.row(p)
-                    + if p.slot & 4 != 0 {
-                        ctx.input.shift(p.units.start) * ctx.faces.size(p.slot)
-                    } else {
-                        ctx.input.offset(p.units.start)
-                    };
+                let raised = if p.slot & 4 != 0 {
+                    ctx.input.shift(p.units.start) * ctx.faces.size(p.slot)
+                } else {
+                    ctx.input.offset(p.units.start)
+                };
+                let shift = p.shift + ctx.row(p) + raised;
+                // A raised character that stands keeps the baseline of the
+                // letters beside it, on their side.
+                let across = if vertical && raised != 0. {
+                    let body = style.text.size;
+                    p.shift + ctx.row(p) - raised - ctx.faces.central_em * (body - ctx.faces.specs[p.slot].px)
+                } else {
+                    shift
+                };
                 let direction = p.direction(vertical);
                 let tracking = if p.combined
                     || p.context_script == super::script::ARABIC
@@ -712,7 +732,12 @@ impl Ink {
                 } else {
                     group_advance
                 };
-                let horizontal = if p.combined && unscaled > 0.0 { (piece_width / unscaled).min(1.0) } else { p.scale };
+                // The width of a cell can have some of the room of the line.
+                let horizontal = if p.combined && unscaled > 0.0 {
+                    (piece_width.min(ctx.faces.specs[p.slot].px) / unscaled).min(1.0)
+                } else {
+                    p.scale
+                };
                 let length = paint.utf16_len();
                 if !vertical
                     && !p.space
@@ -787,20 +812,20 @@ impl Ink {
                         let y = -f64::from(g.y_offset) * scale;
                         let origin = if p.combined {
                             Point::new(
-                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal + shift,
+                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal + across,
                                 piece_start + em * (0.5 + ctx.faces.central_em) + y + p.ink,
                             )
                         } else if upright {
                             // Each cluster advances once, even if an accent
                             // needs several horizontally positioned glyphs.
                             let point = Point::new(
-                                baseline + cell_x + x + shift,
+                                baseline + cell_x + x + across,
                                 pen + (0.5 + ctx.faces.central_em) * em + y + p.ink,
                             );
                             cell_x += f64::from(g.x_advance) * scale;
                             point
                         } else if vertical && p.rotation == 0 {
-                            Point::new(baseline + x + shift, pen + y + p.ink)
+                            Point::new(baseline + x + across, pen + y + p.ink)
                         } else if vertical {
                             Point::new(sideways_baseline - y - shift, pen + x + p.ink)
                         } else {
@@ -965,11 +990,11 @@ impl Ink {
             && matches!(align, Alignment::Center | Alignment::Right | Alignment::End)
             && !last_is_object(ctx, spec.pieces.last().unwrap())
         {
-            (spec.width - (pen - trailing)).max(0.)
+            (spec.width - (pen - hang - trailing)).max(0.)
         } else {
-            spec.width - pen
+            spec.width - (pen - hang)
         };
-        let alignment = align.offset(rtl, slack);
+        let alignment = align.offset(rtl, slack) - ahead;
         let mut long: Vec<u32> = vec![];
         for (p, at) in spec.pieces.iter().zip(&offsets).filter(|(p, _)| !p.kashida.is_empty()) {
             long.extend(p.kashida.iter().enumerate().map(|(k, &i)| at.1 as u32 + i - k as u32));

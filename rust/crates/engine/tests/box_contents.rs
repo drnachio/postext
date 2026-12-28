@@ -348,3 +348,32 @@ fn a_box_that_goes_on_says_so_at_its_foot() {
     assert!(!html.contains("Overleaf"));
     assert!(lay(false).pages().all(|p| !p.decoration_sources.contains(&DecorationSource::Onward)));
 }
+
+/// A table is upright in vertical text. One that is taller than the column
+/// goes on to the next page within the sides and under the title of its box.
+#[test]
+fn a_long_upright_table_goes_on_with_its_box() {
+    let rows: String = (0..20).map(|n| format!("| Bees {n} leave | early and fly | the garden |\n")).collect();
+    let table = format!("| One | Two | Three |\n| --- | --- | --- |\n{rows}");
+    let sides = json!({"top":px(15.),"right":px(10.),"bottom":px(15.),"left":px(10.)});
+    let own = json!({"layout":{"layoutType":"single","writingMode":"vertical-rl"},
+        "calloutStyles":[{"id":"tip","fontFamily":"EB Garamond","padding":sides}]});
+    for open in [":::callout", ":::callout{title=\"Look\"}"] {
+        let v = view(&format!("{STORY}\n\n{open}\n{table}:::\n\nThe end."), own.clone(), &[]);
+        let (mut parts, mut shown) = (0, 0);
+        for page in v.pages() {
+            let sheet = page.trim;
+            for f in page.fragments.iter().filter(|f| matches!(f.role, Role::Table | Role::Callout)) {
+                let b = f.bounds;
+                assert!(b.x >= sheet.x && b.right() <= sheet.right() && b.bottom() <= sheet.bottom(), "{open} {b:?}");
+                if f.role == Role::Table {
+                    parts += 1;
+                    let words: Vec<_> = f.lines.iter().map(|l| l.text()).collect();
+                    shown += (0..20).filter(|n| words.iter().any(|w| w.starts_with(&format!("Bees {n} ")))).count();
+                }
+            }
+        }
+        assert!(parts > 1 && shown == 20, "{open} {parts} {shown}");
+        assert!(!v.diagnostics().iter().any(|d| d.code == "calloutOverflow"), "{open}");
+    }
+}

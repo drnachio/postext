@@ -446,15 +446,15 @@ impl Flow {
         self.live.space(page).group(page, self.band)
     }
 
-    /// Item `index` is next. Objects that stand before it, or that the
+    /// Item `index` is next, and whether it can be cut. Objects that stand before it, or that the
     /// text above names, take the room they find here.
-    fn turn(&mut self, seats: &floats::Seats<'_>, index: usize, item: Option<&Item>, out: &Pagination) {
+    fn turn(&mut self, seats: &floats::Seats<'_>, index: usize, item: Option<(&Item, bool)>, out: &Pagination) {
         let page = self.cursor.page_index;
         self.live.open(seats, page, out.parts.contains_key(&(page as usize)), None);
         if let Some(item) = item {
             self.live.meets(seats, index, item, &mut self.cursor);
         }
-        self.live.start(seats, index, item, &mut self.cursor);
+        self.live.start(seats, index, item.map(|i| i.0), &mut self.cursor);
     }
 
     /// The flow stops before item `index`. No object crosses that point.
@@ -462,7 +462,7 @@ impl Flow {
         self.clear(plan, seats, index, true)
     }
     fn clear(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize, hugs: bool) -> Result<()> {
-        self.live.clear_beside(seats, &mut self.cursor);
+        self.live.clear_beside(seats, &mut self.cursor, None);
         if let Some(page) = self.live.close(seats, index, &mut self.cursor, plan.max_pages, hugs) {
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("float pages"));
@@ -1704,15 +1704,17 @@ fn placement_with(
         let row = resumed.unwrap_or_default();
         flow.open_band(plan, seats, (i, row), &out);
         // Before the band can be cut: what heads it is not part of the cut.
+        let cut = across || panels::can_split(item, config) || tables::any(std::slice::from_ref(item), config);
+        let at = (flow.cursor.page_index, flow.cursor.col_index);
+        let shown = turns.as_deref().filter(|_| !across).and_then(|t| t.others.at(i, at)).map_or(item, |o| o);
         if !floats::runs(item) {
             if !across {
-                let cut = panels::can_split(item, config) || tables::any(std::slice::from_ref(item), config);
-                flow.live.alongside(seats, (item, cut), false, &mut flow.cursor);
+                flow.live.alongside(seats, (shown, cut), false, &mut flow.cursor);
             }
-            flow.live.clear_beside(seats, &mut flow.cursor);
+            flow.live.clear_beside(seats, &mut flow.cursor, Some((shown, cut)));
         }
-        flow.turn(seats, i, Some(item), &out);
-        let exit = if resumed.is_none() && !across { flow.exit(plan, &items[i..], config) } else { None };
+        flow.turn(seats, i, Some((shown, cut)), &out);
+        let exit = if resumed.is_none() && !across { flow.exit(plan, &items[i..], config, seats) } else { None };
         let end = match &item.content {
             // Objects that go to pages of their own leave the band uncut.
             _ if barrier && across && flow.live.leaves(seats, i, flow.cursor) => None,
@@ -1779,7 +1781,9 @@ fn placement_with(
         let start = if let cuts::Row::Line(n) = row { n } else { 0 };
         if !wide && !out.parts.contains_key(&(flow.cursor.page_index as usize)) && {
             let other = turns.as_deref().and_then(|t| t.others.at(i, (flow.cursor.page_index, flow.cursor.col_index)));
-            flow.divides(plan, (other.map_or(item, |o| o), i, start), config)
+            let shown = other.map_or(item, |o| o);
+            flow.divides(plan, (shown, i, start), config)
+                || flow.pierced((shown, i), seats, turns.as_deref().map(|t| t.others), config)
         } {
             if flow.split_table(
                 plan,

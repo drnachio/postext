@@ -261,6 +261,13 @@ impl Isolated {
         let em = geometry.styles.body.text.size;
         let mut sizing = fit::measurements(input, &stories);
         let mut placement = sizing.resolve(input, em);
+        let cut = |(s, story): (usize, &Vec<Item>)| {
+            let k = input.plan.template.frame_index(&input.plan.stories[s].head);
+            k.is_some_and(|k| placement.cuts_upright(input, story, sizing.heights[k], k))
+        };
+        if stories.iter().enumerate().any(cut) {
+            return Ok(None);
+        }
         if !input.pictures.is_empty() {
             let mut fitter =
                 super::pictures::Fitter { doc: old.document(), em, originals: None, full: Default::default() };

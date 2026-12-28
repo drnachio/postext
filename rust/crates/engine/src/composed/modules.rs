@@ -286,6 +286,14 @@ impl Catalog {
         if modules.is_empty() {
             return Ok(Some(page.clone()));
         }
+        if group["overflow"]["continueIn"] == "next-page" {
+            // A module goes on whole, as its track says.
+            for f in &mut frames {
+                if f["overflow"]["continueIn"].as_str().is_some_and(|rule| !rule.starts_with('#')) {
+                    f["overflow"]["unusedRule"] = f["overflow"]["continueIn"].take();
+                }
+            }
+        }
         let mut data = page.data.clone();
         data["groups"][root]["frames"] = names(&frames, "name");
         data["groups"][root]["items"] = Value::Array(items);

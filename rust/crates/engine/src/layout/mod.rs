@@ -506,6 +506,8 @@ fn compose_reusing(
     job: &mut Job<'_>,
 ) -> Result<Snapshot> {
     let old = revision.as_ref().map(|r| (r.previous, r.changed));
+    // What the last composition drew again and did not tell is of its text.
+    drop(session.composer.drawings.notices());
     let mut beside = glossary::margin::Fallback::default();
     if let Some(snapshot) = compose_pages(session, doc, revision, &mut beside, job)? {
         return Ok(snapshot);
@@ -644,6 +646,7 @@ fn compose_pages(
         moved.rename(&mut work.heading_positions);
         places.resources.values_mut().for_each(|(id, _)| *id = moved.renamed(*id));
     }
+    outline.name_folios(&chapters, |c| scopes.chapter(c), &labels);
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
     let mut parts = None;
@@ -672,6 +675,9 @@ fn compose_pages(
         job.pass = pass;
         stats.passes = pass;
         diagnostics.clone_from(&initial);
+        if pass > 1 {
+            outline.name_folios(&chapters, |c| scopes.chapter(c), &labels);
+        }
         let plan = Plan {
             doc,
             chapters: &chapters,

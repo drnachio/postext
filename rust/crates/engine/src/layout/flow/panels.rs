@@ -138,7 +138,13 @@ fn width(item: &Item) -> f64 {
 impl Flow {
     /// What the column holds when the box at the start of `items`, or under
     /// the headings there, finds no room in it and goes to the next one.
-    pub(super) fn exit(&self, plan: &Geometry<'_>, items: &[Item], config: FlowRunConfig) -> Option<Exit> {
+    pub(super) fn exit(
+        &self,
+        plan: &Geometry<'_>,
+        items: &[Item],
+        config: FlowRunConfig,
+        seats: &floats::Seats<'_>,
+    ) -> Option<Exit> {
         let mut cursor = self.cursor;
         let at = headed(items)?;
         let height =
@@ -172,7 +178,8 @@ impl Flow {
         let Content::Inset(frame) = &items[at].content else { return None };
         let room = height - origin(cursor, items[at].style.before, frame.snap_top, grid);
         let stays = if can_split(&items[at], config) {
-            frame.cut(Cursor::default(), room, full(frame, config)).is_some()
+            let cuts = |room: f64| frame.cut(Cursor::default(), room, full(frame, config)).is_some();
+            cuts(room) && (at == 0 || self.live.begins(seats, &items[at], &cursor, cuts))
         } else {
             frame.depth(0..frame.rows()) <= room + FIT_EPS
         };
@@ -295,6 +302,28 @@ impl Flow {
             // The rest of a box taller than a column stays together as soon
             // as a column can hold it.
             let divides = !frame.keep || rest > full(frame, config) + FIT_EPS;
+            // A hole of the die parts the box: the rows above it stay there.
+            let hole =
+                (!wide).then(|| self.live.parting(seats, (index, item), cursor.col_index, (y, y + rest.min(room))));
+            if let Some([from, foot]) = hole.flatten() {
+                let rows = |room: f64| frame.cut(start, room, full(frame, config)).filter(|_| divides);
+                let under = room - (foot - y);
+                if rest <= under + 0.01 {
+                    (self.cursor.used_height, self.cursor.pending_spacing) = (foot, 0.);
+                    self.cursor.exact_spacing = None;
+                    continue;
+                }
+                if rows(from - y).is_some() {
+                    room = from - y;
+                } else if occupied {
+                    self.page(PageBreak::Column, false, cols, out);
+                    continue;
+                } else if rows(under).is_some() {
+                    (self.cursor.used_height, self.cursor.pending_spacing) = (foot, 0.);
+                    self.cursor.exact_spacing = None;
+                    continue;
+                }
+            }
             let cut = frame.cut(start, room, full(frame, config)).filter(|end| divides || end.row == frame.rows());
             let end = if let Some(end) = cut {
                 end

@@ -90,6 +90,20 @@ impl Flow {
                         + FIT_EPS)
     }
 
+    /// Whether a table that fits its column is cut all the same, because a
+    /// hole of the die stands in its way there and in every other column.
+    pub(super) fn pierced(
+        &self,
+        (item, index): (&Item, usize),
+        seats: &floats::Seats<'_>,
+        others: Option<&Others>,
+        config: FlowRunConfig,
+    ) -> bool {
+        let table = divided(item, config).filter(|t| t.excess == Excess::Continue);
+        let other = |_, at| others.and_then(|o| o.at(index, at)).cloned();
+        table.is_some() && self.live.obstructed(seats, (index, item), &self.cursor, other)
+    }
+
     /// Set a table part by part. The result is whether the last one stands.
     /// The band it stands in may have to be set again first.
     pub(super) fn split_table(
@@ -144,6 +158,30 @@ impl Flow {
             }
             let rest = (start > 0).then(|| table.rest(item, start));
             let rest = rest.as_ref().unwrap_or(item);
+            // A hole of the die parts the table: the rows above it stay there.
+            let (y, column) = (height - room, self.cursor.col_index);
+            let area = (y, y + rest.height().min(room));
+            let hole = (table.excess == Excess::Continue)
+                .then(|| self.live.parting(seats, (index, rest), column, area))
+                .flatten();
+            if let Some([from, foot]) = hole {
+                let under = height - foot;
+                let rows = |room: f64| {
+                    let search = Search { start, room, least, force: false };
+                    table.cut(item, &search, |part| part.height() <= room + FIT_EPS).is_some()
+                };
+                if rest.height() > under + FIT_EPS && rows(from - y) {
+                    room = from - y;
+                } else if rest.height() <= under + FIT_EPS || opens && rows(under) {
+                    (self.cursor.used_height, self.cursor.pending_spacing) = (foot, 0.);
+                    self.cursor.exact_spacing = None;
+                    continue;
+                } else if !opens && moves < MOVES {
+                    moves += 1;
+                    self.page(PageBreak::Column, false, config.cols_per_page, out);
+                    continue;
+                }
+            }
             if rest.height() <= room + FIT_EPS {
                 self.set_part(plan, (items, index), rest, start..table.len(), config, seats, out)?;
                 return Ok(!self.escaped());

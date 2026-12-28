@@ -256,6 +256,15 @@ impl Prepared {
         let story = self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref()?;
         self.plan.stories[*story].cap_heading
     }
+    /// Whether nothing of the story of a block is printed before it.
+    pub fn opens_story(&self, chapter: &crate::ParsedChapter, index: usize) -> bool {
+        let story = || self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref();
+        let Some(&story) = story() else { return false };
+        let before = self.plan.stories[story].indices.iter().take_while(|&&i| i != index);
+        before.filter_map(|&i| chapter.block(i)).all(|b| {
+            matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_) | crate::BlockKind::Directive(_))
+        })
+    }
     pub fn format(&self, index: usize) -> Option<&Format> {
         let story = self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref()?;
         let key = &self.plan.stories[*story].head;

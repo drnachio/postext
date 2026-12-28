@@ -254,7 +254,9 @@ impl Snapshot {
     /// took the room that the first block left. A box of the side column or a
     /// floated one takes none.
     fn follows(&self, (page, last): (usize, &Fragment), next: BlockId) -> bool {
-        let mut depth = 0;
+        // After a box, the first blocks are those that it holds.
+        let boxed = self.block(last.block).is_some_and(|b| matches!(b.kind, BlockKind::Begin(_)));
+        let mut depth = i32::from(boxed);
         (last.block.index + 1..next.index).all(|index| {
             let id = BlockId { index, ..next };
             let Some(block) = self.block(id) else { return depth > 0 };

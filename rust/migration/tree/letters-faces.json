@@ -1,0 +1,5 @@
+[
+  {"family": "Noto Sans JP", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/NotoSansJP-Regular.woff2"},
+  {"family": "Noto Sans JP", "weight": 700, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/NotoSansJP-Bold.woff2"},
+  {"family": "Noto Serif Thai", "weight": 400, "style": "normal", "file": "packages/postext-pdf/src/__tests__/fixtures/thai/noto-serif-thai-subset.ttf"}
+]

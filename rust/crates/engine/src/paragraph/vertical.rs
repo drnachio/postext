@@ -2,13 +2,14 @@
 //! need the full paragraph for their neighbours, even across styles.
 use super::cjk::{region, upright_digits};
 use super::ink::{Context, Ink, Piece};
-use crate::{ParagraphStyle, Result, Typesetter};
+use crate::{Inline, ParagraphStyle, Result, Typesetter};
 use postext_measure::CjkRegion;
 use postext_measure::cjk::classes::{
     cjk_class_of, is_upright_mark_pair_u16, is_vertical_cell, is_word_inner_mark, may_hold_vertical_cell_u16,
     upright_digit_candidates, upright_digit_runs, vertical_cell_ems,
 };
-use postext_measure::cjk::units::Apart;
+use postext_measure::cjk::units::{Apart, CjkSpanIn, ORIENT_NONE, ORIENT_SIDEWAYS};
+use unicode_segmentation::UnicodeSegmentation;
 
 /// Whether plain, greedy lines need the rich-text treatment of spaces.
 /// A candidate matters even when surrounding text turns it sideways.
@@ -53,6 +54,86 @@ fn apart_numbers(s: &[u16], digits: u8, apart: &[Apart]) -> Vec<(usize, u8)> {
     runs.extend(upright_digit_runs(&rest, digits));
     runs.sort_unstable();
     runs
+}
+
+/// Cut out the short numbers that run with words on their side, also across a
+/// space or an emphasis, as in `printed in 49 and 32 copies`. The composer of
+/// ideographs reads each word by itself, and would stand them upright.
+pub(super) fn lay_numbers(ctx: &Context<'_>, spans: &mut Vec<CjkSpanIn>) {
+    let (input, digits) = (ctx.input, upright_digits(ctx.style));
+    if digits == 0 || !input.units.iter().any(|u| (0x30..=0x39).contains(u)) {
+        return;
+    }
+    // A label is looked past, as a space is. An object, a reading or a word
+    // that stands is no word on its side.
+    let (label, standing) = (0x200B, 0x4E00);
+    let mut seen = input.units.clone();
+    let mut kept = vec![];
+    for span in ctx.text.spans.iter() {
+        let instead = match &span.role {
+            Inline::Reference(_) | Inline::Footnote(_) => Some(label),
+            Inline::Code if input.code.is_empty() => continue,
+            Inline::Code | Inline::Math(_) | Inline::Object(..) | Inline::Ruby(..) => Some(standing),
+            Inline::Mark(name) => match &**name {
+                "tcy" | "upright" | "warichu" | "kunten" => Some(standing),
+                "sideways" | "sup" | "sub" => None,
+                _ => continue,
+            },
+            _ => continue,
+        };
+        let at = |place: usize| input.map.partition_point(|&v| (v as usize) < place).min(seen.len());
+        let (start, end) = (at(span.range.start), at(span.range.end));
+        if let Some(unit) = instead {
+            seen[start..end].fill(unit);
+        }
+        kept.push(start..end);
+    }
+    // A change of style ends a number and the word that it touches, as in
+    // `Go **12**New`: each is read alone, with a space between them.
+    let mut parted = Vec::with_capacity(seen.len() + spans.len());
+    let mut starts = Vec::with_capacity(spans.len());
+    for span in spans.iter() {
+        starts.push((parted.len(), span.start));
+        parted.extend_from_slice(&seen[span.start as usize..(span.start + span.len) as usize]);
+        parted.push(label);
+    }
+    let place = |at: usize| {
+        let (from, start) = starts[starts.partition_point(|s| s.0 <= at) - 1];
+        start + (at - from) as u32
+    };
+    let mut upright = upright_digit_runs(&parted, digits).peekable();
+    let mut lying = vec![];
+    for number in upright_digit_candidates(&parted, digits) {
+        if upright.next_if_eq(&number).is_none() {
+            let start = place(number.0);
+            lying.push(start..start + u32::from(number.1));
+        }
+    }
+    lying.retain(|n| kept.iter().all(|k| n.end as usize <= k.start || k.end <= n.start as usize));
+    if lying.is_empty() {
+        return;
+    }
+    let mut out = Vec::with_capacity(spans.len() + 2 * lying.len());
+    let mut lying = lying.into_iter().peekable();
+    for span in spans.iter() {
+        let (mut at, end) = (span.start, span.start + span.len);
+        let part = |start: u32, end: u32, orient| CjkSpanIn { start, len: end - start, orient, ..*span };
+        while let Some(n) = lying.next_if(|n| n.start < end) {
+            // A number in two styles is no single word.
+            if n.start < at || n.end > end || span.orient != ORIENT_NONE {
+                continue;
+            }
+            if at < n.start {
+                out.push(part(at, n.start, span.orient));
+            }
+            out.push(part(n.start, n.end, ORIENT_SIDEWAYS));
+            at = n.end;
+        }
+        if at < end {
+            out.push(part(at, end, span.orient));
+        }
+    }
+    *spans = out;
 }
 
 pub(crate) struct Cell {
@@ -119,7 +200,7 @@ impl Cells {
             while clusters.next_if(|&end| end as usize <= at).is_some() {}
             let mut end = clusters.peek().map_or(at + 1, |&e| e as usize);
             if let Some((range, kind)) = input.and_then(|source| source.orientation(at)) {
-                use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY};
+                use postext_measure::cjk::units::ORIENT_TCY;
                 let combined = *kind == ORIENT_TCY;
                 if combined || *kind == ORIENT_SIDEWAYS {
                     end = end.max(range.end);
@@ -203,5 +284,45 @@ impl Cells {
             sideways(worker, ink, out, start, end)?;
         }
         Ok(found)
+    }
+
+    /// The same for a word that the composer of ideographs laid on its side,
+    /// if its cells give the width it was measured with. They take what the
+    /// line gave to the word.
+    pub(super) fn stand(
+        &self,
+        worker: &mut Typesetter,
+        ink: &mut Ink,
+        ctx: &Context<'_>,
+        word: &Piece,
+        out: &mut Vec<Piece>,
+    ) -> Result<bool> {
+        let first = self.0.partition_point(|c| c.start < word.units.start);
+        let whole = |c: &Cell| c.start == word.units.start && c.end == word.units.end;
+        if self.0.get(first).is_none_or(|c| c.end > word.units.end || whole(c)) {
+            return Ok(false);
+        }
+        let from = out.len();
+        if !self.split(worker, ink, ctx, word, out)? {
+            return Ok(false);
+        }
+        let mut left = word.width;
+        for part in &mut out[from..] {
+            let letters = || String::from_utf16_lossy(&ctx.input.units[part.units.clone()]).graphemes(true).count();
+            let cells = if part.rotation == 0 { 1 } else { letters() };
+            (part.extra_tracking, part.cell, part.shift) = (word.extra_tracking, word.cell, word.shift);
+            part.width += word.extra_tracking * cells as f64;
+            left -= part.width;
+        }
+        // A full line adds its room after the word. An upright sign that was
+        // laid on its side is narrower than its cell.
+        if left < -0.1 * ctx.faces.specs[word.slot].px {
+            out.truncate(from);
+            return Ok(false);
+        }
+        if let Some(last) = out.last_mut() {
+            last.width += left;
+        }
+        Ok(true)
     }
 }

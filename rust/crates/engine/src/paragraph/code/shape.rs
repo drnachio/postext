@@ -1,4 +1,4 @@
-use super::super::capitals;
+use super::super::{capitals, chip::upright};
 use super::{Chip, Composer, InlineWord, Label, Part};
 use crate::utf16::Utf16 as _;
 use crate::{Alignment, Color, Error, InlineBoxKind, InlineCodeStyle, ParagraphStyle, Result, WritingMode};
@@ -162,6 +162,9 @@ pub(super) fn label(
         };
         if small {
             preserve_spelling(&mut line, s)?;
+        }
+        if style.writing.vertical() {
+            upright::stand(&mut line, crate::paragraph::cjk::region(style));
         }
         // The break cost uses the code face at full size. The painted
         // space inherits the previous word's face, emphasis and size.

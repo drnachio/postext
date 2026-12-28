@@ -15,6 +15,9 @@ RIVER = ('the river rises in the hills and runs for many miles through a dry val
 ARABIC = ('الكتاب في صفحة النص والحروف من كل فصل يبدأ السطر حتى نهاية العمود قال المؤلف إن القارئ يحتاج إلى خط واضح '
           'وهوامش كافية لأن العين تتعب بسرعة مع الأسطر الطويلة مدرسة مستشفى طباعة ورق حبر كلمة جملة كَتَبَ مُحَمَّدٌ الدَّرْسَ').split()
 JAPANESE = '春の庭では蜂が早くから飛び回り、庭師は正午まで一匹ずつ数えて小さな帳面に書きとめる。'
+KANA = ('クリックす。私は見た。これ、それ、あれ。「す。」と言う・・・そして……さよなら——ト。ヨ、ノン、フル。タ・ト。ア、イ。ッ、ャ。々、〇。'
+        '（す）『れ、』ー。〜、！？す！れ？り」り。く、レ、ワ、ト、ド。')
+HAN = '他说：“你好。”然后，走了……这是《书名》，很好——是的。‘一’、“二”；三！四？（五）【六】·七，八。了，“”’”'
 SIDES = ('top', 'bottom', 'left', 'right')
 
 
@@ -481,12 +484,52 @@ def arabic_marks(c):
     return body, c.sheet(layout='single', locale=locale, page=page, bodyText=text, headings={'fontFamily': face})
 
 
+def cjk_lines(c):
+    japanese = c.chance(.7)
+    source = KANA if japanese else HAN
+
+    def text(low, high):
+        out, count = '', c.int(low, high)
+        while len(out) < count:
+            at = c.int(0, len(source) - 1)
+            out += source[at:at + c.int(1, 9)]
+            if c.chance(.1):
+                out += c.pick('Wang', '2026—2026', 'AVATAR', ' Ty. ', ' a, e ', '100%', 'x–y')
+        return out.strip()
+
+    def rich():
+        words = lambda: text(2, 9)
+        piece = lambda: c.pick(f' **{words()}** ', f' *{words()}* ', f'[{words()}](https://example.org/a)', '{日本|にほん}', f':mark[{words()}]')
+        return text(2, 30) + ''.join(piece() + text(2, 30) for _ in range(c.int(0, 3)))
+
+    def note():
+        c.notes += 1
+        return f'{text(5, 40)}[^n{c.notes}].\n\n[^n{c.notes}]: {text(5, 60)}'
+
+    block = lambda: c.pick(rich, rich, rich, rich, lambda: '## ' + text(3, 24), lambda: '> ' + rich(), note,
+                           lambda: f'- {text(5, 60)}\n- {text(5, 60)}', lambda: f'1. {text(5, 60)}\n2. {text(5, 60)}')()
+    body = [block() for _ in range(c.int(2, 6))]
+    face = (c.pick('Noto Serif JP', 'Noto Sans JP', 'Klee One', 'Zen Maru Gothic', 'Shippori Mincho', 'Zen Old Mincho') if japanese
+            else c.pick('Noto Serif SC', 'Noto Sans SC'))
+    size = c.pick(9, 10, 12.5, 17, 24)
+    font = {'fontFamily': face, 'fontSize': pt(size), 'lineHeight': pt(size * 1.6),
+            'textAlign': c.pick('justify', 'justify', 'left', 'center', 'right')}
+    settings = {'hangingPunctuation': c.pick('auto', 'none', 'allow', 'force')}
+    if c.chance(.3):
+        settings['punctuationWidth'] = c.pick('fullwidth', 'kaiming', 'lineEndHalf', 'halfwidth')
+    if c.chance(.3):
+        settings['compressAdjacent'] = c.chance(.5)
+    return body, c.sheet(c.pick(90, 120, 160), c.pick(110, 150), c.pick('single', 'single', 'double'), bodyText=font,
+                         headings={'fontFamily': face}, cjk=settings, locale='ja' if japanese else 'zh-Hans')
+
+
 KINDS = {
     'before-part': before_part, 'formulas': formulas, 'closing-tables': closing_tables, 'wide-titles': wide_titles, 'parts': parts,
     'part-text': part_text, 'chapter-notes': chapter_notes, 'vertical': vertical, 'other-sheets': other_sheets, 'listings': listings,
     'long-tables': long_tables, 'exercises': exercises, 'foot-boxes': foot_boxes, 'frame-content': frame_content, 'frames': frames,
     'frame-stories': frame_stories, 'frame-columns': frame_columns, 'wrap': lambda c: beside(c, False), 'holes': lambda c: beside(c, True),
     'two-columns': two_columns, 'arabic-marks': arabic_marks,
+    'cjk-lines': cjk_lines,
 }
 
 

@@ -13,7 +13,7 @@ const LEAST: f64 = 0.5;
 
 /// The boxes that a template draws, before the content of the page moves
 /// them.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(in crate::layout::flow::fixed) struct Drawn {
     /// In the order of the frames, as [Boxes::rects].
     pub rects: Vec<Rect>,

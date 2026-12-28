@@ -123,13 +123,18 @@ fn level(style: &ParagraphStyle) -> CjkLineBreakLevel {
     }
 }
 
+/// Whether a line never ends between two letters, as in Korean.
+pub(super) fn keeps_words(style: &ParagraphStyle) -> bool {
+    style.cjk["wordBreak"] == "keep-all" || style.cjk["keepAll"] == true
+}
+
 /// In a paragraph that quotes CJK text, let the ordinary word
 /// solver break between cells under the same punctuation rules as
 /// the CJK composer. An orientation change alone is not a break.
 pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
     use postext_measure::cjk::classes::{cjk_break_allowed, cjk_class_of, is_cjk_code_point};
     use postext_measure::rich::tokenize::is_breaking_space_u16;
-    if input.clusters.is_empty() || style.cjk["wordBreak"] == "keep-all" || style.cjk["keepAll"] == true {
+    if input.clusters.is_empty() || keeps_words(style) {
         return;
     }
     let level = level(style);
@@ -429,6 +434,9 @@ pub(super) fn set(
             style_key: i as u32,
         })
         .collect();
+    if vertical {
+        super::vertical::lay_numbers(ctx, &mut spans);
+    }
     let region = region(p);
     let level = level(p);
     let composition = composition(p, vertical);
@@ -474,27 +482,25 @@ pub(super) fn set(
     // marks and multiple faces. Keep its actual horizontal advance
     // even outside the simple-word cache's domain.
     let mut words = Vec::new();
-    if !input.oriented.is_empty() {
-        for s in &spans {
-            if s.orient != postext_measure::cjk::units::ORIENT_SIDEWAYS {
-                continue;
-            }
-            let a = s.start as usize;
-            let mut piece = Piece::new(a..a + s.len as usize, s.font_slot as usize, 0, false, 0.);
-            piece.rotation = 1;
-            let graphemes = if input.clusters.is_empty() {
-                s.len
-            } else {
-                (input.clusters.partition_point(|&e| e <= s.start + s.len)
-                    - input.clusters.partition_point(|&e| e <= s.start)) as u32
-            };
-            words.push(postext_measure::rich::WordAdvance {
-                start: s.start,
-                len: s.len,
-                width: ink.measure(worker, ctx, &piece)?,
-                graphemes,
-            });
+    for s in &spans {
+        if s.orient != postext_measure::cjk::units::ORIENT_SIDEWAYS {
+            continue;
         }
+        let a = s.start as usize;
+        let mut piece = Piece::new(a..a + s.len as usize, s.font_slot as usize, 0, false, 0.);
+        piece.rotation = 1;
+        let graphemes = if input.clusters.is_empty() {
+            s.len
+        } else {
+            (input.clusters.partition_point(|&e| e <= s.start + s.len)
+                - input.clusters.partition_point(|&e| e <= s.start)) as u32
+        };
+        words.push(postext_measure::rich::WordAdvance {
+            start: s.start,
+            len: s.len,
+            width: ink.measure(worker, ctx, &piece)?,
+            graphemes,
+        });
     }
     if input.units.len() > input.clusters.len() && !input.clusters.is_empty() {
         use postext_measure::cjk::classes::{cjk_class_of, is_cjk_grapheme, is_vertical_cell, vertical_cell_ems};
@@ -576,8 +582,7 @@ pub(super) fn set(
     if count == CJK_EMPTY_SENTINEL {
         return Ok(Some(false));
     }
-    let cells =
-        if input.label.is_some() { super::vertical::Cells::new(ctx) } else { super::vertical::Cells::default() };
+    let cells = if vertical { super::vertical::Cells::new(ctx) } else { Default::default() };
     let mut levels = direction.prepare(ctx);
     let out = &cjk.out;
     let mut pieces = vec![];
@@ -676,7 +681,19 @@ pub(super) fn set(
                 at = end;
                 continue;
             }
-            if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)? {
+            // So does it give a word with a short number or a sign that
+            // stands upright in it, as `F-16` and `210×280`.
+            if piece.rotation == 1
+                && !piece.combined
+                && input.example(at).is_none()
+                && cells.stand(worker, ink, ctx, &piece, &mut pieces)?
+            {
+                at = end;
+                continue;
+            }
+            if flags & (CJK_SEG_FLAG_HAS_INK_SCALE | CJK_SEG_FLAG_ORIENT_SIDEWAYS) != 0
+                || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)?
+            {
                 pieces.push(piece);
             }
             at = end;

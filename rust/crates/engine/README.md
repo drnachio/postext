@@ -1055,9 +1055,10 @@ A parity blank can appear even between two continuation designs.
 Both sides belong to the same generation. Use the physical page
 index returned by the link lookup, including when a later column
 is empty. An empty column can have a predecessor and no manuscript
-range. A page that joins a named jump, a change of template and modules
-that flow has not been compared with 1.x. See
-[what is left](../../migration/COMPOSITION.md#still-different-and-work-to-do).
+range. Pages that join a named jump, a change of template, spreads and
+modules that flow agree with 1.x in 228 cases, apart from
+[the differences that have a reason](../../migration/COMPOSITION.md#different-on-purpose).
+The cases are in [`combined.mjs`](../../migration/composed/combined.mjs).
 
 Continuation marks use the opposite frame's printed label, including an
 empty label. A sender's estimate reserves space before the page numbers

@@ -379,6 +379,8 @@ impl<'a> Eval<'a> {
             self.printed = printed;
             part.v = Rich::default();
         }
+        // A group with text counts as a variable for the group around it (CSL 1.0.2).
+        part.hit |= n.tag == "group" && !part.v.is_empty();
         Ok(part)
     }
     pub fn node(&mut self, n: &'a Node, depth: usize) -> Result<Part> {

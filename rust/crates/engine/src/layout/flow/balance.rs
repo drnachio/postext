@@ -276,7 +276,8 @@ pub(super) fn cap(
             let ends = slices.get(i + 1).is_none_or(|next| next[3] != entry[3]);
             let inked = (matches!(item.role, Role::ListItem(_))
                 || matches!(item.role, Role::Paragraph | Role::Quote | Role::Note(_))
-                    && (item.style.snap || entry[6] & super::SLICE_FLAG_SNAPPED != 0))
+                    && (item.style.snap || entry[6] & super::SLICE_FLAG_SNAPPED != 0)
+                || matches!(item.content, Content::Display(_)))
                 && ends
                 || matches!(item.content, Content::Inset(_))
                 || matches!(item.role, Role::Heading(_) | Role::Formula | Role::Score);

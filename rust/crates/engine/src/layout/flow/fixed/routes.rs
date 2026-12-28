@@ -2,7 +2,7 @@
 //! book pass. It never rewrites manuscript offsets or retains a snapshot.
 use super::{Content, Control, Item, Job, Plan, Prepared, Trials, fit::Cursor};
 use crate::{
-    BlockId, Error, Result,
+    BlockId, Diagnostic, Error, Result,
     composed::{Story, Template, jump_priority},
 };
 use std::{
@@ -20,6 +20,8 @@ pub(super) struct Origin {
     pub page: usize,
     pub mark: Option<Arc<str>>,
     pub width: f64,
+    /// Its columns and the gap between them.
+    pub columns: (usize, f64),
 }
 
 pub(super) struct Seat {
@@ -60,9 +62,11 @@ impl Target {
     fn choose(&mut self, goal: Option<&str>, head: &str, sender: &str) -> Option<Seat> {
         let frames = self.design.frames();
         let name = |k: usize| frames[k]["name"].as_str().filter(|s| !s.is_empty());
+        // An added page holds the modules that had no room, not a story.
+        let module = |k: &usize| self.design.instances().iter().any(|m| m.frames().any(|i| i == *k));
         let next = |taken: &BTreeSet<usize>, added: bool| {
             (0..frames.len())
-                .filter(|k| !taken.contains(k))
+                .filter(|k| !taken.contains(k) && !(added && module(k)))
                 .filter_map(|k| Some((k, name(k)?)))
                 .min_by_key(|&(k, n)| {
                     if !added {
@@ -154,15 +158,15 @@ impl Routes {
             let set = Arc::get_mut(set).ok_or(Error::InvalidPosition)?;
             let mut linked = false;
             for sheet in &mut set.pages {
-                let Some(i) = sheet.info.frames.iter().position(|f| f.id == from) else { continue };
+                // The second view of a spread sends nothing.
+                let Some(i) = sheet.info.frames.iter().position(|f| f.id == from && f.facing.is_none()) else {
+                    continue;
+                };
                 let page = Arc::get_mut(&mut sheet.info).ok_or(Error::InvalidPosition)?;
                 let frames = Arc::get_mut(&mut page.frames).ok_or(Error::InvalidPosition)?;
                 frames[i].continues_to = Some(to.clone());
-                linked |= frames[i].facing.is_none();
-                // Only an open spread can contain a second view.
-                if !set.spread {
-                    break;
-                }
+                linked = true;
+                break;
             }
             if !linked {
                 return Err(Error::InvalidPosition);
@@ -173,10 +177,10 @@ impl Routes {
 }
 impl Trials<'_, '_> {
     /// Whether a page of the chapter has this name, wherever it stands.
-    pub(super) fn has_page(&self, target: &str, chapter: usize) -> bool {
+    fn has_page(&self, target: &str, chapter: usize) -> bool {
         self.routes.index.as_ref().and_then(|i| i.get(target)).is_some_and(|pages| pages.contains_key(&chapter))
     }
-    pub(super) fn reserve(
+    fn reserve(
         &mut self,
         input: &Prepared,
         (target, goal): (&str, Option<&str>),
@@ -201,6 +205,56 @@ impl Trials<'_, '_> {
         }
         Ok(page.choose(goal, head, sender))
     }
+    /// The page of the book that a frame sends its story to, when it names
+    /// one that comes later.
+    pub(super) fn aim(&mut self, input: &Prepared, k: usize, job: &Job<'_>) -> Result<Option<usize>> {
+        let rule = input.plan.template.frames()[k]["overflow"]["continueIn"].as_str();
+        let Some((target, _)) = rule.and_then(|rule| input.source.jump(rule)) else { return Ok(None) };
+        if self.routes.index.is_none() {
+            self.routes.index = Some(Routes::index(self.plan, job)?);
+        }
+        let index = self.routes.index.as_ref();
+        let page = index.and_then(|i| i.get(&target)?.range(input.chapter..).next());
+        Ok(page
+            .filter(|(_, page)| page.first.chapter != input.chapter || page.first.index >= input.source.blocks.end)
+            .map(|(_, page)| page.page + page.leaf))
+    }
+
+    /// The place on a named page that takes the rest of a story. Without
+    /// one it goes on in added pages, and says so.
+    pub(super) fn jump(
+        &mut self,
+        input: &Prepared,
+        k: usize,
+        head: &str,
+        diagnostics: &mut Vec<Diagnostic>,
+        job: &Job<'_>,
+    ) -> Result<Option<Seat>> {
+        let f = &input.plan.template.frames()[k];
+        let Some((target, goal)) = f["overflow"]["continueIn"].as_str().and_then(|rule| input.source.jump(rule)) else {
+            return Ok(None);
+        };
+        let name = f["name"].as_str().unwrap_or_default();
+        let seat = self.reserve(input, (&target, goal.as_deref()), head, name, job)?;
+        if seat.is_none() {
+            // The page is there, and comes too early.
+            let before = self.has_page(&target, input.chapter);
+            let message = format!("Frame {name} has no later page named {target}");
+            let mut warning = Diagnostic::warning("continueTargetMissing", message)
+                .at(input.source.fence.range)
+                .with("template", input.plan.template.id())
+                .with("frame", name)
+                .with("fenceIndex", input.source.index)
+                .with("target", target.as_str())
+                .with("configPath", f["configPath"].as_str().unwrap_or_default());
+            if before {
+                warning = warning.with("before", true);
+            }
+            diagnostics.push(warning);
+        }
+        Ok(seat)
+    }
+
     pub(super) fn dispatch(&mut self, stories: &mut [Vec<Item>], logical: &mut [Story]) {
         for Delivery { seat, origin, story } in self.outgoing.drain(..) {
             self.routes.deferred |= seat.leaf > 0;
@@ -212,6 +266,34 @@ impl Trials<'_, '_> {
             });
         }
     }
+    /// Gives the paragraphs of a story the letters of the frame that it goes
+    /// on in. Says whether any changed.
+    fn dress(&self, items: &mut [Item], from: Cursor, format: &super::Format) -> Result<bool> {
+        let mut changed = false;
+        for item in items.iter_mut().skip(from.item).filter(|i| matches!(i.content, Content::Text { .. })) {
+            let b = self.plan.chapters[item.id.chapter].block(item.id.index).ok_or(Error::InvalidPosition)?;
+            if !matches!(b.kind, crate::BlockKind::Paragraph) {
+                continue;
+            }
+            let style = self.plan.styles.of_in(b, &format.body);
+            let letters =
+                |s: &crate::ParagraphStyle| (s.text.family.clone(), s.text.size, s.text.leading, s.text.color);
+            if letters(&item.style) == letters(&style) {
+                continue;
+            }
+            let mut style = style;
+            let next = Arc::make_mut(&mut style);
+            next.span = false;
+            next.writing = format.body.writing;
+            next.rtl = item.style.rtl;
+            if item.style.first_indent == 0. {
+                next.first_indent = 0.;
+            }
+            item.style = style;
+            changed = true;
+        }
+        Ok(changed)
+    }
     pub(super) fn receive(
         &mut self,
         first: BlockId,
@@ -222,10 +304,23 @@ impl Trials<'_, '_> {
         let Some(batch) = self.routes.pending.remove(&first) else { return Ok(()) };
         for Incoming { name, origin, mut items, indices } in batch {
             let frame = input.plan.template.frame_index(&name).ok_or(Error::InvalidPosition)?;
-            let width = input.formats[frame].measure;
-            if (width - origin.width).abs() > 1e-8 {
-                self.reflow(&mut items, origin.cursor, width, job)?;
+            // A story keeps its columns on every page that it goes on to.
+            let (count, gap) = origin.columns;
+            if origin.leaf == 0 && input.formats[frame].count != count {
+                let (page, em) = (&input.page, self.plan.styles.body.text.size);
+                let boxes = super::design::boxes(page, &input.plan.template, input.at, em, &Default::default());
+                let format = &mut input.formats[frame];
+                (format.count, format.gap) = (count, gap);
+                format.measure = format.body.writing.measure(format.column(boxes.rects[frame], 0)).max(1.);
             }
+            let format = &input.formats[frame];
+            self.facing = Some(format.facing(1., true));
+            let dressed = self.dress(&mut items, origin.cursor, format)?;
+            if dressed || (format.measure - origin.width).abs() > 1e-8 || self.turns(&items, origin.cursor) {
+                let receiver = dressed.then_some(format);
+                self.remeasure(&mut items, origin.cursor, format.measure, receiver, false, job)?;
+            }
+            self.facing = None;
             input.received.insert(stories.len(), origin);
             input.plan.stories.push(Story { head: name, indices, fence: None, cap_heading: None });
             stories.push(items);

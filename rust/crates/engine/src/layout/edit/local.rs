@@ -148,6 +148,14 @@ pub(super) fn prepare(
     {
         return Ok(None);
     }
+    // A comic keeps where the text of each panel stands in its fence.
+    let mut texts = chapter.comics().take_while(|(at, _)| *at <= id.index).flat_map(|(at, script)| {
+        let start = chapter.range(at).map_or(0, |r| r.start.utf16);
+        script.panels.iter().filter_map(move |p| Some(start + p.text.as_ref()?.end))
+    });
+    if texts.any(|end| end >= range.start.utf16) {
+        return Ok(None);
+    }
     let source = &old.document().chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
     if !isolated(source, range.start.utf8, range.end.utf8, chapter, id.index) {
         return Ok(None);

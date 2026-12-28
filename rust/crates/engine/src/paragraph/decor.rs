@@ -736,15 +736,21 @@ impl<'a> Artist<'a> {
             out.push(mark);
         };
         let text = self.text(run);
+        // Digits that share a square take one dot, which an emphasis of East
+        // Asian characters does not give them.
+        let marked = |c: char| !unmarked(c) && (!look.eastern || eastern(c));
         if run.combined {
-            return put(run.start + (run.advance - trail) / 2.);
+            if text.chars().next().is_some_and(marked) {
+                put(run.start + (run.advance - trail) / 2.);
+            }
+            return;
         }
         let glyphs = &self.line.glyphs[run.glyphs.clone()];
         let mut unit = glyphs.iter().map(|g| g.cluster).min().unwrap_or(0);
         for g in text.graphemes(true) {
             let at = unit;
             unit += g.utf16_len() as u32;
-            if g.chars().next().is_none_or(|c| unmarked(c) || look.eastern && !eastern(c)) {
+            if !g.chars().next().is_some_and(marked) {
                 continue;
             }
             // Letters joined in one glyph share its width.

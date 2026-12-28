@@ -209,8 +209,15 @@ impl Layout<'_> {
                 };
                 if let Some(title) = title {
                     color = title.color.cloned();
-                } else if let Some(dir @ ("rtl" | "ltr")) = e["direction"].as_str() {
-                    style.rtl = dir == "rtl";
+                } else {
+                    style.rtl = match e["direction"].as_str() {
+                        Some("rtl") => true,
+                        Some("ltr") => false,
+                        // The first letter with a direction; else that of the
+                        // document.
+                        Some("auto") => crate::language::first_letter_rtl(&label.text).unwrap_or(style.rtl),
+                        _ => style.rtl,
+                    };
                 }
                 if let Some(c) = color.as_deref().and_then(Color::from_hex) {
                     style.text.color = c

@@ -88,6 +88,47 @@ pub(crate) fn printable(text: &Text) -> Cow<'_, Text> {
     Cow::Owned(out)
 }
 
+/// The words of a title without its chips, which a design cannot draw. The
+/// spaces around one become a single space.
+pub(crate) fn without_chips(text: &Text) -> Cow<'_, Text> {
+    const CHIP: char = '\u{e1a0}';
+    if !text.value.contains(CHIP) {
+        return Cow::Borrowed(text);
+    }
+    let mut displayed = String::with_capacity(text.value.len());
+    let mut positions = Vec::with_capacity(text.units());
+    let mut spans = Vec::with_capacity(text.spans.len());
+    let mut dropped = false;
+    for (span, part) in text.runs() {
+        let start = positions.len();
+        let mut unit = span.range.start;
+        for c in part.chars() {
+            let end = unit + c.len_utf16();
+            let again = dropped && c == ' ' && (displayed.is_empty() || displayed.ends_with(' '));
+            if c == CHIP {
+                dropped = true;
+            } else if !again {
+                dropped = false;
+                displayed.push(c);
+                positions.extend((unit..end).map(|p| text.original(p).unwrap_or(p)));
+            }
+            unit = end;
+        }
+        if positions.len() != start {
+            let mut s = span.clone();
+            s.range = start..positions.len();
+            spans.push(s);
+        }
+    }
+    let mut out = text.clone();
+    out.value = displayed.into();
+    out.spans = spans.into();
+    out.units = positions.len();
+    out.set_map(positions.into_iter());
+    out.carry_boundaries(text);
+    Cow::Owned(out)
+}
+
 /// Drop only delimiters at the outside of a title. Return the original
 /// start so an opening pair never becomes a selectable title character.
 pub(super) fn trimmed(mut raw: &str, mut at: usize) -> (&str, usize) {

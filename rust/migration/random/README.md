@@ -19,6 +19,8 @@ python3 random/run.py wrap holes --work DIR                       # two kinds; D
 python3 random/run.py --count 100 --edits 4 --out results/random  # edited trees against new ones, native engine only
 ```
 
+`../page-images.py cases OUT FILE.jsonl` compares the printed pages of such a file as pictures.
+
 `tree/compare.py` decides what is equal. The report of a kind has these counts:
 
 - `equal`: no difference.
@@ -35,10 +37,12 @@ python3 random/run.py --count 100 --edits 4 --out results/random  # edited trees
 | 455 | wrap, holes |
 | 456 | two-columns, arabic-marks |
 | 457 | listings, long-tables, exercises, foot-boxes, frame-stories, frame-columns |
+| [Pictures](../CONFORMANCE.md#printed-pages-of-composed-pages-2474) | cjk-lines |
 
 The generators of decisions 452 and 454 were lost, and their kinds were written again from the cases stored in
 `openers/chapter-rules.json`. The other kinds follow the first generators but join them in one program. The counts
 here are therefore of other documents than those that the decisions give.
 
 The files in `results/random` come from seed 1: 200 cases of each kind against 1.x (`KIND.json`), and 100 cases with
-four edits each (`KIND-edits.json`). They were taken from the working tree of 27 December 2026.
+four edits each (`KIND-edits.json`). They were taken from the working tree of 27 December 2026,
+and those of `cjk-lines` on 28 December.

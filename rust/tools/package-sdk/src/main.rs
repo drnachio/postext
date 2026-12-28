@@ -135,7 +135,8 @@ fn main() -> Result<()> {
         copy(&root.join(path), &target, None)?
     }
     // Include each shaping and measurement fixture with its license.
-    // Keep the same suite runnable from the archive.
+    // Keep the same suite runnable from the staged folder. The archive
+    // leaves them out.
     for (group, file) in [
         ("arabic", "amiri-subset.ttf"),
         ("bidi", "IBMPlexSansArabic-Regular.ttf"),

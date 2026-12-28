@@ -12799,3 +12799,175 @@ the edge of its column. A picture without room under a hole passes the foot. An 
 rounds of these changes. In two
 chapters of the other seeds the engines no longer agree, because 1.x prints a figure over a wrapped box. Of 431 public chapters 392 agree, as
 before. In 27 runs of 200 chapters with four edits each, an edited chapter equals a fresh one.
+
+## 468. Every difference in the findings of a book has a cause
+
+Status: accepted (2026-12-28), #2444. Adds to decision 447 and corrects it.
+
+- A label with an unknown anchor says which label it is (`labelId`).
+- A reference in a designed title or in a running head prints its words or its page, also when the page changes. In Word the words are printed
+  too. A citation that nothing resolves prints as it is written, and a chip prints nothing there.
+- On a later page, a frame does not print its label and title again, and they take no room. If the first page held nothing of the story, the
+  frame begins on the next one, with its label.
+- The first paragraph of the story of a frame has no indent, as in a box.
+- A story that is sent to a named page takes the letters of the frame that receives it. On the last page that it can have, its text gets
+  smaller before it is cut.
+- An upright picture in a vertical frame that its group cut is as wide as the room that is left.
+- The advice to raise the maximum height of a frame is given only if the page has room for that height. On an added page, frames without room
+  do not count as part of the group.
+- A table that ends a column is measured by its ink when the columns are made level. A table that moved after a box is told.
+- When the text has ended, the side boxes that wait go before the side figures cited after them.
+- A word divided in a matching exercise points at its side of the pair. The column of the cell says which side it is, because both can have
+  the same words. An item with a chip prints the words of the chip.
+- Loose lines of a page are told in the order of the text, also when a box stands at the foot.
+
+**After an edit.** A change of the title or the author of the book is printed in the running heads of every chapter. The finding of a comic
+panel ends where its text ends. A finding of a diagram goes away with its cause. `random/run.py --edits` now compares the edited book with a
+new composition. Before, it compared the tree only with itself, so it could not see these three faults.
+
+**Correction.** Decision 447 says that the marks of Arabic differ because one engine measures outlines and the other pixels. That explains
+only a few cases near the limit. Most come from two faults of 1.x. In a book that reads from the right, it puts each word at its mirrored
+place but does not mirror its ink, and it paints each word with its stops at the wrong end. So it compares other letters. With both faults
+corrected in a test copy of 1.x, each of its reports has one in the native engine.
+
+**More faults of 1.x that are not copied.** It tells of a page-wide title twice, once for lines that it does not print. It adds a hyphen
+without its kerning. It gives a smaller scale to a picture that it prints at full size. It loses a side box that does not fit, prints the text
+over a title deeper than its page, and prints a box past the foot after many figures that wait. It measures covered text by its natural width.
+It does not tell of a table that it tried to divide and then moved whole. The range of a loose line in an exercise starts at the fence, and
+the range of an unknown `@id` goes on after the name. It slants the mark in Arabic of a frame that goes on. In a title in capitals, it leaves
+the words of a reference in small letters.
+
+**More kept differences.** The words of a syntax error, the page of a finding that 1.x gives without one, and a resource without a type, which
+the native engine refuses.
+
+**Still open.** The attribute `{breaks="…"}` is not read. One photo in a frame is made smaller than it needs to be. When the room is an exact
+number of millimetres, the last bit of the sum decides the advice in both engines. A figure inside a long box stays in it, and 1.x takes it
+out.
+
+**Checked.** 913 of 952 cases of the Cookbook, the documentation and the guide have the same findings, 597 of 617 of the showcase, 1,179 of
+1,223 small layouts and 234 of 240 random documents. No case that was equal before is different now. After four edits each, 2,520 random
+documents, the small layouts and the 952 public cases have the pages and findings of a new composition. The table with the cause of each other
+case is in CONFORMANCE.md. `findings/small.py` makes the small layouts again from the unit tests of 1.x.
+
+## 469. Characters measured one by one are painted one by one, and a mark that hangs is outside the line
+
+Status: accepted (2026-12-28), #2474.
+
+The composer for Chinese and Japanese measures each character alone. The painter joined them in runs and let the face kern them, so kana after
+`。` or `、` moved by up to 0.08 em, and justified lines were short by as much. Now characters that were measured apart are also painted apart,
+as in the PDF of 1.x (#770).
+
+The comparison of printed pages, with random lines of Japanese, Chinese and Korean, showed four more faults of the native engine. They are
+corrected:
+
+- **A mark that hangs takes no part in the alignment.** Centred and right-aligned lines are placed without it, and justified lines do not take
+  its width from their spaces.
+- **Korean letters count as East Asian beside `*` and `_`.** So `*…*` works with a Korean letter outside and a punctuation mark inside,
+  without a space.
+- **Korean words stay whole in every paragraph** that keeps words together, also when another word of the paragraph has a hyphen or a dash.
+- **A word that has to be divided gets no hyphen beside an ideograph, a kana or a Korean syllable.**
+
+Differences from 1.x that stay:
+
+- In a line read from the right, a mark that hangs can stand at the right. 1.x then counts it in the alignment, and the text sticks out at the
+  left. The documentation leaves these marks out of the alignment, and the native engine does so on both sides.
+- 1.x can part a Korean word after a closing quotation mark, and puts `…` at the start of a line. Its own rule for Korean forbids the first.
+- 1.x paints a box title or a running head as one string with kerning. Here the letters stand where they were measured, up to 1 px away.
+- A Korean paragraph with a break inside a word, as after a hyphen, fills its lines one by one. Its lines can end at other spaces than in 1.x.
+- 8 of 500 random documents break a justified Japanese or Chinese paragraph at other places than 1.x. The cause is not known yet.
+
+`page-images.py cases` compares the printed pages of both engines as pictures. Of 2,683 requests with composed pages, 248 differ (427 of 5,359
+pages). Of 300 random documents with Japanese and Chinese lines, 75 differ, and 160 did before.
+[CONFORMANCE.md](CONFORMANCE.md#printed-pages-of-composed-pages-2474) has the causes. The random documents are the kind `cjk-lines` of
+`random/documents.py`.
+
+## 470. Every public chapter that differs has its cause, and painted letters are compared too
+
+Status: accepted (2026-12-28), #2444 and #2790.
+
+**Rules.**
+
+- In vertical text, a short number among Latin words lies on its side, as its sentence does. This is also so across a space, an emphasis,
+  another style or a sign that touches it. The document tree records it.
+- In vertical text, ideographs in inline code and in labels stand upright.
+- Digits and Latin letters take no emphasis dots.
+- Raised and lowered characters that stand upright keep the baseline of the letters beside them and move to the same side.
+- The tone mark of a vertical zhuyin reading stands at the head of the last symbol.
+- A formula of its own on a vertical page fills the strip of its line.
+- Two digits set in one square are never wider than the square, also in a full line.
+- The page of a part has the margins that the character grid gives to the pages.
+- A hyphen that divides no line does not stop the kerning of its word, also in a paragraph with a link or a style.
+- Words of Thai are measured whole, also beside a style.
+- A design text has the room of the letters that are painted, such as Latin parentheses in an Arabic face. For this reason
+  `tahqiq-critical-edition` differs from 1.x on purpose.
+- A design text with `direction: "auto"` takes the direction of its first letter.
+- The ink of an Arabic word counts all its letters, also when it changes its style.
+- The full stop after an address of a reference list is kerned with it. If the address is a link, the full stop stands apart, as in 1.x.
+- In a citation style, a group that prints text counts as a variable for the group around it (CSL 1.0.2). The IEEE style prints `[Online]`
+  again.
+
+**Not copied.**
+
+- With a look of its own for inline code, 1.x gives digits and `…` in vertical text a whole square and paints them over the next letter.
+- The PDF of 1.x applies the kerning of some pairs twice, and writes rounded widths, so letters move up to 0.3 pt.
+- 1.x paints the number `١.٢` in the wrong order in the label of an Arabic reference.
+- 1.x lets a last line of framed words go past its column. The native engine narrows its wide spaces.
+- 1.x warns about Arabic marks when two words could meet. The native engine warns only when their ink meets.
+
+**Still different.** Kerning after `。` and `、` beside kana and Hangul, and kerning beside an em space. Some letters of `recipe-card` and
+`reading-primer-syllables`, at most 0.5 pt. Spaces of justified vertical lines with several styles, at most 0.4 px. Four Spanish recipes need
+faces that the replay does not have. In citation styles, some works without author, date or title are not written as in 1.x.
+
+**Checked.** The same tree as 1.x in 172 of 252 chapters of the guide, 194 of 222 Spanish chapters of the Cookbook, 109 of 147 chapters of the
+published books, 392 of 431 chapters of the first comparison and 2,148 of 2,209 stored chapters. CONFORMANCE.md gives a cause, or the word
+"open", for each chapter of the guide, the Spanish Cookbook and the published books that differs. A second review tested the main causes with
+reduced documents and HarfBuzz; some still rest on earlier decisions. Half of the 2.8 million letters of the guide and the Spanish Cookbook
+are at 0.000 pt from their place in 1.x, and 99 percent within 0.089 pt. In 1,090 random documents with eight edits each, the edited document
+has the pages of a fresh one; this was done before the last three corrections.
+
+## 471. Blocks keep clear of holes, and jumps, templates, spreads and modules go on together
+
+Status: accepted (2026-12-28), #2444 and #2474. It settles the list "Still different" of decision 467.
+
+- A box, a title or a table stands clear of a hole if a column of this page or of the next one can hold it. It goes to the first such place:
+  under the hole, in another column or on the next page. A long table, and a box that may be cut, are divided at the hole. A picture may still
+  cover a hole.
+- A designed title as deep as its page has its box under the hole at the head of the column, as in 1.x. Its design hangs from the page.
+- A title keeps the text or the box after it when a hole takes the room.
+- A wrapped object goes under a hole if it touches it. It also goes there if the text between the two would be narrower than the least width
+  for text and the object fits under the hole.
+- An upright table inside a box or a group of columns of vertical text is divided between the columns, as the guide of Chinese pages says. In
+  a box it is measured inside the sides and the title of the box, and the box goes on to the next page with the rest of the rows.
+- When several syllables of a word fit in a narrow line but none fits with its hyphen, the word is cut with a hyphen as in 1.x, not between
+  letters.
+- The room of one upright object in a frame does not pass to the next one. A story that goes from a vertical frame to a horizontal one is
+  measured again in the direction of the frame that receives it.
+- A story and the modules of the same page go on in the same added page. So does a story that jumps to a named page that already has its own
+  story. No story goes on in a frame made for modules.
+- Modules that have no room go on whole, also on spreads and in templates whose frames send their text to another template.
+- A story that jumps to a named page keeps its columns, and the `page:` rule of a receiving template is followed. Only one half of a spread
+  links on.
+- After an edit, a page that shows the other half of a frame across the fold is written again when that text changes.
+
+**Not copied.** 1.x prints boxes, titles and tables over holes, while the guide of die-cuts says that text keeps clear of them. It sends
+wrapped objects under holes they do not touch when there is room beside them. It lays tables flat inside boxes of vertical text. With
+`overflowTemplate` it sends the texts of modules to a frame of a template that has no place for them, and it loses the rest of a story if that
+template has no frames. The mark of a story that goes on through `template:` names a page too far, because two frames have the same id, and
+the link to the next frame is missing there.
+
+**Still different.** A block that no column of this page or the next can hold clear of the holes still stands over one. So can a box across
+the whole page, and a block over a hole of a later `:::diecut` on the back of a leaf. A hole of a page that in the end does not exist can
+still move a block. A picture deeper than any column passes the foot in both engines. In a vertical frame that is too small, 1.x makes the
+pictures smaller first and the native engine does not. The 1.6 px of a closing box after a covered hole no longer appear; their cause was not
+found.
+
+**Checked.** Of the 2,209 stored chapters 2,136 have the tree of 1.x, from 2,148; in the 12 others 1.x prints a title or a box over a
+hole and the native engine does not. Seven kinds of 200 random chapters with two seeds. Six kinds have the same counts as before. In chapters with holes 200 of 400
+agree with 1.x, from 285: 87 no longer agree and two more do. In 81 of the 87, 1.x prints a box, a title or a table over a hole. The other six
+are contacts with the edge of a hole, a hole of a page that does not exist in the end, or a wrapped picture that 1.x moves without need. 1.x
+does not finish 16 of the 400 chapters. Chapters with such a block over a hole went from 123 to 1; 1.x has 118. With two more seeds they went
+from 130 to 6; 1.x has 128. Of 228 new cases with a jump, a template, a spread and modules, 83 have the tree of 1.x, 134 have the same pages
+with other values in the tree and 11 differ because of 1.x; before, none had the tree of 1.x. Of 200 random composed pages 133 have the tree
+of 1.x, from 17, and 4 differ in more than values of the tree. 2,285 older composed cases did not change. After four edits each, the composed
+cases equal fresh ones. In 28 runs of 200 random chapters five edits leave an old value in the tree; the same five are there without these
+changes.

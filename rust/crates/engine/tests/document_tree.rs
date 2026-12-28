@@ -82,9 +82,39 @@ fn a_composed_page_is_written_as_the_document_tree_of_1x() {
     assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Whether a title has words over a hole of its page. The stored part of a
+/// tree does not tell the holes, which come from the settings.
+fn title_over_hole(tree: &Value, cut: &Value) -> bool {
+    let number = |v: &Value, key: &str| v[key].as_f64().unwrap();
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let pages = list(&tree["pages"]);
+    pages.iter().zip(list(&cut["pages"])).any(|(page, cut)| {
+        let holes = list(&cut["dieCut"]["holes"]);
+        let blocks = list(&page["columns"]).into_iter().flat_map(|c| list(&c["blocks"]));
+        let lines = blocks.filter(|b| b["type"] == "heading").flat_map(|b| list(&b["lines"]));
+        lines.map(|l| l["bbox"].clone()).any(|b| {
+            holes.iter().any(|hole| {
+                // Straight sides, so the points of the outline are its corners.
+                let side = |key: &str| {
+                    let all: Vec<_> = list(hole).iter().filter_map(|p| p[key].as_f64()).collect();
+                    (all.iter().copied().fold(f64::MAX, f64::min), all.into_iter().fold(f64::MIN, f64::max))
+                };
+                let ((left, right), (top, foot)) = (side("x"), side("y"));
+                let (x, y) = (number(&b, "x"), number(&b, "y"));
+                x < right - 1.
+                    && x + number(&b, "width") > left + 1.
+                    && y < foot - 1.
+                    && y + number(&b, "height") > top + 1.
+            })
+        })
+    })
+}
+
 /// Faults that whole books showed: boxes across the page, figures that a box
 /// names, figures of the margin in their order, pictures and lists that fill a
 /// column, notes at the end of a chapter, addresses and slashes in the text.
+/// 1.x prints the title of a case with `overHole` over a hole that begins
+/// under its head: this engine has to set it elsewhere.
 #[test]
 fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
     let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/book-sample.json")).unwrap();
@@ -92,7 +122,16 @@ fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
     let mut bad = vec![];
     for case in &cases {
         let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
-        bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &book.document_tree()));
+        let (key, tree) = (case["key"].as_str().unwrap(), book.document_tree());
+        let other = differs(key, &case["tree"], &tree);
+        if case["overHole"] == true {
+            assert!(
+                title_over_hole(&case["tree"], &tree) && !title_over_hole(&tree, &tree) && other.is_some(),
+                "{key}"
+            );
+            continue;
+        }
+        bad.extend(other);
     }
     assert!(cases.len() >= 20 && bad.is_empty(), "{}", bad.join("\n"));
 }
@@ -699,4 +738,46 @@ fn a_tree_brought_up_to_date_has_only_the_pages_that_an_edit_reached() {
     held.edited(&session.edit(Edit::new(&now, 0, 0..0, "New.\n\n")).unwrap());
     let now = session.snapshot().unwrap();
     assert_eq!(held.update(now), now.document_tree());
+}
+
+/// Both halves of a spread tell the text of a frame that crosses the fold.
+/// An edit further down that paragraph changes the two of them.
+#[test]
+fn both_halves_of_a_spread_are_brought_up_to_date() {
+    let lines: Vec<_> = (1..13).map(|n| format!("Line {n}")).collect();
+    let text = format!("::::page{{template=p spread}}\n:::frame{{slot=body}}\n{}\n:::\n::::", lines.join("  \n"));
+    let px = |v: f64| json!({"value":v,"unit":"px"});
+    let frame = |x: f64, width: f64, more: Value| {
+        let mut frame = json!({"name":"body","width":px(width),"height":px(126.),
+            "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(x),"y":px(146.)}}});
+        frame.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        frame
+    };
+    let mut config = small();
+    config["page"] = json!({"width":px(1000.),"height":px(1400.)});
+    config["bodyText"] = json!({"fontFamily":"EB Garamond","fontSize":px(32.),"lineHeight":px(42.)});
+    let across = json!({"crossGutter":true,"overflow":{"continueIn":"template:q","mark":false}});
+    config["pageTemplates"] = json!([
+        {"id":"p","spread":true,"area":"trim","frames":[frame(689., 622., across)]},
+        {"id":"q","area":"trim","frames":[frame(112., 570., json!({}))]}]);
+    let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":[]});
+    let chapter = Chapter::new("a.md", "A", text.as_str());
+    let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
+    let engine = engine();
+    let mut session = engine.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    let mut held = HeldTree::new(&first);
+    let at = text.find("Line 9").unwrap();
+    held.edited(&session.edit(Edit::new(&first, 0, at..at + 4, "The line")).unwrap());
+    let now = session.snapshot().unwrap().clone();
+    let (changes, whole) = (held.update(&now), now.document_tree());
+    let mut halves = 0;
+    for (new, page) in changes["pages"].as_array().unwrap().iter().zip(whole["pages"].as_array().unwrap()) {
+        if page["composed"]["frames"][0]["facingBlocks"].is_array() {
+            halves += 1;
+            assert_eq!(new, page);
+        }
+    }
+    assert_eq!(halves, 1);
 }

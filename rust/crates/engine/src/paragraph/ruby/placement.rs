@@ -29,7 +29,7 @@ impl ReadingRun {
             let reading_axis = if g.writing.vertical() { g.alphabetic_baseline() - g.baseline } else { CENTRAL * rt };
             let center = line.baseline + side * (dy + base_axis - reading_axis);
             if upright {
-                Point::new(center - g.advance * 0.5, start + dx + (0.5 + CENTRAL) * rt)
+                Point::new(center - g.advance * 0.5, start + dx + (0.5 + CENTRAL) * rt - g.baseline)
             } else {
                 Point::new(center - g.baseline, start + dx)
             }

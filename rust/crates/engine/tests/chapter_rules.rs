@@ -5,7 +5,8 @@
 #[path = "../examples/support/placed.rs"]
 mod placed;
 use postext_engine::{
-    CONFIG_VERSION, Chapter, Diagnostic, Engine, FontDescriptor, OpenOptions, Rect, Snapshot, vdt::HeadingContent,
+    CONFIG_VERSION, Chapter, Diagnostic, Engine, FontDescriptor, OpenOptions, Rect, Snapshot,
+    vdt::{HeadingContent, Role},
 };
 use serde_json::{Value, json};
 
@@ -150,6 +151,28 @@ fn frame_titles(book: &Snapshot) -> Vec<Value> {
     rows
 }
 
+/// The titles, boxes and tables printed over a hole of their page. The
+/// lines of the text follow the shape of the hole, not its bounds.
+fn over_holes(book: &Snapshot) -> usize {
+    let mut found = 0;
+    for page in book.pages() {
+        let Some(die) = &page.die_cut else { continue };
+        let crosses = |r: Rect| {
+            die.holes
+                .iter()
+                .map(|h| h.bounds)
+                .any(|h| r.x < h.right() - 1. && r.right() > h.x + 1. && r.y < h.bottom() - 1. && r.bottom() > h.y + 1.)
+        };
+        for f in page.fragments.iter() {
+            let boxed = matches!(f.role, Role::Callout | Role::Table) && crosses(f.bounds);
+            let title = matches!(f.role, Role::Heading(_));
+            let words = |l: &&postext_engine::PlacedLine| title && !l.text().trim().is_empty() && crosses(l.bounds);
+            found += usize::from(boxed) + f.lines.iter().filter(words).count();
+        }
+    }
+    found
+}
+
 fn compare(cases: &[Value]) -> Vec<String> {
     let engine = engine();
     let mut failed = vec![];
@@ -162,12 +185,14 @@ fn compare(cases: &[Value]) -> Vec<String> {
             manifest["start"] = start.clone();
         }
         let chapter = Chapter::new("rules.md", "Rules", case["markdown"].as_str().unwrap());
+        let mut covered = 0;
         let placed = OpenOptions::default()
             .from_parts(manifest, vec![chapter], Default::default())
             .and_then(|doc| engine.compose(&doc))
             .map(|book| {
                 let mut placed = placed::chapters(&book);
                 placed["titles"] = frame_titles(&book).into();
+                covered = over_holes(&book);
                 (placed, float_findings(&book))
             });
         // Some cases set Chinese in Latin faces. Only this engine says so.
@@ -217,7 +242,15 @@ fn compare(cases: &[Value]) -> Vec<String> {
                     }
                     *row = own.clone();
                 }
-                failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])))
+                let found = differs("", &expected, &placed);
+                // 1.x prints over a hole here. Ours has to differ, clear of it.
+                if case["overHole"] == true {
+                    if found.is_none() || covered > 0 {
+                        failed.push(format!("{} has {covered} lines over a hole", case["key"]));
+                    }
+                    continue;
+                }
+                failed.extend(found.map(|d| format!("{} {d}", case["key"])))
             }
             Err(e) => failed.push(format!("{} {e}", case["key"])),
         }

@@ -11,7 +11,13 @@ pub fn face(engine: &mut Engine, face: &Value, path: &str) {
 }
 
 /// The faces of the published books.
+#[allow(dead_code, reason = "case_pages takes only some of them")]
 pub fn library() -> Engine {
+    faces_of(|_| true)
+}
+
+/// Those of the families that `wanted` accepts.
+pub fn faces_of(wanted: impl Fn(&str) -> bool) -> Engine {
     let mut engine = Engine::new();
     let fonts = std::env::var("POSTEXT_NAMED_FONTS").expect("POSTEXT_NAMED_FONTS names the folder of the pinned faces");
     let list = |file: &str| -> Value {
@@ -28,13 +34,13 @@ pub fn library() -> Engine {
         face(&mut engine, item, file.to_str().unwrap());
     }
     for item in [&named["faces"], &public, &recipes].into_iter().flat_map(|l| l.as_array().unwrap()) {
-        if own.iter().any(|o| o["family"] == item["family"]) {
+        if own.iter().any(|o| o["family"] == item["family"]) || !wanted(item["family"].as_str().unwrap()) {
             continue;
         }
         let folder = if item["origin"] == "cli" { format!("{ROOT}packages/postext-cli/fonts") } else { fonts.clone() };
         face(&mut engine, item, &format!("{folder}/{}", item["file"].as_str().unwrap()));
     }
-    for item in comics.as_array().unwrap() {
+    for item in comics.as_array().unwrap().iter().filter(|f| wanted(f["family"].as_str().unwrap())) {
         face(&mut engine, item, &format!("{ROOT}{}", item["file"].as_str().unwrap()));
     }
     engine

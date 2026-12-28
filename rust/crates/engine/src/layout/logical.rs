@@ -29,7 +29,7 @@ impl Outline {
         id: BlockId,
         cancel: &CancellationToken,
     ) -> Result<Option<Listing>> {
-        Listing::read(HeadingSource { doc, chapters, outline: self, styles }, id, cancel)
+        Listing::read(HeadingSource { doc, chapters, outline: self, styles, labels: None }, id, cancel)
     }
 
     /// The rows of the index that a directive prints.

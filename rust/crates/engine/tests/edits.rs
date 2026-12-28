@@ -27,6 +27,8 @@ fn compare(e: &Engine, view: &Snapshot) {
     }
     assert_eq!(view.diagnostics(), clean.diagnostics());
     assert!(view.anchors().eq(clean.anchors()));
+    let told = |view: &Snapshot| view.findings().into_iter().map(|f| (f.chapter, f.details)).collect::<Vec<_>>();
+    assert_eq!(told(view), told(&clean));
     for chapter in 0..view.document().chapter_count() {
         let c = view.chapter(chapter).unwrap();
         let other = clean.chapter(chapter).unwrap();
@@ -555,4 +557,44 @@ fn an_invalid_body_margin_warns_without_moving_the_next_row() {
         assert!(s.pages().eq(e.compose(c).unwrap().pages()));
         compare(&e, s);
     }
+}
+/// Take `old` out of a chapter, put `new` in its place and compare.
+fn change(e: &Engine, doc: Document, chapter: usize, edits: &[(&str, &str)]) -> Snapshot {
+    let mut session = e.session(doc).unwrap();
+    let mut view = session.compose().unwrap();
+    for (old, new) in edits {
+        let at = view.document().chapter(chapter).unwrap().source.text().find(old).unwrap();
+        view = session.edit(Edit::new(&view, chapter, at..at + old.len(), new)).unwrap().snapshot;
+        compare(e, &view);
+    }
+    view
+}
+#[test]
+fn the_title_of_the_book_changes_in_the_running_heads_of_every_chapter() {
+    let texts = ["---\ntitle: Tides\n---\n\n# One\n\nWater.\n", "# Two\n\nSand.\n", "# Three\n\nRock.\n"];
+    let chapters = texts.iter().enumerate().map(|(n, s)| Chapter::new(format!("{n}.md"), "Part", *s)).collect();
+    let head = json!({"elements":[{"kind":"text","id":"t","content":"{title}","fontFamily":"EB Garamond"}]});
+    let doc = Document::book("Test", "en", chapters, json!({"layout":{"layoutType":"single"},"header":head})).unwrap();
+    let view = change(&engine(), doc, 0, &[("Tides", "Tides and moons"), ("title: ", "titles: ")]);
+    assert!(view.page_count() > 2);
+}
+#[test]
+fn a_finding_ends_with_the_text_of_its_panel_after_an_edit() {
+    let lines: String = (0..60).map(|n| format!("Line {n} of a text far too long for its panel.\n\n")).collect();
+    let page = format!(":::page{{spread split=\"10 / *\"}}\n::panel{{text}}\n{lines}::panel\n:::\n");
+    let view = change(&engine(), book(&page), 0, &[("Line 41 of a", "Line 41 of one"), ("Line 7 of a", "Line 7")]);
+    assert!(view.findings().iter().any(|f| f.details["kind"] == "comicPanelFrame"));
+}
+#[test]
+fn a_finding_of_a_diagram_goes_away_with_its_cause() {
+    let steps: String = (0..14).map(|n| format!("  N{n}[Step {n}] --> N{}[Step {}]\n", n + 1, n + 1)).collect();
+    let fence = format!("```mermaid {{#fig:tall caption=\"Steps\" nudge=\"Gone:1,1\"}}\nflowchart TD\n{steps}```\n");
+    // Too deep for the page, it is drawn again at another width.
+    let page = json!({"width":{"value":120,"unit":"mm"},"height":{"value":150,"unit":"mm"}});
+    let chapter = Chapter::new("x.md", "Chapter", format!("# Steps\n\nA river.\n\n{fence}\nAfter.\n"));
+    let doc = Document::book("Test", "en", vec![chapter], json!({"page":page})).unwrap();
+    let stale = |view: &Snapshot| view.findings().iter().any(|f| f.details["problem"] == "staleHint");
+    assert!(stale(&engine().compose(&doc).unwrap()));
+    change(&engine(), doc.clone(), 0, &[("[Step 7]\n", "[Ste\n\np 7]\n")]);
+    assert!(!stale(&change(&engine(), doc, 0, &[(" nudge=\"Gone:1,1\"", "")])));
 }

@@ -75,6 +75,10 @@ unicode-linebreak = "0.1.5"
 yaml-rust2 = { version = "0.13.2", default-features = false }
 
 [[example]]
+name = "case_pages"
+required-features = ["pdf", "raster"]
+
+[[example]]
 name = "cover_sheets"
 required-features = ["publication"]
 

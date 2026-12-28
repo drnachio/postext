@@ -264,6 +264,7 @@ impl Writer<'_> {
             chapters: &s.source.chapters,
             outline: &s.source.outline,
             styles: &tone,
+            labels: None,
         };
         let Some(plan) = source.story(id, style, self.plain)? else { return Ok(false) };
         s.last_list = None;

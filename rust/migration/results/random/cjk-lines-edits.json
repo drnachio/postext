@@ -1,0 +1,10 @@
+{
+ "kind": "cjk-lines",
+ "seed": 1,
+ "cases": 100,
+ "edited": 100,
+ "editsOfEach": 4,
+ "keptPages": 322,
+ "pages": 680,
+ "wrong": []
+}

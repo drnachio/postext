@@ -1,0 +1,83 @@
+{
+ "kind": "cjk-lines",
+ "seed": 1,
+ "cases": 200,
+ "equal": 141,
+ "sameLook": 9,
+ "different": 50,
+ "refused": 0,
+ "groups": [
+  {
+   "first": ".pages[].columns[].blocks[].lines[].highlights[].width differs",
+   "count": 24,
+   "different": 24,
+   "cases": [1, 14, 22, 35, 38, 41, 48, 61, 71, 117, 118, 126, 129, 133, 154, 160, 163, 166, 167, 173, 178, 184, 186, 190],
+   "1.x": "33.85416666666663",
+   "native": "29.94791666666663"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments length",
+   "count": 13,
+   "different": 8,
+   "cases": [7, 17, 21, 23, 51, 58, 64, 110, 123, 142, 156, 179, 194],
+   "1.x": "15",
+   "native": "14"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].highlights[].x differs",
+   "count": 10,
+   "different": 10,
+   "cases": [32, 50, 60, 69, 90, 105, 124, 135, 140, 169],
+   "1.x": "-5.312499999999943",
+   "native": "5.684341886080802e-14"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].bbox.height differs",
+   "count": 4,
+   "different": 4,
+   "cases": [34, 46, 91, 149],
+   "1.x": "133.33333333333331",
+   "native": "99.99999999999999"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].ragged missing",
+   "count": 4,
+   "different": 3,
+   "cases": [25, 83, 87, 151],
+   "1.x": "True",
+   "native": "None"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].numberOverflow extra",
+   "count": 1,
+   "different": 0,
+   "cases": [103],
+   "1.x": "None",
+   "native": "True"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].plainEnd differs",
+   "count": 1,
+   "different": 0,
+   "cases": [84],
+   "1.x": "25",
+   "native": "26"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].inkOffset differs",
+   "count": 1,
+   "different": 1,
+   "cases": [85],
+   "1.x": "-0.194115815691158",
+   "native": "-0.2292574793100357"
+  },
+  {
+   "first": ".pages[].columns[].blocks[].lines[].segments[].width differs",
+   "count": 1,
+   "different": 0,
+   "cases": [5],
+   "1.x": "8.874261811023667",
+   "native": "8.80342847769031"
+  }
+ ]
+}

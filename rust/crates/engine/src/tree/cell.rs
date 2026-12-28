@@ -2,13 +2,14 @@
 //! its characters, its reading, and the letters of Arabic made longer.
 use super::{Record, Sheet, block::face, hex, styled};
 use crate::tree::value::{Value, json};
-use crate::utf16::Utf16 as _;
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle,
     markup::Span,
     paragraph::{Cell, Reading, RubyPosition, decor::eastern, ruby_style},
     quality::vowel,
 };
+use crate::{source::byte_of, utf16::Utf16 as _};
+use postext_measure::cjk::classes::upright_digit_candidates;
 
 /// The room of the characters of a run and the place of their glyphs.
 pub(super) fn write(out: &mut Record, run: &GlyphRun) {
@@ -34,6 +35,34 @@ pub(super) fn turned(out: &mut Record, line: &Line, span: &Span) {
         "tcy" if line.writing.vertical() => _ = out.set("tcy", true),
         way @ ("upright" | "sideways") => _ = out.set("orientation", way),
         _ => (),
+    }
+}
+
+/// The numbers of `piece` with up to `limit` digits, apart from the words
+/// that they touch.
+pub(super) fn numbers(piece: &str, limit: u8) -> impl Iterator<Item = &str> {
+    let digits = limit > 0 && piece.bytes().any(|b| b.is_ascii_digit());
+    let units: Vec<u16> = if digits { piece.encode_utf16().collect() } else { vec![] };
+    let mut cuts = vec![];
+    for (at, len) in upright_digit_candidates(&units, limit) {
+        cuts.extend([at, at + usize::from(len)].into_iter().filter_map(|unit| byte_of(piece, unit)));
+    }
+    cuts.push(piece.len());
+    let mut from = 0;
+    cuts.into_iter().filter_map(move |to| {
+        let part = &piece[from..to];
+        from = to;
+        (!part.is_empty() || piece.is_empty()).then_some(part)
+    })
+}
+
+/// A short number among the words of a vertical line that lie on their side
+/// lies as they do. Its segment read alone would stand upright.
+pub(super) fn laid(out: &mut Record, run: &GlyphRun, words: &str, limit: u8) {
+    let number = !words.is_empty() && words.len() <= usize::from(limit) && words.bytes().all(|b| b.is_ascii_digit());
+    let own = ["orientation", "tcy", "script", "refResourceId"].iter().any(|k| out.0.contains_key(k));
+    if number && !own && !run.cell.has(Cell::COMBINED) {
+        out.set("orientation", "sideways");
     }
 }
 
@@ -106,6 +135,21 @@ pub(crate) fn lengthened(line: &Line, piece: &str, at: usize) -> Option<(String,
     Some((text, own.iter().enumerate().map(|(n, k)| k - at + n).collect()))
 }
 
+/// Whether the word of a run has a vowel mark, also in a part of it with
+/// another style.
+fn vocalised(line: &str, run: std::ops::Range<usize>) -> bool {
+    let joins = |c: char| c.is_alphabetic() || vowel(c);
+    let own = &line[run.clone()];
+    let (mut from, mut to) = (run.start, run.end);
+    if own.starts_with(joins) {
+        from = line[..from].trim_end_matches(joins).len();
+    }
+    if own.ends_with(joins) {
+        to = line.len() - line[to..].trim_start_matches(joins).len();
+    }
+    line[from..to].chars().any(vowel)
+}
+
 /// How far the words with vowel marks reach over and under the baseline.
 pub(super) fn vowels(line: &Line) -> Option<Value> {
     if line.writing.vertical() || !line.text.chars().any(vowel) {
@@ -113,7 +157,7 @@ pub(super) fn vowels(line: &Line) -> Option<Value> {
     }
     let mut reach = [0f64; 2];
     for run in line.runs.iter() {
-        if let Some(ink) = run.ink.filter(|_| line.text[run.text.clone()].chars().any(vowel)) {
+        if let Some(ink) = run.ink.filter(|_| vocalised(&line.text, run.text.clone())) {
             reach = [reach[0].max(line.baseline - ink.y), reach[1].max(ink.bottom() - line.baseline)];
         }
     }

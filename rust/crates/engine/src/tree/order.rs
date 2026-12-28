@@ -54,6 +54,9 @@ const GROUPS: &[&[&str]] = &[
 const FRAMES: &[&str] =
     &["frameOverflow", "continueTargetMissing", "frameContinuationLimit", "frameCovered", "frameOutsideArea"];
 
+/// Those of loose lines go page by page, in the order of the text.
+const LINES: [&[&str]; 2] = [&["cjkLooseLine"], &["raggedLine"]];
+
 /// Put the findings in their order. Those of a group keep the one they have.
 pub(super) fn sort(book: &Snapshot, found: &mut [Value]) {
     let number = |item: &Value, key: &str| item[key].as_f64().map(|n| n as usize);
@@ -82,6 +85,8 @@ pub(super) fn sort(book: &Snapshot, found: &mut [Value]) {
             Some(n) if GROUPS[n] == FRAMES => {
                 (number(item, "pageIndex"), FRAMES.iter().position(|name| kind == Some(name)))
             }
+            // A box at the foot comes where the text has it, not after the text.
+            Some(n) if LINES.contains(&GROUPS[n]) => (number(item, "pageIndex"), number(item, "sourceStart")),
             Some(_) => (None, None),
         };
         (chapter(item).unwrap_or(last), group, place)

@@ -4,32 +4,91 @@ use super::{
     Context, Form, Ink, Part, Piece,
     orientation::{Mark, dash, mark},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Result, Typesetter,
-    paragraph::cjk::{region, upright_digits},
+    paragraph::{
+        canvas,
+        cjk::{region, upright_digits},
+    },
 };
 use postext_measure::cjk::{
     classes::{cjk_class_of, upright_digit_runs, vertical_cell_ems},
     units::{ORIENT_SIDEWAYS, ORIENT_UPRIGHT},
 };
+use postext_measure::rich::tokenize::joining_script_in;
 use std::ops::Range;
+use unicode_segmentation::UnicodeSegmentation;
 
 impl Ink {
-    // A ligature across two proportional cells may be wider or narrower
-    // than the individually measured dashes. Use the same threshold as
-    // cellPieces and only split if two cells recover the original advance.
-    fn split_pair(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, p: &Piece) -> Result<bool> {
-        let text = &ctx.input.units[p.units.clone()];
-        if text.len() != 2 || text[0] != text[1] || !dash(text[0]) || ctx.style.text.host_shaping {
-            return Ok(false);
+    /// The parts of a segment whose characters were measured one by one,
+    /// with their widths, if a face sets them otherwise together: a
+    /// ligature of two dashes, or a kana and the full stop after it. None
+    /// for a segment that is as wide as its glyphs, or for one that has the
+    /// width of neither. The limits are those of `cellPieces` in 1.x.
+    fn cells_apart(
+        &mut self,
+        worker: &mut Typesetter,
+        ctx: &Context<'_>,
+        p: &Piece,
+    ) -> Result<Option<Vec<(usize, f64)>>> {
+        let units = &ctx.input.units[p.units.clone()];
+        let dashes = units.len() == 2 && units[0] == units[1] && dash(units[0]);
+        if units.len() < 2 || ctx.style.text.host_shaping || !dashes && units.iter().all(|&u| u < 0x2020) {
+            return Ok(None);
         }
-        let whole = (self.measure(worker, ctx, p)? - p.width).abs();
+        let Ok(text) = String::from_utf16(units) else { return Ok(None) };
+        if !dashes && !canvas::may_cut(&text) || joining_script_in(units) {
+            return Ok(None);
+        }
+        let whole =
+            (self.measure(worker, ctx, p)? + p.extra_tracking * text.graphemes(true).count() as f64 - p.width).abs();
         if whole <= 0.02 {
-            return Ok(false);
+            return Ok(None);
         }
-        let one = Piece::new(p.units.start..p.units.start + 1, p.slot, p.level, false, 0.);
-        let apart = (2. * self.measure(worker, ctx, &one)? - p.width).abs();
-        Ok(apart < whole && apart <= (p.width.abs() * 0.0005).max(0.02))
+        let mut one = |range: Range<usize>, count: f64| -> Result<f64> {
+            let one = Piece::new(range, p.slot, p.level, false, 0.);
+            Ok(self.measure(worker, ctx, &one)? + p.extra_tracking * count)
+        };
+        // Characters that keep their places in one string stay together.
+        let mut cells: Vec<(usize, f64)> = Vec::new();
+        let (mut at, mut sum, mut open) = (p.units.start, 0., false);
+        let mut add = |start: usize, text: &str| -> Result<()> {
+            let from = cells.len();
+            let (mut end, mut width) = (start, 0.);
+            for g in text.graphemes(true) {
+                let next = end + g.utf16_len();
+                let w = one(end..next, 1.)?;
+                cells.push((next, w));
+                (end, width) = (next, width + w);
+            }
+            sum += width;
+            let kept =
+                cells.len() - from == 1 || (one(start..end, (cells.len() - from) as f64)? - width).abs() <= 0.001;
+            if kept {
+                cells.truncate(from);
+                match cells.last_mut().filter(|_| open) {
+                    Some(last) => *last = (end, last.1 + width),
+                    None => cells.push((end, width)),
+                }
+            }
+            open = kept;
+            Ok(())
+        };
+        for word in canvas::words(&text) {
+            let word = &text[word];
+            add(at, word)?;
+            at += word.utf16_len();
+        }
+        let apart = (sum - p.width).abs();
+        if apart >= whole || apart > (p.width.abs() * 0.0005).max(0.02) {
+            return Ok(None);
+        }
+        // The segment ends where it was measured.
+        if let Some(last) = cells.last_mut() {
+            last.1 += p.width - sum;
+        }
+        Ok(Some(cells))
     }
 
     fn orient_mark(
@@ -108,7 +167,7 @@ impl Ink {
         let input = ctx.input;
         let r = p.units.clone();
         let vertical = ctx.style.writing.vertical();
-        if p.space || p.combined || r.is_empty() || (!vertical && r.len() != 2) || input.example(r.start).is_some() {
+        if p.space || p.combined || r.is_empty() || (!vertical && r.len() < 2) || input.example(r.start).is_some() {
             return Ok(false);
         }
         let text = &input.units[r.clone()];
@@ -147,11 +206,11 @@ impl Ink {
             cell
         };
         if !vertical {
-            if !self.split_pair(worker, ctx, p)? {
-                return Ok(false);
-            }
-            for at in r {
-                out.push(piece(at..at + 1, p.width / 2.));
+            let Some(cells) = self.cells_apart(worker, ctx, p)? else { return Ok(false) };
+            let mut at = r.start;
+            for (end, width) in cells {
+                out.push(piece(at..end, width));
+                at = end;
             }
             return Ok(true);
         }

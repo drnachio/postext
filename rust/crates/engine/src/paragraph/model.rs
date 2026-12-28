@@ -223,7 +223,10 @@ impl Line {
     /// distance from the central axis to the regular family's baseline.
     /// Units are the same as [Self::height].
     pub fn alphabetic_baseline(&self) -> f64 {
-        self.baseline + self.alphabetic_offset
+        match self.display_equation() {
+            Some(_) if self.writing.vertical() => self.height - self.baseline,
+            _ => self.baseline + self.alphabetic_offset,
+        }
     }
 
     /// The baseline of the boxes and formulas in the text. On a turned line
@@ -417,6 +420,11 @@ pub struct Line {
     pub joined: bool,
 }
 impl Line {
+    /// The advance of a stop that hangs past the end of a line of cells. It
+    /// is in [Self::advance], and the line is aligned without it.
+    pub(crate) fn hung(&self) -> f64 {
+        self.runs.iter().filter(|r| r.cell.has(Cell::HANGS)).map(|r| r.advance).sum()
+    }
     /// An empty line below this one, on the same grid.
     pub(crate) fn blank(&self) -> Self {
         Self {

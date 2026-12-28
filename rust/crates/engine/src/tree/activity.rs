@@ -4,7 +4,7 @@ use super::{Record, Sheet, ink, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::{
     BlockId, BlockKind, Shape, Snapshot, SourceRange, Winding,
-    exercises::{AnswerPolicy, Exercise, Kind, Pen},
+    exercises::{AnswerPolicy, Exercise, Kind, Pen, pair, print::Sheet as Printed, visible_text},
     paint::{self, Ink},
     vdt::{Fragment, LineRole, Object, Table},
 };
@@ -17,10 +17,26 @@ pub(super) fn of(f: &Fragment) -> Option<&Table> {
     }
 }
 
-/// The item of the text that holds the words of a cell.
-fn item(book: &Snapshot, block: BlockId, words: &str) -> Option<SourceRange> {
+/// Where the text has the words of a cell: one side of a pair, or the item
+/// that holds them. `second` is whether the cell is in the right column.
+fn item(book: &Snapshot, block: BlockId, words: &str, second: bool) -> Option<SourceRange> {
     let e = book.exercises().at(block)?;
     let chapter = book.chapter(e.start.chapter)?;
+    if e.kind == Kind::Match {
+        let side = (e.start.index..e.end).find_map(|index| {
+            let block = chapter.block(index)?;
+            let text = &block.text;
+            // The words of a chip are not in the text itself.
+            let read = visible_text(block);
+            let (left, right) = pair(&read)?;
+            let side = Printed::sides(text)?.into_iter().nth(usize::from(second));
+            let side = side.filter(|_| words == if second { right } else { left })?;
+            book.source_units(BlockId { index, ..e.start }, text.original_range(side)?)
+        });
+        if side.is_some() {
+            return side;
+        }
+    }
     let index = (e.start.index..e.end).find(|&i| chapter.block(i).is_some_and(|b| b.text.value.contains(words)))?;
     chapter.range(index)
 }
@@ -112,6 +128,7 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
     let exercise = sheet.book.exercises().at(answer.exercise);
     let cells = exercise.map(|e| e.read(answer.id, &t.cells).into_iter().map(|c| c.1).collect());
     let cells: Vec<_> = cells.unwrap_or_else(|| t.cells.iter().collect());
+    let last = cells.iter().map(|c| c.column).max().unwrap_or(0);
     for (n, cell) in cells.into_iter().enumerate() {
         let lines = f.lines[cell.lines.clone()].iter().filter(|l| l.role == LineRole::Cell(cell.row, cell.column));
         let lines: Vec<_> = lines.collect();
@@ -123,7 +140,7 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
         out.set("elementId", format!("cell-{n}"));
         // Where the author finds a word that did not fit.
         if lines.iter().any(|l| l.line.word_divided.is_some())
-            && let Some(source) = item(sheet.book, f.block, cell.content.trim())
+            && let Some(source) = item(sheet.book, f.block, cell.content.trim(), cell.column * 2 > last)
         {
             out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
         }

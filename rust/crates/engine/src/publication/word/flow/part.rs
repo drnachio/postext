@@ -33,6 +33,7 @@ impl Writer<'_> {
             chapters: &s.source.chapters,
             outline: &s.source.outline,
             styles: &tone,
+            labels: None,
         };
         let Some(plan) = source.part(id)? else { return Ok(None) };
         self.band(s, id, Piece::Page([true; 2]))?;

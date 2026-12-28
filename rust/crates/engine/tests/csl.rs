@@ -213,6 +213,18 @@ fn language_specific_name_delimiters_preserve_the_style_rule() {
     item["author"].as_array_mut().unwrap().push(json!({"family":"Tan","given":"Wei"}));
     assert!(entries("ieee", &item).contains("Ruiz和W. Tan"));
 }
+/// A group that prints a word counts as a variable for the group around it
+/// (CSL 1.0.2), so a page of the web without a date of access keeps its medium.
+#[test]
+fn a_group_with_text_keeps_the_group_around_it() {
+    let item = json!({"id":"a","type":"document","author":[{"family":"Tate","given":"Avery"}],"title":"Beyond",
+        "URL":"https://example.org/a"});
+    let p = Processor::new("ieee", "en-US").unwrap();
+    let out = p.process(&[item], &[group("[@a]")], None).unwrap();
+    let text = out.bibliography.entries[0].body.plain();
+    assert_eq!(text, "A. Tate, “Beyond.” [Online]. Available: https://example.org/a");
+}
+
 #[test]
 fn edition_resolves_numbering_across_authored_sections() {
     let source = Document::markdown(

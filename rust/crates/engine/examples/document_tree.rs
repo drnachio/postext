@@ -14,7 +14,9 @@
 //!
 //! With `--scores` it writes instead the music each case waits for, which
 //! `migration/tree/scores.mjs` draws into the cases. With `--findings` it
-//! writes only what the composition found out about each case.
+//! writes only what the composition found out about each case. With `--pdf`
+//! it writes the printed pages, `OUT/<number of the case>.pdf`, each picture
+//! as a white point: `migration/tree/glyphs.py` compares their letters.
 //!
 //! A case may be a whole book: `chapters` in the place of `markdown`, each
 //! with its `file`, `title` and `markdown`, and `start` as in a manifest.
@@ -101,7 +103,8 @@ fn differs(a: &Value, b: &Value, path: String) -> Option<String> {
 }
 
 /// Edit each case `count` times at places that depend on its number only,
-/// and compare the tree brought up to date with the one written whole.
+/// and compare the tree brought up to date with the one written whole, and
+/// the edited pages and findings with those of a new composition.
 fn edits(engine: &Engine, key: &str, doc: postext_engine::Document, count: usize) {
     let mut session = engine.session(doc).unwrap();
     let Ok(first) = session.compose() else { return };
@@ -157,6 +160,16 @@ fn edits(engine: &Engine, key: &str, doc: postext_engine::Document, count: usize
             println!("{key} edit {n} at {at}..{end} {put:?}: {found}");
             tree = now.document_tree();
         }
+        let fresh = engine.compose(now.document()).unwrap();
+        if let Some(found) = differs(&tree, &fresh.document_tree(), String::new()) {
+            println!("{key} edit {n} at {at}..{end} {put:?}: not as new {found}");
+        }
+        let told = |book: &postext_engine::Snapshot| {
+            book.findings().into_iter().map(|f| (f.chapter, f.details)).collect::<Vec<_>>()
+        };
+        if told(now) != told(&fresh) {
+            println!("{key} edit {n} at {at}..{end} {put:?}: other findings than new");
+        }
     }
     println!("{key} kept {kept} of {all}");
 }
@@ -181,8 +194,13 @@ fn engravings(case: &Value) -> Vec<Engraving> {
     list(&case["engravings"]).iter().map(drawn).collect()
 }
 
+/// A picture of one white point.
+const POINT: &[u8] =
+    b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\0\0\0\0:~\x9bU\0\0\0\nIDATx\x9cc\xf8\x0f\0\x01\
+    \x01\x01\0\xb18\xf6\x14\0\0\0\0IEND\xaeB`\x82";
+
 /// The document of a case.
-fn document(case: &Value) -> postext_engine::Result<postext_engine::Document> {
+fn document(case: &Value, printed: bool) -> postext_engine::Result<postext_engine::Document> {
     let locale = case["locale"].as_str().or_else(|| case["config"]["locale"].as_str()).unwrap_or("en");
     let resources = case.get("resources").cloned().unwrap_or(json!([]));
     let one = json!([{"file":"rules.md","title":"Rules","markdown":case["markdown"]}]);
@@ -195,13 +213,27 @@ fn document(case: &Value) -> postext_engine::Result<postext_engine::Document> {
         manifest["start"] = start.clone();
     }
     let chapter = |c: &Value| Chapter::new(word(c, "file"), word(c, "title"), word(c, "markdown"));
-    let doc = OpenOptions::default().from_parts(manifest, parts.iter().map(chapter).collect(), Default::default());
+    let pictures = manifest["resources"].as_array().unwrap().iter().filter(|_| printed);
+    let files = pictures.filter_map(|r| r["bitmap"]["fileId"].as_str()).map(|id| (id.to_owned(), POINT.into()));
+    let files = files.collect();
+    let doc = OpenOptions::default().from_parts(manifest, parts.iter().map(chapter).collect(), files);
     doc.map(|doc| doc.with_engravings(engravings(case)))
+}
+
+#[cfg(feature = "pdf")]
+fn print(book: postext_engine::Snapshot) -> postext_engine::Result<Vec<u8>> {
+    use postext_engine::{ExportOptions, Format};
+    book.export_with(Format::Pdf, &ExportOptions::default(), &Default::default(), |_| ()).map(|file| file.bytes)
+}
+
+#[cfg(not(feature = "pdf"))]
+fn print(_: postext_engine::Snapshot) -> postext_engine::Result<Vec<u8>> {
+    panic!("build this example with the feature `pdf`");
 }
 
 fn main() {
     let mut args: Vec<_> = std::env::args().collect();
-    let [scores, findings] = ["--scores", "--findings"].map(|name| args.iter().any(|a| a == name));
+    let [scores, findings, pdf] = ["--scores", "--findings", "--pdf"].map(|name| args.iter().any(|a| a == name));
     args.retain(|a| !a.starts_with("--"));
     let input = std::fs::read_to_string(&args[1]).unwrap();
     let published = args[1].ends_with(".jsonl");
@@ -210,11 +242,12 @@ fn main() {
     } else {
         serde_json::from_value(serde_json::from_str::<Value>(&input).unwrap()["cases"].take()).unwrap()
     };
-    let mut out = BufWriter::new(std::fs::File::create(&args[2]).unwrap());
+    let trees = if pdf { "/dev/null" } else { &args[2] };
+    let mut out = BufWriter::new(std::fs::File::create(trees).unwrap());
     let engine = if published { library() } else { engine() };
     let chosen = |case: &&Value| args.get(3).is_none_or(|key| case["key"] == key.as_str());
-    for case in cases.iter().filter(chosen) {
-        let doc = document(case);
+    for (n, case) in cases.iter().enumerate().filter(|(_, case)| chosen(case)) {
+        let doc = document(case, pdf);
         if let Ok(count) = std::env::var("EDITS") {
             if let Ok(doc) = doc {
                 edits(&engine, case["key"].as_str().unwrap(), doc, count.parse().unwrap());
@@ -222,6 +255,13 @@ fn main() {
             continue;
         }
         let book = doc.and_then(|doc| engine.compose(&doc));
+        if pdf {
+            match book.and_then(print) {
+                Ok(bytes) => std::fs::write(format!("{}/{n}.pdf", args[2]), bytes).unwrap(),
+                Err(e) => eprintln!("{}: {e}", case["key"]),
+            }
+            continue;
+        }
         if scores {
             let wanted = book.map(|book| book.score_requests()).unwrap_or_default();
             let wanted: Vec<_> = wanted

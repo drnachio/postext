@@ -83,6 +83,8 @@ impl<'a> Revision<'a> {
         if chapters.len() < 2
             || chapters.len() != old.chapters.len()
             || !book.outline.comparable(outline)
+            // Every page can print the title or the author of the book.
+            || chapters[0].front.metadata != old.chapters.get(0)?.parsed.front.metadata
             || chapters[..chapters.len() - 1].iter().any(|c| ends_open(c))
             || old.chapters.iter().any(|c| ends_open(&c.parsed))
         {

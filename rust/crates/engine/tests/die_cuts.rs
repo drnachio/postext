@@ -4,7 +4,9 @@
 mod pages;
 use pages::{STORY, document, engine, px, view};
 use postext_engine::{
-    CancellationToken, Edit, ExportOptions, Format, Snapshot, preflight::Level, publication::Rasterizer,
+    CancellationToken, Edit, ExportOptions, Format, Snapshot,
+    preflight::{Check, Level},
+    publication::Rasterizer,
 };
 use serde_json::{Value, json};
 
@@ -247,4 +249,111 @@ fn a_paragraph_comes_to_a_hole_further_down() {
             "pages":[{"pages":"1","die":"a"}]}});
     let v = view(&text.join("\n\n"), own, &[]);
     assert!(v.preflight().unwrap().issues.iter().all(|i| i.kind() != "dieCutText"));
+}
+
+/// Boxes, titles and tables stand clear of a hole wherever it is in the
+/// column, and none passes the foot. 1.x prints them over a hole that begins
+/// under their head.
+#[test]
+fn boxes_titles_and_tables_stand_clear_of_holes() {
+    let long = [STORY; 3].join(" ");
+    let text = format!(
+        "{STORY}\n\n:::callout{{type=\"note\"}}\n{STORY}\n:::\n\n:::callout{{type=\"note\" wrap=\"left\" width=\"0.3\"}}\n{STORY}\n:::\n\n\
+        {long}\n\n## A title of some length over the hole of the page\n\n{STORY}\n\n| One | Two |\n| --- | --- |\n| Bees leave | the hive |\n\
+        | They fly | over the garden |\n\n:::callout{{type=\"note\"}}\n{long}\n\n{long}\n:::\n\n{long}"
+    );
+    // One in the column, one at its edge and one that it does not touch.
+    for (x, width) in [(180., 110.), (420., 40.), (20., 60.)] {
+        for y in (40..=480).step_by(40).map(f64::from) {
+            let own = json!({
+                "page":{"width":px(900.),"height":px(600.),
+                    "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+                "layout":{"layoutType":"double","gutterWidth":px(24.)},
+                "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"textAlign":"left"},
+                "calloutStyles":[{"id":"note","label":{"enabled":false},"marginTop":px(12.),"marginBottom":px(12.)}],
+                "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(x),"y":px(y),"width":px(width),"height":px(70.),
+                    "wrap":{"gap":px(4.)}}],"pages":[{"pages":"1","die":"a"}]}});
+            let v = view(&text, own, &[]);
+            assert!(v.page_count() >= 2);
+            // Two pixels from the hole is less than its gap, but not over it.
+            let cut = |c: &Check| matches!(c, Check::DieCutText { distance, .. } if *distance == 0.);
+            assert!(!v.preflight().unwrap().issues.iter().any(|i| cut(&i.check)), "{x} {y}");
+            for page in v.pages() {
+                let deepest = page.fragments.iter().map(|f| f.bounds.bottom()).fold(0., f64::max);
+                assert!(deepest <= 551., "{x} {y}: {deepest} on page {}", page.index);
+            }
+        }
+    }
+}
+
+/// A table that stands upright in vertical text is divided between the
+/// columns of a group. 1.x sets it whole, wider than they are.
+#[test]
+fn an_upright_table_in_columns_is_no_wider_than_they_are() {
+    let rows = "| Bees leave the hive | early and fly | over the garden |\n".repeat(9);
+    let text = format!(
+        "{STORY}\n\n:::columns{{count=2}}\n| One | Two | Three |\n| --- | --- | --- |\n{rows}\n{STORY}\n:::\n\nAfter."
+    );
+    let own = json!({"layout":{"layoutType":"single","writingMode":"vertical-rl"},
+        "page":{"width":px(600.),"height":px(460.),
+            "margins":{"top":px(60.),"bottom":px(60.),"left":px(60.),"right":px(60.)}},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)}});
+    let v = view(&text, own, &[]);
+    let tables = v.pages().flat_map(|p| p.fragments.iter()).filter_map(|f| match f.object.as_deref() {
+        Some(postext_engine::vdt::Object::Table(_)) => Some(f.bounds),
+        _ => None,
+    });
+    let tables: Vec<_> = tables.collect();
+    assert!(tables.len() >= 2, "{tables:?}");
+    // Half of the 340 pixels between the margins, less half a gutter.
+    assert!(tables.iter().all(|b| b.height < 170. && b.y >= 59. && b.bottom() <= 401.), "{tables:?}");
+}
+
+/// Pages with a hole on each of the first ones.
+fn pierced(text: &str, layout: &str, (x, y): (f64, f64), (width, height): (f64, f64)) -> Snapshot {
+    let own = json!({
+        "page":{"width":px(900.),"height":px(600.),
+            "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+        "layout":{"layoutType":layout,"gutterWidth":px(24.)},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"textAlign":"left"},
+        "calloutStyles":[{"id":"note","label":{"enabled":false},"marginTop":px(12.),"marginBottom":px(12.)}],
+        "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(x),"y":px(y),"width":px(width),"height":px(height),
+            "wrap":{"gap":px(4.)}}],"pages":[{"pages":"1-9","die":"a"}]}});
+    let v = view(text, own, &[]);
+    let over = |c: &Check| matches!(c, Check::DieCutText { distance, .. } if *distance == 0.);
+    assert!(!v.preflight().unwrap().issues.iter().any(|i| over(&i.check)), "{x} {y}");
+    v
+}
+
+/// A table that no column holds clear of the holes is divided at them. All
+/// its rows are there once.
+#[test]
+fn a_long_table_is_divided_at_the_holes() {
+    let rows: String = (0..60).map(|n| format!("| Bees {n} | leave the hive | early |\n")).collect();
+    let text = format!("{STORY}\n\n| One | Two | Three |\n| --- | --- | --- |\n{rows}\n{STORY}");
+    for y in [120., 200., 260., 333.] {
+        let v = pierced(&text, "double", (180., y), (540., 60.));
+        let tree = v.document_tree().to_string();
+        for n in 0..60 {
+            assert_eq!(tree.matches(&format!("\"text\":\"Bees {n}\"")).count(), 1, "row {n}, hole at {y}");
+        }
+    }
+}
+
+/// A hole does not leave a title alone at the foot of its column, with its
+/// box in the next one.
+#[test]
+fn a_title_keeps_its_box_when_a_hole_takes_the_room() {
+    let lead = [STORY; 3].join(" ");
+    let code = "### Bees in the hive\n\n```\nlet a = 1;\nlet b = 2;\n```";
+    for count in 1..=5 {
+        let text = [&vec![lead.as_str(); count][..], &[code, &lead, &lead, &lead]].concat().join("\n\n");
+        for y in (67..=520).step_by(10).map(f64::from) {
+            let v = pierced(&text, "single", (370., y), (57., 100.));
+            let blocks: Vec<_> = v.pages().flat_map(|p| p.fragments.iter().map(move |f| (p.index, f))).collect();
+            let title =
+                blocks.iter().position(|(_, f)| matches!(f.role, postext_engine::vdt::Role::Heading(_))).unwrap();
+            assert_eq!(blocks[title].0, blocks[title + 1].0, "{count} paragraphs, hole at {y}");
+        }
+    }
 }

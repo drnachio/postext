@@ -59,6 +59,8 @@ pub(crate) struct Wrap {
     pub gap: f64,
     /// Width taken from the lines, the gap included.
     pub width: f64,
+    /// The least room, in pixels, that text beside it has to have.
+    pub least: f64,
     shape: Option<(contour::Spans, f64)>,
     /// The insets are whole characters of this size.
     cell: Option<f64>,
@@ -146,8 +148,11 @@ impl Request {
 
     /// Whether the text beside an object `width` wide has room enough.
     pub fn fits(&self, column: f64, width: f64) -> bool {
-        let least = if self.rules.share { self.rules.least * column } else { self.rules.least };
-        column - width - self.gap + 0.01 >= least
+        column - width - self.gap + 0.01 >= self.least(column)
+    }
+
+    fn least(&self, column: f64) -> f64 {
+        if self.rules.share { self.rules.least * column } else { self.rules.least }
     }
 
     /// The width of a box in its column.
@@ -183,6 +188,7 @@ impl Request {
             end: self.end,
             gap: self.gap,
             width: whole(width + self.gap).min(column),
+            least: self.least(column),
             shape: self.shape.clone(),
             cell,
         })
@@ -192,7 +198,7 @@ impl Request {
 impl Wrap {
     /// The room that a hole in the leaf takes, whatever is left beside it.
     pub fn hole(end: bool, width: f64, gap: f64) -> Self {
-        Self { end, gap, width, shape: None, cell: None, unknown: false }
+        Self { end, gap, width, least: 0., shape: None, cell: None, unknown: false }
     }
 
     /// The outline of the picture in `item`, whose top stands at `y`, as

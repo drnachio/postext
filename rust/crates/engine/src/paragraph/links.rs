@@ -40,9 +40,11 @@ pub(super) fn joined(one: &Span, two: &Span, (plain_code, formatted): (bool, boo
     let link = |s: &Span| matches!(&s.role, Inline::Link(url) if !(formatted && own(url)));
     let code = matches!(one.role, Inline::Code) || matches!(two.role, Inline::Code);
     let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps, s.marks.character.clone());
-    (word(one) && link(two) || link(one) && word(two) || (code || repainted(one, two)) && word(one) && word(two))
+    (word(one) && link(two) || link(one) && word(two) || (code || one.apart() || repainted(one, two)) && word(one) && word(two))
         && face(one) == face(two)
-        && !one.apart()
+        // The full stop after an address of an entry is kerned with it, and
+        // stands apart where the address is a link.
+        && !(one.apart() && matches!(one.role, Inline::Link(_)))
         && !two.apart()
         && one.attrs.get(FOLD) == two.attrs.get(FOLD)
         && one.passage_language() == two.passage_language()

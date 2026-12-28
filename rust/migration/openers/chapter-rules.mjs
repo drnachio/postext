@@ -7,6 +7,8 @@
 // `start` is the state that the chapter takes from a book before it.
 // `drawnElsewhere` holds the objects that Rust sets in a place of its own, by
 // their index in the reference, and why.
+// `overHole` marks a case where 1.x prints a box or a title over a hole of the
+// page. Rust keeps it clear, so its places have to differ.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createCiteprocEngine,STYLES,LOCALES} from '../../../packages/postext-citeproc/dist/index.js';
 import {drawn,project} from './projection.mjs';
@@ -33,7 +35,7 @@ const titles=doc=>doc.pages.flatMap(page=>(page.composed?.frames??[]).flatMap(fr
       .map(e=>[e.elementId,rect(e.bbox),(e.lines??[]).map(l=>l.text)]).sort((a,b)=>a[0]<b[0]?-1:1)]);
 }));
 const rows=[];
-for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,furniture,start} of cases){
+for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,overHole,furniture,start} of cases){
   let placed,findings;
   try{
     const doc=p.buildDocument({markdown,resources,...(start?{continuation:bundleStart(start)}:{})},config);
@@ -46,7 +48,7 @@ for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,furniture,sta
   }catch(error){
     throw new Error(key,{cause:error});
   }
-  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed),...(findings.length?{findings}:{})}));
+  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(overHole?{overHole}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed),...(findings.length?{findings}:{})}));
 }
 if(missing.size)console.error('unmeasured faces',[...missing]);
 writeFileSync(process.argv[3],'{"cases":[\n'+rows.join(',\n')+'\n]}\n');

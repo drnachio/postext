@@ -11834,6 +11834,1349 @@
    ]
   },
   {
+   "name": "equal sides of a pair",
+   "text": ":::exercise{type=match}\nJoin.\n\n- cat -> dog\n- Counterrevolutionaries -> Counterrevolutionaries\n:::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 70,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 80,
+      "unit": "mm"
+     },
+     "dpi": 150
+    },
+    "layout": {
+     "layoutType": "double"
+    },
+    "bodyText": {
+     "fontFamily": "EB Garamond",
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 13,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "fontFamily": "EB Garamond"
+    },
+    "locale": "en",
+    "codeStyle": {
+     "fontFamily": "Open Sans",
+     "fontWeight": 400,
+     "titleStyle": {
+      "fontFamily": "Open Sans",
+      "fontWeight": 400
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ca",
+     "sourceStart": 33,
+     "sourceEnd": 36,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "C",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "o",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "u",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "nt",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "er",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "re",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "vo",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "lu",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ti",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "n",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ar",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ie",
+     "sourceStart": 72,
+     "sourceEnd": 94,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "d",
+     "sourceStart": 40,
+     "sourceEnd": 43,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "chip in a pair",
+   "text": ":::exercise{type=match}\nJoin.\n\n- cat -> dog\n- :chip[Incomprehensibilities] -> Counterrevolutionariesandmore\n:::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 70,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 80,
+      "unit": "mm"
+     },
+     "dpi": 150
+    },
+    "layout": {
+     "layoutType": "double"
+    },
+    "bodyText": {
+     "fontFamily": "EB Garamond",
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 13,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "fontFamily": "EB Garamond"
+    },
+    "locale": "en",
+    "codeStyle": {
+     "fontFamily": "Open Sans",
+     "fontWeight": 400,
+     "titleStyle": {
+      "fontFamily": "Open Sans",
+      "fontWeight": 400
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ca",
+     "sourceStart": 33,
+     "sourceEnd": 36,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "C",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "o",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "u",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "nt",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "er",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "re",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "vo",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "lu",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ti",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "n",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ar",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ie",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "sa",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "d",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "m",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "or",
+     "sourceStart": 78,
+     "sourceEnd": 107,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "In",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "co",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "pr",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "eh",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "e",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ns",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "ib",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedBySyllable",
+     "text": "il-",
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "iti",
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "chip in a cut title",
+   "text": "# One :chip[a b] two and more words\n\nThe river.\n\nWater runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. \n\n::resource{id=\"fig\"}\n\n## Second {#h}\n\nText.\n\n[^n]: A note.\n",
+   "config": {
+    "page": {
+     "width": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "height": {
+      "value": 420,
+      "unit": "pt"
+     },
+     "margins": {
+      "top": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "bottom": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "left": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "right": {
+       "value": 30,
+       "unit": "pt"
+      }
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 14,
+      "unit": "pt"
+     }
+    },
+    "header": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "rh",
+       "content": "{chapterNumber} {chapterTitle}",
+       "overflow": "ellipsis-end",
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "top-left"
+        },
+        "size": {
+         "width": {
+          "value": 40,
+          "unit": "pt"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "fig",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "caption": "A plan.",
+     "altText": "x",
+     "bitmap": {
+      "fileId": "fig.png",
+      "format": "png",
+      "width": 400,
+      "height": 200
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "designTextTruncated",
+     "slot": "header",
+     "elementId": "rh",
+     "text": "1 One two and more words",
+     "mode": "ellipsis-end",
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "citation in a cut title",
+   "text": "# One [@fig] two and more words\n\nThe river.\n\nWater runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. \n\n::resource{id=\"fig\"}\n\n## Second {#h}\n\nText.\n\n[^n]: A note.\n",
+   "config": {
+    "page": {
+     "width": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "height": {
+      "value": 420,
+      "unit": "pt"
+     },
+     "margins": {
+      "top": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "bottom": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "left": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "right": {
+       "value": 30,
+       "unit": "pt"
+      }
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 14,
+      "unit": "pt"
+     }
+    },
+    "header": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "rh",
+       "content": "{chapterNumber} {chapterTitle}",
+       "overflow": "ellipsis-end",
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "top-left"
+        },
+        "size": {
+         "width": {
+          "value": 40,
+          "unit": "pt"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "fig",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "caption": "A plan.",
+     "altText": "x",
+     "bitmap": {
+      "fileId": "fig.png",
+      "format": "png",
+      "width": 400,
+      "height": 200
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "designTextTruncated",
+     "slot": "header",
+     "elementId": "rh",
+     "text": "1 One [@fig] two and more words",
+     "mode": "ellipsis-end",
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "page in a cut title",
+   "text": "# One :ref{id=\"h\" style=page} two and more\n\nThe river.\n\nWater runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. Water runs. \n\n::resource{id=\"fig\"}\n\n## Second {#h}\n\nText.\n\n[^n]: A note.\n",
+   "config": {
+    "page": {
+     "width": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "height": {
+      "value": 420,
+      "unit": "pt"
+     },
+     "margins": {
+      "top": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "bottom": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "left": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "right": {
+       "value": 30,
+       "unit": "pt"
+      }
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 14,
+      "unit": "pt"
+     }
+    },
+    "header": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "rh",
+       "content": "{chapterNumber} {chapterTitle}",
+       "overflow": "ellipsis-end",
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "top-left"
+        },
+        "size": {
+         "width": {
+          "value": 40,
+          "unit": "pt"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "fig",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "caption": "A plan.",
+     "altText": "x",
+     "bitmap": {
+      "fileId": "fig.png",
+      "format": "png",
+      "width": 400,
+      "height": 200
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "designTextTruncated",
+     "slot": "header",
+     "elementId": "rh",
+     "text": "1 One p. 3 two and more",
+     "mode": "ellipsis-end",
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "a box higher than the area",
+   "text": "::::page{template=\"hoja\"}\n:::frame{slot=\"caja\" label=\"Caja\"}\npalabra0 palabra1 palabra2 palabra3 palabra4 palabra5 palabra6 palabra7 palabra8 palabra9 palabra10 palabra11 palabra12 palabra13 palabra14 palabra15 palabra16 palabra17 palabra18 palabra19 palabra20 palabra21 palabra22 palabra23 palabra24 palabra25 palabra26 palabra27 palabra28 palabra29 palabra30 palabra31 palabra32 palabra33 palabra34 palabra35 palabra36 palabra37 palabra38 palabra39 palabra40 palabra41 palabra42 palabra43 palabra44 palabra45 palabra46 palabra47 palabra48 palabra49 palabra50 palabra51 palabra52 palabra53 palabra54 palabra55 palabra56 palabra57 palabra58 palabra59 palabra60 palabra61 palabra62 palabra63 palabra64 palabra65 palabra66 palabra67 palabra68 palabra69 palabra70 palabra71 palabra72 palabra73 palabra74 palabra75 palabra76 palabra77 palabra78 palabra79 palabra80 palabra81 palabra82 palabra83 palabra84 palabra85 palabra86 palabra87 palabra88 palabra89 palabra90 palabra91 palabra92 palabra93 palabra94 palabra95 palabra96 palabra97 palabra98 palabra99 palabra100 palabra101 palabra102 palabra103 palabra104 palabra105 palabra106 palabra107 palabra108 palabra109 palabra110 palabra111 palabra112 palabra113 palabra114 palabra115 palabra116 palabra117 palabra118 palabra119 palabra120 palabra121 palabra122 palabra123 palabra124 palabra125 palabra126 palabra127 palabra128 palabra129 palabra130 palabra131 palabra132 palabra133 palabra134 palabra135 palabra136 palabra137 palabra138 palabra139 palabra140 palabra141 palabra142 palabra143 palabra144 palabra145 palabra146 palabra147 palabra148 palabra149 palabra150 palabra151 palabra152 palabra153 palabra154 palabra155 palabra156 palabra157 palabra158 palabra159 palabra160 palabra161 palabra162 palabra163 palabra164 palabra165 palabra166 palabra167 palabra168 palabra169 palabra170 palabra171 palabra172 palabra173 palabra174 palabra175 palabra176 palabra177 palabra178 palabra179 palabra180 palabra181 palabra182 palabra183 palabra184 palabra185 palabra186 palabra187 palabra188 palabra189 palabra190 palabra191 palabra192 palabra193 palabra194 palabra195 palabra196 palabra197 palabra198 palabra199 palabra200 palabra201 palabra202 palabra203 palabra204 palabra205 palabra206 palabra207 palabra208 palabra209 palabra210 palabra211 palabra212 palabra213 palabra214 palabra215 palabra216 palabra217 palabra218 palabra219 palabra220 palabra221 palabra222 palabra223 palabra224 palabra225 palabra226 palabra227 palabra228 palabra229 palabra230 palabra231 palabra232 palabra233 palabra234 palabra235 palabra236 palabra237 palabra238 palabra239 palabra240 palabra241 palabra242 palabra243 palabra244 palabra245 palabra246 palabra247 palabra248 palabra249 palabra250 palabra251 palabra252 palabra253 palabra254 palabra255 palabra256 palabra257 palabra258 palabra259 palabra260 palabra261 palabra262 palabra263 palabra264 palabra265 palabra266 palabra267 palabra268 palabra269 palabra270 palabra271 palabra272 palabra273 palabra274 palabra275 palabra276 palabra277 palabra278 palabra279 palabra280 palabra281 palabra282 palabra283 palabra284 palabra285 palabra286 palabra287 palabra288 palabra289 palabra290 palabra291 palabra292 palabra293 palabra294 palabra295 palabra296 palabra297 palabra298 palabra299 palabra300 palabra301 palabra302 palabra303 palabra304 palabra305 palabra306 palabra307 palabra308 palabra309 palabra310 palabra311 palabra312 palabra313 palabra314 palabra315 palabra316 palabra317 palabra318 palabra319 palabra320 palabra321 palabra322 palabra323 palabra324 palabra325 palabra326 palabra327 palabra328 palabra329 palabra330 palabra331 palabra332 palabra333 palabra334 palabra335 palabra336 palabra337 palabra338 palabra339 palabra340 palabra341 palabra342 palabra343 palabra344 palabra345 palabra346 palabra347 palabra348 palabra349 palabra350 palabra351 palabra352 palabra353 palabra354 palabra355 palabra356 palabra357 palabra358 palabra359 palabra360 palabra361 palabra362 palabra363 palabra364 palabra365 palabra366 palabra367 palabra368 palabra369 palabra370 palabra371 palabra372 palabra373 palabra374 palabra375 palabra376 palabra377 palabra378 palabra379 palabra380 palabra381 palabra382 palabra383 palabra384 palabra385 palabra386 palabra387 palabra388 palabra389 palabra390 palabra391 palabra392 palabra393 palabra394 palabra395 palabra396 palabra397 palabra398 palabra399 palabra400 palabra401 palabra402 palabra403 palabra404 palabra405 palabra406 palabra407 palabra408 palabra409 palabra410 palabra411 palabra412 palabra413 palabra414 palabra415 palabra416 palabra417 palabra418 palabra419 palabra420 palabra421 palabra422 palabra423 palabra424 palabra425 palabra426 palabra427 palabra428 palabra429 palabra430 palabra431 palabra432 palabra433 palabra434 palabra435 palabra436 palabra437 palabra438 palabra439 palabra440 palabra441 palabra442 palabra443 palabra444 palabra445 palabra446 palabra447 palabra448 palabra449 palabra450 palabra451 palabra452 palabra453 palabra454 palabra455 palabra456 palabra457 palabra458 palabra459 palabra460 palabra461 palabra462 palabra463 palabra464 palabra465 palabra466 palabra467 palabra468 palabra469 palabra470 palabra471 palabra472 palabra473 palabra474 palabra475 palabra476 palabra477 palabra478 palabra479 palabra480 palabra481 palabra482 palabra483 palabra484 palabra485 palabra486 palabra487 palabra488 palabra489 palabra490 palabra491 palabra492 palabra493 palabra494 palabra495 palabra496 palabra497 palabra498 palabra499 palabra500 palabra501 palabra502 palabra503 palabra504 palabra505 palabra506 palabra507 palabra508 palabra509 palabra510 palabra511 palabra512 palabra513 palabra514 palabra515 palabra516 palabra517 palabra518 palabra519 palabra520 palabra521 palabra522 palabra523 palabra524 palabra525 palabra526 palabra527 palabra528 palabra529 palabra530 palabra531 palabra532 palabra533 palabra534 palabra535 palabra536 palabra537 palabra538 palabra539 palabra540 palabra541 palabra542 palabra543 palabra544 palabra545 palabra546 palabra547 palabra548 palabra549 palabra550 palabra551 palabra552 palabra553 palabra554 palabra555 palabra556 palabra557 palabra558 palabra559 palabra560 palabra561 palabra562 palabra563 palabra564 palabra565 palabra566 palabra567 palabra568 palabra569 palabra570 palabra571 palabra572 palabra573 palabra574 palabra575 palabra576 palabra577 palabra578 palabra579 palabra580 palabra581 palabra582 palabra583 palabra584 palabra585 palabra586 palabra587 palabra588 palabra589 palabra590 palabra591 palabra592 palabra593 palabra594 palabra595 palabra596 palabra597 palabra598 palabra599 palabra600 palabra601 palabra602 palabra603 palabra604 palabra605 palabra606 palabra607 palabra608 palabra609 palabra610 palabra611 palabra612 palabra613 palabra614 palabra615 palabra616 palabra617 palabra618 palabra619 palabra620 palabra621 palabra622 palabra623 palabra624 palabra625 palabra626 palabra627 palabra628 palabra629 palabra630 palabra631 palabra632 palabra633 palabra634 palabra635 palabra636 palabra637 palabra638 palabra639 palabra640 palabra641 palabra642 palabra643 palabra644 palabra645 palabra646 palabra647 palabra648 palabra649 palabra650 palabra651 palabra652 palabra653 palabra654 palabra655 palabra656 palabra657 palabra658 palabra659 palabra660 palabra661 palabra662 palabra663 palabra664 palabra665 palabra666 palabra667 palabra668 palabra669 palabra670 palabra671 palabra672 palabra673 palabra674 palabra675 palabra676 palabra677 palabra678 palabra679 palabra680 palabra681 palabra682 palabra683 palabra684 palabra685 palabra686 palabra687 palabra688 palabra689 palabra690 palabra691 palabra692 palabra693 palabra694 palabra695 palabra696 palabra697 palabra698 palabra699 palabra700 palabra701 palabra702 palabra703 palabra704 palabra705 palabra706 palabra707 palabra708 palabra709 palabra710 palabra711 palabra712 palabra713 palabra714 palabra715 palabra716 palabra717 palabra718 palabra719 palabra720 palabra721 palabra722 palabra723 palabra724 palabra725 palabra726 palabra727 palabra728 palabra729 palabra730 palabra731 palabra732 palabra733 palabra734 palabra735 palabra736 palabra737 palabra738 palabra739 palabra740 palabra741 palabra742 palabra743 palabra744 palabra745\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "hoja",
+      "header": false,
+      "frames": [
+       {
+        "name": "caja",
+        "style": "caja-azul",
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         }
+        },
+        "height": {
+         "value": 60,
+         "unit": "mm"
+        },
+        "overflow": {
+         "continueIn": "template:diminuta"
+        }
+       }
+      ]
+     },
+     {
+      "id": "diminuta",
+      "header": false,
+      "frames": [
+       {
+        "name": "caja",
+        "style": "caja-azul",
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 4,
+         "unit": "mm"
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "frameOverflow",
+     "template": "diminuta",
+     "frame": "caja",
+     "fenceIndex": 0,
+     "overflowMm": 261.9,
+     "configPath": "/pageTemplates/1/frames/0",
+     "locale": "es",
+     "stepsTried": [
+      "free",
+      "continue",
+      "shrinkText"
+     ],
+     "scale": 0.9,
+     "proposals": [
+      {
+       "kind": "shortenText",
+       "value": 7201,
+       "sourceStart": 61,
+       "sourceEnd": 8156
+      }
+     ],
+     "sourceStart": 61,
+     "sourceEnd": 8156,
+     "pageIndex": 1
+    }
+   ]
+  },
+  {
+   "name": "ragged lines and boxes at the foot",
+   "text": "And runs for many miles through a dry valley before it meets.\n\n:::callout{type=\"note\" title=\"Meets the sea\" placement=top}\nIt meets the sea at a wide mouth.\n:::\n\n:::callout{type=\"note\" title=\"Miles through\" placement=top}\nMiles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river rises in the hills and.\n:::\n\n:::callout{type=\"note\" title=\"River rises in\" placement=top}\nTide the river rises in the hills and runs for many miles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river rises in the hills and runs for many miles through a dry.\n:::\n\nMiles through a dry valley before it meets the.\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 140,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 80,
+      "unit": "mm"
+     },
+     "dpi": 150,
+     "binding": "right"
+    },
+    "layout": {
+     "layoutType": "double",
+     "writingMode": "vertical-rl"
+    },
+    "bodyText": {
+     "fontFamily": "EB Garamond",
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 13,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "fontFamily": "EB Garamond"
+    },
+    "locale": "en",
+    "codeStyle": {
+     "fontFamily": "Open Sans",
+     "fontWeight": 400,
+     "titleStyle": {
+      "fontFamily": "Open Sans",
+      "fontWeight": 400
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "raggedLine",
+     "text": "runs for",
+     "ratio": 8.861496062992133,
+     "sourceStart": 4,
+     "sourceEnd": 12,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "through a",
+     "ratio": 5.361496062992131,
+     "sourceStart": 24,
+     "sourceEnd": 33,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "dry valley",
+     "ratio": 5.991496062992131,
+     "sourceStart": 34,
+     "sourceEnd": 44,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "before it",
+     "ratio": 8.151496062992132,
+     "sourceStart": 45,
+     "sourceEnd": 54,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "the sea",
+     "ratio": 3.8764960629921275,
+     "sourceStart": 132,
+     "sourceEnd": 139,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "a wide",
+     "ratio": 4.406496062992127,
+     "sourceStart": 143,
+     "sourceEnd": 149,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "the sea ",
+     "ratio": 3.8764960629921346,
+     "sourceStart": 265,
+     "sourceEnd": 272,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "at a ",
+     "ratio": 9.971496062992133,
+     "sourceStart": 273,
+     "sourceEnd": 277,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "rises in ",
+     "ratio": 3.5914960629921344,
+     "sourceStart": 337,
+     "sourceEnd": 345,
+     "pageIndex": 0
+    },
+    {
+     "kind": "raggedLine",
+     "text": "e the ",
+     "ratio": 7.486496062992134,
+     "sourceStart": 430,
+     "sourceEnd": 435,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "rises in ",
+     "ratio": 3.5914960629921344,
+     "sourceStart": 442,
+     "sourceEnd": 450,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "the sea ",
+     "ratio": 3.8764960629921346,
+     "sourceStart": 522,
+     "sourceEnd": 529,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "at a ",
+     "ratio": 9.971496062992133,
+     "sourceStart": 530,
+     "sourceEnd": 534,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "rises in ",
+     "ratio": 3.5914960629921344,
+     "sourceStart": 594,
+     "sourceEnd": 602,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "through a",
+     "ratio": 5.361496062992131,
+     "sourceStart": 663,
+     "sourceEnd": 672,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "dry valley",
+     "ratio": 5.991496062992131,
+     "sourceStart": 673,
+     "sourceEnd": 683,
+     "pageIndex": 1
+    },
+    {
+     "kind": "raggedLine",
+     "text": "before it",
+     "ratio": 8.151496062992132,
+     "sourceStart": 684,
+     "sourceEnd": 693,
+     "pageIndex": 1
+    }
+   ]
+  },
+  {
    "name": "vowels at 1",
    "faces": [
     {
@@ -12041,6 +13384,4601 @@
      "sourceStart": 195,
      "sourceEnd": 339,
      "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "box then table",
+   "text": ":::callout{type=\"note\"}\nBoxed text.\n:::\n\n::resource{id=\"tab\"}",
+   "config": {
+    "page": {
+     "width": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "height": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "margins": {
+      "top": {
+       "value": 20,
+       "unit": "pt"
+      },
+      "bottom": {
+       "value": 20,
+       "unit": "pt"
+      },
+      "left": {
+       "value": 20,
+       "unit": "pt"
+      },
+      "right": {
+       "value": 20,
+       "unit": "pt"
+      }
+     },
+     "dpi": 72
+    },
+    "headings": {
+     "levels": [
+      {
+       "level": 1,
+       "breakBefore": {
+        "enabled": false
+       }
+      }
+     ]
+    },
+    "diagramStyle": {
+     "singleInk": false,
+     "inkColor": {
+      "hex": "#295aa3",
+      "model": "hex"
+     }
+    },
+    "header": {
+     "elements": [
+      {
+       "kind": "image",
+       "id": "a",
+       "resourceId": "map",
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "top-left"
+        },
+        "size": {
+         "width": {
+          "value": 10,
+          "unit": "pt"
+         }
+        }
+       }
+      },
+      {
+       "kind": "image",
+       "id": "b",
+       "resourceId": "photo",
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "top-right"
+        },
+        "size": {
+         "width": {
+          "value": 10,
+          "unit": "pt"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "note",
+      "icon": {
+       "kind": "resource",
+       "resourceId": "map"
+      }
+     }
+    ],
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "map",
+     "typeId": "figure",
+     "kind": "svg",
+     "svg": {
+      "fileId": "map.svg",
+      "width": 40,
+      "height": 40,
+      "pdfFileId": "map.pdf"
+     }
+    },
+    {
+     "id": "photo",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "bitmap": {
+      "fileId": "photo.png",
+      "format": "png",
+      "width": 40,
+      "height": 40
+     }
+    },
+    {
+     "id": "tab",
+     "typeId": "table",
+     "kind": "table",
+     "table": {
+      "model": {
+       "rows": [
+        [
+         {
+          "content": "Map",
+          "image": {
+           "resourceId": "map"
+          }
+         },
+         {
+          "content": "Photo",
+          "image": {
+           "resourceId": "photo"
+          }
+         }
+        ]
+       ]
+      }
+     },
+     "placement": {
+      "position": "here"
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "emptyCaption",
+     "resourceId": "tab",
+     "label": "Table 1.",
+     "sourceStart": 41,
+     "sourceEnd": 61,
+     "pageIndex": 0
+    },
+    {
+     "kind": "resourceMoved",
+     "resourceId": "tab",
+     "emptyPx": 57,
+     "emptyMm": 20,
+     "sourceStart": 41,
+     "sourceEnd": 61,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "reference in a cut title",
+   "text": "# OneThe keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and :ref{id=\"fig\"} the queen before the flow. The keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and the queen before the flow. The keeper walked the hives at dawn, lifting each lid {lead=\"A lead\"}\n\nTwo\n\n::resource{id=\"fig\"}\n",
+   "config": {
+    "locale": "en",
+    "page": {
+     "width": {
+      "value": 300,
+      "unit": "pt"
+     },
+     "height": {
+      "value": 420,
+      "unit": "pt"
+     },
+     "margins": {
+      "top": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "bottom": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "left": {
+       "value": 30,
+       "unit": "pt"
+      },
+      "right": {
+       "value": 30,
+       "unit": "pt"
+      }
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 14,
+      "unit": "pt"
+     },
+     "textAlign": "justify"
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "span": "page",
+       "breakBefore": {
+        "enabled": true,
+        "parity": "any"
+       },
+       "advancedDesign": {
+        "enabled": true,
+        "slot": {
+         "elements": [
+          {
+           "kind": "text",
+           "id": "title",
+           "content": "{titleText}",
+           "fontSize": {
+            "value": 18,
+            "unit": "pt"
+           },
+           "lineHeight": 1.2,
+           "align": "left",
+           "placement": {
+            "anchor": {
+             "to": "container",
+             "edge": "top-left"
+            },
+            "offset": {
+             "x": {
+              "value": 0,
+              "unit": "pt"
+             },
+             "y": {
+              "value": 12,
+              "unit": "pt"
+             }
+            },
+            "size": {
+             "width": "fill"
+            }
+           },
+           "overflow": "ellipsis-end"
+          },
+          {
+           "kind": "text",
+           "id": "lead",
+           "content": "{attr.lead}",
+           "fontSize": {
+            "value": 9,
+            "unit": "pt"
+           },
+           "lineHeight": 1.2,
+           "align": "left",
+           "placement": {
+            "anchor": {
+             "to": "#title",
+             "edge": "below"
+            },
+            "offset": {
+             "y": {
+              "value": 6,
+              "unit": "pt"
+             }
+            },
+            "size": {
+             "width": "fill"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "layout": {
+     "columns": 1
+    }
+   },
+   "resources": [
+    {
+     "id": "fig",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "caption": "A frame of brood.",
+     "bitmap": {
+      "fileId": "fig.png",
+      "format": "png",
+      "width": 400,
+      "height": 200
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "designTextTruncated",
+     "slot": "heading",
+     "elementId": "title",
+     "text": "OneThe keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and Fig. 1.1 the queen before the flow. The keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and the queen before the flow. The keeper walked the hives at dawn, lifting each lid",
+     "mode": "ellipsis-end",
+     "sourceStart": 2,
+     "sourceEnd": 343,
+     "pageIndex": 0
+    },
+    {
+     "kind": "designTextTruncated",
+     "slot": "header",
+     "elementId": "chapterEven",
+     "text": "OneThe keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and Fig. 1.1 the queen before the flow. The keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and the queen before the flow. The keeper walked the hives at dawn, lifting each lid",
+     "mode": "ellipsis-end",
+     "pageIndex": 1
+    }
+   ]
+  },
+  {
+   "name": "last page of a sent story",
+   "text": "::::page{template=\"articulo\" sigue=\"p-salto\"}\nart0 art1 art2 art3 art4 art5 art6 art7 art8 art9 art10 art11 art12 art13 art14 art15 art16 art17 art18 art19 art20 art21 art22 art23 art24 art25 art26 art27 art28 art29 art30 art31 art32 art33 art34 art35 art36 art37 art38 art39 art40 art41 art42 art43 art44 art45 art46 art47 art48 art49 art50 art51 art52 art53 art54 art55 art56 art57 art58 art59 art60 art61 art62 art63 art64 art65 art66 art67 art68 art69 art70 art71 art72 art73 art74 art75 art76 art77 art78 art79 art80 art81 art82 art83 art84 art85 art86 art87 art88 art89 art90 art91 art92 art93 art94 art95 art96 art97 art98 art99 art100 art101 art102 art103 art104 art105 art106 art107 art108 art109 art110 art111 art112 art113 art114 art115 art116 art117 art118 art119 art120 art121 art122 art123 art124 art125 art126 art127 art128 art129 art130 art131 art132 art133 art134 art135 art136 art137 art138 art139 art140 art141 art142 art143 art144 art145 art146 art147 art148 art149 art150 art151 art152 art153 art154 art155 art156 art157 art158 art159 art160 art161 art162 art163 art164 art165 art166 art167 art168 art169 art170 art171 art172 art173 art174 art175 art176 art177 art178 art179 art180 art181 art182 art183 art184 art185 art186 art187 art188 art189 art190 art191 art192 art193 art194 art195 art196 art197 art198 art199 art200 art201 art202 art203 art204 art205 art206 art207 art208 art209 art210 art211 art212 art213 art214 art215 art216 art217 art218 art219 art220 art221 art222 art223 art224 art225 art226 art227 art228 art229 art230 art231 art232 art233 art234 art235 art236 art237 art238 art239 art240 art241 art242 art243 art244 art245 art246 art247 art248 art249 art250 art251 art252 art253 art254 art255 art256 art257 art258 art259 art260 art261 art262 art263 art264 art265 art266 art267 art268 art269 art270 art271 art272 art273 art274 art275 art276 art277 art278 art279 art280 art281 art282 art283 art284 art285 art286 art287 art288 art289 art290 art291 art292 art293 art294 art295 art296 art297 art298 art299 art300 art301 art302 art303 art304 art305 art306 art307 art308 art309 art310 art311 art312 art313 art314 art315 art316 art317 art318 art319 art320 art321 art322 art323 art324 art325 art326 art327 art328 art329 art330 art331 art332 art333 art334 art335 art336 art337 art338 art339 art340 art341 art342 art343 art344 art345 art346 art347 art348 art349 art350 art351 art352 art353 art354 art355 art356 art357 art358 art359 art360 art361 art362 art363 art364 art365 art366 art367 art368 art369 art370 art371 art372 art373 art374 art375 art376 art377 art378 art379 art380 art381 art382 art383 art384 art385 art386 art387 art388 art389 art390 art391 art392 art393 art394 art395 art396 art397 art398 art399 art400 art401 art402 art403 art404 art405 art406 art407 art408 art409 art410 art411 art412 art413 art414 art415 art416 art417 art418 art419 art420 art421 art422 art423 art424 art425 art426 art427 art428 art429 art430 art899\n::::\n\n::::page{template=\"otra\"}\notra0 otra1 otra2 otra3 otra4 otra5 \n::::\n\n::::page{template=\"salto\" id=\"p-salto\"}\nbreve0 breve1 breve2 breve3 breve4 breve5 breve6 breve7 breve8 breve9 breve10 breve11 breve12 breve13 breve14 breve15 breve16 breve17 breve18 breve19 breve20 breve21 breve22 breve23 breve24 breve25 breve26 breve27 breve28 breve29 breve30 breve31 breve32 breve33 breve34 breve35 breve36 breve37 breve38 breve39 breve40 breve41 breve42 breve43 breve44 breve45 breve46 breve47 breve48 breve49 breve50 breve51 breve52 breve53 breve54 breve55 breve56 breve57 breve58 breve59\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "articulo",
+      "header": false,
+      "frames": [
+       {
+        "name": "cuerpo",
+        "style": "caja-azul",
+        "flow": true,
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 90,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         }
+        },
+        "overflow": {
+         "continueIn": "page:{attr.sigue}#vacio"
+        },
+        "fit": {
+         "shrinkText": false
+        }
+       }
+      ]
+     },
+     {
+      "id": "otra",
+      "header": false,
+      "frames": [
+       {
+        "name": "texto",
+        "flow": true,
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "salto",
+      "header": false,
+      "frames": [
+       {
+        "name": "breve",
+        "flow": true,
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 40,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "name": "resto",
+        "style": "caja-azul",
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#breve",
+          "edge": "below"
+         },
+         "offset": {
+          "y": {
+           "value": 10,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "vacio",
+        "optional": true,
+        "width": {
+         "value": 40,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 20,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "bottom-left"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "slotEmpty",
+     "template": "salto",
+     "frame": "resto",
+     "fenceIndex": 2,
+     "sourceStart": 3035,
+     "sourceEnd": 3074,
+     "pageIndex": 2
+    },
+    {
+     "kind": "frameContinuationLimit",
+     "template": "salto",
+     "frame": "vacio",
+     "fenceIndex": 2,
+     "pages": 16,
+     "overflowMm": 77.2,
+     "configPath": "/pageTemplates/2/frames/2",
+     "sourceStart": 46,
+     "sourceEnd": 2959,
+     "pageIndex": 18
+    }
+   ]
+  },
+  {
+   "name": "labelled frame that begins late",
+   "text": "::::page{template=\"tema-cajas\" fondo=\"banda-tema\" tema=\"Retos del planeta\"}\n# El dinero y la vida de cada día\n\n## Lo que compramos y vendemos\n\nCada familia necesita :chip[alimentos]{style=\"clave\"}, ropa y una casa. Los consigue en tiendas y mercados, que a su vez los reciben de quienes los cultivan o los fabrican. Este ir y venir de cosas y de trabajo es la :chip[actividad económica.]{style=\"clave\"}\n\n- Las :chip[tiendas y empresas.]{style=\"clave\"} Preparan productos y servicios y los ofrecen a un precio.\n- Las :chip[familias.]{style=\"clave\"} Pagan esos productos con lo que ganan trabajando cada mes.\n\n:::frame{slot=\"dinero\" label=\"Para qué sirve el dinero\"}\nMás dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0\n\nMás dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1\n\nMás dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2\n\nMás dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3\n\nEl dinero nos deja cambiar nuestro trabajo por las cosas que necesitamos, porque todo el mundo acepta su valor.\n\nAntes casi todo se pagaba con monedas y billetes, en **efectivo**. Hoy también pagamos con **tarjetas**, con el teléfono o con una **transferencia** desde el banco.\n:::\n\n::resource{id=\"foto-dinero\" slot=\"dinero-fotos\"}\n\n:::frame{slot=\"gasto\" label=\"En qué lo gastamos\"}\nLo que una familia paga para vivir es su gasto. Hay varias clases:\n\n- **Fijo:** se repite cada mes, como el alquiler o la luz.\n- **Variable:** cambia de un mes a otro, como la comida o la ropa.\n- **Imprevisto:** llega sin avisar, como arreglar la bicicleta.\n:::\n\n::resource{id=\"foto-gasto\" slot=\"gasto-fotos\"}\n\n:::frame{slot=\"ahorro\" label=\"Pedir prestado y ahorrar\"}\nPara comprar algo muy caro, como un coche, a veces hay que pedir un **préstamo** al banco y devolverlo poco a poco. Si gastamos menos de lo que ganamos, podemos **ahorrar** para más adelante. Un **presupuesto** ayuda a decidir cada mes cuánto guardar.\n:::\n\n::resource{id=\"foto-ahorro\" slot=\"ahorro-fotos\"}\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "tema-cajas",
+      "header": false,
+      "decoration": {
+       "elements": [
+        {
+         "kind": "image",
+         "id": "fondo",
+         "resourceId": "{attr.fondo}",
+         "decorative": true,
+         "placement": {
+          "anchor": {
+           "to": "bleed",
+           "edge": "top-left"
+          },
+          "size": {
+           "width": "fill",
+           "height": "fill"
+          }
+         }
+        },
+        {
+         "kind": "box",
+         "id": "tarjeta",
+         "placement": {
+          "anchor": {
+           "to": "container",
+           "edge": "top-left"
+          },
+          "offset": {
+           "x": {
+            "value": -6,
+            "unit": "mm"
+           },
+           "y": {
+            "value": -4,
+            "unit": "mm"
+           }
+          },
+          "size": {
+           "width": {
+            "value": 198,
+            "unit": "mm"
+           },
+           "height": {
+            "value": 250,
+            "unit": "mm"
+           }
+          }
+         },
+         "style": {
+          "backgroundColor": {
+           "hex": "#ffffff",
+           "model": "hex"
+          },
+          "borderRadius": {
+           "value": 4,
+           "unit": "mm"
+          }
+         }
+        },
+        {
+         "kind": "text",
+         "id": "tema",
+         "content": "{attr.tema}",
+         "fontSize": {
+          "value": 9,
+          "unit": "pt"
+         },
+         "color": {
+          "hex": "#ffffff",
+          "model": "hex"
+         },
+         "placement": {
+          "anchor": {
+           "to": "page",
+           "edge": "top-right"
+          },
+          "offset": {
+           "x": {
+            "value": -10,
+            "unit": "mm"
+           },
+           "y": {
+            "value": 6,
+            "unit": "mm"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "titulo",
+        "takes": "h1",
+        "style": "tab-titulo",
+        "width": {
+         "value": 170,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": -4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": -2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "texto",
+        "flow": true,
+        "placement": {
+         "anchor": {
+          "to": "#titulo",
+          "edge": "below"
+         },
+         "offset": {
+          "x": {
+           "value": 4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 182,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "dinero",
+        "style": "caja-azul",
+        "padding": {
+         "right": {
+          "value": 62,
+          "unit": "mm"
+         }
+        },
+        "placement": {
+         "anchor": {
+          "to": "#texto",
+          "edge": "below"
+         },
+         "offset": {
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "overflow": {
+         "continueIn": "next-page"
+        }
+       },
+       {
+        "name": "dinero-fotos",
+        "layer": 2,
+        "width": {
+         "value": 58,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#dinero",
+          "edge": "top-right"
+         },
+         "offset": {
+          "x": {
+           "value": -2,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "gasto",
+        "style": "caja-verde",
+        "padding": {
+         "left": {
+          "value": 82,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 62,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "gasto-fotos",
+        "layer": 2,
+        "width": {
+         "value": 76,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#gasto",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 3,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "ahorro",
+        "style": "caja-amarilla",
+        "padding": {
+         "right": {
+          "value": 50,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "ahorro-fotos",
+        "layer": 2,
+        "width": {
+         "value": 44,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#ahorro",
+          "edge": "right"
+         },
+         "offset": {
+          "x": {
+           "value": -3,
+           "unit": "mm"
+          }
+         }
+        }
+       }
+      ],
+      "groups": [
+       {
+        "name": "cajas",
+        "kind": "stack",
+        "frames": [
+         "dinero",
+         "gasto",
+         "ahorro"
+        ],
+        "gap": {
+         "value": 12,
+         "unit": "mm"
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "frameCovered",
+     "template": "tema-cajas",
+     "frame": "gasto",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/4",
+     "coveredBy": "dinero-fotos",
+     "coveredByPath": "/pageTemplates/0/frames/3",
+     "overlapMm2": 942.9,
+     "text": "En qué lo gastamos Lo que una familia pa",
+     "locale": "es",
+     "proposals": [
+      {
+       "kind": "exclude",
+       "path": "/pageTemplates/0/frames/3/exclude",
+       "value": "push"
+      },
+      {
+       "kind": "move",
+       "frame": "dinero-fotos",
+       "dxMm": 0,
+       "dyMm": 34.2
+      }
+     ],
+     "sourceStart": 2443,
+     "sourceEnd": 2700,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameOutsideArea",
+     "template": "tema-cajas",
+     "frame": "ahorro-fotos",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/7",
+     "past": "frame",
+     "target": "ahorro",
+     "excessMm": 1.8,
+     "sides": {
+      "top": 1.8,
+      "bottom": 1.8
+     },
+     "locale": "es",
+     "proposals": [
+      {
+       "kind": "maxHeight",
+       "path": "/pageTemplates/0/frames/7/maxHeight",
+       "value": {
+        "value": 30,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/7/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "minHeight",
+       "path": "/pageTemplates/0/frames/6/minHeight",
+       "value": {
+        "value": 32,
+        "unit": "mm"
+       },
+       "frame": "ahorro"
+      }
+     ],
+     "sourceStart": 3068,
+     "sourceEnd": 3116,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameOverflow",
+     "template": "tema-cajas",
+     "frame": "dinero",
+     "fenceIndex": 0,
+     "overflowMm": 87.7,
+     "configPath": "/pageTemplates/0/frames/2",
+     "locale": "es",
+     "stepsTried": [
+      "free",
+      "push",
+      "continue",
+      "shrinkText"
+     ],
+     "scale": 0.9,
+     "proposals": [
+      {
+       "kind": "raiseMax",
+       "path": "/pageTemplates/0/frames/2/maxHeight",
+       "value": {
+        "value": 118,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "shortenText",
+       "value": 1661,
+       "sourceStart": 665,
+       "sourceEnd": 2337
+      }
+     ],
+     "sourceStart": 665,
+     "sourceEnd": 2337,
+     "pageIndex": 1
+    }
+   ]
+  },
+  {
+   "name": "first paragraph of a frame",
+   "text": "::::page{template=\"tema-cajas\" fondo=\"banda-tema\" tema=\"Retos del planeta\"}\n# El dinero y la vida de cada día\n\n## Lo que compramos y vendemos\n\nCada familia necesita :chip[alimentos]{style=\"clave\"}, ropa y una casa. Los consigue en tiendas y mercados, que a su vez los reciben de quienes los cultivan o los fabrican. Este ir y venir de cosas y de trabajo es la :chip[actividad económica.]{style=\"clave\"}\n\n- Las :chip[tiendas y empresas.]{style=\"clave\"} Preparan productos y servicios y los ofrecen a un precio.\n- Las :chip[familias.]{style=\"clave\"} Pagan esos productos con lo que ganan trabajando cada mes.\n\n:::frame{slot=\"dinero\" label=\"Para qué sirve el dinero\"}\nEl dinero nos deja cambiar nuestro trabajo por las cosas que necesitamos, porque todo el mundo acepta su valor.\n\nAntes casi todo se pagaba con monedas y billetes, en **efectivo**. Hoy también pagamos con **tarjetas**, con el teléfono o con una **transferencia** desde el banco.\n:::\n\n\n:::frame{slot=\"gasto\" label=\"En qué lo gastamos\"}\nLo que una familia paga para vivir es su gasto. Hay varias clases:\n\n- **Fijo:** se repite cada mes, como el alquiler o la luz.\n- **Variable:** cambia de un mes a otro, como la comida o la ropa.\n- **Imprevisto:** llega sin avisar, como arreglar la bicicleta.\n:::\n\n\n:::frame{slot=\"ahorro\" label=\"Pedir prestado y ahorrar\"}\nPara comprar algo muy caro, como un coche, a veces hay que pedir un **préstamo** al banco y devolverlo poco a poco. Si gastamos menos de lo que ganamos, podemos **ahorrar** para más adelante. Un **presupuesto** ayuda a decidir cada mes cuánto guardar.\n:::\n\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     },
+     "indentAfterHeading": false,
+     "firstLineIndent": {
+      "value": 6,
+      "unit": "mm"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "tema-cajas",
+      "header": false,
+      "decoration": {
+       "elements": [
+        {
+         "kind": "image",
+         "id": "fondo",
+         "resourceId": "{attr.fondo}",
+         "decorative": true,
+         "placement": {
+          "anchor": {
+           "to": "bleed",
+           "edge": "top-left"
+          },
+          "size": {
+           "width": "fill",
+           "height": "fill"
+          }
+         }
+        },
+        {
+         "kind": "box",
+         "id": "tarjeta",
+         "placement": {
+          "anchor": {
+           "to": "container",
+           "edge": "top-left"
+          },
+          "offset": {
+           "x": {
+            "value": -6,
+            "unit": "mm"
+           },
+           "y": {
+            "value": -4,
+            "unit": "mm"
+           }
+          },
+          "size": {
+           "width": {
+            "value": 198,
+            "unit": "mm"
+           },
+           "height": {
+            "value": 250,
+            "unit": "mm"
+           }
+          }
+         },
+         "style": {
+          "backgroundColor": {
+           "hex": "#ffffff",
+           "model": "hex"
+          },
+          "borderRadius": {
+           "value": 4,
+           "unit": "mm"
+          }
+         }
+        },
+        {
+         "kind": "text",
+         "id": "tema",
+         "content": "{attr.tema}",
+         "fontSize": {
+          "value": 9,
+          "unit": "pt"
+         },
+         "color": {
+          "hex": "#ffffff",
+          "model": "hex"
+         },
+         "placement": {
+          "anchor": {
+           "to": "page",
+           "edge": "top-right"
+          },
+          "offset": {
+           "x": {
+            "value": -10,
+            "unit": "mm"
+           },
+           "y": {
+            "value": 6,
+            "unit": "mm"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "titulo",
+        "takes": "h1",
+        "style": "tab-titulo",
+        "width": {
+         "value": 170,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": -4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": -2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "texto",
+        "flow": true,
+        "placement": {
+         "anchor": {
+          "to": "#titulo",
+          "edge": "below"
+         },
+         "offset": {
+          "x": {
+           "value": 4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 182,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "dinero",
+        "style": "caja-azul",
+        "padding": {
+         "right": {
+          "value": 62,
+          "unit": "mm"
+         }
+        },
+        "placement": {
+         "anchor": {
+          "to": "#texto",
+          "edge": "below"
+         },
+         "offset": {
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 14,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "dinero-fotos",
+        "layer": 2,
+        "width": {
+         "value": 58,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#dinero",
+          "edge": "top-right"
+         },
+         "offset": {
+          "x": {
+           "value": -2,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "gasto",
+        "style": "caja-verde",
+        "padding": {
+         "left": {
+          "value": 82,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 62,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "gasto-fotos",
+        "layer": 2,
+        "width": {
+         "value": 76,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#gasto",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 3,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "ahorro",
+        "style": "caja-amarilla",
+        "padding": {
+         "right": {
+          "value": 50,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "ahorro-fotos",
+        "layer": 2,
+        "width": {
+         "value": 44,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#ahorro",
+          "edge": "right"
+         },
+         "offset": {
+          "x": {
+           "value": -3,
+           "unit": "mm"
+          }
+         }
+        }
+       }
+      ],
+      "groups": [
+       {
+        "name": "cajas",
+        "kind": "stack",
+        "frames": [
+         "dinero",
+         "gasto",
+         "ahorro"
+        ],
+        "gap": {
+         "value": 12,
+         "unit": "mm"
+        }
+       }
+      ]
+     },
+     {
+      "id": "tema-amplio",
+      "frames": [
+       {
+        "name": "titulo",
+        "takes": "h1"
+       },
+       {
+        "name": "texto",
+        "flow": true,
+        "placement": {
+         "anchor": {
+          "to": "#titulo",
+          "edge": "below"
+         }
+        }
+       },
+       {
+        "name": "dinero",
+        "height": "auto",
+        "placement": {
+         "anchor": {
+          "to": "#texto",
+          "edge": "below"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "slotEmpty",
+     "template": "tema-cajas",
+     "frame": "dinero-fotos",
+     "fenceIndex": 0,
+     "sourceStart": 0,
+     "sourceEnd": 75,
+     "pageIndex": 0
+    },
+    {
+     "kind": "slotEmpty",
+     "template": "tema-cajas",
+     "frame": "gasto-fotos",
+     "fenceIndex": 0,
+     "sourceStart": 0,
+     "sourceEnd": 75,
+     "pageIndex": 0
+    },
+    {
+     "kind": "slotEmpty",
+     "template": "tema-cajas",
+     "frame": "ahorro-fotos",
+     "fenceIndex": 0,
+     "sourceStart": 0,
+     "sourceEnd": 75,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameOverflow",
+     "template": "tema-cajas",
+     "frame": "dinero",
+     "fenceIndex": 0,
+     "overflowMm": 18,
+     "configPath": "/pageTemplates/0/frames/2",
+     "locale": "es",
+     "stepsTried": [
+      "free",
+      "push",
+      "redistribute",
+      "shrinkText"
+     ],
+     "scale": 0.9,
+     "proposals": [
+      {
+       "kind": "raiseMax",
+       "path": "/pageTemplates/0/frames/2/maxHeight",
+       "value": {
+        "value": 32,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/2/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "useTemplate",
+       "value": "tema-amplio",
+       "sourceStart": 19,
+       "sourceEnd": 29
+      },
+      {
+       "kind": "shortenText",
+       "value": 360,
+       "sourceStart": 665,
+       "sourceEnd": 942
+      }
+     ],
+     "sourceStart": 665,
+     "sourceEnd": 942,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "upright picture in a cut frame",
+   "text": "::::page{template=\"usos\"}\n:::frame{slot=\"uso\" label=\"1\"}\nWater runs. Water runs. Water runs. Water runs. \n\n:::figure{resource=\"uno\" slot=\"uso-foto\"}\n:::\n:::\n\n:::frame{slot=\"uso\" label=\"2\"}\nWater runs. Water runs. Water runs. Water runs. \n\n:::figure{resource=\"dos\" slot=\"uso-foto\"}\n:::\n:::\n\n:::frame{slot=\"uso\" label=\"3\"}\nWater runs. Water runs. Water runs. Water runs. \n\n:::figure{resource=\"tres\" slot=\"uso-foto\"}\n:::\n:::\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 210,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 280,
+      "unit": "mm"
+     },
+     "dpi": 150,
+     "margins": {
+      "top": {
+       "value": 18,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 18,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 14,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 12,
+       "unit": "mm"
+      }
+     }
+    },
+    "layout": {
+     "layoutType": "single",
+     "writingMode": "vertical-rl"
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 21,
+      "unit": "pt"
+     },
+     "textAlign": "left"
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "breakBefore": {
+        "enabled": false
+       }
+      }
+     ]
+    },
+    "locale": "zh-Hans",
+    "resourceTypes": [
+     {
+      "id": "dibujo",
+      "name": "Dibujo",
+      "shortLabel": "",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "calloutStyles": [
+     {
+      "id": "dato",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fcefd2",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "padding": {
+       "top": {
+        "value": 3.4,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 5,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 5,
+        "unit": "mm"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "usos",
+      "frames": [
+       {
+        "name": "uso",
+        "style": "dato",
+        "width": {
+         "value": 244,
+         "unit": "mm"
+        },
+        "minHeight": {
+         "value": 52,
+         "unit": "mm"
+        },
+        "padding": {
+         "right": {
+          "value": 52,
+          "unit": "mm"
+         }
+        }
+       },
+       {
+        "name": "uso-foto",
+        "layer": 2,
+        "width": {
+         "value": 44,
+         "unit": "mm"
+        },
+        "exclude": "push",
+        "placement": {
+         "anchor": {
+          "to": "#uso",
+          "edge": "top-right"
+         },
+         "offset": {
+          "x": {
+           "value": -5,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 8.3,
+           "unit": "mm"
+          }
+         }
+        }
+       }
+      ],
+      "groups": [
+       {
+        "name": "usos",
+        "kind": "grid",
+        "columns": 1,
+        "rowGap": {
+         "value": 8,
+         "unit": "mm"
+        },
+        "rowAlign": "start",
+        "repeat": {
+         "frames": [
+          "uso",
+          "uso-foto"
+         ]
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "size": {
+          "width": {
+           "value": 244,
+           "unit": "mm"
+          },
+          "height": "fill"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "resources": [
+    {
+     "id": "uno",
+     "typeId": "dibujo",
+     "kind": "bitmap",
+     "altText": "A painting",
+     "caption": "",
+     "bitmap": {
+      "fileId": "uno.jpg",
+      "format": "jpeg",
+      "width": 720,
+      "height": 540,
+      "resolution": 330
+     }
+    },
+    {
+     "id": "dos",
+     "typeId": "dibujo",
+     "kind": "bitmap",
+     "altText": "A painting",
+     "caption": "",
+     "bitmap": {
+      "fileId": "dos.jpg",
+      "format": "jpeg",
+      "width": 720,
+      "height": 540,
+      "resolution": 330
+     }
+    },
+    {
+     "id": "tres",
+     "typeId": "dibujo",
+     "kind": "bitmap",
+     "altText": "A painting",
+     "caption": "",
+     "bitmap": {
+      "fileId": "tres.jpg",
+      "format": "jpeg",
+      "width": 720,
+      "height": 540,
+      "resolution": 330
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "frameOutsideArea",
+     "template": "usos",
+     "frame": "uso-foto[1]",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/1",
+     "past": "frame",
+     "target": "uso[1]",
+     "excessMm": 11.7,
+     "sides": {
+      "bottom": 11.7
+     },
+     "locale": "zh-Hans",
+     "proposals": [
+      {
+       "kind": "maxHeight",
+       "path": "/pageTemplates/0/frames/1/maxHeight",
+       "value": {
+        "value": 43,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/1/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "minHeight",
+       "path": "/pageTemplates/0/frames/0/minHeight",
+       "value": {
+        "value": 64,
+        "unit": "mm"
+       },
+       "frame": "uso[1]"
+      }
+     ],
+     "sourceStart": 107,
+     "sourceEnd": 152,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameOutsideArea",
+     "template": "usos",
+     "frame": "uso-foto[2]",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/1",
+     "past": "frame",
+     "target": "uso[2]",
+     "excessMm": 11.7,
+     "sides": {
+      "bottom": 11.7
+     },
+     "locale": "zh-Hans",
+     "proposals": [
+      {
+       "kind": "maxHeight",
+       "path": "/pageTemplates/0/frames/1/maxHeight",
+       "value": {
+        "value": 43,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/1/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "minHeight",
+       "path": "/pageTemplates/0/frames/0/minHeight",
+       "value": {
+        "value": 64,
+        "unit": "mm"
+       },
+       "frame": "uso[2]"
+      }
+     ],
+     "sourceStart": 239,
+     "sourceEnd": 284,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "figure after side boxes",
+   "text": ":::paragraphs{style=\"v\"}\nLine 1 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 2 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 3 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 4 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 5 of the text.\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nA1\n:::\n\n:::paragraphs{style=\"v\"}\nA2\n:::\n\n:::paragraphs{style=\"v\"}\nA3\n:::\n\n:::paragraphs{style=\"v\"}\nA4\n:::\n\n:::paragraphs{style=\"v\"}\nA5\n:::\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nB1\n:::\n\n:::paragraphs{style=\"v\"}\nB2\n:::\n\n:::paragraphs{style=\"v\"}\nB3\n:::\n\n:::paragraphs{style=\"v\"}\nB4\n:::\n\n:::paragraphs{style=\"v\"}\nB5\n:::\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nC1\n:::\n\n:::paragraphs{style=\"v\"}\nC2\n:::\n\n:::paragraphs{style=\"v\"}\nC3\n:::\n\n:::paragraphs{style=\"v\"}\nC4\n:::\n\n:::paragraphs{style=\"v\"}\nC5\n:::\n:::\n\n:::paragraphs{style=\"v\"}\nSee :ref{id=\"f\"} here.\n:::",
+   "config": {
+    "page": {
+     "width": {
+      "value": 100,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 69.88,
+      "unit": "mm"
+     },
+     "dpi": 150,
+     "margins": {
+      "top": {
+       "value": 10,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 10.48,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 10,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 10,
+       "unit": "mm"
+      }
+     }
+    },
+    "layout": {
+     "layoutType": "oneAndHalf",
+     "sideColumnPercent": 20,
+     "sideColumnRole": "floats",
+     "gutterWidth": {
+      "value": 3,
+      "unit": "mm"
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 14,
+      "unit": "pt"
+     },
+     "textAlign": "left",
+     "firstLineIndent": {
+      "value": 0,
+      "unit": "pt"
+     }
+    },
+    "paragraphStyles": [
+     {
+      "id": "v"
+     }
+    ],
+    "calloutStyles": [
+     {
+      "id": "n",
+      "backgroundEnabled": false,
+      "padding": {
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "header": {
+     "elements": []
+    },
+    "footer": {
+     "elements": []
+    },
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "f",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "bitmap": {
+      "fileId": "f.png",
+      "format": "png",
+      "width": 100,
+      "height": 25
+     },
+     "placement": {
+      "span": "side"
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "emptyCaption",
+     "resourceId": "f",
+     "label": "Figure 1.",
+     "sourceStart": 881,
+     "sourceEnd": 903,
+     "pageIndex": 2
+    }
+   ]
+  },
+  {
+   "name": "sides of a pair",
+   "text": ":::exercise{type=match}\nMiles through a.\n\n- Boats wait -> Many miles\n- Sea at a wide -> Mouth where boats wait\n- Boats -> Hills and runs\n- A dry valley -> A wide mouth\n- Sea at a wide -> Tide the river rises\n- Wait for the evening -> For\n- In the hills and -> Tide\n- The hills -> Wide mouth where\n- Sea at a wide -> And runs for\n:::\n\nAnd runs for many miles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river rises in the hills and runs for many miles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river rises in the hills and runs for many miles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening.\n\n:::exercise{type=choice}\nWhere boats wait for the.\n\n- [ ] Sea at a wide mouth where boats.\n- [x] Mouth where boats wait for the evening tide the river.\n- [ ] Evening tide the river rises in the hills and runs for.\n- [x] Valley before it meets the.\n- [x] Evening tide the river rises in the hills and runs for many miles through a dry.\n- [ ] Many miles through.\n- [x] The evening tide the river rises in the hills.\n- [ ] Mouth where boats wait for.\n- [ ] Boats wait for the evening.\n- [x] Before it meets.\n- [ ] A dry valley before it meets the sea at a wide mouth where boats wait for.\n:::\n\nHills and runs for many miles through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river rises in the hills and runs for many miles through.\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 110,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 80,
+      "unit": "mm"
+     },
+     "dpi": 150
+    },
+    "layout": {
+     "layoutType": "double"
+    },
+    "bodyText": {
+     "fontFamily": "EB Garamond",
+     "fontSize": {
+      "value": 10,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 13,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "fontFamily": "EB Garamond"
+    },
+    "locale": "en",
+    "codeStyle": {
+     "fontFamily": "Open Sans",
+     "fontWeight": 400,
+     "titleStyle": {
+      "fontFamily": "Open Sans",
+      "fontWeight": 400
+     }
+    }
+   },
+   "resources": [],
+   "findings": [
+    {
+     "kind": "raggedLine",
+     "text": "And runs for many",
+     "ratio": 3.5209842519685095,
+     "sourceStart": 334,
+     "sourceEnd": 351,
+     "pageIndex": 0
+    },
+    {
+     "kind": "wordDividedByCharacter",
+     "text": "evenin",
+     "sourceStart": 210,
+     "sourceEnd": 230,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "labelled frame that goes on",
+   "text": "::::page{template=\"tema-cajas\" fondo=\"banda-tema\" tema=\"Retos del planeta\"}\n# El dinero y la vida de cada día\n\n## Lo que compramos y vendemos\n\nCada familia necesita :chip[alimentos]{style=\"clave\"}, ropa y una casa. Los consigue en tiendas y mercados, que a su vez los reciben de quienes los cultivan o los fabrican. Este ir y venir de cosas y de trabajo es la :chip[actividad económica.]{style=\"clave\"}\n\n- Las :chip[tiendas y empresas.]{style=\"clave\"} Preparan productos y servicios y los ofrecen a un precio.\n- Las :chip[familias.]{style=\"clave\"} Pagan esos productos con lo que ganan trabajando cada mes.\n\n:::frame{slot=\"dinero\" label=\"Para qué sirve el dinero\"}\nMás dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0 Más dinero 0\n\nMás dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1 Más dinero 1\n\nMás dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2 Más dinero 2\n\nMás dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3 Más dinero 3\n\nMás dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4 Más dinero 4\n\nMás dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5 Más dinero 5\n\nMás dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6 Más dinero 6\n\nMás dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7 Más dinero 7\n\nMás dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8 Más dinero 8\n\nMás dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9 Más dinero 9\n\nMás dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10 Más dinero 10\n\nMás dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11 Más dinero 11\n\nMás dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12 Más dinero 12\n\nMás dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13 Más dinero 13\n\nMás dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14 Más dinero 14\n\nMás dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15 Más dinero 15\n\nMás dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16 Más dinero 16\n\nMás dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17 Más dinero 17\n\nMás dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18 Más dinero 18\n\nMás dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19 Más dinero 19\n\nMás dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20 Más dinero 20\n\nMás dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21 Más dinero 21\n\nMás dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22 Más dinero 22\n\nMás dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23 Más dinero 23\n\nMás dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24 Más dinero 24\n\nMás dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25 Más dinero 25\n\nMás dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26 Más dinero 26\n\nMás dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27 Más dinero 27\n\nMás dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28 Más dinero 28\n\nMás dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29 Más dinero 29\n\nEl dinero nos deja cambiar nuestro trabajo por las cosas que necesitamos, porque todo el mundo acepta su valor.\n\nAntes casi todo se pagaba con monedas y billetes, en **efectivo**. Hoy también pagamos con **tarjetas**, con el teléfono o con una **transferencia** desde el banco.\n:::\n\n::resource{id=\"foto-dinero\" slot=\"dinero-fotos\"}\n\n:::frame{slot=\"gasto\" label=\"En qué lo gastamos\"}\nLo que una familia paga para vivir es su gasto. Hay varias clases:\n\n- **Fijo:** se repite cada mes, como el alquiler o la luz.\n- **Variable:** cambia de un mes a otro, como la comida o la ropa.\n- **Imprevisto:** llega sin avisar, como arreglar la bicicleta.\n:::\n\n::resource{id=\"foto-gasto\" slot=\"gasto-fotos\"}\n\n:::frame{slot=\"ahorro\" label=\"Pedir prestado y ahorrar\"}\nPara comprar algo muy caro, como un coche, a veces hay que pedir un **préstamo** al banco y devolverlo poco a poco. Si gastamos menos de lo que ganamos, podemos **ahorrar** para más adelante. Un **presupuesto** ayuda a decidir cada mes cuánto guardar.\n:::\n\n::resource{id=\"foto-ahorro\" slot=\"ahorro-fotos\"}\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "tema-cajas",
+      "header": false,
+      "decoration": {
+       "elements": [
+        {
+         "kind": "image",
+         "id": "fondo",
+         "resourceId": "{attr.fondo}",
+         "decorative": true,
+         "placement": {
+          "anchor": {
+           "to": "bleed",
+           "edge": "top-left"
+          },
+          "size": {
+           "width": "fill",
+           "height": "fill"
+          }
+         }
+        },
+        {
+         "kind": "box",
+         "id": "tarjeta",
+         "placement": {
+          "anchor": {
+           "to": "container",
+           "edge": "top-left"
+          },
+          "offset": {
+           "x": {
+            "value": -6,
+            "unit": "mm"
+           },
+           "y": {
+            "value": -4,
+            "unit": "mm"
+           }
+          },
+          "size": {
+           "width": {
+            "value": 198,
+            "unit": "mm"
+           },
+           "height": {
+            "value": 250,
+            "unit": "mm"
+           }
+          }
+         },
+         "style": {
+          "backgroundColor": {
+           "hex": "#ffffff",
+           "model": "hex"
+          },
+          "borderRadius": {
+           "value": 4,
+           "unit": "mm"
+          }
+         }
+        },
+        {
+         "kind": "text",
+         "id": "tema",
+         "content": "{attr.tema}",
+         "fontSize": {
+          "value": 9,
+          "unit": "pt"
+         },
+         "color": {
+          "hex": "#ffffff",
+          "model": "hex"
+         },
+         "placement": {
+          "anchor": {
+           "to": "page",
+           "edge": "top-right"
+          },
+          "offset": {
+           "x": {
+            "value": -10,
+            "unit": "mm"
+           },
+           "y": {
+            "value": 6,
+            "unit": "mm"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "frames": [
+       {
+        "name": "titulo",
+        "takes": "h1",
+        "style": "tab-titulo",
+        "width": {
+         "value": 170,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": -4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": -2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "texto",
+        "flow": true,
+        "placement": {
+         "anchor": {
+          "to": "#titulo",
+          "edge": "below"
+         },
+         "offset": {
+          "x": {
+           "value": 4,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 182,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "dinero",
+        "style": "caja-azul",
+        "padding": {
+         "right": {
+          "value": 62,
+          "unit": "mm"
+         }
+        },
+        "placement": {
+         "anchor": {
+          "to": "#texto",
+          "edge": "below"
+         },
+         "offset": {
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "overflow": {
+         "continueIn": "next-page"
+        }
+       },
+       {
+        "name": "dinero-fotos",
+        "layer": 2,
+        "width": {
+         "value": 58,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#dinero",
+          "edge": "top-right"
+         },
+         "offset": {
+          "x": {
+           "value": -2,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 2,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "gasto",
+        "style": "caja-verde",
+        "padding": {
+         "left": {
+          "value": 82,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 62,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "gasto-fotos",
+        "layer": 2,
+        "width": {
+         "value": 76,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#gasto",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 3,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 9,
+           "unit": "mm"
+          }
+         }
+        }
+       },
+       {
+        "name": "ahorro",
+        "style": "caja-amarilla",
+        "padding": {
+         "right": {
+          "value": 50,
+          "unit": "mm"
+         }
+        },
+        "minHeight": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        }
+       },
+       {
+        "name": "ahorro-fotos",
+        "layer": 2,
+        "width": {
+         "value": 44,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "#ahorro",
+          "edge": "right"
+         },
+         "offset": {
+          "x": {
+           "value": -3,
+           "unit": "mm"
+          }
+         }
+        }
+       }
+      ],
+      "groups": [
+       {
+        "name": "cajas",
+        "kind": "stack",
+        "frames": [
+         "dinero",
+         "gasto",
+         "ahorro"
+        ],
+        "gap": {
+         "value": 12,
+         "unit": "mm"
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "frameOutsideArea",
+     "template": "tema-cajas",
+     "frame": "dinero-fotos",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/3",
+     "past": "frame",
+     "target": "dinero",
+     "excessMm": 7.3,
+     "sides": {
+      "bottom": 7.3
+     },
+     "locale": "es",
+     "proposals": [
+      {
+       "kind": "maxHeight",
+       "path": "/pageTemplates/0/frames/3/maxHeight",
+       "value": {
+        "value": 28,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/3/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "minHeight",
+       "path": "/pageTemplates/0/frames/2/minHeight",
+       "value": {
+        "value": 38,
+        "unit": "mm"
+       },
+       "frame": "dinero"
+      }
+     ],
+     "sourceStart": 13278,
+     "sourceEnd": 13326,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameOutsideArea",
+     "template": "tema-cajas",
+     "frame": "ahorro-fotos",
+     "fenceIndex": 0,
+     "configPath": "/pageTemplates/0/frames/7",
+     "past": "frame",
+     "target": "ahorro",
+     "excessMm": 1.8,
+     "sides": {
+      "top": 1.8,
+      "bottom": 1.8
+     },
+     "locale": "es",
+     "proposals": [
+      {
+       "kind": "maxHeight",
+       "path": "/pageTemplates/0/frames/7/maxHeight",
+       "value": {
+        "value": 29,
+        "unit": "mm"
+       }
+      },
+      {
+       "kind": "continueNextPage",
+       "path": "/pageTemplates/0/frames/7/overflow/continueIn",
+       "value": "next-page"
+      },
+      {
+       "kind": "minHeight",
+       "path": "/pageTemplates/0/frames/6/minHeight",
+       "value": {
+        "value": 32,
+        "unit": "mm"
+       },
+       "frame": "ahorro"
+      }
+     ],
+     "sourceStart": 14003,
+     "sourceEnd": 14051,
+     "pageIndex": 0
+    },
+    {
+     "kind": "frameContinuationLimit",
+     "template": "tema-cajas",
+     "frame": "dinero",
+     "fenceIndex": 0,
+     "pages": 16,
+     "overflowMm": 519.4,
+     "configPath": "/pageTemplates/0/frames/2",
+     "sourceStart": 3793,
+     "sourceEnd": 13272,
+     "pageIndex": 16
+    }
+   ]
+  },
+  {
+   "name": "a label with an unknown anchor",
+   "text": "::::page{template=\"t\"}\n:::figure{resource=\"mapa\" slot=\"map\"}\n::label[OCÉANO **ATLÁNTICO**]{at=\"atlantico\" style=\"mar\"}\n::label[Madrid]{at=\"40% 60%\"}\n:::\n::::\n",
+   "config": {
+    "page": {
+     "width": {
+      "value": 200,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 260,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 20,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 20,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 20,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 20,
+       "unit": "mm"
+      }
+     }
+    },
+    "pageTemplates": [
+     {
+      "id": "t",
+      "frames": [
+       {
+        "name": "map"
+       }
+      ]
+     }
+    ],
+    "locale": "en"
+   },
+   "resources": [
+    {
+     "id": "mapa",
+     "typeId": "figure",
+     "kind": "bitmap",
+     "caption": "Europe.",
+     "altText": "A map of Europe",
+     "bitmap": {
+      "fileId": "mapa.png",
+      "format": "png",
+      "width": 400,
+      "height": 300
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "labelAnchorUnknown",
+     "resourceId": "mapa",
+     "anchor": "atlantico",
+     "known": [],
+     "locale": "en",
+     "labelId": "cp0:map:label:atlantico",
+     "sourceStart": 69,
+     "sourceEnd": 89,
+     "pageIndex": 0
+    }
+   ]
+  },
+  {
+   "name": "a box higher than its page",
+   "text": "::::page{template=\"hoja\"}\n:::frame{slot=\"caja\" label=\"Caja\"}\npalabra0 palabra1 palabra2 palabra3 palabra4 palabra5 palabra6 palabra7 palabra8 palabra9 palabra10 palabra11 palabra12 palabra13 palabra14 palabra15 palabra16 palabra17 palabra18 palabra19 palabra20 palabra21 palabra22 palabra23 palabra24 palabra25 palabra26 palabra27 palabra28 palabra29 palabra30 palabra31 palabra32 palabra33 palabra34 palabra35 palabra36 palabra37 palabra38 palabra39 palabra40 palabra41 palabra42 palabra43 palabra44 palabra45 palabra46 palabra47 palabra48 palabra49 palabra50 palabra51 palabra52 palabra53 palabra54 palabra55 palabra56 palabra57 palabra58 palabra59 palabra60 palabra61 palabra62 palabra63 palabra64 palabra65 palabra66 palabra67 palabra68 palabra69 palabra70 palabra71 palabra72 palabra73 palabra74 palabra75 palabra76 palabra77 palabra78 palabra79 palabra80 palabra81 palabra82 palabra83 palabra84 palabra85 palabra86 palabra87 palabra88 palabra89 palabra90 palabra91 palabra92 palabra93 palabra94 palabra95 palabra96 palabra97 palabra98 palabra99 palabra100 palabra101 palabra102 palabra103 palabra104 palabra105 palabra106 palabra107 palabra108 palabra109 palabra110 palabra111 palabra112 palabra113 palabra114 palabra115 palabra116 palabra117 palabra118 palabra119 palabra120 palabra121 palabra122 palabra123 palabra124 palabra125 palabra126 palabra127 palabra128 palabra129 palabra130 palabra131 palabra132 palabra133 palabra134 palabra135 palabra136 palabra137 palabra138 palabra139 palabra140 palabra141 palabra142 palabra143 palabra144 palabra145 palabra146 palabra147 palabra148 palabra149 palabra150 palabra151 palabra152 palabra153 palabra154 palabra155 palabra156 palabra157 palabra158 palabra159 palabra160 palabra161 palabra162 palabra163 palabra164 palabra165 palabra166 palabra167 palabra168 palabra169 palabra170 palabra171 palabra172 palabra173 palabra174 palabra175 palabra176 palabra177 palabra178 palabra179 palabra180 palabra181 palabra182 palabra183 palabra184 palabra185 palabra186 palabra187 palabra188 palabra189 palabra190 palabra191 palabra192 palabra193 palabra194 palabra195 palabra196 palabra197 palabra198 palabra199 palabra200 palabra201 palabra202 palabra203 palabra204 palabra205 palabra206 palabra207 palabra208 palabra209 palabra210 palabra211 palabra212 palabra213 palabra214 palabra215 palabra216 palabra217 palabra218 palabra219 palabra220 palabra221 palabra222 palabra223 palabra224 palabra225 palabra226 palabra227 palabra228 palabra229 palabra230 palabra231 palabra232 palabra233 palabra234 palabra235 palabra236 palabra237 palabra238 palabra239 palabra240 palabra241 palabra242 palabra243 palabra244 palabra245 palabra246 palabra247 palabra248 palabra249 palabra250 palabra251 palabra252 palabra253 palabra254 palabra255 palabra256 palabra257 palabra258 palabra259 palabra260 palabra261 palabra262 palabra263 palabra264 palabra265 palabra266 palabra267 palabra268 palabra269 palabra270 palabra271 palabra272 palabra273 palabra274 palabra275 palabra276 palabra277 palabra278 palabra279 palabra280 palabra281 palabra282 palabra283 palabra284 palabra285 palabra286 palabra287 palabra288 palabra289 palabra290 palabra291 palabra292 palabra293 palabra294 palabra295 palabra296 palabra297 palabra298 palabra299 palabra300 palabra301 palabra302 palabra303 palabra304 palabra305 palabra306 palabra307 palabra308 palabra309 palabra310 palabra311 palabra312 palabra313 palabra314 palabra315 palabra316 palabra317 palabra318 palabra319 palabra320 palabra321 palabra322 palabra323 palabra324 palabra325 palabra326 palabra327 palabra328 palabra329 palabra330 palabra331 palabra332 palabra333 palabra334 palabra335 palabra336 palabra337 palabra338 palabra339 palabra340 palabra341 palabra342 palabra343 palabra344 palabra345 palabra346 palabra347 palabra348 palabra349 palabra350 palabra351 palabra352 palabra353 palabra354 palabra355 palabra356 palabra357 palabra358 palabra359 palabra360 palabra361 palabra362 palabra363 palabra364 palabra365 palabra366 palabra367 palabra368 palabra369 palabra370 palabra371 palabra372 palabra373 palabra374 palabra375 palabra376 palabra377 palabra378 palabra379 palabra380 palabra381 palabra382 palabra383 palabra384 palabra385 palabra386 palabra387 palabra388 palabra389 palabra390 palabra391 palabra392 palabra393 palabra394 palabra395 palabra396 palabra397 palabra398 palabra399 palabra400 palabra401 palabra402 palabra403 palabra404 palabra405 palabra406 palabra407 palabra408 palabra409 palabra410 palabra411 palabra412 palabra413 palabra414 palabra415 palabra416 palabra417 palabra418 palabra419 palabra420 palabra421 palabra422 palabra423 palabra424 palabra425 palabra426 palabra427 palabra428 palabra429 palabra430 palabra431 palabra432 palabra433 palabra434 palabra435 palabra436 palabra437 palabra438 palabra439 palabra440 palabra441 palabra442 palabra443 palabra444 palabra445 palabra446 palabra447 palabra448 palabra449 palabra450 palabra451 palabra452 palabra453 palabra454 palabra455 palabra456 palabra457 palabra458 palabra459 palabra460 palabra461 palabra462 palabra463 palabra464 palabra465 palabra466 palabra467 palabra468 palabra469 palabra470 palabra471 palabra472 palabra473 palabra474 palabra475 palabra476 palabra477 palabra478 palabra479 palabra480 palabra481 palabra482 palabra483 palabra484 palabra485 palabra486 palabra487 palabra488 palabra489 palabra490 palabra491 palabra492 palabra493 palabra494 palabra495 palabra496 palabra497 palabra498 palabra499 palabra500 palabra501 palabra502 palabra503 palabra504 palabra505 palabra506 palabra507 palabra508 palabra509 palabra510 palabra511 palabra512 palabra513 palabra514 palabra515 palabra516 palabra517 palabra518 palabra519 palabra520 palabra521 palabra522 palabra523 palabra524 palabra525 palabra526 palabra527 palabra528 palabra529 palabra530 palabra531 palabra532 palabra533 palabra534 palabra535 palabra536 palabra537 palabra538 palabra539 palabra540 palabra541 palabra542 palabra543 palabra544 palabra545 palabra546 palabra547 palabra548 palabra549 palabra550 palabra551 palabra552 palabra553 palabra554 palabra555 palabra556 palabra557 palabra558 palabra559 palabra560 palabra561 palabra562 palabra563 palabra564 palabra565 palabra566 palabra567 palabra568 palabra569 palabra570 palabra571 palabra572 palabra573 palabra574 palabra575 palabra576 palabra577 palabra578 palabra579 palabra580 palabra581 palabra582 palabra583 palabra584 palabra585 palabra586 palabra587 palabra588 palabra589 palabra590 palabra591 palabra592 palabra593 palabra594 palabra595 palabra596 palabra597 palabra598 palabra599 palabra600 palabra601 palabra602 palabra603 palabra604 palabra605 palabra606 palabra607 palabra608 palabra609 palabra610 palabra611 palabra612 palabra613 palabra614 palabra615 palabra616 palabra617 palabra618 palabra619 palabra620 palabra621 palabra622 palabra623 palabra624 palabra625 palabra626 palabra627 palabra628 palabra629 palabra630 palabra631 palabra632 palabra633 palabra634 palabra635 palabra636 palabra637 palabra638 palabra639 palabra640 palabra641 palabra642 palabra643 palabra644 palabra645 palabra646 palabra647 palabra648 palabra649 palabra650 palabra651 palabra652 palabra653 palabra654 palabra655 palabra656 palabra657 palabra658 palabra659 palabra660 palabra661 palabra662 palabra663 palabra664 palabra665 palabra666 palabra667 palabra668 palabra669 palabra670 palabra671 palabra672 palabra673 palabra674 palabra675 palabra676 palabra677 palabra678 palabra679 palabra680 palabra681 palabra682 palabra683 palabra684 palabra685 palabra686 palabra687 palabra688 palabra689 palabra690 palabra691 palabra692 palabra693 palabra694 palabra695 palabra696 palabra697 palabra698 palabra699 palabra700 palabra701 palabra702 palabra703 palabra704 palabra705 palabra706 palabra707 palabra708 palabra709 palabra710 palabra711 palabra712 palabra713 palabra714 palabra715 palabra716 palabra717 palabra718 palabra719 palabra720 palabra721 palabra722 palabra723 palabra724 palabra725 palabra726 palabra727 palabra728 palabra729 palabra730 palabra731 palabra732 palabra733 palabra734 palabra735 palabra736 palabra737 palabra738 palabra739 palabra740 palabra741 palabra742 palabra743 palabra744 palabra745 palabra746 palabra747 palabra748 palabra749 palabra750 palabra751 palabra752 palabra753 palabra754 palabra755 palabra756 palabra757 palabra758 palabra759 palabra760 palabra761 palabra762 palabra763 palabra764 palabra765 palabra766 palabra767 palabra768 palabra769 palabra770 palabra771 palabra772 palabra773 palabra774 palabra775 palabra776 palabra777 palabra778 palabra779 palabra780 palabra781 palabra782 palabra783 palabra784 palabra785 palabra786 palabra787 palabra788 palabra789 palabra790 palabra791 palabra792 palabra793 palabra794 palabra795 palabra796 palabra797 palabra798 palabra799 palabra800 palabra801 palabra802 palabra803 palabra804 palabra805 palabra806 palabra807 palabra808 palabra809 palabra810 palabra811 palabra812 palabra813 palabra814 palabra815 palabra816 palabra817 palabra818 palabra819 palabra820 palabra821 palabra822 palabra823 palabra824 palabra825 palabra826 palabra827 palabra828 palabra829 palabra830 palabra831 palabra832 palabra833 palabra834 palabra835 palabra836 palabra837 palabra838 palabra839 palabra840 palabra841 palabra842 palabra843 palabra844 palabra845 palabra846 palabra847 palabra848 palabra849 palabra850 palabra851 palabra852 palabra853 palabra854 palabra855 palabra856 palabra857 palabra858 palabra859 palabra860 palabra861 palabra862 palabra863 palabra864 palabra865 palabra866 palabra867 palabra868 palabra869 palabra870 palabra871 palabra872 palabra873 palabra874 palabra875 palabra876 palabra877 palabra878 palabra879 palabra880 palabra881 palabra882 palabra883 palabra884 palabra885 palabra886 palabra887 palabra888 palabra889 palabra890 palabra891 palabra892 palabra893 palabra894 palabra895 palabra896 palabra897 palabra898 palabra899 palabra900 palabra901 palabra902 palabra903 palabra904 palabra905 palabra906 palabra907 palabra908 palabra909 palabra910 palabra911 palabra912 palabra913 palabra914 palabra915 palabra916 palabra917 palabra918 palabra919 palabra920 palabra921 palabra922 palabra923 palabra924 palabra925 palabra926 palabra927 palabra928 palabra929 palabra930 palabra931 palabra932 palabra933 palabra934 palabra935 palabra936 palabra937 palabra938 palabra939 palabra940 palabra941 palabra942 palabra943 palabra944 palabra945 palabra946 palabra947 palabra948 palabra949 palabra950 palabra951 palabra952 palabra953 palabra954 palabra955 palabra956 palabra957 palabra958 palabra959 palabra960 palabra961 palabra962 palabra963 palabra964 palabra965 palabra966 palabra967 palabra968 palabra969 palabra970 palabra971 palabra972 palabra973 palabra974 palabra975 palabra976 palabra977 palabra978 palabra979 palabra980 palabra981 palabra982 palabra983 palabra984 palabra985 palabra986 palabra987 palabra988 palabra989 palabra990 palabra991 palabra992 palabra993 palabra994 palabra995 palabra996 palabra997 palabra998 palabra999 palabra1000 palabra1001 palabra1002 palabra1003 palabra1004 palabra1005 palabra1006 palabra1007 palabra1008 palabra1009 palabra1010 palabra1011 palabra1012 palabra1013 palabra1014 palabra1015 palabra1016 palabra1017 palabra1018 palabra1019 palabra1020 palabra1021 palabra1022 palabra1023 palabra1024 palabra1025 palabra1026 palabra1027 palabra1028 palabra1029 palabra1030 palabra1031 palabra1032 palabra1033 palabra1034 palabra1035 palabra1036 palabra1037 palabra1038 palabra1039 palabra1040 palabra1041 palabra1042 palabra1043 palabra1044 palabra1045 palabra1046 palabra1047 palabra1048 palabra1049 palabra1050 palabra1051 palabra1052 palabra1053 palabra1054 palabra1055 palabra1056 palabra1057 palabra1058 palabra1059 palabra1060 palabra1061 palabra1062 palabra1063 palabra1064 palabra1065 palabra1066 palabra1067 palabra1068 palabra1069 palabra1070 palabra1071 palabra1072 palabra1073 palabra1074 palabra1075 palabra1076 palabra1077 palabra1078 palabra1079 palabra1080 palabra1081 palabra1082 palabra1083 palabra1084 palabra1085 palabra1086 palabra1087 palabra1088 palabra1089 palabra1090 palabra1091 palabra1092 palabra1093 palabra1094 palabra1095 palabra1096 palabra1097 palabra1098 palabra1099 palabra1100 palabra1101 palabra1102 palabra1103 palabra1104 palabra1105 palabra1106 palabra1107 palabra1108 palabra1109 palabra1110 palabra1111 palabra1112 palabra1113 palabra1114 palabra1115 palabra1116 palabra1117 palabra1118 palabra1119\n:::\n::::\n",
+   "config": {
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 230,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 288,
+      "unit": "mm"
+     },
+     "margins": {
+      "top": {
+       "value": 24,
+       "unit": "mm"
+      },
+      "bottom": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "left": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "right": {
+       "value": 22,
+       "unit": "mm"
+      },
+      "mirror": true
+     }
+    },
+    "bodyText": {
+     "fontSize": {
+      "value": 12,
+      "unit": "pt"
+     },
+     "lineHeight": {
+      "value": 18,
+      "unit": "pt"
+     }
+    },
+    "headings": {
+     "balancing": {
+      "enabled": false
+     },
+     "levels": [
+      {
+       "level": 1,
+       "fontSize": {
+        "value": 22,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 26,
+        "unit": "pt"
+       },
+       "breakBefore": {
+        "enabled": false
+       }
+      },
+      {
+       "level": 2,
+       "fontSize": {
+        "value": 15,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 20,
+        "unit": "pt"
+       }
+      }
+     ]
+    },
+    "chipStyles": [
+     {
+      "id": "clave",
+      "background": {
+       "hex": "#ffe500",
+       "model": "hex"
+      },
+      "fontWeight": 700
+     }
+    ],
+    "resourceTypes": [
+     {
+      "id": "foto",
+      "name": "Foto",
+      "shortLabel": "Foto",
+      "numberingTemplate": "",
+      "resetOn": "never",
+      "counterFormat": "decimal",
+      "captionPrefix": "",
+      "defaultPlacement": {
+       "position": "here"
+      }
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "kind": "text",
+       "id": "folio",
+       "content": "{pageNumber}",
+       "fontSize": {
+        "value": 10,
+        "unit": "pt"
+       },
+       "placement": {
+        "anchor": {
+         "to": "container",
+         "edge": "bottom-left"
+        }
+       }
+      }
+     ]
+    },
+    "calloutStyles": [
+     {
+      "id": "tab-titulo",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#ffffff",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 1.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      }
+     },
+     {
+      "id": "caja-azul",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#d8ecf9",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#0885bf",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-verde",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#e6f3b4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-right",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#66ae3e",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "id": "caja-amarilla",
+      "backgroundEnabled": true,
+      "background": {
+       "hex": "#fdf0c4",
+       "model": "hex"
+      },
+      "border": {
+       "enabled": false
+      },
+      "borderRadius": {
+       "value": 1.5,
+       "unit": "mm"
+      },
+      "padding": {
+       "top": {
+        "value": 3,
+        "unit": "mm"
+       },
+       "right": {
+        "value": 4,
+        "unit": "mm"
+       },
+       "bottom": {
+        "value": 3.5,
+        "unit": "mm"
+       },
+       "left": {
+        "value": 4,
+        "unit": "mm"
+       }
+      },
+      "label": {
+       "position": "top-left",
+       "background": {
+        "hex": "#ffffff",
+        "model": "hex"
+       },
+       "color": {
+        "hex": "#231f20",
+        "model": "hex"
+       },
+       "fontSize": {
+        "value": 11,
+        "unit": "pt"
+       },
+       "height": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "paddingX": {
+        "value": 2.5,
+        "unit": "mm"
+       },
+       "offset": {
+        "value": 6.4,
+        "unit": "mm"
+       },
+       "inset": {
+        "value": 0,
+        "unit": "mm"
+       },
+       "rule": {
+        "enabled": false,
+        "color": {
+         "hex": "#f99d1c",
+         "model": "hex"
+        }
+       }
+      },
+      "body": {
+       "fontSize": {
+        "value": 10.5,
+        "unit": "pt"
+       },
+       "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
+    "pageTemplates": [
+     {
+      "id": "hoja",
+      "header": false,
+      "frames": [
+       {
+        "name": "caja",
+        "style": "caja-azul",
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         }
+        },
+        "height": {
+         "value": 60,
+         "unit": "mm"
+        },
+        "overflow": {
+         "continueIn": "template:diminuta"
+        }
+       }
+      ]
+     },
+     {
+      "id": "diminuta",
+      "header": false,
+      "frames": [
+       {
+        "name": "caja",
+        "style": "caja-azul",
+        "width": {
+         "value": 186,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 4,
+         "unit": "mm"
+        }
+       }
+      ]
+     }
+    ],
+    "locale": "es"
+   },
+   "resources": [
+    {
+     "id": "foto-dinero",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-dinero.png",
+      "format": "png",
+      "width": 150,
+      "height": 100,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-gasto",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-gasto.png",
+      "format": "png",
+      "width": 190,
+      "height": 140,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "foto-ahorro",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "foto-ahorro.png",
+      "format": "png",
+      "width": 115,
+      "height": 95,
+      "resolution": 72
+     }
+    },
+    {
+     "id": "banda-tema",
+     "typeId": "foto",
+     "kind": "bitmap",
+     "caption": "",
+     "bitmap": {
+      "fileId": "banda-tema.png",
+      "format": "png",
+      "width": 230,
+      "height": 288,
+      "resolution": 72
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "frameOverflow",
+     "template": "diminuta",
+     "frame": "caja",
+     "fenceIndex": 0,
+     "overflowMm": 419.1,
+     "configPath": "/pageTemplates/1/frames/0",
+     "locale": "es",
+     "stepsTried": [
+      "free",
+      "continue",
+      "shrinkText"
+     ],
+     "scale": 0.9,
+     "proposals": [
+      {
+       "kind": "shortenText",
+       "value": 11522,
+       "sourceStart": 61,
+       "sourceEnd": 12390
+      }
+     ],
+     "sourceStart": 61,
+     "sourceEnd": 12390,
+     "pageIndex": 1
     }
    ]
   }

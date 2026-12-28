@@ -16,9 +16,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 TREE = HERE.parent / 'tree'
 NATIVE = pathlib.Path(os.environ.get('NATIVE') or HERE.parents[1] / 'target/release/examples/document_tree').resolve()
 
-# compare.py is a command: its last line runs it.
+# Under this name compare.py does not run as a command.
 rules = {'__name__': 'compare'}
-exec(compile((TREE / 'compare.py').read_text().rstrip().removesuffix('main()'), 'compare.py', 'exec'), rules)
+exec(compile((TREE / 'compare.py').read_text(), 'compare.py', 'exec'), rules)
 
 
 # What a page shows besides its lines and objects: running heads, notes,

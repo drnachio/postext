@@ -148,15 +148,20 @@ impl Snapshot {
             events.insert(at, event);
         }
         // Modules that went on whole left nothing here to point from.
-        let next = self.page(page.index + 1).filter(|_| sheet.pending_module_count() > 0);
-        if let Some((next, on)) = next.and_then(|p| Some((p, p.composed.as_deref()?)))
-            && on.first == sheet.first
-        {
+        // The rest of a story can stand on pages before theirs.
+        let added = self.window(page.index + 1..self.page_count()).map_while(|next| match next.composed.as_deref() {
+            Some(on) => (on.first == sheet.first).then_some(Some((next, on))),
+            // A blank page before a spread.
+            None => next.blank_reason.is_some().then_some(None),
+        });
+        let next =
+            added.flatten().filter(|(_, on)| on.half == sheet.half).find(|(_, on)| !on.placed_modules().is_empty());
+        if let Some((next, on)) = next.filter(|_| sheet.pending_module_count() > 0) {
             let moved = |name: &str| {
                 let of = |m: &ComposedModule| name.strip_prefix(m.name.as_ref()).is_some_and(|s| s.starts_with('.'));
                 on.placed_modules().iter().any(of)
             };
-            for frame in on.frames.iter().filter(|f| f.fence.is_some() && moved(&f.name)) {
+            for frame in on.frames.iter().filter(|f| f.fence.is_some() && f.facing.is_none() && moved(&f.name)) {
                 let change = ReflowChange::Continued { page: next.index, to: frame.id.clone(), chapter: None };
                 events.push(ReflowEvent { frame: frame.name.clone(), change, cause: None });
             }

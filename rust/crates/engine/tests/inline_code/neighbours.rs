@@ -195,7 +195,8 @@ fn a_mixed_example_keeps_one_frame_and_the_measured_space_after_each_word() {
         assert_ne!(runs[0].font, runs[2].font);
         let mut x = c.start + 2.2;
         for (i, r) in runs.iter().enumerate() {
-            assert_eq!(r.rotation, u8::from(mode != "horizontal-tb"));
+            // As in 1.x, the ideograph stands upright among the turned words.
+            assert_eq!(r.rotation, u8::from(mode != "horizontal-tb" && i != 2));
             assert!((x - r.start).abs() < 1e-8);
             let glyphs = &l.line.glyphs[r.glyphs.clone()];
             assert!((glyphs.iter().map(|g| g.advance).sum::<f64>() - r.advance).abs() < 1e-8);

@@ -161,6 +161,16 @@ pub fn right_to_left(locale: &str) -> bool {
     parts(&normalized(locale)).rtl()
 }
 
+/// The direction of the first letter that has one (UAX #9, rule P2): true
+/// from right to left. Digits and signs have none.
+pub(crate) fn first_letter_rtl(text: &str) -> Option<bool> {
+    text.chars().find_map(|c| match postext_bidi::class_code(c as u32) {
+        postext_bidi::L => Some(false),
+        postext_bidi::R | postext_bidi::AL => Some(true),
+        _ => None,
+    })
+}
+
 /// Whether books in a language divide words at the end of a line. Those in
 /// Chinese, Japanese and Korean, in the scripts written from the right and
 /// in the scripts without spaces do not.

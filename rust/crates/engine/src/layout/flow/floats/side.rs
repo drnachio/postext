@@ -168,6 +168,8 @@ struct Stack<'a> {
     figures: Vec<usize>,
     holds: Holds,
     boxes: Vec<(usize, usize)>,
+    /// The text has ended, and what is left goes to pages of its own.
+    draining: bool,
     awaiting: Vec<Waiting>,
     captions: Vec<Caption>,
     /// Objects that cross the column, in the order they came.
@@ -259,6 +261,7 @@ pub(super) fn stack(
         figures: vec![],
         holds,
         boxes: vec![],
+        draining: false,
         awaiting: vec![],
         captions: vec![],
         crossings: flow.space.crossings.iter().peekable(),
@@ -492,7 +495,10 @@ impl Stack<'_> {
                     && !waiting.contains(kind)
                     && !self.crossings.clone().take_while(|c| c.page <= page).any(|c| first(&c))
             });
-            if !free || !self.set(item, page, band, None, fit) {
+            // After the text, a figure keeps behind the boxes before it.
+            let place = |i: &usize| self.orders.get(i).map(|o| o.0);
+            let behind = self.draining && self.boxes.iter().any(|b| place(&b.0) < place(&item));
+            if !free || behind || !self.set(item, page, band, None, fit) {
                 self.figures.push(item);
                 waiting.extend(hold.map(|h| h.0));
             }
@@ -615,6 +621,7 @@ impl Stack<'_> {
             self.boxes.remove(0);
         }
         // Figures without text around them still have their words here.
+        self.draining = true;
         while !self.idle() || !self.captions.is_empty() {
             let before = self.out.len();
             self.page += 1;
@@ -629,6 +636,7 @@ impl Stack<'_> {
                 break;
             }
         }
+        self.draining = false;
         let boxes = std::mem::take(&mut self.boxes).into_iter().map(|b| b.0);
         self.lost.extend(boxes.chain(std::mem::take(&mut self.figures)));
     }

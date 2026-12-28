@@ -174,6 +174,29 @@ impl Divided {
         self.piece(item, Part { start, end: self.len(), continues: false })
     }
 
+    /// The parts of an upright table that is taller than the column of its
+    /// box, one after the other. None if it fits or is not cut.
+    pub(super) fn stacked(&self, item: &Item) -> Option<Vec<Item>> {
+        let fits = |part: &Item| across(part).is_none_or(|(height, extent)| height <= extent + 0.01);
+        if fits(item) || !self.inline || self.excess == Excess::Hide {
+            return None;
+        }
+        let (_, room) = across(item)?;
+        let mut parts: Vec<Item> = vec![];
+        let mut start = 0;
+        while self.first(start) < self.len() {
+            let search = Search { start, room, least: self.first(start) + 1, force: true };
+            let (part, piece) = self.cut(item, &search, fits)?;
+            let anchor = item.anchor.clone().filter(|_| parts.is_empty());
+            parts.push(Item { anchor, ..piece });
+            if !part.continues {
+                break;
+            }
+            start = part.end;
+        }
+        (parts.len() > 1 || self.excess == Excess::Drop).then_some(parts)
+    }
+
     /// The furthest row before which the part can end in `budget`, off a row
     /// that names the ones left for the next part.
     fn plan(&self, start: usize, budget: f64) -> usize {

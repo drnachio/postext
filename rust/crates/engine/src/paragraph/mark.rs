@@ -308,6 +308,12 @@ impl Composer {
             }
             at = end;
         }
+        if measure == Measure::Design && ink::latin_line(style, raw) {
+            // Numbers and signs have the room of the shapes that are painted.
+            for p in pieces.iter_mut().filter(|p| !p.space && p.context_script == 0) {
+                p.context_script = u32::from_be_bytes(*b"Latn");
+            }
+        }
         let mut natural = 0.;
         for p in &mut pieces {
             p.width = if measure == Measure::Design {

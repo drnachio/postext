@@ -12,6 +12,7 @@ use crate::{
     Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text, style::text_locale,
 };
 use serde_json::Value;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -25,6 +26,30 @@ fn heading_anchor(title: &str) -> String {
         .collect::<Vec<_>>()
         .join("-")
 }
+/// The words of a title, without the brackets of a book mark.
+fn plain_title(title: &Text, styles: &Styles) -> Arc<str> {
+    let printed = crate::markup::part::printable(title);
+    let brackets = crate::paragraph::titled(&printed, &styles.body);
+    crate::markup::part::continuous(&printed.with(&brackets))
+}
+
+/// A title in the letters of its heading, as the running heads repeat it.
+fn title_as_set(title: &Arc<str>, b: &Block, styles: &Styles) -> Arc<str> {
+    let first = |v: &&Value| v["level"] == 1;
+    let level = styles.settings["headings"]["levels"].as_array().and_then(|a| a.iter().find(first));
+    let named = numbering::heading_style(b, &styles.settings).map(|(_, style)| style);
+    let case = |v: &'_ Value| v["textTransform"].as_str().map(str::to_owned);
+    if named.and_then(case).or_else(|| level.and_then(case)).as_deref() != Some("uppercase") {
+        return title.clone();
+    }
+    crate::paragraph::capitalized(title).map_or_else(|_| title.clone(), Arc::from)
+}
+
+/// Whether a run of a title has its words from another place.
+fn cites(s: &crate::markup::Span) -> bool {
+    matches!(s.role, Inline::Reference(_) | Inline::Citation(_))
+}
+
 #[derive(Clone, PartialEq)]
 pub(crate) struct ResourceLabel {
     pub caption: String,
@@ -116,7 +141,7 @@ struct ResourceCounters<'a> {
     counts: BTreeMap<String, (u32, [u32; 6])>,
 }
 
-pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
+pub(crate) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
 pub(crate) struct Outline {
@@ -135,6 +160,8 @@ pub(crate) struct Outline {
     pub(super) heading_values: BTreeMap<BlockId, u32>,
     pub(super) sections: BTreeMap<BlockId, Arc<crate::HeadingSection>>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
+    /// Those whose title has references, citations or chips.
+    citing: Vec<BlockId>,
     pub(super) contents: Vec<super::contents::Target>,
     /// Numbered resources in book order, each after so many headings and parts.
     pub(super) numbered: Vec<(usize, BlockId, Arc<str>)>,
@@ -242,6 +269,7 @@ impl Outline {
         out.inherit(doc, styles);
         let mut next_note = start.note.unwrap_or(0) as usize;
         let mut in_notes = pictures::InNotes::default();
+        let mut citing = vec![];
         let mut indexes = BTreeMap::<Arc<str>, BlockId>::new();
         let mut glossaries = vec![];
         // What the text itself makes: tables, images and diagrams in fences.
@@ -375,20 +403,18 @@ impl Outline {
                                 out.prefixes.insert(id, set);
                             }
                         }
-                        let printed = crate::markup::part::printable(out.title(id, b));
-                        let brackets = crate::paragraph::titled(&printed, &styles.body);
-                        let title = crate::markup::part::continuous(&printed.with(&brackets));
+                        let title = plain_title(out.title(id, b), styles);
                         if k == 0 {
                             if counted && number.is_empty() && named["numberingTemplate"] != "" {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();
                             }
                             if named["runningChapter"] != false {
                                 // Running heads repeat the title as it is printed.
-                                let title = if prop("textTransform") == Some("uppercase") {
-                                    crate::paragraph::capitalized(&title).map_or_else(|_| title.clone(), Arc::from)
-                                } else {
-                                    title.clone()
-                                };
+                                let title_as_read = out.title(id, b);
+                                if title_as_read.spans.iter().any(cites) || title_as_read.value.contains('\u{e1a0}') {
+                                    citing.push((id, b, styles));
+                                }
+                                let title = title_as_set(&title, b, styles);
                                 out.chapters.insert(
                                     id,
                                     super::furniture::RunningChapter {
@@ -596,6 +622,11 @@ impl Outline {
                 Arc::make_mut(&mut out.targets).entry(key.into()).or_insert(dest);
             }
         }
+        // The references of a title have their numbers now.
+        for &(id, b, styles) in &citing {
+            out.name_chapter(id, b, styles, &Labels::new());
+        }
+        out.citing = citing.into_iter().map(|(id, ..)| id).collect();
         out.diagnostics.append(&mut out.fences.warnings);
         // Forward references can name numbered statements or inline tables.
         // Wait for their kinds to be known before scheduling a feedback pass.
@@ -941,6 +972,38 @@ impl Outline {
         let mut text = text.decorated("", &changes, None, None, None);
         self.keep_labels(&mut text);
         text
+    }
+
+    fn name_chapter(&mut self, id: BlockId, b: &Block, styles: &Styles, labels: &Labels) {
+        let title = plain_title(&self.written(self.title(id, b), Some(labels)), styles);
+        if let Some(chapter) = self.chapters.get_mut(&id) {
+            chapter.title = title_as_set(&title, b, styles);
+        }
+    }
+
+    /// Give the running heads the folios that the titles refer to.
+    pub(super) fn name_folios<'a>(
+        &mut self,
+        chapters: &[Arc<ParsedChapter>],
+        local: impl Fn(usize) -> &'a Styles,
+        labels: &Labels,
+    ) {
+        for id in std::mem::take(&mut self.citing) {
+            if let Some(b) = chapters.get(id.chapter).and_then(|c| c.block(id.index)) {
+                self.name_chapter(id, b, local(id.chapter), labels);
+            }
+            self.citing.push(id);
+        }
+    }
+
+    /// The words of a title as a design prints them: its references and the
+    /// citations that nothing resolved written out, and no chips.
+    pub(super) fn written<'a>(&self, title: &'a Text, labels: Option<&Labels>) -> Cow<'a, Text> {
+        if !title.spans.iter().any(cites) {
+            return crate::markup::part::without_chips(title);
+        }
+        let title = self.described(title.clone(), labels.unwrap_or(&Labels::new()));
+        Cow::Owned(crate::markup::part::without_chips(&title).into_owned())
     }
 
     /// Only the author's words and the title of a destination divide at

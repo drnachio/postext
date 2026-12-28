@@ -58,7 +58,7 @@ pub(super) struct Settled {
     pub frames: Vec<Rect>,
     pub modules: Vec<Option<Rect>>,
 }
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Boxes {
     pub linked: BTreeMap<usize, super::fit::Sizes>,
     pub rects: Vec<Rect>,
@@ -78,6 +78,18 @@ pub(super) struct Boxes {
     pub drawn: super::fit::Drawn,
 }
 impl Boxes {
+    /// The boxes of a page added for a story, which has none of the modules.
+    pub fn later(&self, design: &Template) -> Self {
+        let mut next = self.clone();
+        next.omitted.resize(design.frames().len(), false);
+        for k in design.instances().iter().flat_map(|m| m.frames()) {
+            next.omitted[k] = true;
+        }
+        next.first = design.instances().len();
+        next.next = None;
+        next.modules.fill(None);
+        next
+    }
     pub fn skip(&self, k: usize) -> bool {
         self.omitted.get(k).copied().unwrap_or(false)
     }
@@ -215,7 +227,8 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
     if sizing.first_module != 0 || solver.next.is_some() {
         // Only active instances have frames on a continuation. Ordinary
         // page content is owned by the first leaf.
-        omitted = vec![sizing.first_module != 0; design.frames().len()];
+        // A story that goes on beside them keeps the frames of the page.
+        omitted = vec![sizing.first_module != 0 && sizing.turn.is_none(); design.frames().len()];
         for (i, m) in design.instances().iter().enumerate() {
             let skip = i < sizing.first_module || solver.next.is_some_and(|j| i >= j);
             for k in m.frames() {

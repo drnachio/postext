@@ -241,6 +241,8 @@ pub(super) fn follow(
                     Some(_) => mode.measure(format.column_at(boxes.rects[k], 0, scale)).max(1.),
                     None => format.measure,
                 };
+                measured.face(mode);
+                trials.facing = Some(format.facing(scale, k != last));
                 measured.ensure(&mut story, at, measure, None, |items, from| {
                     trials.resize(items, from, measure, (search.pictures(), input.page.mirrored_flow), job)
                 })?;
@@ -267,6 +269,7 @@ pub(super) fn follow(
                 break;
             }
         }
+        trials.facing = None;
         if search.sizes() != Sizes::default() {
             sizing.linked.insert(s, search.sizes());
         }
@@ -283,11 +286,19 @@ pub(super) struct Window {
     ready: usize,
     floor: Option<f64>,
     multi: bool,
+    mode: Option<crate::WritingMode>,
 }
 
 impl Window {
     pub fn new(story: &[Item], width: f64, multi: bool, bounded: bool) -> Self {
-        Self { width, ready: story.len(), floor: columns::Story::new(story, multi || bounded).floor, multi }
+        Self { width, ready: story.len(), floor: columns::Story::new(story, multi || bounded).floor, multi, mode: None }
+    }
+    /// The story goes on in a frame. Its words stand in the writing mode of
+    /// that frame.
+    pub fn face(&mut self, mode: crate::WritingMode) {
+        if self.mode.replace(mode).is_some_and(|old| old != mode) {
+            self.rewind();
+        }
     }
     pub fn rewind(&mut self) {
         self.width = 0.;

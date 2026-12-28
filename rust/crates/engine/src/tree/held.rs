@@ -151,7 +151,7 @@ impl HeldTree {
         let front = now.chapter(0).is_some_and(|c| c.front.body.utf16 > 0);
         let listed =
             |f: &Fragment| front && f.generated.as_ref().is_some_and(|g| matches!(g.kind, GeneratedKind::Contents(_)));
-        let same = |page: &Arc<Page>| {
+        let alone = |page: &Arc<Page>| {
             let reached = |range: SourceRange| {
                 touched.iter().any(|t| range.start.utf8 <= t.end.utf8 && t.start.utf8 <= range.end.utf8)
             };
@@ -159,6 +159,12 @@ impl HeldTree {
                 && !page.fragments.iter().any(|f| {
                     listed(f) || now.source(f.block).is_none_or(reached) || numbered(now, f) != numbered(&old, f)
                 })
+        };
+        // The half of a spread that shows a frame of the other one tells its text.
+        let same = |page: &Arc<Page>| {
+            let half = page.composed.as_deref().filter(|c| c.frames.iter().any(|f| f.facing.is_some()));
+            let owner = half.and_then(|_| page.facing_page()).and_then(|n| now.pages.get(n));
+            alone(page) && owner.is_none_or(alone)
         };
         let mut out = now.around(&super::notices::marked(now, &names).collect::<Vec<_>>(), &names);
         let pages: Vec<Value> =

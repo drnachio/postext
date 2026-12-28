@@ -231,17 +231,19 @@ fn display_style(base: &crate::ParagraphStyle) -> crate::ParagraphStyle {
     style
 }
 
+#[derive(Clone, Copy)]
 pub(super) enum Measure<'a> {
     Column(f64),
     Slot(f64),
-    Inset(f64, &'a crate::ParagraphStyle),
+    /// In a box, with the depth that the boxes around it take.
+    Inset(f64, &'a crate::ParagraphStyle, f64),
 }
 
 impl Measure<'_> {
     pub(super) fn slot(self, columns: usize, gutter: f64) -> f64 {
         match self {
             Self::Column(w) => w * columns as f64 + gutter * (columns - 1) as f64,
-            Self::Slot(w) | Self::Inset(w, _) => w,
+            Self::Slot(w) | Self::Inset(w, ..) => w,
         }
     }
 }
@@ -283,7 +285,7 @@ pub(super) fn build(
     let loose = fixed.is_none() && !matches!(place.get("position").as_str(), Some("here" | "paragraph"));
     let plan = &Plan { styles: if loose { plan.main } else { plan.styles }, ..*plan };
     let inset = match measure {
-        Measure::Inset(_, body) => Some(body),
+        Measure::Inset(_, body, _) => Some(body),
         _ => None,
     };
     // Its words are set over the text of the box or of the frame.
@@ -388,6 +390,12 @@ pub(super) fn build(
     let band = (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.);
     let mut width = if vertical && let Some(format) = fixed {
         format.max_depth.unwrap_or_else(|| writing.depth(area).max(1.))
+    } else if let Measure::Inset(_, _, margins) = measure
+        && vertical
+        && is_table
+    {
+        // It stands within the sides of its box.
+        (band + grid - margins).clamp(1., band)
     } else if across {
         band
     } else {
@@ -406,8 +414,9 @@ pub(super) fn build(
     let (mut object, mut depth) = if is_table {
         let grid = table::measure(plan, worker, &style, spec, width)?;
         let (table, depth) = grid.set(None, &mut lines);
-        // A table in a box or in a frame of the page stays whole.
-        if in_text && fixed.is_none() && (!vertical || floating.is_some()) {
+        // A table in a box or in a frame of the page stays whole, unless it is
+        // upright and too tall for the column of its box.
+        if fixed.is_none() && if in_text { !vertical || floating.is_some() } else { vertical } {
             rows = Some((grid, table.clone()));
         }
         (Object::Table(table), depth)
@@ -600,11 +609,15 @@ pub(super) fn build(
     if let Some(alone) = alone {
         display.margin = margin::Margin::new(worker, &display, &legend, page.side_measure(), alone)?;
     }
+    let mut whole = None;
     if display.margin.is_some() {
         // Both settings keep the size measured here.
     } else if let Some(rows) = rows {
         let words = divide::Words { legend, measured, kind, style: &style };
         display.divided = divide::Divided::new(plan, worker, rows, words, spec)?.map(Arc::new);
+        if !in_text && let Some(table) = display.divided.take() {
+            whole = Some(table);
+        }
     } else if let Some(sizing) = sizing_plan {
         let shrink = still::Shrink::new(place, &plan.styles.settings["layout"]);
         display.picture_fit = sizing.retain(legend, &measured, worker, &display, shrink);
@@ -613,14 +626,15 @@ pub(super) fn build(
     } else if fixed.is_some() && !across && (fits_page || plan.styles.settings["layout"]["fitFiguresToPage"] == true) {
         display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);
     }
-    Ok(vec![Item {
+    let item = Item {
         skip: 0.,
         id,
         role: if is_table { Role::Table } else { Role::Figure },
         anchor: Some(key.clone()),
         style: Arc::new(style),
         content: Content::Display(display),
-    }])
+    };
+    Ok(whole.and_then(|table| table.stacked(&item)).unwrap_or_else(|| vec![item]))
 }
 
 pub(super) fn translated(object: &Object, delta: Point) -> Object {

@@ -42,6 +42,14 @@ fn lines<'l>(
     }
 }
 
+/// The least room that a block takes under the title that stays with it.
+fn begins(next: &Item) -> f64 {
+    let (lines, first, last) = (next.lines(), next.style.orphans.max(1), next.style.widows.max(1));
+    // A paragraph that cannot be divided needs room for all of it.
+    let least = if lines < first + last { lines } else { first.max(last) };
+    next.height() * least as f64
+}
+
 impl Events<'_, '_, '_> {
     /// An object at the measure of its column, if that is not its first one.
     fn shown(&self, block: usize, at: (u32, u32)) -> Option<Arc<Item>> {
@@ -81,6 +89,16 @@ impl Events<'_, '_, '_> {
         top + own <= self.whole + 0.01 && top + own > depth + 0.01 && !begins()
     }
 
+    /// Where the blocks end that a column holds together from `block` on: the
+    /// titles that follow one another, and what is not divided under them.
+    fn together(&self, block: usize) -> usize {
+        let title = |i: &&Item| matches!(i.role, Role::Heading(_)) && i.style.keep_next && !i.style.span;
+        let titles = self.items[block..].iter().take_while(title).count();
+        let under = self.items.get(block + titles).filter(|i| !i.style.span && i.floats().is_none());
+        let whole = under.is_some_and(|i| matches!(i.content, Content::Inset(_) | Content::Display(_)));
+        block + titles + usize::from(titles == 0 || whole)
+    }
+
     /// Whether the lines of a block may run beside an object.
     fn runs(&self, block: usize) -> bool {
         let set = |t: &turns::Turns<'_>| t.sets(&self.items[block], self.offset + block);
@@ -105,7 +123,7 @@ impl Events<'_, '_, '_> {
             let first = turn.first_line as usize + if turn.block == 0 { self.continuation } else { 0 };
             let under = self.turns.as_deref_mut().is_some_and(|t| t.under(self.offset + turn.block, first));
             if under {
-                self.live.clear_beside(self.seats, cursor);
+                self.live.clear_beside(self.seats, cursor, None);
             }
             let text = self.runs(turn.block);
             self.live.leave_beside(Some(turn.column as usize));
@@ -133,6 +151,16 @@ impl Events<'_, '_, '_> {
             }
         }
         let depth = self.live.depth(self.seats, turn.column, self.wide);
+        if !self.wide && turn.first_line == 0 && !floats::runs(item) && self.seats.pierced() {
+            let run = &self.items[turn.block..self.together(turn.block)];
+            let next = self.items.get(turn.block + run.len()).or(self.next);
+            let titled = run.last().is_some_and(|i| matches!(i.role, Role::Heading(_)) && i.style.keep_next);
+            let least = next.filter(|_| titled).map_or(0., begins);
+            let other = |n: usize, at| self.shown(turn.block + n, at);
+            if self.live.yields(self.seats, self.offset + turn.block, (run, least), cursor, other) {
+                return 0.;
+            }
+        }
         if !self.wide && turn.first_line == 0 && self.live.unread(turn.column) {
             cursor.blocks_in_col = 0;
             return depth;

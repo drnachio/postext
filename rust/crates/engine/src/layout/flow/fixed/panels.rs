@@ -82,6 +82,20 @@ impl Format {
     pub(super) fn title_depth(&self) -> f64 {
         self.panel.as_ref().and_then(|p| p.title.as_deref()).map_or(0., |t| t.gap + t.set.depth)
     }
+    /// The look on a later page, where neither the label nor the title of
+    /// the frame is printed again and neither takes room.
+    pub(super) fn later(&self) -> Self {
+        let mut out = self.clone();
+        out.begins = false;
+        if let Some(panel) = &mut out.panel {
+            panel.title = None;
+            if let Some(tab) = panel.label.take() {
+                let edge = if tab.foot { &mut out.padding.bottom } else { &mut out.padding.top };
+                *edge -= tab.offset.max(0.);
+            }
+        }
+        out
+    }
     // A single line already fits at the original width. A wider trial
     // can save a whole line of title and free space for the story.
     pub(super) fn rewrap_title(&self, measure: f64, trials: &mut Trials<'_, '_>) -> Result<Option<crate::Paragraph>> {

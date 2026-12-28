@@ -89,6 +89,32 @@ def rows(name):
         yield json.loads(line)
 
 
+def differences(row, other):
+    """The findings of a case that are equal, only in 1.x and only native,
+    and whether the lists have the same order."""
+    lists = []
+    for found in map(glyphs, (row["findings"], other["findings"])):
+        # Each chapter of 1.x tells again of the settings of the book.
+        settings, rest = {}, []
+        for finding in found:
+            text = plain(finding)
+            if finding.get("setting") or "path" in finding and "sourceStart" not in finding:
+                settings[text] = None
+            else:
+                rest.append(text)
+        lists.append(rest + list(settings))
+    a, b = map(collections.Counter, lists)
+    for (text, told), count in pairs(a - b, b - a).items():
+        b[told] -= count
+        b[text] += count
+    b = +b
+    for text, told in places(a - b, b - a):
+        for found in told:
+            b.pop(found, None)
+        b[text] = a[text]
+    return a & b, a - b, b - a, lists[0] == lists[1]
+
+
 def main():
     expected, own, *shown = sys.argv[1:]
     native = {row["key"]: row for row in rows(own)}
@@ -103,31 +129,11 @@ def main():
             same += row["findings"] is other["findings"]
             print(row["key"], "1.x:", row.get("error"), "native:", other.get("error"))
             continue
-        lists = []
-        for found in map(glyphs, (row["findings"], other["findings"])):
-            # Each chapter of 1.x tells again of the settings of the book.
-            settings, rest = {}, []
-            for finding in found:
-                text = plain(finding)
-                if finding.get("setting") or "path" in finding and "sourceStart" not in finding:
-                    settings[text] = None
-                else:
-                    rest.append(text)
-            lists.append(rest + list(settings))
-        a, b = map(collections.Counter, lists)
-        for (text, told), count in pairs(a - b, b - a).items():
-            b[told] -= count
-            b[text] += count
-        b = +b
-        left, extra = a - b, b - a
-        for text, told in places(left, extra):
-            for other in told:
-                b.pop(other, None)
-            b[text] = a[text]
-        if a == b:
+        equal, left, extra, order = differences(row, other)
+        if not left and not extra:
             same += 1
-            ordered += lists[0] == lists[1]
-        for name, found in (("equal", a & b), ("1.x", a - b), ("native", b - a)):
+            ordered += order
+        for name, found in (("equal", equal), ("1.x", left), ("native", extra)):
             for text, count in found.items():
                 kind = json.loads(text)["kind"]
                 counts[name][kind] += count

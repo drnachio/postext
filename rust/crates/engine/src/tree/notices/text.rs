@@ -173,6 +173,7 @@ pub(super) fn labels(book: &Snapshot) -> impl Iterator<Item = Value> {
                 item.set("anchor", anchor.as_ref()).set("style", style.as_ref());
             }
         }
+        item.some("labelId", crate::tree::label::named(book, n.source));
         item.into()
     })
 }

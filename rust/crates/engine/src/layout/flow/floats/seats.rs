@@ -197,6 +197,10 @@ impl<'a> Seats<'a> {
     pub fn active(&self) -> bool {
         self.active
     }
+    /// Whether a die cuts holes in some page.
+    pub fn pierced(&self) -> bool {
+        self.holes.is_some()
+    }
     pub fn grid(&self) -> f64 {
         self.grid
     }

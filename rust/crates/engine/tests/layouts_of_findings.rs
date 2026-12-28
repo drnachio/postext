@@ -102,7 +102,12 @@ fn small_layouts_report_the_same_values_as_in_1_x() {
         let mut own: Vec<_> =
             own.filter(|f| f["kind"].as_str().is_some_and(|k| kinds.contains(&k))).map(|f| plain(&f)).collect();
         let mut missing: Vec<_> = book["findings"].as_array().unwrap().iter().map(plain).collect();
-        let order = |list: &[Map<String, Value>]| list.iter().map(|f| f["kind"].to_string()).collect::<Vec<_>>();
+        // Loose lines of one page are told in the order of the text.
+        let step = |f: &Map<String, Value>| match f["kind"].as_str() {
+            Some(kind @ "raggedLine") => format!("{kind} {} {}", f["pageIndex"], f["sourceStart"]),
+            _ => f["kind"].to_string(),
+        };
+        let order = |list: &[Map<String, Value>]| list.iter().map(step).collect::<Vec<_>>();
         let orders = [order(&own), order(&missing)];
         seen.extend(missing.iter().map(|f| f["kind"].as_str().unwrap().to_owned()));
         missing.retain(|told| {

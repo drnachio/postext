@@ -50,6 +50,12 @@ fn east(c: char) -> bool {
     matches!(c as u32,0x3000..=0x30ff|0x3400..=0x9fff|0xf900..=0xfaff|0xff01..=0xff60|0x20000..=0x323af)
 }
 
+/// Letters that emphasis can touch as if a space stood between them. Korean
+/// ones count too: its particles follow a word without a space.
+fn unspaced(c: char) -> bool {
+    east(c) || crate::citations::east(c)
+}
+
 pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>) {
     let title = matches!(item.kind, BlockKind::Heading(_));
     let (raw, offset) = if title { super::part::trimmed(raw, offset) } else { (raw, offset) };
@@ -407,7 +413,7 @@ fn flanks(outer: Option<char>, inner: Option<char>) -> bool {
             || c.general_category() == GeneralCategory::PrivateUse
     };
     inner.is_some_and(|c| !mark(c) || matches!(c, '\u{3000}'..='\u{303f}' | '\u{ff00}'..='\u{ff60}'))
-        || outer.is_none_or(|c| c.is_whitespace() || mark(c) || east(c))
+        || outer.is_none_or(|c| c.is_whitespace() || mark(c) || unspaced(c))
 }
 
 fn delimiter<'a>(
@@ -446,7 +452,7 @@ fn delimiter<'a>(
     if first == '*' && !flanks(before, rest.chars().next()) {
         return None;
     }
-    if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !east(c)) {
+    if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !unspaced(c)) {
         return None;
     }
     if count == 3
@@ -544,7 +550,7 @@ fn closing(rest: &str, marker: &str, pieces: Within<'_>, budget: &mut usize) -> 
         {
             continue;
         }
-        if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !east(c)) {
+        if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !unspaced(c)) {
             continue;
         }
         let inner = if escaped { Some(first) } else { words.chars().next_back() };
@@ -1221,5 +1227,6 @@ mod tests {
         assert!(flanks(Some('a'), Some('b')) && flanks(Some(' '), Some('«')) && flanks(None, Some('(')));
         assert!(!flanks(Some('a'), Some('(')) && !flanks(Some('1'), Some('»')));
         assert!(flanks(Some('漢'), Some('（')) && flanks(Some('a'), Some('、')));
+        assert!(flanks(Some('다'), Some('?')) && flanks(Some('ｶ'), Some('(')));
     }
 }

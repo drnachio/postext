@@ -28,13 +28,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
         out.some("style", label.style.as_deref());
         let source = book.label_source(labels.owner, i)?;
         out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
-        if let Some(family) = &family {
-            let name = match &label.site {
-                LabelSite::Anchor(name) => name.to_string(),
-                LabelSite::Point(_) => format!("@{i}"),
-            };
-            out.set("id", format!("{family}:label:{name}"));
-        }
+        out.some("id", family.as_ref().map(|family| id(family, i, label)));
         out.set("sourceMap", map);
         out.some("leader", label.leader);
         if let LabelSite::Anchor(name) = &label.site {
@@ -52,6 +46,21 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
         Some(Value::from(out))
     };
     authored.iter().enumerate().map(one).collect()
+}
+
+fn id(family: &str, index: usize, label: &crate::markup::FigureLabel) -> String {
+    match &label.site {
+        LabelSite::Anchor(name) => format!("{family}:label:{name}"),
+        LabelSite::Point(_) => format!("{family}:label:@{index}"),
+    }
+}
+
+/// The name that the label written at `source` has on a composed page.
+pub(super) fn named(book: &Snapshot, source: crate::SourceRange) -> Option<String> {
+    let owner = book.block_at(crate::Position { chapter: source.chapter, byte: source.start.utf8 })?;
+    let mut labels = book.block(owner)?.figure.as_ref()?.labels.iter().enumerate();
+    let (i, label) = labels.find(|&(i, _)| book.label_source(owner, i) == Some(source))?;
+    Some(id(&family(book, owner)?, i, label))
 }
 
 /// The words of a label and where each unit stands. A row ended by two

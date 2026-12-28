@@ -172,14 +172,7 @@ impl LetterWorker {
         }
         let tracking = if joining_script_in(&self.text) { 0. } else { style.letter_spacing };
         let rtl = !options.vertical
-            && input
-                .text()
-                .chars()
-                .find_map(|c| match postext_bidi::class_code(c as u32) {
-                    postext_bidi::L => Some(false),
-                    postext_bidi::R | postext_bidi::AL => Some(true),
-                    _ => None,
-                })
+            && crate::language::first_letter_rtl(input.text())
                 .unwrap_or_else(|| crate::language::right_to_left(options.locale));
         let rich = input.has_marks(0..self.text.len());
         let explicit = self.spans.iter().any(|s| s.format != Default::default());

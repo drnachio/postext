@@ -178,6 +178,7 @@ impl Sizing {
         stories: &[Vec<Item>],
         boxes: &mut Boxes,
         trials: &mut Trials<'_, '_>,
+        job: &Job<'_>,
     ) -> Result<bool> {
         let Some(turn) = self.turn.as_ref() else { return Ok(false) };
         let Some(run) = turn.runs.get(&k) else { return Ok(false) };
@@ -192,10 +193,12 @@ impl Sizing {
         let format = &input.formats[k];
         let f = &input.plan.template.frames()[k];
         let page = if turn.routed() { input.at } else { input.at + generation };
-        let mark = trials.mark(styles, format, f, false, page + 2, None)?;
+        let to = trials.aim(input, k, job)?.map_or(page + 2, |named| named + 1);
+        let mark = trials.mark(styles, format, f, false, to, None)?;
         let cut = Cut { format, story, settings: &styles.settings };
         let turn = self.turn.as_mut().unwrap();
-        if generation == 0 && format.count == 1 && format.scale == 1. {
+        let came = generation > 0 || turn.arrived(k);
+        if !came && format.count == 1 && format.scale == 1. {
             turn.runs.get_mut(&k).unwrap().unread = Unread::measure(story);
         }
         // An earlier member may have moved whole only because it was
@@ -237,7 +240,7 @@ impl Sizing {
         }
         let turn = self.turn.as_mut().unwrap();
         whole |= turn.start(k) == at;
-        if whole && generation > 0 {
+        if whole && came {
             // A receiver unable to take a legal piece must try the
             // remaining fit options. It must not forward itself forever.
             turn.leaving.remove(&k);
@@ -265,12 +268,13 @@ pub(super) fn paginate(
     input: &mut Prepared,
     geometry: &Geometry<'_>,
     stories: &mut [Vec<Item>],
+    diagnostics: &mut Vec<crate::Diagnostic>,
     job: &Job<'_>,
     trials: &mut Trials<'_, '_>,
     mut sizing: Sizing,
 ) -> Result<Set> {
     if sizing.turn.as_ref().is_some_and(|t| t.routed()) {
-        return templates::paginate(input, geometry, stories, job, trials, sizing);
+        return templates::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
     }
     let mut pages = vec![];
     let design = input.plan.template.clone();
@@ -333,9 +337,10 @@ pub(super) fn paginate(
                         };
                         let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
                         let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
+                        let later = if at == Cursor::default() { format.clone() } else { format.later() };
                         heights[k] = unread.map_or_else(
-                            || super::tail_height(story, format, at, 1.),
-                            |u| u.depth + super::padding(format),
+                            || super::tail_height(story, &later, at, 1.),
+                            |u| u.depth + super::padding(&later),
                         ) + inset;
                         next.runs.insert(k, Run { story: run.story, start: at, top, unread, ..Default::default() });
                         next.hidden.remove(&k);
@@ -350,8 +355,13 @@ pub(super) fn paginate(
         if next.runs.is_empty() {
             break;
         }
-        for f in &mut input.formats {
+        for (k, f) in input.formats.iter_mut().enumerate() {
             f.scale = 1.;
+            if next.runs.get(&k).is_some_and(|run| run.start == Cursor::default()) {
+                f.begins = true;
+            } else {
+                *f = f.later();
+            }
         }
         sizing = Sizing { heights, turn: Some(Box::new(next)), ..Default::default() };
     }

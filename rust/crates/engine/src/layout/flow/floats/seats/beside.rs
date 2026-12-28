@@ -57,6 +57,18 @@ impl Beside {
         self.column == column && self.state == State::Hole
     }
 
+    /// The room that it takes from a column `width` wide, its gap included.
+    pub fn block(&self, width: f64) -> super::holes::Block {
+        let own = self.wrap.width;
+        let side = if self.wrap.end { [width - own, width] } else { [0., own] };
+        // Lines leave free the strip between the hole and the edge of the
+        // column. A box can stand there.
+        let ends = self.bands.iter().flat_map(|bands| bands.iter()).map(|b| [b.x, b.right()]);
+        let [start, end] = ends.reduce(|a, b| [a[0].min(b[0]), a[1].max(b[1])]).unwrap_or(side);
+        let sides = if self.wrap.end { [0., own] } else { [own, 0.] };
+        super::holes::Block { room: Rect::new(start, self.y, end - start, self.depth), gap: self.wrap.gap, sides }
+    }
+
     /// Whether its band stands in a stretch of the page.
     pub fn meets(&self, (from, to): (f64, f64)) -> bool {
         self.y + self.depth > from + 0.01 && self.y < to - 0.01
@@ -68,6 +80,11 @@ pub(in crate::layout::flow) fn runs(item: &Item) -> bool {
     use crate::vdt::LineRole;
     let text = matches!(&item.content, super::Content::Text { kind: LineRole::Body, generated: None, .. });
     text && !item.style.span && matches!(item.role, Role::Paragraph | Role::Quote | Role::ListItem(_))
+}
+
+/// Whether a block stands in one column. Code goes on in the next one.
+pub(super) fn undivided(item: &Item) -> bool {
+    !matches!(item.content, super::Content::Text { .. }) || matches!(item.role, Role::Heading(_)) || item.lines() == 1
 }
 
 impl Seats<'_> {
@@ -170,7 +187,7 @@ impl Live {
         }
         self.sheet.beside.retain(|b| !matches!(b.state, State::Under(_)));
         if !text || item.skip > 0. {
-            self.clear_beside(seats, cursor);
+            self.clear_beside(seats, cursor, (!text).then_some((item, cut)));
             // A hole under the box can take the room that was there.
             if self.sheet.unread.is_some_and(|u| u.2 == column) && cursor.used_height + room > depth {
                 self.sheet.unread = None;
@@ -245,9 +262,12 @@ impl Live {
 
     /// The text goes on under what it ran beside, and the column ends above
     /// what stands at its foot.
-    pub fn clear_beside(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor) {
+    /// `whole` is a block that covers no hole, and whether it can be cut: that
+    /// one goes on over a hole if no room holds all of it.
+    pub fn clear_beside(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor, whole: Option<(&Item, bool)>) {
         let column = cursor.col_index as usize;
         let Some(page) = self.sheet.page.filter(|&p| seats.alongside && p == cursor.page_index) else { return };
+        let whole = whole.filter(|(item, cut)| undivided(item) && (!cut || self.lands(seats, item, cursor).1));
         let origin = self.sheet.top + self.sheet.columns.get(column).map_or(0., |c| c.head);
         let mut feet = vec![];
         let mut under = None;
@@ -272,7 +292,7 @@ impl Live {
                 State::Under(_) => false,
                 State::Hole => {
                     let (from, foot) = (b.y - origin, b.y + b.depth - origin);
-                    if cursor.used_height < from - 0.01 {
+                    if whole.is_some() || cursor.used_height < from - 0.01 {
                         return true;
                     }
                     if cursor.used_height < foot - 0.01 {
@@ -285,6 +305,12 @@ impl Live {
                 _ => true,
             }
         });
+        if let Some(used) = whole.and_then(|(item, _)| self.sinks(seats, item, cursor)) {
+            cursor.used_height = used;
+            (cursor.pending_spacing, cursor.exact_spacing) = (0., None);
+            // The block can still leave the column. One without any has no foot.
+            under = (cursor.blocks_in_col > 0).then_some(origin + used);
+        }
         if let Some(foot) = under {
             self.sheet.space.under.insert((page, self.sheet.band, column as u32), foot);
         }
