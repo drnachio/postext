@@ -6,12 +6,18 @@ use super::{
 };
 use crate::{
     Block, BlockId, BlockKind, CancellationToken, Diagnostic, ExportOptions, Inline, Manuscript, Parser, Result, Stage,
-    markup::{Attributes, ListKind, Text},
+    layout::Outline,
+    markup::{Attributes, ListKind, Span, Text},
     runtime::Job,
+    vdt::GeneratedKind,
 };
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::{
+    borrow::Cow,
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+    sync::Arc,
+};
 
 fn metadata(v: &Value, lang: &str) -> Option<String> {
     match v {
@@ -43,8 +49,11 @@ impl Manuscript<'_> {
         let lang =
             if meta.language.is_empty() { cfg["locale"].as_str().unwrap_or(document.locale()) } else { &meta.language };
         let (settings, diagnostics) = options.braille.resolve(&cfg["braille"], lang);
+        let styles = document.resolved_styles()?;
+        let printed = self.outline.printing_citations(document, &self.chapters, &styles, job.cancel)?;
         let mut writer = Writer {
             book: self,
+            outline: printed.as_ref().unwrap_or(&self.outline),
             settings,
             diagnostics,
             pager: Pager::new(settings, options.max_bytes),
@@ -54,7 +63,6 @@ impl Manuscript<'_> {
             macros: crate::math::Macros::from_settings(&cfg["math"]["macros"]),
             chapter: 0,
             last: Last::Other,
-            brief: false,
             counters: Vec::new(),
             order: Vec::new(),
             notes: BTreeMap::new(),
@@ -89,14 +97,27 @@ impl Manuscript<'_> {
             writer.notes.clear();
             writer.last = Last::Other;
             writer.counters.clear();
-            let mut defs = BTreeMap::new();
+            let mut defs = BTreeMap::<Arc<str>, Cow<'_, Text>>::new();
             for (index, b) in chapter.blocks().enumerate() {
                 job.cancel.check()?;
+                let id = BlockId { chapter: c, index };
+                writer.works(id, true);
                 if let Some(key) = &b.footnote {
-                    defs.entry(key.clone()).or_insert(b);
-                    continue;
+                    defs.entry(key.clone()).or_insert_with(|| writer.text(id, &b.text));
+                } else {
+                    // A note of the style of the citations.
+                    for (span, _) in
+                        b.text.spans.iter().enumerate().filter(|(_, s)| matches!(s.role, Inline::Citation(_)))
+                    {
+                        if let Some((_, Some(note))) = writer.outline.cited(id, span)
+                            && let GeneratedKind::CitationNote(key) = &note.kind
+                        {
+                            defs.insert(key.clone(), Cow::Owned(note.text.generated()));
+                        }
+                    }
+                    writer.block(b, id);
                 }
-                writer.block(b, BlockId { chapter: c, index });
+                writer.works(id, false);
                 writer.pager.check()?;
             }
             if !writer.order.is_empty() {
@@ -109,7 +130,7 @@ impl Manuscript<'_> {
                 while i < writer.order.len() {
                     job.cancel.check()?;
                     if let Some(def) = defs.get(&writer.order[i]) {
-                        let text = writer.spans(&def.text, &format!("({}) ", i + 1));
+                        let text = writer.spans(def, &format!("({}) ", i + 1));
                         writer.pager.block(&text, 1, 3);
                     }
                     i += 1;
@@ -138,8 +159,40 @@ enum Last {
     Quote,
     List,
 }
+/// The parentheses of the raised numbers of a citation. Braille sets them on
+/// the line, where one would join a number before it. The call of a note is
+/// written in the same way.
+#[derive(Default)]
+struct Raised(Option<(bool, Range<usize>)>);
+impl Raised {
+    /// What stands before a run of the text, or after the last one.
+    fn before(&mut self, run: Option<(&Span, &str)>) -> &'static str {
+        // The runs of one citation replace one range of the source.
+        let next = run.and_then(|(span, value)| {
+            let raised = matches!(&span.role, Inline::Mark(name) if name.as_ref() == "sup");
+            let source = span.replacement.clone().filter(|_| raised)?;
+            Some((value.starts_with(char::is_numeric), source))
+        });
+        let open = |v: &Option<(bool, _)>| v.as_ref().is_some_and(|v| v.0);
+        if let (Some((_, a)), Some((_, b))) = (&self.0, &next)
+            && a == b
+        {
+            return "";
+        }
+        let marks = match (open(&self.0), open(&next)) {
+            (true, true) => ")(",
+            (true, false) => ")",
+            (false, true) => "(",
+            (false, false) => "",
+        };
+        self.0 = next;
+        marks
+    }
+}
 struct Writer<'a> {
     book: &'a Manuscript<'a>,
+    /// The outline of the book, with its citations as the print has them.
+    outline: &'a Outline,
     chapter: usize,
     settings: Settings,
     pager: Pager,
@@ -152,10 +205,8 @@ struct Writer<'a> {
     notes: BTreeMap<Arc<str>, usize>,
     counters: Vec<Option<u64>>,
     last: Last,
-    /// Within a heading, a caption, a title of a box or a cell of a table.
-    brief: bool,
 }
-impl Writer<'_> {
+impl<'a> Writer<'a> {
     fn warn(&mut self, code: &'static str, message: String) {
         if self.warned.insert(message.clone()) {
             self.diagnostics.push(Diagnostic::warning(code, message))
@@ -199,7 +250,7 @@ impl Writer<'_> {
         if let Some(s) = attrs.get("text").filter(|s| !s.is_empty()) {
             return s.clone();
         }
-        let outline = &self.book.outline;
+        let outline = self.outline;
         if let Some(s) = outline.resource_key(key).and_then(|k| outline.resources.get(k)) {
             return s.reference(attrs);
         }
@@ -210,44 +261,94 @@ impl Writer<'_> {
         }
         outline.reference_text(key, attrs, |_| None).unwrap_or_default()
     }
+    /// The text of a block with its citations as they are printed.
+    fn text(&self, id: BlockId, text: &'a Text) -> Cow<'a, Text> {
+        self.outline.with_citations(id, text).map_or(Cow::Borrowed(text), Cow::Owned)
+    }
     fn spans(&mut self, text: &Text, prefix: &str) -> String {
         let mut words = Words::default();
         if !prefix.is_empty() {
             words.plain(prefix)
         }
+        self.append(&mut words, text);
+        self.translator.words(&mut words, self.settings.grade)
+    }
+    /// The number of a note, given at its first call.
+    fn call(&mut self, id: &Arc<str>) -> String {
+        let number = *self.notes.entry(id.clone()).or_insert_with(|| {
+            self.order.push(id.clone());
+            self.order.len()
+        });
+        format!("({number})")
+    }
+    fn append(&mut self, words: &mut Words, text: &Text) {
+        let mut raised = Raised::default();
         for (span, value) in text.runs() {
             let mark = &span.marks;
+            words.plain(raised.before(Some((span, value))));
             match &span.role {
                 Inline::Math(tex) => words.raw(&self.formula(tex)),
-                Inline::Footnote(id) => {
-                    let number = *self.notes.entry(id.clone()).or_insert_with(|| {
-                        self.order.push(id.clone());
-                        self.order.len()
-                    });
-                    words.plain(&format!("({number})"))
-                }
+                Inline::Footnote(id) => words.plain(&self.call(id)),
                 Inline::Reference(key) => words.text(&self.reference(key, &span.attrs), mark.bold, mark.italic),
-                // A citation of a heading, a caption or a cell stands as written.
-                Inline::Citation(source) if self.brief => words.text(source, mark.bold, mark.italic),
+                // One that nothing resolves stands as written.
+                Inline::Citation(source) => words.text(source, mark.bold, mark.italic),
                 Inline::Object(kind, _) if kind.as_ref() == "tab" => words.plain(" "),
                 _ => words.text(value, mark.bold, mark.italic),
             }
         }
-        self.translator.words(&mut words, self.settings.grade)
+        words.plain(raised.before(None));
     }
     fn snippet(&mut self, s: &str, prefix: &str) -> String {
-        self.brief = true;
-        let cells = self.spans(&Parser::snippet(s, self.book.document.config()), prefix);
-        self.brief = false;
-        cells
+        self.spans(&Parser::uncited(s, self.book.document.config()), prefix)
     }
-    fn block(&mut self, b: &Block, id: BlockId) {
+    /// The characters of a poem with its citations as they are printed.
+    fn poem(&mut self, text: &Text) -> String {
+        let mut raised = Raised::default();
+        let mut out = String::with_capacity(text.value.len());
+        for (span, value) in text.runs() {
+            out.push_str(raised.before(Some((span, value))));
+            match &span.role {
+                Inline::Citation(source) => out.push_str(source),
+                // The note of a citation. The marks of other notes are not written in verse.
+                Inline::Footnote(id) if id.starts_with("__cite-") => out.push_str(&self.call(id)),
+                _ => out.push_str(value),
+            }
+        }
+        out.push_str(raised.before(None));
+        out
+    }
+    /// The works listed before a block, or after the last one of a chapter.
+    fn works(&mut self, id: BlockId, before: bool) {
+        let list = self.outline.works(id, before);
+        if !list.is_empty() {
+            self.enter(Last::Other);
+        }
+        for work in list {
+            if work.kind == GeneratedKind::BibliographyHeading {
+                let title = self.translator.text(&work.text.value, self.settings.grade);
+                if !title.is_empty() {
+                    self.title_line(&title, 5);
+                }
+            } else {
+                self.enter(Last::List);
+                let text = self.spans(&work.text, "");
+                self.pager.block(&text, 1, 3);
+            }
+        }
+    }
+    /// A title from a cell, with a line of what follows it on its page.
+    fn title_line(&mut self, cells: &str, at: usize) {
+        let lines = wrap(cells, self.pager.width, at, at, self.settings.code);
+        self.pager.keep(lines.len() + 2);
+        self.pager.blank();
+        self.pager.lines(lines);
+    }
+    fn block(&mut self, b: &'a Block, id: BlockId) {
         match &b.kind {
             BlockKind::Heading(level) => {
-                let prefix = self.book.outline.prefixes.get(&id).map_or("", String::as_str);
-                self.brief = true;
-                let text = self.spans(self.book.outline.title(id, b), prefix);
-                self.brief = false;
+                let outline = self.outline;
+                let prefix = outline.prefixes.get(&id).map_or("", String::as_str);
+                let text = self.spans(&self.text(id, outline.title(id, b)), prefix);
                 if text.is_empty() {
                     return;
                 }
@@ -259,11 +360,7 @@ impl Writer<'_> {
                     self.pager.lines(lines);
                     self.pager.blank();
                 } else {
-                    let first = if *level == 2 { 5 } else { 7 };
-                    let lines = wrap(&text, self.pager.width, first, first, self.settings.code);
-                    self.pager.keep(lines.len() + 2);
-                    self.pager.blank();
-                    self.pager.lines(lines);
+                    self.title_line(&text, if *level == 2 { 5 } else { 7 });
                 }
             }
             // The ornament belongs to print. A blank line marks the break.
@@ -274,7 +371,7 @@ impl Writer<'_> {
             BlockKind::Paragraph if b.verse => {
                 self.enter(Last::Other);
                 self.pager.blank();
-                for line in b.text.value.split('\n') {
+                for line in self.poem(&self.text(id, &b.text)).split('\n') {
                     let text = self.translator.text(line, self.settings.grade);
                     if !text.is_empty() {
                         self.pager.block(&text, 1, 3)
@@ -285,7 +382,7 @@ impl Writer<'_> {
             BlockKind::Paragraph | BlockKind::Quote => {
                 let quote = b.kind == BlockKind::Quote;
                 self.enter(if quote { Last::Quote } else { Last::Other });
-                let text = self.spans(&b.text, "");
+                let text = self.spans(&self.text(id, &b.text), "");
                 self.pager.block(&text, 3, if quote { 3 } else { 1 });
             }
             BlockKind::ListItem(kind, depth, start) => {
@@ -303,7 +400,7 @@ impl Writer<'_> {
                     ListKind::Task(checked) => self.translator.text(if *checked { "[x]" } else { "[ ]" }, grade),
                     ListKind::Bullet => self.translator.table.value("bullet").to_owned(),
                 };
-                let body = self.spans(&b.text, "");
+                let body = self.spans(&self.text(id, &b.text), "");
                 let indent = 2 * depth - 1;
                 self.pager.block(&format!("{mark}{BLANK}{body}"), indent, indent + 2);
             }
@@ -346,7 +443,7 @@ impl Writer<'_> {
                     self.enter(Last::Other);
                     self.pager.blank()
                 }
-                "pagebreak" | "columnbreak" | "numbering" | "terms" | "bank" => (),
+                "pagebreak" | "columnbreak" | "numbering" | "terms" | "bank" | "references" | "bibliography" => (),
                 _ => self
                     .warn("braille.skipped", format!("The \x60:::{name}\x60 block is left out of the braille edition")),
             },
@@ -356,17 +453,28 @@ impl Writer<'_> {
     fn resource(&mut self, b: &Block, key: &str) {
         let Some(resource) = self.book.document.block_resource(b) else { return };
         let label = self
-            .book
             .outline
             .resources
             .get(key)
-            .filter(|_| self.book.outline.targets.get(key).is_some_and(|t| !t.number.is_empty()))
+            .filter(|_| self.outline.targets.get(key).is_some_and(|t| !t.number.is_empty()))
             .map(|r| r.reference(&Attributes::from([("style".into(), "full".into())])))
             .unwrap_or_default();
         let caption =
             [&label, raw(&resource["caption"])].into_iter().filter(|s| !s.is_empty()).collect::<Vec<&str>>().join(": ");
+        // Its citations as printed, or as written where nothing resolves them.
+        let cited = self.outline.cited_caption(key).map(Cow::Borrowed).or_else(|| {
+            let text = raw(&resource["caption"]);
+            let text = text.contains('@').then(|| Parser::snippet(text, self.book.document.config()))?;
+            text.spans.iter().any(|s| matches!(s.role, Inline::Citation(_))).then_some(Cow::Owned(text))
+        });
+        let head = if label.is_empty() { String::new() } else { format!("{label}: ") };
         self.enter(Last::Other);
         if resource["kind"] == "table" {
+            let caption = match cited {
+                Some(text) => self.spans(&text, &head),
+                None if caption.is_empty() => String::new(),
+                None => self.snippet(&caption, ""),
+            };
             self.table(&resource["table"]["model"], &caption);
             return;
         }
@@ -376,7 +484,17 @@ impl Writer<'_> {
             return;
         }
         let t = self.translator.table;
-        let cells = self.snippet(&words, "");
+        let cells = if let Some(text) = cited {
+            let mut words = Words::default();
+            words.plain(&head);
+            self.append(&mut words, &text);
+            if !alt.trim().is_empty() {
+                self.append(&mut words, &Parser::uncited(&format!(". {alt}"), self.book.document.config()));
+            }
+            self.translator.words(&mut words, self.settings.grade)
+        } else {
+            self.snippet(&words, "")
+        };
         self.pager.blank();
         self.pager.block(&format!("{}{cells}{}", t.value("noteOpen"), t.value("noteClose")), 7, 5);
         self.pager.blank();
@@ -390,8 +508,7 @@ impl Writer<'_> {
         let heads = n.checked_sub(1).and_then(|n| rows.get(n)).and_then(Value::as_array);
         self.pager.blank();
         if !caption.is_empty() {
-            let text = self.snippet(caption, "");
-            self.pager.block(&text, 5, 5);
+            self.pager.block(caption, 5, 5);
         }
         for row in rows.iter().skip(n).filter_map(Value::as_array) {
             for (i, c) in row.iter().filter(|c| c["hiddenBy"].is_null() || c["hiddenBy"] == false).enumerate() {

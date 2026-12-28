@@ -748,7 +748,8 @@ impl Reader<'_, '_> {
                         if let Some((role, attrs)) = cross_reference(token) {
                             self.object("\u{2063}", at..at + units(token), role, f, attrs);
                             size = Some(token.len());
-                        } else if !matches!(before, Some('@' | ']' | '-'))
+                        } else if self.opts.cites
+                            && !matches!(before, Some('@' | ']' | '-'))
                             && let Some(key) = crate::citations::key(&tail[1..])
                         {
                             let mut end = key.len() + 1;
@@ -956,7 +957,8 @@ impl Reader<'_, '_> {
             };
             self.scan(text, at + 1, &crossing::linked(f, url), depth + 1);
             return Some(end + 1 + stop);
-        } else if !self.opts.balloon
+        } else if self.opts.cites
+            && !self.opts.balloon
             && text.contains('@')
             && text.split(';').all(|part| crate::citations::cluster_item(part.trim()).is_some())
         {

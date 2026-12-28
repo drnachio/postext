@@ -6,13 +6,14 @@ import { resolveBrailleConfig } from '../defaults/output/braille.js';
 import { extractFrontmatter, metadataText } from '../parse/frontmatter.js';
 import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
 import type { ContentBlock } from '../parse/types.js';
-import { resolveAllConfig } from '../pipeline/config.js';
+import { resolveAllConfig, resolvedLocale } from '../pipeline/config.js';
 import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
 import type { Resource } from '../types.js';
 import { buildTree } from '../word/semantic/blocks.js';
 import { parseChapter } from '../word/semantic/chapter.js';
 import { bookNumbers } from '../word/semantic/engineNumbers.js';
 import { brailleAscii } from './cells.js';
+import { printedCitations } from './citations.js';
 import { CODE_TABLES } from './codes.js';
 import type { BrailleContext } from './context.js';
 import { spanFormulas } from './inline.js';
@@ -30,12 +31,24 @@ export function brfOf(pages: readonly (readonly string[])[]): string {
   return pages.map((lines) => lines.map((l) => brailleAscii(l).replace(/ +$/, '')).join('\r\n') + '\r\n\f').join('');
 }
 
+/** A character as a warning names it: itself, or its code when it shows
+ *  nothing. One that prints nothing (a variation selector, a direction
+ *  mark) has no name: leaving it out loses nothing. */
+function shownCharacter(ch: string): string | undefined {
+  if (/\p{Default_Ignorable_Code_Point}/u.test(ch)) return undefined;
+  if (!/[\p{Cc}\p{Co}\p{Cs}\p{Z}\u2800\ufff9-\ufffb]/u.test(ch)) return `"${ch}"`;
+  return `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
 /** Counts of the characters each warning names, reported once a book. */
 function tally(): { add(ch: string): void; text(): string; size: number } {
   const seen = new Map<string, number>();
   return {
-    add: (ch) => seen.set(ch, (seen.get(ch) ?? 0) + 1),
-    text: () => [...seen].slice(0, 12).map(([ch, n]) => `"${ch}" ×${n}`).join(', ') + (seen.size > 12 ? ', …' : ''),
+    add: (ch) => {
+      const name = shownCharacter(ch);
+      if (name) seen.set(name, (seen.get(name) ?? 0) + 1);
+    },
+    text: () => [...seen].slice(0, 12).map(([name, n]) => `${name} ×${n}`).join(', ') + (seen.size > 12 ? ', …' : ''),
     get size() {
       return seen.size;
     },
@@ -66,7 +79,7 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
 
   const resolved = resolveAllConfig(config);
   const parseOptions = codeParseOptions(resolved) ?? {};
-  const parsed = options.chapters.map((c) => parseChapter(c, parseOptions));
+  let parsed = options.chapters.map((c) => parseChapter(c, parseOptions));
   const resources: Resource[] = [...(options.resources ?? [])];
   // The pipe tables of GitHub-flavoured Markdown carry their resource.
   for (const pc of parsed) {
@@ -75,6 +88,11 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
       if (gfm?.construct === 'table' && !resources.some((r) => r.id === gfm.resource.id)) resources.push(gfm.resource);
     }
   }
+  // The citations and the lists of works as the print writes them (#2797).
+  // A book that names no language is in the one asked for.
+  const named = config.locale?.trim() || config.bodyText?.hyphenation?.locale?.trim();
+  const cited = await printedCitations(parsed, resolved, resources, named ? resolvedLocale(resolved) : lang);
+  if (cited) parsed = parsed.map((pc, i) => ({ ...pc, blocks: cited.chapters[i]! }));
   const numbers = bookNumbers(parsed, config, resolved, resources);
 
   // Every formula, written before the pages are set.
@@ -105,6 +123,7 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   const ctx: BrailleContext = {
     settings, table, translate, pager, math, numbers, resolved,
     resources: new Map(resources.map((r) => [r.id, r])), resourceList: resources, headingTitles,
+    citedCaptions: cited?.captions ?? new Map(),
     chapter: { index: 0, headingNumbers: [], notes: new Map(), defs: new Map() },
     warn,
   };

@@ -87,6 +87,21 @@ impl Outline {
         super::cited::entries(styles, self.citation_pages.as_ref().map_or(0, |c| c.label_width))
     }
 
+    /// A text of the edition with its citations as they are printed, when it
+    /// has any.
+    #[cfg(feature = "csl")]
+    pub(crate) fn with_citations(&self, id: BlockId, text: &Text) -> Option<Text> {
+        let changes = self.citation_pages.as_ref()?.changes.get(&id)?;
+        Some(text.decorated("", &Default::default(), None, None, Some(changes)))
+    }
+
+    /// The caption of a resource with its citations as they are printed,
+    /// when it has any.
+    #[cfg(feature = "csl")]
+    pub(crate) fn cited_caption(&self, key: &str) -> Option<&Text> {
+        self.citation_pages.as_ref()?.captions.get(key)
+    }
+
     /// What stands for the citation in one run of a block, and the note that
     /// it calls.
     #[cfg(feature = "csl")]

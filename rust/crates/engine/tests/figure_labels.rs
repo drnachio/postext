@@ -6,7 +6,7 @@ mod pages;
 
 use postext_compress::unzip;
 use postext_engine::{
-    Alignment, Edit, Format, Snapshot,
+    Alignment, Edit, Format, Reflow, Snapshot,
     interactive::Target,
     quality::LabelConcern,
     vdt::{Object, PictureLabel},
@@ -267,4 +267,44 @@ fn a_label_follows_the_number_and_the_page_of_what_it_names() {
         seen.push(labels(&view)[1].reading());
     }
     assert!(seen[0].contains("3") && seen[0] != seen[1] && seen[0] == seen[2], "{seen:?}");
+}
+
+/// A page that is made again after an edit takes the labels of the page
+/// before, also when the text moves the picture down.
+#[test]
+fn a_sheet_made_again_keeps_the_labels_of_its_pictures() {
+    let engine = pages::engine();
+    let at = |to: &str, edge: &str| json!({"anchor":{"to":to,"edge":edge},"offset":{"y":pages::px(10.)}});
+    for moves in [false, true] {
+        let (key, map_at) = if moves {
+            (json!({"height":"auto","placement":at("container", "top-left")}), at("#key", "below"))
+        } else {
+            (json!({"height":pages::px(200.),"placement":at("#map", "below")}), at("container", "top-left"))
+        };
+        let mut frames =
+            json!([{"name":"map","width":pages::px(300.),"height":pages::px(200.),"placement":map_at}, key]);
+        frames[1]["name"] = "key".into();
+        frames[1]["width"] = pages::px(300.);
+        let over = json!({"labelStyles": styles(), "pageTemplates": [{"id":"p","area":"trim","frames":frames}]});
+        let page = "::::page{template=p}\n:::figure{resource=\"map\" slot=\"map\"}\n::label[Town]{at=\"coast\"}\n:::\n\n\
+            :::frame{slot=key}\nWords to know.\n:::\n::::\n";
+        let text = [page; 3].join("\n");
+        let mut session = engine.session(pages::document(&text, over, &[map()])).unwrap();
+        let mut view = session.compose().unwrap();
+        assert_eq!(view.page_count(), 3);
+        let top = |view: &Snapshot| view.page(0).unwrap().composed.as_ref().unwrap().frame("map").unwrap().rect.y;
+        let (first, place) = (labels(&view), top(&view));
+        let start = text.find(" to know").unwrap();
+        let long = format!(" that say more. {}", pages::STORY);
+        for (old, new) in [("", long.as_str()), (long.as_str(), "")] {
+            let change = session.edit(Edit::new(&view, 0, start..start + old.len(), new)).unwrap();
+            view = change.snapshot;
+            let fresh = engine.compose(view.document()).unwrap();
+            assert!(view.pages().eq(fresh.pages()), "{moves} {new}");
+            assert_eq!(view.diagnostics(), fresh.diagnostics(), "{moves} {new}");
+            assert_eq!((change.reflow, view.statistics().measured), (Reflow::Region, 1), "{moves} {new}");
+            assert_eq!(labels(&view), first, "{moves} {new}");
+            assert_eq!(top(&view) == place, !moves || new.is_empty(), "{moves} {new}");
+        }
+    }
 }

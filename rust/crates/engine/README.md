@@ -2410,7 +2410,9 @@ Embosser pages include a final number row. BRF uses CR LF and a final form
 feed per page. PEF preserves six-dot Unicode rows and duplex settings.
 Only the supported UEB standing-alone wordsigns are contracted. Spanish
 and French use uncontracted text. Requesting grade 2 in these codes issues
-a warning. Check the diagnostics and arrange transcriber review before
+a warning. Citations have the labels of the printed page, with a raised
+number between parentheses, and the list of works stands where the print
+sets it. Check the diagnostics and arrange transcriber review before
 distributing an accessible edition.
 
 The `math` module is also available without publication features.

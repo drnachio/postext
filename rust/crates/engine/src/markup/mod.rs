@@ -88,6 +88,8 @@ struct Options<'a> {
     /// Read `[^id]` as the call of a note. A caption, a cell, a label and the
     /// words of a design keep it as written.
     calls: bool,
+    /// Read `[@key]` and `@key` as citations.
+    cites: bool,
     /// Whether the text being read is an exercise's own, where `[[…]]` is a gap.
     exercise: std::cell::Cell<bool>,
     config: &'a Value,
@@ -128,6 +130,7 @@ impl<'a> Options<'a> {
             icons: false,
             prices: false,
             calls: true,
+            cites: true,
             config,
             links: Links::new(),
             exercise: Default::default(),
@@ -172,6 +175,16 @@ impl Parser {
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
         inline::read_snippet(&mut item, raw, &Options::snippet(config));
+        item.text.mark_escapes(raw);
+        item.text
+    }
+
+    /// The words of a snippet where a citation is text as it is written, with
+    /// its emphasis: a cell or the title of a box.
+    #[cfg(feature = "publication")]
+    pub(crate) fn uncited(raw: &str, config: &Value) -> Text {
+        let mut item = Block::new(BlockKind::Paragraph, Offset::default());
+        inline::read_snippet(&mut item, raw, &Options { cites: false, ..Options::snippet(config) });
         item.text.mark_escapes(raw);
         item.text
     }

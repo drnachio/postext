@@ -12721,13 +12721,13 @@ Status: accepted (2026-12-27), #2791. Adds to ADR 431, and changes ADR 048 on fa
 - In the facsimile each text of the opening of a part has a box where the page prints it. A text box is never narrower than its words.
 - In the map that brings edits back, the title of a part leads to its fence, and the sides of a match to their items. Answer keys, word
   banks and second copies of a title lead nowhere, because an edit there has no single place.
-- In braille a text without cells keeps its line. A citation in a heading, a caption, a box title or a cell is written as in the source.
+- In braille a text without cells keeps its line. A citation in a box title or a cell is written as in the source.
   The command writes the date of the day in a PEF file, and the library reads no clock.
 
 **Not copied.** 1.x prints tables, diagrams and links as source in Word, loses vertical designs and writes frames across the spine twice. In
 braille it counts from 1 in a book that continues a longer one, and writes nothing for a reference to a heading or a formula.
 
-**The same in both, and not solved.** Braille leaves out citations in running text and the list of references.
+**Changed later.** Braille left out citations in running text and the list of references in both. ADR 474 writes them.
 
 **Checked.** Each book compared comes back from Word unchanged, except two facsimiles over the size limits of the reader. 351 of 400 braille
 files have the bytes of 1.x, and 194 of 218 in other editions.
@@ -13026,3 +13026,34 @@ None of these changes where a line ends.
 - 503 public chapters and 1,450 random documents without the attribute give the same bytes as before.
 - After random edits, a document always has the pages of a new composition.
 - The text taken from 150 PDF files has no given hyphen in it. Only text that runs off the page is lost, and 1.x loses the same.
+
+## 474. Braille has the citations and the list of works of the printed book
+
+Status: accepted (2026-12-28), #2797. Changes ADR 464, which left them out.
+
+- A citation in braille has the label that the print shows. Each engine takes it from its own citation processor, in the same pass that prepares the page. There is no second implementation.
+- This applies to body text, quotes, lists, verse, notes and captions. A citation in a box title or a cell stays as written, with its emphasis. A key that no work has stays as in the source, as in the print.
+- The citation of a note style is a note of the chapter, with a number in the text and its words at the end of the chapter.
+- The list of works stands where the print sets it, with its title and its entries in the printed order. The title is a heading at cell 5. Each entry starts at cell 1 and continues at cell 3.
+- A raised citation number goes between parentheses, like the call of a note. Braille writes it on the line, where it would join a number before it.
+- The warning about characters without a sign never shows an empty name. A character that shows nothing is named by its code, such as `U+E1A9`. A character that prints nothing, such as a direction mark, is not counted.
+
+**1.x changed too.** Both engines left the citations out, so both were corrected. The command and the Sandbox now load the citation engine for a braille edition.
+
+**The native print changed in one case.** A book whose last chapter has no text lost its list of works. The list now stands after the last text of the book. 1.x opens a page for it.
+
+**Still different.**
+
+- 1.x prints a citation in a heading as it is written, and the native engine prints its label. Each braille edition follows its own print.
+- The two processors do not write every label in the same way. Examples are an author repeated in one citation, the names of a narrative citation, ranges of numbers, and the punctuation of the GB/T 7714 notes. Braille shows the same differences.
+- The native print of a cell shows the asterisks of the emphasis inside a citation. Braille and 1.x write the emphasis.
+
+**The same in both, and not solved.** The words of a chip are lost in braille. The calls of the author's own notes in verse, and the note of a resource, are not written.
+
+**Checked.**
+
+- 546 Cookbook books without citations, and the 11 showcase books, give the same bytes as before in BRF and PEF, in both engines.
+- In 31 of the 42 books with citations, both engines write the same file. The differences read in the other 11 are references to headings and equations, table numbers and formulas.
+- The braille of those 42 books was turned back to text and compared with the printed PDF. No printed label is missing.
+- 21 cases are stored with the pages and the warnings of 1.x in `braille-citations.json`. The script beside it writes them.
+- 550 random documents in 22 styles and 12 languages were written by both engines. 196 are the same. 377 were also compared with the PDF of each engine, and the braille follows the print in both.

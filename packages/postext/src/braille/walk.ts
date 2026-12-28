@@ -5,14 +5,17 @@
 // formulas 5-7, boxes between box lines, transcriber's notes 7-5 for what
 // has no text of its own (a picture), and tables in the listed format.
 
+import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
 import type { ContentBlock } from '../parse/types.js';
 import type { Resource } from '../types.js';
 import type { Node } from '../word/semantic/blocks.js';
 import { BLANK, cell } from './cells.js';
+import { citedCaption } from './citations.js';
 import type { BrailleContext } from './context.js';
-import { snippetCells, spansCells } from './inline.js';
+import { noteNumber, snippetCells, spansCells } from './inline.js';
 import { formulaKey } from './math.js';
 import { translateText } from './translate.js';
+import { BIBLIOGRAPHY_STYLE_ID, CITATION_NOTE_PREFIX } from '../pipeline/references/citations.js';
 import { resourceRefLabel } from '../word/semantic/engineNumbers.js';
 
 type Kind = 'list' | 'quote' | 'other';
@@ -57,8 +60,27 @@ export class BrailleWalk {
       pager.blank();
       return;
     }
+    if (b.containerAttrs?.style === BIBLIOGRAPHY_STYLE_ID) return this.works(children);
     // Parts, exercises, columns, composed pages: their content in order.
     this.nodes(children);
+  }
+
+  /** A list of works: its title as a cell-5 heading, each work at cell 1
+   *  with its runovers at cell 3, its label before it. */
+  private works(children: readonly Node[]): void {
+    const { ctx } = this;
+    this.enter('other');
+    for (const n of children) {
+      if (!('block' in n)) continue;
+      const b = n.block;
+      if (b.bibEntry === undefined) {
+        const title = translateText(b.text, ctx.translate);
+        if (title) this.titleLine(title, 5);
+        continue;
+      }
+      this.enter('list');
+      ctx.pager.block(spansCells(ctx, b.spans), 1, 3);
+    }
   }
 
   block(b: ContentBlock): void {
@@ -129,11 +151,16 @@ export class BrailleWalk {
       for (const l of lines) pager.push(l);
       pager.blank();
     } else {
-      const at = level === 2 ? 5 : 7;
-      pager.keep(pager.measure(cells, at, at) + 2);
-      pager.blank();
-      pager.block(cells, at, at);
+      this.titleLine(cells, level === 2 ? 5 : 7);
     }
+  }
+
+  /** A title from cell `at`, with a line of what follows it on its page. */
+  private titleLine(cells: string, at: number): void {
+    const { pager } = this.ctx;
+    pager.keep(pager.measure(cells, at, at) + 2);
+    pager.blank();
+    pager.block(cells, at, at);
   }
 
   private blocksIndex: Map<ContentBlock, number> | undefined;
@@ -148,7 +175,11 @@ export class BrailleWalk {
     const { ctx } = this;
     this.enter('other');
     ctx.pager.blank();
-    for (const line of b.text.split('\n')) {
+    // The number of the note a note style sets a citation in (#2797).
+    const text = b.spans.some((s) => s.footnote?.id.startsWith(CITATION_NOTE_PREFIX))
+      ? b.spans.map((s) => (s.footnote?.id.startsWith(CITATION_NOTE_PREFIX) ? `(${noteNumber(ctx, s.footnote.id)})` : s.text)).join('')
+      : b.text;
+    for (const line of text.split('\n')) {
       const cells = translateText(line.replace(/\t/g, ' '), ctx.translate);
       if (cells) ctx.pager.block(cells, 1, 3);
     }
@@ -183,14 +214,19 @@ export class BrailleWalk {
     if (!r) return;
     const label = ctx.numbers.resources[r.id]?.number ? resourceRefLabel({ resourceId: r.id, style: 'full' }, ctx.numbers, ctx.resourceList, ctx.resolved) : '';
     const caption = [label, r.caption ?? ''].filter(Boolean).join(': ');
+    const cited = ctx.citedCaptions.get(r.id) ?? citedCaption(r.caption);
     this.enter('other');
-    if (r.kind === 'table' && r.table) return this.table(r, caption);
+    if (r.kind === 'table' && r.table) {
+      return this.table(r, cited ? spansCells(ctx, cited, label && `${label}: `) : caption && snippetCells(ctx, caption));
+    }
     // A picture: its caption and description in a transcriber's note.
     const words = [caption, r.altText ?? ''].filter((t) => t.trim()).join('. ');
     if (!words) return;
     const { table } = ctx;
     ctx.pager.blank();
-    ctx.pager.block(table.noteOpen + snippetCells(ctx, words) + table.noteClose, 7, 5);
+    const alt = r.altText?.trim() ? parseInlineSnippetSpans(`. ${r.altText}`) : [];
+    const cells = cited ? spansCells(ctx, [...cited, ...alt], label && `${label}: `) : snippetCells(ctx, words);
+    ctx.pager.block(table.noteOpen + cells + table.noteClose, 7, 5);
     ctx.pager.blank();
   }
 
@@ -203,7 +239,7 @@ export class BrailleWalk {
     const heads = model.headerRowCount ?? (model.rows[0]?.every((c) => c.isHeader) ? 1 : 0);
     const header = heads > 0 ? model.rows[heads - 1]!.map((c) => c.content) : [];
     pager.blank();
-    if (caption) pager.block(snippetCells(ctx, caption), 5, 5);
+    if (caption) pager.block(caption, 5, 5);
     for (const row of model.rows.slice(heads)) {
       const cells = row.filter((c) => !c.hiddenBy);
       if (cells.length === 0) continue;

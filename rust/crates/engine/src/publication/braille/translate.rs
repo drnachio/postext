@@ -5,7 +5,7 @@ use super::{
 use crate::Diagnostic;
 use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
-use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
 
 /// A text run with its original emphasis, or pre-transcribed six-dot cells.
 #[derive(Clone, Copy, Debug)]
@@ -62,6 +62,21 @@ pub fn translate_pieces(pieces: &[Piece<'_>], code: Code, grade: Grade) -> Trans
     Translation { cells, diagnostics }
 }
 
+/// The characters of `Default_Ignorable_Code_Point`: a variation selector,
+/// a direction mark, a filler.
+fn ignorable(c: char) -> bool {
+    matches!(u32::from(c), 0xad | 0x34f | 0x61c | 0x115f..=0x1160 | 0x17b4..=0x17b5 | 0x180b..=0x180f | 0x200b..=0x200f
+        | 0x202a..=0x202e | 0x2060..=0x206f | 0x3164 | 0xfe00..=0xfe0f | 0xfeff | 0xffa0 | 0xfff0..=0xfff8
+        | 0x1bca0..=0x1bca3 | 0x1d173..=0x1d17a | 0xe0000..=0xe0fff)
+}
+/// Whether a character shows nothing in a message, which gives its code.
+fn blank(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{2800}' | '\u{fff9}'..='\u{fffb}')
+        || matches!(c.general_category(), GeneralCategory::PrivateUse)
+        || c.general_category_group() == GeneralCategoryGroup::Separator
+}
+
 #[derive(Default)]
 struct Tally {
     counts: Vec<(char, usize)>,
@@ -69,6 +84,10 @@ struct Tally {
 }
 impl Tally {
     fn add(&mut self, c: char) {
+        // One that prints nothing is no loss.
+        if ignorable(c) {
+            return;
+        }
         if let Some((_, n)) = self.counts.iter_mut().find(|(seen, _)| *seen == c) {
             *n += 1;
         } else if self.counts.len() < 12 {
@@ -81,7 +100,14 @@ impl Tally {
         if self.counts.is_empty() {
             return;
         }
-        text.push_str(&self.counts.iter().map(|(c, n)| format!("\"{c}\" ×{n}")).collect::<Vec<_>>().join(", "));
+        text.push_str(
+            &self
+                .counts
+                .iter()
+                .map(|(c, n)| if blank(*c) { format!("U+{:04X} ×{n}", u32::from(*c)) } else { format!("\"{c}\" ×{n}") })
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
         if self.more {
             text.push_str(", …")
         }

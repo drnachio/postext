@@ -33,21 +33,35 @@ pub(in crate::layout) fn region(
     super::rejoin::attempt(old, id, measured, job)
 }
 
+/// The words on a picture are set after the page, from the corner of the
+/// picture and for its size. The page made again takes them from the page
+/// before if each picture with words is the same, here or further up or down.
+fn labelled(before: &Page, mut page: Page) -> Option<Page> {
+    let image = |f: &crate::vdt::Fragment| match f.object.as_deref() {
+        Some(Object::Image(image)) => Some(image.clone()),
+        _ => None,
+    };
+    for (i, prior) in before.fragments.iter().enumerate() {
+        let Some(words) = image(prior).filter(|p| p.labels.is_some()) else { continue };
+        let now = page.fragments.get(i)?;
+        let mut kept = image(now)?;
+        let place = std::mem::replace(&mut kept.bounds.y, words.bounds.y);
+        kept.labels = words.labels.clone();
+        if kept != words || now.transform != prior.transform {
+            return None;
+        }
+        kept.bounds.y = place;
+        Arc::make_mut(&mut page.fragments)[i].object = Some(Arc::new(Object::Image(kept)));
+    }
+    Some(page)
+}
+
 fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
     let &[loc] = old.locations(id) else { return Ok(None) };
     let Some(page) = old.page(loc.page) else { return Ok(None) };
     if let Some(sheet) = &page.composed {
-        // The words on a picture are set after the page. The sheet that is
-        // kept knows nothing of them.
-        let labelled =
-            |f: &crate::vdt::Fragment| matches!(f.object.as_deref(), Some(Object::Image(i)) if i.labels.is_some());
-        if page.fragments.iter().any(labelled) {
-            return Ok(None);
-        }
-        return match old.sheets.get(&sheet.first) {
-            Some(crate::layout::SheetPlan::Isolated(plan)) => plan.repeat(old, page, id, measured, job),
-            _ => Ok(None),
-        };
+        let Some(crate::layout::SheetPlan::Isolated(plan)) = old.sheets.get(&sheet.first) else { return Ok(None) };
+        return Ok(plan.repeat(old, page, id, measured, job)?.and_then(|new| labelled(page, new)));
     }
     let [column] = page.columns.as_ref() else { return Ok(None) };
     let Some(chapter) = old.chapter(id.chapter) else { return Ok(None) };

@@ -41,10 +41,19 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--labelled", action="store_true", help="put a label on the first picture of each page")
     parser.add_argument("--sizes", nargs="+", type=int, default=[100, 500, 1000, 5000])
     args = parser.parse_args()
     verify(args.out, args.out.name)
     source = next(line for line in traces(args.out / "inputs.ndjson") if json.loads(line)["key"] == "school-es")
+    if args.labelled:
+        request = json.loads(source)
+        request["resources"][0]["anchors"] = [{"id": "coins", "x": 0.5, "y": 0.5}]
+        plain = '::resource{id="foto-dinero" slot="dinero-fotos"}'
+        assert request["markdown"].count(plain) == 1
+        request["markdown"] = request["markdown"].replace(
+            plain, ':::figure{resource="foto-dinero" slot="dinero-fotos"}\n::label[Monedas]{at="coins"}\n:::')
+        source = json.dumps(request).encode()
     with args.dest.open("x") as file:
         for size in args.sizes:
             row = run(args.binary, source, size, args.smoke)

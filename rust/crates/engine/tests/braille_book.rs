@@ -57,7 +57,7 @@ fn a_citation_in_a_cell_stands_as_written() {
 fn a_heading_keeps_its_citation_and_a_note_after_a_key_is_no_locator() {
     let out = text("# See @ann [@bob]\n\nBy @ann [^1] or @ann [] here.\n\n[^1]: Note", json!({}));
     assert!(out.contains(",SEE @AANN .<@ABOB.>"), "{out}");
-    assert!(out.contains(",BY \"<#A\"> OR .<.> HERE4"), "{out}");
+    assert!(out.contains(",BY @AANN \"<#A\"> OR @AANN .<.> HERE4"), "{out}");
     assert!(out.contains("\"<#A\"> ,NOTE"), "{out}");
 }
 

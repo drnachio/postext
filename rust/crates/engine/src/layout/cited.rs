@@ -254,6 +254,8 @@ impl Outline {
             }
         }
         let mut next = 0;
+        // A last chapter without text has no place for the list.
+        let last = chapters.iter().rposition(|c| !c.is_empty());
         for (chapter, c) in chapters.iter().enumerate() {
             let mut active = Read::default();
             let continuous = matches!(foot["numbering"].as_str(), Some("document" | "book"));
@@ -365,7 +367,7 @@ impl Outline {
             let tail = if chapter_lists {
                 !active.listed && !active.here.is_empty()
             } else {
-                !ctx.placed() && chapter + 1 == chapters.len()
+                !ctx.placed() && Some(chapter) == last
             };
             if automatic
                 && tail

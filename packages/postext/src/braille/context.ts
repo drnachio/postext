@@ -1,6 +1,6 @@
 // What the braille walk reads as it writes (#1977).
 
-import type { ContentBlock } from '../parse/types.js';
+import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import type { Resource, ResolvedBrailleConfig } from '../types.js';
 import type { ResolvedConfig } from '../vdt.js';
 import type { BookNumbers } from '../word/semantic/engineNumbers.js';
@@ -30,6 +30,8 @@ export interface BrailleContext {
   resolved: ResolvedConfig;
   resources: Map<string, Resource>;
   resourceList: Resource[];
+  /** The captions that cite a work, their citations written out. */
+  citedCaptions: ReadonlyMap<string, InlineSpan[]>;
   /** A heading's title, by its `{#id}`, for references to it. */
   headingTitles: Map<string, string>;
   chapter: BrailleChapterState;

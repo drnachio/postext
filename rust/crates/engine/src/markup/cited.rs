@@ -145,6 +145,17 @@ impl Text {
         out.finish()
     }
 
+    /// The text of a note that a citation makes, all of it in the place of
+    /// the citation.
+    #[cfg(feature = "publication")]
+    pub(crate) fn generated(&self) -> Self {
+        let mut text = self.clone();
+        for span in Arc::make_mut(&mut text.spans) {
+            span.replacement = Some(0..0);
+        }
+        text
+    }
+
     pub(crate) fn bibliography(entry: &Entry, right: bool, rtl: bool) -> Self {
         let mut out = Builder::default();
         let marks = Marks::default();

@@ -2,11 +2,16 @@
 // formulas as a BRF file (North American Braille ASCII) or as PEF.
 
 import { extname } from 'node:path';
+import { setCitationEngineLoader } from 'postext';
 import { renderToBrf, brailleToPef, BRAILLE_CODES, BRAILLE_MATH_CODES, type BrailleConfig } from 'postext/braille';
 import { UsageError, type Options } from '../args';
 import type { Book, BookChapter } from '../input';
 import { byteLength, writeOut } from '../io';
 import type { Reporter } from '../log';
+
+// The citations and the list of works as the book's citation style prints
+// them: loaded when a book cites.
+setCitationEngineLoader(() => import('postext-citeproc/register'));
 
 export const BRAILLE_FORMATS = ['brf', 'pef'] as const;
 export type BrailleFormat = (typeof BRAILLE_FORMATS)[number];

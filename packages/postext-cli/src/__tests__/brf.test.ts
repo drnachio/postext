@@ -44,4 +44,16 @@ describe('postext brf', () => {
     expect(r.code).toBe(0);
     expect(readFileSync(join(dir, 'built.brf'), 'latin1')).toContain('APPLES4');
   }, 60_000);
+  it('writes the citations and the list of works of the print', () => {
+    const dir = book();
+    const works = '---\nreferences:\n  - {id: ann, type: book, title: Salt, issued: {year: 2020}, author: [{family: Ann, given: Mary}]}\n---\n';
+    writeFileSync(join(dir, 'cited.md'), `${works}One [@ann, p. 3].\n`);
+    const r = run(['brf', 'cited.md', '-o', 'cited.brf', '--offline', '--json'], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).not.toContain('braille.');
+    const brf = readFileSync(join(dir, 'cited.brf'), 'latin1');
+    expect(brf).toContain('  ,ONE "<,ANN1 #BJBJ1 P4 #C">4');
+    expect(brf).toContain('    ,REF');
+    expect(brf).toContain(',ANN1 ,M4 "<#BJBJ">4');
+  }, 60_000);
 });

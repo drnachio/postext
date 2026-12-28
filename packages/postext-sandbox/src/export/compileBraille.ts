@@ -2,7 +2,11 @@
 // `postext/braille` on braille pages of its `braille` settings, as BRF
 // (North American Braille ASCII) or PEF. Loaded only when asked for.
 
-import type { PostextConfig, Resource } from 'postext';
+import { setCitationEngineLoader, type PostextConfig, type Resource } from 'postext';
+
+// The citations and the list of works as the book's citation style prints
+// them: loaded when a book cites.
+setCitationEngineLoader(() => import('postext-citeproc/register'));
 
 export interface BrailleCompileInput {
   chapters: readonly { id: string; markdown: string }[];
