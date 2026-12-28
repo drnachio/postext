@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { youtubeUrl } from "@/i18n/locales";
+import { youtubeChannelUrl } from "@/i18n/locales";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReadingPreferences } from "@/components/reading/ReadingPreferences";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -55,7 +55,7 @@ export async function Navbar() {
             {t("github")}
           </a>
           <a
-            href={youtubeUrl(locale)}
+            href={youtubeChannelUrl(locale)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("youtubeAriaLabel")}

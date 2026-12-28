@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { youtubeChannelUrl } from "@/i18n/locales";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { Kicker } from "@/components/brand/Kicker";
@@ -9,6 +10,7 @@ const LINK = "inline-flex min-h-10 min-w-10 items-center font-sans text-sm text-
 /** The colophon: night, the three part colours along the head, the mark
  *  and the typefaces the site is set in. */
 export async function Footer() {
+  const locale = await getLocale();
   const t = await getTranslations("Footer");
   const nav = await getTranslations("Navbar");
 
@@ -61,7 +63,7 @@ export async function Footer() {
                   </a>
                 </li>
                 <li>
-                  <a href="https://www.youtube.com/@Postext" target="_blank" rel="noopener noreferrer" className={LINK}>
+                  <a href={youtubeChannelUrl(locale)} target="_blank" rel="noopener noreferrer" className={LINK}>
                     YouTube
                     <NewTabNote />
                   </a>

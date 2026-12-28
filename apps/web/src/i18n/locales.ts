@@ -19,7 +19,7 @@ export const LOCALE_INFO = {
 
 export type SiteLocale = keyof typeof LOCALE_INFO;
 
-/** Each locale's YouTube playlist, opened on its first video (the showreel)
+/** Each locale's YouTube playlist, opened on the showreel
  *  so the rest of the list plays on in the same language. Ids come from the
  *  motion-graphics repo's `youtube/playlist-<locale>.json`. */
 const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
@@ -64,7 +64,19 @@ export function mediaCut(video: MediaVideo, locale: string): MediaLang {
   return CDN_PENDING[video].includes(lang) ? "en" : lang;
 }
 
-/** The header's YouTube link for a route locale. */
+// Switch a language only after its dedicated channel has been verified.
+const YOUTUBE_CHANNELS: Partial<Record<MediaLang, string>> = {
+  en: "UCcHi3aoyQODhHdueLJv9G5Q",
+  es: "UCKtO18oHxP2LH498S6TNFgA",
+  pt: "UCxobZkX6eZTSW527iKiHijA",
+};
+
+export function youtubeChannelUrl(locale: string): string {
+  const id = YOUTUBE_CHANNELS[mediaLang(locale)];
+  return id ? `https://www.youtube.com/channel/${id}` : youtubeUrl(locale);
+}
+
+/** Keep the localized playlist available throughout a channel migration. */
 export function youtubeUrl(locale: string): string {
   const { video, list } = YOUTUBE_PLAYLIST[mediaLang(locale)];
   return `https://www.youtube.com/watch?v=${video}&list=${list}`;

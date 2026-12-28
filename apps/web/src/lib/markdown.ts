@@ -12,7 +12,8 @@ import { FEATURE_KEYS, featureDocPath } from '@/lib/featureDocs';
 import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundle';
 import { getVisibleRecipes, recipeHref, getAllRecipes, writeupFor } from '@/lib/cookbook/recipes';
 import { cookbookMarkdown, recipeMarkdown, COOKBOOK_PATH, cookbookLocale, recipeMarkdownUrl } from './markdown/cookbook';
-import { labelsFor, messagesFor, REPO_URL, YOUTUBE_URL } from './markdown/labels';
+import { youtubeChannelUrl } from '@/i18n/locales';
+import { labelsFor, messagesFor, REPO_URL } from './markdown/labels';
 import { markdownUrl } from './markdown/mdx';
 import { homeMarkdown, docMarkdown, LEGAL_PAGES, legalMarkdown, type LegalPage, accessibilityMarkdown, sandboxMarkdown, GLOSSARY_PATH, glossaryMarkdown, stripTags, docsList } from './markdown/pages';
 
@@ -125,7 +126,7 @@ export function llmsTxt(locale: string): string {
     `## ${labels.links}`,
     "",
     `- [GitHub](${REPO_URL}): ${labels.linkGithub}`,
-    `- [YouTube](${YOUTUBE_URL}): ${labels.linkYoutube}`,
+    `- [YouTube](${youtubeChannelUrl(locale)}): ${labels.linkYoutube}`,
     `- [${labels.sandbox}](${markdownUrl(locale, "/sandbox")}): ${labels.sandboxDesc}`,
     `- [${labels.agentSkills}](${SITE_URL}/.well-known/agent-skills/index.json): ${labels.agentSkillsDesc}`,
     `- [${labels.webmcp}](${markdownUrl(locale, "/docs/webmcp")}): ${labels.webmcpDesc}`,

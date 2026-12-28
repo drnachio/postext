@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { youtubeUrl } from "@/i18n/locales";
+import { youtubeChannelUrl } from "@/i18n/locales";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReadingPreferences } from "@/components/reading/ReadingPreferences";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -103,7 +103,7 @@ export function MobileMenu() {
               </li>
               <li>
                 <a
-                  href={youtubeUrl(locale)}
+                  href={youtubeChannelUrl(locale)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t("youtubeAriaLabel")}

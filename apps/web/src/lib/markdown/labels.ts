@@ -20,7 +20,6 @@ const MESSAGES: Record<string, Messages> = { en, es: es as Messages, ca: ca as M
 
 export const REPO_URL = "https://github.com/drnachio/postext";
 export const NPM_URL = "https://www.npmjs.com/package/postext";
-export const YOUTUBE_URL = "https://www.youtube.com/@Postext";
 
 export function messagesFor(locale: string): Messages {
   return MESSAGES[locale] ?? en;

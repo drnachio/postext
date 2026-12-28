@@ -2,7 +2,7 @@
 // transcripts, docs, home, legal pages, accessibility, Sandbox and glossary
 // (#1276: split out of markdown.ts).
 import { routing } from '@/i18n/routing';
-import { siteLocale } from '@/i18n/locales';
+import { siteLocale, youtubeChannelUrl } from '@/i18n/locales';
 import { glossarySections } from '@/lib/glossary/glossary';
 import { type DocMeta, getDocSource, getAllDocs } from '@/lib/docs';
 import { localizedUrl, SITE_URL } from '@/lib/seo';
@@ -14,7 +14,7 @@ import { type TranscriptVideo, TRANSCRIPTS } from '@/components/landing/transcri
 import { COOKBOOK_PATH } from './cookbook';
 import { buildDocExamples } from '@/lib/cookbook/docExamples';
 import { recipeHref } from '@/lib/cookbook/recipes';
-import { labelsFor, messagesFor, REPO_URL, NPM_URL, YOUTUBE_URL } from './labels';
+import { labelsFor, messagesFor, REPO_URL, NPM_URL } from './labels';
 import { markdownUrl, mdxToMarkdown } from './mdx';
 
 // ---------------------------------------------------------------------------
@@ -279,7 +279,7 @@ export function homeMarkdown(locale: string): string {
     "",
     `- [GitHub](${REPO_URL})`,
     `- [npm](${NPM_URL})`,
-    `- [YouTube](${YOUTUBE_URL})`,
+    `- [YouTube](${youtubeChannelUrl(locale)})`,
     `- [${labels.cookbook}](${markdownUrl(locale, COOKBOOK_PATH)}): ${labels.cookbookDesc}`,
     `- [${labels.sandbox}](${localizedUrl(locale, "/sandbox")}): ${labels.sandboxDesc}`,
     `- [${m.Footer.mitLicense}](${markdownUrl(locale, "/license")})`,
