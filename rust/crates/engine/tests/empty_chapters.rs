@@ -90,3 +90,11 @@ fn an_exercise_too_large_for_its_column_is_named_whole() {
     let found = warnings.iter().find(|w| w["kind"] == "calloutOverflow").unwrap();
     assert_eq!((found["sourceStart"].as_u64(), found["sourceEnd"].as_u64()), (Some(12), Some(12 + text.len() as u64)));
 }
+
+#[test]
+fn a_design_file_has_nothing_to_compose() {
+    let file = include_bytes!("../../../../apps/web/public/designs/novel.postext");
+    let doc = Document::from_bundle(file).unwrap();
+    let told = pages::engine().compose(&doc).err().unwrap().to_string();
+    assert_eq!(told, "layout failed: the book has no chapters");
+}

@@ -77,7 +77,7 @@ fn the_words_of_a_figure_win_over_those_of_a_resource_that_cites() {
     assert!(plain.contains("Theirs of (Ann, 2020)") && plain.contains("Drawn for (Ann, 2020)"), "{plain}");
 }
 
-#[cfg(feature = "pdf")]
+#[cfg(all(feature = "pdf", feature = "raster"))]
 #[test]
 fn the_description_of_a_figure_is_the_one_of_its_tag() {
     let hex = |s: &str| s.encode_utf16().map(|u| format!("{u:04X}")).collect::<String>();

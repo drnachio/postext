@@ -13295,6 +13295,10 @@ Status: accepted (2026-12-28), #2803. Corrects the points that ADR 476 and ADR 4
 - A base is never joined to the run before it. After code, or after a link with the same address, native printed the words of the base twice.
 - 1.x counted the marks of a link, a highlight, or struck or underlined words as characters of the base. A reading for each character then became one reading for all. It now skips them.
 
+**Citations of a caption before the first note.** Such a citation has no note number. With a note style, 1.x lets it refer only to others outside the notes, and the notes only to notes. In native, a work cited first in a caption had the short form in its first note. It now has the full form, as in 1.x.
+
+**A file without chapters.** A design file has only settings. Composing it stopped the native engine. It now gives the error "the book has no chapters", as the command of 1.x does.
+
 **The same Markdown image twice: native is kept.** 1.x prints it once only when both lines are equal and have a title. It makes the name of the image from the text of the line, so two equal lines become one figure, and a figure that floats is printed once. With another title or another description, both are printed. Without a title both are printed too, because they stand in the text. The author wrote two images, so this is an oversight of 1.x. Native prints both, each with its number. The same is so for two equal Markdown tables with a caption.
 
 **The number and the title of a `:::part` in braille.** These words are attributes of the fence, and the design of the page draws them. Braille reads the blocks, so it did not meet them. Both engines now write them where the part starts:
@@ -13310,7 +13314,6 @@ Status: accepted (2026-12-28), #2803. Corrects the points that ADR 476 and ADR 4
 - Raised, lowered or small capital words in a base lose that style in native. When one reading covers a base of which only some words are highlighted, struck or underlined, native looks only at the first word. Both are older than this change.
 - 1.x breaks code or an address with a bar in a short base, and counts a lost space at the start of a base. Native does not.
 - A figure set again in a later chapter, with the same words and a note style of citations, has the short form of the citation in 1.x and the full one in native.
-- With a note style, a work cited in a caption before the first note has the short form in the note in native, and the full form in 1.x. citeproc-js counts the citations outside notes apart. Braille has the same difference.
 - 1.x sometimes sets a note at the end of a chapter to the width of the narrow column inside the wide one. This is an oversight of 1.x, and it also happens without figures.
 - A space at the start or end of a base, and runs of three stars around a base, can give another reading.
 - With a note style, 1.x writes two full stops when a caption ends in a citation and a full stop (ADR 476).
@@ -13327,4 +13330,5 @@ Status: accepted (2026-12-28), #2803. Corrects the points that ADR 476 and ADR 4
 - 6000 random readings with Chinese letters were compared: 5828 are right, and 4298 were before. One that was right is now wrong, with three stars in a row.
 - The braille of 200 random books with several chapters and parts is equal in both engines. So is that of 393 of 400 random documents with parts, notes and citations. The other 7 have the note style above.
 - 454 cases of readings, written by hand, were compared: 422 print the same words with the same style, and 195 did before.
+- 3000 random lists of citations that begin in captions, 524 in the four note styles, were compared with 1.x. Of 4888 citations in these styles 192 differ, and 815 did before. Two that were right are now wrong, both in OSCOLA. Four cases are stored in `csl-cases.json`.
 - 27 cases are stored with the trees of the corrected 1.x in `tree/named-sample.json`, and 27 with the braille pages in `braille-parts.json`. `braille-placed.json` changed only for three reasons: the numbers of figures in notes, "Fig. ?", and a citation in the own words of a figure.

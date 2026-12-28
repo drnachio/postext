@@ -205,6 +205,11 @@ impl Processor {
     pub fn is_note(&self) -> bool {
         self.style.note
     }
+    /// 1 for a citation that a note style prints outside of the notes. Those
+    /// refer back to each other, and the notes to the notes.
+    fn outside(&self, note: usize) -> usize {
+        usize::from(self.style.note && note == 0)
+    }
     /// Whether this style uses numeric markers.
     pub fn is_numeric(&self) -> bool {
         self.style.numeric

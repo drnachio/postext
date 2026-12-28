@@ -156,6 +156,9 @@ const kinds={
   // Works cited again, near and far, with and without a place in them.
   again(){const ids=keys(3);let note=0;return {items:ids.map(id=>simple(id,people(3),year())),clusters:Array.from({length:9},()=>{
     const out=cluster(chance(.6)?ids.slice(0,1):ids,{narrative:.1,most:2,rate:.7});note+=chance(.75)?1:chance(.5)?0:7;return {...out,noteIndex:Math.max(1,note)};})};},
+  // Captions before the first note, which have no note number, and then notes.
+  captions(){const ids=keys(3);let note=0;return {items:ids.map(id=>simple(id,people(3),year())),clusters:Array.from({length:9},(_,at)=>{
+    const out=cluster(chance(.6)?ids.slice(0,1):ids,{narrative:.1,most:2,rate:.5});if(at>1&&chance(.8))note+=chance(.8)?1:3;return {...out,noteIndex:note};})};},
   // Signs and forms that few works have: particles that join, dashes, raised
   // figures, given names alone, places in the places, commas around a work.
   signs(){const ids=keys(5);const names=[...odd,...several(western,2,3)],one=pick(names);
@@ -189,8 +192,8 @@ const kinds={
       return out;}),clusters:[...ids].sort(()=>random()-.5).map(id=>({mode:'parenthetical',items:[{id}]}))};},
   all(){const ids=keys(6);return {items:ids.map(id=>item(id)),clusters:Array.from({length:7},()=>cluster(ids))};},
 };
-// The two last ones only when they are asked for, so that a seed keeps its cases.
-const wanted=(flag('only')??Object.keys(kinds).filter(k=>k!=='fields'&&k!=='order').join()).split(',');
+// The last ones only when they are asked for, so that a seed keeps its cases.
+const wanted=(flag('only')??Object.keys(kinds).filter(k=>k!=='fields'&&k!=='order'&&k!=='captions').join()).split(',');
 
 const out=openSync(args[0],'wx');
 let cases=0,cited=0,works=0,failed=0;

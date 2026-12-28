@@ -507,6 +507,10 @@ fn compose_reusing(
     revision: Option<Revision<'_>>,
     job: &mut Job<'_>,
 ) -> Result<Snapshot> {
+    if doc.chapter_count() == 0 {
+        // Such as a design file, which has only settings.
+        return Err(Error::Layout("the book has no chapters".into()));
+    }
     let old = revision.as_ref().map(|r| (r.previous, r.changed));
     // What the last composition drew again and did not tell is of its text.
     drop(session.composer.drawings.notices());

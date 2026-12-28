@@ -1142,7 +1142,7 @@ These rare cases are open:
 - in GOST numeric, "p. 4" as the place of a time stamp keeps its "p.", and
   1.x prints a space.
 
-[241 cases](csl-cases.json) with 1,176 citations and 872 works are stored
+[245 cases](csl-cases.json) with 1,212 citations and 884 works are stored
 with the values of 1.x, and cover the corrected causes in all styles and
 locales. The ones named `round2` come from the second generator. Write the
 values again, or make a new file from any list of cases, with `--from`:

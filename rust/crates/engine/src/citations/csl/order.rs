@@ -31,7 +31,8 @@ pub(super) struct Work<'a> {
     /// The fields of people in its sort keys.
     pub met: Vec<String>,
     pub first_note: usize,
-    pub previous: Option<usize>,
+    /// Where it was cited last, in the notes and outside of them.
+    pub previous: [Option<usize>; 2],
     /// Who its citation alone names first, none if nobody signs it.
     pub author: Option<Option<String>>,
     /// What it sorts by in a citation.

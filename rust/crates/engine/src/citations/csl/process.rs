@@ -96,15 +96,22 @@ struct Said<'a> {
     /// The number of an earlier note, where the citation says no more.
     short: Option<usize>,
 }
+/// The last citation of its kind.
+#[derive(Clone, Copy, Default)]
+struct Last<'a> {
+    cite: Option<&'a Cite>,
+    note: usize,
+    /// How many citations that note has.
+    count: usize,
+}
 struct Citations<'a> {
     p: &'a Processor,
     area: &'a Node,
     works: Vec<Work<'a>>,
     index: BTreeMap<&'a str, usize>,
-    last: Option<&'a Cite>,
-    last_note: usize,
-    /// How many citations that note has.
-    noted: usize,
+    /// What stands last in the notes and, apart from it, outside of them. A
+    /// caption before the first note has no note number.
+    last: [Last<'a>; 2],
     collator: OnceCell<Collator>,
     cancel: &'a CancellationToken,
     empty_forms: Vec<usize>,
@@ -136,15 +143,17 @@ impl<'a> Citations<'a> {
         let place =
             |v: &Cite| (v.locator.clone(), if v.locator.is_empty() { String::new() } else { v.label().to_owned() });
         let near = self.area.get("near-note-distance").parse::<usize>().unwrap_or(5);
+        let kind = self.p.outside(note);
+        let previous = w.previous[kind];
         let position = Position {
-            subsequent: w.previous.is_some(),
+            subsequent: previous.is_some(),
             ibid: same.is_some_and(|v| place(v) == place(cite)),
             ibid_locator: same.is_some_and(|v| place(v) != place(cite) && !cite.locator.is_empty()),
-            near: w.previous.is_some_and(|n| current.saturating_sub(n) <= near),
+            near: previous.is_some_and(|n| current.saturating_sub(n) <= near),
             // A work first cited in this very note has no note to go to.
             first_note: if w.first_note == note { 0 } else { w.first_note },
         };
-        w.previous = Some(current);
+        w.previous[kind] = Some(current);
         position
     }
     /// The citations of a cluster in the order of the style, and the author
@@ -163,9 +172,11 @@ impl<'a> Citations<'a> {
         let collapse = self.area.get("collapse");
         let current = if c.note_index == 0 { serial } else { c.note_index };
         // In the next note, "ibid." needs a note with one citation alone.
-        let here = c.note_index == self.last_note;
-        let next = c.note_index == 0 || self.last_note == 0 || c.note_index == self.last_note + 1;
-        let mut before = self.last.filter(|_| here || next && self.noted == 1);
+        let kind = p.outside(c.note_index);
+        let last = self.last[kind];
+        let here = c.note_index == last.note;
+        let next = c.note_index == 0 || last.note == 0 || c.note_index == last.note + 1;
+        let mut before = last.cite.filter(|_| here || next && last.count == 1);
         let mut who = Rich::default();
         let mut out = Vec::<Said<'a>>::with_capacity(ids.len());
         for (at, &i) in ids.iter().enumerate() {
@@ -246,9 +257,8 @@ impl<'a> Citations<'a> {
                 w.first_note = c.note_index;
             }
         }
-        self.noted = ids.len() + if here { self.noted } else { 0 };
-        self.last = before;
-        self.last_note = c.note_index;
+        let count = ids.len() + if here { last.count } else { 0 };
+        self.last[kind] = Last { cite: before, note: c.note_index, count };
         Ok((out, who))
     }
     /// Set the citations one after another, those of an author or of
@@ -459,7 +469,7 @@ pub(super) fn render(
                 seen: Default::default(),
                 met: Vec::new(),
                 first_note: 0,
-                previous: None,
+                previous: [None; 2],
                 author: None,
                 keys: None,
             });
@@ -478,30 +488,20 @@ pub(super) fn render(
         works[i].number = n + 1;
         output.numbers.insert(works[i].id.to_string(), n + 1);
     }
-    let mut firsts = vec![None::<usize>; works.len()];
+    let mut firsts = vec![[None::<usize>; 2]; works.len()];
     let mut ends = vec![None::<usize>; works.len()];
     for cluster in clusters.iter().filter(|_| p.is_note()) {
         for &i in cluster.items.iter().filter_map(|v| index.get(v.id.as_str())) {
-            if let Some(first) = firsts[i] {
+            let first = &mut firsts[i][p.outside(cluster.note_index)];
+            if let Some(first) = *first {
                 ends[i] = Some(if first == cluster.note_index { 0 } else { first });
             } else {
-                firsts[i] = Some(cluster.note_index);
+                *first = Some(cluster.note_index);
             }
         }
     }
-    let mut session = Citations {
-        p,
-        area,
-        index,
-        works,
-        last: None,
-        last_note: 0,
-        noted: 0,
-        collator,
-        cancel,
-        empty_forms: vec![],
-        ends,
-    };
+    let mut session =
+        Citations { p, area, index, works, last: [Last::default(); 2], collator, cancel, empty_forms: vec![], ends };
     let mut total = 0usize;
     for (i, c) in clusters.iter().enumerate() {
         cancel.check()?;
