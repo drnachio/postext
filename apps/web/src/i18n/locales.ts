@@ -24,13 +24,13 @@ export type SiteLocale = keyof typeof LOCALE_INFO;
  *  motion-graphics repo's `youtube/playlist-<locale>.json`. */
 const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
   en: { video: "pTVl1TWvu-A", list: "PLXV_YSL9ROv0" },
-  es: { video: "X7DEVCVz5sk", list: "PLb9LUQYJSvyg" },
+  es: { video: "6uGoSgHsWzY", list: "PLakt0_XbZZ2c" },
   ca: { video: "s18kxneB05w", list: "PLbA04WsEy-wQ" },
   de: { video: "hWSZAA8E99A", list: "PLL_dspLQRyVM" },
   el: { video: "4CXUikv9e7M", list: "PLLUaXOZ8BnHM" },
   fr: { video: "dzDx0kxrYeM", list: "PLQtapzaWVIRw" },
   it: { video: "NeWt96_fK4A", list: "PLDohi5agrPmY" },
-  pt: { video: "YAqLxlfTMoU", list: "PLQnmecBIhr0w" },
+  pt: { video: "MqlJ4SIP5Cg", list: "PLLpm6RSmJDLM" },
   zh: { video: "TZ6YM0t8QYw", list: "PLIfpGQLFoR8k" },
   ja: { video: "yl-Um6VMDYo", list: "PLMVee1AjFr18" },
   ar: { video: "TVRA-M8dhRE", list: "PLft7wmxPkdGo" },
