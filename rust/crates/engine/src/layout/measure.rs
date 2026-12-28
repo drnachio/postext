@@ -18,7 +18,7 @@ use crate::{
     vdt::{Generated, GeneratedKind, LineRole, Role},
 };
 use postext_measure::cjk::classes::is_cjk_code_point;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
 fn role(b: &Block) -> Role {
@@ -322,23 +322,39 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) ->
     Some(Item::control(id, command, plan.styles))
 }
 
-/// The notes that stand after the text of a chapter.
+/// The notes that stand after the text of a chapter, each with the figures
+/// that it names first. `fresh` tells which ones nothing before asked for.
 fn end_notes(
     plan: &Plan<'_>,
     worker: &mut Composer,
     ends: &mut Vec<(Arc<str>, BlockId)>,
-    width: f64,
-    (work, stats): (&mut Working<'_>, &mut Statistics),
-    mut crew: Option<&mut crew::Crew>,
-    list: &mut Vec<Item>,
+    room: &sheets::Room,
+    (work, stats, mut crew): (&mut Working<'_>, &mut Statistics, Option<&mut crew::Crew>),
+    (list, told, diagnostics): (&mut Vec<Item>, &mut HashSet<String>, &mut Vec<Diagnostic>),
+    mut fresh: impl FnMut(&Arc<str>) -> bool,
 ) -> Result<()> {
     let first = list.len();
     for (key, id) in ends.drain(..) {
-        list.extend(note(plan, worker, &key, id, width, Some((&mut *work, &mut *stats)), crew.as_deref_mut())?);
+        let kept = Some((&mut *work, &mut *stats));
+        let Some(item) = note(plan, worker, &key, id, room.main, kept, crew.as_deref_mut())? else { continue };
+        let id = item.id;
+        list.push(item);
+        let chapter = &plan.chapters[id.chapter];
+        let Some(b) = chapter.block(id.index).filter(|b| b.footnote.is_some()) else { continue };
+        for span in b.text.spans.iter() {
+            if let Inline::Reference(key) = &span.role
+                && let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
+                && fresh(key)
+            {
+                let slot = objects::Measure::Column(room.measure);
+                list.extend(objects::cited(plan, worker, id, key, resource, slot, None)?);
+                objects::tell(worker, told, chapter.range(id.index), diagnostics);
+            }
+        }
     }
     let set = &mut list[first..];
-    let end = set.len();
-    for (i, n) in set.iter_mut().enumerate() {
+    let end = set.iter().rposition(|i| matches!(i.role, Role::Note(_))).map_or(0, |i| i + 1);
+    for (i, n) in set.iter_mut().enumerate().filter(|(_, i)| matches!(i.role, Role::Note(_))) {
         let style = Arc::make_mut(&mut n.style);
         style.snap = i + 1 == end;
         if i > 0 {
@@ -705,7 +721,9 @@ fn walk(
             if spill.is_some_and(|s| s.stops(plan, id)) {
                 list.append(&mut notes);
                 if matches!(c.block(index).map(|b| &b.kind), Some(BlockKind::Heading(1))) && scopes.is_empty() {
-                    end_notes(plan, worker, &mut ends, sheets.room.main, (work, stats), None, &mut list)?;
+                    let into = (&mut list, &mut told, &mut *diagnostics);
+                    let first = |key: &Arc<str>| fresh(&mut seen, key);
+                    end_notes(plan, worker, &mut ends, &sheets.room, (work, stats, None), into, first)?;
                 }
                 return Ok(Some(sheets.runs(list)));
             }
@@ -904,8 +922,10 @@ fn walk(
                 continue;
             }
             if matches!(b.kind, BlockKind::Heading(1)) && !ends.is_empty() {
-                let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
-                end_notes(story, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
+                let kept = (&mut *work, &mut *stats, crew.as_mut());
+                let into = (&mut list, &mut told, &mut *diagnostics);
+                let first = |key: &Arc<str>| fresh(&mut seen, key);
+                end_notes(story, worker, &mut ends, &sheets.room, kept, into, first)?;
             }
             let mut width = width;
             let flows = part_end.is_none() || later;
@@ -1643,8 +1663,10 @@ fn walk(
         list.append(&mut notes);
         if !ends.is_empty() {
             let set = Plan { styles: &local.text, main: &local.design, ..*plan };
-            let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
-            end_notes(&set, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
+            let kept = (&mut *work, &mut *stats, crew.as_mut());
+            let into = (&mut list, &mut told, &mut *diagnostics);
+            let first = |key: &Arc<str>| fresh(&mut seen, key);
+            end_notes(&set, worker, &mut ends, &sheets.room, kept, into, first)?;
         }
         if fresh_start && list.len() >= from {
             leaf(plan, chapter, from, &mut list);

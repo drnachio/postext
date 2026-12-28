@@ -8,6 +8,7 @@ cases where the native tree has the same ones, as the reference of
     sample.py REFERENCE NATIVE lines CASES > book-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > detail-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > breaks-sample.json
+    sample.py REFERENCE NATIVE 0 CASES KEY... > named-sample.json
 
 With CASES each tree goes with its case, and keeps the frames of its pages.
 With `lines` every case is kept, down to its lines without their pieces.

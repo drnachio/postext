@@ -18,7 +18,7 @@ import { buildTree } from '../word/semantic/blocks.js';
 import { parseChapter } from '../word/semantic/chapter.js';
 import { bookNumbers } from '../word/semantic/engineNumbers.js';
 import { brailleAscii } from './cells.js';
-import { printedCitations } from './citations.js';
+import { citedKey, printedCitations } from './citations.js';
 import { CODE_TABLES } from './codes.js';
 import type { BrailleContext } from './context.js';
 import { spanFormulas } from './inline.js';
@@ -100,7 +100,7 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   const named = config.locale?.trim() || config.bodyText?.hyphenation?.locale?.trim();
   // The words that a figure gives its resource are those of its chapter.
   const worded = parsed.map((pc) => withFigureWords(resources, pc.blocks));
-  const cited = await printedCitations(parsed, resolved, resources, named ? resolvedLocale(resolved) : lang);
+  const cited = await printedCitations(parsed, resolved, worded, resources, named ? resolvedLocale(resolved) : lang);
   if (cited) parsed = parsed.map((pc, i) => ({ ...pc, blocks: cited.chapters[i]! }));
   const numbers = bookNumbers(parsed, config, resolved, resources);
   const byId = new Map(resources.map((r) => [r.id, r]));
@@ -134,9 +134,10 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     fallback: (tex, why) => warn('mathFallback', `Formulas are written as their TeX where Nemeth could not be written (${why}), e.g. ${tex.slice(0, 60)}`),
   });
 
+  const meta = (extractFrontmatter(options.chapters[0]?.markdown ?? '').metadata ?? {}) as Record<string, unknown>;
   const pager = new BraillePager(settings.cellsPerLine, settings.linesPerPage, table);
   const ctx: BrailleContext = {
-    settings, table, translate, pager, math, numbers, resolved,
+    settings, table, translate, pager, math, numbers, resolved, metadata: meta,
     resources: byId, placed: placement, resourceList: resources, headingTitles,
     citedCaptions: new Map(),
     citedNotes: new Map(),
@@ -146,7 +147,6 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   };
 
   // The title page: the title and the author, centered.
-  const meta = (extractFrontmatter(options.chapters[0]?.markdown ?? '').metadata ?? {}) as Record<string, unknown>;
   const title = metadataText(meta.title, lang) ?? options.title ?? '';
   const author = metadataText(meta.author, lang);
   if (title) {
@@ -158,14 +158,16 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
     pager.newPage();
   }
 
-  /** The citations of the captions or the notes, without those of the ones
-   *  that a figure of the chapter replaces: they belong to other words. */
-  const citedIn = (all: Map<string, InlineSpan[]> | undefined, word: 'caption' | 'note') =>
-    new Map([...(all ?? [])].filter(([id]) => ctx.resources.get(id)?.[word] === byId.get(id)?.[word]));
+  /** The captions or the notes that cite, in the words of a chapter. */
+  const citedIn = (all: Map<string, InlineSpan[]> | undefined, own: readonly Resource[], word: 'caption' | 'note') =>
+    new Map(own.flatMap((r) => {
+      const spans = all?.get(citedKey(r.id, r[word] ?? ''));
+      return spans ? [[r.id, spans] as const] : [];
+    }));
   parsed.forEach((pc, ci) => {
     ctx.resources = new Map(worded[ci]!.map((r) => [r.id, r]));
-    ctx.citedCaptions = citedIn(cited?.captions, 'caption');
-    ctx.citedNotes = citedIn(cited?.notes, 'note');
+    ctx.citedCaptions = citedIn(cited?.captions, worded[ci]!, 'caption');
+    ctx.citedNotes = citedIn(cited?.notes, worded[ci]!, 'note');
     const defs = new Map<string, ContentBlock>();
     for (const b of pc.blocks) if (b.footnoteDef !== undefined && !defs.has(b.footnoteDef)) defs.set(b.footnoteDef, b);
     ctx.chapter = { index: ci, headingNumbers: numbers.headings[ci] ?? [], notes: new Map(), defs };

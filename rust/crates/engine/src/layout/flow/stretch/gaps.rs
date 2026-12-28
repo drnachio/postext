@@ -206,12 +206,6 @@ impl Sheet<'_> {
                 // Such a band ends with its tallest column.
                 spare = spare.max(limit - c.used).min((level - c.used).max(0.));
             }
-            // What the notes leave above them is not always room under the cut.
-            // There a paragraph takes lines of a note, not of the text.
-            let line = self.items[c.tail().item].height().min(grid);
-            if noted && cut.is_some_and(|cut| c.used + ((spare + EPS) / grid).floor() * line > cut.depth + EPS) {
-                continue;
-            }
             // Its lines are broken for the place where they stand.
             if self.placed.space.shaped.contains(&(page as u32, c.band, c.index as u32)) {
                 continue;

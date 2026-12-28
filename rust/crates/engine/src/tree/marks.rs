@@ -123,7 +123,9 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         let (ReferenceKind::Heading(_) | ReferenceKind::Anchor, Some(block)) = (&target.kind, book.block(id)) else {
             continue;
         };
-        if key.starts_with("index-mark-") || block.figure.is_some() || matches!(block.kind, BlockKind::Score(..)) {
+        // The list of works can stand after the words of a figure.
+        let figure = block.figure.is_some() && !key.starts_with("ref-");
+        if key.starts_with("index-mark-") || figure || matches!(block.kind, BlockKind::Score(..)) {
             continue;
         }
         // Its rows are destinations of their own.

@@ -4,6 +4,7 @@ use super::model::Jump;
 use super::{Attributes, Inline, Marks, Span, Text};
 use crate::Offset;
 use crate::utf16::Utf16 as _;
+pub(super) use reading::{BAR, Start};
 use std::ops::Range;
 
 /// Emit in logical order. Store jumps instead of a source index per character.

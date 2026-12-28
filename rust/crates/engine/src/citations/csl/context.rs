@@ -56,6 +56,7 @@ impl Context {
         let mut section = 0;
         let mut occupied = false;
         for chapter in chapters {
+            let mut anchored_here = BTreeSet::new();
             let mut notes = BTreeMap::new();
             let mut delayed = Vec::new();
             let mut entries = Vec::new();
@@ -116,9 +117,12 @@ impl Context {
                         else {
                             continue;
                         };
-                        if !anchored.insert(resource.id()) {
+                        // A later chapter that sets the figure again prints its words again.
+                        let set = explicit.is_some_and(|own| own == id) && !anchored_here.contains(resource.id());
+                        if !anchored.insert(resource.id()) && !set {
                             continue;
                         }
+                        anchored_here.insert(resource.id());
                         let entry = resource.with_figure_words(chapter.figure_words(resource.id()));
                         for part in ["caption", "note"] {
                             let Some(value) = entry[part].as_str().filter(|v| v.contains('@')) else {

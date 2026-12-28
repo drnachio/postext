@@ -42,7 +42,9 @@ export async function prepareJatsCitations(parsed: readonly Parsed[], book: Reso
   const sources = parsed.map((pc) => ({ metadata: extractFrontmatter(pc.input.markdown).metadata as Record<string, unknown>, blocks: pc.blocks }));
   if (!sources.some((s) => needsCitationContext(s.blocks, s.metadata))) return undefined;
   await ensureCitationEngine();
-  const contexts: CitationContext[] = bookCitationContexts(sources, resources);
+  // The article writes the words of the resources, not those of the figures.
+  const written = sources.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.figure?.words ? { ...b, figure: undefined } : b)) }));
+  const contexts: CitationContext[] = bookCitationContexts(written, resources);
   const items = contexts[0]?.items ?? [];
   const byId = new Map(items.map((it) => [it.id, it]));
   const locale = resolvedLocale(book);

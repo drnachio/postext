@@ -16,7 +16,8 @@ pub struct Edition {
     address: BTreeMap<(BlockId, usize), usize>,
     entry: BTreeMap<String, usize>,
     sections: BTreeMap<usize, Vec<Entry>>,
-    pub(crate) captions: BTreeMap<(String, String, usize), usize>,
+    /// By resource, field and span, for each chapter that prints the words.
+    captions: BTreeMap<(String, String, usize), Vec<(usize, usize)>>,
     pub(crate) title: String,
 }
 impl Edition {
@@ -143,10 +144,11 @@ impl Edition {
             }
         }
         let mut address = BTreeMap::new();
-        let mut captions = BTreeMap::new();
+        let mut captions = BTreeMap::<_, Vec<_>>::new();
         for (i, occurrence) in ctx.occurrences().iter().enumerate() {
             if let Some((id, part)) = &occurrence.caption {
-                captions.insert((id.to_string(), part.to_string(), occurrence.span), i);
+                let words = captions.entry((id.to_string(), part.to_string(), occurrence.span)).or_default();
+                words.push((occurrence.block.chapter, i));
             } else {
                 address.insert((occurrence.block, occurrence.span), i);
             }
@@ -216,8 +218,14 @@ impl Edition {
     }
     /// Retrieve a citation in a resource caption or note at its span ordinal.
     pub fn caption(&self, resource: &str, part: &str, span: usize) -> Option<&Rich> {
-        let index = self.captions.get(&(resource.into(), part.into(), span))?;
+        let (_, index) = self.captions.get(&(resource.into(), part.into(), span))?.first()?;
         self.printed(*index)
+    }
+    /// The ordinal of such a citation in the words that a chapter prints, or
+    /// in those of the first chapter that prints them.
+    pub(crate) fn worded(&self, chapter: usize, resource: &str, part: &str, span: usize) -> Option<usize> {
+        let words = self.captions.get(&(resource.into(), part.into(), span))?;
+        words.iter().find(|(own, _)| *own == chapter).or(words.first()).map(|&(_, index)| index)
     }
 }
 

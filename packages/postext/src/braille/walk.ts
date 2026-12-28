@@ -14,6 +14,7 @@ import { citedSnippet, noteOptions } from './citations.js';
 import type { BrailleContext } from './context.js';
 import { chipSpans, hasChipWords, noteNumber, refText, snippetCells, spansCells } from './inline.js';
 import { formulaKey } from './math.js';
+import { partIsDrawn, partWords } from './parts.js';
 import { warnDesign } from './placed.js';
 import { translateText } from './translate.js';
 import { BIBLIOGRAPHY_STYLE_ID } from '../pipeline/references/citations.js';
@@ -85,10 +86,43 @@ export class BrailleWalk {
       pager.blank();
       return;
     }
+    if (b.containerName === 'part') return this.part(b, children);
     if (b.containerAttrs?.style === BIBLIOGRAPHY_STYLE_ID) return this.works(children);
     warnDesign(b, this.ctx.resolved, this.ctx.resources, this.ctx.warn);
-    // Parts, exercises, columns, composed pages: their content in order.
+    // Exercises, columns, composed pages: their content in order.
     this.nodes(children);
+  }
+
+  /** Whether the blocks are inside a part. */
+  private inPart = false;
+
+  /** The number and the title that the page of a part shows, each on its
+   *  line as its design has them, and its content. A part inside another
+   *  has no page. */
+  private part(b: ContentBlock, children: Node[]): void {
+    const { ctx } = this;
+    const { pager } = ctx;
+    const outer = this.inPart;
+    if (!outer && partIsDrawn(b, ctx.resolved)) {
+      warnDesign(b, ctx.resolved, ctx.resources, ctx.warn);
+      const words = partWords(b, ctx.resolved, ctx.metadata);
+      this.titleLines(words.flatMap(({ text, marked }) => pager.centeredLines(marked ? snippetCells(ctx, text) : translateText(text, ctx.translate))));
+    }
+    this.inPart = true;
+    this.nodes(children);
+    this.inPart = outer;
+  }
+
+  /** The lines of a title of the first level, with a line of the text under
+   *  it on their page. */
+  private titleLines(lines: readonly string[]): void {
+    if (lines.length === 0) return;
+    const { pager } = this.ctx;
+    this.enter('other');
+    pager.keep(lines.length + 3);
+    pager.blank();
+    for (const l of lines) pager.push(l);
+    pager.blank();
   }
 
   /** A list of works: its title as a cell-5 heading, each work at cell 1
@@ -172,16 +206,8 @@ export class BrailleWalk {
     if (!cells) return;
     this.enter('other');
     this.counters = [];
-    if (level === 1) {
-      const lines = pager.centeredLines(cells);
-      // The heading with a line of text under it, on one page.
-      pager.keep(lines.length + 3);
-      pager.blank();
-      for (const l of lines) pager.push(l);
-      pager.blank();
-    } else {
-      this.titleLine(cells, level === 2 ? 5 : 7);
-    }
+    if (level === 1) this.titleLines(pager.centeredLines(cells));
+    else this.titleLine(cells, level === 2 ? 5 : 7);
   }
 
   /** A title from cell `at`, with a line of what follows it on its page. */

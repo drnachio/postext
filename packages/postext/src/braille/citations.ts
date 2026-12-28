@@ -18,11 +18,14 @@ import type { ResolvedConfig } from '../vdt.js';
 export interface PrintedCitations {
   /** The blocks of each chapter, its lists of works among them. */
   chapters: ContentBlock[][];
-  /** The captions that cite, by resource id. */
+  /** The captions that cite, by {@link citedKey}. */
   captions: Map<string, InlineSpan[]>;
-  /** The notes under figures and tables that cite, by resource id. */
+  /** The notes under figures and tables that cite, by {@link citedKey}. */
   notes: Map<string, InlineSpan[]>;
 }
+
+/** Some words of a resource: two chapters can give it different ones. */
+export const citedKey = (id: string, text: string): string => `${id}\u0000${text}`;
 
 /** A caption or a note with its citations written out (`own`), or as they
  *  are written where nothing resolves them; undefined when it has none. */
@@ -63,6 +66,8 @@ function numbersOnTheLine(processed: ProcessedCitations): ProcessedCitations {
 export async function printedCitations(
   parsed: readonly { input: { markdown: string }; blocks: ContentBlock[] }[],
   resolved: ResolvedConfig,
+  /** The resources with the words of each chapter. */
+  worded: readonly (readonly Resource[])[],
   resources: readonly Resource[],
   locale: string,
 ): Promise<PrintedCitations | undefined> {
@@ -76,11 +81,11 @@ export async function printedCitations(
     const processed = processCitations(contexts[i]!, resolved, citationLocale(resolved, locale));
     const applied = applyCitations(pc.blocks, contexts[i]!, processed && numbersOnTheLine(processed), resolved, locale);
     for (const [id, own] of applied.captions) {
-      const r = resources.find((x) => x.id === id);
+      const r = worded[i]!.find((x) => x.id === id);
       const caption = citedSnippet(r?.caption, own.caption);
-      if (caption) captions.set(id, caption);
+      if (caption) captions.set(citedKey(id, r!.caption!), caption);
       const note = citedSnippet(r?.note, own.note, noteOptions(resolved));
-      if (note) notes.set(id, note);
+      if (note) notes.set(citedKey(id, r!.note!), note);
     }
     return applied.blocks;
   });

@@ -371,6 +371,20 @@ export function appendChapterEndNotes(
   return out;
 }
 
+/** The blocks in the order in which the pages print them: with
+ *  `'chapterEnd'`, the notes that the text calls stand after their chapter.
+ *  What they name is numbered there. Other definitions stay where they are,
+ *  and number nothing. */
+export function notesAsPrinted(blocks: readonly ContentBlock[], placement: string): ContentBlock[] {
+  if (placement !== 'chapterEnd' || !blocks.some((b) => b.footnoteDef !== undefined)) return blocks as ContentBlock[];
+  const { blocks: text, defs } = splitFootnoteDefinitions(blocks);
+  const numbering = numberFootnotes(text, 'chapter');
+  return appendChapterEndNotes(text, numbering, defs).map((b) => {
+    const def = b.footnoteNote !== undefined ? defs.get(b.footnoteNote) : undefined;
+    return def ? { ...def, ...b, footnoteDef: undefined } : b;
+  });
+}
+
 /** The notes the lines cite, in order (each id once). */
 export function footnoteIdsOfLines(lines: readonly VDTLine[]): string[] {
   const ids: string[] = [];

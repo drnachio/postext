@@ -21,7 +21,7 @@ import { hasAnchorRefs, printsAnchorPages, anchorTargetsOf } from '../references
 import { anchorOutline, hasTocDirective, hasIndexDirective, outlineFromDoc, sameOutline, computeOutline } from '../contents/outline.js';
 import { outlineResourcesOf, type OutlineResources } from '../contents/resourceList.js';
 import { comicPageLayoutWarnings } from '../../comics/layoutPage.js';
-import { numberFootnotesByPlacement, footnoteFormatOf, sameFootnoteNumbers } from '../references/footnotes.js';
+import { notesAsPrinted, numberFootnotesByPlacement, footnoteFormatOf, sameFootnoteNumbers } from '../references/footnotes.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
 import { codeOverflowWarnings } from '../code/codeLines.js';
 import { exerciseOverflowWarnings } from '../../exercises/overflow.js';
@@ -462,7 +462,7 @@ function* buildChapterRuns(
 /** A document's own outline, its exercises' anchors named as a reference
  *  prints them ("Exercise 3", #1225). */
 function ownOutline(parsed: readonly ContentBlock[], resolved: ResolvedConfig, continuation: LayoutContinuation | undefined, resources?: OutlineResources): OutlineEntry[] {
-  const outline = computeOutline(parsed, resolved, continuation?.headings, continuation?.statementCounters, resources);
+  const outline = computeOutline(notesAsPrinted(parsed, resolved.footnotes.placement), resolved, continuation?.headings, continuation?.statementCounters, resources);
   return hasExercises(parsed) ? nameExerciseAnchors(outline, exerciseOutline(parsed, resolved, continuation).records) : outline;
 }
 

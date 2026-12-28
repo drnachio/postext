@@ -185,6 +185,8 @@ struct Review<'a> {
     embedded: BTreeSet<&'a str>,
     /// The figures that the text has used, in its order.
     used: BTreeSet<&'a str>,
+    /// Those whose first citation in the printed order is read.
+    named: BTreeSet<&'a str>,
     /// The tables that each chapter has used.
     tables: BTreeSet<(usize, &'a str)>,
     out: Vec<NameNotice>,
@@ -312,7 +314,14 @@ impl<'a> Review<'a> {
             let page = source.and_then(|s| self.book.page_with(id, s.start.utf16));
             match doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?)) {
                 Some(r) => {
-                    let new = !self.used.contains(r.id());
+                    // The notes of a chapter can be printed after all its text.
+                    let new = match self.book.reference_target(r.id()) {
+                        Some(target) => target.block == id && !self.named.contains(r.id()),
+                        None => !self.used.contains(r.id()),
+                    };
+                    if new {
+                        self.named.insert(r.id());
+                    }
                     self.resource(r, source, page);
                     if new && !self.embedded.contains(r.id()) && r.placement(doc, "position") == "here" {
                         self.push(NameProblem::HereNotEmbedded, r.id(), source, page);
@@ -374,6 +383,8 @@ impl<'a> Review<'a> {
             for span in text.spans.iter() {
                 if let Inline::Reference(key) = &span.role
                     && self.book.reference_target(key).is_none()
+                    && doc.resource(key.trim_start_matches('#')).is_none()
+                    && reference::unprefixed(key.trim_start_matches('#')).and_then(|key| doc.resource(key)).is_none()
                 {
                     found.push((NameProblem::UnknownReference, key.trim_start_matches('#'), span.range.start));
                 }
@@ -470,6 +481,7 @@ impl Snapshot {
             declared: Declared::of(&self.styles().settings),
             embedded: embedded.collect(),
             used: BTreeSet::new(),
+            named: BTreeSet::new(),
             tables: BTreeSet::new(),
             out: vec![],
         };

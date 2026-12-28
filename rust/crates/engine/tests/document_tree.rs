@@ -143,7 +143,7 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     let mut cases: Vec<Value> = vec![];
     // The second file has pages as the IDML import writes them, and the third
     // paragraphs that say where their lines end.
-    for file in ["detail-sample", "idml-sample", "breaks-sample"] {
+    for file in ["detail-sample", "idml-sample", "breaks-sample", "named-sample"] {
         let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/{file}.json")).unwrap();
         cases.extend(serde_json::from_str::<Vec<Value>>(&text).unwrap());
     }
@@ -155,7 +155,7 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["wraps"] = all.into_iter().filter(|w| w["kind"] == "textWrap").collect();
         bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &tree));
     }
-    assert!(cases.len() >= 125 && bad.is_empty(), "{}", bad.join("\n"));
+    assert!(cases.len() >= 152 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// A box beside the text takes no room of its column: the notice of a figure

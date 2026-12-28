@@ -124,6 +124,11 @@ impl Reader<'_, '_> {
             self.emit(":", at + 1, f);
             return Some(2);
         }
+        // A bar in the base of `{base|reading}` parts nothing.
+        if next == '|' && self.in_short() {
+            self.emit("|", at + 1, f);
+            return Some(2);
+        }
         // A brace is escaped only where a word with its reading would start.
         let word = |t: &str| {
             let base = t.split_once('}').and_then(|(group, _)| group.split_once('|'));

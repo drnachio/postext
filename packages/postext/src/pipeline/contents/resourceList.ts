@@ -185,6 +185,7 @@ export function resourceEntriesByBlock(
   };
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
+    if (b.footnoteDef !== undefined) continue;
     if (b.type === 'resourceBlock' && b.resourceId) add(b.resourceId, i);
     for (const span of b.spans) if (span.ref?.resourceId) add(span.ref.resourceId, i);
   }

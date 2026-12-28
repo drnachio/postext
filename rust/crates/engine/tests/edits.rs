@@ -465,6 +465,8 @@ mod chapters;
 mod figures;
 #[path = "edits/inline.rs"]
 mod inline;
+#[path = "edits/named.rs"]
+mod named;
 #[path = "edits/rejoin.rs"]
 mod rejoin;
 #[path = "edits/revision.rs"]

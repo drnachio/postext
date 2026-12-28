@@ -88,3 +88,41 @@ fn many_pieces_are_read_in_linear_time() {
     }
     assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
 }
+
+/// A base is read with the text around it, as 1.x does (#2803).
+#[test]
+fn the_base_of_a_reading_is_read_with_its_marks() {
+    for (raw, expected) in [
+        ("A {*漢* 字|x} b", "A | 漢 字|i  b|"),
+        ("A *b {漢* 字|x} c", "A | b |i 漢 字|i  c|"),
+        ("A {漢 *字|x} c* b", "A | 漢 字|  c|i  b|"),
+        ("A :ruby[* 漢*]{rt=\"x\"} b *c* d", "A | * 漢|  b *c|i  d|"),
+        ("A {漢 :ref{id=\"map\"}|x} b", "A | 漢 | |ref  b|"),
+        ("A {漢\\|字|x} b", "A | 漢|字|  b|"),
+        ("A {漢\\|字} b", "A {漢|字} b|"),
+        ("A {漢`a|b`字|x} b", "A | 漢a|b字|  b|"),
+    ] {
+        assert_eq!(body(raw), expected, "{raw}");
+    }
+}
+
+/// Words are never printed twice where a base follows a run of its own kind,
+/// and the braces after a mark or a chip are its attributes.
+#[test]
+fn a_base_stays_apart_from_the_run_before_it() {
+    for (raw, expected) in [
+        ("`c`{`c`字|x}", "c|code c字|"),
+        ("[字](u){[字](u)*|x}", "字| 字*|"),
+        ("[字](u):ruby[[字](u)字]{rt=\"x y z\"}", "字| 字字|"),
+        ("[字](u):ruby[]{rt=\"x\"}[字](u)", "字| :ruby[]{rt=\"x\"}| 字|"),
+        (":mark[字]{*漢*|x} b", "字|mark  b|"),
+        (":chip[a]{*漢*|x} b", "|  b|"),
+        ("{:chip[漢]|x} b", "{| | |x} b|"),
+        ("{a :ref{id=\"漢\"}|x} b", "{a | |ref |x} b|"),
+        ("{`漢`|x} b", "漢|  b|"),
+        ("{:mark[漢]|x} b", "漢|  b|"),
+    ] {
+        // A chip has a private character in the place of its words.
+        assert_eq!(body(raw).replace('\u{e1a0}', ""), expected, "{raw}");
+    }
+}

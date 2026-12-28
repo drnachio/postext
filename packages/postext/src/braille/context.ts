@@ -30,6 +30,8 @@ export interface BrailleContext {
   math: Map<string, string>;
   numbers: BookNumbers;
   resolved: ResolvedConfig;
+  /** The front matter of the book. */
+  metadata: Record<string, unknown>;
   /** The resources, with the words that the figures of the chapter give
    *  them. */
   resources: Map<string, Resource>;

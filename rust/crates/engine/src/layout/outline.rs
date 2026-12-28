@@ -1,5 +1,6 @@
 //! Counters and destinations are resolved in logical order before line
 //! measurement. Page labels are supplied by the previous pass.
+mod ends;
 mod pictures;
 mod reads;
 use crate::utf16::Utf16 as _;
@@ -141,6 +142,22 @@ struct ResourceCounters<'a> {
     counts: BTreeMap<String, (u32, [u32; 6])>,
 }
 
+/// What a book is read with, one block after another.
+struct Reader<'a> {
+    /// What the text itself makes: tables, images and diagrams in fences.
+    made: BTreeMap<&'a str, &'a Block>,
+    resources: ResourceCounters<'a>,
+    /// References whose destinations are still to be known.
+    refs: Vec<(&'a str, &'a BTreeMap<String, String>)>,
+    /// Where the chapter first names each resource that floats.
+    cited: BTreeMap<Arc<str>, (BlockId, usize)>,
+    /// The notes stand after the text of the chapter.
+    gathered: bool,
+    groups: Option<pictures::Groups>,
+    in_notes: pictures::InNotes,
+    next_note: usize,
+}
+
 pub(crate) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
@@ -173,6 +190,9 @@ pub(crate) struct Outline {
     /// Those of a composition that starts from the numbers of another one,
     /// before it does. A note that no page shows has this number.
     unshown: BTreeMap<(usize, Arc<str>), String>,
+    /// The figures and tables that nothing counts: only a note in a column,
+    /// a caption or a cell names them.
+    uncounted: BTreeMap<Arc<str>, ResourceLabel>,
     /// The notes stand at the end of their chapter.
     pub endnotes: bool,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
@@ -196,6 +216,11 @@ pub(crate) struct Outline {
     pub(super) links: super::links::Links,
 }
 impl Outline {
+    /// Whether a part starts here. One inside another part does not count.
+    #[cfg(feature = "publication")]
+    pub(crate) fn is_part(&self, id: BlockId) -> bool {
+        self.parts.contains_key(&id)
+    }
     /// Reserve a distinct generated identity after the citation paragraphs.
     fn statement_ordinal(&self, ordinal: usize) -> usize {
         #[cfg(feature = "csl")]
@@ -258,20 +283,17 @@ impl Outline {
         };
         let scope = doc.config()["numbering"]["scope"].as_str();
         out.through_document = scope == Some("document");
-        let mut refs = Vec::new();
         let mut aliases = Vec::new();
         let start = &styles.start;
         let mut counters = start.headings.unwrap_or_default();
         out.numbering = Numbering::from_start(start);
         // The decoration of a template can print the counter of any title.
         let templates = styles.settings["pageTemplates"].as_array().is_some_and(|t| !t.is_empty());
-        let mut resources = ResourceCounters {
+        let resources = ResourceCounters {
             styles,
             counts: start.resources.iter().map(|(k, c)| (k.to_string(), (c.value, c.headings))).collect(),
         };
         out.inherit(doc, styles);
-        let mut next_note = start.note.unwrap_or(0) as usize;
-        let mut in_notes = pictures::InNotes::default();
         let mut citing = vec![];
         let mut indexes = BTreeMap::<Arc<str>, BlockId>::new();
         let mut glossaries = vec![];
@@ -282,29 +304,49 @@ impl Outline {
             .filter(|b| b.model.as_ref().is_some_and(|m| m["kind"] != "figure"))
             .filter_map(|b| if let BlockKind::Resource(key) = &b.kind { Some((key.as_ref(), b)) } else { None })
             .collect();
+        let mut reader = Reader {
+            made,
+            resources,
+            refs: vec![],
+            cited: BTreeMap::new(),
+            gathered: false,
+            groups: None,
+            in_notes: pictures::InNotes::default(),
+            next_note: start.note.unwrap_or(0) as usize,
+        };
         for (c, chapter) in chapters.iter().enumerate() {
             let article = &chapter.front.metadata["article"];
             if scope != Some("chapter") && !article.is_null() && article != false {
                 out.through_document = true;
             }
             let styles = local(c);
-            resources.styles = styles;
+            reader.resources.styles = styles;
             out.numbering.advance(c, chapter, styles);
             let notes = &styles.settings["footnotes"];
             let continuous = matches!(notes["numbering"].as_str(), Some("document" | "book"));
             if !continuous {
-                next_note = 0
+                reader.next_note = 0
             }
+            reader.gathered = notes["placement"] == "chapterEnd";
+            let mut ends = reader.gathered.then(|| ends::Ends::new(chapter));
             let mut part_depth = 0usize;
             let mut outer_part = None;
-            let mut cited = BTreeMap::new();
-            let mut groups = None;
+            reader.cited.clear();
+            reader.groups = None;
             out.fences.chapter(c);
             for (index, b) in chapter.blocks().enumerate() {
+                if b.footnote.is_some() {
+                    reader.note(doc, chapter, index);
+                }
                 if out.pictures.drop_directive(b) {
                     continue;
                 }
                 let id = BlockId { chapter: c, index };
+                if matches!(b.kind, BlockKind::Heading(1))
+                    && let Some(ends) = &mut ends
+                {
+                    out.read_ends(doc, chapter, ends, &mut reader, &counters);
+                }
                 // A strip id is a resource citation only when a valid
                 // type and caption assign a number. It never creates an
                 // anonymous text destination or shadows a project image.
@@ -369,7 +411,7 @@ impl Outline {
                         let k = usize::from(level.saturating_sub(1)).min(5);
                         let counted = numbering::advance_heading(&mut counters, *level, b, &styles.settings);
                         if k == 0 && counted && !continuous {
-                            next_note = 0;
+                            reader.next_note = 0;
                         }
                         let levels = &styles.settings["headings"]["levels"];
                         let level_style = levels
@@ -461,17 +503,17 @@ impl Outline {
                             && let Some(dest) = Arc::make_mut(&mut out.targets).get_mut(key)
                             && matches!(dest.kind, ReferenceKind::Resource(_))
                         {
-                            if let Some(first) = cited.remove(key.as_ref()) {
+                            if let Some(first) = reader.cited.remove(key.as_ref()) {
                                 let (block, n) = first;
                                 out.cited_declarations.entry(block).or_default().push((id, n));
                             }
                             dest.block = id;
                         }
-                        out.register_resource(id, key, doc, spec.as_deref(), &mut resources, &counters);
+                        out.register_resource(id, key, doc, spec.as_deref(), &mut reader.resources, &counters);
                     }
                     BlockKind::Directive(name) if name.as_ref() == "strip" => {
                         if let Some(spec) = chapter.comic(index).and_then(|s| s.strip()) {
-                            out.register_strip(id, spec, doc, &mut resources, &counters);
+                            out.register_strip(id, spec, doc, &mut reader.resources, &counters);
                         }
                     }
                     BlockKind::Directive(name)
@@ -505,85 +547,28 @@ impl Outline {
                 if printed {
                     out.links.read(id, b, styles);
                 }
-                for (n, span) in b.text.spans.iter().enumerate() {
-                    if let Some(key) = out.links.call(id, n).cloned() {
-                        out.notes.entry((c, key.clone())).or_insert(id);
-                        out.note_numbers.entry((c, key)).or_insert_with(|| {
-                            next_note += 1;
-                            note_label(next_note, styles)
-                        });
+                if let Some(at) = &mut ends {
+                    if b.footnote.is_some() {
+                        // It is read where it is printed.
+                        continue;
                     }
-                    match &span.role {
-                        Inline::Reference(key) => {
-                            let raw = key.trim_start_matches('#');
-                            if let Some(resource) =
-                                doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?))
-                            {
-                                let resolved =
-                                    if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
-                                let mut destination = id;
-                                if out.elsewhere(&resolved) {
-                                    // The book before this one shows it.
-                                } else if !out.explicit.contains(&resolved)
-                                    && resource.placement(doc, "position") == "paragraph"
-                                {
-                                    // Only a body reference can consume a paragraph placement.
-                                    if key.starts_with('#') {
-                                        continue;
-                                    }
-                                    if b.footnote.is_some() {
-                                        in_notes.record(doc, &resolved, b, n, chapter.range(index).unwrap());
-                                        continue;
-                                    }
-                                    let Some(site) = out.pictures.add(&resolved, || {
-                                        groups
-                                            .get_or_insert_with(|| pictures::Groups::new(chapter))
-                                            .anchor(chapter, index)
-                                    }) else {
-                                        continue;
-                                    };
-                                    destination = site;
-                                } else if !key.starts_with('#') && !out.explicit.contains(&resolved) {
-                                    cited.entry(resource.id()).or_insert((id, n));
-                                }
-                                out.register_resource(
-                                    destination,
-                                    &resolved,
-                                    doc,
-                                    Some(&resource.with_figure_words(chapter.figure_words(resource.id()))),
-                                    &mut resources,
-                                    &counters,
-                                );
-                            } else if let Some((name, block)) =
-                                made.get_key_value(raw).or_else(|| made.get_key_value(reference::unprefixed(raw)?))
-                                && !out.explicit.contains(*name)
-                            {
-                                // It is numbered where it is first cited.
-                                if !key.starts_with('#') {
-                                    cited.entry(name).or_insert((id, n));
-                                }
-                                let model = doc.block_resource(block);
-                                let name = Arc::from(*name);
-                                out.register_resource(id, &name, doc, model.as_deref(), &mut resources, &counters);
-                            }
-                            if !out.dependent && out.resource_key(key).is_none() {
-                                refs.push((key.as_ref(), &span.attrs));
-                            }
-                        }
-                        #[cfg(feature = "csl")]
-                        Inline::Citation(_) => out.needs_citations = true,
-                        Inline::Footnote(key) => {
-                            out.note_numbers.entry((c, key.clone())).or_insert_with(|| {
-                                next_note += 1;
-                                note_label(next_note, styles)
-                            });
-                        }
-                        _ => (),
-                    }
+                    at.call(b);
                 }
+                out.read_spans(doc, chapter, id, &mut reader, &counters);
+            }
+            if let Some(ends) = &mut ends {
+                out.read_ends(doc, chapter, ends, &mut reader, &counters);
             }
         }
+        let Reader { mut refs, in_notes, .. } = reader;
         in_notes.finish(&mut out);
+        // A caption or a cell can name a figure that the text never names.
+        for resource in doc.resources().iter().filter(|r| !r.id().is_empty()) {
+            if !out.targets.contains_key(resource.id()) {
+                let group = resource.metadata()["typeId"].as_str().unwrap_or("figure");
+                out.name_uncounted(doc, (resource.id().into(), group.into()));
+            }
+        }
         for chapter in chapters.iter().filter(|c| c.labels.is_some() && !out.dependent) {
             let labels = chapter.blocks().filter_map(|b| b.figure.as_ref()).flat_map(|f| f.labels.iter());
             refs.extend(labels.flat_map(|l| l.text.spans.iter()).filter_map(|s| match &s.role {
@@ -638,6 +623,108 @@ impl Outline {
                 reference::find(&out.targets, key).is_some_and(|dest| dest.needs_folio(attrs, &out.defaults))
             });
         out
+    }
+
+    /// Number and place what the words of a block name.
+    fn read_spans<'a>(
+        &mut self,
+        doc: &Document,
+        chapter: &'a ParsedChapter,
+        id: BlockId,
+        reader: &mut Reader<'a>,
+        headings: &[u32; 6],
+    ) {
+        let Some(b) = chapter.block(id.index) else { return };
+        let styles = reader.resources.styles;
+        for (n, span) in b.text.spans.iter().enumerate() {
+            if let Some(key) = self.links.call(id, n).cloned() {
+                self.notes.entry((id.chapter, key.clone())).or_insert(id);
+                self.note_numbers.entry((id.chapter, key)).or_insert_with(|| {
+                    reader.next_note += 1;
+                    note_label(reader.next_note, styles)
+                });
+            }
+            match &span.role {
+                Inline::Reference(key) => {
+                    let raw = key.trim_start_matches('#');
+                    // A note in a column counts and places nothing.
+                    if b.footnote.is_some()
+                        && !reader.gathered
+                        && let Some(named) = reader.names(doc, raw)
+                    {
+                        self.name_uncounted(doc, named);
+                        continue;
+                    }
+                    if let Some(resource) = doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?)) {
+                        let resolved = if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
+                        let mut destination = id;
+                        if self.elsewhere(&resolved) {
+                            // The book before this one shows it.
+                        } else if !self.explicit.contains(&resolved)
+                            && resource.placement(doc, "position") == "paragraph"
+                        {
+                            // Only a body reference can consume a paragraph placement.
+                            if key.starts_with('#') {
+                                continue;
+                            }
+                            // It is counted in a note, and a paragraph can still show it.
+                            if b.footnote.is_none() {
+                                let Some(site) = self.pictures.add(&resolved, || {
+                                    reader
+                                        .groups
+                                        .get_or_insert_with(|| pictures::Groups::new(chapter))
+                                        .anchor(chapter, id.index)
+                                }) else {
+                                    continue;
+                                };
+                                if let Some(known) = Arc::make_mut(&mut self.targets).get_mut(&resolved)
+                                    && matches!(known.kind, ReferenceKind::Resource(_))
+                                {
+                                    known.block = site;
+                                }
+                                destination = site;
+                            }
+                        } else if !key.starts_with('#') && !self.explicit.contains(&resolved) {
+                            reader.cited.entry(resolved.clone()).or_insert((id, n));
+                        }
+                        self.register_resource(
+                            destination,
+                            &resolved,
+                            doc,
+                            Some(&resource.with_figure_words(chapter.figure_words(resource.id()))),
+                            &mut reader.resources,
+                            headings,
+                        );
+                    } else if let Some((name, block)) = reader
+                        .made
+                        .get_key_value(raw)
+                        .or_else(|| reader.made.get_key_value(reference::unprefixed(raw)?))
+                        && !self.explicit.contains(*name)
+                    {
+                        // It is numbered where it is first cited.
+                        if !key.starts_with('#') {
+                            reader.cited.entry(Arc::from(*name)).or_insert((id, n));
+                        }
+                        let model = doc.block_resource(block);
+                        let name = Arc::from(*name);
+                        self.register_resource(id, &name, doc, model.as_deref(), &mut reader.resources, headings);
+                    }
+                    if !self.dependent && self.resource_key(key).is_none() {
+                        reader.refs.push((key.as_ref(), &span.attrs));
+                    }
+                }
+                #[cfg(feature = "csl")]
+                Inline::Citation(_) => self.needs_citations = true,
+                // A note that only another note calls is printed nowhere.
+                Inline::Footnote(key) if b.footnote.is_none() => {
+                    self.note_numbers.entry((id.chapter, key.clone())).or_insert_with(|| {
+                        reader.next_note += 1;
+                        note_label(reader.next_note, styles)
+                    });
+                }
+                _ => (),
+            }
+        }
     }
 
     fn read_marks(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], indexes: BTreeMap<Arc<str>, BlockId>) {
@@ -713,6 +800,12 @@ impl Outline {
     pub(crate) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
         let (key, d) = reference::find_entry(&self.targets, key)?;
         matches!(d.kind, ReferenceKind::Resource(_)).then_some(key)
+    }
+
+    /// The same, also for one that only a note names.
+    #[cfg(feature = "publication")]
+    pub(crate) fn named_resource(&self, key: &str) -> Option<&Arc<str>> {
+        self.resource_key(key).or_else(|| reference::find_entry(&self.uncounted, key).map(|(key, _)| key))
     }
 
     // Only the two built-in chapter formats follow the publication scope.
@@ -949,7 +1042,9 @@ impl Outline {
         attrs: &crate::markup::Attributes,
         folio: impl FnOnce(BlockId) -> Option<&'a str>,
     ) -> Option<String> {
-        let (key, dest) = reference::find_entry(&self.targets, key)?;
+        let Some((key, dest)) = reference::find_entry(&self.targets, key) else {
+            return reference::find(&self.uncounted, key).map(|label| label.reference(attrs));
+        };
         if matches!(dest.kind, ReferenceKind::Resource(_))
             && let Some(s) = self.resources.get(key)
         {
@@ -1112,6 +1207,10 @@ impl Outline {
             match &span.role {
                 Inline::Reference(key) => {
                     let label = self.reference_text(key, &span.attrs, |id| labels.get(&id).map(AsRef::as_ref));
+                    if label.is_some() && reference::find(&self.targets, key).is_none() {
+                        let told = format!("only a note names {key}, which is not placed");
+                        diagnostics.push(Diagnostic::warning("unresolved-reference", told));
+                    }
                     let value = label.unwrap_or_else(|| {
                         diagnostics
                             .push(Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}")));

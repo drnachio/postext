@@ -5,6 +5,9 @@ use crate::style::annotations::{carry, inherited};
 use crate::utf16::Utf16 as _;
 use unicode_segmentation::UnicodeSegmentation;
 
+/// A bar of a reading that parts nothing.
+pub(in crate::markup) const BAR: &str = "\u{e1c2}";
+
 pub(in crate::markup) struct Start {
     byte: usize,
     span: usize,
@@ -12,7 +15,10 @@ pub(in crate::markup) struct Start {
 }
 
 impl Builder {
-    pub(in crate::markup) fn reading_start(&self) -> Start {
+    /// A base starts here. It never joins the run before it, also when both
+    /// are code or the same link.
+    pub(in crate::markup) fn reading_start(&mut self) -> Start {
+        self.apart = true;
         Start { byte: self.value.len(), span: self.spans.len(), unit: self.units }
     }
 
@@ -26,6 +32,7 @@ impl Builder {
         around: (&Inline, &Attributes),
     ) {
         let context = around.0;
+        self.apart = false;
         let base = &self.value[start.byte..];
         if base.is_empty() || start.span == self.spans.len() {
             return;
@@ -35,26 +42,45 @@ impl Builder {
         let labels: Vec<_> =
             if rt.contains('|') { rt.split('|').map(str::trim).collect() } else { rt.split_whitespace().collect() };
         let mut attrs = props.clone();
-        let link = match (&self.spans[start.span].role, context) {
-            (Inline::Link(link), _) | (_, Inline::Link(link)) => Some(link),
+        let link = |s: &Span| match &s.role {
+            Inline::Link(link) => Some(link.to_string()),
             _ => None,
         };
-        if let Some(href) = link {
-            attrs.insert("href".into(), href.to_string());
+        let outer = if let Inline::Link(link) = context { Some(link.to_string()) } else { None };
+        // A word inside that has its own reading keeps it, as an object does.
+        let own = |s: &Span| matches!(&s.role, Inline::Ruby(label, _) if !label.is_empty());
+        let spans = &self.spans[start.span..];
+        if spans.iter().all(own) {
+            return;
         }
-        let count = base.graphemes(true).count();
+        let mut at = start.unit;
+        let mut span = 0;
+        let count = base
+            .graphemes(true)
+            .filter(|g| {
+                while span + 1 < spans.len() && spans[span].range.end <= at {
+                    span += 1;
+                }
+                at += g.utf16_len();
+                !own(&spans[span])
+            })
+            .count();
         let paired = !group && count == labels.len() && labels.iter().all(|l| !l.is_empty());
-        let objects = self.spans[start.span..].iter().any(|s| s.replacement.is_some());
+        let objects = spans.iter().any(|s| s.replacement.is_some() || own(s));
         if !paired || count == 1 && !objects {
+            // A link on some of the words is the link of them all.
+            if let Some(href) = outer.or_else(|| spans.iter().find_map(link)) {
+                attrs.insert("href".into(), href);
+            }
             let kept = if objects { self.spans.split_off(start.span) } else { vec![] };
             self.spans.extend(kept.first().cloned());
             let first = &mut self.spans[start.span];
             first.range = start.unit..self.units;
             first.replacement = None;
             let name = if paired {
-                labels[0].to_owned()
+                labels[0].replace(BAR, "|")
             } else {
-                rt.split(|c: char| c == '|' || c.is_whitespace())
+                rt.split(|c: char| c == '|' || c.is_whitespace() || BAR.contains(c))
                     .filter(|s| !s.is_empty())
                     .collect::<Vec<_>>()
                     .join(" ")
@@ -82,22 +108,33 @@ impl Builder {
         let styles = self.spans.split_off(start.span);
         let mut style = 0;
         let mut at = start.unit;
-        for (g, r) in base.graphemes(true).zip(labels) {
+        let mut labels = labels.into_iter();
+        for g in base.graphemes(true) {
             while style + 1 < styles.len() && styles[style].range.end <= at {
                 style += 1;
             }
             let end = at + g.utf16_len();
             if styles[style].replacement.is_some() {
                 self.spans.extend((styles[style].range.start == at).then(|| styles[style].clone()));
+                labels.next();
                 at = end;
                 continue;
             }
+            if own(&styles[style]) {
+                self.spans.extend((styles[style].range.start == at).then(|| styles[style].clone()));
+                at = end;
+                continue;
+            }
+            let Some(r) = labels.next() else { break };
             let mut attrs = attrs.clone();
             attrs.extend(inherited(&styles[style].attrs));
+            if let Some(href) = link(&styles[style]).or_else(|| outer.clone()) {
+                attrs.insert("href".into(), href);
+            }
             self.spans.push(Span {
                 range: at..end,
                 marks: styles[style].marks.clone(),
-                role: Inline::Ruby(r.into(), false),
+                role: Inline::Ruby(r.replace(BAR, "|").into(), false),
                 attrs,
                 replacement: None,
             });
@@ -113,9 +150,12 @@ impl Builder {
         let mut next = Some(base);
         let mut text = false;
         for mut span in kept {
-            let object = span.replacement.is_some();
+            let read = matches!(&span.role, Inline::Ruby(label, _) if !label.is_empty());
+            let object = span.replacement.is_some() || read;
             if object {
-                span.marks = plain.marks.clone();
+                if !read {
+                    span.marks = plain.marks.clone();
+                }
                 self.spans.push(span);
             } else if text {
                 self.spans.last_mut().unwrap().range.end = span.range.end;

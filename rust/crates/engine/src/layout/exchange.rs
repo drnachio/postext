@@ -16,6 +16,8 @@ pub(crate) struct Exchange {
     lists: BTreeMap<usize, usize>,
     /// The notes set at the end of the chapter.
     ends: BTreeMap<Arc<str>, usize>,
+    /// The definitions of those notes, in order.
+    gathered: Vec<usize>,
     /// The block that cites a floated object before the object is declared.
     citing: BTreeMap<usize, usize>,
     /// The first and the last block of every composed page.
@@ -65,6 +67,10 @@ impl Exchange {
             return index;
         }
         let index = self.citing.get(&index).copied().unwrap_or(index);
+        // Its note stands after the page, though it is written in it.
+        if self.gathered.binary_search(&index).is_ok() {
+            return index;
+        }
         let page = self.pages.partition_point(|&(first, _)| first <= index).checked_sub(1).map(|i| self.pages[i].1);
         page.filter(|&last| index < last).unwrap_or(index)
     }
@@ -231,7 +237,10 @@ impl Exchange {
             );
         }
         for (index, key) in definitions {
-            if let Some(&n) = calls.get(key) {
+            if let Some(&n) = order.ends.get(key) {
+                order.notes.insert(index, n);
+                order.gathered.push(index);
+            } else if let Some(&n) = calls.get(key) {
                 order.notes.insert(index, n);
             }
         }

@@ -4,6 +4,11 @@ import type { InlineWarichu, InlineDirection, InlineSideline, InlineKunten, Dire
 import { graphemesOf } from '../../measure/graphemes.js';
 import { type AnnotationName, type QueuedAnnotation, MARK_RE, innermostRuby, KIND_OF_OPEN, CLOSE } from './scan.js';
 
+/** The marks of links, highlights, struck and underlined words, still in the
+ *  text here. They are no characters of a ruby's base: a reading for each
+ *  character passes over them. */
+const RUN_MARK_RE = /[\uE1A3\uE1A4\uE1AA\uE1AB\uE1AD\uE1AE\uE1B9\uE1BA]/;
+
 /** An annotation open while the spans are walked. */
 export interface Frame {
   name: AnnotationName;
@@ -245,7 +250,7 @@ export function applyAnnotationMarks(spans: InlineSpan[], queue: readonly Queued
     const pieces = frame.pieces!;
     if (pieces.length === 0) continue;
     const base = pieces.map((i) => out[i]!.text).join('');
-    const graphemes = graphemesOf(base);
+    const graphemes = graphemesOf(base).filter((g) => !RUN_MARK_RE.test(g));
     const pos = frame.entry.attrs.pos ?? frame.entry.attrs.position;
     const position = pos && RUBY_SIDES.has(pos) ? (pos as InlineRuby['position']) : undefined;
     const readings = monoReadings(frame.entry, graphemes.length);
@@ -256,7 +261,8 @@ export function applyAnnotationMarks(spans: InlineSpan[], queue: readonly Queued
         const span = out[i]!;
         const parts: InlineSpan[] = [];
         for (const g of graphemesOf(span.text)) {
-          parts.push({ ...span, text: g, ruby: { text: readings[r++]!, id: frame.id, ...(position ? { position } : {}), ...flags } });
+          if (RUN_MARK_RE.test(g)) parts.push({ ...span, text: g });
+          else parts.push({ ...span, text: g, ruby: { text: readings[r++]!, id: frame.id, ...(position ? { position } : {}), ...flags } });
         }
         replace.set(i, parts);
       }

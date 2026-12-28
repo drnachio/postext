@@ -19,6 +19,11 @@ pub(super) fn units(s: &str) -> usize {
     utf16_len(s.as_bytes()) as usize
 }
 
+/// A short reading whose bars with a backslash part nothing.
+fn bars(rt: &str) -> std::borrow::Cow<'_, str> {
+    if rt.contains("\\|") { rt.replace("\\|", super::text::BAR).into() } else { rt.into() }
+}
+
 /// Words without the backslashes that keep punctuation literal.
 fn unescaped(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -311,6 +316,7 @@ fn append_line(
         pieces: Default::default(),
         unclosed: false,
         paired: None,
+        short: false,
     };
     if let Some((text, links)) = reader.crossed(raw) {
         reader.links = Some(links);
@@ -339,6 +345,8 @@ struct Reader<'a, 'b> {
     unclosed: bool,
     /// Where backslashes read in pairs end. What follows them is not escaped.
     paired: Option<usize>,
+    /// Whether the words are the base of `{base|reading}`.
+    short: bool,
 }
 
 /// Find the end of one bracketed expression, respecting quoted delimiters,
@@ -624,7 +632,7 @@ impl Reader<'_, '_> {
             let before = if self.paired == Some(at) { Some('\u{e25c}') } else { raw[..pos].chars().next_back() };
             let c = tail.chars().next().unwrap();
             let skipped = self.skipped();
-            if let Some(mark) = self.edge(c) {
+            if let Some(mark) = self.edge(c, at, base) {
                 at += mark + self.skipped() - skipped;
                 pos += c.len_utf8();
                 continue;
@@ -1004,20 +1012,30 @@ impl Reader<'_, '_> {
         Some(end + 1)
     }
 
+    /// `{base|reading}`. The words of the base are read like any others.
     fn ruby(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
+        let Some((bar, end)) = self.short_reading(t) else { return self.barred(t, at, f) };
+        let (base, rt) = (&t[1..bar], &t[bar + 1..end]);
+        let start = self.out.reading_start();
+        let outer = std::mem::replace(&mut self.short, true);
+        self.scan(base, at + 1, &f.base(), depth + 1);
+        self.short = outer;
+        self.out.reading(start, &bars(rt), &f.attrs, (&f.role, &f.attrs));
+        Some(end + 1)
+    }
+
+    /// `{base\|words}`. The bar is text, and its backslash is not printed.
+    fn barred(&mut self, t: &str, at: usize, f: &Format) -> Option<usize> {
         let end = self.find(t, '}')?;
-        let (base, rt) = t[1..end].split_once('|')?;
-        if !base.chars().any(is_ruby_base_char) || rt.trim().is_empty() || t[1..end].contains('{') {
+        let (base, _) = t[1..end].split_once('|').filter(|(base, rest)| base.ends_with('\\') && !rest.is_empty())?;
+        if base.contains('{') || !base.chars().any(is_ruby_base_char) {
             return None;
         }
-        let start = self.out.reading_start();
-        if [":chip[", ":conum[", "[^"].iter().any(|m| base.contains(m)) {
-            self.scan(base, at + 1, &f.base(), depth + 1);
-        } else {
-            self.out.push(base, at + 1, &f.marks, Inline::Ruby("".into(), true), &f.attrs, None);
-        }
-        self.out.reading(start, rt, &f.attrs, (&f.role, &f.attrs));
-        Some(end + 1)
+        let from = base.len();
+        self.emit("{", at, f);
+        self.scan(&base[..from - 1], at + 1, f, 1);
+        self.emit("|", at + 1 + units(base), f);
+        Some(from + 2)
     }
 
     /// The attributes in the braces after the words of a mark. Braces that
@@ -1161,7 +1179,9 @@ impl Reader<'_, '_> {
                         };
                         let start = self.out.reading_start();
                         // Prevent the base from merging with preceding text.
+                        let outer = std::mem::replace(&mut self.short, false);
                         self.scan(body, inner_at, &f.base(), depth + 1);
+                        self.short = outer;
                         self.out.reading(start, rt, &inner.attrs, (&f.role, &f.attrs));
                         return Some(n);
                     }

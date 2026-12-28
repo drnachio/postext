@@ -371,7 +371,11 @@ impl Writer<'_> {
                 Inline::Citation(raw) => {
                     if let Some((resource, field)) = &s.citing {
                         let edition = s.source.citations_with(s.cancel)?;
-                        label = edition.caption(resource, field, i).map_or_else(|| raw.to_string(), |m| m.plain());
+                        // A later figure of the chapter can say other words here.
+                        let same = |n: &usize| edition.context().occurrences()[*n].raw == *raw;
+                        let own = edition.worded(id.chapter, resource, field, i).filter(same);
+                        let own = own.map(|n| &edition.output().citations[n]).filter(|m| !m.is_empty());
+                        label = own.map_or_else(|| raw.to_string(), |m| m.plain());
                     } else if let Some((text, own)) =
                         s.source.outline.cited(id, place(s, id, text, span, i)).filter(|_| !s.in_resource)
                     {

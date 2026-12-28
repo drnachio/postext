@@ -10,6 +10,8 @@ can be made again by itself. README.md names the decision behind each kind.
 """
 import json, random, sys
 
+from medley import medley
+
 RIVER = ('the river rises in the hills and runs for many miles through a dry valley before it meets the sea at a wide '
          'mouth where boats wait for the evening tide').split()
 ARABIC = ('الكتاب في صفحة النص والحروف من كل فصل يبدأ السطر حتى نهاية العمود قال المؤلف إن القارئ يحتاج إلى خط واضح '
@@ -184,6 +186,27 @@ def part_text(c):
 def chapter_notes(c):
     body = [c.pick(c.par, c.note, c.note, c.head, c.items)() for _ in range(c.int(2, 7))] + [c.note()]
     return body, c.sheet(layout=c.pick('single', 'double', 'double', 'oneAndHalf'), footnotes={'placement': 'chapterEnd'})
+
+
+# Decision 478: figures and tables that notes at the end of a chapter name.
+
+def note_figures(c):
+    place = lambda: {k: v for k, v, p in (('position', c.pick('auto', 'top', 'bottom', 'here', 'paragraph'), .6), ('span', 'page', .15)) if c.chance(p)}
+    objects = [c.figure(place(), caption=c.words(2, 9)) if c.chance(.7) else c.table(c.int(2, 7), place()) for _ in range(c.int(1, 5))]
+    name = lambda: f':ref{{id="{c.pick(*objects)}"}}'
+
+    def note():
+        c.notes += 1
+        text = ' '.join(c.pick(lambda: c.words(1, 20), name, name)() for _ in range(c.int(1, 4)))
+        definition = f'[^n{c.notes}]: See {text}.'
+        call = f'{c.words(5, 80)}[^n{c.notes}] {c.words(1, 9)}.'
+        return f'{call}\n\n{definition}' if c.chance(.6) else f'{definition}\n\n{call}'
+    text = lambda: f'As {name()} shows. {c.par()}'
+    body = [c.pick(c.par, c.par, note, note, text, c.head, c.items)() for _ in range(c.int(2, 8))] + [note()]
+    if c.chance(.3):
+        body.insert(c.int(0, len(body)), c.put(c.pick(*objects)))
+    notes = {'placement': 'chapterEnd', **({'chapterEndAlign': 'text'} if c.chance(.2) else {})}
+    return body, c.sheet(layout=c.pick('single', 'double', 'double', 'oneAndHalf'), footnotes=notes)
 
 
 def vertical(c):
@@ -669,6 +692,7 @@ KINDS = {
     'frame-stories': frame_stories, 'frame-columns': frame_columns, 'wrap': lambda c: beside(c, False), 'holes': lambda c: beside(c, True),
     'two-columns': two_columns, 'arabic-marks': arabic_marks,
     'cjk-lines': cjk_lines, 'mixed': mixed, 'books': books, 'settings': settings, 'passages': passages,
+    'note-figures': note_figures, 'medley': medley,
 }
 
 

@@ -13267,3 +13267,64 @@ Status: accepted (2026-12-28), #2802. Changes ADR 464 and ADR 476, which left th
 - 1000 random documents with readings and signs were compared with 1.x. 854 are equal, and 70 were before. In the others, emphasis in a reading starts with a space, as before this change.
 - The document trees of 647 public books have the same bytes before and after.
 - 36 cases are stored with the pages and the warnings of the corrected 1.x in `braille-placed.json`. The script beside it writes them. The cases of ADR 474 and ADR 476 keep their values.
+
+## 478. The print has the figures that only the last notes name, and braille has the title of a part
+
+Status: accepted (2026-12-28), #2803. Corrects the points that ADR 476 and ADR 477 list as still different.
+
+**Figures and tables named only in the notes at the end of a chapter.**
+
+- The native engine measured these notes after it had placed the figures, and nothing looked for the figures they name. The figures were numbered but not printed.
+- They are now placed as 1.x places them: after the note that names them first, in the first free place. This holds for one or more columns, for a chapter in the middle or at the end of the book, after a composed page, and for every position. A figure with the position `paragraph` is counted by the note, but a note has no paragraph to hold it, so it is printed only if the text names it.
+- A note counts what it names where the note is printed: after the text of its chapter, in the order of the calls. The number, the list of figures and the chapter after it use this order. 1.x used the order of the source in lists, in braille, in Word files and in the count that goes on to the next chapter. It now uses the printed order everywhere.
+- A figure named only in a note at the foot of a column is still not printed, as in 1.x. A reference to it shows "Fig. ?". The same is so for a figure named only in a note that another note calls, and for one named only in a caption or a cell. Native printed a number, or `?` alone. Its warning about an unknown name no longer appears when the book has the figure.
+
+**The own words of a `:::figure`.**
+
+- The citations of captions were prepared once for each resource, from the words of the resource. They were then printed in the place of the words of the figure.
+- The citations are now prepared from the words that are printed. The own caption, note and description of a figure win in the print, the tags of the PDF, HTML, EPUB, Word and braille, also when they cite works themselves. Each chapter can have its own words.
+- 1.x printed citations in the own words of a figure as they are written, and the works they cite were missing from the list. It now sets them. JATS and BITS write the words of the resource in both engines, so there the citations are still those of the resource.
+
+**Readings.**
+
+- The short form `{base|reading}` was read before the text around it, so its base stayed as written. It is now taken out of the text as a link is. Emphasis, references, code and formulas in the base are read, and emphasis can start inside the base and end outside it.
+- `:ruby` follows the same way. A star with a space after it opens nothing, as in 1.x.
+- In a short base, `\|` is a bar.
+- As in 1.x, a short base needs a letter of its own to read. A letter in a chip, a reference, a formula, a citation or the call of a note does not count. Without one, the braces are plain text.
+- Braces right after the words of a `:mark`, a chip or an icon are its attributes, and never a reading.
+- A base is never joined to the run before it. After code, or after a link with the same address, native printed the words of the base twice.
+- 1.x counted the marks of a link, a highlight, or struck or underlined words as characters of the base. A reading for each character then became one reading for all. It now skips them.
+
+**The same Markdown image twice: native is kept.** 1.x prints it once only when both lines are equal and have a title. It makes the name of the image from the text of the line, so two equal lines become one figure, and a figure that floats is printed once. With another title or another description, both are printed. Without a title both are printed too, because they stand in the text. The author wrote two images, so this is an oversight of 1.x. Native prints both, each with its number. The same is so for two equal Markdown tables with a caption.
+
+**The number and the title of a `:::part` in braille.** These words are attributes of the fence, and the design of the page draws them. Braille reads the blocks, so it did not meet them. Both engines now write them where the part starts:
+
+- They are written only when the part has a page of its own. A part without a page, or inside another part, prints nothing.
+- Without a design, the number and the title are one centred line, with the separator of the first heading level.
+- With a design, each text that shows the number or the title is a centred line, in the order of the design. Other words of the design are left out, as in the design of a heading.
+
+**A rule for closing pages is removed.** The native engine had a rule of its own about the room that notes leave under the last columns. With the notes placed as above it is not needed. In about 5900 random documents 5 change without it. One of them is now equal to 1.x, and none is further from it. No public chapter changes.
+
+**Still different.**
+
+- Raised, lowered or small capital words in a base lose that style in native. When one reading covers a base of which only some words are highlighted, struck or underlined, native looks only at the first word. Both are older than this change.
+- 1.x breaks code or an address with a bar in a short base, and counts a lost space at the start of a base. Native does not.
+- A figure set again in a later chapter, with the same words and a note style of citations, has the short form of the citation in 1.x and the full one in native.
+- With a note style, a work cited in a caption before the first note has the short form in the note in native, and the full form in 1.x. citeproc-js counts the citations outside notes apart. Braille has the same difference.
+- 1.x sometimes sets a note at the end of a chapter to the width of the narrow column inside the wide one. This is an oversight of 1.x, and it also happens without figures.
+- A space at the start or end of a base, and runs of three stars around a base, can give another reading.
+- With a note style, 1.x writes two full stops when a caption ends in a citation and a full stop (ADR 476).
+- `emptyCaption` points to the first reference in 1.x, and to the `::resource` in native. The figure is the same.
+- Some closing pages of chapters with many notes and figures, or with a list of works, balance in another way. This also happens without figures in the notes.
+
+**Checked.**
+
+- The document trees of 1029 public chapters are the same before and after, in both engines: 252 of the guide, 630 of the Cookbook in 12 languages, and 147 of the 11 public books in their own fonts. No public book names a figure only in a last note.
+- The braille of the 601 bundles changed in 7, all with parts. 6 of them are now equal to 1.x, and the seventh differs only in formulas. The bundles equal in both engines went from 550 to 556.
+- 500 random documents with figures in their last notes were compared with 1.x. 448 trees are equal and 29 more look the same. Of the first 200, 45 were equal before and 179 are now. The kind is `note-figures` in `random/documents.py`.
+- 1000 random documents with notes, figures, tables, citations in captions, readings, boxes and parts together were compared with 1.x. 342 trees are equal and 328 more look the same. Before, 161 were equal and 188 more looked the same. None is worse than before. The kind is `medley`.
+- 750 random documents of three kinds were edited 6 times each. Every revision is the same as a new composition.
+- 6000 random readings with Chinese letters were compared: 5828 are right, and 4298 were before. One that was right is now wrong, with three stars in a row.
+- The braille of 200 random books with several chapters and parts is equal in both engines. So is that of 393 of 400 random documents with parts, notes and citations. The other 7 have the note style above.
+- 454 cases of readings, written by hand, were compared: 422 print the same words with the same style, and 195 did before.
+- 27 cases are stored with the trees of the corrected 1.x in `tree/named-sample.json`, and 27 with the braille pages in `braille-parts.json`. `braille-placed.json` changed only for three reasons: the numbers of figures in notes, "Fig. ?", and a citation in the own words of a figure.

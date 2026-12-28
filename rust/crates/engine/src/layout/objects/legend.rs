@@ -156,7 +156,8 @@ impl Legend {
             let mut plain = crate::Parser::snippet(caption, plan.doc.config());
             crate::layout::symbols::attach(&mut plain, plan.doc);
             #[cfg(feature = "csl")]
-            let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key?)).unwrap_or(&plain);
+            let source =
+                plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key?, caption)).unwrap_or(&plain);
             #[cfg(not(feature = "csl"))]
             let source = &plain;
             let source = plan.outline.described(source.clone(), plan.labels);
@@ -202,7 +203,7 @@ impl Legend {
             c.text.bold_color = c.text.color;
             c.text.italic_color = c.text.color;
             #[cfg(feature = "csl")]
-            let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key?));
+            let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key?, note));
             #[cfg(not(feature = "csl"))]
             let resolved: Option<&crate::markup::Text> = None;
             let mut source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));

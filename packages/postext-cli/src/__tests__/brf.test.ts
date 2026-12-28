@@ -79,4 +79,12 @@ describe('postext brf', () => {
     expect(brf).toContain(',SALT ,TWO ,TAB4 #A4');
     expect(brf.split(',SALT')).toHaveLength(2);
   }, 60_000);
+  it('writes the number and the title of a part', () => {
+    const dir = book();
+    writeFileSync(join(dir, 'part.md'), ':::part{number="2" title="The sea"}\nA tree.\n:::\n\nText.\n');
+    const r = run(['brf', 'part.md', '-o', 'part.brf', '--offline', '--json'], dir);
+    expect(r.code).toBe(0);
+    const brf = readFileSync(join(dir, 'part.brf'), 'latin1').replace(/\s+/g, ' ');
+    expect(brf).toContain('#B ,THE SEA ,A TREE4');
+  }, 60_000);
 });

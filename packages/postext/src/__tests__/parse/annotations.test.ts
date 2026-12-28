@@ -197,3 +197,11 @@ describe('escaping a compact ruby (T8 review)', () => {
     expect(stripInlineFormatting('第{紅|hóng}回')).toBe('第紅回');
   });
 });
+
+describe('a base with marks of other kinds (#2803)', () => {
+  it.each(['{漢~~字~~|x|y}', '{漢[字](https://a.b)|x|y}', '{漢:mark[字]|x|y}'])('%s has a reading for each character', (md) => {
+    const block = parseMarkdown(md)[0]!;
+    const read = block.spans.filter((s) => s.ruby).map((s) => [s.text, s.ruby!.text]);
+    expect(read).toEqual([['漢', 'x'], ['字', 'y']]);
+  });
+});

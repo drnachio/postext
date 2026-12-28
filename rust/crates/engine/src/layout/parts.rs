@@ -2,6 +2,8 @@
 //! end of its style scope and can start on a preceding parity blank.
 mod art;
 mod number;
+#[cfg(feature = "publication")]
+mod words;
 use super::{Content, Control, Item, Plan};
 use crate::utf16::Utf16 as _;
 use crate::{Block, BlockId, Error, Page, Part, Result, Styles, vdt::Role};
@@ -10,6 +12,8 @@ pub(super) use art::row_look;
 pub(super) use art::{Opening, design_rows, verso};
 use std::collections::BTreeMap;
 use std::sync::Arc;
+#[cfg(feature = "publication")]
+pub(crate) use words::opening_words;
 
 /// Whether a part that starts here comes under the break of the one before
 /// it. Its page has the title alone, and its text follows in the columns.

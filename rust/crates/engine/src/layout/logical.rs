@@ -102,18 +102,17 @@ impl Outline {
         Some(text.decorated("", &Default::default(), None, None, Some(changes)))
     }
 
-    /// The caption of a resource with its citations as they are printed,
-    /// when it has any.
+    /// The caption of a resource, written with these words, with its
+    /// citations as they are printed, when it has any.
     #[cfg(feature = "csl")]
-    pub(crate) fn cited_caption(&self, key: &str) -> Option<&Text> {
-        self.citation_pages.as_ref()?.captions.get(key)
+    pub(crate) fn cited_caption(&self, key: &str, words: &str) -> Option<&Text> {
+        self.citation_pages.as_ref()?.captions.get(key, words)
     }
 
-    /// The note under a resource with its citations as they are printed, when
-    /// it has any.
+    /// The same for the note under a resource.
     #[cfg(feature = "csl")]
-    pub(crate) fn cited_note(&self, key: &str) -> Option<&Text> {
-        self.citation_pages.as_ref()?.resource_notes.get(key)
+    pub(crate) fn cited_note(&self, key: &str, words: &str) -> Option<&Text> {
+        self.citation_pages.as_ref()?.resource_notes.get(key, words)
     }
 
     /// What stands for the citation in one run of a block, and the note that

@@ -308,6 +308,8 @@ export function computeResourceNumberingState(
 
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
+    // A note is no part of the text: one in a column numbers nothing.
+    if (b.footnoteDef !== undefined) continue;
     if (b.type === 'resourceBlock' && b.resourceId) {
       record(b.resourceId, i);
     }

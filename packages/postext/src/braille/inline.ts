@@ -32,12 +32,9 @@ export function refText(ctx: BrailleContext, sp: InlineSpan): string {
   if (ref.text) return ref.text;
   if (ref.anchor) return ctx.headingTitles.get(ref.resourceId) ?? sp.text.replace(/￼/g, '');
   const resourceId = resourceRefId(ref.resourceId, (id) => ctx.resources.has(id));
-  if (!ctx.numbers.resources[resourceId]) {
-    // One of a type that the book does not have prints no number.
-    const typeId = ctx.resources.get(resourceId)?.typeId;
-    if (typeId !== undefined && !ctx.numbers.resourceTypes.some((t) => t.id === typeId)) return '?';
-    return sp.text.replace(/￼/g, '');
-  }
+  // One of a type that the book does not have, or that only a note at the
+  // foot of a column names, prints a question mark for its number.
+  if (!ctx.resources.has(resourceId)) return sp.text.replace(/￼/g, '');
   return resourceRefLabel({ ...ref, resourceId }, ctx.numbers, ctx.resourceList, ctx.resolved);
 }
 

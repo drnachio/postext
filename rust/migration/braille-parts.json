@@ -1,0 +1,2297 @@
+{
+ "resources": [
+  {
+   "id": "map",
+   "caption": "A map of [@ann]",
+   "altText": "Roads",
+   "note": "Source: [@ann].",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "plan",
+   "caption": "A plan",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "tree",
+   "caption": "A tree",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0
+  },
+  {
+   "id": "near",
+   "caption": "Near",
+   "typeId": "figure",
+   "kind": "bitmap",
+   "bitmap": {
+    "fileId": "p.png",
+    "format": "png",
+    "width": 40,
+    "height": 20
+   },
+   "createdAt": 0,
+   "updatedAt": 0,
+   "placement": {
+    "position": "paragraph"
+   }
+  },
+  {
+   "id": "tab",
+   "typeId": "table",
+   "kind": "table",
+   "caption": "Values of [@ann]",
+   "note": "In grams.",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "table": {
+    "model": {
+     "headerRowCount": 1,
+     "rows": [
+      [
+       {
+        "content": "Name"
+       },
+       {
+        "content": "Mass"
+       }
+      ],
+      [
+       {
+        "content": "Salt"
+       },
+       {
+        "content": "3"
+       }
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "part",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "      ,,II ,THE RIVER AND THE SEA",
+     "",
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "part without a number",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part{title=\"Afterword\"}\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "               ,AFTERWORD",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "part without a title",
+   "lang": "es",
+   "config": {
+    "locale": "es"
+   },
+   "chapters": [
+    ":::part{number=\"3\"}\nTexto.\n:::\n\nMore."
+   ],
+   "pages": [
+    [
+     "                 .BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                   #C",
+     "",
+     "  .TEXTO'",
+     "  .MORE'",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "part without words",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part\nText.\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "separator of the first level",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "headings": {
+     "levels": [
+      {
+       "level": 1,
+       "numberSeparator": ". "
+      }
+     ]
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "      ,,II4 ,THE RIVER AND THE SEA",
+     "",
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "parts without a page",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "page": false
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a part without a page",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part{number=\"1\" title=\"One\" page=no}\n:::\n\nText.\n\n:::part{number=\"2\" title=\"Two\" page=yes}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,TEXT4",
+     "",
+     "                #B ,TWO",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "design of a part",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "a",
+        "kind": "text",
+        "content": "Part",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "id": "b",
+        "kind": "text",
+        "content": "{number}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{titleText}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "id": "d",
+        "kind": "text",
+        "content": "The guide",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  ,,II",
+     "         ,THE RIVER AND THE SEA",
+     "",
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "number in another form",
+   "lang": "es",
+   "config": {
+    "locale": "es",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "b",
+        "kind": "text",
+        "content": "Parte {numberDecimal} de {{todas}}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{partTitle}, {numberWords}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 .BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "         .PARTE #B DE _<TODAS_>",
+     "      .THE RIVER AND THE SEA1 .DOS",
+     "",
+     "#A' .ONE",
+     "#B' .TWO",
+     "",
+     "                  .ONE",
+     "",
+     "  .TEXT'",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.borrowedSign: Signs the es code lacks were written with their UEB sign: \"{\" ×1, \"}\" ×1"
+   ]
+  },
+  {
+   "name": "title alone",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{titleText}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "         ,THE RIVER AND THE SEA",
+     "",
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "number that is not printed",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "b",
+        "kind": "text",
+        "content": "Book {numberRoman}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       },
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{titleText}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"Alpha\" title=\"One\"}\n:::\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "marks in a title",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "b",
+        "kind": "text",
+        "content": "*{number}*",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        },
+        "inlineMarks": true
+       },
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{titleText}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        },
+        "inlineMarks": true
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"I\" title=\"The **old** river\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  .1,I",
+     "            ,THE ^1OLD RIVER",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "sides and attributes",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "a",
+        "kind": "text",
+        "content": "{number} even",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        },
+        "parity": "even"
+       },
+       {
+        "id": "b",
+        "kind": "text",
+        "content": "{number} odd\\nby {attr.by}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        },
+        "parity": "odd"
+       },
+       {
+        "id": "c",
+        "kind": "text",
+        "content": "{title}",
+        "placement": {
+         "anchor": {
+          "to": "page",
+          "edge": "top-left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    "---\ntitle: Book\n---\n\n:::part{number=\"I\" title=\"One\" by=\"Ann\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "             ,I ODD BY ,ANN",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a design without words",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "parts": {
+     "design": {
+      "elements": [
+       {
+        "id": "r",
+        "kind": "rule",
+        "placement": {
+         "anchor": {
+          "to": "page"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "chapters": [
+    ":::part{number=\"II\" title=\"The river \\\\ and the sea\"}\n1. One\n2. Two\n:::\n\n# One\n\nText."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "#A4 ,ONE",
+     "#B4 ,TWO",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a part inside a part",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part{number=\"1\" title=\"Outer\"}\n:::part{number=\"2\" title=\"Inner\"}\nText.\n:::\n:::\n\n:::part{title=\"Next\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "               #A ,OUTER",
+     "",
+     "  ,TEXT4",
+     "",
+     "                 ,NEXT",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "parts of a book",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    ":::part{number=\"1\" title=\"First\"}\n:::\n\n# One\n\nText.",
+    "# Two\n\nText.\n\n:::part{number=\"2\" title=\"Second\"}\n:::",
+    "# Three\n\n- A\n- B"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "               #A ,FIRST",
+     "",
+     "                  ,ONE",
+     "",
+     "  ,TEXT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "                  ,TWO",
+     "",
+     "  ,TEXT4",
+     "",
+     "               #B ,SECOND",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ],
+    [
+     "                 ,THREE",
+     "",
+     "_4 ,A",
+     "_4 ,B",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #D"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "figures of the last notes",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "footnotes": {
+     "placement": "chapterEnd"
+    }
+   },
+   "chapters": [
+    "# One\n\nText[^b] and[^a] :ref{id=\"tree\"}.\n\n[^a]: A :ref{id=\"map\"}.\n\n[^b]: B :ref{id=\"tab\"} :ref{id=\"plan\"} :ref{id=\"near\"}.",
+    "# Two\n\nText :ref{id=\"map\"} :ref{id=\"plan\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "                  ,ONE",
+     "",
+     "  ,TEXT\"<#A\"> AND\"<#B\"> ,FIG4 #A4A4",
+     "",
+     "      @.<,FIGURE #A4A3 ,A TREE@.>",
+     "",
+     "------",
+     "\"<#A\"> ,B ,TAB4 #A4A ,FIG4 #A4B ,FIG4",
+     "  #A4C4",
+     "",
+     "    ,TABLE #A4A3 ,VALUES OF .<@AANN.>",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "      @.<,FIGURE #A4B3 ,A PLAN@.>",
+     "",
+     "\"<#B\"> ,A ,FIG4 #A4D4",
+     "",
+     "      @.<,FIGURE #A4D3 ,A MAP OF",
+     "    .<@AANN.>4 ,ROADS@.>",
+     "      ,SOURCE3 .<@AANN.>4",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "                  ,TWO",
+     "",
+     "  ,TEXT ,FIG4 #A4D ,FIG4 #A4B4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "a note of a note",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "footnotes": {
+     "placement": "chapterEnd"
+    }
+   },
+   "chapters": [
+    "Text[^a].\n\n[^b]: B :ref{id=\"plan\"}.\n\n[^a]: A[^b] :ref{id=\"tree\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,TEXT\"<#A\">4",
+     "",
+     "------",
+     "\"<#A\"> ,A\"<#B\"> ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "\"<#B\"> ,B ,FIG4 84",
+     "",
+     "      @.<,A PLAN@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "figures of the notes at the foot",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "Text[^a] :ref{id=\"tree\"}.\n\n[^a]: A :ref{id=\"plan\"} and :ref{id=\"tree\"}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,TEXT\"<#A\"> ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "------",
+     "\"<#A\"> ,A ,FIG4 8 AND ,FIG4 #A4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "figure with its own words",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "apa"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n- id: bob\n  type: book\n  title: Iron\n  author: [{family: Bob, given: Tom}]\n  issued: {year: 2021}\n:::\n\nOne [@bob] :ref{id=\"map\"} :ref{id=\"tab\"}.\n\n:::figure{resource=\"map\" caption=\"Mine of [@bob]\" note=\"After [@bob, p. 3]\" alt=\"Hills\"}\n:::\n\n:::figure{resource=\"tab\" caption=\"Mine\" note=\"Of [@ann]\"}\n:::\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE \"<,BOB1 #BJBA\"> ,FIG4 #A ,TAB4",
+     "#A4",
+     "",
+     "      @.<,FIGURE #A3 ,MINE OF \"<,BOB1",
+     "    #BJBA\">4 ,HILLS@.>",
+     "      ,AFTER \"<,BOB1 #BJBA1 P4 #C\">",
+     "",
+     "    ,TABLE #A3 ,MINE",
+     "      ,OF \"<,ANN1 #BJBJ\">",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,M4 \"<#BJBJ\">4 .1,SALT4",
+     ",BOB1 ,T4 \"<#BJBA\">4 .1,IRON4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "the same with numbers",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "ieee"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n- id: bob\n  type: book\n  title: Iron\n  author: [{family: Bob, given: Tom}]\n  issued: {year: 2021}\n:::\n\nOne [@bob] :ref{id=\"map\"} :ref{id=\"tab\"}.\n\n:::figure{resource=\"map\" caption=\"Mine of [@bob]\" note=\"After [@bob, p. 3]\" alt=\"Hills\"}\n:::\n\n:::figure{resource=\"tab\" caption=\"Mine\" note=\"Of [@ann]\"}\n:::\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE .<#A.> ,FIG4 #A ,TAB4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,MINE OF .<#A.>4",
+     "    ,HILLS@.>",
+     "      ,AFTER .<#A1 P4 #C.>",
+     "",
+     "    ,TABLE #A3 ,MINE",
+     "      ,OF .<#B.>",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "    ,REFERENCES",
+     "",
+     ".<#A.> ,T4 ,BOB1 .1,IRON4 #BJBA4",
+     ".<#B.> ,M4 ,ANN1 .1,SALT4 #BJBJ4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "the same with notes",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "chicago-notes-bibliography"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n- id: bob\n  type: book\n  title: Iron\n  author: [{family: Bob, given: Tom}]\n  issued: {year: 2021}\n:::\n\nOne [@bob] :ref{id=\"map\"} :ref{id=\"tab\"}.\n\n:::figure{resource=\"map\" caption=\"Mine of [@bob]\" note=\"After [@bob, p. 3]\" alt=\"Hills\"}\n:::\n\n:::figure{resource=\"tab\" caption=\"Mine\" note=\"Of [@ann]\"}\n:::\n"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE \"<#A\"> ,FIG4 #A ,TAB4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,MINE OF ,BOB1",
+     "    .1,IRON44 ,HILLS@.>",
+     "      ,AFTER ,BOB1 .1,IRON1 #C4",
+     "",
+     "    ,TABLE #A3 ,MINE",
+     "      ,OF ,MARY ,ANN1 .1,SALT \"<#BJBJ\">4",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,MARY4 .1,SALT4 #BJBJ4",
+     ",BOB1 ,TOM4 .1,IRON4 #BJBA4",
+     "",
+     "------",
+     "\"<#A\"> ,TOM ,BOB1 .1,IRON \"<#BJBA\">4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "own words of each chapter",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "apa"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n- id: bob\n  type: book\n  title: Iron\n  author: [{family: Bob, given: Tom}]\n  issued: {year: 2021}\n:::\n\nOne [@bob] :ref{id=\"map\"} :ref{id=\"tab\"}.\n\n:::figure{resource=\"map\" caption=\"Mine of [@bob]\" note=\"After [@bob, p. 3]\" alt=\"Hills\"}\n:::\n\n:::figure{resource=\"tab\" caption=\"Mine\" note=\"Of [@ann]\"}\n:::\n",
+    "Two :ref{id=\"map\"} [@ann].",
+    ":::figure{resource=\"map\" caption=\"Last of [@ann]\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE \"<,BOB1 #BJBA\"> ,FIG4 #A ,TAB4",
+     "#A4",
+     "",
+     "      @.<,FIGURE #A3 ,MINE OF \"<,BOB1",
+     "    #BJBA\">4 ,HILLS@.>",
+     "      ,AFTER \"<,BOB1 #BJBA1 P4 #C\">",
+     "",
+     "    ,TABLE #A3 ,MINE",
+     "      ,OF \"<,ANN1 #BJBJ\">",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ],
+    [
+     "  ,TWO ,FIG4 #A \"<,ANN1 #BJBJ\">4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #C"
+    ],
+    [
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,M4 \"<#BJBJ\">4 .1,SALT4",
+     ",BOB1 ,T4 \"<#BJBA\">4 .1,IRON4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #D"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "the words of the resource",
+   "lang": "en",
+   "config": {
+    "locale": "en",
+    "citations": {
+     "style": "apa"
+    }
+   },
+   "chapters": [
+    ":::references\n- id: ann\n  type: book\n  title: Salt\n  author: [{family: Ann, given: Mary}]\n  issued: {year: 2020}\n- id: bob\n  type: book\n  title: Iron\n  author: [{family: Bob, given: Tom}]\n  issued: {year: 2021}\n:::\n\nOne :ref{id=\"map\"}.\n\n:::figure{resource=\"tab\"}\n:::"
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,ONE ,FIG4 #A4",
+     "",
+     "      @.<,FIGURE #A3 ,A MAP OF \"<,ANN1",
+     "    #BJBJ\">4 ,ROADS@.>",
+     "      ,SOURCE3 \"<,ANN1 #BJBJ\">4",
+     "",
+     "    ,TABLE #A3 ,VALUES OF \"<,ANN1",
+     "    #BJBJ\">",
+     "      ,IN GRAMS4",
+     ",SALT",
+     "  ,MASS3 #C",
+     "",
+     "    ,REFERENCES",
+     "",
+     ",ANN1 ,M4 \"<#BJBJ\">4 .1,SALT4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": []
+  },
+  {
+   "name": "marks in a base",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A {*漢* 字|x} b {漢 **字 b**|x y} c.\n\nA :ruby[* 漢*]{rt=\"x\"} b *c* d.\n\nA *b {漢* 字|x} c* d {漢\\|字|x} {漢\\|字}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A .1 .1 B B C4",
+     "  ,A \"9 .1B \"9.1C D4",
+     "  ,A .1B .1 .1 C\"9 D _\\ _<_\\_>4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"漢\" ×6, \"字\" ×5"
+   ]
+  },
+  {
+   "name": "references in a base",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A {漢 :ref{id=\"tree\"}|x} b {[漢](https://a.b) 字|x} {漢[@fig:plan]|x}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A ,FIG4 #A B ,FIG4 #B4",
+     "",
+     "      @.<,FIGURE #A3 ,A TREE@.>",
+     "",
+     "      @.<,FIGURE #B3 ,A PLAN@.>",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"漢\" ×3, \"字\" ×1"
+   ]
+  },
+  {
+   "name": "readings of their own",
+   "lang": "en",
+   "config": {
+    "locale": "en"
+   },
+   "chapters": [
+    "A {漢~~字~~|x|y} b :ruby[{漢|x}字]{rt=\"z\"} c {漢字|x\\|y|z}."
+   ],
+   "pages": [
+    [
+     "                 ,BOOK",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #A"
+    ],
+    [
+     "  ,A B C 4",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "                                      #B"
+    ]
+   ],
+   "warnings": [
+    "braille.untranslated: Characters with no braille in the ueb code were left out: \"漢\" ×3, \"字\" ×3"
+   ]
+  }
+ ]
+}

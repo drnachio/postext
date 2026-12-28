@@ -14,6 +14,7 @@ import type { CitationClusterInput, CslItem } from './types.js';
 import { documentReferences, type ReferenceIssue } from './data.js';
 import { snippetCitations } from '../parse/inlineSnippet.js';
 import { resourceRefId } from '../pipeline/references/crossRefs.js';
+import { withFigureWords } from '../pipeline/resources/figureWords.js';
 import type { Resource } from '../types.js';
 
 /** A document's share of its book's citations. */
@@ -178,7 +179,6 @@ export function bookCitationContexts(
   sources: readonly CitationSource[],
   resources?: readonly Pick<Resource, 'id' | 'caption' | 'note'>[],
 ): CitationContext[] {
-  const captionClusters = captionClustersOf(resources);
   const resourceIds = new Set((resources ?? []).map((r) => r.id));
   const isResource = (id: string): boolean => resourceIds.has(id);
   const anchored = new Set<string>();
@@ -215,6 +215,9 @@ export function bookCitationContexts(
     const noteChapter = new Map<string, number>();
     const inNotes: { cluster: CitationClusterInput; note: string; order: number }[] = [];
     let order = 0;
+    // A figure's own words cite in the place of the resource's (#2803).
+    const captionClusters = captionClustersOf(withFigureWords((resources ?? []) as readonly Resource[], src.blocks));
+    const anchoredHere = new Set<string>();
     openChapter();
     for (const b of src.blocks) {
       if (b.footnoteDef !== undefined) {
@@ -236,8 +239,11 @@ export function bookCitationContexts(
       if (captionClusters.size === 0) continue;
       for (const id of blockResourceIds(b, isResource)) {
         const cited = captionClusters.get(id);
-        if (!cited || anchored.has(id)) continue;
+        // A later chapter that sets the figure again prints its words again.
+        const again = b.type === 'resourceBlock' && b.resourceId === id && !anchoredHere.has(id);
+        if (!cited || (anchored.has(id) && !again)) continue;
         anchored.add(id);
+        anchoredHere.add(id);
         for (const part of ['caption', 'note'] as const) {
           for (const cluster of cited[part]) entries.push({ cluster, doc, order: -1, noteIndex: note, seq: seq++, chapter, caption: { id, part } });
           chapterCites ||= cited[part].length > 0;

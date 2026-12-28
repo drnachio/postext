@@ -22,7 +22,7 @@ import { headingIsNumbered } from './sections/headingStyles.js';
 import { computeOutline, hasIndexDirective, hasTocDirective } from './contents/outline.js';
 import { glossaryCarryAfter } from '../glossary/carry.js';
 import { hasResourceList, outlineResourcesOf } from './contents/resourceList.js';
-import { lastFootnoteNumber, numberFootnotes, splitFootnoteDefinitions } from './references/footnotes.js';
+import { lastFootnoteNumber, notesAsPrinted, numberFootnotes, splitFootnoteDefinitions } from './references/footnotes.js';
 import { numberStatements } from './text/statementNumbering.js';
 import { lastVerseLineNumber } from './text/lineNumbers.js';
 import { composedPages } from '../composed/document.js';
@@ -54,13 +54,14 @@ export function continuationAfter(
   // The tables and pictures of GitHub-flavoured Markdown are numbered too
   // (#1950).
   content = { ...content, resources: withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType, figurePlacementOf(resolved)) };
-  const headingContext = computeHeadingContext(blocks, before?.headings, (b) => headingIsNumbered(b, resolved));
+  const printed = notesAsPrinted(blocks, resolved.footnotes.placement);
+  const headingContext = computeHeadingContext(printed, before?.headings, (b) => headingIsNumbered(b, resolved));
   const headings = headingContext.length > 0
     ? headingContext[headingContext.length - 1]!
     : before?.headings ?? NO_HEADINGS;
   const resourceTypes = effectiveResourceTypes(config, content.resources);
   const { map, counters } = computeResourceNumberingState(
-    blocks,
+    printed,
     resourceTypes,
     content.resources ?? [],
     headingContext,
@@ -165,7 +166,7 @@ export function contentOutline(
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),
     // and a reference to an exercise prints its name ("Exercise 3").
-    outline: withExercises(computeOutline(blocks, resolved, before?.headings, before?.statementCounters, resources), exerciseOutline(blocks, resolved, before)),
+    outline: withExercises(computeOutline(notesAsPrinted(blocks, resolved.footnotes.placement), resolved, before?.headings, before?.statementCounters, resources), exerciseOutline(blocks, resolved, before)),
     hasToc: hasTocDirective(blocks),
     // A list of figures or tables (`:::toc{of="…"}`, #1949) reads the
     // resources' entries.

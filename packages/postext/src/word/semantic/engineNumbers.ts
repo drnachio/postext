@@ -14,6 +14,7 @@ import {
   type ResourceNumberEntry,
   type ResourceNumberingMap,
 } from '../../pipeline/resources/resourceNumbering.js';
+import { notesAsPrinted } from '../../pipeline/references/footnotes.js';
 import { captionLabelText, resolveRefLabel } from '../../pipeline/resources/resourceLayout/refSpans.js';
 import { mergeCaptionStyle } from '../../defaults/resources/captionStyle.js';
 import { documentLocale, effectiveResourceTypes } from '../../defaults/resources/resourceTypes.js';
@@ -63,12 +64,14 @@ export function bookNumbers(chapters: readonly { blocks: ContentBlock[] }[], con
     const counted = computeHeadingNumbering(ch.blocks, templates, start, isNumbered, options);
     headings.push(counted.prefixes);
     headingValues.push(counted.values);
-    const context = computeHeadingContext(ch.blocks, heading, isNumbered);
-    const state = computeResourceNumberingState(ch.blocks, resourceTypes, resources, context, { counters, numbered }, resolved.numerals, locale);
+    // The notes of a chapter number what they name where they are printed.
+    const printed = notesAsPrinted(ch.blocks, own.footnotes.placement);
+    const context = computeHeadingContext(printed, heading, isNumbered);
+    const state = computeResourceNumberingState(printed, resourceTypes, resources, context, { counters, numbered }, resolved.numerals, locale);
     numbered = state.map;
     counters = state.counters;
     for (const [i, entry] of Object.entries(state.strips)) {
-      const b = ch.blocks[Number(i)];
+      const b = printed[Number(i)];
       if (b) strips.set(b, entry);
     }
     if (context.length) heading = context[context.length - 1];

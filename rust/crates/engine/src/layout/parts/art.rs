@@ -70,7 +70,7 @@ fn h1(styles: &Styles) -> &Value {
     levels.and_then(|rows| rows.iter().find(|r| r["level"] == 1).or_else(|| rows.first())).unwrap_or(&Value::Null)
 }
 
-fn separator<'a>(styles: &'a Styles, part: &Part) -> &'a str {
+pub(super) fn separator<'a>(styles: &'a Styles, part: &Part) -> &'a str {
     if part.number.is_empty() {
         return "";
     }

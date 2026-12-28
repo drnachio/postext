@@ -1,12 +1,20 @@
-//! Emphasis that crosses the edge of a link. 1.x takes the links out of a
-//! text and reads the emphasis of what is left. A text in which one crosses
-//! the other is read here in the same way: the brackets of each link become
-//! two marks, and the address leaves the text. Source positions stay exact.
-use super::{Format, Inline, Reader, close, flanks, gfm, pairs, units, word};
+//! Emphasis that crosses the edge of a link or of a word with its reading.
+//! 1.x takes both out of a text and reads the emphasis of what is left. A text
+//! in which one crosses the other is read here in the same way: the brackets
+//! of each link and of each base become two marks, and the address and the
+//! reading leave the text. Source positions stay exact.
+use super::{
+    Attributes, Format, Inline, Reader, annotations, balloon, close, flanks, gfm, pairs, units, whole::MARKS, word,
+};
+use crate::markup::extended::attrs;
+use crate::markup::text::Start;
 use postext_parse::arena::OPT_GFM;
 
 const OPEN: char = '\u{e1a3}';
 const CLOSE: char = '\u{e1a4}';
+const BASE: char = '\u{e1c0}';
+const READ: char = '\u{e1c1}';
+const EDGES: [char; 4] = [OPEN, CLOSE, BASE, READ];
 
 struct Link {
     /// Null for an address that is not well formed.
@@ -15,12 +23,41 @@ struct Link {
     skipped: usize,
 }
 
-/// The links of a text whose brackets are marks.
+/// A word with its reading.
+struct Reading {
+    rt: String,
+    /// Those of the long form.
+    attrs: Option<Attributes>,
+    /// Units of the source before the base, and after it.
+    sides: [usize; 2],
+    short: bool,
+}
+
+/// A base that is being read.
+struct Inside {
+    reading: usize,
+    start: Start,
+    /// The format of the text around the base.
+    around: Format,
+    /// Whether the open link contains the base.
+    linked: bool,
+}
+
+/// What a bracket of the text belongs to.
+enum Bracket {
+    Link,
+    Base,
+}
+
+/// The links and the readings of a text whose brackets are marks.
 #[derive(Default)]
 pub(super) struct Links {
     all: Vec<Link>,
     next: usize,
     open: Option<usize>,
+    readings: Vec<Reading>,
+    read: usize,
+    inside: Vec<Inside>,
     /// Units of the addresses passed, less one for each mark.
     pub skipped: usize,
 }
@@ -81,15 +118,32 @@ fn unpaired(text: &str) -> bool {
     !open.is_empty()
 }
 
+impl Links {
+    /// This format with the link that is open.
+    fn linked(&self, f: &Format) -> Option<Format> {
+        let url = self.all[self.open?].url.as_deref()?;
+        match &f.role {
+            Inline::Text | Inline::Ruby(..) => (),
+            Inline::Mark(name) if matches!(&**name, "sup" | "sub") => (),
+            // A mark inside the link keeps its kind.
+            Inline::Mark(_) if f.attrs.get("href").is_none_or(|own| own != url) => (),
+            _ => return None,
+        }
+        Some(linked(f, url))
+    }
+}
+
 impl Reader<'_, '_> {
-    /// The same text with marks for its links, when emphasis can cross one.
+    /// The same text with marks for its links and its readings, when emphasis
+    /// can cross one.
     pub(super) fn crossed(&mut self, raw: &str) -> Option<(String, Links)> {
         let addresses = raw.contains("](") || self.opts.has(OPT_GFM) && !self.opts.links.is_empty();
+        let readings = raw.contains(":ruby[") || raw.contains('{') && raw.contains('|');
         if self.opts.balloon
             || self.context == super::Context::Design
-            || !addresses
-            || !raw.contains(['*', '_', '~', '^', '+'])
-            || raw.contains([OPEN, CLOSE])
+            || !(addresses || readings)
+            || !raw.contains(MARKS)
+            || raw.contains(EDGES)
         {
             return None;
         }
@@ -104,26 +158,44 @@ impl Reader<'_, '_> {
         let mut links = Links::default();
         // Emphasis goes from one link to another, or to the words around it.
         let (mut crossing, mut outside) = (0, false);
-        // The end of the label that is open, and the link it belongs to.
-        let mut label: Option<(usize, usize, Link)> = None;
+        // The brackets that are open: where the words of each end, and where
+        // the text goes on.
+        let mut open: Vec<(usize, usize, Bracket)> = vec![];
         let mut pos = 0;
-        while pos < raw.len() {
+        // Where the words of the last object or `:mark` end.
+        let mut marked = None;
+        while pos < raw.len() || !open.is_empty() {
             if self.fuel == 0 {
                 return None;
             }
-            if let Some((end, next, link)) = label.take_if(|(end, ..)| *end <= pos) {
-                debug_assert_eq!(end, pos);
-                out.push(CLOSE);
-                links.all.push(link);
+            if let Some((_, next, bracket)) = open.pop_if(|(end, ..)| *end <= pos) {
+                out.push(if matches!(bracket, Bracket::Link) { CLOSE } else { READ });
                 pos = next;
                 continue;
             }
             let tail = &raw[pos..];
             let before = raw[..pos].chars().next_back();
             let c = tail.chars().next()?;
+            // Nothing in brackets goes on after them.
+            let room = open.last().map_or(raw.len(), |(end, ..)| *end) - pos;
+            // Braces after those words are its attributes.
+            let own = c == '{' && marked == Some(pos);
+            if let Some(name) = [":mark", ":chip", ":conum", ":icon"].iter().find_map(|m| tail.strip_prefix(m))
+                && name.starts_with('[')
+            {
+                marked = close(name, '[', ']', &mut self.fuel).map(|end| raw.len() - name.len() + end + 1);
+            }
+            if !own && let Some((from, end, next, reading)) = self.read_word(tail, room) {
+                // The marks around the base are read before those in it.
+                crossing += usize::from([&tail[from..end], &reading.rt].iter().any(|s| s.contains(MARKS)));
+                links.readings.push(reading);
+                open.push((pos + end, pos + next, Bracket::Base));
+                out.push(BASE);
+                pos += from;
+                continue;
+            }
             if let Some(take) = self.whole(tail, before) {
-                // Nothing in a label goes on after it.
-                let take = label.as_ref().map_or(take, |(end, ..)| take.min(end - pos));
+                let take = take.min(room);
                 out.push_str(&tail[..take]);
                 pos += take;
                 continue;
@@ -134,35 +206,50 @@ impl Reader<'_, '_> {
                     let name = tail[1..].bytes().take_while(u8::is_ascii_alphabetic).count();
                     tail[1 + name..].starts_with('[').then_some(name + 2)
                 }
-                '[' if label.is_none() => match self.link(tail, before) {
-                    Some((end, url, stop)) => {
+                '[' if !open.iter().any(|(.., b)| matches!(b, Bracket::Link)) => match self.link(tail, before) {
+                    Some((end, url, stop)) if stop <= room => {
                         let words = &tail[1..end];
                         // An address can have marks that would close another.
                         crossing += usize::from(unpaired(words) || unpaired(&tail[end + 1..stop]));
-                        let link = Link { url, skipped: units(&tail[end..stop]) - 1 };
-                        label = Some((pos + end, pos + stop, link));
+                        links.all.push(Link { url, skipped: units(&tail[end..stop]) - 1 });
+                        open.push((pos + end, pos + stop, Bracket::Link));
                         out.push(OPEN);
                         pos += 1;
                         continue;
                     }
-                    None => None,
+                    _ => None,
                 },
                 _ => None,
             };
-            outside |= label.is_none() && "*_~^+".contains(c);
-            let mut take = whole.unwrap_or(c.len_utf8());
-            if let Some((end, ..)) = &label {
-                // Nothing in a label goes on after it.
-                take = take.min(end - pos);
-            }
+            outside |= !open.iter().any(|(.., b)| matches!(b, Bracket::Link)) && MARKS.contains(&c);
+            let take = whole.unwrap_or(c.len_utf8()).min(room);
             out.push_str(&tail[..take]);
             pos += take;
         }
-        if let Some((.., link)) = label {
-            out.push(CLOSE);
-            links.all.push(link);
-        }
         (crossing > 0 && (outside || crossing > 1)).then_some((out, links))
+    }
+
+    /// The word with its reading that starts here: where its base starts and
+    /// ends, and where the text goes on.
+    fn read_word(&mut self, t: &str, room: usize) -> Option<(usize, usize, usize, Reading)> {
+        if t.starts_with('{') {
+            let (bar, end) = self.short_reading(t)?;
+            let rt = t[bar + 1..end].to_owned();
+            let sides = [1, units(&t[bar..=end])];
+            return (end < room).then_some((1, bar, end + 1, Reading { rt, attrs: None, sides, short: true }));
+        }
+        let words = t.strip_prefix(":ruby")?;
+        let end = 5 + close(words, '[', ']', &mut self.fuel)?;
+        let suffix = &t[end + 1..];
+        if end == 6 || !suffix.starts_with('{') || balloon::compact_ruby(suffix) {
+            return None;
+        }
+        let blob = self.blob(suffix, "ruby")?;
+        let attrs = attrs(blob);
+        let rt = attrs.get("rt")?.clone();
+        let next = end + 3 + blob.len();
+        let sides = [6, units(&t[end..next])];
+        (next <= room).then_some((6, end, next, Reading { rt, attrs: Some(attrs), sides, short: false }))
     }
 
     /// The length of a piece that is read before any emphasis, such as code or
@@ -228,11 +315,39 @@ impl Reader<'_, '_> {
         self.call(t).is_some() || t.starts_with("[[") || t.starts_with("[@") || t.starts_with("[-@")
     }
 
-    /// Enter or leave a link at one of its marks. Returns the units of the
-    /// source that the mark stands for.
-    pub(super) fn edge(&mut self, c: char) -> Option<usize> {
+    /// Enter or leave a link or a base at one of its marks, in text of the
+    /// format `f`. Returns the units of the source that the mark stands for.
+    pub(super) fn edge(&mut self, c: char, at: usize, f: &Format) -> Option<usize> {
+        self.links.as_ref()?;
+        let base = (c == BASE).then(|| (self.within(f).unwrap_or_else(|| f.clone()), self.out.reading_start()));
         let links = self.links.as_mut()?;
         match c {
+            BASE => {
+                let (around, start) = base?;
+                let (reading, linked) = (links.read, links.open.is_some());
+                links.read += 1;
+                links.skipped += links.readings[reading].sides[0] - 1;
+                links.inside.push(Inside { reading, start, around, linked });
+                Some(1)
+            }
+            READ => {
+                let Inside { reading, start, around, .. } = links.inside.pop()?;
+                let reading = &mut links.readings[reading];
+                links.skipped += reading.sides[1] - 1;
+                let (rt, own) = (std::mem::take(&mut reading.rt), reading.attrs.take());
+                match own {
+                    Some(mut attrs) => {
+                        annotations::enclose("ruby", at, &around.attrs, &mut attrs);
+                        super::address(&around, &mut attrs);
+                        self.out.reading(start, &rt, &attrs, (&around.role, &around.attrs));
+                    }
+                    None => {
+                        let rt = super::bars(&rt);
+                        self.out.reading(start, &rt, &around.attrs, (&around.role, &around.attrs));
+                    }
+                }
+                Some(1)
+            }
             OPEN => {
                 links.open = Some(links.next);
                 links.next += 1;
@@ -247,27 +362,28 @@ impl Reader<'_, '_> {
         }
     }
 
+    /// Whether the words that are read are the base of `{base|reading}`.
+    pub(super) fn in_short(&self) -> bool {
+        let inside = self.links.as_ref().and_then(|links| Some((links, links.inside.last()?)));
+        inside.map_or(self.short, |(links, inside)| links.readings[inside.reading].short)
+    }
+
     /// Whether a run of plain words ends here.
     pub(super) fn at_edge(&self, c: char) -> bool {
-        self.links.is_some() && matches!(c, OPEN | CLOSE)
+        self.links.is_some() && EDGES.contains(&c)
     }
 
     pub(super) fn skipped(&self) -> usize {
         self.links.as_ref().map_or(0, |links| links.skipped)
     }
 
-    /// This format with the link that is open.
+    /// This format with the link and the base that are open.
     pub(super) fn within(&self, f: &Format) -> Option<Format> {
         let links = self.links.as_ref()?;
-        let url = links.all[links.open?].url.as_deref()?;
-        match &f.role {
-            Inline::Text => (),
-            Inline::Mark(name) if matches!(&**name, "sup" | "sub") => (),
-            // A mark inside the link keeps its kind.
-            Inline::Mark(_) if f.attrs.get("href").is_none_or(|own| own != url) => (),
-            _ => return None,
-        }
-        Some(linked(f, url))
+        let Some(inside) = links.inside.last() else { return links.linked(f) };
+        let around = if inside.linked { links.linked(f) } else { None };
+        let base = around.as_ref().unwrap_or(f).base();
+        if inside.linked { Some(base) } else { links.linked(&base).or(Some(base)) }
     }
 
     /// Words without any marks but those of the links.
@@ -275,14 +391,14 @@ impl Reader<'_, '_> {
         if self.links.is_none() {
             return self.emit(raw, at, f);
         }
-        for piece in raw.split_inclusive([OPEN, CLOSE]) {
-            let words = piece.trim_end_matches([OPEN, CLOSE]);
+        for piece in raw.split_inclusive(EDGES) {
+            let words = piece.trim_end_matches(EDGES);
             let own = self.within(f);
             self.emit(words, at, own.as_ref().unwrap_or(f));
             at += units(words);
             if let Some(c) = piece[words.len()..].chars().next() {
                 let from = self.skipped();
-                at += self.edge(c).unwrap_or(1) + self.skipped() - from;
+                at += self.edge(c, at, f).unwrap_or(1) + self.skipped() - from;
             }
         }
     }

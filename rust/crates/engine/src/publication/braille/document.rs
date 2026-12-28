@@ -287,7 +287,10 @@ impl<'a> Writer<'a> {
     }
     fn target(&self, key: &str, attrs: &Attributes) -> String {
         let outline = self.outline;
-        let Some(target) = crate::vdt::reference::find(&outline.targets, key) else { return String::new() };
+        let Some(target) = crate::vdt::reference::find(&outline.targets, key) else {
+            // One that only a note at the foot of a column names has a label.
+            return outline.reference_text(key, attrs, |_| None).unwrap_or_default();
+        };
         // The pages of the print are not those of this edition.
         if target.needs_folio(attrs, outline.defaults()) {
             return if target.title.is_empty() { &target.label } else { &target.title }.to_string();
@@ -521,7 +524,8 @@ impl<'a> Writer<'a> {
                     self.warn("braille.skipped", words.into());
                 }
             }
-            BlockKind::Begin(name) if matches!(name.as_ref(), "composedPage" | "part") => self.drawn(b),
+            BlockKind::Begin(name) if name.as_ref() == "composedPage" => self.drawn(b),
+            BlockKind::Begin(name) if name.as_ref() == "part" => self.part(b, id),
             BlockKind::Resource(key) => {
                 if b.figure.as_ref().is_some_and(|f| !f.labels.is_empty()) {
                     self.warn("braille.skipped", LABELS.into());
@@ -550,6 +554,30 @@ impl<'a> Writer<'a> {
             },
             _ => (),
         }
+    }
+    /// The number and the title that the page of a part shows, each on its
+    /// line as its design has them. A part inside another has no page.
+    fn part(&mut self, b: &Block, id: BlockId) {
+        let first = self.book.chapters.first().map(AsRef::as_ref);
+        let words = crate::layout::part_words(self.book.document, first, self.styles, b);
+        if !self.outline.is_part(id) || crate::layout::part_hidden(self.styles, b) {
+            return;
+        }
+        self.drawn(b);
+        let mut lines = vec![];
+        for (words, marked) in words {
+            let cells =
+                if marked { self.snippet(&words, "") } else { self.translator.text(&words, self.settings.grade) };
+            lines.extend(self.pager.centered(&cells));
+        }
+        if lines.is_empty() {
+            return;
+        }
+        self.enter(Last::Other);
+        self.pager.keep(lines.len() + 3);
+        self.pager.blank();
+        self.pager.lines(lines);
+        self.pager.blank();
     }
     /// Tell what the design of a heading or a page prints and braille has not.
     fn drawn(&mut self, b: &Block) {
@@ -583,8 +611,7 @@ impl<'a> Writer<'a> {
         let caption =
             [&label, raw(&resource["caption"])].into_iter().filter(|s| !s.is_empty()).collect::<Vec<&str>>().join(": ");
         // Its citations as printed, or as written where nothing resolves them.
-        let kept = self.keeps(key, resource, "caption");
-        let cited = self.outline.cited_caption(key).filter(|_| kept).map(Cow::Borrowed).or_else(|| {
+        let cited = self.outline.cited_caption(key, raw(&resource["caption"])).map(Cow::Borrowed).or_else(|| {
             let text = raw(&resource["caption"]);
             let text = text.contains('@').then(|| Parser::snippet(text, self.book.document.config()))?;
             text.spans.iter().any(|s| matches!(s.role, Inline::Citation(_))).then_some(Cow::Owned(text))
@@ -636,11 +663,6 @@ impl<'a> Writer<'a> {
         }
         self.pager.blank();
     }
-    /// Whether the words of a resource are its own, and not those that a
-    /// figure of the chapter gives it. The citations found belong to them.
-    fn keeps(&self, key: &str, resource: &Value, word: &str) -> bool {
-        self.book.document.resource(key).is_none_or(|r| r.metadata()[word] == resource[word])
-    }
     /// The note printed under a figure or a table. It follows the caption, so
     /// the listed rows of a table do not come between them.
     fn closing_note(&mut self, key: &str, resource: &Value) -> String {
@@ -648,8 +670,7 @@ impl<'a> Writer<'a> {
         if note.trim().is_empty() {
             return String::new();
         }
-        let kept = self.keeps(key, resource, "note");
-        let text = self.outline.cited_note(key).filter(|_| kept).map(Cow::Borrowed);
+        let text = self.outline.cited_note(key, note).map(Cow::Borrowed);
         let text = text.unwrap_or_else(|| Cow::Owned(Parser::snippet(note, self.book.document.config())));
         self.spans(&text, "")
     }

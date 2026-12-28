@@ -192,7 +192,7 @@ impl Placed {
             let mut keys = vec![];
             for span in text.spans.iter() {
                 let Inline::Reference(cited) = &span.role else { continue };
-                let Some(key) = outline.resource_key(cited).filter(|_| !cited.starts_with('#')) else { continue };
+                let Some(key) = outline.named_resource(cited).filter(|_| !cited.starts_with('#')) else { continue };
                 if outline.elsewhere(key) {
                     continue;
                 }

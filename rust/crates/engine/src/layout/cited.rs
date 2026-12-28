@@ -22,13 +22,24 @@ type Replacements = BTreeMap<usize, Text>;
 pub(super) struct Citations {
     pub changes: BTreeMap<BlockId, Replacements>,
     pub notes: BTreeMap<Key, Arc<Generated>>,
-    pub captions: BTreeMap<Arc<str>, Text>,
-    pub resource_notes: BTreeMap<Arc<str>, Text>,
+    pub captions: Worded,
+    pub resource_notes: Worded,
     pub calls: BTreeMap<(BlockId, usize), Arc<str>>,
     pub(super) lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
     pub(super) label_width: usize,
     pub(super) seq: usize,
 }
+/// The words of the resources that cite, as they are written and as they are
+/// printed. The figures of two chapters can give a resource different ones.
+#[derive(Default)]
+pub(super) struct Worded(BTreeMap<Arc<str>, Vec<(Arc<str>, Text)>>);
+
+impl Worded {
+    pub fn get(&self, key: &str, words: &str) -> Option<&Text> {
+        self.0.get(key)?.iter().find(|(own, _)| own.as_ref() == words).map(|(_, text)| text)
+    }
+}
+
 #[derive(Default)]
 struct Read<'a> {
     section: Option<usize>,
@@ -263,22 +274,34 @@ impl Outline {
                 }
             }
         }
-        for r in doc.resources() {
-            for (field, snippets) in [("caption", &mut output.captions), ("note", &mut output.resource_notes)] {
-                let Some(caption) = r.metadata()[field].as_str().filter(|s| s.contains('@')) else { continue };
-                let text = crate::Parser::snippet(caption, doc.config());
-                let mut replace = Replacements::new();
-                for (i, s) in text.spans.iter().enumerate() {
-                    if let Inline::Citation(_) = &s.role
-                        && let Some(&index) = data.captions.get(&(r.id().into(), field.into(), i))
-                        && let Some(entry) = Citations::replacement(data, index, s, links, None, (false, rtl))
-                    {
-                        replace.insert(i, entry);
-                    }
+        let mut read = None;
+        for occurrence in ctx.occurrences() {
+            let Some((key, field)) = &occurrence.caption else { continue };
+            // The citations of one text follow one another.
+            let at = (occurrence.block.chapter, key, *field);
+            if read.replace(at) == Some(at) {
+                continue;
+            }
+            let Some(resource) = doc.resource(key) else { continue };
+            let spec = resource.with_figure_words(chapters[at.0].figure_words(key));
+            let words = spec[field].as_str().unwrap_or_default();
+            let worded = if *field == "caption" { &mut output.captions } else { &mut output.resource_notes };
+            if worded.get(key, words).is_some() {
+                continue;
+            }
+            let text = crate::Parser::snippet(words, doc.config());
+            let mut replace = Replacements::new();
+            for (i, s) in text.spans.iter().enumerate() {
+                if let Inline::Citation(_) = &s.role
+                    && let Some(index) = data.worded(at.0, key, field, i)
+                    && let Some(entry) = Citations::replacement(data, index, s, links, None, (false, rtl))
+                {
+                    replace.insert(i, entry);
                 }
-                if !replace.is_empty() {
-                    snippets.insert(r.id().into(), text.decorated("", &BTreeMap::new(), None, None, Some(&replace)));
-                }
+            }
+            if !replace.is_empty() {
+                let printed = text.decorated("", &BTreeMap::new(), None, None, Some(&replace));
+                worded.0.entry(key.clone()).or_default().push((words.into(), printed));
             }
         }
         let mut next = 0;
@@ -348,6 +371,7 @@ impl Outline {
                         self.note_numbers.insert((chapter, key.clone()), note_label(next, styles));
                     }
                     if let Inline::Footnote(key) = &span.role
+                        && b.footnote.is_none()
                         && seen.insert(key.clone())
                     {
                         next += 1;

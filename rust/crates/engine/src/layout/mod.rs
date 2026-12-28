@@ -42,6 +42,7 @@ pub(crate) use {
     logical::cite_lines,
     looks::{Look, radii},
     outline::ResourceLabel,
+    parts::opening_words as part_words,
 };
 mod measure;
 #[cfg(feature = "publication")]
