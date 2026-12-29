@@ -16540,6 +16540,13 @@ The comparison also found faults of the layout, now corrected:
 | the same for the Spanish editions of the cookbook | 194 of 222 |
 | the guide in twelve languages | 172 of 252 |
 
+`tree/public.py` makes the comparison again for the chapters of the published recipes in all their languages, and fails when a chapter
+that was equal with an earlier build is not equal any more. On 29 December it finds 566 of 630 equal and 32 more that look the same.
+
+    export POSTEXT_ENGINE=native POSTEXT_LETTER_DIST=DIST POSTEXT_NAMED_FONTS=FONTS
+    python3 rust/migration/tree/public.py faces
+    python3 rust/migration/tree/public.py run WORK document_tree EARLIER_document_tree
+
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
 
 - the space between two scripts was stretched like a word space in justified lines of ideographs;
