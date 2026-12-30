@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fixedCells } from '../../../__tests__/fixtures/measurement.js';
 import { cjkCompositionOf, measureBlock, resolveCjkConfig, type VDTDocument } from 'postext';
 import { pixelToSourceOffset, segmentGraphemeStarts, xForPlainInLine } from './geometry.js';
 
@@ -62,6 +63,7 @@ describe('caret on a tracked CJK line', () => {
 
 // The composer on a mixed Han–Latin line: a stub font sets CJK characters
 // 16 px wide, spaces 4 px and everything else 8 px.
+fixedCells('mixed', 'Stub');
 const stubWidth = (ch: string): number => (ch === ' ' ? 4 : ch.codePointAt(0)! >= 0x2e80 ? 16 : 8);
 (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = class {
   getContext() {

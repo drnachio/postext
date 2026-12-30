@@ -5,9 +5,11 @@ import { packagedLayoutId } from 'postext/worker';
 
 /** Match a test's fixed canvas advance at the text size used in that test.
  *  Some suites build their document during collection, before beforeAll. */
-export function fixedCells(advance: 160 | 210 | 350, family = 'EB Garamond', weights: readonly number[] = [400]): void {
+export function fixedCells(advance: 160 | 210 | 350 | 'mixed', family = 'EB Garamond', weights: readonly number[] = [400]): void {
   if (!packagedLayoutId) return;
-  const file = new URL(`../../../../postext/src/__tests__/fixtures/measurement/Unit${advance}.ttf`, import.meta.url);
+  // The mixed Han–Latin stub at 16px measures a 16px cell, 8px letters and 4px spaces.
+  const name = advance === 'mixed' ? 'TestCells' : `Unit${advance}`;
+  const file = new URL(`../../../../postext/src/__tests__/fixtures/measurement/${name}.ttf`, import.meta.url);
   const bytes = readFileSync(file);
   for (const weight of weights) {
     if (!noteMeasuredFace(family, weight, 'normal', bytes)) throw new Error('Invalid test font');

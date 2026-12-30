@@ -2,13 +2,13 @@
 // as the Rust paragraph composer, without a second set of pattern files.
 import type { HyphenationLimits, HyphenationLocale, LocaleTag } from '../types.js';
 import { readyLanguageSession } from '../session/language.js';
-import type { NativeSession } from '../session/index.js';
 import { dictionaryInForce } from './dictionary.js';
 import { activeLimits } from './limits.js';
 import { hyphenationLocaleFor } from './locale.js';
 import { lengths } from './lengths.generated.js';
 import { keepingCompounds } from './boundaries.js';
-import { normalizedRules, type HyphenationRules } from './ruleOptions.js';
+import { configureLanguage, getHyphenationRulesKey } from './sessionRules.js';
+export { setHyphenationRules, getHyphenationRulesKey } from './sessionRules.js';
 
 export type { HyphenationRules } from './ruleOptions.js';
 export { HYPHENATION_LOCALES, matchHyphenationLocale, hyphenationLocaleFor } from './locale.js';
@@ -32,48 +32,18 @@ export function hyphenationLanguageLimits(locale: HyphenationLocale): Required<H
   return { leftMin, rightMin, minWordLength: locale === 'ca' ? 4 : 5 };
 }
 
-type Rules = { key: string; settings: HyphenationRules };
-const interned = new Map<string, Rules>();
-let serial = 0;
-let active: Rules | undefined;
-
-export function setHyphenationRules(rules?: HyphenationRules): void {
-  const settings = normalizedRules(rules);
-  if (!settings) {
-    active = undefined;
-    return;
-  }
-  const key = JSON.stringify(settings);
-  active = interned.get(key);
-  if (!active) {
-    if (interned.size >= 256) interned.clear();
-    active = { key: `r${++serial}`, settings };
-    interned.set(key, active);
-  }
-}
-
-export function getHyphenationRulesKey(): string {
-  return active?.key ?? '';
-}
-
-const sent = new WeakMap<NativeSession, { rules: Rules | undefined; limits: number }>();
-
 // Keep a reader while its limits are in use. The session itself can be
 // replaced after a worker restarts, so only retain strings in this cache.
 function reader(tag: HyphenationLocale, current: ReturnType<typeof activeLimits>) {
   const words = new Map<string, string>();
   return (text: string, dictionaryOnly: boolean): string => {
-    const cache = text.length <= 128 && (!active || dictionaryOnly);
+    const cache = text.length <= 128 && (!getHyphenationRulesKey() || dictionaryOnly);
     if (cache) {
       const known = words.get(text);
       if (known !== undefined) return known;
     }
     const session = readyLanguageSession();
-    const held = sent.get(session);
-    if (!held || held.rules !== active || held.limits !== current.id) {
-      session.setHyphenationRules({ ...active?.settings, limits: current.limits });
-      sent.set(session, { rules: active, limits: current.id });
-    }
+    configureLanguage(session, current);
     const value = session.hyphenate(text, tag, dictionaryOnly);
     if (cache) {
       if (words.size >= 4096) words.clear();

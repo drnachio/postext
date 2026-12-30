@@ -19,7 +19,7 @@
 
 import type { InlineSpan } from '../parse/types.js';
 import type { VDTLine } from '../vdt.js';
-import { composeCjkParagraph, composesAsCjk } from '../measure/cjk/cjkCompose.js';
+import { composeCjkParagraph, composesAsCjk } from './cjkParagraph.js';
 import { getCjkComposition } from '../measure/cjk/cjkPunctuation.js';
 import type { DesignTextRun } from './richText.js';
 

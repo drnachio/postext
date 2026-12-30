@@ -81,6 +81,18 @@ export function openLayout(instance: WebAssembly.Instance = layoutInstance()): N
   }
 }
 
+/** Paragraph queries share the registered faces of the current desk.
+ *  They use separate scratch space and leave its publication untouched. */
+export function paragraphSession() {
+  const instance = layoutInstance();
+  const generation = measuredFaceRevision();
+  if (!held || held.instance !== instance || held.generation !== generation) {
+    if (held?.instance === instance) held.layout.close();
+    held = { instance, generation, layout: openLayout(instance) };
+  }
+  return held.layout.session;
+}
+
 /** A cheap flow check when the budget rules out a full build. */
 export function localEdit(tapes: LayoutTapes, markdown: string, edit: { start: number; end: number; text: string }): boolean {
   if (!held || held.checkpoint?.tapes !== tapes || held.checkpoint.markdown !== markdown

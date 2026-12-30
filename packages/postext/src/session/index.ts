@@ -6,6 +6,8 @@ import type {
 } from './types.js';
 export type * from './types.js';
 
+export type { ParagraphFace, ParagraphRequest } from './paragraph.js';
+
 export const SESSION_PROTOCOL = 1;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -137,6 +139,14 @@ export class NativeSession {
   /** Insert discretionary breaks using the engine's bundled dictionary. */
   hyphenate(text: string, locale: string, dictionaryOnly = false) {
     return this.request<string>('hyphenate', { locale, dictionaryOnly }, encoder.encode(text));
+  }
+  /** Whether to set a line of design text using character cells. */
+  usesCjkCells(text: string, vertical = false) {
+    return this.request<boolean>('usesCjkCells', { vertical }, encoder.encode(text));
+  }
+  /** Set independent plain text or styled spans using this worker's faces. */
+  measureParagraph(input: import('./paragraph.js').ParagraphRequest) {
+    return this.request<import('../measure/types.js').MeasuredBlock>('measureParagraph', input);
   }
   /** Validate and retain a PVDT v1 archive independently of the current composition. */
   openCompact(bytes: Uint8Array) { return this.request<CompactInfo>('openCompact', {}, bytes); }

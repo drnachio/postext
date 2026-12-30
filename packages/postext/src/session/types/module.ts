@@ -125,6 +125,10 @@ export interface Capabilities {
   citedNames?: boolean;
   /** Boundary offsets within Thai, Lao, Khmer and Myanmar words. */
   wordListBreaks?: boolean;
+  /** Measure parsed text without opening or editing the document. */
+  measureParagraph?: boolean;
+  /** Apply the same CJK classifier that design frames use. */
+  usesCjkCells?: boolean;
   /** Standalone dictionary queries, independent of any open document. */
   hyphenate?: boolean;
   /** Story hand-off between independently composed chapters. */

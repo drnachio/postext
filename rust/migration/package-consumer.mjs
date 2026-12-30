@@ -98,6 +98,37 @@ if (!isMainThread) {
     assert.deepEqual(lines(measured()), larger);
   }
   {
+    const { measureBlock, measureRichBlock } = await import('postext');
+    const font = '400 16px "EB Garamond"';
+    const sample = 'Every well-known truth deserves a second reading. The long-awaited follow-up included cross-references.';
+    const opts = { textAlign: 'justify', optimal: true, hyphenate: true, maxStretchRatio: 2.5, minShrinkRatio: 0.6 };
+    const natural = measureBlock(sample, font, 112, 20, opts);
+    assert.deepEqual(natural.breaks, { path: 'plain', at: [4, 12, 20, 25, 32, 39, 42] });
+    assert.deepEqual(natural.lines[0].segments.map(s => s.text), ['Every', ' ', 'well-', 'known']);
+    assert.equal(natural.totalHeight, 140);
+    const replay = measureBlock(sample, font, 112, 20, { ...opts, keepBreaks: natural.breaks });
+    assert.deepEqual(replay, natural);
+    const rich = measureRichBlock([
+      { text: 'Brief words. ', bold: true, italic: false },
+      { text: 'The train left Paris.', bold: false, italic: false },
+    ], font, '700 16px "EB Garamond"', 'italic ' + font, 'italic 700 16px "EB Garamond"', 112, 20, opts);
+    assert.equal(rich.lines[0].segments[0].bold, true);
+    assert.equal(rich.breaks.path, 'rich');
+    const family = ['400 16px', '700 20px', 'italic 400 12px', 'italic 700 14px'].map(f => f + ' "EB Garamond"');
+    const words = family.map((_, i) => ({ text: i ? ' M' : 'M', bold: !!(i & 1), italic: !!(i & 2) }));
+    const widths = faces => measureRichBlock(words, ...faces, 300, 24, opts).lines[0].segments
+      .filter(s => s.text === 'M').map(s => Math.round(s.width * 1000));
+    assert.deepEqual(widths(family), [14416, 18340, 11892, 13832]);
+    assert.deepEqual(widths(family.map(() => font)), [14416, 14416, 14416, 14416]);
+    const manual = 'One two\u2028three four';
+    const split = measureBlock(manual, font, 400, 20, opts);
+    assert.deepEqual(split.lines.map(l => l.text), ['One two', 'three four']);
+    assert.deepEqual(measureBlock(manual, font, 400, 20, { ...opts, keepBreaks: split.breaks }), split);
+    assert.equal(measureBlock('*literal*', font, 400, 20).lines[0].text, '*literal*');
+    assert.equal(measureBlock('    ', font, 400, 20).lines.length, 0);
+    assert.deepEqual(measureBlock(sample, font, 112, 20, opts), natural);
+  }
+  {
     const { loadWordLists, wordListBreaks, wordListNotices } = await import('postext');
     await loadWordLists();
     assert.deepEqual(wordListBreaks('📖ทุกๆคน។ພາສາລາວ'), [6, 9, 13]);
