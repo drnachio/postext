@@ -12,15 +12,23 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = ["ffi", "pdf"]
-pdf = ["postext-engine/pdf"]
+publication = ["postext-engine/publication"]
+pdf = ["publication", "postext-engine/pdf"]
 pdf-variations = ["pdf", "postext-engine/pdf-variations"]
-ffi = []
-idml-import = []
+# Worker ABI without the writers. The existing ffi selection includes them.
+layout-ffi = []
+# Ship one module for the JS layout API and the existing low-level bindings.
+web = ["layout-ffi", "dep:postext-wasm"]
+ffi = ["layout-ffi", "publication"]
+idml-import = ["publication"]
 bundled-fonts = ["postext-engine/bundled-fonts"]
 press-profiles = ["postext-engine/press-profiles"]
-raster = ["postext-engine/raster"]
-course = ["postext-engine/course"]
+raster = ["publication", "postext-engine/raster"]
+course = ["publication", "postext-engine/course"]
 
 [dependencies]
-postext-engine = { path = "../engine" }
+postext-engine = { path = "../engine", default-features = false, features = ["csl"] }
+postext-wasm = { path = "../wasm", optional = true }
+# The diagnostics wire format includes shared strings even without the writers.
+serde = { version = "1", features = ["rc"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

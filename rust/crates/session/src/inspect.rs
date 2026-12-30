@@ -2,6 +2,7 @@
 mod composed;
 pub(crate) mod design;
 mod findings;
+#[cfg(feature = "publication")]
 pub(crate) use findings::diagnostics;
 mod lettering;
 mod objects;

@@ -84,13 +84,34 @@ fn page_queries_and_publication_agree_with_the_direct_library() {
     for kind in ["diagnostics", "preflight", "review"] {
         json(&mut h, json!({"op":kind}), &[]);
     }
-    let engine = postext_engine::Engine::new();
-    let direct = engine.compose(&engine.open(BOOK).unwrap()).unwrap();
-    let bytes = call(&mut h, json!({"op":"export","format":"epub"}), &[]);
-    assert_eq!(bytes.status, BINARY);
-    assert_eq!(bytes.bytes, direct.export(postext_engine::Format::Epub).unwrap().bytes);
-    err(call(&mut h, json!({"op":"export","format":"unknown"}), &[]), "unsupported");
-    err(call(&mut h, json!({"op":"export","format":"svg","page":8}), &[]), "invalid-position");
+    #[cfg(feature = "publication")]
+    {
+        let engine = postext_engine::Engine::new();
+        let direct = engine.compose(&engine.open(BOOK).unwrap()).unwrap();
+        let bytes = call(&mut h, json!({"op":"export","format":"epub"}), &[]);
+        assert_eq!(bytes.status, BINARY);
+        assert_eq!(bytes.bytes, direct.export(postext_engine::Format::Epub).unwrap().bytes);
+        err(call(&mut h, json!({"op":"export","format":"unknown"}), &[]), "unsupported");
+        err(call(&mut h, json!({"op":"export","format":"svg","page":8}), &[]), "invalid-position");
+    }
+}
+
+#[cfg(not(feature = "publication"))]
+#[test]
+fn a_layout_session_reports_no_writers_and_keeps_its_tree_after_refusing_an_export() {
+    let mut h = Host::default();
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert_eq!(caps["formats"], json!([]));
+    assert_eq!(caps["manuscriptFormats"], json!([]));
+    json(&mut h, json!({"op":"open","kind":"bundle"}), BOOK);
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let read = json!({"op":"documentTree"});
+    let before = call(&mut h, read.clone(), &[]);
+    assert_eq!(before.status, BINARY);
+    for op in ["export", "exportDiagnostics", "companions", "companion"] {
+        err(call(&mut h, json!({"op":op,"format":"epub"}), &[]), "unsupported");
+    }
+    assert_eq!(call(&mut h, read, &[]).bytes, before.bytes);
 }
 
 #[test]
@@ -213,7 +234,7 @@ fn the_changes_of_a_tree_leave_out_the_pages_that_an_edit_does_not_reach() {
     err(call(&mut h, json!({"op":"treeChanges","since":at,"revision":at}), &[]), "stale-revision");
 }
 
-#[cfg(feature = "ffi")]
+#[cfg(feature = "layout-ffi")]
 #[test]
 fn handles_are_thread_local_single_use_and_never_reopen() {
     use postext_session::{INVALID, ffi::*};
@@ -236,6 +257,7 @@ fn handles_are_thread_local_single_use_and_never_reopen() {
     assert_eq!(px_close(b), 1);
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn logical_publications_do_not_require_fonts_and_preserve_findings() {
     let mut h = Host::default();
@@ -271,6 +293,7 @@ fn logical_publications_do_not_require_fonts_and_preserve_findings() {
     assert_eq!(json(&mut h, diagnostics, b""), json!([]));
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn scholarly_formats_retain_sidecars_across_errors_until_next_publication() {
     let mut h = Host::default();
@@ -307,6 +330,7 @@ fn scholarly_formats_retain_sidecars_across_errors_until_next_publication() {
     assert!(findings.as_array().unwrap().iter().any(|f| f["code"] == "pmcRule"));
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn csl_policies_are_local_to_a_request() {
     let mut h = Host::default();
@@ -361,6 +385,7 @@ fn native_pdf_is_binary_has_no_external_resources_and_composes_with_delivery_arc
     }
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn word_font_permissions_survive_binding_and_composition() {
     for granted in [false, true] {
@@ -384,6 +409,7 @@ fn word_font_permissions_survive_binding_and_composition() {
     }
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn word_designs_use_the_current_revision_and_honor_review_privacy() {
     use postext_engine::publication::word::WordDocument;
@@ -551,6 +577,7 @@ fn retained_archives_have_independent_generations_and_binary_queries() {
     assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), before);
 }
 
+#[cfg(feature = "publication")]
 #[test]
 fn idml_uses_a_snapshot_and_exposes_only_opted_in_font_companions() {
     use postext_engine::publication::idml::Document;

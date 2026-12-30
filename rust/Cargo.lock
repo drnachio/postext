@@ -530,6 +530,8 @@ name = "postext-session"
 version = "0.1.0"
 dependencies = [
  "postext-engine",
+ "postext-wasm",
+ "serde",
  "serde_json",
 ]
 

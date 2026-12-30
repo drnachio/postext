@@ -5,19 +5,27 @@
 
 mod archive;
 mod commands;
-#[cfg(feature = "ffi")]
+#[cfg(feature = "layout-ffi")]
 pub mod ffi;
-#[cfg(all(feature = "ffi", target_arch = "wasm32"))]
+#[cfg(all(feature = "layout-ffi", target_arch = "wasm32"))]
 mod heap;
 #[cfg(feature = "idml-import")]
 mod idml;
 mod inspect;
 mod interaction;
+#[cfg(feature = "publication")]
 mod output;
 mod scores;
 mod tree;
 
-use postext_engine::{Companion, Diagnostic, Engine, Error, HeldTree, ProjectReader, Session, Workbench};
+/// Low-level WebAssembly entry points for the JavaScript bindings. The
+/// layout session and these functions share the same engine and memory.
+#[cfg(all(feature = "web", target_arch = "wasm32"))]
+pub use postext_wasm as kernels;
+
+#[cfg(feature = "publication")]
+use postext_engine::{Companion, Diagnostic};
+use postext_engine::{Engine, Error, HeldTree, ProjectReader, Session, Workbench};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{
@@ -110,7 +118,9 @@ pub struct Host {
     archive: archive::Archive,
     files: BTreeMap<String, Arc<[u8]>>,
     file_bytes: usize,
+    #[cfg(feature = "publication")]
     companions: Vec<Companion>,
+    #[cfg(feature = "publication")]
     export_diagnostics: Vec<Diagnostic>,
     held: Option<HeldTree>,
 }

@@ -1,7 +1,7 @@
 // Builds the session module, postext_session.wasm, with the pinned
 // toolchain and without the names of the folders of this machine in it:
 //
-//   node rust/scripts/session-wasm.mjs OUT.wasm [--features idml-import] [--repeat]
+//   node rust/scripts/session-wasm.mjs OUT.wasm [--layout | --web | --features idml-import] [--repeat]
 //
 // It prints the SHA-256 and the size. --repeat takes two copies of the
 // sources, in folders with names of different lengths, builds each from
@@ -23,9 +23,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const repeat = args.includes('--repeat');
 const at = args.indexOf('--features');
-const features = at < 0 ? [] : args[at + 1].split(',').filter(Boolean);
+const layout = args.includes('--layout');
+const web = args.includes('--web');
+if ([layout, web, at >= 0].filter(Boolean).length > 1) throw new Error('--layout, --web and --features are separate builds');
+const features = web ? ['web', 'bundled-fonts'] : layout ? ['layout-ffi'] : at < 0 ? [] : args[at + 1].split(',').filter(Boolean);
 const out = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
-if (!out) throw new Error('usage: session-wasm.mjs OUT.wasm [--features a,b] [--repeat]');
+if (!out) throw new Error('usage: session-wasm.mjs OUT.wasm [--layout | --web | --features a,b] [--repeat]');
 
 const pinned = /channel = "(.+)"/.exec(readFileSync(join(root, 'rust/rust-toolchain.toml'), 'utf8'))[1];
 const say = (cmd, flags) => execFileSync(cmd, flags, { cwd: join(root, 'rust'), encoding: 'utf8' }).trim();
@@ -43,12 +46,31 @@ function build(from, target) {
   ];
   const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: '0', CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
   delete env.RUSTFLAGS;
+  // A directly invoked macOS toolchain may need this to load libLLVM in rust-lld.
+  if (process.platform === 'darwin') {
+    env.DYLD_FALLBACK_LIBRARY_PATH = [join(sysroot, 'lib'), env.DYLD_FALLBACK_LIBRARY_PATH].filter(Boolean).join(':');
+  }
   // Settings of the machine that change what the compiler writes.
   for (const key of Object.keys(env)) if (key.startsWith('CARGO_PROFILE_')) delete env[key];
   env.CARGO_PROFILE_RELEASE_STRIP = 'symbols';
   execFileSync('cargo', ['build', '--locked', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'postext-session',
-    ...(features.length ? ['--features', features.join(',')] : [])], { cwd: join(from, 'rust'), stdio: 'inherit', env });
-  return readFileSync(join(target, 'wasm32-unknown-unknown/release/postext_session.wasm'));
+    ...(layout || web ? ['--no-default-features'] : []), ...(features.length ? ['--features', features.join(',')] : [])], { cwd: join(from, 'rust'), stdio: 'inherit', env });
+  const bytes = readFileSync(join(target, 'wasm32-unknown-unknown/release/postext_session.wasm'));
+  // Cargo can produce a valid empty cdylib if the ABI feature is disabled.
+  // Check the contract before replacing a working module.
+  const { exports: api } = new WebAssembly.Instance(new WebAssembly.Module(bytes), {});
+  for (const name of ['px_version', 'px_new', 'px_close', 'px_prepare', 'px_call', 'px_len', 'px_data']) {
+    if (typeof api[name] !== 'function') throw new Error(`session module lacks ${name}`);
+  }
+  if (!(api.memory instanceof WebAssembly.Memory) || api.px_version() !== 1) throw new Error('incompatible session ABI');
+  const id = api.px_new();
+  if (!id || api.px_close(id) !== 1) throw new Error('could not open and close a session');
+  if (features.includes('web')) {
+    const ctx = api.lb_new();
+    if (!ctx || !api.lb_items(ctx, 1) || typeof api.lb_break !== 'function') throw new Error('missing line breaker');
+    api.lb_free(ctx);
+  }
+  return bytes;
 }
 
 const targets = resolve(root, 'rust', process.env.CARGO_TARGET_DIR || 'target');
@@ -89,6 +111,6 @@ for (const [what, path] of [['the checkout', root], ['the cargo home', cargoHome
   if (bytes.includes(path)) throw new Error(`the module has the path of ${what}`);
 }
 console.log(JSON.stringify({
-  toolchain: version, features: ['ffi', 'pdf', ...features], builds: repeat ? 2 : 1, sha256: sha(bytes),
+  toolchain: version, features: layout || web ? features : ['ffi', 'pdf', ...features], builds: repeat ? 2 : 1, sha256: sha(bytes),
   raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length, brotli: brotliCompressSync(bytes).length,
 }));

@@ -1,6 +1,8 @@
 //! Decode the small control object. Source, fonts and files are the
 //! unmodified bytes after that object. Never interpret a host path.
-use super::{Host, Reply, VERSION, inspect, interaction, output};
+#[cfg(feature = "publication")]
+use super::output;
+use super::{Host, Reply, VERSION, inspect, interaction};
 use postext_engine::{
     BookContext, BookStart, Chapter, Document, Error, FontDescriptor, Limits, OpenOptions, Result, Session,
 };
@@ -82,6 +84,14 @@ const FEATURES: &[&str] = &[
 const BOOK: &str = "book.json";
 
 impl Host {
+    fn clear_exports(&mut self) {
+        #[cfg(feature = "publication")]
+        {
+            self.companions.clear();
+            self.export_diagnostics.clear();
+        }
+    }
+
     fn font(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
         let index = integer(command, "index", 0)? as u32;
         let data: Arc<[u8]> = bytes.into();
@@ -277,8 +287,12 @@ impl Host {
             return Ok(unknown_keys(&postext_engine::config::unknown_keys(config)));
         }
         if op == "capabilities" {
+            #[cfg(feature = "publication")]
+            let formats = (output::formats(), output::manuscript_formats());
+            #[cfg(not(feature = "publication"))]
+            let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
-                "formats":output::formats(),"manuscriptFormats":output::manuscript_formats(),
+                "formats":formats.0,"manuscriptFormats":formats.1,
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER});
             for name in FEATURES {
@@ -291,8 +305,7 @@ impl Host {
             self.held = None;
             self.files.clear();
             self.file_bytes = 0;
-            self.companions.clear();
-            self.export_diagnostics.clear();
+            self.clear_exports();
             return Ok(Reply::json(Value::Null));
         }
         if matches!(op, "font" | "file" | "open" | "bundledFonts") {
@@ -327,8 +340,7 @@ impl Host {
             "edit" | "preview" => {
                 let reply = interaction::edit(session, command, payload, op == "preview", self.held.as_mut())?;
                 if op == "edit" {
-                    self.companions.clear();
-                    self.export_diagnostics.clear()
+                    self.clear_exports()
                 }
                 Ok(Reply::json(reply))
             }
@@ -346,8 +358,7 @@ impl Host {
                 if let Some(held) = &mut self.held {
                     held.replaced(&view, composed);
                 }
-                self.companions.clear();
-                self.export_diagnostics.clear();
+                self.clear_exports();
                 let mut reply = inspect::summary(&view);
                 reply["composed"] = composed.into();
                 Ok(Reply::json(reply))
@@ -359,21 +370,29 @@ impl Host {
                 Ok(Reply::binary(c.source.slice(start..end)?.into_owned().into_bytes()))
             }
             "bundle" => Ok(Reply::binary(session.document().to_bundle()?)),
+            #[cfg(feature = "publication")]
             "export" => {
                 let publication = output::export(session, command)?;
                 self.companions = publication.files;
                 self.export_diagnostics = publication.diagnostics;
                 Ok(Reply::binary(publication.bytes))
             }
+            #[cfg(feature = "publication")]
             "exportDiagnostics" => Ok(Reply::json(inspect::diagnostics(&self.export_diagnostics))),
+            #[cfg(feature = "publication")]
             "companion" => self
                 .companions
                 .get(index(command, "index")?)
                 .map(|f| Reply::binary(f.bytes.clone()))
                 .ok_or(Error::InvalidPosition),
+            #[cfg(feature = "publication")]
             "companions" => Ok(Reply::json(Value::Array(
                 self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
             ))),
+            #[cfg(not(feature = "publication"))]
+            "export" | "exportDiagnostics" | "companion" | "companions" => {
+                Err(Error::Unsupported("session built without publication".into()))
+            }
             "documentTree" | "pageTree" | "treeChanges" => {
                 super::tree::write(view(session)?, command, op, &mut self.held)
             }
