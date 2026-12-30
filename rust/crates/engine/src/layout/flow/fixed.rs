@@ -486,7 +486,7 @@ impl Prepared {
         if let Some(originals) = trials.originals.take() {
             originals.restore(&mut stories);
         }
-        trials.dispatch(&mut stories, &mut self, &mut sheets)?;
+        trials.dispatch(&mut stories, &mut self, &mut sheets, job)?;
         if loose.is_empty() && self.plan.template.pushes().is_empty() && self.obstacles.is_empty() {
             if retained::eligible(&self, &stories, &sheets, trials.work) {
                 let plan = retained::Isolated::new(self, stories);

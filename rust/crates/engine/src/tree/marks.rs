@@ -19,18 +19,27 @@ fn visible(book: &Snapshot, id: BlockId, at: usize) -> bool {
     })
 }
 
-fn following(book: &Snapshot, id: BlockId, at: usize) -> Option<usize> {
-    book.pages()
-        .flat_map(|page| {
-            page.fragments.iter().filter(move |f| f.block.chapter == id.chapter).flat_map(move |f| {
-                f.lines.iter().filter_map(move |l| {
-                    let start = book.exchange_line_source(f, l)?.start.utf16;
-                    (start > at).then_some((start, page.index))
-                })
-            })
-        })
-        .min()
-        .map(|(_, page)| page)
+/// A mark in a chapter host can be between the last laid line of
+/// a transferred story and the first line of the next story. Until
+/// the receiving chapter supplies the final place use the neighbouring
+/// line, as for a zero-width mark between two paragraphs.
+fn adjacent(book: &Snapshot, chapter: usize, at: usize, after: bool) -> Option<usize> {
+    let mut previous = None;
+    let mut next = None;
+    for page in book.pages() {
+        for f in page.fragments.iter().filter(|f| f.block.chapter == chapter) {
+            for span in f.lines.iter().filter_map(|line| book.exchange_line_source(f, line)) {
+                let key = (span.start.utf16, page.index);
+                if key.0 <= at && previous.is_none_or(|old| key > old) {
+                    previous = Some(key)
+                }
+                if key.0 > at && next.is_none_or(|old| key < old) {
+                    next = Some(key)
+                }
+            }
+        }
+    }
+    (if after { next.or(previous) } else { previous.or(next) }).map(|(_, page)| page)
 }
 
 /// The page and the box of the line that sets a character of a block.
@@ -294,16 +303,23 @@ pub(super) fn anchors(book: &Snapshot, transferred: &BTreeSet<BlockId>, carried:
         let anchor = json!({"id":"toc","kind":"anchor","pageIndex":page.index,"x":r.x,"y":r.y});
         out.push(((CONTENTS, nowhere, false, 0), anchor));
     }
-    out.sort_by_key(|(turn, _)| *turn);
-    let mut anchors = out.into_iter().map(|(_, v)| v).collect::<Vec<_>>();
     for mark in carried {
         let Some(mut item) = mark.get("anchor").cloned() else { continue };
-        for key in ["kind", "chapter", "pageIndex", "sourceStart"] {
-            item[key] = mark[key].clone();
+        let heading = mark["kind"] == "heading";
+        let class = if heading { TITLE } else { MARK };
+        item["kind"] = mark["kind"].clone();
+        item["pageIndex"] = mark["pageIndex"].clone();
+        // Only a named inline anchor has a source field on the
+        // destination. A heading has it on its outline entry.
+        if !heading {
+            item["chapter"] = mark["chapter"].clone();
+            item["sourceStart"] = mark["sourceStart"].clone();
         }
-        anchors.push(item);
+        let at = mark["sourceStart"].as_u64().unwrap_or_default() as i64;
+        out.push(((class, BlockId { chapter: usize::MAX, index: 0 }, true, at), item));
     }
-    anchors
+    out.sort_by_key(|(turn, _)| *turn);
+    out.into_iter().map(|(_, v)| v).collect()
 }
 
 /// The parts that take effect without a page of their own.
@@ -361,8 +377,8 @@ pub(super) fn index(book: &Snapshot, transferred: &BTreeSet<BlockId>) -> Vec<Val
                 let at = (base + mark.anchor) as usize;
                 // Unset text is provisionally attached to the nearest
                 // line. The receiver supplies the final page at merge.
-                let next = if transferred.contains(&id) && !visible(book, id, at) && (mark.anchor >= mark.range.start) {
-                    following(book, id, at)
+                let next = if transferred.contains(&id) && !visible(book, id, at) {
+                    adjacent(book, id.chapter, at, mark.anchor >= mark.range.start)
                 } else {
                     None
                 };

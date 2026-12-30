@@ -949,7 +949,7 @@ impl SheetBuilder<'_> {
         // frame owns trailing source fences even when a link survives.
         let finished =
             last.lines.end == count(&items[last.item]) && items[last.item + 1..].iter().all(|item| count(item) == 0);
-        let end = if content.to.is_none() || finished {
+        let end = if (content.to.is_none() && content.to_chapter.is_none()) || finished {
             // The notes at its end stand elsewhere.
             let stays = |&&index: &&usize| !self.absent(BlockId { index, ..b });
             indices.iter().rev().find(stays).copied().unwrap_or(*indices.last()?)

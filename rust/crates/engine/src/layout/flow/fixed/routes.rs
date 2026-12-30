@@ -298,11 +298,7 @@ impl Trials<'_, '_> {
             if before {
                 warning = warning.with("before", true);
             }
-            // Further leaves of the same overflow repeat the rule, not
-            // the mistake in the source.
-            if !diagnostics.contains(&warning) {
-                diagnostics.push(warning);
-            }
+            diagnostics.push(warning);
         }
         Ok(seat)
     }
@@ -312,10 +308,25 @@ impl Trials<'_, '_> {
         stories: &mut [Vec<Item>],
         input: &mut Prepared,
         sheets: &mut super::Set,
+        job: &Job<'_>,
     ) -> Result<()> {
+        let mut offsets = None;
         for Delivery { seat, origin, story } in std::mem::take(&mut self.outgoing) {
             if let Some(to) = seat.external {
-                let sent = to.send(self.plan, input, story, &origin, sheets, &stories[story])?;
+                let indents = match offsets {
+                    Some(widths) => widths,
+                    None => {
+                        let widths = crate::layout::measure::lists::Lists::ordered_offsets(
+                            self.plan,
+                            input.chapter,
+                            self.worker,
+                            job,
+                        )?;
+                        offsets = Some(widths);
+                        widths
+                    }
+                };
+                let sent = to.send(self.plan, input, (story, &stories[story]), &origin, sheets, indents)?;
                 self.routes.notes.sent.extend(sent);
                 continue;
             }

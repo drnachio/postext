@@ -262,6 +262,26 @@ impl Lists {
         Ok(level)
     }
 
+    /// The five starts of an ordered list in a story continued by a
+    /// separate chapter host. Measure in the donor, which owns the
+    /// widest numbers, even when the recipient only sets the suffix.
+    pub(in crate::layout) fn ordered_offsets(
+        plan: &Plan<'_>,
+        chapter: usize,
+        worker: &mut Composer,
+        job: &Job<'_>,
+    ) -> Result<[f64; 5]> {
+        let own = Settings::new(plan.styles, true, None);
+        let style = &plan.styles.body;
+        let mut measure = Measurement { worker, plan, style, settings: own.level(0), cancel: job.cancel };
+        let mut lists = Self::default();
+        let mut offsets = [0.; 5];
+        for (i, x) in offsets.iter_mut().enumerate() {
+            *x = lists.indent(&own, i, style, chapter, &mut measure)?;
+        }
+        Ok(offsets)
+    }
+
     /// Start of the marks of a level. A deeper level starts at the text of
     /// the one above, which in a numbered list is past the widest number
     /// of the chapter.
@@ -478,8 +498,18 @@ impl Lists {
         } else {
             line
         };
-        let indent =
-            if depth == 0 { known.start } else { self.indent(&settings, depth, style, id.chapter, &mut measure)? };
+        let sent = id
+            .chapter
+            .checked_sub(1)
+            .filter(|_| ordered)
+            .and_then(|i| plan.doc.context()?.arrivals.get(i))
+            .and_then(|e| e["orderedLevelIndentsPx"][depth.min(4)].as_f64())
+            .filter(|n| n.is_finite() && n.abs() <= 1_000_000.);
+        let indent = match sent {
+            Some(width) => width,
+            None if depth == 0 => known.start,
+            None => self.indent(&settings, depth, style, id.chapter, &mut measure)?,
+        };
         let offset = indent + width + known.gap;
         // A marker and gap are outside the paragraph's own indent.
         // Japanese bracket compression must never eat into that column.

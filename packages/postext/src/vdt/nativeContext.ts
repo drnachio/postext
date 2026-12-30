@@ -32,6 +32,7 @@ export function bookContextOf(content: PostextContent): string | undefined {
   const storyJumps = continuation?.jumps?.map(j => ({
     target: j.target, targetFrame: j.targetFrame, head: j.head, frame: j.frame, template: j.template,
     fromFrameId: j.fromFrameId, cut: j.cut, fromMark: j.fromMark, chapter: j.chapter, fromChapter: j.fromChapter,
+    orderedLevelIndentsPx: j.orderedLevelIndentsPx,
     native: j.native && { ...j.native, source: undefined },
   }));
   return outline || citations || glossary || laterPageIds || storyJumps?.length

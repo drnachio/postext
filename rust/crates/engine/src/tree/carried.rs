@@ -12,17 +12,36 @@ pub(super) struct Source {
     pub chapter: usize,
     pub start: usize,
     body: usize,
+    file: usize,
 }
 
 pub(super) fn from(book: &Snapshot, chapter: usize) -> Option<Source> {
     let entry = book.document().context()?.arrivals.get(chapter.checked_sub(1)?)?;
     let at = &entry["native"];
     let unit = |v: &serde_json::Value| v.as_u64().and_then(|n| i32::try_from(n).ok()).unwrap_or_default() as usize;
-    Some(Source { chapter: unit(&entry["chapter"]), start: unit(&at["start"]), body: unit(&at["body"]) })
+    Some(Source { file: chapter, chapter: unit(&entry["chapter"]), start: unit(&at["start"]), body: unit(&at["body"]) })
 }
 
 impl Source {
-    pub(super) fn stamp(self, block: &mut Value) {
+    /// The exchange chapter appends each imported frame after its own
+    /// blocks, irrespective of where that frame appears on the sheet.
+    pub(super) fn offset(self, book: &Snapshot, names: &super::block::Names) -> usize {
+        let last = book.chapter(0).and_then(|c| c.len().checked_sub(1)).map(|index| BlockId { chapter: 0, index });
+        let own = last.map_or(0, |id| book.interchange_place(id) + (names.index(id) - id.index) + 1);
+        let earlier = book
+            .document()
+            .context()
+            .into_iter()
+            .flat_map(|b| b.arrivals.iter())
+            .take(self.file - 1)
+            .map(|j| j["native"]["indices"].as_array().map_or(0, Vec::len) + 2)
+            .sum::<usize>();
+        own + earlier
+    }
+    pub(super) fn stamp(self, block: &mut Value, offset: usize) {
+        if let Some(i) = block["contentIndex"].as_u64() {
+            block["contentIndex"] = (offset + i as usize).into();
+        }
         block["sourceChapter"] = self.chapter.into();
         if self.start > 0 {
             Self::shift(block, false, self.start as i32);

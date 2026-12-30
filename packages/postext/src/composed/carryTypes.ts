@@ -29,7 +29,7 @@ export interface StoryJump {
     indices: number[];
     headings?: number[];
     note?: number;
-    notes?: { key: string; start: number }[];
+    notes?: { key: string; start: number; number?: string; carry: boolean }[];
     width: number;
     gap: number;
     columns: number;

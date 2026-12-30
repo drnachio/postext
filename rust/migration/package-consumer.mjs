@@ -53,6 +53,10 @@ if (!isMainThread) {
     const docs = buildBundle({ chapters: files.map(markdown => ({ markdown })), config });
     const [sender, , receiver] = docs;
     assert.equal(sender.pendingJumps.length, 1);
+    const [footnote] = sender.pendingJumps[0].footnotes;
+    assert.equal(footnote.number, '1');
+    assert.equal(footnote.def.footnoteDef, 'b');
+    assert.equal(footnote.def.sourceStart, story.indexOf('The note.'));
     assert.ok(receiver.pages.length > 1);
     const text = docs.flatMap(d => d.pages.flatMap(p => p.floats ?? []))
       .filter(b => b.type === 'paragraph').flatMap(b => b.lines.map(l => l.text)).join(' ');

@@ -15,19 +15,36 @@ if(set.engine!=='native')throw new Error(set.reason);
 const loadMs=performance.now()-began;
 const zip=createGzip({level:1}),file=createWriteStream(out),known=new Set(),builds=[];zip.pipe(file);
 const say=async text=>{if(!zip.write(text))await new Promise(done=>zip.once('drain',done));};
+// The recording contains 1.x's parsed continuations. A native host
+// supplies the matching native sender's cut and source instead. Keep
+// the recorded keys, manuscript, settings and expected trees intact.
+const sent=new Map();
+function incoming(record){
+  const carry=record.continuation;
+  if(!carry?.jumps?.length)return record;
+  const jumps=carry.jumps.map(({fromChapter,fromFrameId,target,frame})=>{
+    const jump=sent.get(fromChapter)?.find(j=>j.fromFrameId===fromFrameId&&j.target===target&&j.frame===frame);
+    if(!jump?.native)throw new Error(`no native transfer for ${fromChapter}/${fromFrameId} to ${target}`);
+    return {...jump,chapter:jump.chapter??fromChapter,fromChapter};
+  });
+  return {...record,continuation:{...carry,jumps}};
+}
 let given=0;
 for(const [i,b] of c.builds.entries()){
   // The faces that the page had sent before this build.
   const faces=c.faces.filter(f=>f.before<=i).slice(given);given+=faces.length;
   if(faces.length)await handle.registerFonts(faces.map(({file,before,...f})=>({...f,buffer:buffer(join(work,'cases/fonts',file))})));
-  if(wanted&&!b.rounds.some(r=>wanted.some(w=>r===w||r.startsWith(w+'-'))))continue;
-  const resources=c.resources[b.resources];let stats,doc,error;
-  try{doc=await handle.build({...b.content,resources},c.configs[b.config],{resourcesKey:`r${b.resources}`,onStats:s=>{stats=s;}});}catch(e){error=String(e.message??e);}
+  const selected=!wanted||b.rounds.some(r=>wanted.some(w=>r===w||r.startsWith(w+'-')));
+  if(!selected&&!b.content.laterPageIds)continue;
+  const resources=c.resources[b.resources];let stats,doc,error,content;
+  try{content=incoming(b.content);doc=await handle.build({...content,resources},c.configs[b.config],{resourcesKey:`r${b.resources}`,onStats:s=>{stats=s;}});}catch(e){error=String(e.message??e);}
   const reason=error?`stopped: ${error}`:stats.engine!=='native'?stats.engineReason??'typescript':undefined;
+  if(b.content.laterPageIds)sent.set(b.chapter,reason?[]:doc.pendingJumps);
+  if(!selected)continue;
   builds.push({key:b.key,tsMs:b.ms,ms:stats?.totalMs??0,...(reason?{reason}:{})});
   if(reason){await say(JSON.stringify({key:b.key,reason})+'\n');continue;}
   const {id,markdown}=c.chapters[b.chapter]??{};
-  await say(linesOf(b.key,doc,known,b.record?{plan:c.plans[id],continuation:b.content.continuation,markdown,config:c.rawConfig,resources}:null));
+  await say(linesOf(b.key,doc,known,b.record?{plan:c.plans[id],continuation:content.continuation,markdown,config:c.rawConfig,resources}:null));
 }
 zip.end();await new Promise(done=>file.on('finish',done));
 writeFileSync(out.replace(/\.jsonl\.gz$/,'.times.json'),JSON.stringify({edition,loadMs,peakMB:Math.round(process.resourceUsage().maxRSS/1024),builds}));

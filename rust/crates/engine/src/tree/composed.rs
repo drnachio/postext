@@ -166,8 +166,9 @@ fn frame(
     } else {
         let mut made = held(inner, composed, (index, frame), names);
         if let Some(j) = incoming {
+            let offset = j.offset(book, names);
             for block in &mut made {
-                j.stamp(block);
+                j.stamp(block, offset);
             }
         }
         own = made.iter().map(|b| b["id"].clone()).collect();

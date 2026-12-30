@@ -13796,8 +13796,8 @@ remaining rows to its normal frame queue. It rejects a mismatched file
 count, additional text outside a fence and invalid cursors. The original
 editor addresses survive another hop. A receiving chapter reports the
 reading page of a heading, anchor or index entry while the entry still
-belongs to the sending chapter. An absent destination has one diagnostic
-per rule even when the story continues on several new pages.
+belongs to the sending chapter. An absent destination reports each page
+where the rule sends the remaining words to the next leaf.
 
 This is working state between *matching builds* in the same book pass.
 It is not a new project format. Use the same resources and font files

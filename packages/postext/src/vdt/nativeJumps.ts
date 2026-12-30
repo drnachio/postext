@@ -18,6 +18,14 @@ export function exposeStories(jumps: StoryJump[], config: ResolvedConfig): void 
     jump.bodyOffset = file.body ?? 0;
     const delta = file.start - jump.bodyOffset;
     if (delta) moveSourcePlaces(blocks, 0, delta, new Set());
+    if (file.notes?.length) {
+      const defs = new Map(parsed.filter(b => b.footnoteDef).map(b => [b.footnoteDef, b]));
+      jump.footnotes = file.notes.map(({ key, number, start }) => {
+        const def = defs.get(key);
+        if (def) moveSourcePlaces([def], 0, start - jump.bodyOffset - def.sourceStart, new Set());
+        return { id: key, number: number ?? '', ...(def ? { def } : {}) };
+      });
+    }
     const containerId = 1_800_000_000 + i;
     const attrs = { type: '__postext-frame', placement: 'here', span: 'column', __frame: jump.head };
     const marker = (type: 'containerStart' | 'containerEnd', offset: number): ContentBlock => ({

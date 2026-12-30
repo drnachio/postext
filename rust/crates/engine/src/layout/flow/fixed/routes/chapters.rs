@@ -21,10 +21,10 @@ impl Destination {
         self,
         plan: &Plan<'_>,
         input: &Prepared,
-        story: usize,
+        (story, items): (usize, &[Item]),
         origin: &Origin,
         sheets: &mut super::super::Set,
-        items: &[Item],
+        offsets: [f64; 5],
     ) -> Result<BTreeSet<BlockId>> {
         let here = &input.plan.stories[story];
         let range = input.source.range;
@@ -64,11 +64,46 @@ impl Destination {
             "cut":{"child":origin.cursor.item,"line":origin.cursor.line,"widths":[{"fromLine":0,"width":origin.width}]},
             "native":native,
         });
+        value["orderedLevelIndentsPx"] = json!(offsets);
+        if origin.cursor.line > 0
+            && let Some(Item { content: super::Content::Text { paragraph, .. }, .. }) = items.get(origin.cursor.item)
+            && let Some(line) = paragraph.lines.get(origin.cursor.line)
+        {
+            value["cut"]["resume"] = line.plain.start.into();
+        }
+        let mut numbers = vec![];
+        for (i, index) in here.indices.iter().enumerate() {
+            let id = BlockId { chapter: items.first().map_or(input.chapter, |it| it.id.chapter), index: *index };
+            let prefix = plan.outline.prefixes.get(&id);
+            let number = plan.outline.heading_values.get(&id);
+            if prefix.is_none() && number.is_none() {
+                continue;
+            }
+            let mut item = json!({"at":i+1});
+            if let Some(p) = prefix {
+                item["prefix"] = p.as_str().into();
+            }
+            if let Some(n) = number {
+                item["value"] = (*n).into();
+            }
+            if let Some(r) = plan.outline.chapters.get(&id).filter(|r| !r.number.is_empty()) {
+                item["chapterNumber"] = r.number.as_ref().into();
+            }
+            numbers.push(item);
+        }
+        if !numbers.is_empty() {
+            value["numbers"] = numbers.into();
+        }
         if let Some(frame) = self.goal {
             value["targetFrame"] = frame.into();
         }
         if let Some(author) = author {
             value["chapter"] = author.into();
+            if let Some(earlier) = input.received.get(&story).and_then(|o| plan.doc.context()?.arrivals.get(o.item))
+                && let Some(widths) = earlier["orderedLevelIndentsPx"].as_array()
+            {
+                value["orderedLevelIndentsPx"] = widths.clone().into();
+            }
         }
         if let Some(mark) = &origin.mark {
             value["fromMark"] = mark.as_ref().into();
@@ -98,7 +133,7 @@ fn transfer_notes(
 ) -> Result<BTreeSet<BlockId>> {
     let mut seen = BTreeSet::new();
     let mut sent = BTreeSet::new();
-    let mut suffix = vec![];
+    let mut calls = vec![];
     let mut extra = String::new();
     for (i, item) in items.iter().enumerate() {
         let id = item.id;
@@ -118,30 +153,31 @@ fn transfer_notes(
             }
             let Some(range) = c.range(definition.index) else { continue };
             let mut start = range.start.utf16;
+            let mut can_move = true;
             if forwarded {
                 if let Some(old) = native["notes"].as_array().and_then(|a| a.iter().find(|f| f["key"] == key.as_ref()))
                 {
                     start = index(&old["start"])?;
+                    can_move = old["carry"] != false;
                 } else {
                     continue;
                 }
             } else {
                 let source = &plan.doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
                 let definition = source.slice(range.start.utf8..range.end.utf8)?;
-                extra.push_str(
-                    "
-
-",
-                );
-                extra.push_str("[^");
+                extra.push_str("\n\n[^");
                 extra.push_str(key);
                 extra.push_str("]: ");
                 extra.push_str(definition.as_ref());
             }
-            if i > cut.item || (i == cut.item && block.text.original(span.range.start).unwrap_or_default() >= row) {
+            let carry = can_move
+                && (i > cut.item
+                    || (i == cut.item && block.text.original(span.range.start).unwrap_or_default() >= row));
+            if carry {
                 sent.insert(definition);
-                suffix.push(json!({"key":key.as_ref(),"start":start}));
             }
+            let number = plan.outline.note_numbers.get(&(id.chapter, key.clone()));
+            calls.push(json!({"key":key.as_ref(),"start":start,"number":number,"carry":carry}));
         }
     }
     if !extra.is_empty()
@@ -149,8 +185,8 @@ fn transfer_notes(
     {
         source.push_str(&extra);
     }
-    if forwarded || !suffix.is_empty() {
-        native["notes"] = suffix.into();
+    if forwarded || !calls.is_empty() {
+        native["notes"] = calls.into();
     }
     Ok(sent)
 }
@@ -166,9 +202,9 @@ impl Routes {
     pub(in crate::layout) fn import_notes(&mut self, entry: &Value, notes: &mut Vec<Item>) {
         let Some(to) = self.notes.target.take() else { return };
         let Some(calls) = entry["native"]["notes"].as_array() else { return };
-        self.notes.pending.entry(to).or_default().extend(
-            notes.drain(..).filter(|i| matches!(&i.role, Role::Note(k) if calls.iter().any(|c|c["key"]==k.as_ref()))),
-        );
+        self.notes.pending.entry(to).or_default().extend(notes.drain(..).filter(
+            |i| matches!(&i.role, Role::Note(k) if calls.iter().any(|c|c["carry"]!=false&&c["key"]==k.as_ref())),
+        ));
     }
 
     pub(in crate::layout) fn carry_notes(&mut self, id: BlockId, framed: &mut Vec<BlockId>, notes: &mut Vec<Item>) {
