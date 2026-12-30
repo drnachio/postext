@@ -41,6 +41,7 @@ mod diagram;
 pub(crate) mod die;
 pub use die::{DieCut, DieHole, Paper, Relief, ReliefPlate};
 mod model;
+pub(crate) use model::ConnectorMark;
 mod shared;
 mod slices;
 pub(crate) use slices::{Cut, Filling};
@@ -179,6 +180,7 @@ impl VisualDocument {
         let styles = self.styles();
         let settings = self.document().config();
         let mut out = self.document().setting_notices().to_vec();
+        out.extend(styles.section_margin_notices(settings));
         out.extend(styles.side_column_issues().iter().chain(styles.callout_issues()).map(Into::into));
         let own =
             |c: &serde_json::Value| ["pageTemplates", "labelStyles", "frameLooks"].iter().any(|k| c.get(k).is_some());

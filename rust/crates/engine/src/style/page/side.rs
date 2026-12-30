@@ -135,7 +135,11 @@ impl PageStyle {
             };
             let m = &section["margins"];
             let em = self.dpi * 8. / 72.;
-            let extent = if vertical {
+            let rejected = self.rejected_margins(m);
+            let extent = if rejected(if vertical { "top" } else { "left" }) {
+                let area = self.content_area(0);
+                if vertical { area.height } else { area.width }
+            } else if vertical {
                 self.height
                     - dim(&m["top"], self.dpi, em, self.margins.top)
                     - dim(&m["bottom"], self.dpi, em, self.margins.bottom)

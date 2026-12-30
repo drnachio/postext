@@ -1137,3 +1137,24 @@ fn an_arabic_vowel_keeps_its_own_marks_and_the_base_letters_position() {
     let mixed = compose("**كت**اب**َ** بيت", config, json!([])).document_tree();
     assert_eq!(first(&mixed)["runs"], json!([{"text":"كت","bold":true},{"text":"اب"},{"text":"َ","bold":true}]));
 }
+
+#[test]
+fn the_opener_maps_a_reference_expanded_inside_an_edited_title() {
+    let source = "# The **new** edition of :ref{id=\"chap\" text=\"the book\"} today\n\nSecond.\n\n## Chapter {#chap}";
+    let config = json!({"layout":{"layoutType":"single"},"headings":{"balancing":{"enabled":false},"levels":[{"level":1,"span":"page","breakBefore":{"enabled":true,"parity":"any"},
+        "advancedDesign":{"enabled":true,"slot":{"elements":[{
+            "kind":"text","id":"title","content":"{titleText}","fontSize":{"unit":"pt","value":20},
+            "inlineMarks":true,"placement":{"anchor":{"to":"container","edge":"top-left"},
+                "size":{"width":"fill","height":"auto"}}}]}}}]}});
+    let view = compose(source, config, json!([]));
+    let tree = view.document_tree();
+    let page = tree["pages"].as_array().unwrap().iter().find(|p| p["openerBand"].is_object()).unwrap();
+    let title = &page["openerBand"]["blocks"][0];
+    let expected = "The new edition of the book today";
+    assert_eq!(title["sourceText"], expected);
+    let source_map = title["sourceMap"].as_array().unwrap();
+    assert_eq!(source_map.len(), expected.len());
+    for word in ["The", "new", "edition", "today"] {
+        assert_eq!(source_map[expected.find(word).unwrap()], source.find(word).unwrap(), "{word}");
+    }
+}

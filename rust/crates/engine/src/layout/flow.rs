@@ -680,6 +680,11 @@ impl Flow {
         let headings = &plan.styles.settings["headings"];
         let remainder = headings["columnHeadSpace"] == "remainder";
         let split_by_rules = headings["keepWithNextSplit"] == "rules";
+        let short = if body["shortListSplit"] == "avoid" {
+            body["shortListMaxItems"].as_u64().unwrap_or(3).min(1_000_000) as usize
+        } else {
+            0
+        };
         let snap_top = body["snapTopToGrid"] == true;
         let formula_snap = plan.styles.settings["math"]["snapTopToGrid"] == true;
         let penalty = |key: &str, or| body[key].as_f64().unwrap_or(or);
@@ -820,6 +825,9 @@ impl Flow {
                 });
             }
             self.groups.extend(groups::starting(items, i, config.col_height));
+            if short > 0 {
+                self.groups.extend(groups::short_list(plan, items, i, short, config.col_height, self.leads.last_mut()));
+            }
             if let Some(lead) = next.and_then(|next| lead::between(plan, item, next)) {
                 self.leads.push(FlowLead { block: i, ..lead });
             }
@@ -960,6 +968,9 @@ impl Flow {
             self.dimensions[1] = 0.;
             self.openings.retain(|cap| cap.block != 0);
             self.leads.retain(|lead| lead.block != 0 || !lead.whole);
+            if matches!(items[0].role, Role::ListItem(_)) {
+                self.groups.retain(|group| group.first != 0);
+            }
             // The kernel counts the lines that are left.
             self.joined.retain(|&(i, n)| i != 0 || n as usize > continuation);
             for (_, n) in self.joined.iter_mut().take_while(|(i, _)| *i == 0) {

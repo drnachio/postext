@@ -336,3 +336,51 @@ fn a_frame_with_a_height_of_its_content_sends_on_what_follows_each_break() {
         }
     }
 }
+
+#[test]
+fn an_auto_height_title_has_no_roundoff_overflow_in_the_editor() {
+    let mm = |v: f64| json!({"unit":"mm","value":v});
+    let pt = |v: f64| json!({"unit":"pt","value":v});
+    let config = json!({
+        "page":{"dpi":300,"width":mm(230.),"height":mm(288.),
+            "margins":{"top":mm(24.),"bottom":mm(22.),"left":mm(22.),"right":mm(22.)}},
+        "bodyText":{"fontSize":pt(12.),"lineHeight":pt(18.)},
+        "headings":{"balancing":{"enabled":false},"levels":[
+            {"level":1,"fontSize":pt(22.),"lineHeight":pt(26.),"breakBefore":{"enabled":false}}]},
+        "calloutStyles":[{"id":"tab","padding":{"top":mm(1.5),"right":mm(4.),"bottom":mm(1.5),"left":mm(4.)}}],
+        "pageTemplates":[{"id":"t","frames":[
+            {"name":"title","style":"tab","takes":"h1","width":mm(170.),
+                "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":mm(-4.),"y":mm(-2.)}}}]}]
+    });
+    let text = "::::page{template=t}\n# Comprar amb seny\n\n::::";
+    let view = engine().compose(&Document::markdown(text).with_config(config).unwrap()).unwrap();
+    let tree = view.document_tree();
+    let title = frame(&tree, 0, "title");
+    assert!(!title["blockIds"].as_array().unwrap().is_empty());
+    assert_eq!(number(&title["overflowPx"]), 0.);
+}
+
+#[test]
+fn the_decoration_keeps_the_connector_caps_as_editable_markers() {
+    let source = "::::page{template=t}\n:::frame{slot=a}\nA.\n:::\n\n:::frame{slot=b}\nB.\n:::\n::::";
+    let config = json!({"pageTemplates":[{"id":"t","frames":[
+       {"name":"a","placement":at(50.),"width":px(300.),"height":px(100.)},
+       {"name":"b","placement":at(500.),"width":px(300.),"height":px(100.)}],
+       "decoration":{"elements":[{"id":"link","kind":"connector","from":{"to":"#a","edge":"bottom"},
+            "to":[{"to":"#b","edge":"top"}],"routing":"straight","startCap":"ring","endCap":"arrow",
+            "width":px(4.),"capSize":px(12.)}]}}]});
+    let view = engine().compose(&Document::markdown(source).with_config(config).unwrap()).unwrap();
+    let tree = view.document_tree();
+    let blocks = tree["pages"][0]["composed"]["decoration"]["blocks"].as_array().unwrap();
+    assert_eq!(blocks.len(), 1);
+    let path = &blocks[0];
+    assert_eq!(path["kind"], "path");
+    assert_eq!(path["subpaths"].as_array().unwrap().len(), 1);
+    let caps = path["markers"].as_array().unwrap();
+    assert_eq!(caps.len(), 2);
+    assert_eq!(caps[0]["kind"], "ring");
+    assert_eq!(number(&caps[0]["widthPx"]), 4.);
+    assert_eq!(caps[1]["kind"], "arrow");
+    assert_eq!(number(&caps[1]["sizePx"]), 12.);
+    assert!(number(&caps[0]["y"]) < number(&caps[1]["y"]));
+}

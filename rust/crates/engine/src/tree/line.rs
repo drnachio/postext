@@ -52,6 +52,12 @@ impl<'a> Words<'a> {
         Self { text, folds, made: None, terms: vec![] }
     }
 
+    /// A slot containing resolved text counts every printed character of
+    /// a reference. Ordinary flow uses one character for the entire call.
+    pub fn expanded(text: &'a Text) -> Self {
+        Self { text: Some(text), ..Self::default() }
+    }
+
     /// The offset of a boundary as 1.x counts it.
     pub fn plain(&self, at: usize) -> usize {
         let before = self.folds.iter().take_while(|f| f.start < at);

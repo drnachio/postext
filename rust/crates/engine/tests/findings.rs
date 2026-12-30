@@ -97,6 +97,20 @@ fn characters_and_formulas_a_book_cannot_set_are_reported() {
     assert_eq!((missing[0].family.as_ref(), missing[0].characters.as_slice()), ("EB Garamond", &['漢', '字'][..]));
     assert_eq!((missing[0].count, missing[0].page), (2, 0));
     assert!(missing[0].source.is_some());
+    let tree = v.document_tree();
+    let at = tree["contentWarnings"].as_array().unwrap().iter().find(|w| w["kind"] == "glyphFallbackAt").unwrap();
+    let block = &tree["pages"][0]["columns"][0]["blocks"][1];
+    assert!(at["blockId"].is_string());
+    assert_eq!(at["blockId"], block["id"]);
+    let silent = view(&["Also 漢字."], json!({"debug":{"warnings":{"missingFont":false}}}));
+    assert!(!silent.missing_characters().is_empty());
+    assert!(
+        silent.document_tree()["contentWarnings"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .all(|w| !matches!(w["kind"].as_str(), Some("glyphFallbackAt" | "glyphFallback")))
+    );
     let formulas = v.formula_notices();
     assert_eq!(formulas.len(), 1, "{formulas:?}");
     assert_eq!((formulas[0].problem.code(), formulas[0].name.as_str()), ("macroUnknown", "\\nosuch"));

@@ -582,3 +582,47 @@ fn a_refused_trial_puts_back_the_lines_of_a_side_column() {
     let set: Vec<_> = own.flat_map(|f| f.lines.iter()).flat_map(|l| l.line.text.split_whitespace()).collect();
     assert_eq!(set.join(" ").replace("- ", ""), format!("{words}."));
 }
+
+#[test]
+fn section_margins_that_cannot_fit_a_new_trim_use_the_page_on_that_axis() {
+    let source = "# Cover {style=blue}\n\nCover words.";
+    let e = engine();
+    let mut c = config();
+    let own = json!({"left":pt(65),"right":pt(5),"top":pt(200),"bottom":pt(22)});
+    c["headingStyles"][0]["margins"] = own.clone();
+    let v = e.compose(&document(source, c.clone())).unwrap();
+    let area = v.page(0).unwrap().content;
+    assert_eq!((area.x, area.width), (65., 230.));
+    assert_eq!((area.y, area.height), (25., 159.));
+    assert_eq!(v.document().config()["headingStyles"][0]["margins"], own);
+    let notices = v.setting_notices();
+    let top = notices.iter().find(|n| n.path == "headingStyles[0].margins.top").unwrap();
+    assert_eq!((top.value.as_str(), top.used.as_str()), ("200pt", "25pt"));
+    assert_eq!(notices.iter().filter(|n| n.path.contains(".margins.")).count(), 2);
+    assert!(v.diagnostics().iter().any(|d| d.message.contains("headingStyles[0].margins.top")));
+    c["page"]["height"] = pt(400);
+    let v = e.compose(&document(source, c.clone())).unwrap();
+    assert_eq!(v.page(0).unwrap().content.y, 200.);
+    assert!(!v.setting_notices().iter().any(|n| n.path.contains(".margins.")));
+    c["headingStyles"][0]["margins"] = json!({"left":pt(294),"top":pt(40)});
+    let v = e.compose(&document(source, c.clone())).unwrap();
+    let area = v.page(0).unwrap().content;
+    assert_eq!((area.x, area.width, area.y), (20., 260., 40.));
+}
+
+#[test]
+fn invalid_page_or_section_geometry_still_fails() {
+    let e = engine();
+    let source = "# Cover {style=blue}\n\nCover words.";
+    let mut c = config();
+    c["page"]["margins"]["top"] = pt(200);
+    let fails = |c| Document::markdown(source).with_config(c).and_then(|d| e.compose(&d)).is_err();
+    assert!(fails(c));
+    let mut c = config();
+    c["headingStyles"][0]["margins"] = json!({"left":pt(350),"right":{"value":15,"unit":"xyz"}});
+    assert!(fails(c));
+    let mut c = config();
+    c["headingStyles"][0]["margins"] = json!({"left":pt(350)});
+    c["headingStyles"][0]["layout"] = json!({"layoutType":"double","gutterWidth":pt(350)});
+    assert!(fails(c));
+}

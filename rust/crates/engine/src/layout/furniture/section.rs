@@ -108,6 +108,7 @@ pub(super) fn lines(
             clip: false,
             cut: None,
             initial: None,
+            markers: None,
             panel: None,
             content: None,
             href: None,

@@ -176,7 +176,7 @@ impl Snapshot {
     /// The paragraphs that set characters their face lacks, apart for each
     /// face and each family that draws them. A chapter reports 200 at most.
     pub fn missing_characters(&self) -> Vec<MissingCharacters> {
-        self.characters(true).0
+        self.characters(true).0.into_iter().map(|(_, n)| n).collect()
     }
 
     /// The faces that lack some of the characters of the book. Those that the
@@ -186,7 +186,7 @@ impl Snapshot {
     }
 
     /// Both lists. The findings of 1.x leave out the `chips` in the text.
-    pub(crate) fn characters(&self, chips: bool) -> (Vec<MissingCharacters>, Vec<MissingCharacters>) {
+    pub(crate) fn characters(&self, chips: bool) -> (Vec<(usize, MissingCharacters)>, Vec<MissingCharacters>) {
         let fonts = self.fonts();
         let mut scan = Scan { fonts, known: BTreeMap::new(), chips };
         let family = |id: FontId| fonts.get(id).map(|f| f.descriptor().family.clone()).unwrap_or_default();
@@ -196,17 +196,17 @@ impl Snapshot {
             let mut blocks: Vec<_> = page.fragments.iter().enumerate().filter(|(_, f)| !f.hidden).collect();
             blocks.sort_by_key(|(_, f)| f.floating);
             let designed = |i| page.heading_band(i).is_some_and(|b| b.advanced);
-            let mut found: Vec<_> = blocks.into_iter().map(|(i, f)| (f, scan.fragment(f, designed(i)))).collect();
+            let mut found: Vec<_> = blocks.into_iter().map(|(i, f)| (i, f, scan.fragment(f, designed(i)))).collect();
             // The title of a frame and its marks are with its first text.
             for frame in page.composed.iter().flat_map(|c| c.frames.iter()).filter(|frame| frame.facing.is_none()) {
                 let Some(f) = page.fragments.get(frame.fragments.clone()).and_then(<[Fragment]>::first) else {
                     continue;
                 };
                 scan.chips = true;
-                found.push((f, scan.frame(frame)));
+                found.push((frame.fragments.start, f, scan.frame(frame)));
                 scan.chips = chips;
             }
-            for (f, lost) in found {
+            for (index, f, lost) in found {
                 if lost.is_empty() {
                     continue;
                 }
@@ -233,7 +233,7 @@ impl Snapshot {
                         let count = counts.entry(f.block.chapter).or_default();
                         *count += 1;
                         if *count <= PLACES {
-                            places.push(place(*asked, list, font.map(family)));
+                            places.push((index, place(*asked, list, font.map(family))));
                         }
                     }
                 }

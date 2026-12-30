@@ -392,3 +392,18 @@ fn the_frame_of_a_part_is_turned_with_vertical_text() {
     assert_eq!((size(page, "width"), size(page, "height")), (360., 246.));
     assert_eq!((size(frame, "width"), size(frame, "height")), (246., 360.));
 }
+
+#[test]
+fn part_dividers_can_retain_a_cover_from_a_larger_trim() {
+    let mut c = settings();
+    c["parts"]["margins"]["top"] = pt(238);
+    let doc = Document::markdown(":::part{title=\"Heading\"}\nA new part.\n:::\n\nFinal.").with_config(c).unwrap();
+    let v = engine().compose(&doc).unwrap();
+    let area = v.page(0).unwrap().content;
+    assert_eq!((area.x, area.width), (30., 306.));
+    assert_eq!((area.y, area.height), (18., 210.));
+    let notices = v.setting_notices();
+    let top = notices.iter().find(|n| n.path == "parts.margins.top").unwrap();
+    assert_eq!((top.value.as_str(), top.used.as_str()), ("238pt", "18pt"));
+    assert_eq!(doc.config()["parts"]["margins"]["top"], pt(238));
+}

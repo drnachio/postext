@@ -2,6 +2,18 @@ use crate::{BlockId, Color, Line, Point, Rect, Transform};
 use std::ops::Range;
 use std::sync::Arc;
 
+/// A connector end, before the head shortens the line. The native
+/// drawing includes its outline. Exchange consumers edit the true tip.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ConnectorMark {
+    pub kind: &'static str,
+    pub point: Point,
+    pub angle: f64,
+    pub size: f64,
+    pub color: Color,
+    pub width: Option<f64>,
+}
+
 /// Logical role in the publication. Reading order follows the source
 /// independently of a page's physical column order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1186,6 +1198,8 @@ pub struct RunningElement {
     pub kind: RunningKind,
     /// Element box before horizontal text alignment.
     pub bounds: Rect,
+    /// Connector marks are drawn after the line in the same decoration.
+    pub(crate) markers: Option<Arc<[ConnectorMark]>>,
     /// Clip this element's ink to its box.
     pub clip: bool,
     /// Fill, outline and rounded corners of a box.

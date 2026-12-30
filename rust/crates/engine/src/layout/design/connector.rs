@@ -383,7 +383,7 @@ pub(in crate::layout) fn connector(
     (dpi, em): (f64, f64),
     start_right: bool,
     color: Color,
-) -> Vec<Shape> {
+) -> (Vec<Shape>, Vec<crate::vdt::ConnectorMark>) {
     let px = |v: &Value, default: f64| dim(v, dpi, em, default).max(0.);
     let width = px(&e["width"], dpi / 96.);
     let color = faded(color, e["opacity"].as_f64().map_or(1., |v| v.clamp(0., 1.)));
@@ -416,13 +416,29 @@ pub(in crate::layout) fn connector(
     if !path.is_empty() {
         shapes.push(drawn(path, Pen { dash: dash.into(), join, ..lines.pen() }));
     }
+    let mut markers = Vec::with_capacity(lines.marks.len());
     // Lines that leave a box by the same point share its mark.
     let mut seen = std::collections::BTreeSet::new();
     for &(mark, at, angle) in &lines.marks {
         let near = |v: f64, by: f64| (v * by).round() as i64;
         if seen.insert((mark as u8, near(at.x, 100.), near(at.y, 100.), near(angle, 1000.))) {
-            shapes.push(lines.mark((mark, at, angle)));
+            let shape = lines.mark((mark, at, angle));
+            let kind = match mark {
+                Mark::Dot => "dot",
+                Mark::Arrow => "arrow",
+                Mark::Ring => "ring",
+                Mark::Bar => "bar",
+            };
+            markers.push(crate::vdt::ConnectorMark {
+                kind,
+                point: at,
+                angle,
+                size,
+                color,
+                width: shape.pen.as_ref().map(|p| p.width),
+            });
+            shapes.push(shape);
         }
     }
-    shapes
+    (shapes, markers)
 }

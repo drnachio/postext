@@ -304,7 +304,7 @@ fn emit(
 ) {
     let e = &master.elements[ordinal];
     let source = master.source(ordinal);
-    let typeset::Text { placed, content, .. } = item;
+    let typeset::Text { placed, content, markers, .. } = item;
     let bounds = placed.element.bounds;
     let href = placed.element.href.clone();
     let effect = placed.element.effect.clone();
@@ -318,6 +318,7 @@ fn emit(
         element.panel = panel;
         element.clip = clip;
         element.effect = effect.clone();
+        element.markers = markers.clone();
         running.push(element);
     };
     match placed.element.content {
@@ -442,7 +443,7 @@ impl Cache {
                     self.texts.text(plan, &master, &layout, &fields, i, place, worker)?
                 } else {
                     let art = layout.element(e, place, worker)?;
-                    art.map(|placed| typeset::Text { placed, issues: Arc::default(), content: None })
+                    art.map(|placed| typeset::Text { placed, markers: None, issues: Arc::default(), content: None })
                 };
                 boxes[i] = placed[i].as_ref().map(|t| t.placed.bounds);
             }

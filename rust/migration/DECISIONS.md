@@ -14156,3 +14156,22 @@ trace replay and a book open in the same process. Exercise malformed
 inputs and the lifecycle of the Rust and session APIs. These controls
 do not establish parity for arbitrary inline objects or Canvas stubs
 (#2444, #2448, #2805).
+
+## 508. Resolve section margins against the selected trim
+
+A partial design can supply a smaller page and preserve the book's
+cover style. Both the Guide and a sample book retain cover margins
+larger than a 13 × 20 cm page under a shipped design. Failing the
+whole book makes the design picker unusable. Continuing with a negative
+text frame makes placement and selection unreliable.
+
+If the two margins on an axis leave less than one pixel, use the page's
+margins on that axis for this section. Keep the perpendicular overrides,
+the section's columns and the original settings. Apply the same rule to
+the margins of a part divider. Report each ignored
+setting and the value in effect through the existing configuration
+notices. Resolve side-column shares against the same effective area.
+Validate the resulting frame normally. Invalid page defaults, unreadable
+dimensions and impossible column or gutter settings remain errors.
+Test both axes, restoration on a larger page, errors and the actual
+design and book combinations in the Sandbox (#2451).

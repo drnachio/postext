@@ -1,7 +1,8 @@
-//! Rows of a contents or of an index that keep together, as the kernel
+//! Rows of a list, contents or index that keep together, as the kernel
 //! takes them.
-use super::{FlowGroup, FlowGroupRule, Item};
+use super::{FlowGroup, FlowGroupRule, FlowLead, Geometry, Item};
 use crate::style::{ContentsRow, Rows};
+use crate::{BlockKind, vdt::Role};
 
 /// Whether two items are rows of one group.
 pub(super) fn same(a: &Item, b: &Item) -> bool {
@@ -54,4 +55,61 @@ fn room(items: &[Item], least: u32, column: f64) -> f64 {
         }
     }
     if whole <= column + super::FIT_EPS { whole } else { opening }
+}
+
+/// Reserve a short list once, at its first item. The measured items
+/// already carry the gap for a change of list depth. Leave the first
+/// gap to the kernel, which also charges the notes the group cites.
+pub(super) fn short_list(
+    plan: &Geometry<'_>,
+    items: &[Item],
+    at: usize,
+    limit: usize,
+    column: f64,
+    lead: Option<&mut FlowLead>,
+) -> Option<FlowGroup> {
+    let list = |item: &Item| matches!(item.role, Role::ListItem(_));
+    let first = &items[at];
+    if !list(first) || first.style.rows.is_some() {
+        return None;
+    }
+    let chapter = plan.chapters.get(first.id.chapter)?;
+    let edge = |i| chapter.block(i).map(|b| &b.kind);
+    let marker = |b: &&BlockKind| !matches!(b, BlockKind::Begin(_) | BlockKind::End(_));
+    if (0..first.id.index).rev().filter_map(edge).find(marker).is_some_and(|b| matches!(b, BlockKind::ListItem(..))) {
+        return None;
+    }
+    let mut room = 0.;
+    let mut end = at;
+    for item in &items[at..] {
+        if !list(item) || item.id.chapter != first.id.chapter {
+            break;
+        }
+        if end - at == limit || item.skip > 0. {
+            return None;
+        }
+        if end > at {
+            room += item.style.before.max(items[end - 1].style.after);
+        }
+        room += item.height() * item.lines() as f64;
+        if room > column + super::FIT_EPS {
+            return None;
+        }
+        end += 1;
+    }
+    // A run ending in the middle of a list cannot promise room for it.
+    if (items[end - 1].id.index + 1..)
+        .map_while(edge)
+        .find(marker)
+        .is_some_and(|b| matches!(b, BlockKind::ListItem(..)))
+    {
+        return None;
+    }
+    if let Some(lead) = lead.filter(|l| l.whole && l.block + 1 == at) {
+        if items[lead.block].height() + lead.gap + room <= column + super::FIT_EPS {
+            lead.need = lead.need.max(room);
+        }
+        return None;
+    }
+    Some(FlowGroup { first: at, end, rule: FlowGroupRule::Room(room) })
 }

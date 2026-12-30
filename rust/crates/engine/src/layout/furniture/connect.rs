@@ -136,7 +136,7 @@ impl Ends<'_> {
         let color = if e["color"].is_null() { &main } else { &e["color"] };
         let paint = layout.color(color).unwrap_or(Color::BLACK);
         let sizes = (layout.styles.page.dpi, layout.styles.body.text.size);
-        let shapes = connector(e, &from, &to, sizes, layout.frames.start_right, paint);
+        let (shapes, markers) = connector(e, &from, &to, sizes, layout.frames.start_right, paint);
         if shapes.is_empty() {
             return None;
         }
@@ -153,7 +153,12 @@ impl Ends<'_> {
             content: HeadingContent::Drawing(shapes.into()),
         };
         let placed = Placed { bounds, family: None, element, lines: vec![], initial: None };
-        Some(Text { placed, issues: Arc::default(), content: None })
+        Some(Text {
+            placed,
+            markers: (!markers.is_empty()).then(|| markers.into()),
+            issues: Arc::default(),
+            content: None,
+        })
     }
 }
 

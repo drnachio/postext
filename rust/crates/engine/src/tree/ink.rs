@@ -127,6 +127,27 @@ pub(super) fn path(shape: &Shape, axes: Transform) -> Record {
     out
 }
 
+/// Keep the stroke and its editable tips in one path. Including the
+/// marker outlines as well would paint them twice.
+pub(super) fn connector(shapes: &[Shape], marks: &[crate::vdt::ConnectorMark], bounds: Rect) -> Record {
+    let mut out = Record::default();
+    out.set("kind", "path").set("bbox", rect(bounds));
+    if let Some(line) = shapes.first().filter(|_| shapes.len() > marks.len()) {
+        drawn(&mut out, line, bounds);
+    } else {
+        out.set("subpaths", Vec::<Value>::new());
+    }
+    let markers = marks.iter().map(|m| {
+        let mut marker = Record::default();
+        marker.set("kind", m.kind).set("x", m.point.x).set("y", m.point.y);
+        marker.set("angle", m.angle).set("color", hex(m.color)).set("sizePx", m.size);
+        marker.some("widthPx", m.width);
+        Value::from(marker)
+    });
+    out.set("markers", markers.collect::<Vec<_>>());
+    out
+}
+
 /// Several paths as one element.
 pub(super) fn group(shapes: &[Shape], bounds: Rect) -> Record {
     let items = shapes.iter().map(|s| {

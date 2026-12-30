@@ -373,7 +373,11 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         item.set("text", n.text.as_ref()).set("lineHeightEm", n.pitch_em).set("neededEm", n.needed_em);
         out.push(item.into());
     }
-    let (places, faces) = book.characters(false);
+    let (places, faces) = if book.styles().settings["debug"]["warnings"]["missingFont"] == false {
+        Default::default()
+    } else {
+        book.characters(false)
+    };
     let lost = |item: &mut Record, n: &MissingCharacters| {
         item.set("family", n.family.as_ref()).set("weight", n.weight);
         item.set("style", if n.italic { "italic" } else { "normal" });
@@ -386,8 +390,11 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         item.set("count", n.count);
         out.push(item.into());
     }
-    for n in &places {
+    for (at, n) in &places {
         let mut item = notice("glyphFallbackAt", n.source, Some(n.page));
+        if let Some(page) = book.page(n.page) {
+            item.set("blockId", super::block::Names::fragment_id(page, *at));
+        }
         lost(&mut item, n);
         out.push(item.into());
     }

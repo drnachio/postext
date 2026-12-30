@@ -111,6 +111,25 @@ impl PageStyle {
         }
     }
 
+    /// A partial design can change the trim while retaining the book's
+    /// cover margins. Drop the pair on an axis only when there is no room
+    /// left on that axis. Malformed measures still reach the page reader.
+    pub(super) fn rejected_margins(&self, m: &Value) -> impl Fn(&str) -> bool + use<> {
+        let resolve = |key: &str, base| {
+            if m[key].is_null() { Some(base) } else { pixels(&m[key], self.dpi, self.dpi * 8. / 72.).ok() }
+        };
+        let b = self.margins;
+        let x = resolve("left", b.left).zip(resolve("right", b.right));
+        let y = resolve("top", b.top).zip(resolve("bottom", b.bottom));
+        let wide = x.is_some_and(|(l, r)| self.width - l - r < 1.);
+        let tall = y.is_some_and(|(t, b)| self.height - t - b < 1.);
+        move |key| match key {
+            "left" | "right" => wide,
+            "top" | "bottom" => tall,
+            _ => false,
+        }
+    }
+
     pub(super) fn read(config: &Value) -> Result<Self> {
         let p = &config["page"];
         let layout = &config["layout"];

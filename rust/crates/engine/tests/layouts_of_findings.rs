@@ -39,6 +39,19 @@ fn dressed(faces: &Value) -> Engine {
     engine
 }
 
+/// The reference recorder strips build-specific block IDs (replay.mjs).
+/// Check the actual link on its reported page before comparing the rest.
+fn has_block(v: &Value, id: &str) -> bool {
+    match v {
+        Value::Array(values) => values.iter().any(|e| has_block(e, id)),
+        Value::Object(fields) => {
+            (v["id"] == id && v["type"].is_string() && v["bbox"].is_object())
+                || fields.values().any(|e| has_block(e, id))
+        }
+        _ => false,
+    }
+}
+
 /// Lengths and shares to nine digits, whole numbers as integers.
 fn rounded(value: &mut Value) {
     match value {
@@ -98,7 +111,18 @@ fn small_layouts_report_the_same_values_as_in_1_x() {
         let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
         let mut own_faces = book.get("faces").map(dressed);
         let view = own_faces.as_mut().unwrap_or(&mut engine).compose(&doc).unwrap();
-        let own = view.findings().into_iter().map(|f| f.details);
+        let pages = std::cell::OnceCell::new();
+        let own = view.findings().into_iter().map(|f| {
+            let mut item = f.details;
+            if item["kind"] == "glyphFallbackAt" {
+                let tree = pages.get_or_init(|| view.document_tree());
+                let page = item["pageIndex"].as_u64().unwrap() as usize;
+                let id = item["blockId"].as_str().unwrap();
+                assert!(has_block(&tree["pages"][page], id), "{}: {item}", book["name"]);
+                item.as_object_mut().unwrap().shift_remove("blockId");
+            }
+            item
+        });
         let mut own: Vec<_> =
             own.filter(|f| f["kind"].as_str().is_some_and(|k| kinds.contains(&k))).map(|f| plain(&f)).collect();
         let mut missing: Vec<_> = book["findings"].as_array().unwrap().iter().map(plain).collect();

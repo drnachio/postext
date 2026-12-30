@@ -32,6 +32,7 @@ struct Key {
 #[derive(Clone)]
 pub(super) struct Text {
     pub placed: Placed,
+    pub markers: Option<Arc<[crate::vdt::ConnectorMark]>>,
     pub issues: Arc<[RunningFontIssue]>,
     pub content: Option<Arc<crate::markup::Text>>,
 }
@@ -109,5 +110,5 @@ fn inspect(
         let rich = (e["inlineMarks"] == true).then(|| crate::markup::inline_affix(text));
         Arc::new(rich.unwrap_or_else(|| crate::markup::Text::plain(text, 0)))
     });
-    Ok(Text { placed, issues: issues.into(), content })
+    Ok(Text { placed, markers: None, issues: issues.into(), content })
 }

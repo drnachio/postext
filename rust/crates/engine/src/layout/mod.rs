@@ -566,6 +566,12 @@ fn compose_pages(
     let mut initial = doc.diagnostics().to_vec();
     initial.extend_from_slice(&session.initial);
     initial.extend(session.styles.side_warnings());
+    for n in session.styles.section_margin_notices(doc.config()) {
+        initial.push(crate::Diagnostic::warning(
+            n.kind,
+            format!("{} = {} leaves no usable frame. Using {} from the page.", n.path, n.value, n.used),
+        ));
+    }
     crate::style::PageStyle::column_warnings(doc.config(), &mut initial);
     folios::settings(doc, &session.styles, &mut initial);
     let mut read = if revision.is_none() { read_ahead(session, doc, job.cancel) } else { vec![] }.into_iter();

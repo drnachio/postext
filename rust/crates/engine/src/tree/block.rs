@@ -254,8 +254,14 @@ impl Names {
 
     /// The name of a fragment of a page.
     pub fn fragment(sheet: Sheet<'_>, at: usize) -> String {
-        let f = &sheet.page.fragments[at];
-        let (page, BlockId { chapter, index }) = (sheet.page.index, f.block);
+        Self::fragment_id(sheet.page, at)
+    }
+
+    /// The same address in a finding and in the page itself. A table
+    /// and a continued paragraph can both lack a unique source range.
+    pub(super) fn fragment_id(sheet: &Page, at: usize) -> String {
+        let f = &sheet.fragments[at];
+        let (page, BlockId { chapter, index }) = (sheet.index, f.block);
         if f.generated.is_some() {
             return format!("made-{page}-{at}");
         }

@@ -759,6 +759,12 @@ fn collect(
                 if leaf == 0 {
                     content.overflow = content.overflow.max(placement.missing(k));
                 }
+                // An auto-sized box adds its padding, then subtracts it to
+                // find capacity. A rounding residue is not a shortfall in
+                // the editor, whose overlay reads the actual excess.
+                if content.overflow <= EPS {
+                    content.overflow = 0.;
+                }
                 let linked = chain.len() > 1 && leaf == 0 && origin.is_none();
                 if (linked || final_page)
                     && end

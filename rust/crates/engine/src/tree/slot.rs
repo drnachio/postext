@@ -127,7 +127,10 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
         ),
         RunningKind::Drawing => {
             let shapes = items.iter().filter_map(|d| if let Decoration::Drawing(s) = d { Some(s) } else { None });
-            list.extend(shapes.map(|s| drawing(s, e.bounds, Transform::IDENTITY)));
+            list.extend(shapes.map(|s| match &e.markers {
+                Some(marks) => ink::connector(s, marks, e.bounds),
+                None => drawing(s, e.bounds, Transform::IDENTITY),
+            }));
         }
         RunningKind::Box => {
             if let Some(panel) = &e.panel {
@@ -585,6 +588,30 @@ fn written(
     }
     let (Some(whole), Some(title)) = (book.resolved_text(id), book.block(id).map(|b| &b.text)) else { return };
     let (Some(base), words) = (book.source(id), bare(&title.value)) else { return };
+    // A reference in an edited title expands to its label. Its extra
+    // letters are part of the title, not a number prepended by the book.
+    // Read the resolved runs, including their Markdown substitutions.
+    if whole.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_)))
+        && !whole.value.ends_with(title.value.as_ref())
+    {
+        let added = whole.spans.iter().take_while(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
+        let prefix = added.last().map_or(0, |span| span.range.end);
+        let start = crate::source::byte_of(&whole.value, prefix).unwrap_or(0);
+        let words = &whole.value[start..];
+        let numbered = prefix > 0 && bare(&whole.value) == own;
+        if numbered || bare(words) == own {
+            let from = if numbered { 0 } else { prefix };
+            let origin = Some(line::Made::Part(span.start.utf16));
+            let mut map = line::Words::expanded(whole).map(from, base.start.utf16, origin);
+            if numbered && let Some(&first) = map.get(prefix) {
+                map[..prefix].fill(first);
+                out["sourcePrefixLen"] = prefix.into();
+            }
+            out["sourceMap"] = map.into();
+            out["sourceText"] = if numbered { whole.value.as_ref() } else { words }.into();
+            return;
+        }
+    }
     // A short title can also be some letters of another word.
     let mut edges = vec![0];
     for word in printed.iter().flat_map(|l| l.split_whitespace()) {

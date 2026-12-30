@@ -121,7 +121,11 @@ impl Styles {
         let part = &self.settings["parts"];
         let m = &part["margins"];
         let dpi = self.page.dpi;
-        let px = |name: &str| pixels(&m[name], dpi, dpi * 8. / 72.);
+        let rejected = self.page.rejected_margins(m);
+        let px = |name: &str| {
+            let from = if rejected(name) { &self.settings["page"]["margins"] } else { m };
+            pixels(&from[name], dpi, dpi * 8. / 72.)
+        };
         let page = &mut local.page;
         page.margins = Insets { top: px("top")?, right: px("right")?, bottom: px("bottom")?, left: px("left")? };
         page.mirror = m["mirror"] == true;
@@ -193,6 +197,36 @@ impl Styles {
         local
     }
 
+    pub(crate) fn section_margin_notices(&self, config: &Value) -> Vec<crate::config::SettingNotice> {
+        let mut notices = vec![];
+        let label = |v: &Value| match v["value"].as_f64().or_else(|| v.as_f64()) {
+            Some(n) => format!("{n}{}", v["unit"].as_str().unwrap_or("px")),
+            None => v.to_string(),
+        };
+        let mut check = |section: &Value, index: Option<usize>| {
+            let Some(margins) = section["margins"].as_object() else { return };
+            let rejected = self.page.rejected_margins(&section["margins"]);
+            for (key, value) in margins.iter().filter(|(k, v)| !v.is_null() && rejected(k)) {
+                notices.push(crate::config::SettingNotice::new(
+                    "unknownConfigValue",
+                    match index {
+                        Some(i) => format!("headingStyles[{i}].margins.{key}"),
+                        None => format!("parts.margins.{key}"),
+                    },
+                    label(value),
+                    label(&self.settings["page"]["margins"][key]),
+                ));
+            }
+        };
+        if config["parts"]["margins"].is_object() {
+            check(&self.settings["parts"], None);
+        }
+        for (i, section) in array(&self.settings["headingStyles"]).iter().enumerate() {
+            check(section, Some(i));
+        }
+        notices
+    }
+
     /// The sheets and the text of a section, from the heading style that
     /// opens it. Either is `None` when the style leaves it alone.
     pub(crate) fn section(&self, index: usize) -> Result<Section> {
@@ -204,7 +238,8 @@ impl Styles {
                 "direction": self.settings["direction"], "layout": self.settings["layout"],
             });
             if let Some(margins) = style["margins"].as_object() {
-                for (side, value) in margins.iter().filter(|(_, v)| !v.is_null()) {
+                let rejected = self.page.rejected_margins(&style["margins"]);
+                for (side, value) in margins.iter().filter(|(key, v)| !v.is_null() && !rejected(key)) {
                     full["page"]["margins"][side] = value.clone();
                 }
             }
