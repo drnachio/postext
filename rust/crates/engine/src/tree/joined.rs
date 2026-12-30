@@ -10,6 +10,7 @@ use super::{
 use crate::{ParagraphStyle, markup::Text, utf16::Utf16 as _};
 use postext_measure::rich::tokenize::inside_joining_word;
 use std::ops::Range;
+use unicode_normalization::char::is_combining_mark;
 use unicode_segmentation::UnicodeSegmentation as _;
 
 /// What two parts of a word that look the same can have of their own.
@@ -67,6 +68,53 @@ struct Run {
     text: String,
     bold: bool,
     italic: bool,
+}
+
+fn write_runs(out: &mut Record, parts: &[Run]) {
+    let run = |r: &Run| {
+        let mut run = Record::default();
+        run.set("text", r.text.as_str()).flag("bold", r.bold).flag("italic", r.italic);
+        Value::from(run)
+    };
+    let runs: Vec<_> = parts.iter().map(run).collect();
+    out.some("runs", (runs.len() > 1).then_some(runs));
+}
+
+/// The shaper keeps a base and its combining marks in the same cluster.
+/// A colour on a vowel still belongs to the vowel. Keep the one measured
+/// word and give its painter the individual marks without splitting ink.
+pub(super) fn marked(out: &mut Record, text: &Text, word: &str, from: usize) {
+    if let Some(runs) = marked_runs(text, word, from) {
+        write_runs(out, &runs);
+    }
+}
+
+fn marked_runs(text: &Text, word: &str, from: usize) -> Option<Vec<Run>> {
+    if !word.chars().any(is_combining_mark) {
+        return None;
+    }
+    let mut at = from;
+    let mut span_id = text.spans.partition_point(|s| s.range.end <= from);
+    let mut runs: Vec<Run> = Vec::new();
+    let mut crossed = false;
+    for c in word.chars() {
+        let span = text.spans.get(span_id)?;
+        if !span.range.contains(&at) {
+            return None;
+        }
+        let (bold, italic) = (span.marks.bold, span.marks.italic);
+        if let Some(last) = runs.last_mut().filter(|r| (r.bold, r.italic) == (bold, italic)) {
+            last.text.push(c);
+        } else {
+            crossed |= at != from && is_combining_mark(c);
+            runs.push(Run { text: c.into(), bold, italic });
+        }
+        at += c.len_utf16();
+        if at == span.range.end {
+            span_id += 1;
+        }
+    }
+    crossed.then_some(runs)
 }
 
 /// The word that ends the line so far.
@@ -166,7 +214,11 @@ impl Word {
 
     /// The segment of the whole word.
     pub fn write(&self, out: &mut Record, text: Option<&Text>, style: &ParagraphStyle) {
-        out.set("text", String::from_utf16_lossy(&self.units)).set("width", self.width);
+        let word = String::from_utf16_lossy(&self.units);
+        let marked = text
+            .filter(|_| self.units.len() == self.range.len())
+            .and_then(|text| marked_runs(text, &word, self.range.start));
+        out.set("text", word).set("width", self.width);
         ["mark", "strike", "underline", "kashida"].iter().for_each(|key| _ = out.0.shift_remove(key));
         out.some("kashida", (!self.kashida.is_empty()).then(|| self.kashida.clone()));
         if let Some(text) = text {
@@ -183,13 +235,7 @@ impl Word {
                 }
             }
         }
-        let run = |r: &Run| {
-            let mut run = Record::default();
-            run.set("text", r.text.as_str()).flag("bold", r.bold).flag("italic", r.italic);
-            Value::from(run)
-        };
-        let runs: Vec<_> = self.runs.iter().map(run).collect();
-        out.some("runs", (runs.len() > 1).then_some(runs));
+        write_runs(out, marked.as_deref().unwrap_or(&self.runs));
     }
 }
 

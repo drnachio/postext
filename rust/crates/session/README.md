@@ -1104,6 +1104,12 @@ Check `capabilities().paragraphOpenings`. At open time, choose
 `fontFallback: 'declared'` to limit fallback candidates to the
 families declared by the document, including its symbol family.
 The default `'registered'` also considers other registered faces.
+When `capabilities().requestedFonts` is set, `fontFallback: 'requested'`
+limits individual glyphs to the named stack whenever at least one
+requested text family is available. If none is present, the registered
+faces can still supply an automatic substitute. The symbol family is
+eligible in both cases. This lets a proof use a late-bound family without
+changing the advances of missing glyphs in a family already supplied.
 Use `strictFonts` independently to turn unavailable families and
 missing glyphs into errors.
 

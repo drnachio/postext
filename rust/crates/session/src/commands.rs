@@ -70,6 +70,7 @@ const FEATURES: &[&str] = &[
     "wordDivisions",
     "unknownConfigKeys",
     "fontMatching",
+    "requestedFonts",
     "fontRanges",
     "caretAt",
     "musicScores",
@@ -231,6 +232,7 @@ impl Host {
             use postext_engine::FontFallback;
             engine.set_font_fallback(match text(command, "fontFallback")? {
                 "registered" => FontFallback::Registered,
+                "requested" => FontFallback::Requested,
                 "declared" => FontFallback::Declared,
                 _ => return Err(bad("fontFallback")),
             });

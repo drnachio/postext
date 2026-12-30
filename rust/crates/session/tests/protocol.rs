@@ -1228,7 +1228,7 @@ fn the_host_owns_a_registered_family_across_opens() {
 
 #[test]
 fn open_selects_fallback_without_losing_font_registrations() {
-    for mode in [None, Some("registered"), Some("declared")] {
+    for mode in [None, Some("registered"), Some("requested"), Some("declared")] {
         let mut h = Host::default();
         json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
         let mut open = json!({"op":"open","config":{"bodyText":{"fontFamily":"Missing"},

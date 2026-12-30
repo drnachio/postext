@@ -354,6 +354,8 @@ export class NativeLayout {
         ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
       ],
       { fontMatching: 'css', ...(this.#defaults ? { bundledFallbacks: true } : {}),
+        ...(this.#defaults && layoutAbilities(this.#library, this.#session).requestedFonts
+          ? { fontFallback: 'requested' } : {}),
         ...(content.editing ? { editing: true } : {}),
         ...(content.metadata ? { metadata: content.metadata } : {}) },
     );

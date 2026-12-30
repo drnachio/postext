@@ -421,7 +421,7 @@ impl FontFace {
 
 /// How a paragraph resolves a character that its primary face lacks.
 ///
-/// Both policies use only bytes registered by the book or application.
+/// All policies use only bytes registered by the book or application.
 /// [crate::EngineOptions::strict_fonts] independently controls whether
 /// missing glyphs and substituted families prevent publication.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -434,6 +434,21 @@ pub enum FontFallback {
     /// Require at least one of those families to be available. A permissive
     /// proof shows missing glyphs in the first selected face.
     Declared,
+    /// Stay within the declared stack when a requested text family exists.
+    /// If none is available, allow a proof with the registered families.
+    /// The document's symbol family remains available in either case.
+    Requested,
+}
+
+impl FontFallback {
+    /// Whether a family outside the document's list may join this stack.
+    pub(crate) fn implicit(self, text_present: bool) -> bool {
+        match self {
+            Self::Registered => true,
+            Self::Declared => false,
+            Self::Requested => !text_present,
+        }
+    }
 }
 
 /// How static faces within one family are ordered after matching slant.

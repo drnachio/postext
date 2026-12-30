@@ -100,9 +100,10 @@ impl Families {
             self.names.get(&key).map(|&i| best[i])
         };
         let primary = find(&request.family);
-        let explicit = request.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family()).filter_map(find);
-        let registered = (fonts.fallback() == crate::FontFallback::Registered)
-            .then_some(best.iter().copied().filter(|&id| ordinary(fonts, id)));
+        let mut named = request.fallback.iter().map(AsRef::as_ref).filter_map(find).peekable();
+        let implicit = fonts.fallback().implicit(primary.is_some() || named.peek().is_some());
+        let explicit = named.chain(fonts.symbol_family().and_then(find));
+        let registered = implicit.then_some(best.iter().copied().filter(|&id| ordinary(fonts, id)));
         let mut seen = vec![false; self.equivalent.len()];
         let mut ids = Vec::with_capacity(best.len());
         let chosen = primary.into_iter().chain(explicit).chain(registered.into_iter().flatten());
@@ -251,11 +252,15 @@ fn stack(
 ) -> (usize, bool) {
     let px = Some(style.size);
     let primary = fonts.select_at(&style.family, weight, italic, px);
-    let explicit = style.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family());
-    let implicit = if fonts.fallback() == crate::FontFallback::Registered { fonts.len() } else { 0 };
-    let registered =
-        fonts.iter().take(implicit).filter(|&(id, _)| ordinary(fonts, id)).map(|(_, f)| f.descriptor().family.as_ref());
-    let rest = explicit.chain(registered).filter_map(|family| fonts.select_at(family, weight, italic, px));
+    let select = |family: &str| fonts.select_at(family, weight, italic, px);
+    let mut named = style.fallback.iter().map(AsRef::as_ref).filter_map(select).peekable();
+    let implicit = fonts.fallback().implicit(primary.is_some() || named.peek().is_some());
+    let registered = fonts
+        .iter()
+        .take(if implicit { fonts.len() } else { 0 })
+        .filter(|&(id, _)| ordinary(fonts, id))
+        .filter_map(|(_, f)| select(&f.descriptor().family));
+    let rest = named.chain(fonts.symbol_family().and_then(select)).chain(registered);
     let mut n = 0;
     for id in primary.into_iter().chain(rest) {
         if !ids[..n].contains(&id) {

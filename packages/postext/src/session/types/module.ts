@@ -29,6 +29,8 @@ export interface CompactInfo {
 export interface Capabilities {
   /** Select CSS weight order or the nearest static cut when opening a document. */
   fontMatching?: boolean;
+  /** Allows automatic proof faces only if the requested text families are all unavailable. */
+  requestedFonts?: boolean;
   /** The session accepts the editing view on open. */
   editingLayout?: boolean;
   /** Supports independent, retained PVDT queries when present. */

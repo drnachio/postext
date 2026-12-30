@@ -116,11 +116,7 @@ fn letter(
             let replacement = fonts
                 .select(&plan.styles.body.text.family, s.weight, italic)
                 .and_then(|id| fonts.get(id))
-                .or_else(|| {
-                    (fonts.fallback() == crate::FontFallback::Registered)
-                        .then(|| fonts.iter().next().map(|(_, f)| f))
-                        .flatten()
-                })
+                .or_else(|| fonts.fallback().implicit(false).then(|| fonts.iter().next().map(|(_, f)| f)).flatten())
                 .ok_or_else(|| Error::MissingFont(s.family.to_string()))?;
             if !substituted.contains(&s.family) {
                 diagnostics.push(

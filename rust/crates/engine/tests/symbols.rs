@@ -110,3 +110,24 @@ fn declared_proofs_reject_a_missing_stack_and_report_substitutions() {
     assert_eq!(fonts.fallback(), FontFallback::Declared);
     assert_eq!(fonts.len(), 3);
 }
+
+#[test]
+fn requested_uses_registered_fonts_only_for_an_unavailable_text_stack() {
+    for extra in [0, 8] {
+        let mut e = engine(extra);
+        e.set_font_fallback(FontFallback::Requested);
+        let proof = |name, symbol| e.compose(&case(symbol, name, json!({}), "ש A garden.")).unwrap();
+        let available = proof("Book", None);
+        assert!(missing(&available));
+        assert_eq!(letter(&available), "Book");
+        let with_symbol = proof("Book", Some("Chosen"));
+        assert!(!missing(&with_symbol));
+        assert_eq!(letter(&with_symbol), "Chosen");
+        let absent = proof("Absent", None);
+        assert!(!missing(&absent));
+        assert_eq!(letter(&absent), "Incidental");
+        assert!(absent.diagnostics().iter().any(|d| d.code == "font-substitution"));
+        e.options_mut().strict_fonts = true;
+        assert!(matches!(e.compose(&case(None, "Absent", json!({}), "Hello.")), Err(Error::MissingFont(_))));
+    }
+}

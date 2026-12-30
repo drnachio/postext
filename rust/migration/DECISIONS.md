@@ -14080,3 +14080,23 @@ and the bottom of full-width floats in the exchange tree. A writer
 can consume these directly without parsing markup again or estimating
 where the next columns start. Test the tree in Rust and exercise the
 actual output through the PDF package (#2444, #2448).
+
+## 505. Distinguish a missing glyph from a missing family
+
+An installed layout can have access to several bundled families that
+the author did not request. Taking the first matching glyph in that
+library can move every word after a missing character. It also stops
+the PDF provider from supplying the declared symbol face at output.
+
+Add the `requested` font fallback policy. When a text family is
+available, the named stack and symbol family determine coverage. When
+no text family in the stack is present, let a permissive proof use the
+available registered faces and report the substitution. Strict font
+checking remains independent. The default SDK policy and the fully
+declared policy keep their contracts. Advertise the choice through
+`requestedFonts` and request it for packaged builds using defaults.
+
+Exercise the compact stack, long cascades, the session open protocol,
+the no-file proof and the PDF's visible positions and embedded faces.
+Keep multiple styles in one grapheme in the exchange tree. The base
+and a styled vowel sign share a shaped cluster and one advance (#2448).

@@ -26,8 +26,10 @@ export interface OpenOptions {
   editing?: boolean;
   /** Prefer the requested slant, then use the nearest weight (default) or CSS weight order. */
   fontMatching?: 'nearest' | 'css';
-  /** Registered faces are eligible by default. Declared limits fallback to the style's families. */
-  fontFallback?: 'declared' | 'registered';
+  /** Registered faces are eligible by default. Declared limits fallback to the style's families.
+   *  Requested permits an automatic substitute only if the requested text families are all
+   *  unavailable. Check capabilities().requestedFonts. */
+  fontFallback?: 'declared' | 'registered' | 'requested';
   projectFonts?: boolean;
   /** Fields that the front matter of the first chapter leaves out, for a
    * bundle or project. Check capabilities().closeDocument first. */

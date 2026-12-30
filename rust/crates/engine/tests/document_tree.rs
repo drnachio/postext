@@ -1120,3 +1120,20 @@ fn chip_rules_use_the_baseline_of_their_own_label() {
     assert_eq!(rules[0]["x"], 0.);
     assert!(rules[1]["x"].as_f64().unwrap() > 0.);
 }
+
+#[test]
+fn an_arabic_vowel_keeps_its_own_marks_and_the_base_letters_position() {
+    let source = "كتاب**َ** بيت";
+    let config = json!({"locale":"ar","bodyText":{"fontFamily":"Amiri","boldColor":{"hex":"#c00000","model":"hex"}}});
+    let book = compose(source, config.clone(), json!([]));
+    let plain = compose("كتابَ بيت", config.clone(), json!([]));
+    let tree = book.document_tree();
+    let other = plain.document_tree();
+    let first = |t: &Value| t["pages"][0]["columns"][0]["blocks"][0]["lines"][0]["segments"][0].clone();
+    let word = first(&tree);
+    assert_eq!(word["text"], "كتابَ");
+    assert!((word["width"].as_f64().unwrap() - first(&other)["width"].as_f64().unwrap()).abs() < 1e-10);
+    assert_eq!(word["runs"], json!([{"text":"كتاب"},{"text":"َ","bold":true}]));
+    let mixed = compose("**كت**اب**َ** بيت", config, json!([])).document_tree();
+    assert_eq!(first(&mixed)["runs"], json!([{"text":"كت","bold":true},{"text":"اب"},{"text":"َ","bold":true}]));
+}

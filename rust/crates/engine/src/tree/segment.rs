@@ -624,7 +624,11 @@ pub(super) fn write(
                 let first = first.filter(|s| s.range.contains(&from));
                 if let Some(first) = first {
                     cell::turned(&mut segment, line, first);
-                    owned(&mut segment, sheet, (first, text), from..from + piece.utf16_len(), style, parted);
+                    let end = from + piece.utf16_len();
+                    owned(&mut segment, sheet, (first, text), from..end, style, parted);
+                    if !blank && first.range.end < end {
+                        super::joined::marked(&mut segment, text, piece, from);
+                    }
                 }
                 passages(&mut segment, text, (from..from + piece.utf16_len(), line.plain.end), !space, style);
             }
