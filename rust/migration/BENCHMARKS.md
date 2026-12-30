@@ -82,6 +82,41 @@ python3 rust/migration/sandbox/measure-wasm.py web-3.wasm web-2.wasm
 python3 rust/migration/sandbox/measure-wasm.py web-3.wasm web-s.wasm
 ```
 
+### Limiting LLVM inlining in the web build
+
+Repeat the same six editions on `7fc4672baa` at optimization level 2 with
+rustc 1.99.0. Each group below ran the modules in both orders, with 624
+builds per row. All 4,992 builds matched the control by uncompressed
+comparison digest. Loading is the median of twelve processes, building
+is the sum of their composition times. RSS includes Node and its WebAssembly
+compiler. Independent runs on the same machine can differ by several percent.
+
+| Group | Inline threshold | Raw bytes | gzip 9 | Brotli | Load ms | Build ms | Max RSS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | default | 21,862,037 | 9,761,085 | 7,425,932 | 22.98 | 18,899 | 999 |
+| 1 | 15 | 19,542,501 | 9,049,021 | 6,981,039 | 21.87 | 19,745 | 896 |
+| 1 | 35 | 19,702,395 | 9,101,899 | 7,002,092 | 21.68 | 19,269 | 887 |
+| 1 | 65 | 20,056,654 | 9,224,164 | 7,081,220 | 22.02 | 18,996 | 863 |
+| 1 | 75 with manual split | 20,133,706 | 9,254,276 | 7,084,639 | 22.05 | 18,708 | 902 |
+| 2 | 65 | 20,056,654 | 9,224,164 | 7,081,220 | 22.25 | 18,998 | 862 |
+| 2 | default | 21,862,037 | 9,761,085 | 7,425,932 | 23.03 | 18,766 | 1,003 |
+| 2 | 35 | 19,702,395 | 9,101,899 | 7,002,092 | 21.93 | 19,245 | 892 |
+
+Use 65 for `--web`. Across the two runs it adds 0.87% to composition
+time and saves 8.26% of raw bytes, 5.50% of gzip bytes and 4.64% of
+Brotli bytes. Peak host RSS fell by 136 and 141 MiB. The exploratory
+75 build also disabled inlining in 21 helpers and split notice collection
+into six functions. None of those source changes are required or retained.
+The small timing differences are unsuitable as absolute thresholds.
+
+To reproduce the release choice against the default, build the same
+source with and without the web-only `llvm-args=-inline-threshold=65`
+line in `rust/scripts/session-wasm.mjs`. Use two output files, then
+run `python3 rust/migration/sandbox/measure-wasm.py web-65.wasm web-default.wasm`.
+For the 15 and 35 cases change only the threshold. Compare memory in a
+separate process for each candidate. The same source compiled twice
+in different directories must give identical bytes (`--web --repeat`).
+
 ## Reproduce the reference
 
 Use the engine and packages at 658012a7a (1.149.1) with the harness in this directory.

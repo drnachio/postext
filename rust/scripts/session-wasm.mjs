@@ -44,6 +44,9 @@ function build(from, target) {
     `--remap-path-prefix=${sysroot}=/rust`,
     `--remap-path-prefix=${from}=/postext`,
   ];
+  // Limit LLVM inlining in the web build. Large function bodies also cost
+  // memory in the host's optimizing compiler (see BENCHMARKS.md).
+  if (web) flags.push('-C', 'llvm-args=-inline-threshold=65');
   const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: '0', CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
   delete env.RUSTFLAGS;
   // A directly invoked macOS toolchain may need this to load libLLVM in rust-lld.

@@ -14031,3 +14031,16 @@ Test the reference block keys in a checkout and observe actual session
 edits, document opens and invalidation on the WASM adapter. Also test
 mutation and the public language queries outside the checkout. Compare
 fresh, cache and tape calls with `node rust/migration/measure-build-cache.mjs`.
+
+## 502. Limit inlining for the browser session
+
+Larger WebAssembly functions increase the cost of the host's optimizing
+compiler. In a short editing workload the process continued to grow after
+linear memory and the JavaScript heap had levelled off. Compiler traces
+located the largest requests in block measurement and tree emission.
+
+Set the LLVM inlining threshold to 65 for the pinned web build. Keep the
+native and other session profiles unchanged. The [measurements](BENCHMARKS.md#limiting-llvm-inlining-in-the-web-build)
+compare output digests, host memory, composition and download sizes on
+the same books. Repeat them when changing toolchains. Host flags, source
+annotations across the layout engine and a second binary are unnecessary.
