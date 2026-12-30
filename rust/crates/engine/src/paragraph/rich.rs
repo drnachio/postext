@@ -8,6 +8,24 @@ use postext_measure::rich::{
 use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
+/// A break at a slash or a discretionary source character need not
+/// insert a hyphen. A URL may break at a dash without repeating it.
+pub(super) fn division(
+    input: &Input,
+    line: &postext_measure::rich::LineWork,
+    at: usize,
+    undivided: bool,
+    inserted: bool,
+) -> (bool, bool) {
+    let divided = !line.is_last_line && input.after_joined_dash(at)
+        || line.hyphenated
+            && !(undivided
+                && !line.hard_hyphen
+                && !inserted
+                && (input.authored_break(at) || at > 0 && input.units[at - 1] == u16::from(b'/')));
+    (divided, line.hard_hyphen && !input.inside_address(at))
+}
+
 /// Whether a word is longer than any address, a file written in the text,
 /// or has so many breaks that its parts take as long to measure: hundreds of
 /// marks one after another. Chinese and Japanese have no words here, and the
@@ -43,7 +61,7 @@ pub(super) fn set(
     if !input.slash_breaks
         && !input.breaks.is_empty()
         && input.units.contains(&u16::from(b'/'))
-        && super::plain_words(ctx.text, p)
+        && input.plain_words(ctx.text, p)
         && input.breaks.iter().any(|b| {
             let at = b.at as usize;
             b.bare
@@ -64,8 +82,12 @@ pub(super) fn set(
     let (preset, count, length) = p.kashida.unwrap_or_default();
     // 1.x measures text without a language by the parts between all the
     // breaks of Unicode, also where no line of the paragraph can end.
-    let plain =
-        if p.optimal { super::unstyled(ctx.text, p) } else { p.stacks.is_none() && super::plain_greedy(ctx.text, p) };
+    let plain = match input.standalone {
+        Some(super::standalone::Kind::Plain) => true,
+        Some(super::standalone::Kind::Styled) => false,
+        None if p.optimal => super::unstyled(ctx.text, p),
+        None => p.stacks.is_none() && super::plain_greedy(ctx.text, p),
+    };
     // Its lines give way by a hair.
     let ease = if p.text.host_shaping && plain && !p.optimal { super::fit::EPSILON } else { 0. };
     let mut sizes = std::borrow::Cow::from(&widths.sizes[..]);
@@ -125,7 +147,7 @@ pub(super) fn set(
     let contextual = !p.rtl && reads && super::script::needs_context(&input.units);
     if p.text.host_shaping
         && !contextual
-        && super::plain_greedy(ctx.text, p)
+        && input.plain_greedy(ctx.text, p)
         && (1..input.units.len()).any(|at| super::dash::host_numeric(&input.units, at))
     {
         return Ok(None);
@@ -141,7 +163,7 @@ pub(super) fn set(
     let compounds = input.whole_compounds && p.text.tracking == 0.;
     let undivided = !contextual
         && !input.units.iter().any(|&u| super::input::word_list(u))
-        && (compounds || !input.divided(p) && super::plain_words(ctx.text, p));
+        && (compounds || !input.divided(p) && input.plain_words(ctx.text, p));
     // The parts of a word are measured from its start, in the square of its
     // length. Those of a pasted file are measured one by one.
     let endless = !contextual && endless(input);
@@ -160,6 +182,20 @@ pub(super) fn set(
     // walker where it must expose both sides of a closed dash.
     if !p.optimal && parts.iter().any(|&at| super::dash::protected(&input.units, at as usize)) {
         return Ok(None);
+    }
+    if input.standalone == Some(super::standalone::Kind::Plain) && p.text.host_shaping && !contextual {
+        // A question mark ends a segment even inside an address. Numeric
+        // compounds have a segment ending at their typed hyphen as well.
+        for at in 1..input.units.len() {
+            if (input.units[at - 1] == u16::from(b'?') && !is_breaking_space_u16(input.units[at])
+                || super::dash::host_numeric(&input.units, at))
+                && input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_err()
+            {
+                parts.push(at as u32);
+            }
+        }
+        parts.sort_unstable();
+        parts.dedup();
     }
     if !input.halves.is_empty() {
         parts.extend(&input.halves);
@@ -229,6 +265,8 @@ pub(super) fn set(
     let leads = super::repeat::leads(worker, ink, ctx)?;
     let classes = postext_measure::rich::BreakClasses { leads: &leads, closed: &closed, ..input.break_classes() };
     let openings = input.openings();
+    let marked_spaces =
+        rich.formatted_exchange() && (p.zone.is_some() || p.hyphenate || ctx.text.value.contains('\u{ad}'));
     let measured = match rich.measure_classified(
         &mut worker.registry,
         &mut worker.words,
@@ -294,10 +332,10 @@ pub(super) fn set(
     {
         return Ok(None);
     }
-    if !trial.paint(&measured, p.align) {
+    if !trial.paint(&measured, ctx, marked_spaces && options.greedy, undivided) {
         return Ok(Some(measured.runt));
     }
-    let greedy = options.greedy && super::plain_greedy(ctx.text, p);
+    let greedy = options.greedy && input.plain_greedy(ctx.text, p);
     let divided = input.divided(p);
     // Words measured whole across the cuts of the dictionary keep no
     // space at a line's end.
@@ -339,7 +377,7 @@ pub(super) fn set(
             if end > input.units.len() {
                 return Err(Error::Layout("segment outside input".into()));
             }
-            let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
+            let slot = if seg.is_space && !(marked_spaces && options.greedy) { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
             // A word with an ideograph or its marks is shaped alone.
@@ -389,6 +427,7 @@ pub(super) fn set(
             0.
         };
         let width = widths.at(i).0;
+        let (hyphenated, hard) = division(input, line, at, undivided, pieces.last().is_some_and(|p| p.hyphen));
         let mut output = ink.line(
             worker,
             ctx,
@@ -402,15 +441,8 @@ pub(super) fn set(
                     if ease > 0. && gaps > 0 { ratio - ease / gaps as f64 / space } else { ratio }
                 }),
                 tracking: if loose { 0. } else { line.letter_spacing },
-                hyphenated: !line.is_last_line && input.after_joined_dash(at)
-                    || line.hyphenated
-                        && !(undivided
-                            && !line.hard_hyphen
-                            && !pieces.last().unwrap().hyphen
-                            && (input.authored_break(at) || at > 0 && input.units[at - 1] == u16::from(b'/'))),
-                // An address joint carries a penalty but does not
-                // repeat a source hyphen on the next line.
-                hard: line.hard_hyphen && !input.inside_address(at),
+                hyphenated,
+                hard,
                 last: line.is_last_line,
             },
         )?;

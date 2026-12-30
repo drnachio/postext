@@ -17,6 +17,10 @@ use unicode_segmentation::UnicodeSegmentation;
 
 #[derive(Default)]
 pub(super) struct Input {
+    /// The standalone API can explicitly request either tokenization.
+    /// A book decides from the actual inline material instead.
+    pub standalone: Option<super::standalone::Kind>,
+    pub requested: Option<std::sync::Arc<[Option<super::faces::Variant>; 4]>>,
     pub units: Vec<u16>,
     pub map: Vec<u32>,
     pub spans: Vec<SpanIn>,
@@ -184,6 +188,17 @@ fn code_at(text: &Text, at: usize) -> bool {
 }
 
 impl Input {
+    pub fn plain_words(&self, text: &Text, style: &ParagraphStyle) -> bool {
+        self.standalone.map_or_else(|| super::plain_words(text, style), |kind| kind == super::standalone::Kind::Plain)
+    }
+
+    pub fn plain_greedy(&self, text: &Text, style: &ParagraphStyle) -> bool {
+        self.standalone.map_or_else(
+            || super::plain_greedy(text, style),
+            |kind| !style.optimal && kind == super::standalone::Kind::Plain,
+        )
+    }
+
     pub(super) fn break_classes(&self) -> postext_measure::rich::BreakClasses<'_> {
         postext_measure::rich::BreakClasses {
             authored: &self.authored,
@@ -296,14 +311,19 @@ impl Input {
         self.character_spaces.clear();
         // Without the setting, only justified text without a style in it
         // keeps a compound whole.
-        self.whole_compounds = raw.contains('-')
+        let plain_request = self.standalone == Some(super::standalone::Kind::Plain);
+        let styled_request = self.standalone == Some(super::standalone::Kind::Styled);
+        self.whole_compounds = !styled_request
+            && raw.contains('-')
             && super::keeps_compounds(style)
             && super::repeat::compound(raw)
-            && super::unstyled(text, style)
-            && !text.spans.iter().any(Span::address)
-            && !raw.split_whitespace().any(super::address::address);
+            && (plain_request
+                || super::unstyled(text, style)
+                    && !text.spans.iter().any(Span::address)
+                    && !raw.split_whitespace().any(super::address::address));
         let slash = raw.contains('/');
-        let plain_slashes = slash && (self.whole_compounds || super::plain_words(text, style));
+        let plain_slashes =
+            slash && !styled_request && (plain_request || self.whole_compounds || super::plain_words(text, style));
         self.slash_breaks = slash && style.slashes && (style.hyphenate || !plain_slashes);
         self.boundaries.clear();
         self.joins.clear();
@@ -396,7 +416,7 @@ impl Input {
             remaining = &remaining[token.len()..];
             inside = token.len() < n;
             rest = n - token.len();
-            let url = !space && (run.is_some_and(Span::address) || super::address::address(token));
+            let url = !plain_request && !space && (run.is_some_and(Span::address) || super::address::address(token));
             let beginning = self.units.len();
             let whole = space || url || reference_at(text, original..original + token.utf16_len());
             let formatted = if whole || compound { Cow::Borrowed(token) } else { linguistic(lang, token, style, run)? };
@@ -635,7 +655,7 @@ impl Input {
                 let blank = |u: &u16| *u == 0x20;
                 if matches!(span.role, Inline::Footnote(_)) {
                     self.units[start..end].iter_mut().filter(|u| blank(u)).for_each(|u| *u = 0xa0);
-                } else if start == 0 && text.numbered(0) {
+                } else if self.standalone.is_none() && start == 0 && text.numbered(0) {
                     if super::cjk::route(raw, style, false) == super::cjk::Route::Cells {
                         self.fixed.extend((0..end).filter(|&i| blank(&self.units[i])).map(|i| i as u32));
                     } else {
@@ -738,7 +758,7 @@ impl Input {
         // breaking space parts two words.
         if self.fixed.is_empty()
             && self.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
-            && super::plain_words(text, style)
+            && self.plain_words(text, style)
             && !self.divided(style)
         {
             let mut start = 0;

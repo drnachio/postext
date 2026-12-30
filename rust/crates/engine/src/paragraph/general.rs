@@ -41,7 +41,7 @@ pub(super) fn units(
     let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
     let host = ctx.style.text.host_shaping
         && input.addresses.is_empty()
-        && super::plain_greedy(ctx.text, ctx.style)
+        && ctx.input.plain_greedy(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&input.units));
     let first_fit = ctx.style.text.host_shaping && !ctx.style.optimal && !host;
     let starts = |at: usize| input.spans.binary_search_by_key(&(at as u32), |s| s.start).is_ok();
@@ -521,7 +521,7 @@ pub(super) fn set(
         && ctx.input.addresses.is_empty()
         && ctx.input.costs.is_empty()
         && ctx.style.stacks.is_none()
-        && super::plain_words(ctx.text, ctx.style)
+        && ctx.input.plain_words(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
         && !tokens.iter().any(|t| {
             t.piece.width > narrowest
@@ -537,17 +537,21 @@ pub(super) fn set(
     // So does the breaker of words with a style, or with rules on where a
     // line ends, in the text that has no language of its own. The rest of a
     // word is there as wide as the word without its head.
-    let whole = ctx.style.text.host_shaping
+    let keep_parts = ctx.input.standalone == Some(super::standalone::Kind::Plain)
+        && ctx.style.text.host_shaping
+        && !ctx.style.optimal;
+    let whole = !keep_parts
+        && ctx.style.text.host_shaping
         && !ctx.style.optimal
         && !ctx.style.writing.vertical()
-        && !(ctx.style.stacks.is_none() && super::plain_greedy(ctx.text, ctx.style));
+        && !(ctx.style.stacks.is_none() && ctx.input.plain_greedy(ctx.text, ctx.style));
     let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style) || whole;
     // The hyphen or dash inside a word is such a cut as well, except in
     // text of one style without a language, set part by part.
-    let first_fit = ctx.style.text.host_shaping && !ctx.style.optimal && !super::plain_greedy(ctx.text, ctx.style);
+    let first_fit = ctx.style.text.host_shaping && !ctx.style.optimal && !ctx.input.plain_greedy(ctx.text, ctx.style);
     let shaped = !ctx.style.optimal
         && !ctx.style.writing.vertical()
-        && !(ctx.style.text.shaping_language().is_empty() && super::plain_words(ctx.text, ctx.style));
+        && !(ctx.style.text.shaping_language().is_empty() && ctx.input.plain_words(ctx.text, ctx.style));
     let host = ctx.style.text.host_shaping;
     let dash = |units: &[u16]| shaped && units.iter().any(|c| *c == 0x2D || (0x2010..=0x2015).contains(c));
     // So is a slash, or a typed U+200B.
@@ -824,7 +828,7 @@ pub(super) fn set(
                 !p.cuts.is_empty()
                     && (ctx.input.inside_address(p.units.start)
                         || divided_words
-                        || (!plain && (ctx.style.zone.is_some() || joined(&p.units))))
+                        || (!plain && !keep_parts && (ctx.style.zone.is_some() || joined(&p.units))))
             }) {
                 part.cuts.clear();
                 part.width = ink.measure(worker, ctx, part)?;
@@ -846,7 +850,12 @@ pub(super) fn set(
                     word.units.end = tokens[to - 1].piece.units.end;
                     let mut rest = word.clone();
                     rest.units.start = head.units.end;
-                    left = ink.measure(worker, ctx, &word)? - head.width - ink.measure(worker, ctx, &rest)?;
+                    // A word can span three or more lines. A correction
+                    // already charged to its current head belongs to the
+                    // preceding cut, not to the next one.
+                    let charged = if pieces.len() == 1 && ctx.input.standalone.is_some() { carried } else { 0. };
+                    left =
+                        ink.measure(worker, ctx, &word)? - (head.width - charged) - ink.measure(worker, ctx, &rest)?;
                 }
             }
             if hyphen && let Some(p) = pieces.last_mut() {
@@ -859,7 +868,9 @@ pub(super) fn set(
                 } else {
                     p.width = ink.measure(worker, ctx, p)?;
                 }
-                p.cuts.clear();
+                if !keep_parts {
+                    p.cuts.clear();
+                }
             }
         }
         syllables = if dictionary { syllables + 1 } else { 0 };
@@ -926,7 +937,7 @@ pub(super) fn set(
         lines.push(output);
         n += 1;
     }
-    if (!plain || divided_words) && super::plain_greedy(ctx.text, ctx.style) {
+    if (!plain || divided_words) && ctx.input.plain_greedy(ctx.text, ctx.style) {
         for line in &mut lines[first_line..] {
             Arc::make_mut(line).formatted_fallback = true;
         }

@@ -14123,3 +14123,36 @@ requested size and a browser's cut size at the PDF writer. When the
 composer runs without Canvas, create the latter input by measuring at
 the cut size and giving the writer the original CSS request. Keep the
 word, glyph and placement assertions for both engines (#2444, #2448).
+
+## 507. Use the book composer for standalone line measurements
+
+The public `measureBlock` and `measureRichBlock` calls used to ship the
+plain and styled TypeScript breakers even when every page came from Rust.
+The distribution now redirects their entries, and the unbounded design
+line classifier, to the installed session. A checkout can still run the
+old entries for comparison. Reject a release graph which renders either
+former breaker, the old CJK composer or the text preparation they used.
+
+Use a separate paragraph worker under each host. It shares registered
+fonts and dictionaries and can be called before opening a document or
+while editing one. Resolve its neutral style and line surface once. A
+font registration invalidates this worker. Changing standalone word
+rules does not alter a book. Keep the four CSS emphasis faces independent
+even in libraries small enough for inline font stacks.
+
+The input is literal text or parsed spans. Expose item addresses in the
+coordinates of the calling API, including its stride between forced
+pieces. Translate fixed breaks back into solver coordinates before
+replay. A rejected overfull solution has no trace. Ordinary horizontal
+words can be returned from the accepted measurement before drawing.
+Other lines use the segment writer of the visual tree. The wire encoder
+serializes those values directly with the traits of `serde_core`, already
+present through `serde_json`. This avoids allocating a second tree of
+owned keys and strings.
+
+Compare all fields using the four independent control sets of
+`measure-paragraphs.mjs`. Run the package outside the checkout with fonts,
+trace replay and a book open in the same process. Exercise malformed
+inputs and the lifecycle of the Rust and session APIs. These controls
+do not establish parity for arbitrary inline objects or Canvas stubs
+(#2444, #2448, #2805).

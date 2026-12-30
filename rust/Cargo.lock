@@ -451,6 +451,7 @@ dependencies = [
  "resvg",
  "roxmltree",
  "serde",
+ "serde_core",
  "serde_json",
  "subsetter",
  "ttf-parser",

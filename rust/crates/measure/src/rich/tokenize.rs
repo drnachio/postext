@@ -428,6 +428,9 @@ fn may_be_url_like(w: &[u16]) -> bool {
 pub struct TokenizeScratch {
     pub tokens: Vec<Token>,
     pub bps: Vec<BreakPoint>,
+    pub(super) keep_space_runs: bool,
+    /// Synthetic capitals can split a word right on a dictionary cut.
+    pub(super) small_caps: u8,
     padded: Vec<u16>,
     hy_points: Vec<u8>,
     hy_breaks: Vec<u16>,
@@ -663,14 +666,20 @@ pub(super) fn tokenize_prepared(
             }
 
             if is_sp && !supplied.is_some_and(|n| n.fixed.binary_search(&(p_start as u32)).is_ok()) {
-                let mut w = if part.len() == 1 && part[0] == 0x20 && letter_spacing_px == 0.0 {
+                let mut w = if part[0] == 0x20
+                    && (part.len() == 1 && letter_spacing_px == 0.
+                        || sc.keep_space_runs && part.iter().all(|&u| u == 0x20))
+                {
                     if *space_w < 0.0 {
                         let Some(m) = cache.measure(reg, font, &space_u16, false, false) else {
                             return false;
                         };
                         *space_w = m.advance;
                     }
-                    *space_w
+                    // A standalone formatted line keeps an authored run
+                    // as one glue. Tracking applies per space and word
+                    // spacing applies once to the complete run.
+                    (*space_w + letter_spacing_px) * part.len() as f64
                 } else {
                     let Some(m) = cache.measure(reg, font, part, false, false) else {
                         return false;
@@ -866,7 +875,7 @@ pub(super) fn tokenize_prepared(
 
             let bp_start = sc.bps.len() as u32;
             let mut hyphen_w = 0.0;
-            if !sc.word_bps.is_empty() {
+            if !sc.word_bps.is_empty() || sc.small_caps != 0 && p_end == s_end && p_end < text.len() {
                 if *hyphen_base < 0.0 {
                     // Synthetic small capitals only scale converted letters.
                     // Punctuation uses the corresponding full-size face.

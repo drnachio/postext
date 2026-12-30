@@ -1610,3 +1610,32 @@ fn the_document_tree_is_a_frame_of_the_pages_that_were_composed() {
     err(call(&mut h, json!({"op":"pageTree","page":2}), &[]), "invalid-position");
     err(call(&mut h, json!({"op":"documentTree","revision":3}), &[]), "stale-revision");
 }
+
+#[test]
+fn paragraph_queries_refresh_registered_fonts_and_leave_the_open_book_intact() {
+    const CELLS: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/fixtures/measurement/Unit500.ttf");
+    let mut h = Host::default();
+    let features = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert_eq!(features["measureParagraph"], true);
+    assert_eq!(json(&mut h, json!({"op":"usesCjkCells"}), "日本語".as_bytes()), true);
+    assert_eq!(json(&mut h, json!({"op":"usesCjkCells"}), b"Latin text"), false);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let req = json!({"op":"measureParagraph","font":{"families":["Cells","EB Garamond"],"px":16},"text":"Text","widths":[100],"lineHeight":20});
+    let before = json(&mut h, req.clone(), &[]);
+    assert_ne!(before["lines"][0]["bbox"]["width"], 32);
+    json(&mut h, json!({"op":"font","family":"Cells"}), CELLS);
+    let exact = json(&mut h, req.clone(), &[]);
+    assert_eq!(exact["lines"][0]["bbox"]["width"], 32);
+    json(&mut h, json!({"op":"open"}), b"Chapter one.\n\nThis book must keep its own shape.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = call(&mut h, json!({"op":"pageTree","page":0}), &[]);
+    assert_eq!(page.status, BINARY);
+    for (field, bad) in [("widths", json!([null])), ("font", json!({})), ("lineHeight", json!(0)), ("text", json!(12))]
+    {
+        let mut malformed = req.clone();
+        malformed[field] = bad;
+        err(call(&mut h, malformed, &[]), "configuration");
+    }
+    assert_eq!(json(&mut h, req, &[]), exact);
+    assert_eq!(call(&mut h, json!({"op":"pageTree","page":0}), &[]).bytes, page.bytes);
+}

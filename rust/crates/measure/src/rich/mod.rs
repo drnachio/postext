@@ -314,6 +314,8 @@ pub struct RichParams<'a> {
     pub extra_hyphen_penalty: f64,
 }
 
+mod exchange;
+
 /// Persistent reusable state & flat output arenas for rich paragraph measurement.
 #[derive(Default)]
 pub struct RichParagraphMeasurer {
@@ -328,6 +330,7 @@ pub struct RichParagraphMeasurer {
     kp_items: Items,
     kp_meta: Vec<ItemMeta>,
     kp_opts: Options,
+    exchange: Option<Box<exchange::Exchange>>,
     lines: Vec<LineWork>,
     segs: Vec<SegWork>,
     rest_boxes: Vec<usize>,
@@ -351,6 +354,29 @@ pub struct RichParagraphMeasurer {
 impl RichParagraphMeasurer {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Request the standalone API's decomposition and optional fixed
+    /// breakpoints. Call once per paragraph. Page composition leaves this
+    /// disabled and works entirely in the breaker's item coordinates.
+    pub fn exchange_breaks(&mut self, plain: bool, fixed: &[u32], small: u8) {
+        let ex = self.exchange.get_or_insert_with(Default::default);
+        ex.plain = plain;
+        ex.small = small;
+        ex.fixed.clear();
+        ex.fixed.extend_from_slice(fixed);
+        self.out_breaks.clear();
+    }
+
+    /// The plain exchange reports each measured interval, including
+    /// unused discretionary hyphens in a word that fits.
+    pub fn plain_exchange(&self) -> bool {
+        self.exchange.as_ref().is_some_and(|ex| ex.plain)
+    }
+
+    /// The formatted exchange retains the face of a greedy word separator.
+    pub fn formatted_exchange(&self) -> bool {
+        self.exchange.as_ref().is_some_and(|ex| !ex.plain)
     }
 
     pub fn clear_caches(&mut self) {
@@ -559,6 +585,8 @@ impl RichParagraphMeasurer {
             bidi_levels: if has_bidi { Some(&self.bidi_levels) } else { None },
             bidi_uniform,
         };
+        self.tok_scratch.keep_space_runs = self.formatted_exchange();
+        self.tok_scratch.small_caps = self.exchange.as_ref().map_or(0, |ex| ex.small);
         if !tokenize_prepared(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, prepared) {
             return 0;
         }
@@ -613,7 +641,12 @@ impl RichParagraphMeasurer {
                 return 0;
             }
         } else {
-            single_line = self.try_single_line(plain_text, params, boxes);
+            let trace = self.exchange.as_ref().is_some_and(|ex| {
+                ex.small != 0
+                    || !ex.fixed.is_empty()
+                    || ex.plain && (!classes.closed.is_empty() || native.is_some_and(|p| p.retain_spaces))
+            });
+            single_line = !trace && self.try_single_line(plain_text, params, boxes);
 
             if !single_line {
                 // 4. Kashida capacity marking (for justified Arabic paragraphs).
@@ -645,6 +678,16 @@ impl RichParagraphMeasurer {
 
                 // 6. Run Knuth–Plass DP solver directly on `self.kp_items`.
                 self.fill_kp_options(params);
+                if let Some(ex) = &mut self.exchange {
+                    let spaces = native.filter(|p| p.retain_spaces).map_or(&[][..], |p| p.breaks.fixed);
+                    ex.map(
+                        &self.kp_items,
+                        &self.kp_meta,
+                        &self.tok_scratch.tokens,
+                        spaces,
+                        &mut self.kp_opts.fixed_breaks,
+                    );
+                }
                 if let Some(edges) = native.and_then(|n| n.breaks.edges) {
                     let tokens = &self.tok_scratch.tokens;
                     let mut parts = self.kp_meta.iter().enumerate().map(|(i, m)| match self.kp_items.kind[i] {
@@ -748,6 +791,13 @@ impl RichParagraphMeasurer {
             }
         }
 
+        if !params.greedy
+            && !single_line
+            && let Some(ex) = &self.exchange
+        {
+            ex.write(&mut self.out_breaks);
+        }
+
         // 12. Serialize compact flat output buffers for JS.
         if breaks.is_none() {
             self.serialize_outputs();
@@ -755,6 +805,90 @@ impl RichParagraphMeasurer {
             self.out_line_count = self.lines.len() as u32;
         }
         self.out_line_count
+    }
+
+    /// Reuse the token measurements at every unselected discretionary cut.
+    fn unbroken(segs: &mut Vec<SegWork>, scratch: &TokenizeScratch, tokens: &[Token], plain_text: &[u16]) {
+        for t in tokens {
+            if t.is_space {
+                segs.push(SegWork {
+                    rigid: false,
+                    is_space: true,
+                    bold: false,
+                    italic: false,
+                    font_slot: t.font_slot,
+                    text_start: t.start,
+                    text_len: t.len,
+                    text_in_out: false,
+                    width: t.width,
+                    script_context: SC_NONE,
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+                continue;
+            }
+            if t.bp_count > 0 {
+                let b0 = t.bp_start as usize;
+                let b1 = b0 + usize::from(t.bp_count);
+                let mut prev_ci = 0_u32;
+                let mut prev_w = 0.0_f64;
+                for bp in &scratch.bps[b0..b1] {
+                    segs.push(SegWork {
+                        rigid: false,
+                        is_space: false,
+                        bold: t.bold,
+                        italic: t.italic,
+                        font_slot: t.font_slot,
+                        text_start: t.start + prev_ci,
+                        text_len: bp.char_index - prev_ci,
+                        text_in_out: false,
+                        width: bp.width_before - prev_w,
+                        script_context: scratch.part_script(plain_text, t, prev_ci, bp.char_index),
+                        rtl: false,
+                        level: 0,
+                        kashida_start: 0,
+                        kashida_count: 0,
+                    });
+                    prev_ci = bp.char_index;
+                    prev_w = bp.width_before;
+                }
+                segs.push(SegWork {
+                    rigid: false,
+                    is_space: false,
+                    bold: t.bold,
+                    italic: t.italic,
+                    font_slot: t.font_slot,
+                    text_start: t.start + prev_ci,
+                    text_len: t.len - prev_ci,
+                    text_in_out: false,
+                    width: t.width - prev_w,
+                    script_context: scratch.part_script(plain_text, t, prev_ci, t.len),
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+            } else {
+                segs.push(SegWork {
+                    rigid: false,
+                    is_space: false,
+                    bold: t.bold,
+                    italic: t.italic,
+                    font_slot: t.font_slot,
+                    text_start: t.start,
+                    text_len: t.len,
+                    text_in_out: false,
+                    width: t.width,
+                    script_context: t.script_context,
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+            }
+        }
     }
 
     fn layout_greedy(
@@ -785,6 +919,7 @@ impl RichParagraphMeasurer {
             }
 
             let seg_start = self.segs.len();
+            let first_token = tok_idx;
             let mut line_width = 0.0_f64;
 
             while tok_idx < n {
@@ -874,6 +1009,16 @@ impl RichParagraphMeasurer {
                 self.segs.pop();
             }
 
+            // The greedy walk above uses one segment per token to back
+            // off a glued tail. Expand the intervals only after the fit.
+            if self.plain_exchange() {
+                let set = &tokens[first_token..first_token + self.segs.len() - seg_start];
+                if set.iter().any(|t| t.bp_count > 0) {
+                    self.segs.truncate(seg_start);
+                    Self::unbroken(&mut self.segs, &self.tok_scratch, set, plain_text);
+                }
+            }
+
             // An authored space travels with the word it follows. Once
             // the line ends are known, keep its actual advance out of
             // the stretch and shrink budget for normal separators.
@@ -954,87 +1099,7 @@ impl RichParagraphMeasurer {
         }
 
         self.segs.clear();
-        for t in &self.tok_scratch.tokens {
-            if t.is_space {
-                self.segs.push(SegWork {
-                    rigid: false,
-                    is_space: true,
-                    bold: false,
-                    italic: false,
-                    font_slot: t.font_slot,
-                    text_start: t.start,
-                    text_len: t.len,
-                    text_in_out: false,
-                    width: t.width,
-                    script_context: SC_NONE,
-                    rtl: false,
-                    level: 0,
-                    kashida_start: 0,
-                    kashida_count: 0,
-                });
-                continue;
-            }
-            if t.bp_count > 0 {
-                let b0 = t.bp_start as usize;
-                let b1 = b0 + usize::from(t.bp_count);
-                let mut prev_ci = 0_u32;
-                let mut prev_w = 0.0_f64;
-                for bp in &self.tok_scratch.bps[b0..b1] {
-                    self.segs.push(SegWork {
-                        rigid: false,
-                        is_space: false,
-                        bold: t.bold,
-                        italic: t.italic,
-                        font_slot: t.font_slot,
-                        text_start: t.start + prev_ci,
-                        text_len: bp.char_index - prev_ci,
-                        text_in_out: false,
-                        width: bp.width_before - prev_w,
-                        script_context: self.tok_scratch.part_script(plain_text, t, prev_ci, bp.char_index),
-                        rtl: false,
-                        level: 0,
-                        kashida_start: 0,
-                        kashida_count: 0,
-                    });
-                    prev_ci = bp.char_index;
-                    prev_w = bp.width_before;
-                }
-                self.segs.push(SegWork {
-                    rigid: false,
-                    is_space: false,
-                    bold: t.bold,
-                    italic: t.italic,
-                    font_slot: t.font_slot,
-                    text_start: t.start + prev_ci,
-                    text_len: t.len - prev_ci,
-                    text_in_out: false,
-                    width: t.width - prev_w,
-                    script_context: self.tok_scratch.part_script(plain_text, t, prev_ci, t.len),
-                    rtl: false,
-                    level: 0,
-                    kashida_start: 0,
-                    kashida_count: 0,
-                });
-            } else {
-                self.segs.push(SegWork {
-                    rigid: false,
-                    is_space: false,
-                    bold: t.bold,
-                    italic: t.italic,
-                    font_slot: t.font_slot,
-                    text_start: t.start,
-                    text_len: t.len,
-                    text_in_out: false,
-                    width: t.width,
-                    script_context: t.script_context,
-                    rtl: false,
-                    level: 0,
-                    kashida_start: 0,
-                    kashida_count: 0,
-                });
-            }
-        }
-
+        Self::unbroken(&mut self.segs, &self.tok_scratch, &self.tok_scratch.tokens, plain_text);
         while self.segs.last().is_some_and(|s| s.is_space) {
             self.segs.pop();
         }
@@ -1086,6 +1151,40 @@ impl RichParagraphMeasurer {
 
         for (ti, t) in self.tok_scratch.tokens.iter().enumerate() {
             let ti_i32 = ti as i32;
+            // Small caps are separate face runs. A dictionary point on
+            // their boundary belongs to neither run's internal cuts.
+            let small = self.tok_scratch.small_caps;
+            if small != 0
+                && ti > 0
+                && !t.is_space
+                && let Some(prev) = self.tok_scratch.tokens.get(ti - 1)
+                && !prev.is_space
+                && prev.font_slot ^ t.font_slot == small
+                && let Some(points) = native.map(|n| n.breaks.points)
+                && let Ok(i) = points.binary_search_by_key(&t.start, |p| p.at)
+                && !points[i].bare
+            {
+                self.kp_items.push(
+                    ItemKind::Penalty,
+                    prev.hyphen_width,
+                    0.,
+                    0.,
+                    HYPHEN_PENALTY,
+                    KP_FLAG_FLAGGED | KP_FLAG_ZONED,
+                    1.,
+                    0.,
+                    0.,
+                );
+                self.kp_meta.push(ItemMeta {
+                    token_idx: ti_i32 - 1,
+                    sub_start: 0,
+                    sub_end: 0,
+                    bare: false,
+                    free_joint: false,
+                    has_post_shift: false,
+                    dot: 0.,
+                });
+            }
             if !boundaries.is_empty()
                 && ti > 0
                 && !t.is_space

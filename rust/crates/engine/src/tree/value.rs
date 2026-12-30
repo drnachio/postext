@@ -373,15 +373,37 @@ impl From<&serde_json::Map<String, serde_json::Value>> for Map {
     }
 }
 
+fn integer(n: f64) -> bool {
+    n.fract() == 0. && n.abs() < 9e15 && !(n == 0. && n.is_sign_negative())
+}
+
+// A session can send a short measurement straight to its output buffer.
+// Borrow keys and short words instead of allocating and hashing them again
+// in a second object tree. Match the numeric spelling of the conversion.
+impl serde_core::Serialize for Value {
+    fn serialize<S: serde_core::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Null => serializer.serialize_unit(),
+            Self::Bool(value) => serializer.serialize_bool(*value),
+            Self::Number(n) if integer(*n) => serializer.serialize_i64(*n as i64),
+            Self::Number(n) => serializer.serialize_f64(*n),
+            Self::String(s) => serializer.serialize_str(s.as_str()),
+            Self::Array(list) => serializer.collect_seq(list),
+            Self::Places(list) => serializer.collect_seq(list),
+            Self::Object(Map(entries)) => {
+                serializer.collect_map(entries.iter().map(|(key, value)| (key.as_ref(), value)))
+            }
+        }
+    }
+}
+
 impl From<&Value> for serde_json::Value {
     fn from(value: &Value) -> Self {
         match value {
             Value::Null => Self::Null,
             Value::Bool(on) => Self::Bool(*on),
             // A whole number is written without a fraction, as in 1.x.
-            Value::Number(n) if n.fract() == 0. && n.abs() < 9e15 && !(*n == 0. && n.is_sign_negative()) => {
-                (*n as i64).into()
-            }
+            Value::Number(n) if integer(*n) => (*n as i64).into(),
             Value::Number(n) => (*n).into(),
             Value::String(text) => text.as_str().into(),
             Value::Array(items) => Self::Array(items.iter().map(Into::into).collect()),

@@ -50,7 +50,7 @@ pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
 }
 
 /// The same language and spacing classifier governs unbounded design lines.
-pub(crate) fn design_cells(text: &str, vertical: bool) -> bool {
+pub fn design_cells(text: &str, vertical: bool) -> bool {
     route_for(text, vertical, false, false) == Route::Cells
 }
 

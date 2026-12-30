@@ -113,7 +113,9 @@ pub struct Host {
     engine: Engine,
     /// Rules of the standalone language queries. The active document
     /// always reads its own styles, never these caller preferences.
-    word_rules: postext_engine::Hyphenation,
+    word_rules: Arc<postext_engine::Hyphenation>,
+    /// A separate paragraph worker that can run beside the active book.
+    paragraphs: Option<(bool, Box<postext_engine::paragraph::ParagraphSession>)>,
     active: Option<Session>,
     /// What the last document measured, for the next one.
     last: Option<Workbench>,

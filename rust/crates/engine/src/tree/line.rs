@@ -143,30 +143,7 @@ pub(super) fn write(
     }
     out.set("text", book.exchange_line_text(f, placed)).set("bbox", rect(bounds));
     out.set("baseline", bounds.y + placed.exchange_baseline(book.fonts()));
-    out.set("hyphenated", line.hyphenated);
-    out.flag("hardHyphen", line.hard_hyphen && line.hyphenated).flag("repeatedHyphen", line.repeated_hyphen);
-    out.flag("givenBreakHyphen", line.given_hyphen);
-    let (segments, order) = segment::write(sheet, f, placed, words, style);
-    out.set("segments", segments).some("order", order);
-    let forced = placed.role == LineRole::Body && breaks(words.text, line.plain.end);
-    // Each line of the words under a title of the contents ends by itself.
-    let under = match f.generated.as_ref().map(|g| &g.kind) {
-        Some(GeneratedKind::Contents(e)) => e.subtitle.as_deref().map_or(0, |s| s.utf16_len()),
-        _ => 0,
-    };
-    let under = under > 0 && words.text.is_some_and(|t| line.plain.end + 1 + under >= t.units());
-    out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some()) || under).flag("hardBreak", forced);
-    out.some("justifiedSpaceRatio", line.space_ratio);
-    let set = !line.tabs().is_empty() && style.align == crate::Alignment::Justify || line.listing.is_some();
-    out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
-    out.flag("cjkLoose", line.cjk_loose).flag("cjkComposed", line.cells);
-    out.some("raggedSpaceRatio", line.ragged_space_ratio);
-    out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
-    out.some("wordDivided", divided(line));
-    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line));
-    if line.tracking != 0. {
-        out.set("letterSpacing", line.tracking);
-    }
+    content(&mut out, sheet, f, placed, words, style);
     out.set("plainStart", words.plain(line.plain.start)).set("plainEnd", words.plain(line.plain.end));
     if let Some(spaces) = line.hanging_spaces.as_deref() {
         out.set("hangingSpaces", json!({"count":spaces.source.len(),"advance":spaces.advance}));
@@ -439,4 +416,40 @@ fn verse(
     out.flag("stanzaEnd", last).flag("empty", written[2] == true);
     out.some("spaceRatio", segment::tightened(book, &placed.line, text, style));
     Some(out.into())
+}
+
+/// The same logical segments and line properties before or after placement.
+pub(super) fn content(
+    out: &mut Record,
+    sheet: Sheet<'_>,
+    f: &Fragment,
+    placed: &PlacedLine,
+    words: &Words<'_>,
+    style: &ParagraphStyle,
+) {
+    let line = &placed.line;
+    out.set("hyphenated", line.hyphenated);
+    out.flag("hardHyphen", line.hard_hyphen && line.hyphenated).flag("repeatedHyphen", line.repeated_hyphen);
+    out.flag("givenBreakHyphen", line.given_hyphen);
+    let (segments, order) = segment::write(sheet, f, placed, words, style);
+    out.set("segments", segments).some("order", order);
+    let forced = placed.role == LineRole::Body && breaks(words.text, line.plain.end);
+    // Each line of the words under a title of the contents ends by itself.
+    let under = match f.generated.as_ref().map(|g| &g.kind) {
+        Some(GeneratedKind::Contents(e)) => e.subtitle.as_deref().map_or(0, |s| s.utf16_len()),
+        _ => 0,
+    };
+    let under = under > 0 && words.text.is_some_and(|t| line.plain.end + 1 + under >= t.units());
+    out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some()) || under).flag("hardBreak", forced);
+    out.some("justifiedSpaceRatio", line.space_ratio);
+    let set = !line.tabs().is_empty() && style.align == crate::Alignment::Justify || line.listing.is_some();
+    out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
+    out.flag("cjkLoose", line.cjk_loose).flag("cjkComposed", line.cells);
+    out.some("raggedSpaceRatio", line.ragged_space_ratio);
+    out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
+    out.some("wordDivided", divided(line));
+    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line));
+    if line.tracking != 0. {
+        out.set("letterSpacing", line.tracking);
+    }
 }

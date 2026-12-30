@@ -1,0 +1,131 @@
+use postext_engine::{Engine, Result, paragraph::ParagraphSession};
+use serde_json::json;
+
+#[test]
+fn one_session_measures_independent_paragraphs_without_markup() -> Result<()> {
+    let mut engine = Engine::new();
+    let data: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    engine.register_font("Book", data)?;
+    let mut desk = ParagraphSession::new(&engine)?;
+    let mut request = json!({"text":"Brief words. The train left Paris after lunch and arrived in Madrid the next morning.",
+        "font":{"families":["Book"],"px":16},"lineHeight":20,"widths":[112]});
+    let got = desk.measure(&request, Default::default())?;
+    assert_eq!(got["lines"][0]["text"], "Brief words. The ");
+    request["text"] = json!("*literal*");
+    let got = desk.measure(&request, Default::default())?;
+    assert_eq!(got["lines"][0]["text"], "*literal*");
+    Ok(())
+}
+
+#[test]
+fn explicit_emphasis_faces_keep_own_advances_and_are_scoped_to_one_request() -> Result<()> {
+    let mut engine = Engine::new();
+    const NARROW: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/fixtures/measurement/Unit500.ttf");
+    const WIDE: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/fixtures/measurement/Unit875.ttf");
+    engine.register_font("Test", NARROW)?;
+    engine.register_font("New", WIDE)?;
+    let mut desk = ParagraphSession::new(&engine)?;
+    let mut request = json!({
+        "spans":[{"text":"xy"},{"text":"A","bold":true},{"text":"bc","italic":true},{"text":"d","bold":true,"italic":true}],
+        "font":{"families":["Test"],"px":16,"variants":[
+            {"families":["New"],"px":20},{"families":["Test"],"px":12},{"families":["New"],"px":16}
+        ]},
+        "lineHeight":24,"widths":[600]
+    });
+    let widths = |answer: serde_json::Value| {
+        answer["lines"][0]["segments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s["width"].as_f64().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(widths(desk.measure(&request, Default::default())?), vec![16., 17.5, 12., 14.]);
+    request["font"].as_object_mut().unwrap().remove("variants");
+    assert_eq!(widths(desk.measure(&request, Default::default())?), vec![16., 8., 16., 8.]);
+    Ok(())
+}
+
+fn book() -> Result<ParagraphSession> {
+    let mut engine = Engine::new();
+    const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    engine.register_font("Book", ROMAN)?;
+    ParagraphSession::new(&engine)
+}
+
+fn set(desk: &mut ParagraphSession, text: &str, options: serde_json::Value) -> Result<serde_json::Value> {
+    let request = json!({
+        "spans":[{"text":text}],
+        "font":{"families":["Book"],"px":16},"lineHeight":20,"widths":[112],"options":options
+    });
+    let measured = desk.measure(&request, Default::default())?;
+    let encoded = desk.measure_bytes(&request, Default::default())?;
+    assert_eq!(encoded, serde_json::to_vec(&measured).unwrap());
+    Ok(measured)
+}
+
+#[test]
+fn breaks_count_utf16_validate_hashes_and_keep_the_original_text() -> Result<()> {
+    let mut worker = book()?;
+    let words = "One two three four five. Try the second chapter after this one.";
+    let given = set(&mut worker, words, json!({"givenBreaks":[{"offset":3},{"offset":13}]}))?;
+    assert_eq!(given["lines"][0]["text"], "One");
+    assert_eq!(given["lines"][1]["text"], "two three");
+    let changed = set(&mut worker, words, json!({"givenBreaks":[{"offset":3,"hash":"dead00"},{"offset":13}]}))?;
+    assert_eq!(changed, set(&mut worker, words, json!({}))?);
+    let cut = set(
+        &mut worker,
+        "The international office. It was warm.",
+        json!({"givenBreaks":[{"offset":9,"hyphen":true}]}),
+    )?;
+    assert_eq!(cut["lines"][0]["text"], "The inter-");
+    assert_eq!(cut["lines"][0]["hyphenated"], true);
+    assert!(cut["lines"][0].get("hardBreak").is_none());
+    assert!(set(&mut worker, "a𐀀b", json!({"breakAt":2})).is_err());
+    let accented = set(&mut worker, "café on the square", json!({"breakAt":4}))?;
+    assert_eq!(accented["lines"][0]["text"], "café");
+    assert_eq!(accented["lines"][0]["hardBreak"], true);
+    Ok(())
+}
+
+#[test]
+fn forced_pieces_and_closed_joints_round_trip_their_own_break_addresses() -> Result<()> {
+    let mut desk = book()?;
+    let mut opts =
+        json!({"textAlign":"justify","optimal":true,"hyphenate":true,"maxStretchRatio":2.5,"minShrinkRatio":0.6});
+    let words = "One two\u{2028}three four five. Try the second chapter after this one.";
+    let measured = set(&mut desk, words, opts.clone())?;
+    assert_eq!(measured["breaks"], json!({"path":"rich","at":[4,16777223,16777233,16777242]}));
+    opts["keepBreaks"] = measured["breaks"].clone();
+    assert_eq!(measured, set(&mut desk, words, opts.clone())?);
+    opts["keepBreaks"]["at"] = json!([4, 3]);
+    assert!(set(&mut desk, words, opts.clone()).is_err());
+    opts.as_object_mut().unwrap().remove("keepBreaks");
+    let mut req = json!({"text":"The short\u{2009}sentence\u{2002}is here. Here it is, on one line.",
+        "font":{"families":["Book"],"px":16},"lineHeight":20,"widths":[112],"options":opts});
+    let measured = desk.measure(&req, Default::default())?;
+    assert_eq!(measured["breaks"], json!({"path":"plain","at":[4,9,19,22]}));
+    assert_eq!(measured["lines"][0]["segments"][2]["text"], "short\u{2009}");
+    req["options"]["keepBreaks"] = measured["breaks"].clone();
+    assert_eq!(measured, desk.measure(&req, Default::default())?);
+    Ok(())
+}
+
+#[test]
+fn alignment_stops_and_bare_addresses_are_local_to_the_paragraph() -> Result<()> {
+    let mut desk = book()?;
+    let req = json!({"spans":[{"text":"Paris"},{"text":"\t","tab":{}},{"text":"15.4"}],
+        "font":{"families":["Book"],"px":16},"lineHeight":20,"widths":[112],
+        "options":{"tabs":{"stops":[{"at":86,"decimalChar":".","align":"decimal","gapPx":0}]}}});
+    let measured = desk.measure(&req, Default::default())?;
+    assert_eq!(measured["lines"][0]["tabbed"], true);
+    assert_eq!(measured["lines"][0]["segments"][1]["text"], "\t");
+    assert!((measured["lines"][0]["bbox"]["width"].as_f64().unwrap() - 97.36).abs() < 1e-6);
+    let url = "See https://example.org/only/a/really-long/proposal?query=test now. It was very clear.";
+    let req = json!({"spans":[{"text":url}],"font":{"families":["Book"],"px":16},"lineHeight":20,"widths":[163]});
+    let measured = desk.measure(&req, Default::default())?;
+    let rest = &measured["lines"][2]["segments"][0];
+    assert_eq!(rest["text"], "proposal?query=test");
+    assert!((rest["width"].as_f64().unwrap() - 123.968).abs() < 1e-6);
+    Ok(())
+}

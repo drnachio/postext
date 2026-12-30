@@ -30,6 +30,7 @@ mod print;
 mod resource;
 mod segment;
 mod slot;
+pub(crate) mod unplaced;
 pub(crate) mod value;
 
 use crate::{Color, Rect, Snapshot, TextStyle, Transform, style::figures, vdt::Page};

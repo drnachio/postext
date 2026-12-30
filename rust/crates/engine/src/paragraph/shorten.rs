@@ -2,7 +2,7 @@
 //! lines. Every nonempty measured row contributes exactly one line,
 //! including an authored end.
 use super::{Line, Paragraph, Result, forced};
-use crate::{Alignment, ParagraphStyle, markup::Text};
+use crate::{ParagraphStyle, markup::Text};
 use postext_measure::rich::Measured;
 use std::sync::Arc;
 
@@ -66,6 +66,7 @@ impl Profile {
 }
 
 pub(super) enum Trial<'a> {
+    Unplaced(&'a mut super::standalone::Capture),
     Paint,
     Whole(Profile),
     Segment(&'a mut Vec<Spacing>),
@@ -74,7 +75,14 @@ pub(super) enum Trial<'a> {
 impl Trial<'_> {
     /// Called only after the rich measurer has accepted the input.
     /// No shape, cluster or source buffer is needed to score a trial.
-    pub fn paint(self, measured: &Measured<'_>, align: Alignment) -> bool {
+    pub fn paint(
+        self,
+        measured: &Measured<'_>,
+        ctx: &super::Context<'_>,
+        marked_spaces: bool,
+        undivided: bool,
+    ) -> bool {
+        let align = ctx.style.align;
         let rows = measured.lines.iter().filter(|l| l.seg_count != 0).map(|l| {
             if Line::loose_ratio(align, l.is_last_line, l.space_ratio).is_some() {
                 Spacing::Ragged
@@ -83,6 +91,7 @@ impl Trial<'_> {
             }
         });
         match self {
+            Self::Unplaced(output) => !output.record(measured, ctx, marked_spaces, undivided),
             Self::Paint => true,
             Self::Whole(goal) => goal.accepts(rows, measured.runt),
             Self::Segment(scores) => {

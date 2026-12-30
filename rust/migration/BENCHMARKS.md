@@ -23224,3 +23224,37 @@ and rich p50/p95/p99 in ms were 0.0171/0.0425/0.0775 and
 0.0195/0.0366/0.1196. The packaged figures were 0.0250/0.0616/0.1644
 and 0.0322/0.0610/0.1926. Both still used the checkout paragraph
 adapters. These timings do not establish native paragraph performance.
+
+### Native standalone paragraphs, 30 December 2026 (#2444, #2448)
+
+Use the same control and measurement commands with `--rounds 20`.
+Use a fresh file for each pair and add the same switch to both commands
+to run each additional group. The last group uses 400-normal.ttf and
+700-normal.ttf in `noto-serif-sc`, `noto-serif-jp` and `noto-naskh-arabic`
+under `POSTEXT_NAMED_FONTS`. The controls come from the separate 1.x
+checkout. The candidate uses the release WASM in `packages/postext/dist`.
+
+Group | Results equal | Plain 1.x | Plain Rust | Styled 1.x | Styled Rust
+--- | ---: | ---: | ---: | ---: | ---:
+Original | 192/192 | 15.0/24.5/35.5 | 48.0/128.0/233.0 | 16.0/36.2/57.7 | 47.5/78.8/90.3
+`--extended` | 768/768 | 10.8/20.5/31.6 | 33.7/65.5/81.5 | 15.0/23.7/34.4 | 38.5/65.5/76.2
+`--settings` | 360/360 | 13.3/61.3/116.9 | 37.7/127.3/293.3 | 14.0/51.1/84.0 | 34.3/74.4/101.0
+`--scripts` | 384/384 | 3.6/17.5/33.2 | 48.5/138.4/205.8 | 2.4/11.4/20.6 | 44.3/60.2/64.4
+
+Each cell gives p50/p95/p99 in **microseconds** for warm JS calls on
+the M4, including the exchange with WASM. The cases include word seams,
+scripts, hard breaks, inline tabs, repeated spaces, indentation and
+vertical text. Each group repeats the same inputs and fonts. The
+reference benefits from caching, especially in the last group. A Rust
+test build was active on the same host. These are indicative latencies
+for the public one-paragraph calls. Page composition stays inside Rust
+and does not incur this exchange for each paragraph.
+
+Moving the two public measurement functions and the design CJK
+classifier into Rust reduces the JS modules under `measure/` from
+83 to 48 in the build graph. Relative to `7b02d77276`, the WASM grew
+from 20,080,758 to 20,148,431 bytes (Brotli 7,084,365 to 7,084,895).
+The npm archive shrank from 13,505,772 to 13,466,725 bytes and the
+JSR staging directory from 18,399,015 to 18,242,702. The package check
+also rejects the old paragraph composers in the graph and runs mixed
+face sizes, forced breaks and replay against installed packages offline.

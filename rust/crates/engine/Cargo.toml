@@ -66,6 +66,9 @@ postext-wordseg = { path = "../wordseg" }
 postext-compress = { path = "../compress" }
 postext-colorlut = { path = "../colorlut" }
 wuff = { version = "0.2.10", default-features = false, features = ["brotli"] }
+# Trait definitions already used by serde_json. The tree implements
+# Serialize by hand, without enabling the publication derive macros.
+serde_core = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 unicode-segmentation = "1.14"
 unicode-script = "0.5.9"

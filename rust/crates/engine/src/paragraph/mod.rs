@@ -18,6 +18,7 @@ pub(crate) mod swatch;
 pub(crate) mod vertical;
 pub use chip::{Chip, InlineBoxKind};
 pub(crate) mod cjk;
+pub use cjk::design_cells;
 pub(crate) mod conum;
 mod dash;
 pub(crate) mod decor;
@@ -61,6 +62,8 @@ pub(crate) use ruby::{annotation_style as ruby_style, written_kunten};
 pub use segments::MeasuredSegment;
 mod repeat;
 pub(crate) mod stacks;
+mod standalone;
+pub use standalone::ParagraphSession;
 pub(crate) mod symbol;
 mod tabs;
 pub(crate) mod ties;
@@ -201,6 +204,9 @@ pub(crate) fn mostly_joining(value: &str) -> bool {
 type Label = (crate::Color, Option<crate::Alignment>);
 
 enum Setting<'a> {
+    /// Capture the line breaker's output directly if it needs no painting.
+    Unplaced(&'a mut standalone::Capture),
+    Trace(&'a mut standalone::Traces),
     InlineLabel,
     Strip {
         label: Option<Label>,
@@ -626,7 +632,17 @@ impl Composer {
         let inline_label = matches!(setting, Setting::InlineLabel);
         let strip = matches!(setting, Setting::Strip { .. });
         let verse = matches!(setting, Setting::Verse);
+        let mut unplaced = None;
+        let mut trace = None;
         let (split_words, label, target, mut inputs) = match setting {
+            Setting::Trace(traces) => {
+                trace = Some(traces);
+                (true, None, None, None)
+            }
+            Setting::Unplaced(capture) => {
+                unplaced = Some(capture);
+                (true, None, None, None)
+            }
             Setting::InlineLabel => (false, None, None, None),
             Setting::Verse => (true, None, None, None),
             Setting::Strip { label } => (label.is_some() || style.hyphenate, label, None, None),
@@ -654,6 +670,7 @@ impl Composer {
         let chips = self.chips(text, style)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
+        stacks.requested.clone_from(&self.input.requested);
         let passages = annotations::Passages::read(text, style);
         let mut faces = Faces::new(&mut self.worker, style, &passages.named, &mut stacks)?;
         if strip {
@@ -676,167 +693,184 @@ impl Composer {
         let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
         let closes = style.justify_breaks && style.align == crate::Alignment::Justify;
         let short = std::cell::Cell::new(false);
-        let mut compose =
-            |segment: forced::Segment<'_>, lines: &mut Vec<Arc<Line>>, trial: shorten::Trial<'_>| -> Result<_> {
-                let forced::Segment { raw, offset, last, start, looseness, given } = segment;
-                let own = first.as_ref().filter(|_| offset == 0);
-                let style = if let Some(own) = own {
-                    own
-                } else if !last && style.runt.0 > 0. {
-                    earlier.get_or_insert_with(|| {
-                        let mut intermediate = style.clone();
-                        intermediate.runt.0 = 0.;
-                        intermediate
-                    })
-                } else {
-                    style
-                };
-                let split_words = split_words && own.is_none();
-                let shifted;
-                let mut widths = Widths::new(style, measures, start)?;
-                if text.editing && raw.bytes().all(|c| c == b' ') {
-                    let height = style.text.leading;
-                    let baseline = height * if style.writing.vertical() { 0.5 } else { 0.8 };
-                    let mut blank = Line::spacer(style, 0., height, baseline);
-                    blank.measure = widths.sizes[0];
-                    blank.offset = widths.indents[0] + style.inset;
-                    blank.plain = offset..offset;
-                    let at = if offset == 0 {
-                        0
-                    } else if offset == text.units() {
-                        length
-                    } else {
-                        text.original(offset).unwrap_or_default()
-                    };
-                    blank.source = at..at;
-                    lines.push(Arc::new(blank));
-                    return Ok((false, false));
-                }
-                let whole;
-                let mut line = None;
-                let style = if let Some(hyphen) = given {
-                    let last = offset + raw.utf16_len() >= text.units();
-                    (line, widths, whole) = given::whole(style, &widths, hyphen, last);
-                    &whole
-                } else {
-                    style
-                };
-                widths.looseness = looseness;
-                if start > 0 && !widths.avoid.is_empty() {
-                    shifted = widths
-                        .avoid
-                        .iter()
-                        .filter_map(|&n| n.checked_sub(start as u32).filter(|&n| n > 0))
-                        .collect::<Vec<_>>();
-                    widths.avoid = &shifted;
-                }
-                let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));
-                if !prepared {
-                    self.input.prepare(&mut self.languages, text, raw, offset, style, (&passages, false))?;
-                }
-                let plain = !(verse || text.is_given())
-                    && text.spans.len() == 1
-                    && text.spans[0].marks == Default::default()
-                    && matches!(text.spans[0].role, crate::Inline::Text);
-                let a = readings.partition_point(|s| s.base.end <= offset);
-                let stop = *self.input.map.last().unwrap() as usize;
-                let annotated = readings.get(a).is_some_and(|s| s.base.start < stop)
-                    || !inline_label && passages.cells(text, offset..stop);
-                let route = if annotated {
-                    cjk::Route::Cells
-                } else if inline_label {
-                    // A chip shapes its own words as one label. Automatic
-                    // spacing applies at its edges in the outer paragraph.
-                    cjk::Route::Words
-                } else {
-                    cjk::route(raw, style, plain)
-                };
-                if route == cjk::Route::Cells {
-                    // Cells keep the spacing of the grid in any face.
-                    self.input.clear_groups();
-                }
-                let wide_spaces = raw.contains('\u{3000}');
-                self.input.hang_spaces = route == cjk::Route::Words
-                    && wide_spaces
-                    && plain
-                    && !style.writing.vertical()
-                    && plain_words(text, style);
-                let fields =
-                    !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
-                // Cells space a chip as they space its words, without the
-                // least gap of its style.
-                let cells = route == cjk::Route::Cells && !fields;
-                self.input
-                    .set_chips(&chips, if cells { f64::INFINITY } else { faces.cell_space + style.text.word_spacing });
-                self.input.set_equations(&equations, widths.at(0).0);
-                self.input.set_code(&examples);
-                if !prepared
-                    && (route == cjk::Route::Quoted
-                        || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
-                {
-                    cjk::quote_breaks(&mut self.input, style);
-                }
-                self.input.classify();
-                let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
-                if self.input.units.is_empty() {
-                    return Ok((false, false));
-                }
-                let first_line = lines.len();
-                let words = matches!(route, cjk::Route::Words | cjk::Route::Quoted) && !fields;
-                self.ink.close = match line {
-                    Some(line) => {
-                        let justify = line.justify && !fields;
-                        let given = Some(forced::Given { justify, ..line });
-                        Some(forced::Close { given, ..Default::default() })
-                    }
-                    None => (closes && !last && words).then(forced::Close::default),
-                };
-                let result = if fields {
-                    aligned = true;
-                    None
-                } else if route == cjk::Route::Cells {
-                    cjk::set(
-                        &mut self.worker,
-                        &mut self.cjk,
-                        &mut self.direction,
-                        &mut self.languages,
-                        &mut self.ink,
-                        &ctx,
-                        &widths,
-                        &readings,
-                        &marks,
-                        lines,
-                    )?
-                } else {
-                    rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
-                };
-                let status = if let Some(short) = result {
-                    (last && short, false)
-                } else {
-                    let set = if fields { tabs::set } else { general::set };
-                    let (short, emergency) = set(
-                        &mut self.worker,
-                        general::Segmentation {
-                            rich: &mut self.rich,
-                            lang: &mut self.languages,
-                            direction: &mut self.direction,
-                        },
-                        &mut self.ink,
-                        &ctx,
-                        &widths,
-                        lines,
-                        split_words,
-                    )?;
-                    (last && short, emergency)
-                };
-                if given == Some(true) {
-                    for line in lines[first_line..].iter_mut().filter(|l| l.inserted_hyphen) {
-                        Arc::make_mut(line).given_hyphen = true;
-                    }
-                }
-                short.set(self.ink.close.take().is_some_and(|c| c.short));
-                Ok(status)
+        let mut compose = |segment: forced::Segment<'_>,
+                           lines: &mut Vec<Arc<Line>>,
+                           trial: shorten::Trial<'_>|
+         -> Result<_> {
+            let forced::Segment { raw, offset, last, start, looseness, given } = segment;
+            let own = first.as_ref().filter(|_| offset == 0);
+            let style = if let Some(own) = own {
+                own
+            } else if !last && style.runt.0 > 0. {
+                earlier.get_or_insert_with(|| {
+                    let mut intermediate = style.clone();
+                    intermediate.runt.0 = 0.;
+                    intermediate
+                })
+            } else {
+                style
             };
+            let split_words = split_words && own.is_none();
+            let shifted;
+            let mut widths = Widths::new(style, measures, start)?;
+            if text.editing && raw.bytes().all(|c| c == b' ') {
+                let height = style.text.leading;
+                let baseline = height * if style.writing.vertical() { 0.5 } else { 0.8 };
+                let mut blank = Line::spacer(style, 0., height, baseline);
+                blank.measure = widths.sizes[0];
+                blank.offset = widths.indents[0] + style.inset;
+                blank.plain = offset..offset;
+                let at = if offset == 0 {
+                    0
+                } else if offset == text.units() {
+                    length
+                } else {
+                    text.original(offset).unwrap_or_default()
+                };
+                blank.source = at..at;
+                lines.push(Arc::new(blank));
+                return Ok((false, false));
+            }
+            let whole;
+            let mut line = None;
+            let style = if let Some(hyphen) = given {
+                let last = offset + raw.utf16_len() >= text.units();
+                (line, widths, whole) = given::whole(style, &widths, hyphen, last);
+                &whole
+            } else {
+                style
+            };
+            widths.looseness = looseness;
+            if start > 0 && !widths.avoid.is_empty() {
+                shifted = widths
+                    .avoid
+                    .iter()
+                    .filter_map(|&n| n.checked_sub(start as u32).filter(|&n| n > 0))
+                    .collect::<Vec<_>>();
+                widths.avoid = &shifted;
+            }
+            let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));
+            if !prepared {
+                self.input.prepare(&mut self.languages, text, raw, offset, style, (&passages, false))?;
+            }
+            let plain = !(verse || text.is_given())
+                && text.spans.len() == 1
+                && text.spans[0].marks == Default::default()
+                && matches!(text.spans[0].role, crate::Inline::Text);
+            let a = readings.partition_point(|s| s.base.end <= offset);
+            let stop = *self.input.map.last().unwrap() as usize;
+            let annotated = readings.get(a).is_some_and(|s| s.base.start < stop)
+                || !inline_label && passages.cells(text, offset..stop);
+            let route = if annotated {
+                cjk::Route::Cells
+            } else if inline_label {
+                // A chip shapes its own words as one label. Automatic
+                // spacing applies at its edges in the outer paragraph.
+                cjk::Route::Words
+            } else {
+                cjk::route(raw, style, plain)
+            };
+            if route == cjk::Route::Cells {
+                // Cells keep the spacing of the grid in any face.
+                self.input.clear_groups();
+            }
+            let wide_spaces = raw.contains('\u{3000}');
+            self.input.hang_spaces = route == cjk::Route::Words
+                && wide_spaces
+                && plain
+                && !style.writing.vertical()
+                && plain_words(text, style);
+            let fields = !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
+            // Cells space a chip as they space its words, without the
+            // least gap of its style.
+            let cells = route == cjk::Route::Cells && !fields;
+            self.input
+                .set_chips(&chips, if cells { f64::INFINITY } else { faces.cell_space + style.text.word_spacing });
+            self.input.set_equations(&equations, widths.at(0).0);
+            self.input.set_code(&examples);
+            if !prepared
+                && (route == cjk::Route::Quoted
+                    || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
+            {
+                cjk::quote_breaks(&mut self.input, style);
+            }
+            self.input.classify();
+            let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
+            if self.input.units.is_empty() {
+                return Ok((false, false));
+            }
+            let first_line = lines.len();
+            let words = matches!(route, cjk::Route::Words | cjk::Route::Quoted) && !fields;
+            self.ink.close = match line {
+                Some(line) => {
+                    let justify = line.justify && !fields;
+                    let given = Some(forced::Given { justify, ..line });
+                    Some(forced::Close { given, ..Default::default() })
+                }
+                None => (closes && !last && words).then(forced::Close::default),
+            };
+            if let Some(t) = trace.as_deref() {
+                t.begin(offset, &mut self.rich);
+            }
+            let result = if fields {
+                aligned = true;
+                None
+            } else if route == cjk::Route::Cells {
+                cjk::set(
+                    &mut self.worker,
+                    &mut self.cjk,
+                    &mut self.direction,
+                    &mut self.languages,
+                    &mut self.ink,
+                    &ctx,
+                    &widths,
+                    &readings,
+                    &marks,
+                    lines,
+                )?
+            } else {
+                let trial =
+                    if let Some(output) = unplaced.as_deref_mut() { shorten::Trial::Unplaced(output) } else { trial };
+                rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
+            };
+            if let Some(t) = trace.as_deref_mut() {
+                t.record(offset, if result.is_some() && words { &self.rich.out_breaks } else { &[] });
+            }
+            let status = if let Some(short) = result {
+                (last && short, false)
+            } else {
+                if style.optimal
+                    && words
+                    && let Some(output) = unplaced.as_deref_mut()
+                {
+                    output.retry = true;
+                    self.rich.out_breaks.clear();
+                    return Ok((false, false));
+                }
+                let set = if fields { tabs::set } else { general::set };
+                let (short, emergency) = set(
+                    &mut self.worker,
+                    general::Segmentation {
+                        rich: &mut self.rich,
+                        lang: &mut self.languages,
+                        direction: &mut self.direction,
+                    },
+                    &mut self.ink,
+                    &ctx,
+                    &widths,
+                    lines,
+                    split_words,
+                )?;
+                (last && short, emergency)
+            };
+            if given == Some(true) {
+                for line in lines[first_line..].iter_mut().filter(|l| l.inserted_hyphen) {
+                    Arc::make_mut(line).given_hyphen = true;
+                }
+            }
+            short.set(self.ink.close.take().is_some_and(|c| c.short));
+            Ok(status)
+        };
         let kept = text.kept_lines();
         let set = if !kept.is_empty() {
             Some(given::set(&text.value, &kept, measures.looseness, |piece, lines| {

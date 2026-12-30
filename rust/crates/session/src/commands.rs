@@ -79,6 +79,8 @@ const FEATURES: &[&str] = &[
     "citedNames",
     "formatCsl",
     "wordListBreaks",
+    "measureParagraph",
+    "usesCjkCells",
     "hyphenate",
     "documentTree",
     "closeDocument",
@@ -132,6 +134,7 @@ impl Host {
             }
         }
         let id = self.engine.register_font(face, data)?;
+        self.paragraphs = None;
         Ok(Reply::json(json!(id.index())))
     }
     fn file(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
@@ -283,6 +286,7 @@ impl Host {
                     | "preview"
                     | "diagramPreview"
                     | "placeInBook"
+                    | "usesCjkCells"
                     | "wordListBreaks"
                     | "hyphenate"
             )
@@ -344,11 +348,29 @@ impl Host {
                     rules.protect_name(name.as_str().ok_or_else(|| bad("name"))?);
                 }
             }
-            self.word_rules = rules;
+            self.word_rules = rules.into();
             return Ok(Reply::json(Value::Null));
         }
         if op == "formatCsl" {
             return crate::citation::format(command);
+        }
+        if op == "measureParagraph" {
+            let bundled = flag(command, "bundledFallbacks", false)?;
+            if self.paragraphs.as_ref().is_none_or(|(has, _)| *has != bundled) {
+                let mut engine = self.engine.clone();
+                engine.set_font_matching(postext_engine::FontMatching::Css);
+                engine.set_font_fallback(postext_engine::FontFallback::Requested);
+                if bundled {
+                    #[cfg(feature = "bundled-fonts")]
+                    engine.add_font_fallbacks(&postext_engine::FontLibrary::bundled()?);
+                    #[cfg(not(feature = "bundled-fonts"))]
+                    return Err(Error::Unsupported("this build has no bundled fonts".into()));
+                }
+                let session = postext_engine::paragraph::ParagraphSession::new(&engine)?;
+                self.paragraphs = Some((bundled, Box::new(session)));
+            }
+            let (_, desk) = self.paragraphs.as_mut().expect("paragraph worker was initialized");
+            return Ok(Reply { status: super::JSON, bytes: desk.measure_bytes(command, self.word_rules.clone())? });
         }
         if op == "hyphenate" {
             let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 hyphenation text"))?;
@@ -362,6 +384,12 @@ impl Host {
             };
             let divided = self.engine.languages().hyphenate(input, locale, rules)?;
             return Ok(Reply::json(Value::String(divided)));
+        }
+        if op == "usesCjkCells" {
+            let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 design text"))?;
+            return Ok(Reply::json(
+                postext_engine::paragraph::design_cells(input, flag(command, "vertical", false)?).into(),
+            ));
         }
         if op == "wordListBreaks" {
             let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 word list text"))?;
@@ -393,6 +421,7 @@ impl Host {
                 #[cfg(feature = "bundled-fonts")]
                 "bundledFonts" if self.engine.fonts().is_empty() => {
                     self.engine = postext_engine::Engine::with_bundled_fonts()?;
+                    self.paragraphs = None;
                     Ok(Reply::json(json!(self.engine.fonts().len())))
                 }
                 _ => Err(Error::Unsupported("load bundled fonts before registering other faces".into())),

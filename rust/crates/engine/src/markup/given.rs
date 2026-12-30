@@ -51,6 +51,26 @@ fn ending(entry: &str) -> Option<Ending> {
     Some(Ending { at: usize::try_from(at).unwrap_or(usize::MAX), hyphen, hash })
 }
 
+impl Given {
+    /// Programmatic breaks use the same positions and line hash checks
+    /// as the inline notation. Ignore invalidated lines from the first
+    /// mismatch onwards.
+    pub(crate) fn from_offsets<'a>(
+        input: impl Iterator<Item = (usize, bool, Option<&'a str>)>,
+        end: usize,
+    ) -> Option<Self> {
+        let endings: Box<[_]> = input
+            .map(|(at, hyphen, hash)| Ending {
+                at,
+                hyphen,
+                hash: hash
+                    .map(|h| if h.len() == 6 { u32::from_str_radix(h, 16).unwrap_or(u32::MAX) } else { u32::MAX }),
+            })
+            .collect();
+        (!endings.is_empty()).then_some(Self { endings, end })
+    }
+}
+
 fn endings(value: &str) -> Option<Box<[Ending]>> {
     let entries = value.split(',').map(edges::trim).filter(|s| !s.is_empty());
     entries.map(ending).collect::<Option<Box<[_]>>>().filter(|all| !all.is_empty())

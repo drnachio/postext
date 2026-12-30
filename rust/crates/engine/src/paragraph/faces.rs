@@ -120,6 +120,11 @@ impl Families {
 
 impl Cache {
     fn wide(&mut self, fonts: &FontLibrary) -> bool {
+        // An explicitly requested emphasis face can populate the index
+        // even in a small library. Ordinary text still fits inline.
+        if self.compact || fonts.len() <= MAX_FONT_STACK && !fonts.sliced() {
+            return false;
+        }
         if self.families.is_some() {
             return true;
         }
@@ -127,9 +132,6 @@ impl Cache {
         if fonts.sliced() {
             self.families = Some(Families::new(fonts));
             return true;
-        }
-        if fonts.len() <= MAX_FONT_STACK || self.compact {
-            return false;
         }
         // A library with many styles can still have just one family.
         // Keep this path free of heap allocations.
@@ -156,7 +158,7 @@ fn resolve(worker: &mut Typesetter, request: Request) -> Result<Arc<Cascade>> {
     if let Some(result) = worker.cascades.resolved.get(&request) {
         return Ok(result.clone());
     }
-    let families = worker.cascades.families.as_ref().expect("wide font library");
+    let families = worker.cascades.families.get_or_insert_with(|| Families::new(&worker.fonts));
     let (ids, substituted) = families.choices(&worker.fonts, &request);
     if ids.is_empty() {
         return Err(Error::MissingFont(request.family.to_string()));
@@ -178,11 +180,22 @@ fn resolve(worker: &mut Typesetter, request: Request) -> Result<Arc<Cascade>> {
     Ok(result)
 }
 
+/// Standalone clients may supply an entirely different font shorthand
+/// for emphasis. Such a face owns its weight, slant, size and fallbacks.
+pub(super) struct Variant {
+    pub family: Arc<str>,
+    pub fallback: Arc<[Arc<str>]>,
+    pub weight: u16,
+    pub italic: bool,
+    pub px: f64,
+}
+
 /// Own the four emphasis variants on the caller's stack. This keeps
 /// one immutable borrow across measurement, breaking and final ink
 /// without borrowing the typesetter while it shapes the paragraph.
 #[derive(Default)]
 pub(super) struct Stacks {
+    pub requested: Option<Arc<[Option<Variant>; 4]>>,
     extended: [Option<Arc<Cascade>>; 4],
     // The same four variants for each named character style.
     more: Vec<[Option<Arc<Cascade>>; 4]>,
@@ -433,8 +446,30 @@ impl<'a> Faces<'a> {
                 family.extend(worker, extension)?;
             }
         }
+        if let Some(requested) = &stacks.requested {
+            for (slot, style) in requested.iter().enumerate() {
+                if let Some(style) = style {
+                    let request = Request {
+                        family: style.family.clone(),
+                        fallback: style.fallback.clone(),
+                        weight: style.weight,
+                        italic: style.italic,
+                        features,
+                        size: optical(&worker.fonts, style.px),
+                    };
+                    stacks.extended[slot] = Some(resolve(worker, request)?);
+                }
+            }
+        }
         let stacks = &*stacks;
         let mut substituted = family.fill(worker, &stacks.extended, &mut own, &mut ids)?;
+        if let Some(requested) = &stacks.requested {
+            for (slot, spec) in own.iter_mut().enumerate() {
+                if let Some(face) = &requested[slot & 3] {
+                    *spec = spec.with_size(spec.px * face.px / style.size);
+                }
+            }
+        }
         let mut specs = Specs { own, all: vec![] };
         let mut more = vec![];
         if !groups.is_empty() {
@@ -479,6 +514,11 @@ impl<'a> Faces<'a> {
 
     /// Weight and slant requested by a slot.
     pub fn variant(&self, style: &crate::ParagraphStyle, slot: usize) -> (u16, bool) {
+        if Self::group(slot).is_none()
+            && let Some(face) = self.stacks.requested.as_ref().and_then(|v| v[slot & 3].as_ref())
+        {
+            return (face.weight, face.italic);
+        }
         let (weight, italic) = style.variant(slot);
         let own = Self::group(slot).filter(|_| slot & 1 == 0).and_then(|i| self.more[i].1);
         (own.unwrap_or(weight), italic)
