@@ -41,6 +41,25 @@ function checkABI(value: unknown): asserts value is SessionABI {
   }
 }
 
+// Keep one in-flight link per instance. A failed transfer must leave the
+// editor operational and allow a fresh attempt.
+const links = new WeakMap<SessionABI, Promise<void>>();
+
+async function attach(api: SessionABI, source?: WebAssembly.Module | BufferSource): Promise<void> {
+  if (!api.px_writers_linked) throw new SessionError('version', 'expected a split web engine');
+  const module = source === undefined ? await (await import('../knuthPlass/wasm/source.js')).compileWriters()
+    : source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const imports = WebAssembly.Module.imports(module);
+  // A stale or unrelated module must not change this instance's function table.
+  if (!imports.some(i => i.kind === 'table' && /^px_[a-f0-9]{16}_/.test(i.name))
+      || !imports.some(i => i.kind === 'memory')
+      || imports.some(i => i.module !== 'primary' || !Object.hasOwn(api, i.name))) {
+    throw new SessionError('version', 'the publication module does not match this engine');
+  }
+  await WebAssembly.instantiate(module, { primary: api as unknown as WebAssembly.Exports });
+  api.px_writers_linked();
+}
+
 /** Reuse one instance per thread. Loading bytes, worker policy and URLs belong to the application. */
 export class SessionLibrary {
   readonly #api: SessionABI;
@@ -48,6 +67,14 @@ export class SessionLibrary {
   constructor(exports: unknown) {
     checkABI(exports);
     this.#api = exports;
+  }
+
+  /** Share the instance already loaded by the installed package on this thread. */
+  static async fromPackage(): Promise<SessionLibrary> {
+    const { packagedLayout } = await import('../knuthPlass/wasm/target.js');
+    if (!packagedLayout) throw new SessionError('unsupported', 'build the native package first');
+    const { loadLayoutEngine } = await import('../knuthPlass/wasm/engine.js');
+    return new SessionLibrary((await loadLayoutEngine()).instance.exports);
   }
 
   /** Compile bytes or instantiate a precompiled module, including in a Web Worker. */
@@ -385,6 +412,22 @@ export class NativeSession {
   /** Sidecars belong to the last successful export and expire on edit. */
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
+  /** Make synchronous export() available to every document on this engine.
+   *  An offline host can provide the matching writer bytes or compiled module. */
+  async loadWriters(source?: WebAssembly.Module | BufferSource): Promise<void> {
+    const available = this.capabilities();
+    if (!available.writersPending) {
+      if (!available.formats.length) throw new SessionError('unsupported', 'session built without publication');
+      return;
+    }
+    const api = this.#api;
+    let pending = links.get(api);
+    if (!pending) {
+      pending = attach(api, source).finally(() => links.delete(api));
+      links.set(api, pending);
+    }
+    await pending;
+  }
   /** Translate the open manuscript. Requesting PEF returns XML and the page count instead of rows and BRF. */
   braillePages(options: BraillePageOptions & { pef: PefOptions }): BraillePefResult;
   braillePages(options?: BraillePageOptions & { pef?: undefined }): BrailleResult;

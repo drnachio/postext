@@ -5,6 +5,8 @@ import type { Format } from './primitives.js';
 export interface SessionABI {
   readonly memory: { readonly buffer: ArrayBuffer };
   px_version(): number;
+  /** Present only on the split web build. The host calls this after linking. */
+  px_writers_linked?(): void;
   px_new(): number;
   px_close(handle: number): number;
   px_prepare(handle: number, size: number): number;
@@ -112,6 +114,8 @@ export interface Capabilities {
   equations?: boolean;
   /** Read embosser pages or PEF without composing for print. */
   braillePages?: boolean;
+  /** The web build can attach the publication module to this instance. */
+  writersPending?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

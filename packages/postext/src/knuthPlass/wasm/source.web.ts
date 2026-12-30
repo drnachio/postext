@@ -25,7 +25,15 @@ function localBytes(url: URL): Uint8Array<ArrayBuffer> | undefined {
 }
 
 export async function compile(): Promise<WebAssembly.Module> {
-  const url = locationOfEngine();
+  return compileAsset(locationOfEngine());
+}
+
+// Keep the URL beside the asset. The session caches the link per instance.
+export function compileWriters(): Promise<WebAssembly.Module> {
+  return compileAsset(new URL('./postext-writers.wasm', import.meta.url));
+}
+
+async function compileAsset(url: URL): Promise<WebAssembly.Module> {
   const bytes = localBytes(url);
   if (bytes) return WebAssembly.compile(unpack(url, bytes));
   return compileRemote(url);

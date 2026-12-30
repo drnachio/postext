@@ -403,6 +403,54 @@ if (!isMainThread) {
   const sessionWasm = await packagedLayoutModule();
   assert.ok(sessionWasm instanceof WebAssembly.Module);
   assert.equal(sessionWasm, await packagedLayoutModule());
+  // A publication download must not own or replace the live editor.
+  {
+    const { SessionLibrary } = await import('postext/session');
+    const active = (await SessionLibrary.fromPackage()).session();
+    const other = (await SessionLibrary.fromPackage()).session();
+    const detached = (await SessionLibrary.fromWasm(sessionWasm)).session();
+    const text = '# Chapter\n\nFirst light.';
+    try {
+      assert.equal(active.capabilities().writersPending, true);
+      assert.deepEqual(active.capabilities().formats, []);
+      active.bundledFonts();
+      active.open(text);
+      active.compose();
+      const start = text.indexOf('First');
+      const edit = active.edit({ chapter: 0, start, end: start + 5, text: 'Northern' });
+      const tree = active.documentTree();
+      assert.equal(edit.revision, active.revision);
+      assert.throws(() => active.export('pdf'), error => error.code === 'unsupported');
+      await assert.rejects(active.loadWriters(new Uint8Array([0, 1, 2])), WebAssembly.CompileError);
+      await assert.rejects(active.loadWriters(sessionWasm), error => error.code === 'version');
+      assert.equal(active.capabilities().writersPending, true);
+      assert.deepEqual(active.documentTree(), tree);
+      await Promise.all([active.loadWriters(), other.loadWriters(), active.loadWriters()]);
+      const formats = active.capabilities().formats;
+      assert.deepEqual(other.capabilities().formats, formats);
+      assert.equal(detached.capabilities().writersPending, true);
+      const expected = ['html', 'html-flow', 'jats', 'bits', 'svg', 'pdf', 'brf', 'pef', 'epub', 'epub-fixed',
+        'scorm', 'docx', 'docx-semantic', 'docx-facsimile', 'idml', 'png', 'jpeg', 'webp'];
+      for (const format of expected) {
+        assert.ok(formats.includes(format), format);
+        const bytes = active.export(format);
+        assert.ok(bytes instanceof Uint8Array && bytes.length > 10, format);
+        if (format === 'html-flow') assert.match(new TextDecoder().decode(bytes), /Northern/);
+        if (format === 'pdf') assert.equal(Buffer.from(bytes).toString('ascii', 0, 5), '%PDF-');
+      }
+      assert.equal(active.revision, edit.revision);
+      assert.deepEqual(active.documentTree(), tree);
+      assert.equal(new TextDecoder().decode(active.source(0)), text.replace('First', 'Northern'));
+      // A host can also transfer the compiled module to an offline worker.
+      const bytes = readFileSync(join(root, 'dist/knuthPlass/wasm/postext-writers.wasm'));
+      await detached.loadWriters(await WebAssembly.compile(bytes));
+      assert.deepEqual(detached.capabilities().formats, formats);
+    } finally {
+      detached.close();
+      other.close();
+      active.close();
+    }
+  }
   const thread = new Worker(new URL(import.meta.url));
   const timeout = setTimeout(() => { throw new Error('the installed worker did not answer'); }, 30000);
   const worker = {

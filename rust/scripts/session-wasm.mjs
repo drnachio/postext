@@ -6,12 +6,13 @@
 // It prints the SHA-256 and the size. --repeat takes two copies of the
 // sources, in folders with names of different lengths, builds each from
 // nothing and fails when the two modules differ. The copies and their
-// targets are in the target folder and are removed at the end. The module
-// is what cargo writes, without the names of the functions: wasm-opt is not
-// run on it.
+// targets are in the target folder and are removed at the end. The --web
+// build needs Binaryen 133 and writes OUT.wasm and OUT.wasm.writers.wasm.
+// Other builds are the single module produced by Cargo.
 // CARGO_BUILD_JOBS and CARGO_NET_OFFLINE work as for cargo.
 
 import { execFileSync } from 'node:child_process';
+import { splitWriters } from './split-writers.mjs';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -26,7 +27,7 @@ const at = args.indexOf('--features');
 const layout = args.includes('--layout');
 const web = args.includes('--web');
 if ([layout, web, at >= 0].filter(Boolean).length > 1) throw new Error('--layout, --web and --features are separate builds');
-const features = web ? ['web', 'bundled-fonts'] : layout ? ['layout-ffi'] : at < 0 ? [] : args[at + 1].split(',').filter(Boolean);
+const features = web ? ['web', 'bundled-fonts', 'deferred-writers'] : layout ? ['layout-ffi'] : at < 0 ? [] : args[at + 1].split(',').filter(Boolean);
 const out = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
 if (!out) throw new Error('usage: session-wasm.mjs OUT.wasm [--layout | --web | --features a,b] [--repeat]');
 
@@ -55,7 +56,8 @@ function build(from, target) {
   }
   // Settings of the machine that change what the compiler writes.
   for (const key of Object.keys(env)) if (key.startsWith('CARGO_PROFILE_')) delete env[key];
-  env.CARGO_PROFILE_RELEASE_STRIP = 'symbols';
+  // Keep function names for the splitter. Neither output retains them.
+  env.CARGO_PROFILE_RELEASE_STRIP = web ? 'debuginfo' : 'symbols';
   // Measured on the same recorded Sandbox builds (BENCHMARKS.md).
   if (web) env.CARGO_PROFILE_RELEASE_OPT_LEVEL = '2';
   execFileSync('cargo', ['build', '--locked', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'postext-session',
@@ -75,12 +77,12 @@ function build(from, target) {
     if (!ctx || !api.lb_items(ctx, 1) || typeof api.lb_break !== 'function') throw new Error('missing line breaker');
     api.lb_free(ctx);
   }
-  return bytes;
+  return web ? splitWriters(bytes) : { primary: bytes };
 }
 
 const targets = resolve(root, 'rust', process.env.CARGO_TARGET_DIR || 'target');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-let bytes;
+let result;
 if (repeat) {
   const work = join(targets, 'session-wasm');
   rmSync(work, { recursive: true, force: true });
@@ -96,26 +98,40 @@ if (repeat) {
     const built = copies.map((copy) => {
       const wasm = build(copy, join(copy, 'target'));
       rmSync(join(copy, 'target'), { recursive: true, force: true });
-      writeFileSync(out, wasm);
-      console.log(`${sha(wasm)}  ${wasm.length} bytes`);
+      console.log(`${sha(wasm.primary)}  ${wasm.primary.length} bytes`);
       return wasm;
     });
-    bytes = built[0];
-    if (!built[0].equals(built[1])) {
-      writeFileSync(`${out}.first`, built[0]);
-      throw new Error(`the two builds differ: compare ${out}.first and ${out}`);
+    result = built[0];
+    for (const part of web ? ['primary', 'secondary'] : ['primary']) {
+      if (!result[part].equals(built[1][part])) {
+        const name = part === 'primary' ? out : `${out}.writers.wasm`;
+        writeFileSync(`${name}.first`, result[part]);
+        writeFileSync(name, built[1][part]);
+        throw new Error(`the two builds differ: compare ${name}.first and ${name}`);
+      }
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
 } else {
-  bytes = build(root, targets);
-  writeFileSync(out, bytes);
+  result = build(root, targets);
 }
-for (const [what, path] of [['the checkout', root], ['the cargo home', cargoHome], ['the toolchain', sysroot]]) {
-  if (bytes.includes(path)) throw new Error(`the module has the path of ${what}`);
+function report(bytes) {
+  for (const [what, path] of [['the checkout', root], ['the cargo home', cargoHome], ['the toolchain', sysroot]]) {
+    if (bytes.includes(path)) throw new Error(`the module has the path of ${what}`);
+  }
+  return {
+    sha256: sha(bytes), raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length,
+    brotli: brotliCompressSync(bytes).length,
+  };
 }
-console.log(JSON.stringify({
-  toolchain: version, features: layout || web ? features : ['ffi', 'pdf', ...features], builds: repeat ? 2 : 1, sha256: sha(bytes),
-  raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length, brotli: brotliCompressSync(bytes).length,
-}));
+const measurements = {
+  toolchain: version, features: layout || web ? features : ['ffi', 'pdf', ...features], builds: repeat ? 2 : 1,
+  ...report(result.primary),
+};
+if (web) {
+  measurements.writers = { ...report(result.secondary), link: result.id, functions: result.functions };
+  writeFileSync(`${out}.writers.wasm`, result.secondary);
+}
+writeFileSync(out, result.primary);
+console.log(JSON.stringify(measurements));

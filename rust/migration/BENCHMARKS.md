@@ -117,6 +117,46 @@ For the 15 and 35 cases change only the threshold. Compare memory in a
 separate process for each candidate. The same source compiled twice
 in different directories must give identical bytes (`--web --repeat`).
 
+### Web publication on demand
+
+The previous package (`1f0d60a990`) already included editable Braille
+pages. The [split build](DECISIONS.md#511-attach-the-publication-writers-to-the-existing-webassembly-session)
+exposes all 18 Rust formats. The editor and publication code share memory.
+It still costs more to open the editor. Sizes in bytes on the same host
+as above with Binaryen 133, Rust 1.99.0 and Node 24.22.1:
+
+| Asset | Raw | gzip 9 | Brotli |
+| --- | ---: | ---: | ---: |
+| Previous module | 20,428,456 | 9,356,513 | 7,165,812 |
+| Initial module | 23,996,531 | 11,038,134 | 8,440,108 |
+| Publication on first use | 3,602,356 | 1,370,932 | 1,044,490 |
+
+The split moved 2,927 functions. The npm tarball of `postext` grew from
+13,555,147 to 16,642,250 bytes. These figures include both parts on disk.
+The JSR dry run measured 19,544,247 bytes in the core package after placing
+the print profiles with the PDF package. The default browser session fetched
+only the first module while opening a book and downloading BRF and PEF.
+
+Run `python3 rust/migration/sandbox/measure-wasm.py previous.wasm web.wasm`
+and repeat in reverse order using the same six recordings as above. The
+624 layouts per module per run agreed, including their recorded hashes.
+No export is requested while measuring layout. RSS is for the host process.
+
+| Run | Module | Median load ms | Total build ms | Peak host MiB |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Previous | 25.35 | 19,361 | 865 |
+| 1 | Initial | 28.90 | 19,547 | 916 |
+| 2 | Initial | 27.09 | 19,416 | 919 |
+| 2 | Previous | 22.94 | 19,021 | 859 |
+
+Total composition time increased by 1.5% across both runs. Two runs
+do not establish a performance guarantee. A separate export of all 18
+formats from the 56-page Spanish edition of *Señales* matched the
+single-file publication build byte for byte. Attaching the writers
+retained the revision and the document tree. A fresh export in the split
+build passed veraPDF (PDF/A-2u and PDF/UA-1) and EPUBCheck (reflowable and
+fixed layout).
+
 ## Reproduce the reference
 
 Use the engine and packages at 658012a7a (1.149.1) with the harness in this directory.

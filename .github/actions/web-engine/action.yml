@@ -1,8 +1,11 @@
 name: Build the Rust engine for the web
-description: Compile the editor and kernels once and use the exact same asset in every packaging step
+description: Compile the engine and its on-demand writers once for all packaging steps
 runs:
   using: composite
   steps:
+    - name: Install the pinned WebAssembly tools
+      shell: bash
+      run: bash .github/scripts/web-tools.sh
     - name: Build the pinned module
       shell: bash
       run: |
@@ -11,3 +14,4 @@ runs:
         node rust/scripts/session-wasm.mjs "$wasm" --web
         echo "POSTEXT_WEB_WASM=$wasm" >> "$GITHUB_ENV"
         echo "POSTEXT_WEB_SHA256=$(sha256sum "$wasm" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+        echo "POSTEXT_WRITERS_SHA256=$(sha256sum "$wasm.writers.wasm" | cut -d' ' -f1)" >> "$GITHUB_ENV"

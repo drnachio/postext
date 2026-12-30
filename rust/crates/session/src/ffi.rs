@@ -6,6 +6,27 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::ptr;
 
+// Only the packaged, split module needs an explicit link step. Its
+// primary is import-free. The secondary installs the remaining functions
+// into the table of this instance when the host instantiates it.
+#[cfg(all(feature = "deferred-writers", target_arch = "wasm32"))]
+thread_local! {
+    static LINKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Mark this instance ready after instantiating the matching secondary
+/// module with its exports. Do not call on a partial or failed link.
+#[cfg(all(feature = "deferred-writers", target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
+pub extern "C" fn px_writers_linked() {
+    LINKED.set(true);
+}
+
+#[cfg(all(feature = "deferred-writers", target_arch = "wasm32"))]
+pub(crate) fn writers_pending() -> bool {
+    !LINKED.get()
+}
+
 #[derive(Default)]
 struct Channel {
     host: Host,

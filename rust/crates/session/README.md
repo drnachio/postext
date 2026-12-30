@@ -49,9 +49,22 @@ node rust/scripts/session-wasm.mjs postext_session.wasm --features idml-import -
 
 For a composition-only session, run
 `node rust/scripts/session-wasm.mjs editor.wasm --layout` from the repository
-root. Use `--web` for the module shared by the JavaScript API and layout
-worker. This includes the offline fonts and the WebAssembly kernels. Neither
-editor build includes the publication writers.
+root. For the API and layout worker in the 2.x package use
+`node rust/scripts/session-wasm.mjs postext.wasm --web` with Binaryen
+133 (`wasm-opt` and `wasm-split` on PATH). It produces `postext.wasm`
+and `postext.wasm.writers.wasm`. Install the two files from the same
+build together. The npm build names the latter `postext-writers.wasm`.
+
+Use `await SessionLibrary.fromPackage()` to reuse the installed instance.
+Once per instance, `await session.loadWriters()` attaches publication
+code to the existing memory and function table. A host that supplies the
+two files can pass its matching writer bytes or compiled module instead.
+Use only trusted modules. The build identifier detects a stale pair and
+does not authenticate its origin. Before attachment `writersPending` is
+true and `formats` is empty. A failed transfer can be retried. Reading
+pages or editing during the transfer needs no new session. Fully linked
+publication builds accept the same call as a no-op. A layout-only build
+rejects it with `unsupported`.
 
 `raster` adds CPU image codecs, `course` adds SCORM, `bundled-fonts` embeds
 offline faces and `press-profiles` embeds the ICC catalog. `session-full` opts

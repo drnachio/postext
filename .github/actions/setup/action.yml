@@ -14,6 +14,9 @@ runs:
     - run: pnpm install --frozen-lockfile
       shell: bash
 
+    - run: bash .github/scripts/web-tools.sh --if-native
+      shell: bash
+
     # The packages' dist from the newest run that saved one (the checks job
     # saves it): a package whose inputs did not change is replayed in a
     # second rather than built again (#1118).

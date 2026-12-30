@@ -19,6 +19,9 @@ pdf-variations = ["pdf", "postext-engine/pdf-variations"]
 layout-ffi = []
 # Ship one module for the JS layout API and the existing low-level bindings.
 web = ["layout-ffi", "dep:postext-wasm", "postext-engine/publication"]
+# Only for the matched pair built by the web package. A standalone wasm
+# build should keep its normal publication features and immediate exports.
+deferred-writers = ["web", "publication", "pdf", "course", "raster", "pdf-variations"]
 ffi = ["layout-ffi", "publication"]
 idml-import = ["publication"]
 bundled-fonts = ["postext-engine/bundled-fonts"]

@@ -14223,3 +14223,29 @@ custom code tables, including `brfOf` and `brailleToPef`. An edit to the
 returned cells must reach either file. Exclude the old chapter walker,
 inline translator, placement and citation passes from distribution.
 Check both rendered modules and files and try a forged build graph.
+
+## 511. Attach the publication writers to the existing WebAssembly session
+
+An editor needs layout before a user requests an export. Reopening the
+book in another copy of the engine would duplicate fonts, resources,
+memory and pagination. Link the full Rust library once. In the 2.x web
+build split out the functions reachable only through the guarded
+publication entry point. Keep indirect targets, shared dependencies,
+layout, editable Braille cells and the public ABI in the first module.
+The transfer cost is [measured separately](BENCHMARKS.md#web-publication-on-demand).
+
+Use the same memory and function table. Name imports with a digest of
+the linked input and the partition. Verify both file hashes when using
+prebuilt artifacts. Test repeatability of both halves. Do not mix builds
+or use the digest as a trust policy for user-provided modules.
+
+Until linking succeeds, advertise no publication formats and reject an
+export at the Rust boundary. Share in-flight requests per instance. A
+failed download or version mismatch must leave the edited revision
+available and allow a retry. Test this in an isolated offline installation
+of the npm packages. Native libraries, custom single-file WASM builds and
+the layout-only target retain their independent feature selection.
+
+The 2.x package exposes this through `postext/session`. The choice of
+writer for each [Sandbox view](sandbox/README.md) is verified separately.
+The 1.x composer remains runnable in a checkout only.

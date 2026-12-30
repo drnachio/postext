@@ -26,3 +26,8 @@ export function compileSync(): WebAssembly.Module | undefined {
   cached = undefined;
   return module;
 }
+
+/** Source-only kernel builds have no packaged writer module. */
+export async function compileWriters(): Promise<WebAssembly.Module> {
+  throw new Error('this checkout does not contain packaged writers');
+}

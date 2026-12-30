@@ -324,7 +324,8 @@ impl Host {
         }
         if op == "capabilities" {
             #[cfg(feature = "publication")]
-            let formats = (output::formats(), output::manuscript_formats());
+            let formats =
+                if output::pending() { (vec![], vec![]) } else { (output::formats(), output::manuscript_formats()) };
             #[cfg(not(feature = "publication"))]
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
@@ -333,6 +334,10 @@ impl Host {
                 "bundledFallbacks":cfg!(feature="bundled-fonts"),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER});
+            #[cfg(feature = "publication")]
+            if output::pending() {
+                all["writersPending"] = true.into();
+            }
             for name in FEATURES {
                 all[name] = true.into();
             }
@@ -486,6 +491,9 @@ impl Host {
             "braillePages" => crate::braille::pages(session, command),
             #[cfg(feature = "publication")]
             "export" => {
+                if output::pending() {
+                    return Err(Error::Unsupported("load the publication module before exporting".into()));
+                }
                 let publication = output::export(session, command)?;
                 self.companions = publication.files;
                 self.export_diagnostics = publication.diagnostics;

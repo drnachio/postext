@@ -31,13 +31,16 @@ const MAX_BYTES = 20_000_000;
 /** Ship the same engine as npm within JSR's unpacked package quota. */
 function compressEngine(to) {
   const dir = join(to, 'dist/knuthPlass/wasm');
-  const wasm = join(dir, 'postext.wasm');
   const source = join(dir, 'source.js');
-  const code = readFileSync(source, 'utf8');
-  if (!code.includes('./postext.wasm')) throw new Error('missing WASM asset URL');
-  writeFileSync(wasm + '.deflate', deflateRawSync(readFileSync(wasm), { level: 9 }));
-  writeFileSync(source, code.replaceAll('./postext.wasm', './postext.wasm.deflate'));
-  rmSync(wasm);
+  let code = readFileSync(source, 'utf8');
+  for (const asset of ['postext.wasm', 'postext-writers.wasm']) {
+    const wasm = join(dir, asset);
+    if (!code.includes('./' + asset)) throw new Error(`missing WASM asset URL for ${asset}`);
+    writeFileSync(wasm + '.deflate', deflateRawSync(readFileSync(wasm), { level: 9 }));
+    code = code.replaceAll('./' + asset, './' + asset + '.deflate');
+    rmSync(wasm);
+  }
+  writeFileSync(source, code);
 }
 
 // npm name → JSR name
@@ -225,9 +228,13 @@ try {
     if (!existsSync(join(from, 'dist'))) throw new Error(`Missing ${from}/dist: run the build first`);
     // `!` entries only take files out, which `shipped` does here.
     for (const entry of [...pkg.files.filter((f) => !f.startsWith('!')), 'README.md']) {
+      // ICC files have no JSR wildcard export. Carry them once, with the
+      // PDF package. The npm subpaths and public profile URLs stay the same.
+      if (name === 'postext' && entry === 'icc') continue;
       cpSync(join(from, entry), join(to, entry), { recursive: true, filter: shipped });
     }
     if (name === 'postext') compressEngine(to);
+    if (name === 'postext-pdf') cpSync(join(ROOT, 'packages/postext/icc'), join(to, 'icc'), { recursive: true });
     const bytes = prepareAll(to);
     writeFileSync(join(to, 'deno.json'), JSON.stringify({
       name: jsrName,
@@ -241,12 +248,15 @@ try {
     if (size >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
     if (name === 'postext') {
       execFileSync('deno', ['eval', '--no-config', '--cached-only', `
-        import { compile, compileSync } from './dist/knuthPlass/wasm/source.js';
+        import { compile, compileSync, compileWriters } from './dist/knuthPlass/wasm/source.js';
+        const writers = await compileWriters();
         for (const module of [compileSync(), await compile()]) {
           const instance = await WebAssembly.instantiate(module, {});
           if (instance.exports.px_version() !== 1 || typeof instance.exports.lb_break !== 'function') {
             throw new Error('incomplete JSR engine');
           }
+          await WebAssembly.instantiate(writers, { primary: instance.exports });
+          instance.exports.px_writers_linked();
         }
       `], { cwd: to, stdio: 'inherit' });
     }

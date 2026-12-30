@@ -22,9 +22,30 @@ import { buildDocument, renderPage } from 'https://esm.sh/postext';
 
 ## Retained sessions
 
-The opt-in `postext/session` entry lets an application load a session-enabled
-Rust module and keep the document in that module between edits. The module
-is supplied separately. See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)
+The `postext/session` entry keeps the document in Rust between edits.
+In the 2.x package, use the installed engine directly. The first call
+to `loadWriters()` loads the matching publication code into the same
+instance. It can wait until the user chooses to export.
+
+```ts
+import { SessionLibrary } from 'postext/session';
+
+async function publish(markdown: string) {
+  const session = (await SessionLibrary.fromPackage()).session();
+  try {
+    session.bundledFonts();
+    session.open(markdown);
+    session.compose();
+    await session.loadWriters();
+    return session.export('pdf');
+  } finally {
+    session.close();
+  }
+}
+```
+
+For an application that supplies its own module, use `fromWasm`.
+See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)
 for Node, browsers, workers and the current migration limits.
 
 ```ts

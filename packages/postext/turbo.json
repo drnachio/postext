@@ -8,9 +8,10 @@
         "$TURBO_ROOT$/rust/crates/**",
         "$TURBO_ROOT$/rust/rust-toolchain.toml",
         "$TURBO_ROOT$/rust/scripts/session-wasm.mjs",
+        "$TURBO_ROOT$/rust/scripts/split-writers.mjs",
         "$TURBO_ROOT$/packages/postext-cli/fonts/**"
       ],
-      "env": ["POSTEXT_WEB_WASM", "POSTEXT_WEB_SHA256"],
+      "env": ["POSTEXT_WEB_WASM", "POSTEXT_WEB_SHA256", "POSTEXT_WRITERS_SHA256"],
       "outputs": ["$TURBO_EXTENDS$", ".postext-build/**"]
     }
   }

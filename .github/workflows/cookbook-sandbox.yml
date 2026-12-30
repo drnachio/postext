@@ -43,6 +43,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: bash .github/scripts/web-tools.sh --if-native
       - run: pnpm turbo run build --filter=postext-sandbox...
 
       # Font files and style sheets, fetched once a week: a Chinese or

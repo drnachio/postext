@@ -8,6 +8,13 @@ use postext_engine::{
 };
 use serde_json::Value;
 
+pub(crate) fn pending() -> bool {
+    #[cfg(all(feature = "deferred-writers", target_arch = "wasm32"))]
+    return crate::ffi::writers_pending();
+    #[cfg(not(all(feature = "deferred-writers", target_arch = "wasm32")))]
+    false
+}
+
 const FORMATS: &[(&str, Format)] = &[
     #[cfg(feature = "pdf")]
     ("pdf", Format::Pdf),
@@ -116,6 +123,9 @@ fn word_options(req: &Value) -> Result<postext_engine::publication::word::Option
     Ok(options)
 }
 
+// This is the single gateway used by the package splitter. Keep the
+// guard in the caller, outside the functions loaded on demand.
+#[cfg_attr(all(feature = "deferred-writers", target_arch = "wasm32"), inline(never))]
 pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     let name = text(req, "format")?;
     let (_, format) =

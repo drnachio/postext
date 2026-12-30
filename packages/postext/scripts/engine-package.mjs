@@ -36,6 +36,7 @@ const selected = [
   ['knuthPlass/wasm/source', 'web'],
 ];
 const engine = 'knuthPlass/wasm/postext.wasm';
+const writers = 'knuthPlass/wasm/postext-writers.wasm';
 const reference = /^(?:hyphenation\/(?:patterns\/.*|liang|letterRuns|cyrillic)\.js|measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
 const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
 
@@ -54,6 +55,10 @@ function engineHash() {
   const actual = hash(join(dir, engine));
   if (process.env.POSTEXT_WEB_SHA256 && actual !== process.env.POSTEXT_WEB_SHA256) {
     throw new Error('the packaged engine does not match the requested WASM build');
+  }
+  const extra = hash(join(dir, writers));
+  if (process.env.POSTEXT_WRITERS_SHA256 && extra !== process.env.POSTEXT_WRITERS_SHA256) {
+    throw new Error('the publication module does not match the requested WASM build');
   }
   return actual;
 }
@@ -82,7 +87,7 @@ async function inventory() {
   }
   for (const file of list) {
     if (file.endsWith('.js') && !Object.hasOwn(chunks, file)) throw new Error(`untracked script: ${file}`);
-    if (file.endsWith('.wasm') && file !== engine && file !== 'shaping/harfbuzz-subset.wasm') {
+    if (file.endsWith('.wasm') && file !== engine && file !== writers && file !== 'shaping/harfbuzz-subset.wasm') {
       throw new Error(`unexpected WASM module: ${file}`);
     }
   }
@@ -107,9 +112,14 @@ async function inventory() {
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
     if (!capabilities.measureParagraph || !capabilities.usesCjkCells || !capabilities.wordListBreaks || !capabilities.hyphenate || !capabilities.citedNames) throw new Error('missing language queries');
+    if (!capabilities.writersPending || capabilities.formats.length) throw new Error('expected deferred publication');
     session.bundledFonts();
     session.open('# In process\n\nOne paragraph.');
     if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');
+    await session.loadWriters();
+    if (!session.capabilities().formats.includes('pdf') || Buffer.from(session.export('pdf')).toString('ascii', 0, 5) !== '%PDF-') {
+      throw new Error('failed to publish with the packaged module');
+    }
   } finally {
     session.close();
   }
@@ -130,8 +140,13 @@ if (!values.verify) {
   if (native) {
     for (const file of files(dir).filter(path => reference.test(path) && path.endsWith('.js'))) rmSync(join(dir, file));
     const wasm = process.env.POSTEXT_WEB_WASM;
-    if (wasm) copyFileSync(wasm, join(dir, engine));
-    else run('rust/scripts/session-wasm.mjs', join(dir, engine), '--web');
+    if (wasm) {
+      copyFileSync(wasm, join(dir, engine));
+      copyFileSync(`${wasm}.writers.wasm`, join(dir, writers));
+    } else {
+      run('rust/scripts/session-wasm.mjs', join(dir, engine), '--web');
+      renameSync(join(dir, `${engine}.writers.wasm`), join(dir, writers));
+    }
     const id = engineHash().slice(0, 16);
     writeFileSync(join(dir, 'knuthPlass/wasm/target.js'),
       `export const packagedLayoutId = ${JSON.stringify(id)};\nexport const packagedLayout = true;\n`);

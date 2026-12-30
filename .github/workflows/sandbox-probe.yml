@@ -51,6 +51,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # The cookbook's scripts import the engine from the workspace.
+      - run: bash .github/scripts/web-tools.sh --if-native
       - run: pnpm turbo run build --filter=postext
 
       # The site's pages print the version they were built from (JSON-LD
