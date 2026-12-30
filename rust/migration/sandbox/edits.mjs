@@ -3,6 +3,7 @@
 // gives. Also what the worker does when builds pile up and when the engine
 // stops. Record first (run.mjs). See README.md.
 //   node edits.mjs [EDITION…] [--wasm FILE] [--require-native]
+//   node edits.mjs [EDITION…] --installed /path/to/node_modules/postext
 import {spawn} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -11,7 +12,8 @@ import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {here,stampOf,work,writeModules} from './modules.mjs';
 import {select} from './coverage.mjs';
-const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:{type:'string'},one:{type:'string'},'require-native':{type:'boolean'}}});
+const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{installed:{type:'string'},wasm:{type:'string'},one:{type:'string'},'require-native':{type:'boolean'}}});
+if(ask.installed&&ask.wasm)throw new Error('the installed package already includes its engine');
 const wasm=resolve(ask.wasm??process.env.POSTEXT_SESSION_WASM??join(work,'session.wasm'));
 const recorded=n=>join(work,'cases',n,'cases.json.gz');
 
@@ -26,18 +28,20 @@ if(!ask.one){
   }
   let failed=0,skipped=0;
   for(const n of names){
-    const code=await new Promise((done,reject)=>spawn(process.execPath,['--max-old-space-size=8000',fileURLToPath(import.meta.url),'--one',n,'--wasm',wasm],{stdio:'inherit'}).on('error',reject).on('close',done));
+    const code=await new Promise((done,reject)=>spawn(process.execPath,['--max-old-space-size=8000',fileURLToPath(import.meta.url),'--one',n,...(ask.installed?['--installed',resolve(ask.installed)]:['--wasm',wasm])],{stdio:'inherit'}).on('error',reject).on('close',done));
     if(code===77)skipped++;
     else if(code!==0){failed++;console.error(`${n}: child ${code===null?'terminated':'exited with '+code}`);}
   }
   const passed=names.length-failed-skipped;
   console.log(`${names.length} editions, ${passed} edited natively, ${skipped} expected fallbacks, ${failed} failed`);
-  process.exit(!passed||failed||(ask['require-native']&&skipped)?1:0);
+  process.exit(!passed||failed||((ask.installed||ask['require-native'])&&skipped)?1:0);
 }
 
-const {handle,load}=await import('./host.mjs');
+const {handle:reference,load}=await import('./host.mjs');
+const packed=ask.installed?await (await import('./installed.mjs')).installed(ask.installed):null;
+const handle=packed?.handle??reference;
 const {linesOf}=await import('./document.mjs');
-const {NativeLayout}=await load('postext','vdt/nativeLayout');
+
 const {configFontUses,collectFontPayloadsForFamilies}=await load('postext-sandbox','controls/fonts/fontLoader');
 const c=JSON.parse(gunzipSync(readFileSync(recorded(ask.one)))),name=ask.one;
 const buffer=file=>{const b=readFileSync(file);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);};
@@ -58,14 +62,17 @@ async function ensureEditedFonts({config,content}){
   if(payloads.length)await handle.registerFonts(payloads);
   for(const p of payloads)sent.add(p.family);
 }
-const module=buffer(wasm),fresh=async()=>{const r=await handle.useEngine('native',{sessionWasm:module});if(r.engine!=='native')throw new Error(r.reason);};
+const module=packed?null:buffer(wasm),fresh=packed?.fresh??(async()=>{const r=await handle.useEngine('native',{sessionWasm:module});if(r.engine!=='native')throw new Error(r.reason);});
 await fresh();
 
 // How many documents the engine composes, and a stop when one is asked.
 let composed=0,stops=0;
+if(!packed){
+const {NativeLayout}=await load('postext','vdt/nativeLayout');
 const compose=NativeLayout.prototype.build;
 NativeLayout.prototype.build=function(...args){composed++;if(stops>0){stops--;throw new WebAssembly.RuntimeError('unreachable');}return compose.apply(this,args);};
 const errors=console.error;console.error=(...a)=>{if(!String(a[0]).includes('native engine stopped'))errors(...a);};
+}
 
 let wrong=0;
 const check=(what,right,seen)=>{if(!right){wrong++;console.log(`  ${name}: ${what}${seen===undefined?'':`: ${seen}`}`);}};
@@ -114,10 +121,15 @@ for(const [what,change] of steps){
   const {doc,stats,ms}=await build(state,{tapesKey:'edited'});
   if(stats.engine!=='native'){
     const known=JSON.parse(readFileSync(join(here,'known.json'))).fallbacks;
-    if(what==='open'&&known.some(f=>matchesGlob(longest.b.key,f.builds.replace(/\*$/,'**'))&&new RegExp(f.reason).test(stats.engineReason))){
+    if(!packed&&what==='open'&&known.some(f=>matchesGlob(longest.b.key,f.builds.replace(/\*$/,'**'))&&new RegExp(f.reason).test(stats.engineReason))){
       console.log(`${name}: SKIPPED (${stats.engineReason})`);process.exit(77);
     }
     throw new Error(`${name}: ${what} was not native (${stats.engineReason})`);
+  }
+  if(name.startsWith('made-scores.')&&(what==='open'||what==='all undone')){
+    const scores=doc.blocks.filter(b=>b.type==='score');
+    const ink=b=>b.lines.some(l=>l.segments?.some(s=>s.kind==='score'&&s.scoreSystem?.heightPx>0&&s.scoreSystem.svg.includes('<svg')));
+    check(`${what}: expected an engraved score, got a placeholder`,scores.length>0&&scores.every(ink));
   }
   states.push([what,state,text(doc)]);times.push([what,ms,stats.reflow]);
 }
@@ -136,12 +148,18 @@ if(states.length===steps.length){
     composed=0;let last;
     const all=Array.from({length:6},(_,i)=>{last?.abort();last=new AbortController();return build(insert('c'.repeat(i+1))(state),{tapesKey:'edited',signal:last.signal}).catch(e=>e);});
     const ends=await Promise.all(all);
-    check('superseded builds are composed',composed<=2,composed);
+    if(!packed)check('superseded builds are composed',composed<=2,composed);
     check('the last of them does not come',ends.at(-1).stats?.engine==='native'&&ends.at(-1).doc!==undefined&&ends.slice(0,-1).every(e=>e.doc===undefined));
   }
   for(const [what,s,edited] of states){await fresh();const {doc,stats}=await build(s),clean=text(doc);
     check(`${what}: clean build fell back`,stats.engine==='native',stats.engineReason);
     check(`${what}: the edited chapter is not the one laid out anew`,edited===clean,edited===clean?'':place(edited,clean));}
+  if(packed){
+    await packed.finish();
+    const ms=times.slice(1,middle?4:1).map(t=>t[1]);
+    console.log(`${name}: ${states.length} installed states of ${longest.b.pages} pages, ${wrong?`${wrong} WRONG`:'right'}, open ${Math.round(times[0][1])} ms, typing ${ms.length?Math.round(ms.reduce((a,b)=>a+b)/ms.length):'-'} ms`);
+    process.exit(wrong?1:0);
+  }
   // The engine stops: it starts again, and lays the same out.
   const [,,whole]=states[0];
   await build(start,{tapesKey:'edited'});stops=1;

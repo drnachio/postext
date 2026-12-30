@@ -19,6 +19,34 @@ The comment at the head of `run.mjs` has the other options. A run exits with 1 w
 differs. The books are 30 editions of the public presets, the 12 of the guide that the Sandbox opens first, and the
 made ones of `made/books.mjs`, which are for what no public book has.
 
+## Edits in the npm installation
+
+Build the web distribution first. Run these commands from the root with the
+same `POSTEXT_SANDBOX_WORK`, if set.
+
+```sh
+node rust/migration/sandbox/run.mjs --only-record --jobs 2
+node rust/migration/package-check.mjs --all --edits
+```
+
+The checkout prepares the same documents, edits and font payloads as the
+Sandbox. The second command unpacks the nine tarballs outside the checkout.
+A separate thread imports the worker entry of the installed `postext`, with
+the WebAssembly module supplied by that package. Each edited document must
+agree with a fresh native build of that state. Cancellation and a foreground
+edit after another chapter are covered where applicable. Requesting the
+1.x engine must leave the worker on Rust. Skipping an edition fails the run.
+
+The initial consumer has no optional peers. The edit test then copies the
+installed Verovio peer beside the tarballs. Its notation fixture must have
+an engraved system on opening and after undo. Matching empty placeholders
+would make a fresh build and a broken edit look identical.
+
+To rerun one edition against an existing installation use
+`node rust/migration/sandbox/edits.mjs made-jump.en --installed /path/to/node_modules/postext`.
+The source run with `--wasm` also instruments composition calls inside the
+worker. That instrumentation is unavailable through the public package.
+
 ## What is recorded
 
 1.x is recorded at run time in `rust/target/sandbox-engine` (`POSTEXT_SANDBOX_WORK` names another folder) and nothing of
