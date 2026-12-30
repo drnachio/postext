@@ -42,6 +42,14 @@ installed Verovio peer beside the tarballs. Its notation fixture must have
 an engraved system on opening and after undo. Matching empty placeholders
 would make a fresh build and a broken edit look identical.
 
+Pass `--books` last to compare every recorded build with the installed
+worker. Options after it go to `run.mjs`. For example, use
+`node rust/migration/package-check.mjs --all --books --out packed --before previous --keep`.
+The package has no access to the checkout's fallback engine, so a refused
+or stopped layout fails even if the source comparison allows a fallback.
+Use `run.mjs --installed /path/to/node_modules/postext` to test a specific
+installation directly.
+
 To rerun one edition against an existing installation use
 `node rust/migration/sandbox/edits.mjs made-jump.en --installed /path/to/node_modules/postext`.
 The source run with `--wasm` also instruments composition calls inside the

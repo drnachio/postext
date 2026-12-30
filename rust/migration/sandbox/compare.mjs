@@ -1,17 +1,23 @@
 // The recorded builds of a book, laid out by the native engine through the
 // layout worker of the Sandbox.
-//   node compare.mjs EDITION OUT.jsonl.gz WASM [ROUND,…]     (run.mjs calls it)
+//   node compare.mjs EDITION OUT.jsonl.gz TARGET ROUNDS MODE     (run.mjs calls it)
 import {createWriteStream,readFileSync,writeFileSync} from 'node:fs';
 import {createGzip,gunzipSync} from 'node:zlib';
 import {join} from 'node:path';
-import {handle} from './host.mjs';
 import {linesOf} from './document.mjs';
 import {work} from './modules.mjs';
-const [,,edition,out,wasm,rounds]=process.argv;
-const c=JSON.parse(gunzipSync(readFileSync(join(work,'cases',edition,'cases.json.gz')))),wanted=rounds?.split(',');
+const [,,edition,out,target,rounds,mode]=process.argv;
+const c=JSON.parse(gunzipSync(readFileSync(join(work,'cases',edition,'cases.json.gz')))),wanted=rounds?rounds.split(','):null;
 const buffer=file=>{const b=readFileSync(file);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);};
-const began=performance.now(),set=await handle.useEngine('native',{sessionWasm:buffer(wasm)});
-if(set.engine!=='native')throw new Error(set.reason);
+const reference=mode==='installed'?null:(await import('./host.mjs')).handle;
+const began=performance.now();
+const packed=mode==='installed'?await (await import('./installed.mjs')).installed(target):null;
+const handle=packed?.handle??reference;
+if(packed)await packed.fresh();
+else{
+  const set=await handle.useEngine('native',{sessionWasm:buffer(target)});
+  if(set.engine!=='native')throw new Error(set.reason);
+}
 const loadMs=performance.now()-began;
 const zip=createGzip({level:1}),file=createWriteStream(out),known=new Set(),builds=[];zip.pipe(file);
 const say=async text=>{if(!zip.write(text))await new Promise(done=>zip.once('drain',done));};
@@ -46,6 +52,7 @@ for(const [i,b] of c.builds.entries()){
   const {id,markdown}=c.chapters[b.chapter]??{};
   await say(linesOf(b.key,doc,known,b.record?{plan:c.plans[id],continuation:content.continuation,markdown,config:c.rawConfig,resources}:null));
 }
+if(packed)await packed.finish();
 zip.end();await new Promise(done=>file.on('finish',done));
 writeFileSync(out.replace(/\.jsonl\.gz$/,'.times.json'),JSON.stringify({edition,loadMs,peakMB:Math.round(process.resourceUsage().maxRSS/1024),builds}));
 process.exit(0);

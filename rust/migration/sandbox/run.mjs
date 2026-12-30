@@ -3,6 +3,7 @@
 //   pnpm sandbox:engine [EDITION…] [options]
 //     EDITION           kokoro.ja, 'postext-guide.*', 'made-*': all of them if none is named
 //     --wasm FILE       the session module (or POSTEXT_SESSION_WASM)
+//     --installed DIR   replay against the worker and module of an npm installation
 //     --rounds A,B      only the builds of these modes: paginate, book, unpaginated, pdf, epub, html, cover
 //     --out NAME        name of the report (WORK/out/NAME, `last` without one)
 //     --before NAME     compare with that report, and fail only for what became worse
@@ -18,7 +19,8 @@ import {parseArgs} from 'node:util';
 import {coverage,select} from './coverage.mjs';
 import {here,stampOf,work,writeModules} from './modules.mjs';
 const flag={type:'boolean',default:false},text={type:'string'};
-const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,keep:flag,check:flag}});
+const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,installed:text,rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,keep:flag,check:flag}});
+if(ask.installed&&ask.wasm)throw new Error('the installed package already includes its engine');
 if(!Number.isSafeInteger(+ask.jobs)||+ask.jobs<1)throw new Error('--jobs must be a positive integer');
 if(ask.before&&resolve(work,'out',ask.before)===resolve(work,'out',ask.out??'last'))throw new Error('choose a different --out for the new report');
 const json=file=>JSON.parse(readFileSync(file));
@@ -56,20 +58,24 @@ if(ask.check){
   console.log(out.trim(),err);process.exit(code);
 }
 
-const wasm=resolve(process.env.INIT_CWD??'.',ask.wasm??process.env.POSTEXT_SESSION_WASM??join(work,'session.wasm'));
-if(!existsSync(wasm))throw new Error(`no session module at ${wasm}: README.md says how to build it`);
+const target=resolve(process.env.INIT_CWD??'.',ask.installed??ask.wasm??process.env.POSTEXT_SESSION_WASM??join(work,'session.wasm'));
+if(!existsSync(target))throw new Error(`missing engine at ${target}: see README.md`);
 const folder=resolve(work,'out',ask.out??'last');mkdirSync(folder,{recursive:true});
 rmSync(join(folder,'summary.json'),{force:true});
 const known=json(join(here,'known.json')),results=new Map();
 await each(names,async n=>{
   const file=join(folder,n+'.jsonl.gz'),report=join(folder,n+'.json');rmSync(report,{force:true});
-  const laid=await node('compare.mjs',n,file,wasm,...(ask.rounds?[ask.rounds]:[]));
+  const laid=await node('compare.mjs',n,file,target,ask.rounds??'',ask.installed?'installed':'source');
   const seen=laid.code?laid:await python(resolve(work,'cases',n,'ref.jsonl.gz'),file,join(here,'known.json'),report);
   if(!ask.keep)rmSync(file,{force:true});
   if(seen.code){failed++;console.log(`${n}: STOPPED ${seen.err}`);return;}
   const rows=json(report),times=json(file.replace('.jsonl.gz','.times.json'));
   coverage(rows,times.builds,n);
   if(!ask.rounds&&rows.length!==json(infoOf(n)).builds)throw new Error(`${n}: expected ${json(infoOf(n)).builds} builds, got ${rows.length}`);
+  if(ask.installed&&rows.some(r=>r.reason)){
+    failed++;
+    console.log(`${n}: the installed worker must handle every selected build natively`);
+  }
   results.set(n,{rows,times});
   const count=k=>rows.filter(r=>r.verdict===k).length;
   console.log(`${n}: ${rows.length} builds, ${['equal','listed','fallback','refused','stopped','different'].filter(count).map(k=>`${count(k)} ${k}`).join(', ')}`);
@@ -88,7 +94,7 @@ for(const [field,n] of count(taken,r=>r.fields.map(f=>f[0])).slice(0,25)){const 
 
 // An entry of known.json that nothing needs any more has to leave it.
 const used=new Set(rows.flatMap(r=>r.used));
-if(!ask.rounds)for(const kind of ['differences','fallbacks'])known[kind].forEach((k,i)=>{
+if(!ask.rounds)for(const kind of (ask.installed?['differences']:['differences','fallbacks']))known[kind].forEach((k,i)=>{
   if(!used.has(`${kind}/${i}`)&&rows.some(r=>r.verdict!=='refused'&&matchesGlob(r.key,k.builds.replace(/\*$/,'**')))){failed++;console.log(`known.json: nothing needs ${k.builds} ${k.fields??k.reason}`);}});
 let bad=rows.filter(r=>!good.includes(r.verdict)).length;
 if(ask.before){

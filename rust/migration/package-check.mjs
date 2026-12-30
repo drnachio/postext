@@ -1,6 +1,6 @@
 // Pack the built libraries, then consume the actual files outside the
 // monorepo. The installed engine must work with no network or other code.
-//   node rust/migration/package-check.mjs [--all] [--edits]
+//   node rust/migration/package-check.mjs [--all] [--edits] [--books ...sandbox comparison options]
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -81,7 +81,9 @@ try {
   execFileSync(process.execPath, [consumer, join(root, 'packages/postext-cli/fonts/OpenSans-400.ttf')], {
     cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
   });
-  if (process.argv.includes('--edits')) {
+  const books = process.argv.indexOf('--books');
+  const edits = process.argv.includes('--edits');
+  if (edits || books >= 0) {
     // The basic consumer above is deliberately peer-free. The score
     // fixture also requires the optional engraver. Stage its installed
     // files as a real peer, with no symlink back into the workspace.
@@ -90,10 +92,12 @@ try {
     const peer = realpathSync(join(root, 'packages/postext/node_modules/verovio'));
     assert.equal(read(join(peer, 'package.json')).name, 'verovio');
     cpSync(peer, join(work, 'node_modules/verovio'), { recursive: true, errorOnExist: true, force: false });
-    execFileSync(process.execPath, [join(root, 'rust/migration/sandbox/edits.mjs'),
-      '--installed', join(work, 'node_modules/postext')], {
+    const replay = (script, args = []) => execFileSync(process.execPath, [join(root, 'rust/migration/sandbox', script),
+      ...args, '--installed', join(work, 'node_modules/postext')], {
       cwd: root, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
     });
+    if (edits) replay('edits.mjs');
+    if (books >= 0) replay('run.mjs', process.argv.slice(books + 1));
   }
 } finally {
   rmSync(work, { recursive: true, force: true });
