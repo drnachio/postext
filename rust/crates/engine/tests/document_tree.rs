@@ -294,6 +294,38 @@ fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
     assert!(segment(&declared, "Some")["fontString"].as_str().unwrap().contains("Open Sans"));
 }
 
+#[test]
+fn template_keys_ignore_moved_addresses_but_observe_the_ink_in_each_frame() {
+    let source = |one: &str, two: &str, side: &str| {
+        format!(
+            "::::page{{template=t}}\n{one}\n::::\n\n::::page{{template=t}}\n{two}\n\n:::frame{{slot=side}}\n{side}\n:::\n::::\n"
+        )
+    };
+    let keys = |text: String, color: &str| {
+        let config = json!({"pageTemplates":[{"id":"t","frames":[{"name":"main","flow":true},
+            {"name":"side","width":{"value":40,"unit":"mm"},"placement":{"anchor":{"to":"container","edge":"top-right"}}}]}],
+            "bodyText":{"color":color}});
+        let doc = compose(&text, config, json!([])).document_tree();
+        doc["pages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["composed"]["layoutKey"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let original = keys(source("One", "Two", "Aside"), "#333333");
+    assert_eq!(original.len(), 2);
+    let shifted = keys(source("A much longer opening 🌍.", "Two", "Aside"), "#333333");
+    assert_ne!(original[0], shifted[0]);
+    assert_eq!(original[1], shifted[1]);
+    let side = keys(source("One", "Two", "Other"), "#333333");
+    assert_eq!(original[0], side[0]);
+    assert_ne!(original[1], side[1]);
+    let coloured = keys(source("One", "Two", "Aside"), "#770000");
+    assert_ne!(original[0], coloured[0]);
+    assert_ne!(original[1], coloured[1]);
+}
+
 /// A page small enough for a paragraph to cross to the next one.
 fn small() -> Value {
     json!({"locale":"en","page":{"sizePreset":"custom","width":{"value":8,"unit":"cm"},"height":{"value":6,"unit":"cm"}},

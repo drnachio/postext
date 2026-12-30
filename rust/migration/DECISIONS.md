@@ -13848,3 +13848,25 @@ same cuts to the native shaper and the PDF writer.
 The default SDK matching policy keeps its physical face even on a proof
 with missing families. Check both policies in `document_tree.rs` and
 request and rejection of the late faces in `fontFaces.test.ts` (#2448).
+
+## 493. Fingerprint resolved frames for the viewer's paint cache
+
+The canvas can reuse an unchanged template page across two layouts. In a
+native composition its `layoutKey` is computed in Rust over the resolved
+frames and their blocks, including labels, ink, glyph families, positions
+and geometry. Walk the existing interchange values once. Omit source
+addresses that move when an earlier page gains words. Preserve text,
+colours and the attributes that can affect a frame. A placed file or
+resource that could change outside the snapshot prevents reuse.
+
+Include the registered font cuts and their bytes. Compute the identity
+of each immutable cut lazily, once, and discard that identity when the
+font catalogue gives a copy a new family name. A viewer still incorporates
+the paper, page number, running heads, loose notes, see-through layer and
+rendering options. The key is an opaque local cache hint for the same
+engine build, with no stability promise across versions or toolchains.
+
+Exercise source shifts, a new insertion, an independent side frame,
+font aliases and a colour change in the engine tests. The original canvas
+tests cover three pages, the scale, finish and form options, and clearing
+the bitmap (#2474, #2805).

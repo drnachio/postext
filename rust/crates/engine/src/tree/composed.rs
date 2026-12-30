@@ -1,5 +1,6 @@
 //! Pages with a template. Each frame is a box in the order of the design,
 //! followed by what stands in it.
+mod appearance;
 use super::{Record, Sheet, block, ink, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::utf16::Utf16 as _;
@@ -106,6 +107,9 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &block::Na
     let frames = composed.frames.iter().enumerate().map(|(i, f)| frame(sheet, composed, (i, f), &mut blocks, names));
     let frames: Vec<_> = frames.collect();
     out.set("frames", frames);
+    // The viewer adds paper, running heads and loose notes to this key.
+    let layout_key = appearance::key(book.fonts(), &out.0, &blocks);
+    out.some("layoutKey", layout_key);
     // What stands on the page outside its frames: the notes at its foot.
     for (at, f) in page.fragments.iter().enumerate() {
         if block::defined(f).is_none() && !composed.frames.iter().any(|b| b.fragments.contains(&at)) {

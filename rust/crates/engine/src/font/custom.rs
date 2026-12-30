@@ -33,6 +33,8 @@ impl FontLibrary {
             }
             for mut face in stand {
                 face.descriptor.family = name.into();
+                // A copy may have been used by a previous document already.
+                face.ink.take();
                 self.push(face);
             }
         }
@@ -65,6 +67,8 @@ mod tests {
     #[test]
     fn a_family_without_files_is_set_in_its_fallback() {
         let mut fonts = library();
+        let ink = |fonts: &FontLibrary, name| fonts.get(fonts.select(name, 400, false).unwrap()).unwrap().paint_key();
+        let registered = ink(&fonts, "Open");
         let mut told = vec![];
         let config = json!({"customFonts": [
             {"name": "Mine", "redistributable": false, "fallback": "open"},
@@ -78,6 +82,8 @@ mod tests {
         assert_eq!(faces(&fonts, "Upright"), [(false, false), (true, true)]);
         assert_eq!(faces(&fonts, "Open"), [(false, true), (true, true)]);
         assert_eq!(fonts.len(), 6);
+        assert_ne!(ink(&fonts, "Mine"), registered);
+        assert_eq!(ink(&fonts, "Open"), registered);
         assert_eq!(told.len(), 1);
         // Without declarations nothing is copied.
         let (one, mut two) = (library(), FontLibrary::new());

@@ -168,6 +168,8 @@ pub struct FontFace {
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
     space: Arc<OnceLock<Option<f64>>>,
     drawings: Arc<OnceLock<Option<color::Drawings>>>,
+    // Only requested when a consumer keys the pixels of a template.
+    ink: OnceLock<u64>,
     /// The least and the greatest weight it answers for.
     weights: (u16, u16),
     /// The axes of weight and optical size that follow the text.
@@ -315,6 +317,32 @@ impl FontFace {
             prepared: Arc::default(),
             space: Arc::default(),
             drawings: Arc::default(),
+            ink: OnceLock::new(),
+        })
+    }
+
+    /// Identity of the registered file and cut for a local paint cache.
+    pub(crate) fn paint_key(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        *self.ink.get_or_init(|| {
+            let mut ink = DefaultHasher::new();
+            let d = &self.descriptor;
+            d.family.hash(&mut ink);
+            ink.write_u16(d.weight);
+            ink.write_u8(d.italic.into());
+            ink.write_u32(d.index);
+            ink.write_u64(d.axes.len() as u64);
+            for (tag, number) in &d.axes {
+                ink.write(tag);
+                ink.write_u32(number.to_bits());
+            }
+            ink.write_u64(d.ranges.len() as u64);
+            for &(start, end) in d.ranges.iter() {
+                ink.write_u32(start);
+                ink.write_u32(end);
+            }
+            ink.write(&self.bytes);
+            ink.finish()
         })
     }
 
