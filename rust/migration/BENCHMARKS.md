@@ -5,6 +5,43 @@ correctness checks. Times below are wall milliseconds unless marked otherwise.
 A host using the N-API accelerator still runs TypeScript. At the reference revision
 there is no standalone Rust application path to benchmark.
 
+## Installed command on 30 December 2026
+
+The published Apple silicon 1.149.1 executable and the Rust command at
+`364bebbec9` ran offline on the same *Señales* folder on an Apple M4
+(10 cores, 32 GiB, macOS 27.3.1, Rust 1.99.0). Both identify as 1.149.1
+in this development checkout. The release builder used thin LTO, one
+code generation unit and stripped symbols. The executable sizes were
+206,263,170 and 40,808,096 bytes respectively.
+
+```sh
+node packages/postext-cli/scripts/build-bin.mjs --current
+python3 rust/migration/measure-command.py "$HOME/.cache/postext/bin/1.149.1/postext" \
+  packages/postext-cli/bin/postext-macos-arm64 apps/web/public/presets/senales \
+  --runs 31 > timings.json
+```
+
+Each sample starts a new process. The script warms each command once,
+then alternates which executable runs first. Elapsed time includes process
+startup and writing the output. Memory is the median of peak resident sizes
+from `wait4`. With 31 samples the nearest-rank p99 is the slowest run.
+
+| Command | Executable | p50 ms | p95 ms | p99 ms | Peak MiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `--version` | 1.x | 15.08 | 22.83 | 38.16 | 29.80 |
+| `--version` | Rust | 4.07 | 7.87 | 49.16 | 2.33 |
+| `check` | 1.x | 385.79 | 782.50 | 1015.81 | 289.94 |
+| `check` | Rust | 49.25 | 74.09 | 100.58 | 54.73 |
+| `pdf` | 1.x | 633.17 | 817.03 | 850.36 | 410.75 |
+| `pdf` | Rust | 93.62 | 105.63 | 107.91 | 88.08 |
+
+Both checks returned 56 pages, line digest `806a9ffec83aa8ba` and
+placement digest `166308d25d4b2197` on every run. Both PDFs had 56 pages.
+The native PDF was larger (8,859,139 bytes against a median of 8,365,875).
+Layout digests alone do not measure writer fidelity. These observations
+describe one book and machine. They say nothing about browser startup,
+interactive editing or sustained throughput on other workloads.
+
 ## Reproduce the reference
 
 Use the engine and packages at 658012a7a (1.149.1) with the harness in this directory.
