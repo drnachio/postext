@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { forgetMeasuredFaces, noteMeasuredFace } from 'postext/shaping';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { fixedCells } from '../__tests__/fixtures/measurement.js';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { buildDocument, createMeasurementCache, resolveDebugConfig } from 'postext';
 import type { PostextConfig, PostextContent, Resource, VDTDocument } from 'postext';
 import { layOutBookChain } from './chain.js';
@@ -38,12 +37,8 @@ class StubCtx {
 type Fixture = (locale: 'es' | 'en') => { markdown: string; config: PostextConfig; resources: Resource[] };
 let config: PostextConfig;
 let resources: Resource[];
-afterAll(() => forgetMeasuredFaces(['EB Garamond']));
+fixedCells(160);
 beforeAll(async () => {
-  // At 10.5pt and 300dpi this face gives the native shaper the same
-  // seven-pixel cell as StubCtx. No browser font metrics are used.
-  const font = new URL('../../../postext/src/__tests__/fixtures/measurement/Unit160.ttf', import.meta.url);
-  noteMeasuredFace('EB Garamond', 400, 'normal', readFileSync(font));
   const { page8Fixture } = (await import(/* @vite-ignore */ new URL('../../../postext/src/__tests__/composed/fixtures/page8.ts', import.meta.url).href)) as { page8Fixture: Fixture };
   const fixture = page8Fixture('es');
   const mm = (value: number) => ({ value, unit: 'mm' as const });

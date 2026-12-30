@@ -4,6 +4,7 @@
 // on the page (declared box, arrows to the laid one, numbered badges) and
 // the Design mode's badges (auto, minimum, maximum, pin).
 
+import { fixedCells } from '../../__tests__/fixtures/measurement.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildDocument, createMeasurementCache } from 'postext';
 import type { PostextConfig, Resource, VDTDocument, VDTFrame, VDTPage } from 'postext';
@@ -13,6 +14,7 @@ import { reflowMarksFor, turnAbout } from './reflowMarks.js';
 import { designBadgesFor } from './designBadges.js';
 
 // Every glyph the same width: the layout is the same on every machine.
+fixedCells(160);
 (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = class {
   getContext() {
     return { font: '', measureText: (s: string) => ({ width: s.length * 7 }) };

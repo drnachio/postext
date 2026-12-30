@@ -1,3 +1,4 @@
+import { fixedCells } from '../../../__tests__/fixtures/measurement.js';
 import { describe, expect, it } from 'vitest';
 import { buildDocument } from 'postext';
 import type { PostextConfig, VDTDocument } from 'postext';
@@ -10,6 +11,7 @@ class StubCtx {
     return { width: s.length * 7 };
   }
 }
+fixedCells(210);
 (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = class {
   getContext(): StubCtx { return new StubCtx(); }
 };

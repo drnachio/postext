@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CustomFontFamily } from 'postext';
+import { packagedLayoutId } from 'postext/worker';
 import { configureLayoutEngine } from '../worker/layoutEngine.js';
 import type { CompiledBook } from './compileBook.js';
 import type { CompileReply, CompileRequestMessage } from './compileProtocol.js';
@@ -91,8 +92,18 @@ describe('answerCompileAsk', () => {
 describe('the compile store', () => {
   it('compiles one book at a time and says where it stands', async () => {
     let finish: (b: CompiledBook) => void = () => {};
-    store.setCompileRunner((_r, { onProgress }) => new Promise((resolve) => { onProgress({ phase: 'paginate', done: 0, total: 2 }); finish = resolve; }));
+    const started = new Promise<void>((ready) => {
+      store.setCompileRunner((_r, { onProgress }) => new Promise((resolve) => {
+        onProgress({ phase: 'paginate', done: 0, total: 2 });
+        finish = resolve;
+        ready();
+      }));
+    });
     const first = store.startCompile(request, 'Second book');
+    // Loading the packaged module is asynchronous. The job must already
+    // be reserved while the worker is preparing to report progress.
+    expect(store.compileState().job?.projectId).toBe('p2');
+    await started;
     expect(store.compileState().job).toMatchObject({ projectId: 'p2', name: 'Second book', format: 'pdf', progress: { phase: 'paginate' } });
     await expect(store.startCompile({ ...request, projectId: 'p3' }, 'Third')).rejects.toThrow(/being compiled/);
     finish(book);
@@ -132,9 +143,19 @@ describe('the compile store', () => {
       await store.startCompile(request, 'B');
       return (runner.mock.lastCall as unknown as [{ engine?: unknown }])[0].engine;
     };
-    expect(await sent()).toBeUndefined();
-    configureLayoutEngine({ engine: 'native' });
-    expect(await sent()).toMatchObject({ engine: 'typescript', reason: expect.stringMatching(/sessionWasmUrl/) });
-    configureLayoutEngine();
+    try {
+      if (packagedLayoutId) {
+        const first = await sent();
+        expect(first).toMatchObject({ engine: 'native', id: packagedLayoutId, module: expect.any(WebAssembly.Module) });
+        configureLayoutEngine({ engine: 'typescript' });
+        expect(await sent()).toBe(first);
+      } else {
+        expect(await sent()).toBeUndefined();
+        configureLayoutEngine({ engine: 'native' });
+        expect(await sent()).toMatchObject({ engine: 'typescript', reason: expect.stringMatching(/sessionWasmUrl/) });
+      }
+    } finally {
+      configureLayoutEngine();
+    }
   });
 });

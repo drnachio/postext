@@ -148,7 +148,15 @@ describe('compileBook (#1526)', () => {
     const { host: h } = host();
     expect(await compileBook({ ...request, format: 'html' }, h)).not.toHaveProperty('engineFallbacks');
     const out = await compileBook({ ...request, format: 'html', engine: { engine: 'typescript', reason: 'HTTP 404' } }, h);
-    expect(out.engineFallbacks).toEqual([{ part: 'session', reason: 'HTTP 404' }]);
+    const { packagedLayoutId } = await import('postext/worker');
+    if (packagedLayoutId) {
+      // A stale page asking for a reference build cannot switch the installed worker.
+      const { layoutEngine } = await import('../worker/layoutEngine.js');
+      expect(layoutEngine()).toMatchObject({ engine: 'native', id: packagedLayoutId });
+      expect(out).not.toHaveProperty('engineFallbacks');
+    } else {
+      expect(out.engineFallbacks).toEqual([{ part: 'session', reason: 'HTTP 404' }]);
+    }
     // The first version falls back, the second does not.
     const conditions = { axes: { audience: { values: ['student', 'teacher'] } }, variants: { student: { audience: 'student' }, teacher: { audience: 'teacher' } }, active: 'teacher' };
     record.current = { ...book(), editions: undefined, config: { locale: 'es', conditions } };

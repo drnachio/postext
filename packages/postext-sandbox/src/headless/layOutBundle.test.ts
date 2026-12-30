@@ -66,6 +66,9 @@ class StubCtx {
 };
 
 import { layOutBundle } from './layOutBundle.js';
+import { fixedCells } from '../__tests__/fixtures/measurement.js';
+
+fixedCells(210, 'House Serif', [400, 700]);
 
 /** A worker handle that lays out with the engine on this thread. */
 function engineHandle() {
@@ -186,7 +189,14 @@ describe('layOutBundle (#736)', () => {
   it('says when the native engine was asked for and could not be used (#2805)', async () => {
     const { handle } = engineHandle();
     const out = await layOutBundle(await bundle(), { locale: 'en', handle, engine: 'native' });
-    expect(out.engineReason).toMatch(/sessionWasmUrl/);
+    const { packagedLayoutId } = await import('postext/worker');
+    if (packagedLayoutId) {
+      const { layoutEngine } = await import('../worker/layoutEngine.js');
+      expect(out.engineReason).toBeUndefined();
+      expect(layoutEngine()).toMatchObject({ engine: 'native', id: packagedLayoutId, module: expect.any(WebAssembly.Module) });
+    } else {
+      expect(out.engineReason).toMatch(/sessionWasmUrl/);
+    }
     expect((await layOutBundle(await bundle(), { locale: 'en', handle })).engineReason).toBeUndefined();
   });
 });

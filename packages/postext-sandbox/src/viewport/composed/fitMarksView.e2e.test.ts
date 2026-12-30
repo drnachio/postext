@@ -4,6 +4,7 @@
 // (All, Problems only, None) over the book's `debug.fitMarks`, the scale
 // threshold, the choice kept across a reload, and the layout untouched.
 
+import { fixedCells } from '../../__tests__/fixtures/measurement.js';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildDocument, createMeasurementCache } from 'postext';
 import type { PostextConfig, Resource, VDTDocument, VDTFrame, VDTPage } from 'postext';
@@ -11,6 +12,7 @@ import { configKeyOf } from '../../book/layoutKeys.js';
 import { fitMarksFor } from './fitMarks.js';
 import { fitMarksChoiceNow, fitMarksViewOf, nextFitMarksMode, resetFitMarksView, setFitMarksChoice } from './fitMarksView.js';
 
+fixedCells(160);
 (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = class {
   getContext() {
     return { font: '', measureText: (s: string) => ({ width: s.length * 7 }) };
