@@ -9,6 +9,7 @@ import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
 import { renderScore } from '../music/engine.js';
 import { contentHasScore, type ScoreFormat, type ScoreRenderOptions } from '../music/types.js';
 import type { FontFaceLike } from '../fonts/faces.js';
+import { knownConfigFingerprint, validateConfigCache } from '../pipeline/config.js';
 import { chapterRuns } from '../pipeline/build/bookChapters.js';
 import { layOutChapterRuns } from '../pipeline/build/chapterRuns.js';
 import { SessionError, type FontOptions, type NativeSession, type SessionLibrary } from '../session/index.js';
@@ -81,10 +82,6 @@ export function textEdit(before: string, after: string): { start: number; end: n
 const isHigh = (unit: number): boolean => unit >= 0xd800 && unit < 0xdc00;
 const isLow = (unit: number): boolean => unit >= 0xdc00 && unit < 0xe000;
 
-function same(a: unknown, b: unknown): boolean {
-  return a === b || JSON.stringify(a) === JSON.stringify(b);
-}
-
 /** A score that waits for its notes, as the session describes it. */
 interface WantedScore {
   format: ScoreFormat;
@@ -113,23 +110,31 @@ function engraved(score: WantedScore): object[] {
 
 const encoder = new TextEncoder();
 
-/** The manifest of a chapter, up to its start. Two chapters of a book
- *  share this text, and with it what the engine read from it. */
-const donor = (i: number) => `chapters/jump-${i}.md`;
-let written: { donors: number; config: PostextConfig | undefined; resources: PostextContent['resources']; text: string } | undefined;
+// Hold the input values read by Rust, independently of the caller's
+// mutable content and settings. The Rust session owns the measurements.
+// Never keep an old manifest (or its resources) alive across sessions.
+interface ReadInput {
+  markdown: string;
+  editing: boolean;
+  incoming: boolean;
+  metadata: string | undefined;
+  config: string;
+  resources: PostextContent['resources'];
+  files: string;
+  start: string | undefined;
+  book: string | undefined;
+}
 
-function manifestOf(content: PostextContent, config: PostextConfig | undefined): string {
+const donor = (i: number) => `chapters/jump-${i}.md`;
+
+function manifestOf(content: PostextContent, config: PostextConfig | undefined, input: ReadInput): string {
   const donors = content.continuation?.jumps?.length ?? 0;
-  if (!written || written.donors !== donors || written.config !== config || written.resources !== content.resources) {
-    const text = JSON.stringify({
-      id: 'document', name: 'Document', version: 2, locale: documentLanguageOf(config) ?? 'en', configVersion: CONFIG_VERSION,
-      chapters: [{ file: CHAPTER, title: '' }, ...Array.from({ length: donors }, (_, i) => ({ file: donor(i), title: '' }))],
-      config: config ?? {}, resources: content.resources ?? [],
-    }).slice(0, -1);
-    written = { donors, config, resources: content.resources, text };
-  }
   const start = donors ? { ...content.continuation, jumps: undefined } : content.continuation;
-  return `${written.text}${start ? `,"start":${JSON.stringify(start)}` : ''}}`;
+  const text = JSON.stringify({
+    id: 'document', name: 'Document', version: 2, locale: documentLanguageOf(config) ?? 'en', configVersion: CONFIG_VERSION,
+    chapters: [{ file: CHAPTER, title: '' }, ...Array.from({ length: donors }, (_, i) => ({ file: donor(i), title: '' }))],
+  }).slice(0, -1);
+  return `${text},"config":${input.config},"resources":${input.files}${start ? `,"start":${JSON.stringify(start)}` : ''}}`;
 }
 
 /** One document at a time in a native session, with its fonts. Close it
@@ -147,7 +152,7 @@ export class NativeLayout {
   get reflow(): NativeBuild['reflow'] { return this.#reflow; }
   /** Exact logical block when Rust replaced an isolated paragraph. */
   get changedBlock(): number | undefined { return this.#reflow === 'paragraph' ? this.#changedBlock : undefined; }
-  #held: { content: PostextContent; config: PostextConfig | undefined; start: string | undefined; book: string | undefined } | undefined;
+  #held: ReadInput | undefined;
 
   /** The revision of the last reading of the tree with its changes. */
   #read: number | undefined;
@@ -187,17 +192,28 @@ export class NativeLayout {
     const held = this.#held;
     // Of a build that does not end nothing is held.
     this.#held = undefined;
+    validateConfigCache(config);
+    const input: ReadInput = {
+      markdown: content.markdown, editing: !!content.editing, incoming: !!content.continuation?.jumps?.length,
+      config: (config && knownConfigFingerprint(config)) ?? JSON.stringify(config ?? {}),
+      metadata: content.metadata && JSON.stringify(content.metadata),
+      // A tape has a fixed resource set during typing. Standalone cache
+      // callers can edit a resource in place between measurements.
+      resources: content.resources,
+      files: options.changes && held && held.resources === content.resources ? held.files : JSON.stringify(content.resources ?? []),
+      start: content.continuation && JSON.stringify(content.continuation),
+      book: bookContextOf(content, config),
+    };
     let reflow: NativeBuild['reflow'];
-    if (held && !held.content.continuation?.jumps?.length && !content.continuation?.jumps?.length
-      && !!held.content.editing === !!content.editing && same(held.config, config)
-      && same(held.content.resources, content.resources) && same(held.content.metadata, content.metadata)) {
-      reflow = this.#edit(held.content.markdown, content.markdown);
+    if (held && !held.incoming && !input.incoming && held.editing === input.editing
+      && held.config === input.config && held.files === input.files && held.metadata === input.metadata) {
+      reflow = this.#edit(held.markdown, input.markdown);
+      if (reflow !== undefined && (held.start !== input.start || held.book !== input.book)) {
+        reflow = this.#place(content, input.book, reflow);
+      }
     }
-    const start = content.continuation && JSON.stringify(content.continuation);
-    const book = bookContextOf(content, config);
-    if (reflow !== undefined && (held!.start !== start || held!.book !== book)) reflow = this.#place(content, book, reflow);
     if (reflow === undefined) {
-      this.#open(content, config, book);
+      this.#open(content, config, input);
       this.#session.compose();
       this.#faces = this.#registered;
       if (this.#defaults) {
@@ -211,7 +227,7 @@ export class NativeLayout {
       }
     }
     if (contentHasScore(content)) this.#engrave();
-    this.#held = { content, config, start, book };
+    this.#held = input;
     const missing = this.#session.diagnostics().flatMap((d) => {
       const family = d.code === 'font-substitution' ? d.details?.family : undefined;
       return typeof family === 'string' ? [family] : [];
@@ -317,7 +333,8 @@ export class NativeLayout {
     }
   }
 
-  #open(content: PostextContent, config: PostextConfig | undefined, book: string | undefined): void {
+  #open(content: PostextContent, config: PostextConfig | undefined, input: ReadInput): void {
+    const { book } = input;
     if (this.#defaults && !layoutAbilities(this.#library, this.#session).bundledFallbacks) {
       throw new Error('the module does not support bundled font fallbacks');
     }
@@ -328,7 +345,7 @@ export class NativeLayout {
     this.#leave();
     this.#session.openProject(
       [
-        ['preset.json', encoder.encode(manifestOf(content, config))],
+        ['preset.json', encoder.encode(manifestOf(content, config, input))],
         [CHAPTER, encoder.encode(content.markdown)],
         ...(content.continuation?.jumps ?? []).map((j, i) => {
           if (!j.native) throw new Error('the incoming story has no source fence');

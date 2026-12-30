@@ -75,6 +75,7 @@ const FEATURES: &[&str] = &[
     "musicScores",
     "diagramPreview",
     "printedExerciseStyles",
+    "citedNames",
     "formatCsl",
     "wordListBreaks",
     "hyphenate",
@@ -471,6 +472,16 @@ impl Host {
             #[cfg(not(feature = "publication"))]
             "export" | "exportDiagnostics" | "companion" | "companions" => {
                 Err(Error::Unsupported("session built without publication".into()))
+            }
+            "citedNames" => {
+                let names: std::collections::BTreeSet<_> = view(session)?
+                    .citations()
+                    .into_iter()
+                    .flat_map(|e| e.context().references().names())
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                Ok(Reply::json(json!(names)))
             }
             "printedExerciseStyles" => Ok(Reply::json(json!({"styles":view(session)?.printed_exercise_styles()}))),
             "documentTree" | "pageTree" | "treeChanges" => {

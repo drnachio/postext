@@ -119,6 +119,8 @@ export interface Capabilities {
   diagramPreview?: boolean;
   /** Return printed exercise style ids in the order selected by layout. */
   printedExerciseStyles?: boolean;
+  /** Read family and literal names from the current edition. */
+  citedNames?: boolean;
   /** Boundary offsets within Thai, Lao, Khmer and Myanmar words. */
   wordListBreaks?: boolean;
   /** Standalone dictionary queries, independent of any open document. */

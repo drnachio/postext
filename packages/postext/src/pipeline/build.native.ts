@@ -3,6 +3,9 @@
 import type { PostextContent, PostextConfig } from '../types.js';
 import type { MeasurementCache } from '../measure/index.js';
 import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
+import { setMeasureDpi } from '../shaping/fontFileMeasure.js';
+import { configureHyphenation } from './build/measureContext.js';
+import { setHyphenationRules } from '../hyphenation/hyphenate.js';
 import { compose } from './nativeDesk.js';
 import { presentTag } from '../hyphenation/locale.js';
 import type { VDTDocument } from '../vdt.js';
@@ -25,11 +28,14 @@ function cancel(options?: BuildDocumentOptions): void {
 }
 
 export function buildDocument(
-  content: PostextContent, config?: PostextConfig, _cache?: MeasurementCache, options?: BuildDocumentOptions,
+  content: PostextContent, config?: PostextConfig, cache?: MeasurementCache, options?: BuildDocumentOptions,
 ): VDTDocument {
   cancel(options);
   const start = performance.now();
-  const { doc } = compose(content, config, options?.tapes);
+  const { doc, names } = compose(content, config, options?.tapes, cache);
+  setMeasureDpi(doc.config.page.dpi);
+  const rules = configureHyphenation(doc.config);
+  if (names?.length) setHyphenationRules({ ...rules, names });
   const pages = doc.pages.length;
   const blocks = doc.blocks.length;
   options?.onPass?.({ pass: 1, tocRound: 0, ms: performance.now() - start, pages });

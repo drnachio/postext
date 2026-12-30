@@ -14000,3 +14000,34 @@ reference API. A subsequent call can reuse those pages while publishing
 a different language. Test this in the parallel bundle, the isolated
 package and the PDF catalog and XMP, with independent choices for the
 shaping language and the hyphenation dictionary.
+
+## 501. One foreground layout for measurements and editing
+
+Passing a 1.x `MeasurementCache` to `buildDocument` should avoid a new
+composition when the settings and most of the text stay the same. In the
+web engine use its identity to keep the last Rust session. Do not copy
+measured paragraphs to the JavaScript block map. The session, face
+revision and measurement generation determine whether to keep the work.
+A different cache or a changed face discards it. An explicit editor tape
+takes priority, so a background build cannot replace the edited chapter.
+Keep at most one session between builds. Return fresh pages to a cache
+caller, even if the caller changed a previously returned page. Only
+explicit tapes share pages across results.
+
+Keep the prior Markdown and configuration as values so a caller can reuse
+and mutate an input object. Use the existing configuration fingerprint.
+Read resource descriptions once per ordinary build. During a tape edit
+the same list means the same assets. Discard these values with the layout
+instead of retaining a global manifest. Host resources and fonts remain
+under the host's control.
+
+The public dictionary, exceptions, author names and hyphenation limits
+follow the last completed build. Keep paragraph-local settings scoped to
+that build. Query the edition for the names when the book keeps them
+whole, including authors read from front matter. Leave both the layout
+and the host's independent language session available.
+
+Test the reference block keys in a checkout and observe actual session
+edits, document opens and invalidation on the WASM adapter. Also test
+mutation and the public language queries outside the checkout. Compare
+fresh, cache and tape calls with `node rust/migration/measure-build-cache.mjs`.

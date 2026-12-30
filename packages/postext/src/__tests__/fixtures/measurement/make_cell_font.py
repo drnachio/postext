@@ -11,7 +11,7 @@ def build(width, units=1000):
     font = FontBuilder(units, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
-    characters = {n: "space" if n == 32 else "cell" for n in range(32, 256 if width in (160, 500, 700, 800, 875, 1000) else 127)}
+    characters = {n: "space" if n == 32 else "cell" for n in range(32, 256 if width in (160, 500, 672, 700, 768, 800, 875, 1000) else 127)}
     if width == 500:
         characters.update({n: "cell" for n in range(0x600, 0x700)})
     if width in (700, 800, 875, 1000):
@@ -97,6 +97,9 @@ if __name__ == "__main__":
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi
     build(1120, 1024)  # 6.4pt footnotes at 72dpi
+    build(672, 1024)  # 7px at 8pt, 96dpi
+    build(768, 1024)  # 8px at 8pt, 96dpi
+    build(240)  # 8px at 8pt, 300dpi
     build(500)  # half-em Latin and Arabic advances in reflowable EPUB tests
     for advance in (700, 800, 875, 1000):  # IDML 10pt/8pt normal and bold at 72dpi
         build(advance)

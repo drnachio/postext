@@ -10,10 +10,12 @@ export default defineConfig({
       find: /^(?:\.\.\/)+hyphenation\/hyphenate\.js$/,
       replacement: fileURLToPath(new URL('./src/hyphenation/hyphenate.native.ts', import.meta.url)),
     }, {
-      find: '../session/language.js',
-      replacement: fileURLToPath(new URL('./scripts/packaged-language.mjs', import.meta.url)),
+      // These tests call the private rule getters and the public build
+      // together. Load both adapters in the same JS module graph.
+      find: /^\.\.\/\.\.\/pipeline\/(?:build|index)\.js$/,
+      replacement: fileURLToPath(new URL('./src/pipeline/build.native.ts', import.meta.url)),
     }, {
-      find: /^(?:\.\.\/){2,3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)\.js$/,
+      find: /^(?:(?:\.\.\/){3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)|(?:\.\.\/){2}bundle\/index)\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
     }],
   },

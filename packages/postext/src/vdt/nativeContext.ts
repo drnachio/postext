@@ -20,7 +20,7 @@ import type { NativeSession } from '../session/index.js';
 import { dimensionToPx } from '../units.js';
 import { chapterRuns } from '../pipeline/build/bookChapters.js';
 import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
-import { resolveAllConfig, validateConfigCache } from '../pipeline/config.js';
+import { resolveAllConfig } from '../pipeline/config.js';
 import { withSectionBreakStyle } from '../pipeline/text/sectionBreaks.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { ResolvedConfig } from './document.js';
@@ -97,7 +97,6 @@ const exercised = new WeakMap<ResolvedConfig, { key: string; config: ResolvedCon
  *  section breaks bring. The same object while they read the same. */
 export function documentSettings(session: NativeSession, content: PostextContent, config: PostextConfig | undefined): ResolvedConfig {
   const { markdown, continuation, chapters } = content;
-  validateConfigCache(config);
   if (!config) return settingsWith(session, content, config);
   const own = numberingConfigOf(config, markdown, content.metadata, continuation);
   const style = own.chapterStyles?.length && chapters?.length ? chapterRuns(markdown, chapters, own, continuation)[0]?.style : undefined;

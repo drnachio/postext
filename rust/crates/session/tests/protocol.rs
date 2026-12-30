@@ -102,6 +102,20 @@ fn language_queries_accept_the_original_utf8_and_return_utf16_breaks_without_ope
 }
 
 #[test]
+fn the_current_editions_names_are_available_to_other_text_measurements() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["citedNames"], true);
+    let work = b"---\nreferences:\n  - id: grid\n    type: book\n    title: The grid\n    author:\n      - family: Lupton\n      - literal: Bauhaus Archiv\n    editor:\n      - family: Lupton\n---\n\nLook it up [@grid].";
+    for (md, names) in [(work.as_slice(), json!(["Bauhaus Archiv", "Lupton"])), (b"Other book.", json!([]))] {
+        json(&mut h, json!({"op":"open","config":{"citations":{"hyphenateNames":false}}}), md);
+        json(&mut h, json!({"op":"compose"}), &[]);
+        assert_eq!(json(&mut h, json!({"op":"citedNames"}), &[]), names);
+        json(&mut h, json!({"op":"closeDocument"}), &[]);
+    }
+}
+
+#[test]
 fn the_viewer_can_read_the_used_exercise_styles_without_laying_out_the_grids_again() {
     let mut h = Host::default();
     json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);

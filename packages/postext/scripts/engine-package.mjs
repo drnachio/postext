@@ -95,7 +95,7 @@ async function inventory() {
     const capabilities = session.capabilities();
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
-    if (!capabilities.wordListBreaks || !capabilities.hyphenate) throw new Error('missing language queries');
+    if (!capabilities.wordListBreaks || !capabilities.hyphenate || !capabilities.citedNames) throw new Error('missing language queries');
     session.bundledFonts();
     session.open('# In process\n\nOne paragraph.');
     if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');

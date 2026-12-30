@@ -250,7 +250,7 @@ impl References {
     }
     /// Family names and unparsed names of all the people of these works.
     #[cfg(feature = "csl")]
-    pub(crate) fn names(&self) -> impl Iterator<Item = &str> {
+    pub fn names(&self) -> impl Iterator<Item = &str> {
         let fields = self.items.iter().filter_map(Value::as_object).flat_map(|item| item.values());
         fields
             .filter_map(Value::as_array)

@@ -116,6 +116,10 @@ export class NativeSession {
   }
 
   capabilities() { return this.request<Capabilities>('capabilities'); }
+  /** Family and literal names in the current edition's reference data. */
+  citedNames() {
+    return this.request<string[]>('citedNames');
+  }
   /** Printed styles in first-use order, [] for a solutions directive alone,
    *  or null when the viewer needs no additional exercise styles. */
   printedExerciseStyles() {

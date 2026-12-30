@@ -1,4 +1,7 @@
-import { describe, it, expect, afterEach, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
+import { referenceCheckpoints } from '../../pipeline/build.js';
+import { NativeSession } from '../../session/index.js';
+import { clearMeasurementCache } from '../../measure/font.js';
 import { buildDocument } from '../../pipeline/index.js';
 import { createMeasurementCache } from '../../measure/index.js';
 import { measureRichBlock } from '../../measure/rich.js';
@@ -206,7 +209,45 @@ describe('the rule set and the measurement cache (#699)', () => {
     expect(getHyphenationRulesKey()).toBe('');
   });
 
-  it('a document that sets none of the three keeps its cache keys', () => {
+  it('distinguishes plain and ruled measurements in the active cache', () => {
+    if (!referenceCheckpoints) {
+      // The installed engine holds the paragraph in the Rust session.
+      // Observe actual edits and reopens rather than inventing JS keys.
+      const edit = vi.spyOn(NativeSession.prototype, 'edit');
+      const open = vi.spyOn(NativeSession.prototype, 'openProject');
+      try {
+        const cache = createMeasurementCache();
+        const content = { markdown: SENTENCE };
+        const settings = config(200);
+        const first = buildDocument(content, settings, cache);
+        expect(getHyphenationRulesKey()).toBe('');
+        expect(open).toHaveBeenCalledTimes(1);
+        linesOf(first)[0]!.text = 'Changed by the caller';
+        const second = buildDocument(content, settings, cache);
+        expect(linesOf(second)[0]!.text).toMatch(/^The table/);
+        expect(open).toHaveBeenCalledTimes(1);
+        content.markdown += ' More.';
+        buildDocument(content, settings, cache);
+        expect(edit).toHaveBeenCalledTimes(1);
+        expect(open).toHaveBeenCalledTimes(1);
+
+        settings.bodyText!.hyphenation!.capitalized = false;
+        buildDocument(content, settings, cache);
+        expect(getHyphenationRulesKey()).not.toBe('');
+        expect(open).toHaveBeenCalledTimes(2);
+        clearMeasurementCache();
+        buildDocument(content, settings, cache);
+        expect(open).toHaveBeenCalledTimes(3);
+        buildDocument(content, settings, createMeasurementCache());
+        expect(open).toHaveBeenCalledTimes(4);
+        expect(cache._blocks.size).toBe(0);
+      } finally {
+        open.mockRestore();
+        edit.mockRestore();
+      }
+      return;
+    }
+    // The checkout's reference caches by text and optional rule key.
     const cache = createMeasurementCache();
     buildDocument({ markdown: SENTENCE }, config(200), cache);
     const keys = [...(cache as unknown as { _blocks: Map<string, unknown> })._blocks.keys()];

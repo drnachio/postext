@@ -23,7 +23,6 @@ export const FIXED = {
   // Constants and what the setup works out once.
   'pass/floats/citationPull.ts:CROP_SHARES': 'a constant',
   'pass.ts:trackingLadder': 'filled before the first block',
-  'pass.ts:hyphenationRules': 'read from the configuration',
   'pass/setup/pageSetup.ts:physicalFrames': 'the page geometry',
   'pass/setup/pageSetup.ts:verticalFrames': 'the page geometry',
   'pass/setup/contentSetup.ts:resourceIds': 'filled by the setup',

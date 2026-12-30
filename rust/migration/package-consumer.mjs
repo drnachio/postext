@@ -76,6 +76,28 @@ if (!isMainThread) {
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
   {
+    // Reuse measurements without sharing the caller's mutable pages.
+    const { createMeasurementCache, clearMeasurementCache } = await import('postext');
+    const cache = createMeasurementCache();
+    const text = { markdown: 'A short sentence with a few words. '.repeat(8).trim() };
+    const settings = { bodyText: { fontSize: { value: 9, unit: 'pt' } } };
+    const measured = () => buildDocument(text, settings, cache);
+    const first = measured();
+    const expected = lines(first);
+    first.blocks[0].lines[0].text = 'overwritten';
+    assert.deepEqual(lines(measured()), expected);
+    text.markdown += ' An edit.';
+    const edited = lines(measured());
+    assert.notDeepEqual(edited, expected);
+    assert.deepEqual(edited, lines(buildDocument(text, settings)));
+    settings.bodyText.fontSize.value = 16;
+    const larger = lines(measured());
+    assert.notDeepEqual(larger, edited);
+    assert.deepEqual(larger, lines(buildDocument(text, structuredClone(settings))));
+    clearMeasurementCache();
+    assert.deepEqual(lines(measured()), larger);
+  }
+  {
     const { loadWordLists, wordListBreaks, wordListNotices } = await import('postext');
     await loadWordLists();
     assert.deepEqual(wordListBreaks('📖ทุกๆคน។ພາສາລາວ'), [6, 9, 13]);
@@ -90,6 +112,25 @@ if (!isMainThread) {
       assert.ok(hyphenationLanguageLimits(locale).leftMin > 0);
       assert.equal(hyphenateByDictionary(passage, locale).replaceAll('\u00ad', ''), passage);
     }
+    // Standalone measurements follow the last document, including a
+    // left-aligned one and an edition that clears the previous rules.
+    const sample = { markdown: 'Hola.' };
+    buildDocument(sample, { locale: 'en-us' });
+    assert.equal(hyphenateText('puerta'), 'puerta');
+    buildDocument(sample, { locale: 'es', bodyText: { textAlign: 'left' } });
+    assert.equal(hyphenateText('puerta'), 'puer\u00adta');
+    buildDocument(sample, { locale: 'es', bodyText: { hyphenation: { exceptions: ['puerta'] } } });
+    assert.equal(hyphenateText('puerta'), 'puerta');
+    buildDocument(sample, { locale: 'es' });
+    assert.equal(hyphenateText('puerta'), 'puer\u00adta');
+    buildDocument(sample, { locale: 'en-us' });
+    const references = '---\nreferences:\n  - id: grid\n    type: book\n    title: The grid\n    author:\n      - family: Lupton\n---\n\nLook it up [@grid].';
+    const name = hyphenateText('Lupton');
+    assert.match(name, /\u00ad/);
+    buildDocument({ markdown: references }, { locale: 'en-us', citations: { hyphenateNames: false } });
+    assert.equal(hyphenateText('Lupton'), 'Lupton');
+    buildDocument(sample, { locale: 'en-us' });
+    assert.equal(hyphenateText('Lupton'), name);
     const original = hyphenateByDictionary('extraordinary', 'en-us');
     assert.ok(original.includes('\u00ad'));
     setHyphenationRules({ exceptions: ['extraordinary'] });

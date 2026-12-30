@@ -168,6 +168,15 @@ startup that function may return provisional `Intl.Segmenter` boundaries.
 The returned positions are UTF-16 offsets. Dictionary overrides on the
 standalone API do not affect a retained document session.
 
+After a build, standalone hyphenation uses that document's dictionary,
+exceptions and limits. To reuse layout while returning independent pages,
+pass the same `createMeasurementCache()` result as the third argument of
+`buildDocument`. Call `clearMeasurementCache()` to invalidate the measurements.
+For an editor, pass `{ tapes: createLayoutTapes() }` once and reuse the options
+object on successive calls. Treat the returned pages as immutable and
+replace the resource list when the assets change. One foreground session
+is retained, with an active editor taking priority over cache-only calls.
+
 ## Quick Example
 
 ```ts

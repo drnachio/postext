@@ -4,10 +4,10 @@ import { withBitmapResolutions } from '../../bitmapResolution.js';
 import type { PostextContent, PostextConfig, Resource } from '../../types.js';
 import { type VDTColumn, type VDTPage } from '../../vdt.js';
 import { withFigureWords } from '../resources/figureWords.js';
-import { type MeasurementCache, initHyphenator } from '../../measure/index.js';
+import type { MeasurementCache } from '../../measure/index.js';
+import { configureHyphenation } from './measureContext.js';
 import { setSymbolFont } from '../../measure/font.js';
 import { setMeasureDpi } from '../../shaping/fontFileMeasure.js';
-import { setHyphenationLimits } from '../../hyphenation/hyphenate.js';
 import { setCjkLineBreak } from '../../measure/cjk/cjkClasses.js';
 import { setSlashBreaks } from '../../measure/breakRules.js';
 import { setCjkComposition, cjkCompositionOf } from '../../measure/cjk/cjkPunctuation.js';
@@ -150,22 +150,10 @@ function placeDocumentPass(
   const headingLevels = createHeadingLevelResolver(setup.resolved);
   const dpi = setup.resolved.page.dpi;
 
-  // The document's hyphenation dictionary, set whatever the alignment: every
-  // hyphenating text shares it — body text, paragraph styles, callout bodies,
-  // design text — and so do the words wider than their measure, divided at a
-  // syllable even in ragged text. Left unset, a build would hyphenate with
-  // whichever dictionary the previous one (or the default, en-us) chose.
-  // With the words the document keeps whole (#699); the names of the
-  // authors it cites join them below, once its references are read.
-  const { exceptions, exceptionsByLanguage, capitalized } = setup.resolved.bodyText.hyphenation;
-  const hyphenationRules = { exceptions, exceptionsByLanguage, capitalized };
-  initHyphenator(setup.resolved.bodyText.hyphenation.locale, hyphenationRules);
+  const hyphenationRules = configureHyphenation(setup.resolved);
   // A line may end after a slash between two words wherever rich text is
   // measured (#1164), unless the configuration keeps the breaks of 1.51.
   setSlashBreaks(setup.resolved.bodyText.breakAfterSlashes !== false);
-  // And its limits (shortest word, letters before and after a break), set
-  // (or cleared) every build for the same reason.
-  setHyphenationLimits(setup.resolved.bodyText.hyphenation);
   // CJK text breaks at the document's level wherever it is measured (body,
   // captions, cells, notes, boxes), as it hyphenates in its language.
   setCjkLineBreak(setup.resolved.cjk.lineBreak);
