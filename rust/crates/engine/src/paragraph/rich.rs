@@ -2,7 +2,7 @@ use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Input, Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
 use postext_measure::rich::{
-    NativeBreaks, RichParagraphMeasurer, RichParams,
+    NativeBreaks, Opportunity, RichParagraphMeasurer, RichParams,
     tokenize::{ends_in_geminate, is_breaking_space_u16},
 };
 use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
@@ -62,10 +62,21 @@ pub(super) fn set(
     let space = ctx.faces.space;
     let ragged = p.align != Alignment::Justify;
     let (preset, count, length) = p.kashida.unwrap_or_default();
+    // 1.x measures text without a language by the parts between all the
+    // breaks of Unicode, also where no line of the paragraph can end.
+    let plain =
+        if p.optimal { super::unstyled(ctx.text, p) } else { p.stacks.is_none() && super::plain_greedy(ctx.text, p) };
+    let parts = if p.text.host_shaping && plain { super::dash::parts(&input.units, &input.breaks) } else { vec![] };
+    // Its lines give way by a hair.
+    let ease = if p.text.host_shaping && plain && !p.optimal { super::fit::EPSILON } else { 0. };
+    let mut sizes = std::borrow::Cow::from(&widths.sizes[..]);
+    if ease > 0. {
+        sizes.to_mut().iter_mut().for_each(|w| *w += ease);
+    }
     let mut options = RichParams {
         fonts: &ctx.faces.specs,
         face_reads_script_mask: super::script::mask(worker, ctx),
-        widths: &widths.sizes,
+        widths: &sizes,
         indents: &widths.indents,
         uniform_from: Some((widths.sizes.len() - 1) as u32),
         avoid_hyphen_at_lines: widths.avoid,
@@ -127,9 +138,11 @@ pub(super) fn set(
     // by the parts between its other breaks. A slash or a typed U+200B at a
     // line's end divides no word there.
     // Words that come from a list are measured with the word they touch.
+    // Tracking takes the breaker of words, which divides every compound.
+    let compounds = input.whole_compounds && p.text.tracking == 0.;
     let undivided = !contextual
         && !input.units.iter().any(|&u| super::input::word_list(u))
-        && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
+        && (compounds || !input.divided(p) && super::plain_words(ctx.text, p));
     // The parts of a word are measured from its start, in the square of its
     // length. Those of a pasted file are measured one by one.
     let endless = !contextual && endless(input);
@@ -138,10 +151,16 @@ pub(super) fn set(
     let isolates = super::direction::isolates(ctx);
     let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
     let stacks = p.stacks.map(|stacks| super::stacks::Paragraph { stacks, input });
+    let mut points = std::borrow::Cow::from(&input.breaks);
+    if !parts.is_empty() {
+        let points = points.to_mut();
+        points.extend(parts.iter().map(|&at| Opportunity { at, bare: true }));
+        points.sort_unstable_by_key(|b| b.at);
+    }
     let breaks = NativeBreaks {
         edges: stacks.as_ref().map(|s| s as _),
         isolates: &isolates,
-        points: &input.breaks,
+        points: &points,
         fixed: if retain && !options.greedy { &input.character_spaces } else { &input.fixed },
         objects: &input.advances,
         costs: &input.costs,
@@ -153,6 +172,8 @@ pub(super) fn set(
             || undivided && p.optimal
             // Tracked text and text with an address are measured by whole words.
             || p.text.host_shaping
+                // Rules on where a line ends take the breaker of whole words.
+                && plain
                 && p.text.tracking == 0.
                 && input.addresses.is_empty()
                 && !contextual
@@ -181,14 +202,15 @@ pub(super) fn set(
     }
     let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain, groups: &groups };
     let mut fallback = false;
-    let kept = |b: &&postext_measure::rich::Opportunity| {
+    let kept = |b: &&Opportunity| {
         b.bare && input.units[b.at as usize - 1] == u16::from(b'-') && !input.inside_address(b.at as usize)
     };
-    let closed = if input.whole_compounds && !options.greedy {
-        input.breaks.iter().filter(kept).map(|b| b.at).collect()
-    } else {
-        vec![]
-    };
+    let mut closed: Vec<_> =
+        if compounds && !options.greedy { input.breaks.iter().filter(kept).map(|b| b.at).collect() } else { vec![] };
+    if !parts.is_empty() {
+        closed.extend(parts);
+        closed.sort_unstable();
+    }
     let leads = super::repeat::leads(worker, ink, ctx)?;
     let classes = postext_measure::rich::BreakClasses { leads: &leads, closed: &closed, ..input.break_classes() };
     let openings = input.openings();
@@ -360,7 +382,10 @@ pub(super) fn set(
                 width,
                 indent: line.indent,
                 natural: line.content_width - removed + grown,
-                ratio: line.space_ratio,
+                ratio: line.space_ratio.map(|ratio| {
+                    let gaps = pieces.iter().filter(|p| p.space).count();
+                    if ease > 0. && gaps > 0 { ratio - ease / gaps as f64 / space } else { ratio }
+                }),
                 tracking: if loose { 0. } else { line.letter_spacing },
                 hyphenated: !line.is_last_line && input.after_joined_dash(at)
                     || line.hyphenated

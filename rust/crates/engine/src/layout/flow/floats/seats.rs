@@ -24,7 +24,7 @@ use crate::layout::objects::{
     divide::{Excess, Search, across},
 };
 use postext_layout::paginate::{ColumnPart, HeadingRewind};
-use std::{borrow::Cow, sync::Arc};
+use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
 
 /// Lines of text that a column with one object keeps from a second one.
 pub(super) const LEAST_TEXT: f64 = 3.;
@@ -67,6 +67,8 @@ pub(in crate::layout::flow) struct Seats<'a> {
     entries: &'a [u32],
     /// The slices of `base` by their page, where notes ask for them.
     fixed: Vec<(usize, usize)>,
+    /// The numbered figures of the side column, and the page of each.
+    asides: Vec<(&'a str, side::Order, u32)>,
     share: f64,
     levers: &'a stretch::Levers,
     row: bool,
@@ -102,8 +104,15 @@ impl<'a> Seats<'a> {
             fixed.extend(base.placed.iter().enumerate().map(|(i, s)| (s.page, i)));
             fixed.sort_unstable();
         }
+        let mut asides = vec![];
+        if seats.side && floats.asides.iter().any(|a| a.kind.is_some()) {
+            let pages: BTreeMap<_, _> = base.placed.iter().rev().map(|s| (s.item, s.page as u32)).collect();
+            let own = |a: &'a side::Aside| Some((a.kind.as_deref()?, a.order(), *pages.get(&a.item)?));
+            asides.extend(floats.asides.iter().filter_map(own));
+        }
         Self {
             holes: floats.holes.as_ref(),
+            asides,
             heads,
             entries: &floats.entries,
             fixed,
@@ -147,6 +156,7 @@ impl<'a> Seats<'a> {
             heads: vec![],
             entries: &[],
             fixed: vec![],
+            asides: vec![],
             share: 1.,
             levers: plan.levers,
             row: false,
@@ -386,6 +396,8 @@ struct Sheet {
 struct Stack {
     from: usize,
     to: usize,
+    /// It covers the side column too.
+    beside: bool,
     /// Where each column ended before the first of them.
     feet: Vec<f64>,
     /// Entries of the queue, and their places among those of the page.
@@ -460,11 +472,13 @@ impl Sheet {
     /// under them. The columns keep the room above the first.
     fn stack(&mut self, seats: &Seats<'_>, entry: usize, slot: Slot, feet: Vec<f64>, plain: bool) {
         let newest = (entry, self.space.placed.len() - 1);
-        let same = self.stacks.iter().position(|k| (k.from, k.to) == (slot.from, slot.to)).filter(|_| plain);
+        let beside = slot.whole && seats.side;
+        let own = |k: &Stack| (k.from, k.to, k.beside) == (slot.from, slot.to, beside);
+        let same = self.stacks.iter().position(own).filter(|_| plain);
         let Some(at) = same else {
             self.stacks.retain(|k| k.to <= slot.from || slot.to <= k.from);
             if plain {
-                self.stacks.push(Stack { from: slot.from, to: slot.to, feet, entries: vec![newest] });
+                self.stacks.push(Stack { from: slot.from, to: slot.to, beside, feet, entries: vec![newest] });
             }
             return;
         };
@@ -489,6 +503,9 @@ impl Sheet {
             self.space.placed[placed].y = y;
         }
         let page = self.page.expect("an open page");
+        if beside {
+            self.space.beside.entry(page).or_default().foot = seats.height - floor;
+        }
         for c in slot.from..slot.to {
             if (self.columns[c].foot - (seats.height - floor)).abs() > 0.001 {
                 self.end_at(page, c, seats.height - floor);
@@ -889,6 +906,16 @@ impl Live {
         }
     }
 
+    /// An earlier figure of the same kind goes to the side column of a later
+    /// page, or to that of this one, which is only filled after its bands.
+    fn after_aside(&self, seats: &Seats<'_>, at: usize, bands: bool) -> bool {
+        let entry = &seats.queue[self.sheet.waiting[at].entry];
+        let page = self.sheet.page.unwrap_or(0);
+        seats.asides.iter().any(|(kind, order, on)| {
+            entry.kind.as_deref() == Some(*kind) && *order < entry.order() && (*on > page || bands && *on == page)
+        })
+    }
+
     /// An earlier object of the same kind still waits.
     fn held_back(&self, seats: &Seats<'_>, at: usize) -> bool {
         let w = &self.sheet.waiting[at];
@@ -1017,7 +1044,12 @@ impl Live {
             let w = self.sheet.waiting[at].clone();
             let item = w.item(seats);
             let page = whole_sheet(item) || too_wide(item);
-            if !w.free || self.held_back(seats, at) || page || over_box && item.style.span {
+            if !w.free
+                || self.held_back(seats, at)
+                || self.after_aside(seats, at, false)
+                || page
+                || over_box && item.style.span
+            {
                 at += 1;
                 continue;
             }
@@ -1071,7 +1103,7 @@ impl Live {
                 let before = self.sheet.space.foot_across(self.sheet.page.unwrap_or(0));
                 let rest = self.seat(seats, &w, slot, seat, shown);
                 if seats.side && slot.whole && !slot.top {
-                    self.crosses(seats, w.entry, before);
+                    self.crosses(seats, w.entry, before, any);
                 }
                 self.next(at, rest);
             } else {
@@ -1082,12 +1114,13 @@ impl Live {
     }
 
     /// Note an object across the page for the side column it covers.
-    fn crosses(&mut self, seats: &Seats<'_>, entry: usize, before: f64) {
+    fn crosses(&mut self, seats: &Seats<'_>, entry: usize, before: f64, closing: bool) {
         let (pending, s) = (&seats.queue[entry], &mut self.sheet);
         let page = s.page.unwrap_or(0);
         s.space.crossings.push(side::Crossing {
             item: pending.item,
             at: s.turn,
+            closing,
             order: (pending.anchor, if pending.cited() { pending.mention } else { 0 }),
             kind: pending.kind.clone(),
             page: page as usize,
@@ -1122,6 +1155,7 @@ impl Live {
                     if own == stage
                         && w.free
                         && !self.held_back(seats, at)
+                        && !self.after_aside(seats, at, stage < 2)
                         && let Some(rest) = self.fresh(seats, at, hold)
                     {
                         self.next(at, rest);

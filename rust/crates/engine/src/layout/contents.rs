@@ -533,6 +533,7 @@ pub(super) fn remeasure(
 
 fn subtitle_style(format: &Format<'_>, style: &ParagraphStyle) -> ParagraphStyle {
     let mut sub = format.subtitle.clone();
+    sub.rows = Some(Rows::Free);
     let indent = dim(&format.settings["subtitle"]["indent"], style.dpi, style.text.size, 0.);
     sub.text.leading = style.text.leading;
     sub.first_indent = style.indent + indent;

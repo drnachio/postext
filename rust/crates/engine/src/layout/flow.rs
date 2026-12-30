@@ -594,7 +594,7 @@ impl Flow {
         let penalty = |key: &str, or| body[key].as_f64().unwrap_or(or);
         let (widow, orphan, slack) =
             (penalty("widowPenalty", 1000.), penalty("orphanPenalty", 1000.), penalty("slackWeight", 10.));
-        let below_inline = gap_below(plan);
+        let below_inline = (gap_below(plan), plan.styles.page.banded());
         let mut gap = None;
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
@@ -1529,8 +1529,11 @@ fn gap_below(plan: &Geometry<'_>) -> Option<f64> {
 }
 
 /// Space due below an item, measured from its foot.
-fn owed_below(gap: Option<f64>, item: &Item) -> Option<f64> {
-    gap.filter(|_| inline(item)).or(item.style.carry_after.then_some(item.style.after))
+///
+/// In one column a picture across the page stands in a box, which has the gap
+/// for its margin.
+fn owed_below((gap, banded): (Option<f64>, bool), item: &Item) -> Option<f64> {
+    gap.filter(|_| inline(item) && (banded || !page_embed(item))).or(item.style.carry_after.then_some(item.style.after))
 }
 
 fn embed_gap(plan: &Geometry<'_>, item: &Item) -> f64 {
@@ -1897,23 +1900,6 @@ fn placement_with(
         let run = BodyRun { items: &items[i..end], next: items.get(end), turns: turns.as_deref_mut() };
         let from = if let cuts::Row::Line(n) = row { n } else { 0 };
         i += flow.run(plan, run, (i, from), config, seats, &mut out)?;
-        // In one column the page-span resource stays in the flow.
-        // Its invisible box still includes the bottom gap before a
-        // spanning title. Keep this debit outside the art rectangle.
-        if columns == 1
-            && i == end
-            && items.get(i).is_some_and(|h| h.style.span && matches!(h.content, Content::Designed(_)))
-            && page_embed(&items[i - 1])
-            && let Some(s) = out.slices.last().filter(|s| s.item == i - 1)
-        {
-            let page = s.page as u32;
-            let room = flow.live.space(page).group(page, 0).available(page, 0, false, config.col_height);
-            let gap = embed_gap(plan, &items[i - 1]).min((room - s.y - s.depth).max(0.));
-            if gap > 0. {
-                *out.gaps.entry((s.page, s.column, s.item)).or_default() += gap;
-                flow.cursor.used_height += gap;
-            }
-        }
     }
     if plan.joint.broken {
         flow.turn(seats, items.len(), None, &out);

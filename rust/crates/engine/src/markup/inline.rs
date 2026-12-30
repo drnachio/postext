@@ -709,7 +709,12 @@ impl Reader<'_, '_> {
                                 attributes.insert("href".into(), url.to_string());
                             }
                             let role = if self.opts.balloon { Inline::Text } else { Inline::Code };
-                            self.out.code(inner, at + 1, &f.marks, &attributes, role);
+                            // A cell or a caption keeps the spaces of its code.
+                            if self.context == Context::Snippet && inner.trim().is_empty() {
+                                self.out.push(inner, at + 1, &f.marks, role, &attributes, None);
+                            } else {
+                                self.out.code(inner, at + 1, &f.marks, &attributes, role);
+                            }
                             size = Some(i + 2);
                         }
                     }

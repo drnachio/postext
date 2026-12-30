@@ -216,7 +216,7 @@ impl Context {
             data: book.works.clone(),
             clusters: book.clusters.clone(),
             addresses,
-            placed: book.placed || own.placed,
+            placed: book.placed,
             last: book.last,
             divided: book.sections.is_some(),
             issues: own.issues,

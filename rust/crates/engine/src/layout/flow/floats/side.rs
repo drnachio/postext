@@ -30,6 +30,15 @@ pub(super) struct Aside {
     pub kind: Option<Arc<str>>,
 }
 
+/// Anchor, whether that item names it, the place of the name and the item.
+pub(super) type Order = (usize, bool, usize, usize);
+
+impl Aside {
+    pub fn order(&self) -> Order {
+        (self.at, self.cited, if self.cited { self.mention } else { 0 }, self.item)
+    }
+}
+
 /// What a figure of the side column is numbered with, and the page that
 /// takes the last of those before it.
 pub(super) type Holds = BTreeMap<usize, (Arc<str>, usize)>;
@@ -101,6 +110,8 @@ pub(super) struct Crossing {
     pub item: usize,
     /// The turn it was offered the page at, and its place in the queue.
     pub at: usize,
+    /// It was set after the last item before that turn, boxes included.
+    pub closing: bool,
     pub order: (usize, usize),
     pub kind: Option<Arc<str>>,
     pub page: usize,
@@ -176,6 +187,8 @@ struct Stack<'a> {
     crossings: std::iter::Peekable<std::slice::Iter<'a, Crossing>>,
     /// Place of each figure in the text.
     orders: BTreeMap<usize, (usize, usize)>,
+    /// The figures that the text names there.
+    named: BTreeSet<usize>,
     limits: Vec<((usize, u32), f64)>,
     verdict: Verdict,
     page: usize,
@@ -266,6 +279,7 @@ pub(super) fn stack(
         captions: vec![],
         crossings: flow.space.crossings.iter().peekable(),
         orders: asides.iter().map(|a| (a.item, (a.at, a.mention))).collect(),
+        named: asides.iter().filter(|a| a.cited).map(|a| a.item).collect(),
         limits: vec![],
         verdict: Verdict::default(),
         page: 0,
@@ -297,7 +311,7 @@ pub(super) fn stack(
         let item = items.get(index).filter(|_| index < regular);
         // What the item before cited had its turn before a box at this one.
         let page = s.page;
-        s.cross(|c| c.at < index || c.at == index && c.order.0 < index && c.page <= page);
+        s.cross(|c| c.at < index || c.at == index && !c.closing && c.order.0 < index && c.page <= page);
         while let Some(v) = asides.get(a).filter(|v| v.at == index && !v.cited) {
             s.figures(Fit::Strict, s.page, s.band);
             s.enter(v, item.is_none_or(boundary));
@@ -497,7 +511,8 @@ impl Stack<'_> {
             });
             // After the text, a figure keeps behind the boxes before it.
             let place = |i: &usize| self.orders.get(i).map(|o| o.0);
-            let behind = self.draining && self.boxes.iter().any(|b| place(&b.0) < place(&item));
+            let own = place(&item).map(|at| at + usize::from(self.named.contains(&item)));
+            let behind = self.draining && self.boxes.iter().any(|b| place(&b.0) < own);
             if !free || behind || !self.set(item, page, band, None, fit) {
                 self.figures.push(item);
                 waiting.extend(hold.map(|h| h.0));

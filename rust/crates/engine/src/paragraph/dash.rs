@@ -1,5 +1,7 @@
 //! Closed dashes and the letter-to-letter divisions retained by the
 //! formatted first-fit breaker. Keep the two sides of a range together.
+use crate::utf16::Utf16 as _;
+use postext_measure::rich::{Opportunity, tokenize::is_breaking_space_u16};
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
 fn letter(c: char) -> bool {
@@ -55,6 +57,27 @@ pub(super) fn host_numeric(text: &[u16], at: usize) -> bool {
     }
 }
 
+/// The breaks of Unicode inside the words of `text` that are not in `breaks`.
+/// 1.x asks for them only next to a character that is not of Latin-1.
+pub(super) fn parts(text: &[u16], breaks: &[Opportunity]) -> Vec<u32> {
+    if text.iter().all(|&u| u < 0x100) {
+        return vec![];
+    }
+    let Ok(value) = String::from_utf16(text) else { return vec![] };
+    let (mut bytes, mut at) = (0, 0);
+    let mut parts = vec![];
+    for (to, _) in unicode_linebreak::linebreaks(&value) {
+        at += value[bytes..to].utf16_len();
+        bytes = to;
+        let inside =
+            at < text.len() && !is_breaking_space_u16(text[at - 1]) && (text[at - 1] > 0xff || text[at] > 0xff);
+        if inside && breaks.binary_search_by_key(&(at as u32), |b| b.at).is_err() {
+            parts.push(at as u32);
+        }
+    }
+    parts
+}
+
 /// The Unicode line breaker can suggest either side of an em dash
 /// and the right side of an en dash in a range. A closed dash stays
 /// with its prefix and a numeric range stays together.
@@ -98,7 +121,6 @@ pub(super) fn division(input: &super::Input, at: usize) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::utf16::Utf16 as _;
 
     #[test]
     fn closing_quotes_and_opening_quotes_do_not_offer_the_same_break() {

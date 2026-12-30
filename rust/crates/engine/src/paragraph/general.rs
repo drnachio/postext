@@ -80,9 +80,11 @@ pub(super) fn units(
         } else if input.character_space(b) || (input.hang_spaces && input.units.get(b) == Some(&0x3000)) {
             None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
-            && !super::dash::protected(&input.units, b)
+            // 1.x takes either side of a dash in text without a style.
+            && (host || !super::dash::protected(&input.units, b))
             && !input.leads_after_box(b)
-            && (ctx.style.dashes
+            && (host
+                || ctx.style.dashes
                 || !matches!(input.units[b - 1], 0x2013 | 0x2014)
                 || super::dash::division(input, b).is_some())
             && (space || !input.inside_address(b))
@@ -521,12 +523,20 @@ pub(super) fn set(
     let mut above = None;
     // A language's own shaping measures a word whole, and its two
     // sides again at the cut a line uses.
-    let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style);
+    // So does the breaker of words with a style, or with rules on where a
+    // line ends, in the text that has no language of its own. The rest of a
+    // word is there as wide as the word without its head.
+    let whole = ctx.style.text.host_shaping
+        && !ctx.style.optimal
+        && !ctx.style.writing.vertical()
+        && !(ctx.style.stacks.is_none() && super::plain_greedy(ctx.text, ctx.style));
+    let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style) || whole;
     // The hyphen or dash inside a word is such a cut as well, except in
     // text of one style without a language, set part by part.
     let shaped = !ctx.style.optimal
         && !ctx.style.writing.vertical()
         && !(ctx.style.text.shaping_language().is_empty() && super::plain_words(ctx.text, ctx.style));
+    let host = ctx.style.text.host_shaping;
     let dash = |units: &[u16]| shaped && units.iter().any(|c| *c == 0x2D || (0x2010..=0x2015).contains(c));
     // So is a slash, or a typed U+200B.
     let joined = |word: &std::ops::Range<usize>| {
@@ -551,6 +561,7 @@ pub(super) fn set(
     let first_line = lines.len();
     let mut start = 0;
     let mut n = 0;
+    let mut left = 0.;
     let mut forced = false;
     let mut syllables = 0;
     let mut fitting: Option<super::fit::Word> = None;
@@ -609,7 +620,8 @@ pub(super) fn set(
         // The hyphen that opens the line takes its room from it.
         let lead = super::repeat::mark(worker, ink, ctx, &tokens[start].piece)?;
         let mut z = start;
-        let mut sum = adjustment + lead.as_ref().map_or(0., |p| p.width);
+        let carried = std::mem::take(&mut left);
+        let mut sum = adjustment + carried + lead.as_ref().map_or(0., |p| p.width);
         let mut last = None;
         let mut fallback = None;
         let mut room = width - sum;
@@ -628,9 +640,9 @@ pub(super) fn set(
             let extend = (!plain || divided_words)
                 && z > start
                 && !item.piece.space
-                && ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
+                && (whole || ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok())
                 && tokens[z - 1].piece.joins(&item.piece, ctx.input)
-                && !ctx.input.inside_address(at);
+                && (whole || !ctx.input.inside_address(at));
             let next = if z > start
                 && let Some(join) = ctx.input.code_join(at)
             {
@@ -666,7 +678,19 @@ pub(super) fn set(
                     let mut with = item.piece.clone();
                     with.hyphen = true;
                     let added = ink.measure(worker, ctx, &with)? - item.piece.width;
-                    if sum + added > width {
+                    let mut over = sum + added - width - if host { tolerance } else { 0. };
+                    if over > 0. && host && plain && !whole {
+                        // 1.x takes the mark where the syllables of the line,
+                        // closer together in their whole words, leave it room.
+                        for pair in tokens[start..z].windows(2).filter(|p| p[0].end == Some(true)) {
+                            let mut both = pair[0].piece.clone();
+                            both.units.end = pair[1].piece.units.end;
+                            let apart = pair[0].piece.width + pair[1].piece.width;
+                            let kern = apart - ink.measure(worker, ctx, &both)?;
+                            over -= if kern > tolerance { kern } else { 0. };
+                        }
+                    }
+                    if over > 0. {
                         continue;
                     }
                 }
@@ -746,7 +770,8 @@ pub(super) fn set(
                 {
                     previous.units.end = piece.units.end;
                     previous.width += join + piece.width;
-                } else if ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok() {
+                } else if whole || ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok()
+                {
                     Piece::append(&mut pieces, piece, ctx.input);
                 } else {
                     pieces.push(piece);
@@ -776,10 +801,33 @@ pub(super) fn set(
             while pieces.last().is_some_and(|p| p.space) {
                 pieces.pop();
             }
+            // What is left of a word that 1.x measured whole is as wide as the
+            // word without its head.
+            if whole && let Some(p) = pieces.first_mut() {
+                p.width += carried;
+            }
+            let joined = |i: usize| tokens[i - 1].piece.joins(&tokens[i].piece, ctx.input);
+            if whole && z < tokens.len() && joined(z) {
+                let to = (z..tokens.len()).find(|&i| !joined(i)).unwrap_or(tokens.len());
+                if let Some(head) = pieces.last() {
+                    let mut word = head.clone();
+                    word.units.end = tokens[to - 1].piece.units.end;
+                    let mut rest = word.clone();
+                    rest.units.start = head.units.end;
+                    left = ink.measure(worker, ctx, &word)? - head.width - ink.measure(worker, ctx, &rest)?;
+                }
+            }
             if hyphen && let Some(p) = pieces.last_mut() {
-                p.cuts.clear();
                 p.hyphen = true;
-                p.width = ink.measure(worker, ctx, p)?;
+                if host && !whole {
+                    // The parts were measured one by one, and the hyphen is another.
+                    let mut bare = p.clone();
+                    bare.hyphen = false;
+                    p.width += ink.measure(worker, ctx, p)? - ink.measure(worker, ctx, &bare)?;
+                } else {
+                    p.width = ink.measure(worker, ctx, p)?;
+                }
+                p.cuts.clear();
             }
         }
         syllables = if dictionary { syllables + 1 } else { 0 };

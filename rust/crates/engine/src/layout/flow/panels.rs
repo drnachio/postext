@@ -358,6 +358,17 @@ impl Flow {
             }
             let (mut next, grid_end) = after(cursor, item, y + natural, grid, height - self.top);
             next.balanced += lever;
+            if wide {
+                // Without room for text under its margin, or cut, a box
+                // across the page ends with its own last line.
+                let body = &plan.styles.body;
+                let least = body.widows.max(1) as f64 * body.text.leading;
+                let own = snap(y + natural, grid);
+                let short = snap(y + natural + item.style.after, grid) + least > height - self.top + 0.01;
+                if (!last || divides && short) && own <= height - self.top + 0.01 && item.style.snap {
+                    next.used_height = own;
+                }
+            }
             let bottom = next.used_height;
             out.slices.push(Slice {
                 item: index,

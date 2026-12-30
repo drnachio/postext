@@ -470,6 +470,16 @@ impl Flow {
             return self.even(plan, seats, items, &e, (index, end), out);
         };
         if !text {
+            let balancing = &plan.styles.settings["headings"]["balancing"];
+            if self.opener_above
+                && !cut
+                && balancing["beforeSpan"] != false
+                && e.spread() <= 0.5
+                && !self.takes(plan, item, e.low(), e.floor())
+            {
+                // It leaves a band that only holds the title over it.
+                _ = self.even(plan, seats, items, &e, (index, end), out);
+            }
             return Verdict::Stands;
         }
         // The box needs a level band, or one cut for it. A box that breaks

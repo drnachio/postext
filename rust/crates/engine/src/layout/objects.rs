@@ -478,7 +478,12 @@ pub(super) fn build(
     } else if floating.is_none() {
         // A section with its own line pitch keeps the gap of the book.
         style.before = plan.main.body.text.leading;
-        style.after = plan.styles.body.after;
+        let boxed = !page.banded() && place.inline() && place.get("span") == "page";
+        style.after = match boxed {
+            true if plan.styles.settings["layout"]["inlineResourceGap"] == "above" => 0.,
+            true => plan.main.body.text.leading,
+            false => plan.styles.body.after,
+        };
     }
     let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;
     let mut sizing_plan = None;
@@ -494,7 +499,8 @@ pub(super) fn build(
         let smaller = plan.styles.settings["layout"]["fitFiguresToPage"] == true;
         let room = (fits_page || smaller).then_some(area.height - grid);
         let mut sizing = still::Measure::new(img, spec, place, (width, page), room, side_width);
-        sizing.inline = smaller;
+        // Across the page it stands in a box, which never makes it smaller.
+        sizing.inline = smaller && !(place.inline() && place.get("span") == "page");
         let (body, slot, measured) = sizing.measure(worker, &legend, f64::INFINITY)?;
         sizing_plan = Some(sizing);
         sizing.set_picture(img, body);

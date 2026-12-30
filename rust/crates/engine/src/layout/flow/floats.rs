@@ -229,6 +229,15 @@ impl Pending {
         self.mention != usize::MAX || self.offset.is_some() || self.within.is_some()
     }
 
+    /// Its place in the order of the text: what is declared before an item
+    /// comes before what the item names.
+    fn order(&self) -> side::Order {
+        match self.cited() {
+            true => (self.anchor, true, self.mention, self.item),
+            false => (self.anchor + usize::from(!self.before), false, 0, self.item),
+        }
+    }
+
     /// It stands before item `index`, or is named there.
     fn precedes(&self, index: usize) -> bool {
         self.anchor < index || self.before && self.anchor == index
@@ -388,7 +397,12 @@ impl Floats {
             });
             if item.aside() {
                 let cited = earlier.get(&item.id).filter(|_| matches!(item.content, Content::Display(_))).copied();
-                let cited = cited.or(within.map(|_| (regular - 1, usize::MAX)));
+                // A figure that is only cited comes right after its text.
+                let named = |id: &crate::BlockId| {
+                    matches!(item.content, Content::Display(_)) && citation_offset(plan, *id, item).is_some()
+                };
+                let after = within.is_some() || citing.last().is_some_and(named);
+                let cited = cited.or(after.then(|| (regular - 1, usize::MAX)));
                 let (at, mention) = cited.unwrap_or((regular, usize::MAX));
                 let kind = numbered(plan, item);
                 asides.push(side::Aside { at, item: extra.len(), cited: cited.is_some(), mention, kind });
@@ -490,19 +504,13 @@ impl Floats {
         for s in flow.space.placed.iter().chain(&flow.slices).filter(|s| s.floating) {
             landed.entry(s.item).or_insert(s.page);
         }
-        // In the order of the text: what is declared before an item comes
-        // before what the item names.
-        let queued = |e: &Pending| match e.cited() {
-            true => (e.anchor, true, e.mention, e.item),
-            false => (e.anchor + usize::from(!e.before), false, 0, e.item),
-        };
         // Those of each kind, in that order, with the last page that takes one
         // of them so far.
         let mut kinds: BTreeMap<&str, Vec<_>> = BTreeMap::new();
         if self.asides.iter().any(|a| a.kind.is_some()) {
             for e in &self.queue {
                 if let (Some(kind), Some(&page)) = (&e.kind, landed.get(&e.item)) {
-                    kinds.entry(kind).or_default().push((queued(e), page));
+                    kinds.entry(kind).or_default().push((e.order(), page));
                 }
             }
         }
@@ -516,7 +524,7 @@ impl Floats {
         }
         let numbered = self.asides.iter().filter_map(|a| Some((a, a.kind.clone()?)));
         let hold = |(a, kind): (&side::Aside, Arc<str>)| {
-            let own = (a.at, a.cited, if a.cited { a.mention } else { 0 }, a.item);
+            let own = a.order();
             let same = kinds.get(&*kind).map_or(&[][..], |k| k);
             let last = same[..same.partition_point(|e| e.0 < own)].last().map_or(0, |e| e.1);
             (a.item, (kind, last))

@@ -50,7 +50,16 @@ pub(super) struct Names {
 /// of words, a room to write or a grid. 1.x counts it as a block of its own.
 fn drawn(book: &Snapshot, f: &Fragment) -> bool {
     let inner = || book.exercises().at(f.block).is_some_and(|e| e.start != f.block);
-    f.generated.is_none() && (activity::of(f).is_some() || f.callout.is_some() && inner())
+    f.generated.is_none() && (activity::of(f).is_some() || f.callout.is_some() && (inner() || answers(book, f)))
+}
+
+/// The box of the answers, which the book sets after the block it follows.
+fn answers(book: &Snapshot, f: &Fragment) -> bool {
+    !book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Begin(_)))
+        && book.locations(f.block).iter().any(|l| {
+            let g = book.page(l.page).and_then(|p| p.fragments[l.fragment].generated.as_ref());
+            g.is_some_and(|g| matches!(g.kind, GeneratedKind::Exercise(_)))
+        })
 }
 
 /// The layout that a fence of paragraphs asks for, in ems of its text.
@@ -152,7 +161,9 @@ impl Names {
             }
             for (at, f) in page.fragments.iter().enumerate() {
                 let spanning = page.columns.get(f.column).is_some_and(|c| c.spanning);
-                if spanning && within(page, at) && out.story(f.block).is_none() && comic::spans(book, f) {
+                // In a page of one column a strip has no box.
+                let boxed = spanning || f.comic().is_none();
+                if boxed && within(page, at) && out.story(f.block).is_none() && comic::spans(book, f) {
                     out.spans.insert((page.index, at), out.spans.len());
                 }
             }
@@ -444,7 +455,15 @@ pub(super) fn write(
     let style = style(book, f);
     let text = f.title.as_deref().or_else(|| book.line_text(f, LineRole::Body));
     let mut words = line::Words::new(text);
-    words.made = f.generated.as_ref().zip(book.source(f.block)).map(|(g, span)| made(book, f, &g.kind, &span));
+    words.made = f.generated.as_ref().zip(book.source(f.block)).map(|(g, span)| made(book, f, g, &span));
+    if let Role::Note(name) = &f.role
+        && name.starts_with("gls-margin-")
+        && let Some(end) = book.source(f.block).map(|s| s.end.utf16)
+    {
+        // 1.x writes the note of a definition after the end of the text.
+        let note = line::Made::Note { start: end + 1, label: label(book, f), words: end };
+        words.made = Some((end + 1..end, note));
+    }
     words.terms = terms(book, f, text);
     // A number that stands for the title has no words in the manuscript.
     let counter = matches!(f.role, Role::Heading(level) if numeral(book, f.block, level));
@@ -534,6 +553,9 @@ pub(super) fn write(
         let ends = ends.and_then(|(a, b)| book.exchange_line_source(f, a).zip(book.exchange_line_source(f, b)));
         let (start, end) = ends.map_or((span.start.utf16, span.end.utf16), |(a, b)| (a.start.utf16, b.end.utf16));
         let (start, end) = made.as_ref().map_or((start, end), |(r, _)| (r.start, r.end));
+        // A note that goes on after its words only has the room of its code.
+        let code = f.generated.as_ref().is_some_and(|g| g.code.is_some());
+        let start = if code && own.first().is_some_and(|l| l.line.text.is_empty()) { end } else { start };
         out.set("sourceStart", start).set("sourceEnd", end);
         if text.is_some() && !matches!(kind, "callout" | "resource") {
             // The characters of a formula have no places of their own.
@@ -688,11 +710,17 @@ fn terms(book: &Snapshot, f: &Fragment, text: Option<&crate::markup::Text>) -> V
     uses
 }
 
+/// The length of the number of a note with the space after it.
+fn label(book: &Snapshot, f: &Fragment) -> usize {
+    let gap = |s: &&crate::markup::Span| matches!(&s.role, crate::Inline::Mark(m) if m.as_ref() == "fixed-gap");
+    book.line_text(f, LineRole::Body).and_then(|t| t.spans.iter().find(gap)).map_or(0, |s| s.range.end)
+}
+
 /// The place in the manuscript of what the book writes itself.
-fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange) -> (Range<usize>, line::Made) {
+fn made(book: &Snapshot, f: &Fragment, g: &crate::vdt::Generated, span: &SourceRange) -> (Range<usize>, line::Made) {
     use line::Made;
     let (start, end) = (span.start.utf16, span.end.utf16);
-    match kind {
+    match &g.kind {
         GeneratedKind::Exercise(id) => {
             let at = book.source(*id).map_or(start, |s| s.start.utf16);
             (at..at, Made::Part(at))
@@ -701,10 +729,8 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
         GeneratedKind::CitationNote(_) => {
             // Its words come from the first of those that call it.
             let first = book.block(f.block).and_then(|b| b.text.original_range(0..1));
-            let gap = |s: &&crate::markup::Span| matches!(&s.role, crate::Inline::Mark(m) if m.as_ref() == "fixed-gap");
-            let gap = book.line_text(f, LineRole::Body).and_then(|t| t.spans.iter().find(gap));
-            let label = gap.map_or(0, |s| s.range.end);
-            (start..end, Made::Note { start, label, words: first.map_or(start, |r| start + r.start) })
+            let words = first.map_or(start, |r| start + r.start);
+            (start..end, Made::Note { start, label: label(book, f), words })
         }
         // The data of the references are no place for their list.
         GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_)
@@ -715,11 +741,16 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
             (end..end, Made::Whole(end))
         }
         GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_)
-            if book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Directive(_))) =>
+            if g.before && book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Directive(_))) =>
         {
             (start..start, Made::Whole(start))
         }
-        // A list without a directive follows the last words of the text.
+        // A list without a directive follows the last words of the text, or
+        // stands before the title of the next chapter.
+        GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_) => {
+            let at = if g.before { start } else { end };
+            (at..at, Made::Whole(at))
+        }
         _ if book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Directive(_))) => {
             (start..end, Made::Whole(start))
         }
@@ -728,7 +759,7 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
 }
 
 /// The fence that closes a box, or its only block.
-fn closing(book: &Snapshot, begin: BlockId) -> Option<BlockId> {
+pub(super) fn closing(book: &Snapshot, begin: BlockId) -> Option<BlockId> {
     let mut open = 0;
     for index in begin.index.. {
         let block = BlockId { index, ..begin };
@@ -1115,6 +1146,18 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
         !list || g.ordinal > 0
     });
     let away = f.floating && f.object.is_some() && f.parent.is_none();
+    // The parts of the contents that open a page, but the first one.
+    let part = |f: &Fragment| match f.generated.as_ref().map(|g| (&g.kind, g.ordinal)) {
+        Some((GeneratedKind::Contents(e), n)) if e.level == 0 => Some(n),
+        _ => None,
+    };
+    if f.first_line == 0
+        && book.styles().settings["toc"]["parts"]["breakBefore"] == true
+        && let Some(own) = part(f)
+    {
+        let rows = book.locations(f.block).iter().filter_map(|l| part(&book.page(l.page)?.fragments[l.fragment]));
+        out.flag("pageBreakBefore", rows.into_iter().any(|n| n < own));
+    }
     // In the frames of a page each part of a paragraph says it.
     if f.first_line > 0 && !framed || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
         return;

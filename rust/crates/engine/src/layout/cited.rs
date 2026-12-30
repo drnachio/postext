@@ -437,7 +437,9 @@ impl Outline {
             let tail = if chapter_lists {
                 !active.listed && !active.here.is_empty()
             } else {
-                ctx.closes() && chapter + 1 == chapters.len()
+                // The block of `place_works` is the list itself.
+                let made = active.listed && c.block(0).is_some_and(|b| b.length == Offset::ZERO);
+                ctx.closes() && chapter + 1 == chapters.len() && !made
             };
             if automatic
                 && tail

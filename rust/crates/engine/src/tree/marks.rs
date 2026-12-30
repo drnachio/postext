@@ -51,6 +51,37 @@ fn host(book: &Snapshot, id: BlockId) -> Option<BlockId> {
     Some(BlockId { chapter: id.chapter, index: after })
 }
 
+/// Where an exercise is found. All that it prints, its answer too, is said to
+/// come from its fence: a first line of several that goes on into its words is
+/// the place, or else the last line of all.
+fn answered(book: &Snapshot, id: BlockId) -> Option<(usize, Rect)> {
+    let BlockKind::Begin(name) = &book.block(id)?.kind else { return None };
+    if name.as_ref() != "exercise" {
+        return None;
+    }
+    let end = super::block::closing(book, id)?;
+    let mut found: Option<(usize, Rect)> = None;
+    let mut last = None;
+    for page in book.pages() {
+        let axes = page.flow_axes(&book.styles().page);
+        for f in page.fragments.iter() {
+            let own = match f.generated.as_ref().map(|g| &g.kind) {
+                Some(GeneratedKind::Exercise(owner)) => owner == &id,
+                Some(_) => false,
+                None => f.block > id && f.block < end && f.callout.is_none(),
+            };
+            let line = f.lines.iter().find(|l| l.role.is_text() || l.role == LineRole::Generated);
+            let Some(line) = line.filter(|_| own && !f.hidden && f.first_line == 0) else { continue };
+            let place = (page.index, line.exchange_bounds(axes));
+            if (f.lines.len() > 1 || !f.last) && found.is_none_or(|(at, _)| at == page.index) {
+                found = Some(place);
+            }
+            last = Some(place);
+        }
+    }
+    found.or(last)
+}
+
 /// Where the source of a formula names it.
 fn labelled(book: &Snapshot, id: BlockId, key: &str) -> Option<usize> {
     let span = book.source(id)?;
@@ -170,7 +201,8 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         if let Some(index) = opened {
             let id = BlockId { chapter: id.chapter, index };
             let base = book.source(id).map_or(0, |s| s.start.utf16) as i64;
-            let place = host(book, id).and_then(|h| Some((h, place(book, h, book.source(h)?.start.utf16)?)));
+            let first = host(book, id).and_then(|h| Some((h, place(book, h, book.source(h)?.start.utf16)?)));
+            let place = first.map(|(h, place)| (h, answered(book, id).unwrap_or(place)));
             if let Some((host, place)) = place {
                 // The innermost one that opens with these words is first.
                 mark((host, false, -base), place, base);

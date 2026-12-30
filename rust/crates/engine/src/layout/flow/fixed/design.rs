@@ -10,12 +10,25 @@ use std::sync::Arc;
 
 pub(super) fn page_style(styles: &Styles, template: &Template) -> PageStyle {
     let mut result = styles.page.clone();
+    let px = |v: &Value, default: f64| dim(v, styles.page.dpi, styles.body.text.size, default);
+    let p = &mut result;
+    // The leaf of a host whose own page is not one.
+    let leaf = &styles.settings["composedViewerLeaf"];
+    if leaf.is_object() {
+        let m = &leaf["margins"];
+        p.width = px(&leaf["width"], p.width);
+        p.height = px(&leaf["height"], p.height);
+        p.margins.top = px(&m["top"], 0.);
+        p.margins.right = px(&m["right"], 0.);
+        p.margins.bottom = px(&m["bottom"], 0.);
+        p.margins.left = px(&m["left"], 0.);
+        p.mirror = m["mirror"] == true;
+        p.cut_lines = None;
+    }
     let cfg = &template.settings()["page"];
     if !cfg.is_object() {
         return result;
     }
-    let px = |v: &Value, default: f64| dim(v, styles.page.dpi, styles.body.text.size, default);
-    let p = &mut result;
     let (width, height) = cfg["sizePreset"]
         .as_str()
         .and_then(crate::style::trim::preset)

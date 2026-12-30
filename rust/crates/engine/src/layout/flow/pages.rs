@@ -39,7 +39,9 @@ impl Pages {
             && plan.styles.settings["page"]["pageNumbering"]["fromArticle"] != false
             && let Some(chapter) = plan.chapters.first()
         {
-            let value = &chapter.front.metadata["article"]["fpage"];
+            let own = &chapter.front.metadata["article"];
+            let article = if own.is_null() { &plan.doc.metadata()["front"]["article"] } else { own };
+            let value = &article["fpage"];
             let number = value.as_i64().or_else(|| {
                 let digits = value.as_str()?.trim();
                 digits.bytes().all(|b| b.is_ascii_digit()).then(|| digits.parse::<i64>().ok()).flatten()

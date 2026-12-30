@@ -24,7 +24,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
         }
         None => block::flow(sheet, names),
     };
-    let bands = page.columns.iter().any(|c| c.band > 0);
+    let bands = page.columns.iter().any(|c| c.band > 0 || c.spanning);
     let columns: Vec<_> = page
         .columns
         .iter()

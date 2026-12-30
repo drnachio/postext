@@ -178,7 +178,9 @@ impl ContentReview {
         base: &OnceLock<Arc<Self>>,
         previous: Option<&Arc<Self>>,
     ) -> Arc<Self> {
-        let fields = FIELDS.map(|key| front.get(key).unwrap_or(&metadata[key]));
+        // The front matter can come with a chapter that does not write it.
+        let own = |key| front.get(key).or_else(|| metadata["front"].get(key));
+        let fields = FIELDS.map(|key| own(key).unwrap_or(&metadata[key]));
         let make = || {
             let (findings, reads_metadata) = collect(settings, fields);
             let fields = reads_metadata.then(|| Box::new(fields.map(Clone::clone)));

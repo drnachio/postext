@@ -388,6 +388,15 @@ impl Ink {
             head.hyphen = false;
             return Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?);
         }
+        // Without a language of its own, 1.x adds the hyphen to the measured part.
+        if piece.hyphen && ctx.style.text.host_shaping && !piece.units.is_empty() && !piece.replaces_dot(ctx.input) {
+            let (mut head, mut mark) = (piece.clone(), piece.clone());
+            head.hyphen = false;
+            mark.units.start = mark.units.end;
+            mark.lead = false;
+            mark.cuts.clear();
+            return Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?);
+        }
         if let Some(width) = ctx.input.code_width(&piece.units) {
             return Ok(width);
         }

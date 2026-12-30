@@ -63,9 +63,9 @@ fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
     let mut scratch = Vec::with_capacity(word.len() + 2);
     // The first face answers. A sign that it lacks would take the others to
     // another face, and the script with it.
-    // Of a font split over files, it is the one with the signs.
-    let first = if worker.fonts.sliced() { spec.cluster_face(&worker.registry, [0x2e].into_iter()) } else { 0 };
-    let own = FontSpec::new(spec.stack().get(first..=first).unwrap_or_default(), spec.px, spec.lang_id);
+    // The files of a split font answer together: its signs are in several.
+    let own = if worker.fonts.sliced() { spec.stack() } else { spec.stack().get(..1).unwrap_or_default() };
+    let own = FontSpec::new(own, spec.px, spec.lang_id);
     let (mut lo, mut hi) = (f64::INFINITY, 0_f64);
     for code in [SC_LATN, SC_GREK, SC_CYRL, SC_ARAB] {
         let Some(w) =

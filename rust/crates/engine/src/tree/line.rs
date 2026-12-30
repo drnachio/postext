@@ -166,10 +166,22 @@ pub(super) fn write(
     }
     out.set("plainStart", words.plain(line.plain.start)).set("plainEnd", words.plain(line.plain.end));
     out.flag("tabbed", !line.tabs().is_empty());
-    if let Some((span, _)) = &words.made {
+    if let Some((span, made)) = &words.made {
         // The lines that only leave room for a code follow the words.
         let blank = line.text.is_empty() && f.generated.as_ref().is_some_and(|g| g.code.is_some());
-        out.set("sourceStart", if blank { span.end } else { span.start }).set("sourceEnd", span.end);
+        let (mut from, mut to) = (if blank { span.end } else { span.start }, span.end);
+        if let Made::Note { label, words: own, .. } = *made
+            && !blank
+        {
+            // Each line of a note, from its first character to the next line.
+            let units = words.text.map_or(0, |t| t.units());
+            let at = |i: usize| if i < label.max(1) { span.start } else { own };
+            from = at(line.plain.start);
+            if line.plain.end < units {
+                to = at(line.plain.end);
+            }
+        }
+        out.set("sourceStart", from).set("sourceEnd", to);
     } else if let Some(span) = book.exchange_line_source(f, placed).filter(|_| placed.role != LineRole::Marker) {
         // A line that starts with the title, after those of its number, has
         // the marks of the heading.

@@ -108,7 +108,7 @@ pub(super) fn place(
         uniform,
         guard,
         full: page.writing.depth(page.content_area(0)),
-        below: super::gap_below(plan),
+        below: (super::gap_below(plan), plan.styles.page.banded()),
         asked: None,
         worker: fit.worker,
         measured: &fit.work.measured,
@@ -189,7 +189,7 @@ pub(super) struct Turns<'a> {
     /// Depth of a full column.
     full: f64,
     /// The gap under a resource set in the text.
-    below: Option<f64>,
+    below: (Option<f64>, bool),
     /// The paragraph and first line whose end was looked at last.
     asked: Option<(usize, usize)>,
     worker: &'a mut Composer,

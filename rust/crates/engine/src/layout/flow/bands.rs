@@ -400,7 +400,11 @@ impl<'a> Bands<'a> {
             let full = if float {
                 super::panels::snap((s.y - top) + s.depth + pitch, pitch)
             } else {
-                (s.y - top) + s.depth + gap
+                let full = (s.y - top) + s.depth + gap;
+                // A box takes whole lines, also over a page that ends in a
+                // part of one.
+                let deep = boxed && top + full >= self.mode.depth(self.frames[0]) - 0.01;
+                if deep { super::panels::snap(full, pitch) } else { full }
             };
             let end = top + full;
             // Keep the consumed extent in flow axes. Transform the
@@ -482,7 +486,13 @@ impl<'a> Bands<'a> {
             self.opener = cut.reservation.map(|v| [cut.top, v]);
             self.used.fill(Position { bottom: self.start, ..Position::default() });
         }
-        self.emit(None);
+        // No columns open under a box that leaves no room.
+        let spent = self.columns.last().is_some_and(|c| c.spanning)
+            && self.slots.iter().all(Vec::is_empty)
+            && self.frames.iter().all(|&f| self.mode.depth(f) - self.start < 0.5);
+        if !spent {
+            self.emit(None);
+        }
         for (index, ids) in self.extra {
             self.columns[index].fragments = ids.into();
         }
