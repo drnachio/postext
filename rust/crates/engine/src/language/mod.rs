@@ -197,7 +197,8 @@ fn compiled<T>(tables: &Tables<T>, key: &str, load: impl FnOnce() -> Result<T>) 
 /// Languages and segmentation data retained between compositions. Clones
 /// share the fixed set of lazily compiled built-in dictionaries. A custom
 /// registration changes only the collection on which it is made.
-#[derive(Clone, Default)]
+#[derive(Clone)]
+#[cfg_attr(not(target_arch = "wasm32"), derive(Default))]
 pub struct Languages {
     hyphens: BTreeMap<String, Arc<Dictionary>>,
     lists: BTreeMap<&'static str, Arc<WordSegDict>>,
@@ -205,6 +206,36 @@ pub struct Languages {
     segments: Tables<WordSegDict>,
     /// Words of the cited authors' names, which are never divided.
     names: Arc<BTreeSet<String>>,
+}
+
+// A web worker may keep a document, an editor and the synchronous language
+// API in separate sessions on the same WASM instance. Share only compiled
+// built-ins. The last session to close releases them. No custom dictionary,
+// names or manuscript text belongs to this cache.
+#[cfg(target_arch = "wasm32")]
+impl Default for Languages {
+    fn default() -> Self {
+        use std::sync::{Mutex, Weak};
+        type Pool<T> = Mutex<Weak<RwLock<BTreeMap<String, Arc<T>>>>>;
+        fn tables<T>(pool: &Pool<T>) -> Tables<T> {
+            let mut slot = pool.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(tables) = slot.upgrade() {
+                return tables;
+            }
+            let tables = Tables::default();
+            *slot = Arc::downgrade(&tables);
+            tables
+        }
+        static COMMON: Pool<Dictionary> = Mutex::new(Weak::new());
+        static SEGMENTS: Pool<WordSegDict> = Mutex::new(Weak::new());
+        Self {
+            hyphens: BTreeMap::new(),
+            lists: BTreeMap::new(),
+            common: tables(&COMMON),
+            segments: tables(&SEGMENTS),
+            names: Arc::default(),
+        }
+    }
 }
 
 impl Languages {
@@ -245,6 +276,29 @@ impl Languages {
         Ok(Some(d))
     }
 
+    /// Compile one of the bundled `thai`, `lao`, `khmer` and `myanmar`
+    /// word lists ahead of its first use. Repeated calls reuse the table.
+    pub fn prepare_word_list(&mut self, script: &str) -> Result<()> {
+        let name = ["thai", "lao", "khmer", "myanmar"]
+            .into_iter()
+            .find(|&name| name == script)
+            .ok_or_else(|| Error::Unsupported(format!("word list {script}")))?;
+        self.ensure_word_list(name)
+    }
+
+    fn ensure_word_list(&mut self, name: &'static str) -> Result<()> {
+        if let std::collections::btree_map::Entry::Vacant(slot) = self.lists.entry(name) {
+            let table = compiled(&self.segments, name, || {
+                let (alphabet, prefix, data, longest) =
+                    packed::list(name).ok_or_else(|| Error::Unsupported(name.to_owned()))?;
+                let alphabet: Vec<_> = utf8(alphabet)?.encode_utf16().collect();
+                Ok(WordSegDict::from_packed(&alphabet, prefix, &unpack(data)?, longest))
+            })?;
+            slot.insert(table);
+        }
+        Ok(())
+    }
+
     /// Word boundaries within Thai, Lao, Khmer and Myanmar runs.
     pub fn word_breaks(&mut self, text: &str) -> Result<Vec<Offset>> {
         let input: Vec<_> = text.encode_utf16().collect();
@@ -270,15 +324,7 @@ impl Languages {
             {
                 j += 1;
             }
-            if let std::collections::btree_map::Entry::Vacant(slot) = self.lists.entry(name) {
-                let table = compiled(&self.segments, name, || {
-                    let (alphabet, prefix, data, longest) =
-                        packed::list(name).ok_or_else(|| Error::Unsupported(name.to_owned()))?;
-                    let alphabet: Vec<_> = utf8(alphabet)?.encode_utf16().collect();
-                    Ok(WordSegDict::from_packed(&alphabet, prefix, &unpack(data)?, longest))
-                })?;
-                slot.insert(table);
-            }
+            self.ensure_word_list(name)?;
             self.lists[name].segment(&input[i..j], &mut work, &mut breaks);
             offsets.extend(breaks.iter().map(|&k| i + k as usize));
             i = j;

@@ -33,6 +33,8 @@ try {
   const check = join(root, 'packages/postext/scripts/engine-package.mjs');
   for (const [file, reason] of [
     ['pipeline/build/pass.js', 'reference engine'],
+    ['measure/wordLists/lists.js', 'reference engine'],
+    ['measure/wordLists/segment.js', 'reference engine'],
     ['pipeline/build/passTape.js', 'reference layout helper'],
     ['pipeline/resources/resourceLayout/tableLayout.js', 'reference layout helper'],
     ['pipeline/blocks/measureContentBlock/kept.js', 'reference layout helper'],

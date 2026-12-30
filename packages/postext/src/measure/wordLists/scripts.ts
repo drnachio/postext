@@ -91,3 +91,29 @@ export function clingsToAfter(code: number): boolean {
 export function breaksAfterMark(code: number): boolean {
   return code === 0x0e5a || code === 0x0e5b || code === 0x17d4 || code === 0x17d5 || code === 0x104a || code === 0x104b;
 }
+
+export function contentScripts(content: { markdown: string; resources?: unknown }): Set<WordListScript> {
+  const found = wordListScriptsIn(content.markdown);
+  if (content.resources !== undefined) for (const s of wordListScriptsIn(JSON.stringify(content.resources))) found.add(s);
+  return found;
+}
+
+/**
+ * `parts` (words and the space runs between them, as a split at breaking
+ * spaces gives them) with every word of these scripts cut into the pieces
+ * a line may end between: the greedy wraps of design texts add the pieces
+ * one by one, with no space between them.
+ */
+export function wordPieces(parts: readonly string[], wordListBreaks: (word: string) => number[]): string[] {
+  const out: string[] = [];
+  for (const part of parts) {
+    const breaks = hasWordListScript(part) ? wordListBreaks(part) : [];
+    let from = 0;
+    for (const at of breaks) {
+      out.push(part.slice(from, at));
+      from = at;
+    }
+    out.push(from ? part.slice(from) : part);
+  }
+  return out;
+}

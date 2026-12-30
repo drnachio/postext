@@ -75,6 +75,7 @@ const FEATURES: &[&str] = &[
     "musicScores",
     "diagramPreview",
     "printedExerciseStyles",
+    "wordListBreaks",
     "documentTree",
     "closeDocument",
     "treeChanges",
@@ -268,7 +269,10 @@ impl Host {
             return self.archive.open(payload);
         }
         if !payload.is_empty()
-            && !matches!(op, "font" | "file" | "open" | "edit" | "preview" | "diagramPreview" | "placeInBook")
+            && !matches!(
+                op,
+                "font" | "file" | "open" | "edit" | "preview" | "diagramPreview" | "placeInBook" | "wordListBreaks"
+            )
         {
             return Err(bad("unexpected binary data"));
         }
@@ -315,6 +319,17 @@ impl Host {
                 all[name] = true.into();
             }
             return Ok(Reply::json(all));
+        }
+        if op == "wordListBreaks" {
+            let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 word list text"))?;
+            let languages = self.engine.languages();
+            if let Some(scripts) = command.get("scripts") {
+                for script in scripts.as_array().ok_or_else(|| bad("scripts"))? {
+                    languages.prepare_word_list(script.as_str().ok_or_else(|| bad("script"))?)?;
+                }
+            }
+            let breaks: Vec<_> = languages.word_breaks(input)?.into_iter().map(|p| p.utf16).collect();
+            return Ok(Reply::json(json!(breaks)));
         }
         if op == "closeDocument" {
             self.last = self.active.take().map(Session::into_workbench).or(self.last.take());

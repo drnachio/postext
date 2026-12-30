@@ -22,6 +22,24 @@ fn err(reply: Reply, code: &str) {
 }
 
 #[test]
+fn language_queries_accept_the_original_utf8_and_return_utf16_breaks_without_opening_a_document() {
+    let mut h = Host::default();
+    let breaks = json!({"op":"wordListBreaks"});
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["wordListBreaks"], true);
+    assert_eq!(json(&mut h, json!({"op":"wordListBreaks","scripts":["thai","lao","khmer","myanmar"]}), &[]), json!([]));
+    assert_eq!(json(&mut h, breaks.clone(), "📖ทุกๆคน".as_bytes()), json!([6]));
+    assert_eq!(json(&mut h, breaks.clone(), "ພາສາລາວ".as_bytes()), json!([4]));
+    err(call(&mut h, breaks.clone(), &[0xff]), "configuration");
+    err(call(&mut h, json!({"op":"wordListBreaks","scripts":5}), &[]), "configuration");
+    err(call(&mut h, json!({"op":"wordListBreaks","scripts":["unknown"]}), &[]), "unsupported");
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open"}), b"An open document.");
+    let before = json(&mut h, json!({"op":"compose"}), &[]);
+    assert_eq!(json(&mut h, breaks, "xx។ພາສາລາວ".as_bytes()), json!([3, 7]));
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["revision"], before["revision"]);
+}
+
+#[test]
 fn the_viewer_can_read_the_used_exercise_styles_without_laying_out_the_grids_again() {
     let mut h = Host::default();
     json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);

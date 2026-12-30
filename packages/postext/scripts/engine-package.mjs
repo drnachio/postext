@@ -26,11 +26,12 @@ const selected = [
   ['pipeline/build', 'native'],
   ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
+  ['measure/wordLists/index', 'native'],
   ['knuthPlass/breakpoints', 'native'],
   ['knuthPlass/wasm/source', 'web'],
 ];
 const engine = 'knuthPlass/wasm/postext.wasm';
-const reference = /^(?:ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
+const reference = /^(?:measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
 const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
 
 function files(folder) {
@@ -91,7 +92,8 @@ async function inventory() {
   try {
     const capabilities = session.capabilities();
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
-    if (!capabilities.diagramPreview || !capabilities.editingLayout) throw new Error('missing editor capabilities');
+    if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
+    if (!capabilities.wordListBreaks) throw new Error('missing word lists');
     session.bundledFonts();
     session.open('# In process\n\nOne paragraph.');
     if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');

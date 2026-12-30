@@ -30,6 +30,12 @@ if (!isMainThread) {
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
+  {
+    const { loadWordLists, wordListBreaks, wordListNotices } = await import('postext');
+    await loadWordLists();
+    assert.deepEqual(wordListBreaks('📖ทุกๆคน។ພາສາລາວ'), [6, 9, 13]);
+    assert.deepEqual(Object.keys(wordListNotices()).sort(), ['khmer', 'lao', 'myanmar', 'thai']);
+  }
   // The host has neither a DOM nor a canvas. Read styles from the
   // composition. Rebuilding the matching grid here used to require both.
   {

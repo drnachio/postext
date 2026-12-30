@@ -4,7 +4,7 @@
 // bundler splits off, so a book in Latin letters never fetches one.
 
 import { inflateSync } from '../../util/compress.js';
-import { WORD_LIST_SCRIPTS, wordListScriptsIn, type WordListScript } from './scripts.js';
+import { WORD_LIST_SCRIPTS, contentScripts, type WordListScript } from './scripts.js';
 import { compileWasmWordList, getWordSegExports, type WordSegWasmExports } from './wasm.js';
 
 /** A list ready to look words up in. */
@@ -185,12 +185,6 @@ export function wordListNotices(): Partial<Record<WordListScript, string>> {
 
 /** The scripts with a word list a document's text holds: its Markdown and
  *  its resources (captions, table cells). */
-function contentScripts(content: { markdown: string; resources?: unknown }): Set<WordListScript> {
-  const found = wordListScriptsIn(content.markdown);
-  if (content.resources !== undefined) for (const s of wordListScriptsIn(JSON.stringify(content.resources))) found.add(s);
-  return found;
-}
-
 /** Whether a document holds text of a script whose word list is not
  *  loaded yet. */
 export function contentNeedsWordLists(content: { markdown: string; resources?: unknown }): boolean {

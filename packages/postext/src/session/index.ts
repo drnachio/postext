@@ -121,6 +121,11 @@ export class NativeSession {
   printedExerciseStyles() {
     return this.request<{ styles: string[] | null }>('printedExerciseStyles').styles;
   }
+  /** UTF-16 break positions. Pass script names to warm the word lists, also
+   *  before a document is opened. Reuses this instance's layout dictionaries. */
+  wordListBreaks(text: string, scripts?: readonly string[]) {
+    return this.request<number[]>('wordListBreaks', { scripts }, encoder.encode(text));
+  }
   /** Validate and retain a PVDT v1 archive independently of the current composition. */
   openCompact(bytes: Uint8Array) { return this.request<CompactInfo>('openCompact', {}, bytes); }
   compactInfo(archive: number) { return this.request<CompactInfo>('compactInfo', { archive }); }

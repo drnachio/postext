@@ -13,7 +13,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/__tests__/composed/reflow/crossChapter*.test.ts'],
+    include: ['src/__tests__/composed/reflow/crossChapter*.test.ts', 'scripts/packaged-word-lists.test.ts'],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,
   },

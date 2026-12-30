@@ -2,7 +2,8 @@
 // boundaries between the words of a run of Thai, Lao, Khmer or Myanmar, as
 // its word list finds them, and after the punctuation that ends a clause.
 
-import { hasWordListScript, wordListScriptOf, clingsToBefore, clingsToAfter, breaksAfterMark, type WordListScript } from './scripts.js';
+import { wordPieces } from './scripts.js';
+import { boundaryAt, runBoundaries, segmenterBoundaries } from './segmenter.js';
 import { wordListOf, wordListWasmDict, requestWordList, type WordList } from './lists.js';
 import { getWordSegExports, segmentWasm } from './wasm.js';
 
@@ -21,16 +22,6 @@ function less(a: Cost, b: Cost): boolean {
 
 function plus(a: Cost, unknown: number, breaks: number): Cost {
   return [a[0] + unknown, a[1] + breaks];
-}
-
-/** Whether a word of the run `[from, to)` of `text` may end or start at
- *  `at`: never inside a surrogate pair, before a mark or after a sign
- *  that leans on the next letter ({@link clingsToBefore}, {@link clingsToAfter}). */
-function boundaryAt(text: string, at: number, from: number, to: number): boolean {
-  if (at <= from || at >= to) return true;
-  const before = text.charCodeAt(at - 1);
-  if (before >= 0xd800 && before <= 0xdbff) return false;
-  return !clingsToAfter(before) && !clingsToBefore(text[at]!);
 }
 
 /**
@@ -108,34 +99,6 @@ export function listBoundaries(text: string, from: number, to: number, list: Wor
   return out;
 }
 
-type Segmenter = { segment(text: string): Iterable<{ index: number }> };
-const segmenters = new Map<WordListScript, Segmenter | null>();
-const LANGUAGE: Record<WordListScript, string> = { thai: 'th', lao: 'lo', khmer: 'km', myanmar: 'my' };
-
-/** The runtime's word segmenter for `script`, or null where there is none. */
-function segmenterOf(script: WordListScript): Segmenter | null {
-  let s = segmenters.get(script);
-  if (s === undefined) {
-    const Ctor = (Intl as unknown as { Segmenter?: new (lang: string, options: { granularity: 'word' }) => Segmenter }).Segmenter;
-    s = Ctor ? new Ctor(LANGUAGE[script], { granularity: 'word' }) : null;
-    segmenters.set(script, s);
-  }
-  return s;
-}
-
-/** The boundaries the runtime's segmenter finds inside the run `[from,
- *  to)` of `text`, kept where a word may end ({@link boundaryAt}). */
-function segmenterBoundaries(text: string, from: number, to: number, script: WordListScript): number[] {
-  const segmenter = segmenterOf(script);
-  if (!segmenter) return [];
-  const out: number[] = [];
-  for (const piece of segmenter.segment(text.slice(from, to))) {
-    const at = from + piece.index;
-    if (at > from && at < to && boundaryAt(text, at, from, to)) out.push(at);
-  }
-  return out;
-}
-
 /**
  * Where a line may break inside `text`, a word as the engine reads one (a
  * run between spaces), by the words of its runs of Thai, Lao, Khmer and
@@ -146,47 +109,13 @@ function segmenterBoundaries(text: string, from: number, to: number, script: Wor
  * and its list is asked for (`loadWordLists`).
  */
 export function wordListBreaks(text: string): number[] {
-  const out: number[] = [];
-  let i = 0;
-  while (i < text.length) {
-    const code = text.charCodeAt(i);
-    const script = code >= 0x0e01 ? wordListScriptOf(code) : undefined;
-    if (!script) {
-      if (breaksAfterMark(code) && i + 1 < text.length && wordListScriptOf(text.charCodeAt(i + 1)) !== undefined) out.push(i + 1);
-      i++;
-      continue;
-    }
-    // The run: letters of the script, and the joiners inside it.
-    let j = i + 1;
-    while (j < text.length) {
-      const c = text.charCodeAt(j);
-      if (wordListScriptOf(c) === script || ((c === 0x200c || c === 0x200d) && j + 1 < text.length && wordListScriptOf(text.charCodeAt(j + 1)) === script)) j++;
-      else break;
-    }
+  return runBoundaries(text, (run, from, to, script) => {
     const list = wordListOf(script);
     if (!list) requestWordList(script);
-    for (const at of list ? listBoundaries(text, i, j, list) : segmenterBoundaries(text, i, j, script)) out.push(at);
-    i = j;
-  }
-  return out;
+    return list ? listBoundaries(run, from, to, list) : segmenterBoundaries(run, from, to, script);
+  });
 }
 
-/**
- * `parts` (words and the space runs between them, as a split at breaking
- * spaces gives them) with every word of these scripts cut into the pieces
- * a line may end between: the greedy wraps of design texts add the pieces
- * one by one, with no space between them.
- */
 export function withWordListPieces(parts: readonly string[]): string[] {
-  const out: string[] = [];
-  for (const part of parts) {
-    const breaks = hasWordListScript(part) ? wordListBreaks(part) : [];
-    let from = 0;
-    for (const at of breaks) {
-      out.push(part.slice(from, at));
-      from = at;
-    }
-    out.push(from ? part.slice(from) : part);
-  }
-  return out;
+  return wordPieces(parts, wordListBreaks);
 }
