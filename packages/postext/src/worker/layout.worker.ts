@@ -26,12 +26,13 @@ import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
-import { tapesRest } from '../pipeline/build/passReuse.js';
+import { tapesRest } from '../pipeline/build/passTapes.js';
 import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
-import { nextTask } from '../pipeline/build/drivers.js';
+import { nextTask } from '../pipeline/build/schedule.js';
 import type { NativeBuild } from '../vdt/nativeLayout.js';
 import { nativeBuild, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
+import { packagedLayout } from '../knuthPlass/wasm/target.js';
 import { encodeCompactVdt } from '../vdt/compact.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -161,9 +162,16 @@ function missingFonts(doc: VDTDocument): string[] | undefined {
 
 // The glyph probe (#1105): declared before the first build measures, so
 // the builds report the characters a face lacks (`glyphFallback`).
-const glyphProbe = installGlyphProbe().catch(() => false);
+const glyphProbe = packagedLayout ? undefined : installGlyphProbe().catch(() => false);
 
 async function registerFonts(faces: FontPayload[]): Promise<void> {
+  if (packagedLayout) {
+    // The Rust worker reads the original bytes. A font need not be
+    // installed in a browser to shape text in an off-screen document.
+    await keepFontFiles(faces.map(face => ({ key: faceKey(face), face })));
+    if (faces.length) docCache.clear();
+    return;
+  }
   const fontSet = (ctx as unknown as { fonts?: FontFaceSet }).fonts;
   if (!fontSet) return;
   await glyphProbe;
@@ -210,6 +218,11 @@ async function registerFonts(faces: FontPayload[]): Promise<void> {
 }
 
 function unregisterFonts(families: string[]): void {
+  if (packagedLayout) {
+    forgetFontFiles(families);
+    docCache.clear();
+    return;
+  }
   const fontSet = (ctx as unknown as { fonts?: FontFaceSet }).fonts;
   if (!fontSet) return;
   const targets = new Set(families);
@@ -263,6 +276,7 @@ function postBuiltDoc(
 /** Send a document that the native engine laid out: its bytes go as they
  *  are, or a copy when the cache keeps them. */
 function postNative(msg: BuildRequest, build: NativeBuild, stats: Extract<ResponseMessage, { kind: 'built' }>['stats'], kept: boolean, seq?: number): void {
+  if (build.missingFonts.length) stats.missingFonts = build.missingFonts;
   if (msg.wantDoc === false) {
     post({ kind: 'built', id: msg.id, doc: null, stats });
     return;
@@ -297,6 +311,9 @@ function settle<T>(change: () => Promise<T>): Promise<T> {
 /** Measure with `measure` (#1944), dropping every measurement made the
  *  other way. */
 async function measureWith(measure: 'harfbuzz' | 'canvas', wasm?: string | ArrayBuffer): Promise<{ measure: 'harfbuzz' | 'canvas'; reason?: string }> {
+  if (packagedLayout) {
+    return measure === 'harfbuzz' ? { measure } : { measure: 'harfbuzz', reason: 'native layout measures from font files' };
+  }
   const before = measureMode();
   const result = await setMeasureMode(measure, wasm);
   if (result.measure !== before) {
@@ -309,8 +326,12 @@ async function measureWith(measure: 'harfbuzz' | 'canvas', wasm?: string | Array
 }
 
 /** Lay out with `engine` (#2725) from the next build on. */
-async function useEngine(engine: 'typescript' | 'native', wasm?: SessionWasmSource): Promise<{ engine: 'typescript' | 'native'; reason?: string }> {
+async function useEngine(engine: 'typescript' | 'native', wasm?: SessionWasmSource, packagedId?: string): Promise<{ engine: 'typescript' | 'native'; reason?: string }> {
   docCache.clear();
+  if (packagedLayout) {
+    await setNativeEngine(engine === 'native' ? wasm : undefined, packagedId);
+    return engine === 'native' ? { engine } : { engine: 'native', reason: 'the reference engine requires a source checkout' };
+  }
   if (engine === 'native' && wasm === undefined) return { engine: 'typescript', reason: 'the native engine needs its WASM module (sessionWasm)' };
   try {
     await setNativeEngine(engine === 'native' ? wasm : undefined);
@@ -387,8 +408,10 @@ async function runBuild(msg: BuildRequest): Promise<void> {
       postBuiltDoc(msg.id, msg.wantDoc === false ? null : cached.doc, { passes: [], totalMs: 0, cached: true, ...cached.by }, msg.compact);
       return;
     }
+    if (packagedLayout && !nativeEngineOn()) await setNativeEngine(undefined);
     const engineReason = nativeEngineOn() ? await buildNative(msg, cacheKey) : undefined;
     if (engineReason === null) return;
+    if (packagedLayout) throw new Error(`postext: native layout unavailable (${engineReason})`);
     await glyphProbe;
     // Bring MathJax up before the build path calls renderMath — otherwise
     // the VDT receives placeholder MathRenders and inline formulas paint as
@@ -529,8 +552,12 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
       return;
     }
     case 'useEngine': {
-      const set = await settle(() => useEngine(msg.engine, msg.sessionWasm));
-      post({ kind: 'engineSet', id: msg.id, ...set });
+      try {
+        const set = await settle(() => useEngine(msg.engine, msg.sessionWasm, msg.packagedId));
+        post({ kind: 'engineSet', id: msg.id, ...set });
+      } catch (err) {
+        post({ kind: 'error', id: msg.id, ...serializeError(err) });
+      }
       return;
     }
     case 'build': {

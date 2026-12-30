@@ -1,3 +1,4 @@
+import '../checkoutEngine.test-helper.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PostextContent, VDTDocument } from 'postext';
 import type { BuildStats, LayoutWorkerHandle } from 'postext/worker';

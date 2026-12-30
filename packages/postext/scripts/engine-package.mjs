@@ -1,0 +1,124 @@
+// Make a reference build in a 1.x checkout, or a Rust-only distribution.
+// Versions >=2 always select the latter. Never add a runtime flag to
+// switch engines in an installed package.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '../../..');
+const { values } = parseArgs({ options: {
+  dir: { type: 'string' }, native: { type: 'boolean' }, verify: { type: 'boolean' }, reference: { type: 'boolean' },
+} });
+const dir = resolve(values.dir ?? join(here, '../dist'));
+const pkg = dirname(dir);
+const info = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
+if (info.name !== 'postext' || join(pkg, 'dist') !== dir) throw new Error('expected the postext dist directory');
+const cache = join(pkg, '.postext-build');
+const graph = join(cache, 'modules.json');
+const receipt = join(cache, 'distribution.json');
+if (values.reference && (values.native || values.verify)) throw new Error('a reference build cannot be distributed');
+const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
+const selected = [
+  ['pipeline/build', 'native'],
+  ['knuthPlass/breakpoints', 'native'],
+  ['knuthPlass/wasm/source', 'web'],
+];
+const engine = 'knuthPlass/wasm/postext.wasm';
+const reference = /^(?:pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
+const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
+
+function files(folder) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return files(path);
+    if (!entry.isFile()) throw new Error(`unexpected link or special file in dist: ${path}`);
+    return [relative(dir, path).split(sep).join('/')];
+  });
+}
+function hash(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
+}
+function engineHash() {
+  const actual = hash(join(dir, engine));
+  if (process.env.POSTEXT_WEB_SHA256 && actual !== process.env.POSTEXT_WEB_SHA256) {
+    throw new Error('the packaged engine does not match the requested WASM build');
+  }
+  return actual;
+}
+async function inventory() {
+  const list = files(dir).sort();
+  const chunks = JSON.parse(readFileSync(graph, 'utf8'));
+  const modules = new Set(Object.values(chunks).flat());
+  for (const file of [...modules, ...list]) {
+    if (reference.test(file)) throw new Error(`reference engine in distribution: ${file}`);
+  }
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'knuthPlass/wasm/source.js']) {
+    if (!modules.has(module)) throw new Error(`native build missing ${module}`);
+  }
+  for (const file of list) {
+    if (file.endsWith('.js') && !Object.hasOwn(chunks, file)) throw new Error(`untracked script: ${file}`);
+    if (file.endsWith('.wasm') && file !== engine && file !== 'shaping/harfbuzz-subset.wasm') {
+      throw new Error(`unexpected WASM module: ${file}`);
+    }
+  }
+  for (const [path, aliases] of Object.entries(info.exports)) {
+    if (path.includes('*') || path === './package.json') continue;
+    for (const target of typeof aliases === 'string' ? [aliases] : Object.values(aliases)) {
+      if (!list.includes(target.replace(/^\.\/dist\//, ''))) throw new Error(`missing export: ${target}`);
+    }
+  }
+  engineHash();
+  const bytes = readFileSync(join(dir, engine));
+  const module = new WebAssembly.Module(bytes);
+  if (WebAssembly.Module.imports(module).length) throw new Error('the engine must be self-contained');
+  const { exports: api } = new WebAssembly.Instance(module);
+  if (api.px_version() !== 1 || typeof api.lb_break !== 'function') throw new Error('expected a combined session and kernel module');
+  const { SessionLibrary } = await import(pathToFileURL(join(dir, 'session/index.js')).href);
+  const session = new SessionLibrary(api).session();
+  try {
+    if (!session.capabilities().bundledFonts) throw new Error('missing default fonts');
+    session.bundledFonts();
+    session.open('# In process\n\nOne paragraph.');
+    if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');
+  } finally {
+    session.close();
+  }
+  const entries = list.map(file => [file, hash(join(dir, file))]);
+  return JSON.stringify({ version: info.version, graph: hash(graph), files: entries });
+}
+
+if (!values.verify) {
+  mkdirSync(cache, { recursive: true });
+  for (const path of [graph, receipt]) rmSync(path, { force: true });
+  for (const [target, suffix] of selected) {
+    for (const ext of ['js', 'd.ts']) {
+      const from = join(dir, `${target}.${suffix}.${ext}`);
+      if (native) renameSync(from, join(dir, `${target}.${ext}`));
+      else rmSync(from);
+    }
+  }
+  if (native) {
+    for (const file of files(dir).filter(path => reference.test(path) && path.endsWith('.js'))) rmSync(join(dir, file));
+    const wasm = process.env.POSTEXT_WEB_WASM;
+    if (wasm) copyFileSync(wasm, join(dir, engine));
+    else run('rust/scripts/session-wasm.mjs', join(dir, engine), '--web');
+    const id = engineHash().slice(0, 16);
+    writeFileSync(join(dir, 'knuthPlass/wasm/target.js'),
+      `export const packagedLayoutId = ${JSON.stringify(id)};\nexport const packagedLayout = true;\n`);
+    for (const face of ['EBGaramond', 'OpenSans']) {
+      const file = `OFL-${face}.txt`;
+      copyFileSync(join(root, 'packages/postext-cli/fonts', file), join(dir, file));
+    }
+  }
+  run('scripts/bundle-dist.mjs', dir, '--keep', 'math/mathjax.js', ...(native ? ['--graph', graph] : []));
+  run('scripts/minify-dist.mjs', dir, '--dts-only');
+}
+if (values.verify) {
+  if (readFileSync(receipt, 'utf8') !== await inventory()) throw new Error('files changed since the native build');
+} else if (native) {
+  writeFileSync(receipt, await inventory());
+}

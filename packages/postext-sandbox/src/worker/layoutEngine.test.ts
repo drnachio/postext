@@ -1,3 +1,4 @@
+import './checkoutEngine.test-helper.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The engine the Sandbox lays out with (#2805): settled once, the module

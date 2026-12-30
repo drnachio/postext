@@ -1,8 +1,6 @@
-// Which engine lays the Sandbox out (#2805): the TypeScript one, or the
-// native one when the host asks for it. It is settled once, before any
-// stored layout is read, and then holds for as long as the Sandbox is
-// mounted. The module of the native engine is only fetched when asked for.
-import type { MeasureMode } from 'postext/worker';
+// Installed builds always lay out in Rust. Only a source checkout has
+// two engines for comparison. The choice precedes any stored layout read.
+import { packagedLayoutId, packagedLayoutModule, type MeasureMode } from 'postext/worker';
 import { layoutMeasure } from './measureMode.js';
 
 export type LayoutEngine = 'typescript' | 'native';
@@ -12,7 +10,7 @@ export type LayoutEngine = 'typescript' | 'native';
 export const ENGINE_LOAD_LIMIT_MS = 30_000;
 
 export interface LayoutEngineOptions {
-  /** `'typescript'` when left out. */
+  /** Source comparisons only. Installed builds use their own Rust module. */
   engine?: LayoutEngine;
   /** Where the host serves the module of the native engine. */
   sessionWasmUrl?: string;
@@ -32,14 +30,18 @@ export interface LayoutEngineInEffect {
 }
 
 const TYPESCRIPT: LayoutEngineInEffect = { engine: 'typescript' };
+// A layout saved by the reference
+// engine or a previous WASM build cannot be reused under the new id.
+const packaged: LayoutEngineInEffect | undefined = packagedLayoutId ? { engine: 'native', id: packagedLayoutId } : undefined;
 
 let asked: LayoutEngineOptions = {};
-let inEffect: LayoutEngineInEffect | null = TYPESCRIPT;
+let inEffect: LayoutEngineInEffect | null = packaged ?? TYPESCRIPT;
 let settling: Promise<LayoutEngineInEffect> | undefined;
 
 /** Say which engine the host wants. Nothing is fetched yet. The same wish
  *  again keeps what is settled, except a failure, which is tried again. */
 export function configureLayoutEngine(options: LayoutEngineOptions = {}): void {
+  if (packaged) return;
   const measure = options.measure ?? layoutMeasure();
   const same = asked.engine === options.engine && asked.sessionWasmUrl === options.sessionWasmUrl && asked.measure === measure;
   if (same && !inEffect?.reason) return;
@@ -52,13 +54,13 @@ export function configureLayoutEngine(options: LayoutEngineOptions = {}): void {
 }
 
 /** Whether the host wants the native engine, in effect or not. */
-export const nativeEngineAsked = (): boolean => asked.engine === 'native';
+export const nativeEngineAsked = (): boolean => packaged !== undefined || asked.engine === 'native';
 
 /** Take the engine that the page settled (in the compile worker). */
 export function adoptLayoutEngine(engine: LayoutEngineInEffect = TYPESCRIPT): void {
   asked = {};
   settling = undefined;
-  inEffect = engine;
+  inEffect = packaged && engine.id !== packaged.id ? packaged : engine;
 }
 
 /** The engine in effect, or null while the native module has not loaded. */
@@ -69,6 +71,19 @@ export function layoutEngine(): LayoutEngineInEffect | null {
 /** The engine in effect, once it is known. The first call loads the
  *  module. Never rejects. */
 export function settledLayoutEngine(): Promise<LayoutEngineInEffect> {
+  if (packaged && !inEffect?.module) {
+    // One download and compilation per page. Structured cloning shares
+    // the code with workers, each of which keeps its own session state.
+    // If the host cannot load the asset, the worker can still load it.
+    settling ??= packagedLayoutModule().then(
+      module => (inEffect = { ...packaged, module }),
+      () => {
+        settling = undefined;
+        return packaged;
+      },
+    );
+    return settling;
+  }
   if (inEffect) return Promise.resolve(inEffect);
   if (!settling) {
     const own = loadModule(asked.sessionWasmUrl!).then((engine) => {

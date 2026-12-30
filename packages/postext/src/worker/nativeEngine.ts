@@ -1,14 +1,13 @@
-// The native engine inside the layout worker (#2725): with `engine:
-// 'native'` a build is laid out in a Postext session, from the font files
-// that the worker was sent, and its document leaves the worker as the
-// session wrote it. What the session does not take is left to the
-// TypeScript engine, and the build says why (`BuildStats.engineReason`).
+// The layout worker composes in a Postext session from the font files
+// the worker received (#2725). The distribution surfaces a refusal to
+// its caller. Only a reference checkout can run the TypeScript layout.
 //
 // Two documents are open at a time (#2805): the chapter being edited, and
-// any other, so that what is laid out in the background leaves the edits
-// edits.
+// a second one for background work, so it leaves the editing session intact.
 
 import { SessionLibrary } from '../session/index.js';
+import { loadLayoutEngine, resetLayoutEngine } from '../knuthPlass/wasm/engine.js';
+import { packagedLayout, packagedLayoutId } from '../knuthPlass/wasm/target.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
@@ -33,6 +32,7 @@ interface Desk {
 }
 
 let module: WebAssembly.Module | undefined;
+let shared = false;
 let library: SessionLibrary | undefined;
 let editing: Desk | undefined;
 let other: Desk | undefined;
@@ -54,15 +54,19 @@ async function compile(source: SessionWasmSource): Promise<WebAssembly.Module> {
 
 /** Lay out with the native engine of the module at `source`, or, without
  *  one, with the TypeScript engine again. */
-export async function setNativeEngine(source: SessionWasmSource | undefined): Promise<void> {
-  const next = source === undefined ? undefined : await compile(source);
-  const loaded = next && await SessionLibrary.fromWasm(next);
+export async function setNativeEngine(source: SessionWasmSource | undefined, packagedId?: string): Promise<void> {
+  if (packagedId && packagedId !== packagedLayoutId) throw new Error('postext: stale layout worker');
+  const preset = packagedId && source instanceof WebAssembly.Module ? source : undefined;
+  const builtIn = packagedLayout && (source === undefined || preset) ? await loadLayoutEngine(preset) : undefined;
+  const next = builtIn?.module ?? (source !== undefined ? await compile(source) : undefined);
+  const loaded = builtIn ? new SessionLibrary(builtIn.instance.exports) : next && await SessionLibrary.fromWasm(next);
   const missing = loaded ? missingAbilities(loaded) : [];
   if (missing.length > 0) throw new Error(`its module is older than this package (${missing.join(', ')})`);
   editing?.layout.close();
   other?.layout.close();
   begin(loaded);
   module = next;
+  shared = builtIn !== undefined;
   refused.clear();
 }
 
@@ -76,7 +80,7 @@ function begin(from: SessionLibrary | undefined): void {
 async function restart(): Promise<void> {
   begin(undefined);
   try {
-    library = await SessionLibrary.fromWasm(module!);
+    library = shared ? new SessionLibrary(resetLayoutEngine(module!).exports) : await SessionLibrary.fromWasm(module!);
   } catch (err) {
     ended = `the native engine did not start again: ${messageOf(err)}`;
   }
@@ -197,7 +201,7 @@ export async function nativeBuild(name: string, content: PostextContent, config:
     try {
       const build = layOut(content, config, edited);
       // The canvas measures and paints what the page has no file for.
-      if (build.missingFonts.length === 0) return build;
+      if (build.missingFonts.length === 0 || packagedLayout) return build;
       return refuse(name, { reason: `fonts without a file: ${build.missingFonts.join(', ')}`, config, families: build.missingFonts });
     } catch (err) {
       if (!stopped(err)) return { reason: messageOf(err) };
@@ -211,7 +215,7 @@ export async function nativeBuild(name: string, content: PostextContent, config:
 }
 
 function layOut(content: PostextContent, config: PostextConfig | undefined, edited: { seq: number; have: number | undefined } | undefined): NativeResult & { missingFonts: string[] } {
-  const desk = (edited ? editing : other) ?? { layout: new NativeLayout(library!), faces: [], given: new Map() };
+  const desk = (edited ? editing : other) ?? { layout: new NativeLayout(library!, { bundledFonts: shared }), faces: [], given: new Map() };
   if (edited) editing = desk;
   else other = desk;
   giveFonts(desk);

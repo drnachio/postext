@@ -40,6 +40,7 @@
 // browsers set it; a face of a feature family (`featureSettings`) with its
 // features on.
 
+import { faces, changedMeasuredFiles, type Feature, type MeasuredFace } from './measuredFiles.js';
 import { canvasFont, pixelSpacing } from '../measure/fontString.js';
 import { cssWeightOrderOf, isGenericFamily } from '../fonts/faces.js';
 import { parseUnicodeRange } from '../svg/fontRegistry.js';
@@ -50,36 +51,6 @@ import { variationSettings } from './variationSettings.js';
 
 export { hheaMetrics };
 
-type Feature = readonly [tag: string, value: number];
-
-/** A font file given for a face of a family. */
-interface MeasuredFace {
-  /** The weights it answers for: one, or a variable face's range. */
-  weight: readonly [number, number];
-  style: 'normal' | 'italic';
-  bytes: Uint8Array;
-  /** Its `unicode-range`, or null for every code point. */
-  ranges: [number, number][] | null;
-  /** The features its `featureSettings` turn on or off. */
-  features: readonly Feature[];
-  /** The variation axes of its `fvar` table. */
-  axes: ReadonlySet<string>;
-  /** The axes its `variationSettings` set (a variation family, #2015):
-   *  over the weight and the optical size, as Chrome sets them. */
-  variations: readonly Feature[];
-  /** `hhea` ascender and descender, font units (descender positive). */
-  ascender: number;
-  descender: number;
-  /** Opened on first use. */
-  handle?: HbFontHandle;
-  /** A variable face's instances, by `wght|opsz`. */
-  instances?: Map<string, HbFontHandle>;
-  /** Per BMP code point: 0 not looked up, 1 the face has it, 2 it lacks it. */
-  coverage?: Uint8Array;
-  /** Past the BMP. */
-  astral?: Map<number, boolean>;
-}
-
 /** A face as one set of settings uses it. */
 interface FaceUse {
   face: MeasuredFace;
@@ -87,7 +58,6 @@ interface FaceUse {
   features: HbFeatureSet | null;
 }
 
-const faces = new Map<string, MeasuredFace[]>();
 /** Settings resolved to faces, by the settings (see `resolve`). */
 const resolvedCache = new Map<string, Resolved | null>();
 
@@ -148,6 +118,8 @@ export function noteMeasuredFace(family: string, weight: number | string, style:
   const list = faces.get(key) ?? [];
   const axes = variationAxes(bytes, tables);
   const face: MeasuredFace = {
+    family,
+    ...(options.unicodeRange ? { unicodeRange: options.unicodeRange } : {}),
     weight: weightRange(weight),
     style: /italic|oblique/i.test(style) ? 'italic' : 'normal',
     bytes,
@@ -161,6 +133,7 @@ export function noteMeasuredFace(family: string, weight: number | string, style:
   if (same >= 0) list.splice(same, 1);
   list.push(face);
   faces.set(key, list);
+  changedMeasuredFiles();
   resolvedCache.clear();
   return true;
 }
@@ -170,6 +143,7 @@ const SFNT_VERSIONS = new Set([0x00010000, 0x74727565, 0x4f54544f, 0x74746366]);
 
 /** Forget the faces of `families`, or every face. */
 export function forgetMeasuredFaces(families?: Iterable<string>): void {
+  changedMeasuredFiles();
   if (families) for (const family of families) faces.delete(family.toLowerCase());
   else faces.clear();
   resolvedCache.clear();

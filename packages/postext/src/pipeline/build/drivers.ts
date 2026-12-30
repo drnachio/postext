@@ -1,16 +1,15 @@
 // The build's drivers: the entry points (sync, async, generator) and the
 // rounds of passes for contents labels, citing-page floats and footnote
 // numbers (#1276: split out of build.ts).
-import type { PostextContent, PostextConfig, LayoutContinuation, OutlineEntry } from '../../types.js';
-import { parseMarkdownMemo, type ContentBlock } from '../../parse/index.js';
-import type { VDTDocument, VDTBlock, ContentWarning, ResolvedConfig } from '../../vdt.js';
+import type { PostextContent, PostextConfig } from '../../types.js';
+import { parseMarkdownMemo } from '../../parse/index.js';
+import type { VDTDocument, VDTBlock, ContentWarning } from '../../vdt.js';
 import { figureLabelWarnings } from '../../composed/labels.js';
 import { pageIdentityWarnings } from '../../composed/identity/pageIdentity.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { buildConfigWarnings } from './configWarnings.js';
 import type { MeasurementCache } from '../../measure/index.js';
-import { markTurnedBoxes, nameExerciseAnchors, exerciseOutline } from '../../exercises/build.js';
-import { hasExercises } from '../../exercises/model.js';
+import { markTurnedBoxes } from '../../exercises/build.js';
 import { validateConfigCache, resolveAllConfig } from '../config.js';
 import { resolveDebugConfig } from '../../defaults/output/debug.js';
 import { defaultFontSet, fontFallbacks, documentFontFaces, faceRequestKey } from '../../fonts/faces.js';
@@ -18,10 +17,10 @@ import { glyphFallbacks, glyphSourcesReady, readDocumentTexts, scanDocumentGlyph
 import { glyphFallbackPlaces } from '../../fonts/glyphPlaces.js';
 import { syncFontSet } from '../../fonts/fontSet.js';
 import { hasAnchorRefs, printsAnchorPages, anchorTargetsOf } from '../references/crossRefs.js';
-import { anchorOutline, hasTocDirective, hasIndexDirective, outlineFromDoc, sameOutline, computeOutline } from '../contents/outline.js';
-import { outlineResourcesOf, type OutlineResources } from '../contents/resourceList.js';
+import { anchorOutline, hasTocDirective, hasIndexDirective, outlineFromDoc, sameOutline } from '../contents/outline.js';
+import { outlineResourcesOf } from '../contents/resourceList.js';
 import { comicPageLayoutWarnings } from '../../comics/layoutPage.js';
-import { notesAsPrinted, numberFootnotesByPlacement, footnoteFormatOf, sameFootnoteNumbers } from '../references/footnotes.js';
+import { numberFootnotesByPlacement, footnoteFormatOf, sameFootnoteNumbers } from '../references/footnotes.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
 import { codeOverflowWarnings } from '../code/codeLines.js';
 import { exerciseOverflowWarnings } from '../../exercises/overflow.js';
@@ -43,8 +42,7 @@ import { type CitingPageSlot, type BuildDocumentOptions, BuildCancelledError } f
 import { indexWarnings, joiningSpacingWarnings, dropCapWarningsByDoc, floatShrinkWarningsByDoc, textWrapWarningsByDoc, compositionWarningsByDoc, composedWarningsByDoc, afterTextWarnings, unplacedByDoc } from './warnings.js';
 import { chapterConfig, chapterConfigOf } from '../../defaults/chapterStyles.js';
 import { numberingConfigOf } from '../../defaults/resources/numberingScope.js';
-import { chapterRuns, mergeRunDocuments, nextRunContinuation, runSource, type ChapterRun } from './bookChapters.js';
-import { continuationAfter } from '../continuation.js';
+import { chapterRuns } from './bookChapters.js';
 import { perfLap } from '../../util/perfTap.js';
 import { gfmContent } from '../resources/gfmResources.js';
 import { hyphenationFallbackWarnings } from '../contentWarnings/hyphenationWarnings.js';
@@ -53,9 +51,10 @@ import { afterMarks, beforeMarks, PageWithoutMarks, settleMoves } from './passMa
 import { glossaryMarginOf, glossaryMarginWarnings, withGlossaryMargin } from '../../glossary/margin/build.js';
 import { contentNeedsWordLists, loadContentWordLists } from '../../measure/wordLists/index.js';
 
-/** Passes a document printing its own contents gets at most, beyond the
- *  first, for the page labels it prints to settle. */
-const MAX_TOC_ROUNDS = 3;
+import { buildChapterRuns, MAX_TOC_ROUNDS, ownOutline } from './chapterRuns.js';
+import { yieldToEventLoop } from './schedule.js';
+
+export { yieldToEventLoop } from './schedule.js';
 
 /** Rounds of proposals for floats heading their citing page (#633), each a
  *  placement pass, before the band caps run. */
@@ -77,28 +76,6 @@ export function buildDocument(
   options?: BuildDocumentOptions,
 ): VDTDocument {
   return drainPasses(buildDocumentGen(content, config, cache, options));
-}
-
-/** Let the event loop turn: `scheduler.yield()` where it exists, else a
- *  message-channel hop (a `setTimeout(0)` is clamped to 4 ms once nested). */
-export function yieldToEventLoop(): Promise<void> {
-  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
-  return scheduler?.yield ? scheduler.yield() : nextTask();
-}
-
-/** Let what already waits in the event loop go first, messages too. */
-export function nextTask(): Promise<void> {
-  if (typeof MessageChannel !== 'undefined') {
-    return new Promise((resolve) => {
-      const channel = new MessageChannel();
-      channel.port1.onmessage = () => {
-        channel.port1.close();
-        resolve();
-      };
-      channel.port2.postMessage(null);
-    });
-  }
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /**
@@ -419,60 +396,6 @@ function* buildDocumentRounds(
     }
   }
   return withIndexMarks(yield* buildDocumentNumbered(content, config, cache, options, 0, citing), content);
-}
-
-/** A whole book whose chapters are set in more than one style: each run
- *  of chapters of one style laid out in it, after the runs before it, and
- *  the documents joined (`bookChapters.ts`). A book printing its contents
- *  or its index is laid out again while the page labels they print move. */
-function* buildChapterRuns(
-  content: PostextContent,
-  book: PostextConfig,
-  runs: readonly ChapterRun[],
-  layOut: (content: PostextContent, config: PostextConfig) => Generator<void, VDTDocument, void>,
-): Generator<void, VDTDocument, void> {
-  const resolved = resolveAllConfig(chapterConfig(book, runs[0]!.style));
-  const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, undefined, content.continuation?.glossary));
-  const lists = content.outline === undefined && (hasTocDirective(parsed) || hasIndexDirective(parsed) || hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id))));
-  let outline = lists ? ownOutline(parsed, resolved, content.continuation, outlineResourcesOf(book, content.resources, content.continuation)) : content.outline;
-  // The runs are laid out without the editing option (`editing`): each
-  // one's source is the book's with the other chapters blanked, and their
-  // blank lines are no empty paragraphs.
-  const { chapters: _chapters, editing: _editing, ...rest } = content;
-  void _chapters;
-  void _editing;
-  for (let round = 0; ; round++) {
-    const docs: VDTDocument[] = [];
-    let continuation = content.continuation;
-    for (const run of runs) {
-      const config = chapterConfig(book, run.style);
-      const markdown = runSource(content.markdown, run);
-      // The stories sent to the book arrive at its first run: the
-      // continuation of a later one carries none (`nextRunContinuation`).
-      const sent = continuation;
-      const doc = yield* layOut({ ...rest, markdown, ...(docs[0] ? { metadata: docs[0].metadata } : {}), ...(outline ? { outline } : {}), ...(sent ? { continuation: sent } : {}) }, config);
-      docs.push(doc);
-      continuation = nextRunContinuation(doc, continuationAfter({ markdown, ...(content.resources ? { resources: content.resources } : {}) }, config, sent), content);
-    }
-    const doc = mergeRunDocuments(docs);
-    if (!lists || round >= MAX_TOC_ROUNDS) return doc;
-    const after = outlineFromDoc(doc, outline!);
-    if (sameOutline(after, outline!)) return doc;
-    outline = after;
-  }
-}
-
-/** {@link buildChapterRuns} with each run laid out by `layOut`, whole: the
- *  native engine's (#2805). */
-export function layOutChapterRuns(content: PostextContent, book: PostextConfig, runs: readonly ChapterRun[], layOut: (content: PostextContent, config: PostextConfig) => VDTDocument): VDTDocument {
-  return drainPasses(buildChapterRuns(content, book, runs, function* (part, config) { return layOut(part, config); }));
-}
-
-/** A document's own outline, its exercises' anchors named as a reference
- *  prints them ("Exercise 3", #1225). */
-function ownOutline(parsed: readonly ContentBlock[], resolved: ResolvedConfig, continuation: LayoutContinuation | undefined, resources?: OutlineResources): OutlineEntry[] {
-  const outline = computeOutline(notesAsPrinted(parsed, resolved.footnotes.placement), resolved, continuation?.headings, continuation?.statementCounters, resources);
-  return hasExercises(parsed) ? nameExerciseAnchors(outline, exerciseOutline(parsed, resolved, continuation).records) : outline;
 }
 
 /** The number each note's marker prints in `doc` (its first marker). */

@@ -47,6 +47,7 @@ function toPosix(p) {
 
 function parseArgs(argv) {
   let dir = null;
+  let graph = null;
   const keep = new Set();
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -54,6 +55,9 @@ function parseArgs(argv) {
       const next = argv[++i];
       if (!next) throw new Error('bundle-dist: --keep requires a relative path');
       keep.add(next.replaceAll('\\', '/').replace(/^\.\//, ''));
+    } else if (arg === '--graph') {
+      graph = argv[++i];
+      if (!graph) throw new Error('bundle-dist: --graph requires a path');
     } else if (arg.startsWith('-')) {
       throw new Error(`bundle-dist: unknown option ${arg}`);
     } else if (!dir) {
@@ -63,7 +67,7 @@ function parseArgs(argv) {
     }
   }
   if (!dir) throw new Error('usage: bundle-dist.mjs <dir> [--keep <relpath> ...]');
-  return { dir: resolve(dir), keep };
+  return { dir: resolve(dir), keep, graph };
 }
 
 async function collectJsFiles(dir) {
@@ -144,7 +148,7 @@ async function pruneEmptyDirs(dir, rootDir) {
   }
 }
 
-const { dir: distDir, keep: explicitKeep } = parseArgs(process.argv.slice(2));
+const { dir: distDir, keep: explicitKeep, graph } = parseArgs(process.argv.slice(2));
 const exportEntries = await loadExportEntries(distDir);
 const allJsFiles = await collectJsFiles(distDir);
 
@@ -220,6 +224,7 @@ const build = await rolldown({
     return !id.startsWith('.') && !id.startsWith('/');
   },
   onwarn(warning, warn) {
+    if (graph && warning.code === 'UNRESOLVED_IMPORT') throw new Error(warning.message);
     if (warning.code === 'CIRCULAR_DEPENDENCY') return;
     if (warning.code === 'MODULE_LEVEL_DIRECTIVE' && warning.message?.includes('"use client"')) return;
     warn(warning);
@@ -302,6 +307,17 @@ for (const [rel, code] of keptFinal) {
 }
 
 await pruneEmptyDirs(distDir, distDir);
+
+// Record both shared chunks and verbatim files. An unused source file is
+// not evidence of its absence from a published bundle.
+if (graph) {
+  const chunks = output.filter(i => i.type === 'chunk').map(i => [
+    i.fileName,
+    i.moduleIds.map(id => toPosix(relative(distDir, id))).sort(),
+  ]);
+  for (const rel of keptFinal.keys()) chunks.push([rel, [rel]]);
+  await writeFile(graph, JSON.stringify(Object.fromEntries(chunks), null, 2));
+}
 
 let afterBytes = 0;
 for (const code of emitted.values()) afterBytes += Buffer.byteLength(code, 'utf8');

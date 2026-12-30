@@ -53,6 +53,8 @@ function build(from, target) {
   // Settings of the machine that change what the compiler writes.
   for (const key of Object.keys(env)) if (key.startsWith('CARGO_PROFILE_')) delete env[key];
   env.CARGO_PROFILE_RELEASE_STRIP = 'symbols';
+  // Measured on the same recorded Sandbox builds (BENCHMARKS.md).
+  if (web) env.CARGO_PROFILE_RELEASE_OPT_LEVEL = '2';
   execFileSync('cargo', ['build', '--locked', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'postext-session',
     ...(layout || web ? ['--no-default-features'] : []), ...(features.length ? ['--features', features.join(',')] : [])], { cwd: join(from, 'rust'), stdio: 'inherit', env });
   const bytes = readFileSync(join(target, 'wasm32-unknown-unknown/release/postext_session.wasm'));

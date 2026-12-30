@@ -165,13 +165,16 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node ../../scripts/bundle-dist.mjs dist --keep math/mathjax.js && node ../../scripts/minify-dist.mjs dist --dts-only",
+    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node scripts/engine-package.mjs",
+    "build:native": "pnpm run build --native",
+    "build:reference": "pnpm run build --reference",
     "dev": "node scripts/copy-harfbuzz.mjs && tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "bench": "BENCH=1 vitest run __bench__",
-    "prepublishOnly": "pnpm build"
+    "prepack": "node scripts/engine-package.mjs --verify",
+    "prepublishOnly": "node scripts/engine-package.mjs --verify"
   },
   "peerDependencies": {
     "@xmldom/xmldom": "^0.9.12",

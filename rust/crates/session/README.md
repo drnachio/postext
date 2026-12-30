@@ -47,6 +47,12 @@ copies of the sources from nothing and fails when the bytes differ.
 node rust/scripts/session-wasm.mjs postext_session.wasm --features idml-import --repeat
 ```
 
+For a composition-only session, run
+`node rust/scripts/session-wasm.mjs editor.wasm --layout` from the repository
+root. Use `--web` for the module shared by the JavaScript API and layout
+worker. This includes the offline fonts and the WebAssembly kernels. Neither
+editor build includes the publication writers.
+
 `raster` adds CPU image codecs, `course` adds SCORM, `bundled-fonts` embeds
 offline faces and `press-profiles` embeds the ICC catalog. `session-full` opts
 into these on the add-on. The default artifacts include no automatic font
@@ -306,18 +312,21 @@ The layout worker of `postext` does the same out of the page:
 ```ts
 import { createLayoutWorker } from 'postext/worker';
 
-const worker = createLayoutWorker({ engine: 'native', sessionWasm: '/postext_session.wasm' });
+const worker = createLayoutWorker();
 await worker.registerFonts(faces);
 const doc = await worker.build(content, config, { onStats: (s) => console.log(s.engine, s.engineReason) });
 ```
 
-A chapter that continues others is laid out with what its book gives to
-it, and a whole book of chapters in several styles is joined. The editing
-layout, a story that goes on from one chapter to another and families
-without a file are laid out by the TypeScript engine, and so is a text
-that stops the module, which then starts again. `engineReason` names what
-was in the way. Scores need the music engine of `postext`, which the
-worker starts by itself (`initMusicEngine` for a `NativeLayout`).
+In the 2.x distribution this loads the packaged module automatically.
+In a 1.x reference build, pass
+`{ engine: 'native', sessionWasm: '/postext_session.wasm' }` to compare
+against the checkout engine. The worker can use TypeScript as a fallback
+only in that checkout. Its `engineReason` then identifies the refusal.
+The installed engine reports an unsupported document or a module failure
+to the caller. It can substitute a bundled font if a face is missing.
+Register the actual font files for matching layout. Scores need the music
+engine, which the worker starts by itself (`initMusicEngine` for a
+`NativeLayout`). See the [outstanding cases](../../migration/STATUS.md#in-the-layout-worker).
 
 A library reporting `closeDocument: true` can open one document after
 another. `session.closeDocument()` keeps the registered fonts. The

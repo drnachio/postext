@@ -58,6 +58,7 @@ describe("package exports", () => {
       "builtinCodeLanguage",
       "fencedCodeLines",
       "buildDocument",
+      "buildDocumentAsync",
       "resolveJumpMarks",
       "BuildCancelledError",
       "continuationAfter",

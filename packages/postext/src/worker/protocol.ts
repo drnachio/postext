@@ -149,6 +149,8 @@ export type RequestMessage =
       /** Where the module of the native engine is (a URL, resolved against
        *  the page by the client), its bytes, or the compiled module. */
       sessionWasm?: SessionWasmSource;
+      /** Only a module from the same package can also supply the kernels. */
+      packagedId?: string;
     }
   | {
       kind: 'cancel';

@@ -10,7 +10,7 @@ import { renderScore } from '../music/engine.js';
 import { contentHasScore, type ScoreFormat, type ScoreRenderOptions } from '../music/types.js';
 import type { FontFaceLike } from '../fonts/faces.js';
 import { chapterRuns } from '../pipeline/build/bookChapters.js';
-import { layOutChapterRuns } from '../pipeline/build/drivers.js';
+import { layOutChapterRuns } from '../pipeline/build/chapterRuns.js';
 import { SessionError, type FontOptions, type NativeSession, type SessionLibrary } from '../session/index.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from './document.js';
@@ -121,6 +121,7 @@ function manifestOf(content: PostextContent, config: PostextConfig | undefined):
  *  when it is no longer used. */
 export class NativeLayout {
   readonly #library: SessionLibrary;
+  readonly #defaults: boolean;
   #faces: readonly FontFaceLike[] = [];
   #session: NativeSession;
   #held: { content: PostextContent; config: PostextConfig | undefined; start: string | undefined; book: string | undefined } | undefined;
@@ -130,9 +131,11 @@ export class NativeLayout {
   /** The document of the last call of `document`. */
   #shown: VDTDocument | undefined;
 
-  constructor(library: SessionLibrary) {
+  constructor(library: SessionLibrary, options: { bundledFonts?: boolean } = {}) {
     this.#library = library;
+    this.#defaults = options.bundledFonts === true;
     this.#session = library.session();
+    if (this.#defaults) this.#session.bundledFonts();
   }
 
   /** The session, for what a build does not give: caret geometry, exports. */
@@ -152,6 +155,7 @@ export class NativeLayout {
     this.close();
     this.#faces = [];
     this.#session = this.#library.session();
+    if (this.#defaults) this.#session.bundledFonts();
   }
 
   /** Lay `content` out. Throws a `SessionError` for a document or font
@@ -172,6 +176,15 @@ export class NativeLayout {
     if (reflow === undefined) {
       this.#open(content, config, book);
       this.#session.compose();
+      if (this.#defaults) {
+        // Include the defaults actually built into the module. Preserve
+        // CSS weight ranges provided for the host's variable faces.
+        const families = new Set(this.#faces.map(f => f.family));
+        const defaults = this.#session.fonts().filter(f => !families.has(f.family));
+        this.#faces = [...this.#faces, ...defaults.map(f => ({
+          family: f.family, weight: String(f.weight), style: f.italic ? 'italic' : 'normal', status: 'loaded',
+        }))];
+      }
     }
     if (contentHasScore(content)) this.#engrave();
     this.#held = { content, config, start, book };

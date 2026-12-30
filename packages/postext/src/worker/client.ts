@@ -18,6 +18,8 @@ import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from '../fonts/figureStyle.js';
 import { familyFaceSettings, noteFontInstances } from '../fonts/variationFamilies.js';
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
+import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
+import { packagedLayoutId } from '../knuthPlass/wasm/target.js';
 
 /** A fetch that fetches nothing: files the registry holds the bytes of only. */
 const IN_HAND: typeof fetch = () => Promise.reject(new Error('not in hand'));
@@ -36,6 +38,13 @@ function configText(config: PostextConfig): string | undefined {
 }
 
 export type { BuildStats, FontPayload } from './protocol.js';
+/** Fingerprint for cache keys. Undefined in the reference checkout. */
+export { packagedLayoutId };
+/** Share one compilation with layout and export workers. Each worker
+ *  instantiates the module in its own memory. */
+export async function packagedLayoutModule(): Promise<WebAssembly.Module | undefined> {
+  return packagedLayoutId ? (await loadLayoutEngine()).module : undefined;
+}
 export type { BuildPassInfo } from '../pipeline/build.js';
 
 /** A face for `registerFonts`: a `FontPayload` whose CSS weight may also be
@@ -108,17 +117,15 @@ export interface LayoutWorkerHandle {
    */
   measureWith?(measure: MeasureMode, options?: { harfbuzzWasm?: string | URL | ArrayBuffer }): Promise<{ measure: MeasureMode; reason?: string }>;
   /**
-   * Lay out with the native engine, from its WASM module, or with the
-   * TypeScript one again (#2725). Builds sent after this call use it.
-   * Resolves with the engine in effect: `reason` says why the native one
-   * did not load. A document that the native engine does not take is laid
-   * out by the TypeScript one (`BuildStats.engineReason`).
+   * Choose an engine in a reference checkout (#2725). A distribution
+   * always uses the native engine and returns a reason if asked for
+   * TypeScript. Module or composition errors reject the operation.
    */
-  useEngine?(engine: LayoutEngine, options?: { sessionWasm?: SessionWasm }): Promise<{ engine: LayoutEngine; reason?: string }>;
+  useEngine?(engine: LayoutEngine, options?: { sessionWasm?: SessionWasm; packagedId?: string }): Promise<{ engine: LayoutEngine; reason?: string }>;
   dispose(): void;
 }
 
-/** The engine that lays out: this package's, or the native one in WASM. */
+/** The reference engine in a checkout, or Rust compiled to WebAssembly. */
 export type LayoutEngine = 'typescript' | 'native';
 
 /** The WASM module of the native engine: its URL, its bytes, or the
@@ -168,10 +175,9 @@ export interface CreateLayoutWorkerOptions {
    *  harfbuzzjs release on jsDelivr and esm.sh. */
   harfbuzzWasm?: string | URL | ArrayBuffer;
   /**
-   * Experimental (#2725): the engine that lays the documents out. The
-   * default is `'typescript'`. `'native'` needs `sessionWasm`, and sets
-   * its text in the font files sent with `registerFonts`. The same as
-   * calling `useEngine` first.
+   * The installed 2.x worker starts its bundled Rust engine automatically.
+   * In a reference checkout, pass `'native'` and `sessionWasm` to compare
+   * it with the original TypeScript engine.
    */
   engine?: LayoutEngine;
   /** The WASM module of the native engine (`postext_session.wasm`). */
@@ -348,14 +354,15 @@ export function createLayoutWorker(
     }, () => undefined);
   }
 
-  function useEngine(engine: LayoutEngine, options: { sessionWasm?: SessionWasm } = {}): Promise<{ engine: LayoutEngine; reason?: string }> {
+  function useEngine(engine: LayoutEngine, options: { sessionWasm?: SessionWasm; packagedId?: string } = {}): Promise<{ engine: LayoutEngine; reason?: string }> {
     const id = nextId++;
     const wasm = options.sessionWasm;
     // Resolved against the page, as HarfBuzz's.
     const sessionWasm = typeof wasm === 'string' || wasm instanceof URL ? new URL(String(wasm), pageLocation()?.href).href : wasm;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve: (value) => resolve(value as { engine: LayoutEngine; reason?: string }), reject });
-      send({ kind: 'useEngine', id, engine, ...(sessionWasm !== undefined ? { sessionWasm } : {}) });
+      send({ kind: 'useEngine', id, engine, ...(sessionWasm !== undefined ? { sessionWasm } : {}),
+        ...(options.packagedId ? { packagedId: options.packagedId } : {}) });
     });
   }
 

@@ -2,15 +2,41 @@
 
 [Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
-State of `develop` on 27 December 2026. 1.x is still the default in every
-package. The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
-says what each engine writes and who checked it. The native engine runs where a program asks for it:
+State of `develop` on 30 December 2026. **The 2.x distribution is under
+test.** The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
+records what each engine writes and who checked it. Rust runs as a
+[library](../crates/engine/README.md), through the [SDK](../../packages/postext-rust/README.md),
+in the native command and in [sessions](../crates/session/README.md) for
+Node, Python, C and WebAssembly.
 
-- in Rust, with the [engine](../crates/engine/README.md) or the [SDK](../../packages/postext-rust/README.md);
-- as the command `postext-native`;
-- in Node, Python, C and WebAssembly, with a [session](../crates/session/README.md);
-- in the layout worker of `postext`, with `engine: 'native'`
-  ([ADR 410](DECISIONS.md#410-the-native-engine-in-the-layout-worker)).
+For pre-release comparisons a checkout on 1.x still builds the reference
+engine by default. `pnpm --filter postext run build:reference` builds it
+explicitly. A reference build cannot be packed. The 2.x build and
+`pnpm --filter postext run build:native` use the same Rust module for the
+API and worker. The [distribution policy](DECISIONS.md#484-keep-the-1x-engine-in-a-source-checkout-only)
+also applies to site assets and installed commands. The
+[Sandbox checks](sandbox/README.md) list the views and the TypeScript
+writers that remain to be migrated. A working preview does not demonstrate
+that its writer has moved to Rust.
+
+To test the payload, from the repository root with the workspace
+dependencies, toolchains and `wasm32-unknown-unknown` installed:
+
+```sh
+node rust/scripts/session-wasm.mjs rust/target/web.wasm --web
+export POSTEXT_WEB_WASM="$PWD/rust/target/web.wasm"
+export POSTEXT_WEB_SHA256="$(shasum -a 256 "$POSTEXT_WEB_WASM" | cut -d' ' -f1)"
+pnpm turbo run build --filter='!web'
+node rust/migration/package-check.mjs --all
+node .github/scripts/jsr-publish.mjs --dry-run
+```
+
+The [package check](package-check.mjs) unpacks the real tarballs into a
+temporary consumer with no workspace imports and checks the shipped file
+hashes, API and worker. Run the downstream suites with the same build before
+considering a release. On 30 December those suites caught regressions in
+editing, page selection and export that did not prevent previews from
+opening. A successful package check alone cannot clear the release.
 
 A check below speaks for its inputs, versions and fields, and for no others.
 
@@ -29,15 +55,14 @@ the [SDK example](../../packages/postext-rust/examples/native.rs).
 
 ```sh
 cd packages/postext-rust
-cargo run --no-default-features --features publication,bundled-fonts,pdf --example native
+cargo run --locked --no-default-features --features publication,bundled-fonts,pdf --example native
 ```
 
 Cargo needs its packages on disk or the package registry at build time. The
-`Cargo.lock` of this package is not in the repository, so the first build
-writes one. The example opens Markdown and a project in memory, places a
+checkout pins the example dependencies in `packages/postext-rust/Cargo.lock`. The example opens Markdown and a project in memory, places a
 caret, previews and commits an edit, reads selections, paints, checks and
 exports. It starts no other program. The `download` feature, which it leaves
-out, adds the download of fonts and of the 1.x executable.
+out, adds the download of fonts and of a separately installed command.
 
 ## Phases
 
@@ -50,25 +75,25 @@ out, adds the download of fonts and of the 1.x executable.
 | 4 · Edits ([#2446](https://github.com/drnachio/postext/issues/2446)) | An edit composes [its chapter](DECISIONS.md#363-an-edit-composes-its-chapter-not-the-book) or [the chapters it reaches](DECISIONS.md#365-a-structural-edit-composes-the-chapters-that-it-reaches), and gives the pages of a new composition. Books of 100 to 5,000 pages were timed, and [14,840 edits](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs) of the public books were replayed | An edit in one long balanced chapter is over 16 ms at p95 ([ADR 427](DECISIONS.md#427-balancing-goes-on-reading-its-whole-chapter)), and so is a title in a book of 200 chapters |
 | 5 · Drawing ([#2447](https://github.com/drnachio/postext/issues/2447)) | [Display list](CONFORMANCE.md#display-lists), [images without a GPU](CONFORMANCE.md#physical-image-output) and [3,144 printed pages](CONFORMANCE.md#printed-pages-of-the-public-books-2764) of 591 books compared as pictures: 406 books are the same, and each of the other titles has its cause. Tests cover clips, turned frames, markers and colour. [A window that goes through 5,000 pages](BENCHMARKS.md#a-window-on-a-book-of-5000-pages-2447) lists what it shows in 0.1 ms and draws it in 11 ms at the median | Done. The job `engine` of `rust.yml` runs the tests that need the `raster` feature |
 | 6 · Publication ([#2448](https://github.com/drnachio/postext/issues/2448)) | [PDF](CONFORMANCE.md#rust-pdf-writer), with [vector figures that agree with librsvg](CONFORMANCE.md#vector-plates-against-librsvg-2454), at most 0.72 % of the pixels apart, and [print plates](CONFORMANCE.md#pictures-plates-and-special-inks-of-a-print-pdf-2729). [HTML and EPUB](CONFORMANCE.md#reading-formats), [Word](CONFORMANCE.md#paragraphs-changed-in-word-2719), [IDML](CONFORMANCE.md#native-idml-production), [courses](CONFORMANCE.md#course-packages), [JATS and BITS](CONFORMANCE.md#native-jats-bits-and-delivery-packages), and [Nemeth braille](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) with a rule for each difference. veraPDF and EPUBCheck accept [590 of the 591 public books](CONFORMANCE.md#validators-on-the-native-outputs-2448) in six checks | **Checks that need a person or another program:** a certified braille transcriber ([#2773](https://github.com/drnachio/postext/issues/2773)), InDesign ([#2774](https://github.com/drnachio/postext/issues/2774)), Microsoft Word, a PDF/X preflight tool, and native PDFs in Acrobat and with a screen reader. Courses have not run in a real LMS, and PEF has not been checked with its schema. The content of the exports is not always that of 1.x ([#2791](https://github.com/drnachio/postext/issues/2791), [decision 459](DECISIONS.md#459-jats-and-bits-have-the-bytes-of-1x-unless-1x-loses-content)) |
-| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449), closed) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 116 tests pass | On 27 December the staged package passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive has 10.41 MB of the 10.49 MB that crates.io allows. The [workflow of GitHub](https://github.com/drnachio/postext/actions/runs/52106077716) passes on Linux (x64 and ARM), macOS, Windows and Rust 1.88. The crate has to be published by a person the first time |
-| 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450)) | [1,726 sessions and 15,837 replies](CONFORMANCE.md#trees-and-closed-documents-on-every-host-2450) are the same in Node, WebAssembly, Chrome, a worker and Python. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | The documents that the worker still gives to 1.x (next table). The comparison of sessions runs on GitHub in the job `sessions` of `rust.yml` |
+| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449), closed) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 120 tests pass on macOS (30 December) | On 30 December the staged package passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive measured 10,076,951 bytes against the 10 MiB limit. The [workflow of GitHub](https://github.com/drnachio/postext/actions/runs/52106077716) passes on Linux (x64 and ARM), macOS, Windows and Rust 1.88. The crate has to be published by a person the first time |
+| 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450)) | [1,726 sessions and 15,837 replies](CONFORMANCE.md#trees-and-closed-documents-on-every-host-2450) are the same in Node, WebAssembly, Chrome, a worker and Python. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | The documents that the worker still refuses (next table). The comparison of sessions runs on GitHub in the job `sessions` of `rust.yml` |
 | 9 · Adoption ([#2451](https://github.com/drnachio/postext/issues/2451)) | [Workflows](../../.github/workflows/rust.yml) for four systems and for the sessions are written | They pass on GitHub since 27 December. Left: the review of the kept differences, the tests of consumers and a rehearsed way back |
 
-## What the native engine refuses or leaves to 1.x
-
-Checked in the code on 27 December 2026. In the worker, the whole document
-goes to the TypeScript engine, and `engineReason` in the statistics says why.
-Two engines never share one document.
+## Limits of the native engine
 
 ### In the layout worker
 
-| Case | What happens |
+A reference checkout can send a whole document to TypeScript on a refusal.
+The statistics give the reason in `engineReason`. The distribution contains
+no reference entry point. Its worker uses the same engine as the direct API.
+
+| Case on 30 December | Installed engine |
 | --- | --- |
-| A chapter that takes something from the rest of its book: `continuation`, `outline`, `citations`, `laterPageIds` or `chapters` (`nativeObstacle`) | 1.x lays it out. A whole book opened as a project does not need this, and `start` in its manifest works |
-| The editing layout (`editing`) | 1.x lays it out |
-| Scores without the music engine | 1.x lays it out. The worker starts that engine by itself, and a `NativeLayout` needs `initMusicEngine()` first |
-| A family without a font file (`nativeBuild`) | 1.x lays it out, because the canvas can measure it |
-| Any error of the session | 1.x lays it out, and the message is the reason |
+| Outline, citations, numbering, glossary and whole books with chapter styles | Composed in Rust. See [the chapter checks](sandbox/README.md). |
+| Editing layout (`editing`) or stories passed between separately composed chapters | The request is refused. These are release blockers. |
+| Scores | The worker starts the music engine. Initialise it with `initMusicEngine()` before using `NativeLayout`. |
+| Family without a font file | May substitute a bundled font. Provide the original file to reproduce the book. |
+| Unrecoverable session failure | The build rejects with the reason. |
 
 ### Errors: nothing is written
 
@@ -104,7 +129,6 @@ status 2. The words before the colon name the kind, for example `unsupported ope
 | | An unknown profile in the settings, or two that exclude each other, with `onConflict: "error"` | `invalid setting: PDF conformance: …`. Without it, the unknown one is left out or the nearest one is written, with the warning `pdfConformanceConflict` |
 | | Transparency in PDF/A-1 or PDF/X-1a, in the same strict mode | `transparency in an opaque PDF target` |
 | PDF, SVG | A group with the blend `destination-in` | `PDF destination-in group`, `SVG destination-in group`. The engine never makes one from a book |
-| Command | `--validate` in `pdf`, `cover` and `build` | `Unknown option --validate`, status 2. The native program starts no other one: run veraPDF on the file |
 | | An INDD file in `import-idml` | `export the InDesign document as IDML before opening it` |
 | | A cover without a print version | `the book has no print version, …` |
 | Rust API | A proof tree given to `braille::nemeth` | `proof tree in Nemeth`. In a book its TeX is written, with the warning `braille.mathFallback` |
@@ -271,7 +295,7 @@ goals and not promises.
   or [with other emphasis](CONFORMANCE.md#direct-and-inherited-italic-in-a-word-return-2663).
 - Regenerate PDFs of older 1.x versions with long notes in groups of columns:
   a definition could be printed [outside the page](CONFORMANCE.md#long-definitions-before-2674).
-- Keep the 1.x engine, its stored results and its dependencies until the
-  consumers pass with both. To go back, choose the 1.x entry point and open the
-  last saved document in a new session. A handle, a revision or a cache never
-  goes from one engine to the other.
+- Keep 1.x executable only in a checkout, alongside its test fixtures. To
+  compare, rebuild the reference there and open a saved document in a
+  separate session. To roll back a deployment, restore the previous release.
+  Never carry a handle, revision or cache across engines.

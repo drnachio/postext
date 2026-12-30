@@ -1,3 +1,4 @@
+import '../worker/checkoutEngine.test-helper.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChapterLayout } from '../book/types.js';
 

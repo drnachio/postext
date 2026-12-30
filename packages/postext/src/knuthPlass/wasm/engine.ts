@@ -9,9 +9,9 @@
  * workers/Node/Bun, asynchronously on a browser main thread).
  */
 
-import { inflateRaw } from '../../util/inflateRaw.js';
+import { compile, compileSync } from './source.js';
+import { packagedLayout } from './target.js';
 import { wasmBreaker, type Breaker } from './abi.js';
-import { LINEBREAK_WASM_BASE64 } from './bytes.generated.js';
 import {
   asNativeBatchExports,
   envEnginePreference,
@@ -32,19 +32,19 @@ let nativeBreaker: Breaker | null = null;
 let wasmInstance: WebAssembly.Instance | null = null;
 let wasmBreakerInst: Breaker | null = null;
 let wasmPending: Promise<boolean> | null = null;
-let cachedBytes: Uint8Array<ArrayBuffer> | null = null;
-/** The WASM module could not be compiled here: never tried again. */
+let compiled: WebAssembly.Module | undefined;
+let startupError: unknown;
+/** Permanent failures, such as a browser without WebAssembly. */
 let wasmUnavailable = false;
 /** Off by {@link useWasmLineBreaker}. */
 let enabled = true;
 
-function moduleBytes(): Uint8Array<ArrayBuffer> {
-  if (cachedBytes) return cachedBytes;
-  const text = atob(LINEBREAK_WASM_BASE64);
-  const compressed = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) compressed[i] = text.charCodeAt(i);
-  cachedBytes = inflateRaw(compressed);
-  return cachedBytes;
+function start(module: WebAssembly.Module, instance = new WebAssembly.Instance(module, {})): WebAssembly.Instance {
+  const breaker = wasmBreaker(instance);
+  compiled = module;
+  wasmBreakerInst = breaker;
+  wasmInstance = instance;
+  return instance;
 }
 
 function resolveNative(): WebAssembly.Instance | null {
@@ -62,23 +62,42 @@ function resolveNative(): WebAssembly.Instance | null {
  * Resolves true when ready, false where neither native nor WebAssembly is available.
  */
 export function initLineBreaker(): Promise<boolean> {
-  if (resolveNative()) return Promise.resolve(true);
+  if (!packagedLayout && resolveNative()) return Promise.resolve(true);
+  return startWasm();
+}
+
+function startWasm(precompiled?: WebAssembly.Module): Promise<boolean> {
   if (wasmInstance) return Promise.resolve(true);
   if (wasmUnavailable || typeof WebAssembly === 'undefined') return Promise.resolve(false);
-  wasmPending ??= WebAssembly.instantiate(moduleBytes(), {}).then(
-    ({ instance: inst }) => {
-      wasmInstance = inst;
-      wasmBreakerInst = wasmBreaker(inst);
-      cachedBytes = null;
-      return true;
-    },
-    () => {
-      wasmUnavailable = true;
-      cachedBytes = null;
-      return false;
-    },
-  );
+  // Browsers can cap synchronous instantiation on the main thread even
+  // for a module that was already compiled asynchronously.
+  wasmPending ??= (precompiled ? Promise.resolve(precompiled) : compile()).then(async module => {
+    start(module, await WebAssembly.instantiate(module, {}));
+    return true;
+  }).catch((err: unknown) => {
+    startupError = err;
+    // A worker can outlive a broken connection. The next explicit request
+    // should try again in a distribution with a network asset.
+    wasmUnavailable = !packagedLayout || err instanceof WebAssembly.CompileError;
+    wasmPending = null;
+    return false;
+  });
   return wasmPending;
+}
+
+/** The packaged layout ABI shares the module and memory used by the
+ *  low-level bindings. The optional Node accelerator has no session ABI. */
+export async function loadLayoutEngine(precompiled?: WebAssembly.Module): Promise<{ module: WebAssembly.Module; instance: WebAssembly.Instance }> {
+  if (!packagedLayout || !await startWasm(precompiled) || !compiled || !wasmInstance) {
+    throw startupError ?? new Error('postext: layout module unavailable');
+  }
+  return { module: compiled, instance: wasmInstance };
+}
+
+/** A trapped module can be instantiated anew without fetching it again. */
+export function resetLayoutEngine(module: WebAssembly.Module): WebAssembly.Instance {
+  if (module !== compiled) throw new Error('postext: unexpected layout module');
+  return start(module);
 }
 
 /**
@@ -101,6 +120,10 @@ export async function ensureWasmInstance(): Promise<WebAssembly.Instance> {
 export function readyWasmInstance(): WebAssembly.Instance | null {
   const nat = resolveNative();
   if (nat) return nat;
+  return readyLayoutEngine();
+}
+
+export function readyLayoutEngine(): WebAssembly.Instance | null {
   if (wasmInstance || wasmUnavailable) return wasmInstance;
   if (wasmPending) return null;
   if (typeof WebAssembly === 'undefined') {
@@ -108,15 +131,13 @@ export function readyWasmInstance(): WebAssembly.Instance | null {
     return null;
   }
   try {
-    wasmInstance = new WebAssembly.Instance(new WebAssembly.Module(moduleBytes()), {});
-    wasmBreakerInst = wasmBreaker(wasmInstance);
-    cachedBytes = null;
-  } catch {
-    // A page's main thread compiles a module this size only
-    // asynchronously; a policy (CSP) may refuse it altogether.
-    void initLineBreaker();
+    const module = compileSync();
+    if (module) return start(module);
+  } catch (error) {
+    startupError = error;
   }
-  return wasmInstance;
+  void startWasm();
+  return null;
 }
 
 /** The Rust line breaker when it can answer now, else null. */
@@ -157,5 +178,5 @@ export function setNativeThreads(threads: number): number {
  * the same breaks: this is for measuring and testing them.
  */
 export function useWasmLineBreaker(on: boolean): void {
-  enabled = on;
+  enabled = packagedLayout || on;
 }

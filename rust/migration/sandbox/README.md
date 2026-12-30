@@ -113,3 +113,32 @@ TypeScript. The native worker supplies composed pages where the mode needs them.
 
 These observations cover the named controls and samples only. They are separate from the 1,280 × 900 recorded builds,
 and do not certify every export or every combination of controls.
+
+### Browser with the distribution build on 30 December
+
+The same Next.js Sandbox also ran with a native `postext` build, with no
+engine option in the URL or environment. This passes through the distributed
+worker entry point, including its module loader. The UI and the writers
+listed above still run in JavaScript. These are interaction checks with the
+packaged engine, separate from the two-engine comparisons above.
+
+- *Señales* opened on Canvas with 56 pages. Editing the contents heading and
+  undoing it restored its Markdown. Folio advanced from 2–3 to 4–5.
+- The book PDF started with `%PDF-1.7` and had a closing `%%EOF`. HTML opened
+  as 57 fixed pages and 15 scrolling sections. Fixed and reflowable EPUBs
+  opened, the latter with 15 documents. SCORM 1.2 and 2004 fluid and 2004
+  fixed builds offered downloads with 14 SCOs. JATS showed XML and reading
+  views for a chapter and the BITS book.
+- Japanese *Pepper & Carrot* opened with eight pages. Moving a gutter with
+  the keyboard changed 43.6 to 44.6 percent in Markdown. Undo restored it.
+  The timeline switched between Design and Content on pages 48–49.
+  Navigation advanced from page 1 to 2 of the six-page diagram manual.
+  Student, teacher and custom audiences loaded, as did the three-version review.
+- A session switching between books made one network request for the layout
+  WASM. Chromium had refused synchronous instantiation on the main thread.
+  The loader now compiles and instantiates asynchronously and passes the
+  compiled module to the worker. A worker checks its build identity.
+- The installed package exposed a missing `childIds` relation when selecting
+  blocks. With [the fix](../DECISIONS.md#486-resolve-the-child-ids-of-a-frame-after-assigning-the-final-block-ids),
+  the Sandbox page-selection and continuation suites passed all 30 cases,
+  including the facing copy. Remaining failures in other suites block release.

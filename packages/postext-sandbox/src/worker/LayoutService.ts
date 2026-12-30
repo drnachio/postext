@@ -1,4 +1,4 @@
-import { type LayoutWorkerHandle, createLayoutWorker, type BuildStats } from 'postext/worker';
+import { type LayoutWorkerHandle, createLayoutWorker, packagedLayoutId, type BuildStats } from 'postext/worker';
 import { type FontVariantUse, baseFontFamily, type PostextConfig, type PostextContent, type VDTDocument, documentFontFaces, fontSampleText } from 'postext';
 import { onCustomFontsChanged, getCustomFontFamily, loadFont, familyCutFaces, fontPayloadKey, collectFontPayloadsForFamilies, fetchFacePayloads, asFeaturePayloads, fontRequestsUnanswered, FONT_RETRY_MS, collectStandInPayloads, configFontUses, loadFacesForText } from '../controls/fonts/fontLoader.js';
 import { resourcesKeyOf } from '../book/layoutKeys.js';
@@ -84,7 +84,7 @@ export function createLayoutService(options?: {
     exclusive(() => askWorker(`registerFonts (${payloads.length} files)`, () => worker().registerFonts(payloads)));
 
   const engine = serviceEngine((module) => exclusive(() => askWorker('useEngine', async () =>
-    (await worker().useEngine?.('native', { sessionWasm: module })) ?? { engine: 'typescript' as const })));
+    (await worker().useEngine?.('native', { sessionWasm: module, ...(packagedLayoutId ? { packagedId: packagedLayoutId } : {}) })) ?? { engine: 'typescript' as const })));
 
   // --- fonts: registered lazily, for the worker's lifetime
   // The custom families sent, each with every file it has.
