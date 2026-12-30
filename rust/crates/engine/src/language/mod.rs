@@ -212,6 +212,12 @@ impl Languages {
     pub fn new() -> Self {
         Self::default()
     }
+    /// Whether these are the dictionaries of `base`, with others compiled
+    /// since.
+    pub(crate) fn extends(&self, base: &Self) -> bool {
+        base.hyphens.iter().all(|(k, d)| self.hyphens.get(k).is_some_and(|own| Arc::ptr_eq(own, d)))
+            && base.lists.iter().all(|(k, d)| self.lists.get(k).is_some_and(|own| Arc::ptr_eq(own, d)))
+    }
     /// Canonical language of the bundled dictionary, if available.
     pub fn resolve(locale: &str) -> Option<String> {
         tag_of(locale)

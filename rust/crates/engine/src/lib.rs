@@ -24,6 +24,7 @@ pub mod exercises;
 pub mod font;
 pub mod forms;
 pub mod geometry;
+mod graphemes;
 pub mod interactive;
 mod isbn;
 pub mod join;
@@ -76,12 +77,12 @@ pub use paragraph::{
 pub use parallel::set_worker_limit;
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
-    CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceField, ResourceProvider,
-    ResourceTarget, merge_config, picture_path,
+    CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, ProjectReader, Resource, ResourceField,
+    ResourceProvider, ResourceTarget, merge_config, picture_path,
 };
 #[cfg(feature = "publication")]
 pub use publication::{Companion, ExportOptions, Format, Manuscript, Metadata, Publication};
-pub use runtime::{CancellationToken, ContinuationPolicy, Engine, EngineOptions, Progress, Session, Stage};
+pub use runtime::{CancellationToken, ContinuationPolicy, Engine, EngineOptions, Progress, Session, Stage, Workbench};
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};

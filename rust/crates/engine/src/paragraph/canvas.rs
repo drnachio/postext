@@ -158,19 +158,26 @@ fn within(table: &[(u32, u32)], c: char) -> bool {
     let c = c as u32;
     table.get(table.partition_point(|&(_, end)| end < c)).is_some_and(|&(start, _)| start <= c)
 }
+/// The ideographs of most texts, known without a look in the tables.
+pub(super) fn ideograph(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c)
+}
 fn base(c: char) -> bool {
-    c >= FIRST && within(BASE, c)
+    c >= FIRST && (ideograph(c) || within(BASE, c))
 }
 fn cjk(c: char) -> bool {
-    c >= FIRST && (within(BASE, c) || within(MODIFIERS, c))
+    c >= FIRST && (ideograph(c) || within(BASE, c) || within(MODIFIERS, c))
 }
 fn joins(c: char) -> bool {
+    if ideograph(c) {
+        return false;
+    }
     c == '\u{200d}'
         || c.general_category_group() == GeneralCategoryGroup::Mark
         || matches!(c.general_category(), GeneralCategory::ModifierLetter | GeneralCategory::ModifierSymbol)
 }
 fn scripted(c: char) -> bool {
-    !matches!(c.script(), Script::Common | Script::Inherited)
+    ideograph(c) || !matches!(c.script(), Script::Common | Script::Inherited)
 }
 
 /// Whether a run may hold more than one word. Spaces are pieces already.
@@ -207,6 +214,16 @@ pub(super) fn words(s: &str) -> impl Iterator<Item = Range<usize>> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_ideographs_are_what_the_tables_say() {
+        use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
+        use unicode_script::{Script, UnicodeScript};
+        for c in '\u{4e00}'..='\u{9fff}' {
+            assert!(super::ideograph(c) && super::within(super::BASE, c), "{c}");
+            assert_eq!((c.script(), c.general_category()), (Script::Han, GeneralCategory::OtherLetter), "{c}");
+        }
+    }
+
     #[test]
     fn a_word_holds_one_character_and_the_marks_after_it() {
         let cut = |s: &'static str| super::words(s).map(|r| &s[r]).collect::<Vec<_>>();

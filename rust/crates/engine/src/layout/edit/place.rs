@@ -107,7 +107,7 @@ impl Session {
             let kept = (self.styles.clone(), self.scopes.clone());
             if moved {
                 self.styles = Arc::new((*self.styles).clone().starting(doc.start().unwrap_or_default().into()));
-                self.scopes = Default::default();
+                self.scopes = self.scopes.starting(&self.styles.start);
             }
             let result = self.or_as_before(|session| session.recompose(&doc, old.as_ref(), &mut job));
             if result.is_err() {

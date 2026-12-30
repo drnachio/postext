@@ -76,6 +76,11 @@ fn asked(book: &Snapshot, passage: &Passage<'_>) -> Option<Value> {
 }
 
 impl Names {
+    /// The styles that a chapter is set in.
+    pub fn chapter(&self, index: usize) -> Option<&crate::Styles> {
+        Some(self.pages.as_ref()?.chapter(index))
+    }
+
     pub fn of(book: &Snapshot) -> Self {
         let set = passages(book);
         let styles = set.iter().filter_map(|(id, p)| Some((*id, p.style?.to_owned())));

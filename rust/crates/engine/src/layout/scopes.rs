@@ -45,7 +45,7 @@ const SHEET: &[&str] = &["sizePreset", "width", "height", "dpi", "cutLines", "bi
 pub(super) type Palette = BTreeMap<Arc<str>, Arc<str>>;
 
 /// The styles of a section.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub(super) struct Local {
     /// Whether it has colours of its own.
     pub recoloured: bool,
@@ -65,6 +65,7 @@ impl Local {
     }
 }
 
+#[derive(Debug)]
 struct Known {
     chapter: Arc<Styles>,
     section: Option<usize>,
@@ -76,20 +77,31 @@ struct Known {
 /// palette is being edited would stay.
 const LIMIT: usize = 256;
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 struct Resolved {
     chapters: BTreeMap<Arc<str>, (Arc<Styles>, Arc<Value>)>,
     locals: Vec<Known>,
+    /// The settings of a chapter style, or of the book, in some colours.
+    coloured: Vec<(Option<Arc<Value>>, Palette, Styles)>,
 }
 
 /// The styles that a session has resolved. Its configuration never changes,
 /// and a paragraph is recognised sooner when its style is the same object.
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Cache(Arc<Mutex<Resolved>>);
 
 impl Cache {
     fn open(&self) -> MutexGuard<'_, Resolved> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The same for another document with these settings, which starts there.
+    pub fn starting(&self, start: &Arc<crate::BookStart>) -> Self {
+        let old = self.open();
+        let on = |styles: &Styles| Arc::new(styles.clone().starting(start.clone()));
+        let chapters = old.chapters.iter().map(|(id, (styles, config))| (id.clone(), (on(styles), config.clone())));
+        let new = Resolved { chapters: chapters.collect(), locals: vec![], coloured: old.coloured.clone() };
+        Self(Arc::new(Mutex::new(new)))
     }
 }
 
@@ -215,7 +227,12 @@ impl PartialEq for PageStyles {
 impl PageStyles {
     pub fn of(book: &crate::Snapshot) -> Option<Self> {
         let chapters: Vec<_> = book.chapters.iter().map(|c| c.parsed.clone()).collect();
-        Scopes::new(book.document(), &chapters, &book.styles, &Cache::default()).ok().map(Self)
+        Scopes::new(book.document(), &chapters, &book.styles, &book.scopes).ok().map(Self)
+    }
+
+    /// Those that the chapter is set in.
+    pub fn chapter(&self, index: usize) -> &Styles {
+        self.0.chapter(index)
     }
 
     /// Those of each chapter on a page, when they are not the ones of the book.
@@ -329,9 +346,9 @@ impl Scopes {
         if index.is_none() && palette.is_empty() {
             return Ok(Local { recoloured: false, sheet: own.clone(), design: own.clone(), text: own.clone() });
         }
-        let known = &mut self.known.open().locals;
+        let known = &mut *self.known.open();
         if let Some(k) =
-            known.iter().find(|k| k.section == index && Arc::ptr_eq(&k.chapter, own) && k.palette == palette)
+            known.locals.iter().find(|k| k.section == index && Arc::ptr_eq(&k.chapter, own) && k.palette == palette)
         {
             return Ok(k.local.clone());
         }
@@ -345,15 +362,28 @@ impl Scopes {
         let mut design = geometry.clone();
         let recoloured = !palette.is_empty();
         if recoloured {
-            let config = self.configs.get(&chapter).map_or_else(|| doc.config(), |c| &**c);
-            let coloured = Styles::coloured(config, doc.default_text_language(), &palette)?;
+            let own_config = self.configs.get(&chapter);
+            let same = |c: &Option<Arc<Value>>| c.as_ref().map(Arc::as_ptr) == own_config.map(Arc::as_ptr);
+            let found = known.coloured.iter().find(|(c, p, _)| same(c) && *p == palette).map(|(.., s)| s.clone());
+            let coloured = match found {
+                Some(styles) => styles,
+                None => {
+                    let config = own_config.map_or_else(|| doc.config(), |c| &**c);
+                    let styles = Styles::coloured(config, doc.default_text_language(), &palette)?;
+                    if known.coloured.len() >= LIMIT {
+                        known.coloured.clear();
+                    }
+                    known.coloured.push((own_config.cloned(), palette.clone(), styles.clone()));
+                    styles
+                }
+            };
             (design, text) = sheet(&Arc::new(coloured.starting(own.start.clone())))?;
         }
         let local = Local { recoloured, sheet: geometry, design, text };
-        if known.len() >= LIMIT {
-            known.clear();
+        if known.locals.len() >= LIMIT {
+            known.locals.clear();
         }
-        known.push(Known { chapter: own.clone(), section: index, palette, local: local.clone() });
+        known.locals.push(Known { chapter: own.clone(), section: index, palette, local: local.clone() });
         Ok(local)
     }
 }

@@ -33,7 +33,7 @@ impl Document {
             return Ok(self);
         }
         let project = Arc::make_mut(&mut self.project);
-        for item in &mut project.resources {
+        for item in Arc::make_mut(&mut project.resources) {
             cancel.check()?;
             item.resolve_media(&project.files, &mut project.diagnostics)?;
         }

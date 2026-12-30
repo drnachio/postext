@@ -229,6 +229,19 @@ impl Engine {
     pub fn session(&self, document: Document) -> Result<Session> {
         self.session_with(document, &CancellationToken::new(), |_| {})
     }
+    /// The same after another document of this engine: the words that it
+    /// measured and its resolved styles serve again where the faces and the
+    /// settings are the same. The result does not depend on them.
+    pub fn session_after(&self, document: Document, last: Option<Workbench>) -> Result<Session> {
+        let Some(Workbench { document: old, composer, scopes }) = last else { return self.session(document) };
+        let same = document.settle_as(&old);
+        let mut session = self.session(document)?;
+        if same {
+            session.scopes = scopes.starting(&session.styles.start);
+        }
+        session.composer.take_over(composer);
+        Ok(session)
+    }
     /// Resolve an edition and its private fonts with cooperative
     /// cancellation. The callback never runs under a resource cache lock.
     pub fn session_with(
@@ -321,6 +334,14 @@ impl Engine {
     }
 }
 
+/// What a closed session leaves for the next document of its engine. See
+/// [Engine::session_after].
+pub struct Workbench {
+    document: Document,
+    composer: Composer,
+    scopes: layout::ScopeCache,
+}
+
 /// The mutable, exclusive work context of one editor or background job.
 /// Published snapshots never borrow buffers from a session.
 pub struct Session {
@@ -335,6 +356,10 @@ pub struct Session {
     pub(crate) current: Option<Snapshot>,
 }
 impl Session {
+    /// Close the document and keep the measures of its words.
+    pub fn into_workbench(self) -> Workbench {
+        Workbench { document: self.document, composer: self.composer, scopes: self.scopes }
+    }
     /// Source of the last committed revision.
     pub fn document(&self) -> &Document {
         &self.document

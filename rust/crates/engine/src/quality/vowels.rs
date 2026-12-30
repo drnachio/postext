@@ -91,8 +91,12 @@ struct Ink {
     marked: Reach,
 }
 
+/// The sides of an outline, in the units of its font.
+type Sides = Arc<[(Point, Point)]>;
+
 struct Outlines<'a> {
     cache: GlyphCache,
+    sides: HashMap<(FontId, u16), Option<Sides>>,
     view: &'a Snapshot,
     /// Highest and lowest point of each glyph, in ems.
     heights: HashMap<(FontId, u16), (f64, f64)>,
@@ -136,20 +140,28 @@ impl Outlines<'_> {
             let Some(face) = self.view.fonts().get(run.font) else { continue };
             let units = face.metrics().units_per_em;
             for g in &line.glyphs[run.glyphs.clone()] {
-                let Ok(path) = self.cache.outline(run.font, g.id) else { continue };
+                let known = self.sides.entry((run.font, g.id)).or_insert_with(|| {
+                    let mut sides = vec![];
+                    trace(&self.cache.outline(run.font, g.id).ok()?, |a, b| sides.push((a, b)));
+                    Some(sides.into())
+                });
+                let Some(sides) = known else { continue };
                 let place = run.placement(g, units);
                 let to = |p: Point| {
                     let p = place.apply(p);
                     Point::new(p.x + left, p.y - line.baseline)
                 };
                 let marked = stands.get(g.cluster as usize).copied().unwrap_or_default();
-                trace(&path, |a, b| {
-                    let (a, b) = (to(a), to(b));
-                    out.all.mark(a, b);
+                // Most sides begin where the one before ends.
+                let mut last = (Point::default(), to(Point::default()));
+                for &(a, b) in sides.iter() {
+                    let from = if a == last.0 { last.1 } else { to(a) };
+                    last = (b, to(b));
+                    out.all.mark(from, last.1);
                     if marked {
-                        out.marked.mark(a, b);
+                        out.marked.mark(from, last.1);
                     }
-                });
+                }
             }
         }
         out
@@ -166,13 +178,25 @@ fn points(e: &PathElement) -> impl Iterator<Item = Point> + use<> {
     list.into_iter().flatten()
 }
 
+fn quad(a: Point, [b, c, _]: [Point; 3], t: f64) -> Point {
+    let (u, v, w) = ((1. - t) * (1. - t), 2. * t * (1. - t), t * t);
+    Point::new(u * a.x + v * b.x + w * c.x, u * a.y + v * b.y + w * c.y)
+}
+
+fn cubic(a: Point, [b, c, d]: [Point; 3], t: f64) -> Point {
+    let s = 1. - t;
+    let k = [s * s * s, 3. * s * s * t, 3. * s * t * t, t * t * t];
+    let sum = |f: fn(Point) -> f64| k[0] * f(a) + k[1] * f(b) + k[2] * f(c) + k[3] * f(d);
+    Point::new(sum(|p| p.x), sum(|p| p.y))
+}
+
 /// The sides of an outline. A curve is followed by eight straight pieces,
 /// which stay within a hundredth of a pixel at the size of a text.
 fn trace(path: &[PathElement], mut side: impl FnMut(Point, Point)) {
     const PIECES: u32 = 8;
     let (mut pen, mut first) = (Point::default(), Point::default());
     for e in path {
-        let (from, at): (Point, Box<dyn Fn(f64) -> Point>) = match *e {
+        let (from, curve) = match *e {
             PathElement::Move(p) => {
                 (pen, first) = (p, p);
                 continue;
@@ -190,27 +214,18 @@ fn trace(path: &[PathElement], mut side: impl FnMut(Point, Point)) {
             PathElement::Quad(b, c) => {
                 let a = pen;
                 pen = c;
-                let mix = move |t: f64| {
-                    let (u, v, w) = ((1. - t) * (1. - t), 2. * t * (1. - t), t * t);
-                    Point::new(u * a.x + v * b.x + w * c.x, u * a.y + v * b.y + w * c.y)
-                };
-                (a, Box::new(mix))
+                (a, [b, c, c])
             }
             PathElement::Cubic(b, c, d) => {
                 let a = pen;
                 pen = d;
-                let mix = move |t: f64| {
-                    let s = 1. - t;
-                    let k = [s * s * s, 3. * s * s * t, 3. * s * t * t, t * t * t];
-                    let sum = |f: fn(Point) -> f64| k[0] * f(a) + k[1] * f(b) + k[2] * f(c) + k[3] * f(d);
-                    Point::new(sum(|p| p.x), sum(|p| p.y))
-                };
-                (a, Box::new(mix))
+                (a, [b, c, d])
             }
         };
         let mut last = from;
         for i in 1..=PIECES {
-            let next = at(f64::from(i) / f64::from(PIECES));
+            let t = f64::from(i) / f64::from(PIECES);
+            let next = if matches!(e, PathElement::Quad(..)) { quad(from, curve, t) } else { cubic(from, curve, t) };
             side(last, next);
             last = next;
         }
@@ -247,7 +262,12 @@ impl Snapshot {
     /// Cancellable form of [Self::vowel_notices].
     pub fn vowel_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<VowelNotice>> {
         let pages: Vec<_> = self.pages().collect();
-        let tool = || Outlines { cache: GlyphCache::new(self.fonts(), 4 << 20), view: self, heights: HashMap::new() };
+        let tool = || Outlines {
+            cache: GlyphCache::new(self.fonts(), 4 << 20),
+            sides: HashMap::new(),
+            view: self,
+            heights: HashMap::new(),
+        };
         let workers = if pages.len() < 32 { 1 } else { crate::parallel::workers() };
         let found = crate::parallel::map(&pages, workers, tool, |outlines, page| {
             if cancel.is_cancelled() { vec![] } else { self.vowels_of(page, outlines) }

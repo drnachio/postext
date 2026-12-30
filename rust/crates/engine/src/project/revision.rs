@@ -26,7 +26,7 @@ impl Document {
             return Ok(self.clone());
         }
         let mut project = (*self.project).clone();
-        project.config = config;
+        project.config = config.into();
         project.styles = OnceLock::new();
         project.unknown_keys = OnceLock::new();
         project.settings = OnceLock::new();
@@ -72,7 +72,7 @@ impl Document {
         // A quote would end the attribute that names the resource.
         let id = spec["id"].as_str().unwrap_or_default().replace(['"', '\n', '\r', '}'], "'");
         let mut project = (*self.project).clone();
-        project.config = config;
+        project.config = config.into();
         project.styles = OnceLock::new();
         project.unknown_keys = OnceLock::new();
         project.settings = OnceLock::new();
@@ -85,7 +85,7 @@ impl Document {
         let text = format!("::resource{{id=\"{id}\"}}\n");
         let mut resource = Resource { spec, codes: None };
         resource.spec["id"] = id.into();
-        project.resources = vec![resource];
+        project.resources = vec![resource].into();
         Self::assemble(project, vec![Chapter::new("chapters/picture.md", "", text)])
     }
 
@@ -110,18 +110,20 @@ impl Document {
     /// Build a revision with what a longer book gives to this part of it. As
     /// with [Document::with_start], a save leaves it out.
     pub fn with_context(&self, context: Option<crate::BookContext>) -> Self {
-        let mut project = (*self.project).clone();
+        self.clone().into_context(context)
+    }
+    /// The same for a document that nothing else uses, without a copy of its
+    /// settings.
+    pub fn into_context(mut self, context: Option<crate::BookContext>) -> Self {
+        let project = std::sync::Arc::make_mut(&mut self.project);
         let context = context.filter(|c| !c.is_empty());
-        project.context = context.map(|new| match self.context() {
+        project.context = context.map(|new| match &project.context {
             Some(old) => new.sharing(old).into(),
             None => new.into(),
         });
-        Self {
-            project: project.into(),
-            chapters: self.chapters.clone(),
-            revision: self.revision + 1,
-            glossary: Default::default(),
-        }
+        self.revision += 1;
+        self.glossary = Default::default();
+        self
     }
     /// Both of them in one revision, or this one if they are what it has.
     pub(crate) fn placed(&self, start: Option<&crate::BookStart>, context: Option<crate::BookContext>) -> Self {

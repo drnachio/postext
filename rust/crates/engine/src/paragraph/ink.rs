@@ -1,5 +1,6 @@
 mod edges;
 mod joined;
+mod known;
 mod marks;
 pub(crate) mod orientation;
 mod painted;
@@ -12,12 +13,16 @@ use crate::{
     Alignment, Error, FontId, ParagraphStyle, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Typesetter,
     markup::{Inline, Text},
 };
+use known::Table;
 use postext_measure::rich::tokenize::{NATIVE_FONT_SLOTS, joining_script_in};
-use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 use unicode_script::{Script, UnicodeScript};
 use unicode_segmentation::UnicodeSegmentation;
+
+/// Words kept for the lines to come, as many as the measurer keeps. A long
+/// book in vocalised Arabic has more than a hundred thousand.
+const WORDS: usize = 262_144;
 
 #[derive(Clone, Debug)]
 pub(super) struct Piece {
@@ -153,7 +158,7 @@ pub(super) struct LineSpec<'a> {
     pub last: bool,
 }
 
-#[derive(Clone, Copy, Debug, Ord, PartialOrd, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 struct Key {
     font: FontId,
     lang: u32,
@@ -163,7 +168,7 @@ struct Key {
     form: Form,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Form {
     Ordinary,
     Upright,
@@ -175,7 +180,9 @@ enum Form {
 pub(super) struct Ink {
     // Limit both count and word length. Repeated words share immutable
     // design-unit glyphs across different sizes and revisions.
-    words: BTreeMap<Key, BTreeMap<String, Arc<[ShapedGlyph]>>>,
+    words: Table<Key, Table<Box<str>, Arc<[ShapedGlyph]>>>,
+    /// Widths of the beginnings of a word and of each of its characters.
+    letters: Table<(Key, u64), Table<Box<str>, edges::Widths>>,
     count: usize,
     scratch: Vec<ShapedGlyph>,
     /// Width asked of the next line, a single line of verse.
@@ -213,7 +220,7 @@ pub(super) fn script(s: &str) -> u32 {
         return if s.bytes().any(|b| b.is_ascii_alphabetic()) { u32::from_be_bytes(*b"Latn") } else { 0 };
     }
     s.chars()
-        .map(|c| c.script())
+        .map(|c| if super::canvas::ideograph(c) { Script::Han } else { c.script() })
         .find(|s| !matches!(s, Script::Common | Script::Inherited | Script::Unknown))
         .map_or(0, |s| s.as_iso15924_tag())
 }
@@ -227,7 +234,7 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         return vec![Part { text: 0..text.len(), unit: 0, font: faces.stack(slot)[0], script: script(text) }];
     }
     let mut unit = 0;
-    for (i, g) in text.grapheme_indices(true) {
+    for (i, g) in crate::graphemes::graphemes(text) {
         if g.chars().all(super::direction::control) {
             unit += g.utf16_len();
             continue;
@@ -251,7 +258,33 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
     result
 }
 
+fn options(ctx: &Context<'_>, slot: usize, (key, direction): (Key, RunDirection)) -> ShapeOptions {
+    let specs = &ctx.faces.specs;
+    let mut options = ShapeOptions {
+        direction,
+        language: ctx.faces.language(&ctx.style.text, slot).to_string(),
+        features: if specs[slot].faces[0].feat_id == specs[0].faces[0].feat_id {
+            ctx.style.text.features.to_vec()
+        } else {
+            crate::style::figures::others(&ctx.style.text.features)
+        },
+        script: (key.script != 0).then(|| key.script.to_be_bytes()),
+    };
+    if key.form == Form::Vertical {
+        options.features.push((*b"vert", 1));
+    }
+    if matches!(key.form, Form::FullWidth | Form::Vertical) {
+        options.features.push((*b"fwid", 1));
+    }
+    options
+}
+
 impl Ink {
+    /// The words it shaped, without the state of the last line.
+    pub(super) fn words_only(self) -> Self {
+        Self { words: self.words, letters: self.letters, count: self.count, ..Self::default() }
+    }
+
     fn shape(
         &mut self,
         worker: &mut Typesetter,
@@ -275,6 +308,24 @@ impl Ink {
         self.form(worker, ctx, piece, part, paint, piece.form)
     }
 
+    fn key(ctx: &Context<'_>, piece: &Piece, part: &Part, form: Form) -> (Key, RunDirection) {
+        let spec = &ctx.faces.specs[piece.slot];
+        let direction = if form == Form::Ordinary {
+            piece.direction(ctx.style.writing.vertical())
+        } else {
+            RunDirection::LeftToRight
+        };
+        let key = Key {
+            font: part.font,
+            lang: spec.lang_id,
+            feature: spec.faces[0].feat_id,
+            direction: direction as u8,
+            script: if part.script == 0 { piece.context_script } else { part.script },
+            form,
+        };
+        (key, direction)
+    }
+
     fn form(
         &mut self,
         worker: &mut Typesetter,
@@ -284,65 +335,48 @@ impl Ink {
         s: &str,
         form: Form,
     ) -> Result<Arc<[ShapedGlyph]>> {
-        let spec = &ctx.faces.specs[piece.slot];
-        let direction = if form == Form::Ordinary {
-            piece.direction(ctx.style.writing.vertical())
-        } else {
-            RunDirection::LeftToRight
-        };
-        let script = if part.script == 0 { piece.context_script } else { part.script };
-        let key = Key {
-            font: part.font,
-            lang: spec.lang_id,
-            feature: spec.faces[0].feat_id,
-            direction: direction as u8,
-            script,
-            form,
-        };
+        let (key, direction) = Self::key(ctx, piece, part, form);
         let sides = if form == Form::Ordinary { joined::Sides::of(ctx, piece, part) } else { Default::default() };
-        if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)).filter(|_| sides.is_empty()) {
-            return Ok(g.clone());
-        }
-        let mut options = ShapeOptions {
-            direction,
-            language: ctx.faces.language(&ctx.style.text, piece.slot).to_string(),
-            features: if spec.faces[0].feat_id == ctx.faces.specs[0].faces[0].feat_id {
-                ctx.style.text.features.to_vec()
-            } else {
-                crate::style::figures::others(&ctx.style.text.features)
-            },
-            script: (script != 0).then(|| script.to_be_bytes()),
-        };
-        if form == Form::Vertical {
-            options.features.push((*b"vert", 1));
-        }
-        if matches!(form, Form::FullWidth | Form::Vertical) {
-            options.features.push((*b"fwid", 1));
-        }
         if !sides.is_empty() {
-            sides.shape(worker, (part, s), &options, &mut self.scratch)?;
+            sides.shape(worker, (part, s), &options(ctx, piece.slot, (key, direction)), &mut self.scratch)?;
             return Ok(Arc::from(&self.scratch[..]));
         }
-        let glyphs: Arc<[ShapedGlyph]> = if direction != RunDirection::RightToLeft && super::canvas::may_cut(s) {
-            let mut all = Vec::new();
-            let mut start = 0;
-            for word in super::canvas::words(s) {
-                let word = &s[word];
-                worker.shape_graphemes_into(part.font, word, &options, &mut self.scratch)?;
-                all.extend(self.scratch.iter().map(|g| ShapedGlyph { cluster: g.cluster + start, ..*g }));
-                start += word.utf16_len() as u32;
-            }
-            all.into()
-        } else {
-            worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
-            Arc::from(&self.scratch[..])
-        };
-        if self.count >= 32_768 {
+        if direction == RunDirection::RightToLeft || !super::canvas::may_cut(s) {
+            return self.word(worker, ctx, piece.slot, (key, direction), s);
+        }
+        // The cells of a line are words of one character, most of them known.
+        let mut all = Vec::with_capacity(s.len() / 2);
+        let mut start = 0;
+        for word in super::canvas::words(s) {
+            let word = &s[word];
+            let glyphs = self.word(worker, ctx, piece.slot, (key, direction), word)?;
+            all.extend(glyphs.iter().map(|g| ShapedGlyph { cluster: g.cluster + start, ..*g }));
+            start += word.utf16_len() as u32;
+        }
+        Ok(all.into())
+    }
+
+    /// A text that the canvas of 1.x shapes at once.
+    fn word(
+        &mut self,
+        worker: &mut Typesetter,
+        ctx: &Context<'_>,
+        slot: usize,
+        (key, direction): (Key, RunDirection),
+        s: &str,
+    ) -> Result<Arc<[ShapedGlyph]>> {
+        if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)) {
+            return Ok(g.clone());
+        }
+        worker.shape_graphemes_into(key.font, s, &options(ctx, slot, (key, direction)), &mut self.scratch)?;
+        let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);
+        if self.count >= WORDS {
             self.words.clear();
+            self.letters.clear();
             self.count = 0;
         }
         if s.len() <= 256 && glyphs.len() <= 128 {
-            self.words.entry(key).or_default().insert(s.to_owned(), glyphs.clone());
+            self.words.entry(key).or_default().insert(s.into(), glyphs.clone());
             self.count += 1;
         }
         Ok(glyphs)

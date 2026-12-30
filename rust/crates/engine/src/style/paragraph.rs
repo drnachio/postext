@@ -420,6 +420,19 @@ impl Breaks {
     }
 }
 
+/// The settings of a level of the headings.
+fn level(v: &Value, n: u64) -> &Value {
+    array(&v["levels"]).iter().find(|item| item["level"] == n).unwrap_or(&Value::Null)
+}
+
+/// Settings of headings without the other levels and the designs, which are
+/// large and say nothing of the text.
+fn typographic(v: &Value) -> Value {
+    let Some(fields) = v.as_object() else { return v.clone() };
+    let own = |(key, _): &(&String, &Value)| !matches!(key.as_str(), "levels" | "design");
+    Value::Object(fields.iter().filter(own).map(|(k, v)| (k.clone(), v.clone())).collect())
+}
+
 impl ParagraphStyle {
     /// This style for the words that say a box or a frame goes on, as set
     /// in the style of the box.
@@ -799,9 +812,8 @@ impl ParagraphStyle {
         locale: &str,
     ) -> Result<(Self, super::HeadingGrid)> {
         let base = &full["headings"];
-        let level =
-            |v: &Value| array(&v["levels"]).iter().find(|item| item["level"] == n).cloned().unwrap_or(Value::Null);
-        let mut resolved = merge_config(base, &level(base));
+        let level = |v| level(v, n);
+        let mut resolved = merge_config(&typographic(base), &typographic(level(base)));
         // The space between the words of the text is not that of a title.
         if level(base)["wordSpacing"].is_null() {
             resolved["wordSpacing"] = 0.into();
@@ -830,7 +842,7 @@ impl ParagraphStyle {
             // A style with a family of its own takes no figures from here.
             super::figures::write(&mut resolved, "fontFamily");
             resolved["figureStyle"] = Value::Null;
-            resolved = merge_config(&resolved, style);
+            resolved = merge_config(&resolved, &typographic(style));
         }
         let mut p = self.overlay(&resolved, page)?;
         // Heading levels accept textTransform. Small capitals come

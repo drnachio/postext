@@ -7,6 +7,8 @@ mod archive;
 mod commands;
 #[cfg(feature = "ffi")]
 pub mod ffi;
+#[cfg(all(feature = "ffi", target_arch = "wasm32"))]
+mod heap;
 #[cfg(feature = "idml-import")]
 mod idml;
 mod inspect;
@@ -15,7 +17,7 @@ mod output;
 mod scores;
 mod tree;
 
-use postext_engine::{Companion, Diagnostic, Engine, Error, HeldTree, Session};
+use postext_engine::{Companion, Diagnostic, Engine, Error, HeldTree, ProjectReader, Session, Workbench};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{
@@ -101,6 +103,10 @@ impl Reply {
 pub struct Host {
     engine: Engine,
     active: Option<Session>,
+    /// What the last document measured, for the next one.
+    last: Option<Workbench>,
+    /// The last project, whose settings serve the next chapter of its book.
+    reader: ProjectReader,
     archive: archive::Archive,
     files: BTreeMap<String, Arc<[u8]>>,
     file_bytes: usize,

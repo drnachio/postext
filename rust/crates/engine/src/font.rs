@@ -469,6 +469,24 @@ impl FontLibrary {
             && self.symbols == other.symbols
     }
 
+    /// Whether every identifier stands for the same face in both, and a text
+    /// finds the same faces.
+    pub(crate) fn serves_as(&self, other: &Self) -> bool {
+        let same = |a: &FontFace, b: &FontFace| {
+            Arc::ptr_eq(&a.bytes, &b.bytes)
+                && a.descriptor == b.descriptor
+                && a.weights == b.weights
+                && a.free == b.free
+        };
+        self.faces.len() == other.faces.len()
+            && (Arc::ptr_eq(&self.faces, &other.faces) || self.faces.iter().zip(&*other.faces).all(|(a, b)| same(a, b)))
+            && self.policy == other.policy
+            && self.matching == other.matching
+            && self.symbols == other.symbols
+            && self.optical == other.optical
+            && !self.crowded()
+    }
+
     /// An empty set, populated explicitly by the application and its projects.
     pub fn new() -> Self {
         Self::default()

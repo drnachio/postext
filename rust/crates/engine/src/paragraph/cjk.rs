@@ -67,6 +67,12 @@ fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
     let mut sequence = false;
     let mut previous_cjk = false;
     for c in text.chars() {
+        if super::canvas::ideograph(c) {
+            letters += 1;
+            sequence |= previous_cjk;
+            (previous_cjk, pending, last_cjk) = (true, false, true);
+            continue;
+        }
         if c.is_ascii_whitespace() {
             pending = true;
             previous_cjk = false;

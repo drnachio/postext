@@ -126,7 +126,7 @@ struct Destination {
 }
 impl Destination {
     fn new(project: &Project) -> Self {
-        let manifest = &project.manifest;
+        let manifest = project.manifest.get();
         let edition = locale::edition(manifest, Some(&project.tag));
         // A selected translation without a declared home cannot take
         // ownership of the shared wording. Keep flat manuscripts flat.
@@ -138,11 +138,11 @@ impl Destination {
         Self { shared: locations(&manifest["resources"]), local: locations(&edition.wording["resources"]), key, home }
     }
     fn assign(&mut self, project: &mut Project, i: usize, field: ResourceField, text: &str) -> Result<()> {
-        let spec = &mut project.resources[i].spec;
+        let spec = &mut Arc::make_mut(&mut project.resources)[i].spec;
         let id = spec["id"].as_str().ok_or(Error::InvalidPosition)?;
         let ambiguous = || Error::Manifest(format!("ambiguous resource declaration {id}"));
         let shared = self.shared.get(id).copied().flatten().ok_or_else(ambiguous)?;
-        let manifest = Arc::make_mut(&mut project.manifest);
+        let manifest = project.manifest.get_mut();
         let dest = if let Some(key) = &self.key {
             let at = self.local.get(id).copied().map(|pos| pos.ok_or_else(ambiguous)).transpose()?;
             if self.home

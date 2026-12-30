@@ -488,7 +488,7 @@ impl Input {
         }
         if !raw.is_ascii() {
             let mut at = offset;
-            for g in raw.graphemes(true) {
+            for (_, g) in crate::graphemes::graphemes(raw) {
                 at += g.utf16_len();
                 // A hidden discretionary has a source position but no
                 // glyph. Do not charge a second tracking advance at the

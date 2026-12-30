@@ -227,8 +227,19 @@ impl Source {
 }
 
 pub(crate) fn byte_of(text: &str, units: usize) -> Option<usize> {
-    let mut at = 0;
-    for (byte, ch) in text.char_indices() {
+    // Pass the parts that begin before the unit without decoding them.
+    let (mut at, mut from) = (0, 0);
+    for part in text.as_bytes().as_chunks::<64>().0 {
+        let next = at + part.iter().map(|b| u8::from(b & 0xc0 != 0x80) + u8::from(*b >= 0xf0)).sum::<u8>() as usize;
+        if next > units {
+            break;
+        }
+        (at, from) = (next, from + part.len());
+    }
+    while !text.is_char_boundary(from) {
+        from += 1;
+    }
+    for (byte, ch) in text[from..].char_indices().map(|(i, c)| (from + i, c)) {
         if units == at {
             return Some(byte);
         }

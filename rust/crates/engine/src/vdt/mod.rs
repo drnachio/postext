@@ -138,6 +138,7 @@ pub struct VisualDocument {
     pub(crate) document: Document,
     pub(crate) exercises: Arc<crate::exercises::Exercises>,
     pub(crate) styles: Arc<Styles>,
+    pub(crate) scopes: crate::layout::ScopeCache,
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>, usize>,
@@ -181,10 +182,11 @@ impl VisualDocument {
         out.extend(styles.side_column_issues().iter().chain(styles.callout_issues()).map(Into::into));
         let own =
             |c: &serde_json::Value| ["pageTemplates", "labelStyles", "frameLooks"].iter().any(|k| c.get(k).is_some());
-        let resources: Vec<_> = self.document().resources().iter().map(|r| r.metadata().clone()).collect();
-        let marked = resources.iter().any(|r| r["anchors"].as_array().is_some_and(|a| !a.is_empty()));
+        let resources = self.document().resources().iter().map(|r| r.metadata());
+        let marked = resources.clone().any(|r| r["anchors"].as_array().is_some_and(|a| !a.is_empty()));
         if marked || own(settings) || own(&settings["htmlViewer"]["overrides"]) {
             let page = &styles.page;
+            let resources: Vec<_> = resources.cloned().collect();
             let issues = styles.templates().validate_with(&resources, page.dpi, styles.body.text.size);
             // Unknown keys are among the notices of the document.
             out.extend(issues.iter().filter(|issue| issue.kind != "unknownConfigKey").map(Into::into));

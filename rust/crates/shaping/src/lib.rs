@@ -7,6 +7,8 @@
 
 pub mod paint;
 mod pairs;
+#[cfg(feature = "recall")]
+mod recall;
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -139,12 +141,21 @@ struct FontEntry {
     upem: u32,
     plans: Vec<(PlanKey, ShapePlan)>,
     extents: Vec<CachedExtent>,
+    #[cfg(feature = "recall")]
+    coverage: recall::Coverage,
 }
 
 impl FontEntry {
     fn new(data: PreparedFace) -> Self {
         let upem = data.view().units_per_em().max(0) as u32;
-        Self { data, upem, plans: Vec::new(), extents: Vec::new() }
+        Self {
+            data,
+            upem,
+            plans: Vec::new(),
+            extents: Vec::new(),
+            #[cfg(feature = "recall")]
+            coverage: recall::Coverage::default(),
+        }
     }
 
     fn glyph_extents_cached(&mut self, gid: u16) -> Option<[i32; 4]> {
@@ -230,6 +241,8 @@ pub struct ShaperRegistry {
     lang_tags: Vec<String>,
     feature_sets: Vec<Vec<Feature>>,
     buf: Option<UnicodeBuffer>,
+    #[cfg(feature = "recall")]
+    recall: recall::Recall,
 }
 
 impl ShaperRegistry {
@@ -304,6 +317,8 @@ impl ShaperRegistry {
             && slot.take().is_some()
         {
             self.free_fonts.push(font_id);
+            #[cfg(feature = "recall")]
+            self.recall.clear();
         }
     }
 
@@ -314,6 +329,8 @@ impl ShaperRegistry {
     /// Applies variation axis coordinates to `font_id` and invalidates its
     /// cached shape plans and glyph extents.
     pub fn set_variations(&mut self, font_id: u32, variations: &[Variation]) -> bool {
+        #[cfg(feature = "recall")]
+        self.recall.clear();
         let Some(font) = self.font_mut(font_id) else {
             return false;
         };
@@ -370,7 +387,11 @@ impl ShaperRegistry {
         let Some(font) = self.font(font_id) else {
             return false;
         };
-        char::from_u32(cp).and_then(|ch| font.data.view().glyph_index(ch)).is_some()
+        let find = || char::from_u32(cp).and_then(|ch| font.data.view().glyph_index(ch)).is_some();
+        #[cfg(feature = "recall")]
+        return font.coverage.has(cp, find);
+        #[cfg(not(feature = "recall"))]
+        find()
     }
 
     /// Batch cmap lookup for `face_id`: writes `1` if mapped, `0` otherwise.
@@ -457,6 +478,14 @@ impl ShaperRegistry {
         out: &mut Vec<i32>,
     ) -> usize {
         out.clear();
+        #[cfg(feature = "recall")]
+        if script.is_some() && recall::asked(text, from, to, cluster_level, flags) {
+            let key = recall::Key { font: font_id, direction, script, language: lang_id, features: feat_id };
+            if let Some(glyphs) = self.recall.find(&key, text) {
+                out.extend_from_slice(glyphs);
+                return glyphs.len() / 6;
+            }
+        }
         let Some(glyph_buf) = self.run_shape_utf16(
             font_id,
             text,
@@ -509,6 +538,11 @@ impl ShaperRegistry {
         classes: Option<&[u8]>,
         ink: bool,
     ) -> MeasureResult {
+        let level = BufferClusterLevel::MonotoneCharacters;
+        #[cfg(feature = "recall")]
+        let kept = recall::clusters(text, from, to, letter_spacing != 0.0 || word_spacing != 0.0);
+        #[cfg(feature = "recall")]
+        let level = kept.unwrap_or(level);
         let Some(glyph_buf) = self.run_shape_utf16(
             font_id,
             text,
@@ -518,7 +552,7 @@ impl ShaperRegistry {
             script,
             lang_id,
             feat_id,
-            BufferClusterLevel::MonotoneCharacters,
+            level,
             BufferFlags::empty(),
             true,
         ) else {
@@ -531,6 +565,11 @@ impl ShaperRegistry {
             };
         };
 
+        #[cfg(feature = "recall")]
+        if kept.is_some() && script.is_some() {
+            let key = recall::Key { font: font_id, direction, script, language: lang_id, features: feat_id };
+            self.recall.keep(key, text, &glyph_buf);
+        }
         let infos = glyph_buf.glyph_infos();
         let positions = glyph_buf.glyph_positions();
         let n = infos.len();

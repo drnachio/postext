@@ -171,8 +171,8 @@ impl Host {
             "project" if data.is_empty() => {
                 let mut files = self.files.clone();
                 let context = files.remove(BOOK).map(|bytes| BookContext::read(&bytes)).transpose()?;
-                let document = options.from_provider(Arc::new(files))?;
-                if context.is_some() { document.with_context(context) } else { document }
+                let document = self.reader.open(options, Arc::new(files))?;
+                if context.is_some() { document.into_context(context) } else { document }
             }
             "markdown" => Document::book(
                 command["name"].as_str().unwrap_or("Untitled"),
@@ -209,7 +209,7 @@ impl Host {
                 _ => return Err(bad("fontFallback")),
             });
         }
-        let session = engine.session(document)?;
+        let session = engine.session_after(document, self.last.take())?;
         let book = session.document();
         let mut info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),
             "revision":book.revision(),"fonts":session.fonts().len(),"configVersion":book.config_version(),
@@ -287,7 +287,7 @@ impl Host {
             return Ok(Reply::json(all));
         }
         if op == "closeDocument" {
-            self.active = None;
+            self.last = self.active.take().map(Session::into_workbench).or(self.last.take());
             self.held = None;
             self.files.clear();
             self.file_bytes = 0;

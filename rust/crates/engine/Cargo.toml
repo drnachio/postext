@@ -56,7 +56,7 @@ postext-parse = { path = "../parse" }
 # Mermaid, DOT, D2 and PlantUML sources as SVG. No dependency of its own
 # beyond the JSON reader of the settings.
 postext-diagrams = { path = "../diagrams" }
-postext-shaping = { path = "../shaping" }
+postext-shaping = { path = "../shaping", features = ["recall"] }
 postext-measure = { path = "../measure" }
 postext-bidi = { path = "../bidi" }
 postext-linebreak = { path = "../linebreak" }

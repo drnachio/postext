@@ -1,7 +1,7 @@
 use crate::{Error, FontId, FontLibrary, Result, TextStyle, Typesetter};
 use postext_measure::{FaceSlot, FontSpec, MAX_FONT_STACK, rich::tokenize::NATIVE_FONT_SLOTS};
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// One handle per requested style, shared across every size. Registry
 /// handles are local to the typesetter. A fresh worker starts empty.
@@ -20,6 +20,9 @@ pub(super) struct Cascade {
     ids: Vec<FontId>,
     slots: Vec<FaceSlot>,
     substituted: bool,
+    /// The place of the face that sets each character asked for: a font split
+    /// over files has more than a hundred to look in.
+    chosen: Mutex<BTreeMap<char, usize>>,
 }
 
 /// The four variants of a family in a library with few families, whose
@@ -163,7 +166,7 @@ fn resolve(worker: &mut Typesetter, request: Request) -> Result<Arc<Cascade>> {
         face.feat_id = request.features;
         slots.push(face);
     }
-    let result = Arc::new(Cascade { ids, slots, substituted });
+    let result = Arc::new(Cascade { ids, slots, substituted, chosen: Default::default() });
     // A long session can see a different family list at every edit.
     // Keep storage bounded even as its styles change.
     let cache = &mut worker.cascades.resolved;
@@ -452,14 +455,16 @@ impl<'a> Faces<'a> {
         (slot / NATIVE_FONT_SLOTS).checked_sub(1)
     }
 
+    /// The whole cascade of a slot, when it is longer than the inline fonts.
+    fn cascade(&self, slot: usize) -> Option<&Cascade> {
+        let own = Self::group(slot).map_or(&self.stacks.extended, |i| &self.stacks.more[i]);
+        own[slot & 3].as_deref()
+    }
+
     /// The fonts of a slot, in the order of preference.
     pub fn stack(&self, slot: usize) -> &[FontId] {
-        let variant = slot & 3;
-        let (extended, ids) = match Self::group(slot) {
-            Some(i) => (&self.stacks.more[i], &self.more[i].0),
-            None => (&self.stacks.extended, &self.ids),
-        };
-        extended[variant].as_ref().map_or(ids[variant].as_slice(), |s| s.ids.as_slice())
+        let ids = Self::group(slot).map_or(&self.ids, |i| &self.more[i].0);
+        self.cascade(slot).map_or(ids[slot & 3].as_slice(), |s| s.ids.as_slice())
     }
 
     /// The language that a slot shapes its words in.
@@ -480,6 +485,14 @@ impl<'a> Faces<'a> {
     }
 
     pub fn choose(&self, worker: &Typesetter, slot: usize, text: &str) -> FontId {
-        self.stack(slot)[self.specs[slot].cluster_face(&worker.registry, text.chars().map(u32::from))]
+        let find = || self.specs[slot].cluster_face(&worker.registry, text.chars().map(u32::from));
+        let mut letters = text.chars();
+        let place = match (self.cascade(slot), letters.next(), letters.next()) {
+            (Some(cascade), Some(c), None) => {
+                *cascade.chosen.lock().unwrap_or_else(PoisonError::into_inner).entry(c).or_insert_with(find)
+            }
+            _ => find(),
+        };
+        self.stack(slot)[place]
     }
 }

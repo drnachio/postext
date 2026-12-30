@@ -84,12 +84,25 @@ pub(super) struct Word {
     tail: usize,
 }
 
+/// Whether no letter of a text joins another one and no mark goes with the
+/// letter before it, as in most of the runs of a line.
+fn plain(text: &str) -> bool {
+    text.chars().all(|c| match c {
+        '\u{ad}' | '\u{302a}'..='\u{302f}' | '\u{3099}' | '\u{309a}' => false,
+        '\0'..='\u{2ff}' | '\u{2e80}'..='\u{a4cf}' | '\u{ff00}'..='\u{ffef}' => true,
+        _ => false,
+    })
+}
+
 impl Word {
     /// The start of a word, if the segment can be a run of one.
     pub fn new(at: usize, range: Range<usize>, segment: &Record) -> Option<Self> {
         let field = |key: &str| segment.0.get(key).and_then(Value::as_str).unwrap_or_default();
         let words = field("text");
         if field("kind") != "text" || words.is_empty() || WHOLE.iter().any(|k| segment.0.contains_key(k)) {
+            return None;
+        }
+        if !segment.0.contains_key("rtl") && plain(words) {
             return None;
         }
         let count = words.graphemes(true).count();
@@ -176,5 +189,20 @@ impl Word {
         };
         let runs: Vec<_> = self.runs.iter().map(run).collect();
         out.some("runs", (runs.len() > 1).then_some(runs));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn no_letter_of_a_plain_text_joins_another() {
+        use postext_measure::rich::tokenize::inside_joining_word;
+        const BEH: u16 = 0x628;
+        for c in
+            (0..0xffff).filter(|&c| char::from_u32(c.into()).is_some_and(|c| super::plain(c.encode_utf8(&mut [0; 4]))))
+        {
+            assert!(!inside_joining_word(&[BEH, c], 1) && !inside_joining_word(&[c, BEH], 1), "{c:x}");
+        }
+        assert!(super::plain("春、a") && !super::plain("كتاب") && !super::plain("か\u{3099}"));
     }
 }

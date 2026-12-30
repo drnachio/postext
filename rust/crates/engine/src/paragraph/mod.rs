@@ -267,6 +267,22 @@ impl Composer {
             lettering: None,
         }
     }
+    /// Use the measures of another worker, when its faces and dictionaries
+    /// are the same. The texts it kept are found by all that sets them.
+    pub(crate) fn take_over(&mut self, last: Self) {
+        if !last.fonts().serves_as(self.fonts()) || !last.languages.extends(&self.languages) {
+            return;
+        }
+        let Self { worker, rich, cjk, direction, ink, .. } = last;
+        *self = Self {
+            worker,
+            rich,
+            cjk,
+            direction,
+            ink: ink.words_only(),
+            ..Self::with_languages(FontLibrary::new(), self.languages.clone())
+        };
+    }
     pub(crate) fn lettering(
         &mut self,
     ) -> (&mut Typesetter, &mut crate::comics::lettering::panel::Letterer, &mut crate::comics::lettering::LetterPainter)

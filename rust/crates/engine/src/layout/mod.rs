@@ -887,6 +887,7 @@ fn compose_pages(
         document: doc.clone(),
         exercises,
         styles: session.styles.clone(),
+        scopes: session.scopes.clone(),
         fonts: session.composer.fonts().clone(),
         chapters,
         pages,

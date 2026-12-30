@@ -693,9 +693,8 @@ pub(super) fn write(
                 let small = small.is_some_and(|s| {
                     s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if &**name == "smallcaps")
                 });
-                let part = (!small && (joined.is_some() || at == ends && runs.get(n + 1).is_some_and(touches)))
-                    .then(|| Word::new(out.len(), from..stop, &segment))
-                    .flatten();
+                let begins_word = !small && (joined.is_some() || at == ends && runs.get(n + 1).is_some_and(touches));
+                let part = begins_word.then(|| Word::new(out.len(), from..stop, &segment)).flatten();
                 if let (Some(word), Some(part)) = (joined.as_mut(), &part)
                     && word.join(part, &segment, &mut out)
                 {
@@ -716,7 +715,7 @@ pub(super) fn write(
                 if let Some(last) = out.last_mut().filter(|last| resumes && (!line.cells || boxes(last, &segment)))
                     && let Some(whole) = resumed(last, &segment, from..stop, text, style)
                 {
-                    joined = part.and_then(|_| Word::new(count - 1, whole, last));
+                    joined = begins_word.then(|| Word::new(count - 1, whole, last)).flatten();
                     continue;
                 }
                 joined = part;

@@ -154,6 +154,39 @@ fn a_session_opens_another_document_and_keeps_its_fonts() {
 }
 
 #[test]
+fn a_document_after_others_is_the_same_as_one_alone() {
+    let host = || {
+        let mut h = Host::default();
+        json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+        h
+    };
+    let tree = |h: &mut Host, (start, size, locale, text): (u32, u32, &str, &str)| {
+        let preset = json!({"version":2,"name":"X","id":"x","locale":locale,"chapters":[{"file":"a.md","title":""}],
+            "config":{"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":size,"unit":"pt"}}},"start":{"pages":start}});
+        json(h, json!({"op":"file","name":"preset.json"}), preset.to_string().as_bytes());
+        json(h, json!({"op":"file","name":"a.md"}), text.as_bytes());
+        json(h, json!({"op":"open","kind":"project"}), &[]);
+        json(h, json!({"op":"compose"}), &[]);
+        let bytes = call(h, json!({"op":"documentTree"}), &[]).bytes;
+        json(h, json!({"op":"closeDocument"}), &[]);
+        bytes
+    };
+    let text =
+        "# One {#one}\n\nThe office of a difficult, *characteristic* waffle: 1234. See [one](#one).\n\n".repeat(6);
+    let mut one = host();
+    for document in [
+        (0, 10, "en", &*text),
+        (4, 10, "en", &*text),
+        (4, 10, "en", "Another text of the same book."),
+        (4, 13, "en", &*text),
+        (4, 13, "es", &*text),
+        (0, 10, "en", &*text),
+    ] {
+        assert!(tree(&mut one, document) == tree(&mut host(), document), "{document:?}");
+    }
+}
+
+#[test]
 fn the_changes_of_a_tree_leave_out_the_pages_that_an_edit_does_not_reach() {
     let mut h = Host::default();
     json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);

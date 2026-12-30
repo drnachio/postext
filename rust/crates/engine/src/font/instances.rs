@@ -114,6 +114,11 @@ impl FontLibrary {
         }
     }
 
+    /// Whether the table has little room left for other instances.
+    pub(super) fn crowded(&self) -> bool {
+        self.instances.as_ref().is_some_and(|i| i.keys().len() > LIMIT / 4)
+    }
+
     pub(super) fn instance(&self, id: FontId) -> Option<&FontFace> {
         self.instances.as_ref()?.get(id.0)
     }

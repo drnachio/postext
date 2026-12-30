@@ -7,5 +7,9 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# Keep the glyphs of the last measured words for who sets them next.
+recall = []
+
 [dependencies]
 rustybuzz = "0.20.1"

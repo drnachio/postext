@@ -26,10 +26,12 @@ mod over;
 mod parts;
 mod pictures;
 mod placement;
+mod reader;
 pub(crate) use pictures::decode_url;
 pub use pictures::picture_path;
 pub(crate) use placement::Placement;
 mod resource_text;
+pub use reader::ProjectReader;
 pub use resource_text::{ResourceField, ResourceTarget};
 mod revision;
 mod signals;
@@ -79,7 +81,7 @@ impl Default for Limits {
 }
 
 /// Project opening policy. Unset language means the manifest's own, then English.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct OpenOptions {
     /// Requested BCP 47 content locale.
     pub locale: Option<String>,
@@ -111,19 +113,14 @@ impl OpenOptions {
         self.resolve(Arc::new(manifest), files, None, &crate::CancellationToken::new())
     }
 
-    fn resolve(
+    /// The sources of an edition, or those that the caller has ready.
+    fn chapters(
         &self,
-        manifest: Arc<Value>,
-        files: Arc<Files>,
+        edition: &locale::Edition<'_>,
+        files: &Files,
         supplied: Option<Vec<Chapter>>,
         cancel: &crate::CancellationToken,
-    ) -> Result<Document> {
-        cancel.check()?;
-        let version = manifest::validate(&manifest)?;
-        if version > CONFIG_VERSION {
-            return Err(Error::Version(format!("configuration {version}")));
-        }
-        let edition = locale::edition(&manifest, self.locale.as_deref());
+    ) -> Result<Vec<Chapter>> {
         let prepared = supplied.is_some();
         let mut chapters = supplied.unwrap_or_default();
         let mut at = 0;
@@ -160,6 +157,24 @@ impl OpenOptions {
         if prepared && at != chapters.len() {
             return Err(Error::Manifest("extra chapters outside the selected edition".into()));
         }
+        Ok(chapters)
+    }
+
+    fn resolve(
+        &self,
+        manifest: Arc<Value>,
+        files: Arc<Files>,
+        supplied: Option<Vec<Chapter>>,
+        cancel: &crate::CancellationToken,
+    ) -> Result<Document> {
+        cancel.check()?;
+        let version = manifest::validate(&manifest)?;
+        if version > CONFIG_VERSION {
+            return Err(Error::Version(format!("configuration {version}")));
+        }
+        let edition = locale::edition(&manifest, self.locale.as_deref());
+        let prepared = supplied.is_some();
+        let chapters = self.chapters(&edition, &files, supplied, cancel)?;
         let mut diagnostics = vec![];
         let wording = edition.wording;
         #[cfg_attr(not(feature = "raster"), expect(unused_mut))]
@@ -217,10 +232,10 @@ impl OpenOptions {
             overlays: BTreeMap::new(),
             tag: edition.tag,
             meta: edition_meta,
-            config,
-            manifest: manifest.clone(),
+            config: config.into(),
+            manifest: manifest.clone().into(),
             version,
-            resources,
+            resources: resources.into(),
             resource_map,
             fonts,
             files,
@@ -330,11 +345,11 @@ struct Project {
     overlays: BTreeMap<Arc<str>, Arc<Value>>,
     tag: String,
     meta: Value,
-    config: Value,
-    manifest: Arc<Value>,
+    config: Arc<Value>,
+    manifest: Manifest,
     originals: Option<Arc<parts::Originals>>,
     version: u64,
-    resources: Vec<Resource>,
+    resources: Arc<Vec<Resource>>,
     resource_map: BTreeMap<String, usize>,
     fonts: Vec<FontVariant>,
     files: Arc<Files>,
@@ -351,6 +366,39 @@ struct Project {
     settings: OnceLock<Arc<[crate::config::SettingNotice]>>,
     content_review: OnceLock<Arc<crate::config::ContentReview>>,
     project_fonts: OnceLock<crate::FontLibrary>,
+}
+
+/// The manifest of a project.
+#[derive(Clone)]
+struct Manifest {
+    /// As it was read, for this project or for the one before.
+    read: Arc<Value>,
+    /// The start of this project, when it is not in there.
+    start: Option<Value>,
+    whole: OnceLock<Value>,
+}
+
+impl From<Arc<Value>> for Manifest {
+    fn from(read: Arc<Value>) -> Self {
+        Self { read, start: None, whole: OnceLock::new() }
+    }
+}
+
+impl Manifest {
+    fn get(&self) -> &Value {
+        let Some(start) = &self.start else { return &self.read };
+        self.whole.get_or_init(|| {
+            let mut whole = (*self.read).clone();
+            whole["start"] = start.clone();
+            whole
+        })
+    }
+    fn get_mut(&mut self) -> &mut Value {
+        if self.start.is_some() {
+            *self = Arc::new(self.get().clone()).into();
+        }
+        Arc::make_mut(&mut self.read)
+    }
 }
 
 /// An immutable publication. Cloning and retaining an old revision share the
@@ -371,6 +419,19 @@ impl std::fmt::Debug for Document {
             .field("chapters", &self.chapter_count())
             .field("revision", &self.revision)
             .finish_non_exhaustive()
+    }
+}
+
+/// Whether two settings are the same. Those of one book have their fields in
+/// the same order, which needs no look in a table.
+fn alike(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            let ordered = x.len() == y.len() && x.iter().zip(y).all(|((k, v), (l, w))| k == l && alike(v, w));
+            ordered || a == b
+        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(v, w)| alike(v, w)),
+        _ => a == b,
     }
 }
 
@@ -435,10 +496,10 @@ impl Document {
             overlays: BTreeMap::new(),
             tag: locale.to_owned(),
             meta: json!({"name":name}),
-            config,
-            manifest: manifest.into(),
+            config: config.into(),
+            manifest: Arc::new(manifest).into(),
             version: CONFIG_VERSION,
-            resources: vec![],
+            resources: Arc::default(),
             resource_map: BTreeMap::new(),
             fonts: vec![],
             files: Arc::new(Files::new(Arc::new(provider), limits)),
@@ -494,7 +555,7 @@ impl Document {
     /// Current preset, including resource wording edits, other editions
     /// and unrecognized fields. [Document::file] retains the original bytes.
     pub fn manifest(&self) -> &Value {
-        &self.project.manifest
+        self.project.manifest.get()
     }
     /// Resolved settings including historical pins for the selected content.
     pub fn config(&self) -> &Value {
@@ -534,6 +595,28 @@ impl Document {
         }
         let value = Arc::new(crate::Styles::for_document(self)?);
         Ok(slot.get_or_init(|| value).clone())
+    }
+    /// Take what an older document resolved from the same settings. True if
+    /// its styles serve here.
+    pub(crate) fn settle_as(&self, old: &Self) -> bool {
+        let languages = self.default_text_language() == old.default_text_language();
+        let (own, old) = (&*self.project, &*old.project);
+        if !Arc::ptr_eq(&own.config, &old.config) && !alike(&own.config, &old.config) {
+            return false;
+        }
+        if let Some(keys) = old.unknown_keys.get() {
+            let _ = own.unknown_keys.set(keys.clone());
+        }
+        if let Some(notices) = old.settings.get() {
+            let _ = own.settings.set(notices.clone());
+        }
+        if let Some(styles) = old.styles.get().filter(|_| languages) {
+            let start = crate::BookStart::read(&own.meta["start"]).unwrap_or_default();
+            let same = *styles.start == start;
+            let styles = if same { styles.clone() } else { Arc::new((**styles).clone().starting(start.into())) };
+            let _ = own.styles.set(styles);
+        }
+        languages
     }
     pub(crate) fn cached_fonts(&self) -> &OnceLock<crate::FontLibrary> {
         &self.project.project_fonts

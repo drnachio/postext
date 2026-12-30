@@ -20,11 +20,12 @@ impl Document {
             files.push((name, Arc::from(svg.into_bytes())));
             let id = spec["id"].as_str().unwrap_or_default().to_owned();
             let resource = Resource { spec, codes: None };
+            let resources = Arc::make_mut(&mut project.resources);
             if let Some(at) = project.resource_map.get(&id) {
-                project.resources[*at] = resource;
+                resources[*at] = resource;
             } else {
-                project.resource_map.insert(id, project.resources.len());
-                project.resources.push(resource);
+                project.resource_map.insert(id, resources.len());
+                resources.push(resource);
             }
         }
         project.files = layered(&project, files);
