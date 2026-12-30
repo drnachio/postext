@@ -1180,10 +1180,11 @@ pub(super) fn look(
 
 fn named(out: &mut Record, book: &Snapshot, span: &Span) {
     match &span.role {
-        Inline::Reference(key) if let Some((key, named)) = book.given_name(key) => {
-            out.set("refResourceId", key).set("refAnchor", true).some("refPageIndex", named.place.page);
-        }
         Inline::Reference(key) => {
+            if let Some((key, named)) = book.given_name(key) {
+                out.set("refResourceId", key).set("refAnchor", true).some("refPageIndex", named.place.page);
+                return;
+            }
             let key = book.reference_key(key).unwrap_or(key);
             out.set("refResourceId", key);
             let place = book.reference_target(key).map(|t| &t.kind);

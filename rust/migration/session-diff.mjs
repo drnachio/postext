@@ -465,8 +465,10 @@ for(const [group,items] of Object.entries(reference)){
   }
 }
 
-// Threads that measure ahead count their work twice. The rest is equal.
-const uncounted=v=>v?.statistics?{...v,statistics:{...v.statistics,measured:null,reusedParagraphs:null}}:v;
+// Threads that measure ahead count their work twice, and a build with other
+// features has another name. The rest is equal.
+const uncounted=v=>v?.statistics?{...v,statistics:{...v.statistics,measured:null,reusedParagraphs:null}}
+  :v?.build?{...v,build:null}:v;
 function compare(name,candidate){
   let requests=0,total=0;
   const counts=[];
