@@ -13780,3 +13780,34 @@ reference drivers even in the assigned list and reject emitted reference
 figure, table, block, composed-page and checkpoint implementations.
 Declaration files for shared public types are allowed. Exercise the guards
 on deliberately contaminated graphs before testing the packed artifacts.
+
+## 490. A host can place a story across sessions
+
+A chapter host knows which later chapters contain named pages. Supply that
+map to the Rust router after it has considered local targets. The sender
+fits the story once. Its exchange tree carries the source of the page
+fence, the definitions of notes it calls, the original UTF-16 offsets,
+numbering state, frame metrics and the first row that did not fit. The
+first call of a note determines which side sets it.
+
+A receiver stages the source in a separate file for each incoming story.
+Rust measures the fence in the sender's numbering context and gives the
+remaining rows to its normal frame queue. It rejects a mismatched file
+count, additional text outside a fence and invalid cursors. The original
+editor addresses survive another hop. A receiving chapter reports the
+reading page of a heading, anchor or index entry while the entry still
+belongs to the sending chapter. An absent destination has one diagnostic
+per rule even when the story continues on several new pages.
+
+This is working state between *matching builds* in the same book pass.
+It is not a new project format. Use the same resources and font files
+and rebuild from the sender if they change. A changed set of story files
+opens a fresh session document. A reader of the public TypeScript tree
+can still inspect the parsed story blocks. The TypeScript adapter does
+not measure, split or place them.
+
+Check the Rust session transfer in `book_jumps.rs`. Run the existing
+35 chapter tests against the distribution with `pnpm --filter postext run
+test:packaged`. A tiny fixed-advance test font reproduces their stub
+measurement. The offline npm test also follows 900 words over multiple
+pages in the bundled font, checks a note and anchor and counts every word.

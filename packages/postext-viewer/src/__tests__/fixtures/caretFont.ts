@@ -6,7 +6,7 @@ import { afterAll, beforeAll } from 'vitest';
 export function sevenPixelCells(advance: 210 | 350): void {
   const family = 'EB Garamond';
   beforeAll(() => {
-    const bytes = readFileSync(new URL(`Unit${advance}.ttf`, import.meta.url));
+    const bytes = readFileSync(new URL(`../../../../postext/src/__tests__/fixtures/measurement/Unit${advance}.ttf`, import.meta.url));
     noteMeasuredFace(family, 400, 'normal', bytes);
   });
   afterAll(() => forgetMeasuredFaces([family]));

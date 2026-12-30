@@ -115,17 +115,21 @@ const encoder = new TextEncoder();
 
 /** The manifest of a chapter, up to its start. Two chapters of a book
  *  share this text, and with it what the engine read from it. */
-let written: { config: PostextConfig | undefined; resources: PostextContent['resources']; text: string } | undefined;
+const donor = (i: number) => `chapters/jump-${i}.md`;
+let written: { donors: number; config: PostextConfig | undefined; resources: PostextContent['resources']; text: string } | undefined;
 
 function manifestOf(content: PostextContent, config: PostextConfig | undefined): string {
-  if (!written || written.config !== config || written.resources !== content.resources) {
+  const donors = content.continuation?.jumps?.length ?? 0;
+  if (!written || written.donors !== donors || written.config !== config || written.resources !== content.resources) {
     const text = JSON.stringify({
       id: 'document', name: 'Document', version: 2, locale: documentLanguageOf(config) ?? 'en', configVersion: CONFIG_VERSION,
-      chapters: [{ file: CHAPTER, title: '' }], config: config ?? {}, resources: content.resources ?? [],
+      chapters: [{ file: CHAPTER, title: '' }, ...Array.from({ length: donors }, (_, i) => ({ file: donor(i), title: '' }))],
+      config: config ?? {}, resources: content.resources ?? [],
     }).slice(0, -1);
-    written = { config, resources: content.resources, text };
+    written = { donors, config, resources: content.resources, text };
   }
-  return `${written.text}${content.continuation ? `,"start":${JSON.stringify(content.continuation)}` : ''}}`;
+  const start = donors ? { ...content.continuation, jumps: undefined } : content.continuation;
+  return `${written.text}${start ? `,"start":${JSON.stringify(start)}` : ''}}`;
 }
 
 /** One document at a time in a native session, with its fonts. Close it
@@ -181,7 +185,8 @@ export class NativeLayout {
     // Of a build that does not end nothing is held.
     this.#held = undefined;
     let reflow: NativeBuild['reflow'];
-    if (held && !!held.content.editing === !!content.editing && same(held.config, config)
+    if (held && !held.content.continuation?.jumps?.length && !content.continuation?.jumps?.length
+      && !!held.content.editing === !!content.editing && same(held.config, config)
       && same(held.content.resources, content.resources) && same(held.content.metadata, content.metadata)) {
       reflow = this.#edit(held.content.markdown, content.markdown);
     }
@@ -320,6 +325,10 @@ export class NativeLayout {
       [
         ['preset.json', encoder.encode(manifestOf(content, config))],
         [CHAPTER, encoder.encode(content.markdown)],
+        ...(content.continuation?.jumps ?? []).map((j, i) => {
+          if (!j.native) throw new Error('the incoming story has no source fence');
+          return [donor(i), encoder.encode(j.native.source)] as const;
+        }),
         ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
       ],
       { fontMatching: 'css', ...(this.#defaults ? { bundledFallbacks: true } : {}),

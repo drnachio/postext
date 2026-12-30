@@ -19,6 +19,21 @@ export interface CarriedNumber {
 
 /** The rest of a story that goes on in a page of another chapter. */
 export interface StoryJump {
+  /** A native session hands off the original fence, the story within it
+   * and the frame measure at the cut. Only source and scalar data travel. */
+  native?: {
+    source: string;
+    start: number;
+    story: number;
+    body: number;
+    indices: number[];
+    headings?: number[];
+    note?: number;
+    notes?: { key: string; start: number }[];
+    width: number;
+    gap: number;
+    columns: number;
+  };
   /** Position in the book of the chapter whose file the story's text is
    *  in. The host sets it; the build leaves it unset, except when it hands
    *  on a story it received itself (it then keeps the first chapter's). */

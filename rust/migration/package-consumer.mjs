@@ -30,6 +30,41 @@ if (!isMainThread) {
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
+  // No measurement stub here. Use the shipped font and collect every
+  // overflow page, including a jump over an unrelated chapter. A cut
+  // through a paragraph must not drop or duplicate a word.
+  {
+    const { buildBundle } = await import('postext/bundle');
+    const px = value => ({ value, unit: 'px' });
+    const placement = { anchor: { to: 'trim', edge: 'top-left' }, offset: { x: px(50), y: px(50) } };
+    const first = { name: 'article', placement, flow: true, width: px(600), height: px(120),
+      overflow: { continueIn: 'page:late#ending' } };
+    const last = { name: 'ending', placement, width: px(600), height: px(1300) };
+    const config = {
+      page: { sizePreset: 'custom', width: px(1200), height: px(1700), dpi: 96 },
+      pageTemplates: [{ id: 'first', frames: [first] }, { id: 'last', frames: [last] }],
+      layout: { layoutType: 'single' },
+      bodyText: { fontFamily: 'EB Garamond', fontSize: px(32), lineHeight: px(40), textAlign: 'left',
+        hyphenation: { enabled: false }, firstLineIndent: px(0) },
+    };
+    const words = Array.from({ length: 900 }, (_, i) => `w${i}`);
+    const story = `Before 🌍.\n\n::::page{template=first}\n${words.join(' ')} :anchor{#end} after[^b]\n::::\n\n[^b]: The note.`;
+    const files = [story, 'Something else.', '::::page{template=last id=late}\n::::\n'];
+    const docs = buildBundle({ chapters: files.map(markdown => ({ markdown })), config });
+    const [sender, , receiver] = docs;
+    assert.equal(sender.pendingJumps.length, 1);
+    assert.ok(receiver.pages.length > 1);
+    const text = docs.flatMap(d => d.pages.flatMap(p => p.floats ?? []))
+      .filter(b => b.type === 'paragraph').flatMap(b => b.lines.map(l => l.text)).join(' ');
+    assert.deepEqual(text.match(/\bw\d+\b/g), words);
+    const anchor = receiver.anchors.find(a => a.id === 'end');
+    assert.equal(anchor.chapter, 0);
+    assert.ok(anchor.pageIndex > 0);
+    const note = receiver.blocks.find(b => b.footnoteNote === 'b');
+    assert.equal(note.sourceChapter, 0);
+    assert.equal(note.sourceStart, story.indexOf('The note.'));
+    assert.ok(note.lines[0].text.includes('The note.'));
+  }
   // A single diagram and the figure in a book must come from the same
   // drawing and font metrics, even when a stale nudge or a size check fires.
   const { renderDiagramFor, diagramFencesOf } = await import('postext');

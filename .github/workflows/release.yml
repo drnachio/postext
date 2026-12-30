@@ -265,6 +265,8 @@ jobs:
       - run: pnpm turbo run build --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-sandbox --filter=postext-cli
       - name: Check all tarballs and run the installed engine offline
         run: node rust/migration/package-check.mjs --all
+      - name: Run cross-chapter layout assertions against the WASM package
+        run: pnpm --filter postext run test:packaged
       - run: pnpm turbo run test --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-cli
 
       - uses: actions/download-artifact@v4

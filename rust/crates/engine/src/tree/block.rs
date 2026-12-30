@@ -746,7 +746,13 @@ pub(super) fn write(
     {
         out.set("sourceStart", at).set("sourceEnd", at);
     }
-    out.into()
+    let mut block = out.into();
+    if let Role::Note(key) = &f.role
+        && let Some(source) = super::carried::from(book, f.block.chapter)
+    {
+        source.note(book, f.block, key, &mut block);
+    }
+    block
 }
 
 /// The words that stand for an entry of the glossary: a term where it is

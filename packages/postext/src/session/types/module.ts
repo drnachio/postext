@@ -117,6 +117,8 @@ export interface Capabilities {
   bundledFallbacks?: boolean;
   /** Inspect a diagram at book scale without changing the open document. */
   diagramPreview?: boolean;
+  /** Story hand-off between independently composed chapters. */
+  storyJumps?: boolean;
   bundledFonts: boolean;
   pressProfiles: boolean;
 }

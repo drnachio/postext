@@ -8,6 +8,7 @@ import { SOURCE_KEYS, placeAfter } from '../pipeline/build/passMade.js';
 import { documentFontFaces, fontFallbacks, type FontFaceLike } from '../fonts/faces.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
 import { decodeCompactValue } from './compact.js';
+import { exposeStories } from './nativeJumps.js';
 
 /** The blocks of `pages` as `buildDocument` lists them: those of the
  *  columns in order, each box apart from them where its content comes, and
@@ -72,6 +73,7 @@ type Tree = Omit<VDTDocument, 'config' | 'blocks'>;
 export function documentOfTree(bytes: Uint8Array, config: ResolvedConfig, faces: readonly FontFaceLike[] = []): VDTDocument {
   const tree = decodeCompactValue(bytes) as Tree;
   if (!Array.isArray(tree?.pages)) throw new TypeError('expected the bytes of documentTree()');
+  if (tree.pendingJumps) exposeStories(tree.pendingJumps, config);
   return tellMadeFaces({ ...tree, config, blocks: documentBlocks(tree.pages) }, faces);
 }
 
@@ -122,5 +124,6 @@ export function documentOfChanges(
     if (!kept) throw new TypeError('treeChanges() names a page that the document does not have');
     return shifts.length > 0 ? movePlaces(kept, shifts, false, preserve) as VDTPage : kept;
   });
+  if (tree.pendingJumps) exposeStories(tree.pendingJumps, config);
   return tellMadeFaces({ ...tree, pages, config, blocks: documentBlocks(pages) }, faces);
 }

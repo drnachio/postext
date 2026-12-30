@@ -567,6 +567,8 @@ jobs:
       - run: pnpm turbo run build --filter=!web
       - name: Check the published files without the source checkout
         run: node rust/migration/package-check.mjs --all
+      - name: Run cross-chapter layout assertions against the WASM package
+        run: pnpm --filter postext run test:packaged
 
       # The site's route types, which `next build` would write: next-env.d.ts
       # imports them.

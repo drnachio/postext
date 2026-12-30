@@ -26,7 +26,16 @@ import type { ResolvedConfig } from './document.js';
 export function bookContextOf(content: PostextContent): string | undefined {
   const { outline, citations, continuation } = content;
   const glossary = continuation?.glossary;
-  return outline || citations || glossary ? JSON.stringify({ outline, citations, glossary }) : undefined;
+  const laterPageIds = content.laterPageIds;
+  // Source text is staged as separate files so the project reader can
+  // reuse it on subsequent opens. Avoid copying the parsed blocks here.
+  const storyJumps = continuation?.jumps?.map(j => ({
+    target: j.target, targetFrame: j.targetFrame, head: j.head, frame: j.frame, template: j.template,
+    fromFrameId: j.fromFrameId, cut: j.cut, fromMark: j.fromMark, chapter: j.chapter, fromChapter: j.fromChapter,
+    native: j.native && { ...j.native, source: undefined },
+  }));
+  return outline || citations || glossary || laterPageIds || storyJumps?.length
+    ? JSON.stringify({ outline, citations, glossary, laterPageIds, storyJumps }) : undefined;
 }
 
 const blocksOf = (content: PostextContent, resolved: ResolvedConfig): ContentBlock[] =>
@@ -61,12 +70,18 @@ function sendsStories(content: PostextContent, config: PostextConfig | undefined
 
 /** Why the native engine does not lay the document out, in words for a
  *  reader. Nothing for a document that it takes. */
-export function nativeObstacle(content: PostextContent, config?: PostextConfig, abilities?: { editingLayout?: boolean }): string | undefined {
+export function nativeObstacle(content: PostextContent, config?: PostextConfig, abilities?: { editingLayout?: boolean; storyJumps?: boolean }): string | undefined {
   if (content.editing && !(abilities?.editingLayout ?? packagedLayout)) return 'the editing layout';
-  if (content.continuation?.jumps?.length) return 'a story that comes from an earlier chapter';
-  if (sendsStories(content, config)) return 'a story that may go on in a later chapter';
-  // The session asks for the notes, which `initMusicEngine` draws.
-  return contentHasScore(content) && !isMusicReady() ? 'scores without the music engine' : undefined;
+  const jumps = content.continuation?.jumps;
+  if (jumps?.some(j => !j.native)) return 'a story that comes from an earlier chapter';
+  if (!(abilities?.storyJumps ?? packagedLayout)) {
+    if (jumps?.length) return 'a story that comes from an earlier chapter';
+    if (sendsStories(content, config)) return 'a story that may go on in a later chapter';
+  }
+  // A published build can set the rest of the chapter before the
+  // optional engraver loads. The empty system and readiness warning
+  // come from renderScore, just as on the checkout's default path.
+  return !packagedLayout && contentHasScore(content) && !isMusicReady() ? 'scores without the music engine' : undefined;
 }
 
 const exercised = new WeakMap<ResolvedConfig, { key: string; config: ResolvedConfig }>();

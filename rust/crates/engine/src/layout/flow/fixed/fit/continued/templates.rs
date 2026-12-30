@@ -175,7 +175,7 @@ pub(super) fn first(input: &Prepared, styles: &Styles, repeat: bool) -> Option<B
         let came = origin.and_then(|_| Target::to(design, "next-page", None, styles));
         let target = Target::resolve((&input.source, design), tail, came.as_ref(), styles);
         let from = origin.map(|o| o.from.clone());
-        let chapter = origin.map(|o| o.chapter).filter(|&chapter| chapter != input.chapter);
+        let chapter = origin.filter(|o| o.remote || o.chapter != input.chapter).map(|o| o.chapter);
         routes.insert(head, Route { chain, slot: name(design, tail).into(), from, chapter, target });
         let start = origin.map_or_else(Default::default, |o| o.cursor);
         turn.runs.insert(head, Run { story, start, ..Default::default() });
@@ -296,7 +296,7 @@ fn waiting(input: &Prepared, styles: &Styles) -> Result<Vec<Request>> {
             columns: origin.columns,
             dress: format.dress.clone(),
             trailing: vec![],
-            chapter: Some(origin.chapter).filter(|&chapter| chapter != input.chapter),
+            chapter: Some(origin.chapter).filter(|&chapter| origin.remote || chapter != input.chapter),
         })));
     }
     Ok(out)
@@ -833,10 +833,11 @@ impl PageFit<'_> {
                                 trials.reflow(items, from, measure, job)
                             })?;
                         }
-                        slot.to = Some(seat.id());
+                        slot.to = seat.id();
                         slot.transfer = true;
-                        slot.to_chapter = (seat.chapter() != input.chapter).then_some(seat.chapter());
+                        slot.to_chapter = seat.destination(input.chapter);
                         let origin = Origin {
+                            remote: false,
                             slot: seat.slot.clone(),
                             item: input.start,
                             cursor: at,

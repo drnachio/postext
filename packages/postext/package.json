@@ -172,6 +172,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:packaged": "vitest run --config vitest.packaged.config.ts",
     "bench": "BENCH=1 vitest run __bench__",
     "prepack": "node scripts/engine-package.mjs --verify",
     "prepublishOnly": "node scripts/engine-package.mjs --verify"

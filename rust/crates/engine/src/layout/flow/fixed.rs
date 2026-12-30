@@ -448,6 +448,9 @@ impl Prepared {
                 }
             }
         }
+        if let Some(entry) = self.chapter.checked_sub(1).and_then(|i| plan.doc.context()?.arrivals.get(i)) {
+            return trials.import(entry, &mut self, &mut stories, diagnostics, job);
+        }
         trials.receive(start, &mut self, &mut stories, job)?;
         for (s, story) in stories.iter_mut().enumerate() {
             fit::lead(story, self.heads(s, plan.styles));
@@ -483,7 +486,7 @@ impl Prepared {
         if let Some(originals) = trials.originals.take() {
             originals.restore(&mut stories);
         }
-        trials.dispatch(&mut stories, &mut self.plan.stories);
+        trials.dispatch(&mut stories, &mut self, &mut sheets)?;
         if loose.is_empty() && self.plan.template.pushes().is_empty() && self.obstacles.is_empty() {
             if retained::eligible(&self, &stories, &sheets, trials.work) {
                 let plan = retained::Isolated::new(self, stories);

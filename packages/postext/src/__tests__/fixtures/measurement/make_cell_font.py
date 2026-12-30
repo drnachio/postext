@@ -1,4 +1,4 @@
-"""Rebuild the tiny fixed-advance faces used by the viewer's caret tests."""
+"""Rebuild the tiny fixed-advance faces used by the caret and story tests."""
 
 from pathlib import Path
 
@@ -11,7 +11,7 @@ def build(width):
     font = FontBuilder(1000, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
-    font.setupCharacterMap({n: "space" if n == 32 else "cell" for n in range(32, 127)})
+    font.setupCharacterMap({n: "space" if n == 32 else "cell" for n in range(32, 256 if width == 160 else 127)})
     shape = TTGlyphPen(None)
     shape.moveTo((30, 0))
     shape.lineTo((30, 560))
@@ -34,5 +34,6 @@ def build(width):
 
 
 if __name__ == "__main__":
+    build(160)  # 10.5pt at 300dpi
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi

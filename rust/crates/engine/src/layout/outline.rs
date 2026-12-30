@@ -173,6 +173,8 @@ pub(crate) struct Outline {
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
+    /// Numbering at the start of a fence handed to another chapter.
+    pub(super) before_fence: BTreeMap<BlockId, ([u32; 6], usize)>,
     /// Prefixes with more than one space together, as written.
     spaced: BTreeMap<BlockId, String>,
     /// Headings whose number stands for the title.
@@ -353,6 +355,17 @@ impl Outline {
             if !continuous {
                 reader.next_note = 0
             }
+            // The chapter that receives a story has advanced its own
+            // counters. An imported fence starts from the sender's values.
+            if let Some(entry) = c.checked_sub(1).and_then(|i| doc.context()?.arrivals.get(i)) {
+                if let Some(levels) = entry["native"]["headings"].as_array() {
+                    for (n, v) in counters.iter_mut().zip(levels) {
+                        *n = v.as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or_default();
+                    }
+                }
+                reader.next_note =
+                    entry["native"]["note"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0) as usize;
+            }
             reader.gathered = notes["placement"] == "chapterEnd";
             let mut ends = reader.gathered.then(|| ends::Ends::new(chapter));
             let mut part_depth = 0usize;
@@ -368,6 +381,11 @@ impl Outline {
                     continue;
                 }
                 let id = BlockId { chapter: c, index };
+                if matches!(&b.kind,BlockKind::Begin(n) if &**n == "composedPage")
+                    && doc.context().is_some_and(|b| !b.later.is_empty())
+                {
+                    out.before_fence.insert(id, (counters, reader.next_note));
+                }
                 if matches!(b.kind, BlockKind::Heading(1))
                     && let Some(ends) = &mut ends
                 {

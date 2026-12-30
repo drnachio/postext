@@ -10,8 +10,31 @@ use crate::{
 };
 use std::collections::BTreeSet;
 
+fn visible(book: &Snapshot, id: BlockId, at: usize) -> bool {
+    book.locations(id).iter().filter_map(|l| book.page(l.page)?.fragments.get(l.fragment)).any(|f| {
+        f.lines
+            .iter()
+            .filter_map(|line| book.exchange_line_source(f, line))
+            .any(|span| (span.start.utf16..span.end.utf16).contains(&at))
+    })
+}
+
+fn following(book: &Snapshot, id: BlockId, at: usize) -> Option<usize> {
+    book.pages()
+        .flat_map(|page| {
+            page.fragments.iter().filter(move |f| f.block.chapter == id.chapter).flat_map(move |f| {
+                f.lines.iter().filter_map(move |l| {
+                    let start = book.exchange_line_source(f, l)?.start.utf16;
+                    (start > at).then_some((start, page.index))
+                })
+            })
+        })
+        .min()
+        .map(|(_, page)| page)
+}
+
 /// The page and the box of the line that sets a character of a block.
-fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
+pub(super) fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
     let mut last = None;
     for location in book.locations(id) {
         let page = book.page(location.page)?;
@@ -140,7 +163,7 @@ fn listing(book: &Snapshot, id: BlockId) -> Vec<(BlockId, String, usize)> {
 
 /// The destinations with a name: the titles, the pages, the entries of the
 /// bibliography and of the glossary, and the marks of the text.
-pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
+pub(super) fn anchors(book: &Snapshot, transferred: &BTreeSet<BlockId>, carried: &[Value]) -> Vec<Value> {
     const TITLE: usize = 0;
     const PAGE: usize = 1;
     const ENTRY: usize = 2;
@@ -151,6 +174,9 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
     let pages: std::collections::BTreeSet<&str> = book.pages().filter_map(|p| p.stable_id()).collect();
     for (key, target) in book.reference_targets() {
         let id = target.block;
+        if super::carried::from(book, id.chapter).is_some() {
+            continue;
+        }
         let (ReferenceKind::Heading(_) | ReferenceKind::Anchor, Some(block)) = (&target.kind, book.block(id)) else {
             continue;
         };
@@ -187,7 +213,11 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         };
         let of = |m: &&Annotation| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key);
         if let Some(note) = block.annotations.iter().find(of) {
-            let Some(place) = place(book, id, (base + note.anchor) as usize) else { continue };
+            let anchor = (base + note.anchor) as usize;
+            if transferred.contains(&id) && !visible(book, id, anchor) {
+                continue;
+            }
+            let Some(place) = place(book, id, anchor) else { continue };
             let at = base + note.range.start;
             mark((id, true, at), place, at);
             continue;
@@ -265,7 +295,15 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         out.push(((CONTENTS, nowhere, false, 0), anchor));
     }
     out.sort_by_key(|(turn, _)| *turn);
-    out.into_iter().map(|(_, v)| v).collect()
+    let mut anchors = out.into_iter().map(|(_, v)| v).collect::<Vec<_>>();
+    for mark in carried {
+        let Some(mut item) = mark.get("anchor").cloned() else { continue };
+        for key in ["kind", "chapter", "pageIndex", "sourceStart"] {
+            item[key] = mark[key].clone();
+        }
+        anchors.push(item);
+    }
+    anchors
 }
 
 /// The parts that take effect without a page of their own.
@@ -303,10 +341,13 @@ pub(super) fn palette(colors: &std::collections::BTreeMap<std::sync::Arc<str>, s
 }
 
 /// The marks of the index and their pages.
-pub(super) fn index(book: &Snapshot) -> Vec<Value> {
+pub(super) fn index(book: &Snapshot, transferred: &BTreeSet<BlockId>) -> Vec<Value> {
     let mut out = vec![];
     for chapter in 0.. {
         let Some(text) = book.chapter(chapter) else { break };
+        if super::carried::from(book, chapter).is_some() {
+            continue;
+        }
         // The places of the marks are in the text after the front matter.
         let body = text.front.body.utf16 as i64;
         for (index, block) in text.blocks().enumerate() {
@@ -317,7 +358,15 @@ pub(super) fn index(book: &Snapshot) -> Vec<Value> {
                 let key = crate::layout::book_index::target(id, number);
                 // Only a book that prints an index knows their places.
                 let known = book.reference_location(&key).map(|at| at.page);
-                let page = known.or_else(|| Some(place(book, id, (base + mark.anchor) as usize)?.0));
+                let at = (base + mark.anchor) as usize;
+                // Unset text is provisionally attached to the nearest
+                // line. The receiver supplies the final page at merge.
+                let next = if transferred.contains(&id) && !visible(book, id, at) && (mark.anchor >= mark.range.start) {
+                    following(book, id, at)
+                } else {
+                    None
+                };
+                let page = next.or(known).or_else(|| Some(place(book, id, at)?.0));
                 if let Some(page) = page {
                     out.push(json!({"sourceStart":base + mark.range.start - body,"pageIndex":page}));
                 }

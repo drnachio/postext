@@ -92,8 +92,8 @@ no reference entry point. Its worker uses the same engine as the direct API.
 | Outline, citations, numbering, glossary and whole books with chapter styles | Composed in Rust. See [the chapter checks](sandbox/README.md). |
 | Editing layout (`editing`) | Rust keeps typed spaces, blank lines, forced breaks and the source of shuffled exercise answers. The editing and print views use separate document revisions. |
 | Standalone diagram preview | Rust draws the same figure as the page, including its scale, node geometry and findings. An explicit host measure callback still supplies its own drawing. |
-| Stories passed between separately composed chapters | The request is refused. This remains a release blocker. |
-| Scores | The worker starts the music engine. Initialise it with `initMusicEngine()` before using `NativeLayout`. |
+| Stories passed between separately composed chapters | Rust queues the remainder in a named frame. Keep the same fonts and resources across sessions. [Decision 490](DECISIONS.md#490-a-host-can-place-a-story-across-sessions). |
+| Scores | The worker starts the music engine. Use `initMusicEngine()` for notation in a direct build. Without it the synchronous API can compose the chapter with blank space for the score. |
 | Family without a font file | May substitute a bundled font. Provide the original file to reproduce the book. |
 | Unrecoverable session failure | The build rejects with the reason. |
 

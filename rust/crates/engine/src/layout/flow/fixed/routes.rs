@@ -1,6 +1,7 @@
 //! Carry a measured story across a named fence. The queue lives for one
 //! book pass. It never rewrites manuscript offsets or retains a snapshot.
 use super::{Content, Control, Item, Job, Plan, Prepared, Trials, fit::Cursor};
+mod chapters;
 use crate::{
     BlockId, Diagnostic, Error, Result,
     composed::{Story, Template, jump_priority},
@@ -13,6 +14,9 @@ use std::{
 
 #[derive(Clone)]
 pub(super) struct Origin {
+    /// Incoming from another host layout. The chapter stored in `chapter`
+    /// is the sending chapter of that book, even when it is numbered zero.
+    pub remote: bool,
     pub item: usize,
     pub cursor: Cursor,
     pub leaf: usize,
@@ -31,6 +35,8 @@ pub(super) struct Origin {
 }
 
 pub(super) struct Seat {
+    /// The host has named the chapter but has not laid out its frames.
+    external: Option<chapters::Destination>,
     first: BlockId,
     index: usize,
     pub name: String,
@@ -39,11 +45,11 @@ pub(super) struct Seat {
     pub page: usize,
 }
 impl Seat {
-    pub fn id(&self) -> Arc<str> {
-        super::fit::identifier(self.index, &self.slot, self.leaf)
+    pub fn id(&self) -> Option<Arc<str>> {
+        self.external.is_none().then(|| super::fit::identifier(self.index, &self.slot, self.leaf))
     }
-    pub fn chapter(&self) -> usize {
-        self.first.chapter
+    pub fn destination(&self, here: usize) -> Option<usize> {
+        self.external.as_ref().map(|d| d.chapter).or_else(|| (self.first.chapter != here).then_some(self.first.chapter))
     }
 }
 pub(super) struct Delivery {
@@ -103,6 +109,7 @@ impl Target {
         };
         self.taken.extend(self.design.containing_chain(chosen));
         Some(Seat {
+            external: None,
             first: self.first,
             index: self.index,
             name: chosen.to_owned(),
@@ -120,6 +127,7 @@ type Index = BTreeMap<String, BTreeMap<usize, Target>>;
 #[derive(Default)]
 pub(in crate::layout) struct Routes {
     index: Option<Index>,
+    notes: chapters::Notes,
     pending: BTreeMap<BlockId, Vec<Incoming>>,
     // A fully occupied receiver can have overflow of its own. Its
     // first available generation is only known once it has been fit.
@@ -130,7 +138,9 @@ impl Routes {
     fn index(plan: &Plan<'_>, job: &Job<'_>) -> Result<Index> {
         let mut destinations = Index::new();
         let catalog = plan.styles.templates();
-        for (chapter, parsed) in plan.chapters.iter().enumerate() {
+        let documents =
+            if plan.doc.context().is_some_and(|c| !c.arrivals.is_empty()) { 1 } else { plan.chapters.len() };
+        for (chapter, parsed) in plan.chapters.iter().take(documents).enumerate() {
             let input = &plan.doc.chapter(chapter).ok_or(Error::InvalidPosition)?.source;
             for source in parsed.page_sources(input) {
                 job.cancel.check()?;
@@ -156,7 +166,9 @@ impl Routes {
         !self.deferred
     }
     pub(super) fn relink(&mut self, origin: &Origin, id: Arc<str>) {
-        self.relinks.push((origin.item, origin.from.clone(), id));
+        if !origin.remote {
+            self.relinks.push((origin.item, origin.from.clone(), id));
+        }
     }
     pub(in crate::layout) fn finish(self, items: &mut [Item]) -> Result<()> {
         if !self.pending.is_empty() {
@@ -264,6 +276,17 @@ impl Trials<'_, '_> {
         if seat.is_none() {
             // The page is there, and comes too early.
             let before = self.has_page(&target, input.chapter);
+            if !before && let Some(chapter) = self.plan.doc.context().and_then(|b| b.later.get(&target)) {
+                return Ok(Some(Seat {
+                    external: Some(chapters::Destination { chapter: *chapter, target, goal, frame: name.to_owned() }),
+                    first: BlockId { chapter: input.chapter, index: input.source.blocks.start },
+                    index: input.source.index,
+                    name: name.into(),
+                    slot: name.into(),
+                    leaf: 0,
+                    page: input.at + 1,
+                }));
+            }
             let message = format!("Frame {name} has no later page named {target}");
             let mut warning = Diagnostic::warning("continueTargetMissing", message)
                 .at(input.source.fence.range)
@@ -275,23 +298,38 @@ impl Trials<'_, '_> {
             if before {
                 warning = warning.with("before", true);
             }
-            diagnostics.push(warning);
+            // Further leaves of the same overflow repeat the rule, not
+            // the mistake in the source.
+            if !diagnostics.contains(&warning) {
+                diagnostics.push(warning);
+            }
         }
         Ok(seat)
     }
 
-    pub(super) fn dispatch(&mut self, stories: &mut [Vec<Item>], logical: &mut [Story]) {
+    pub(super) fn dispatch(
+        &mut self,
+        stories: &mut [Vec<Item>],
+        input: &mut Prepared,
+        sheets: &mut super::Set,
+    ) -> Result<()> {
         for Delivery { seat, origin, story } in std::mem::take(&mut self.outgoing) {
+            if let Some(to) = seat.external {
+                let sent = to.send(self.plan, input, story, &origin, sheets, &stories[story])?;
+                self.routes.notes.sent.extend(sent);
+                continue;
+            }
             self.routes.deferred |= seat.leaf > 0;
             let page = self.origin_page(&stories[story]);
             self.routes.pending.entry(seat.first).or_default().push(Incoming {
                 name: seat.name,
-                indices: std::mem::take(&mut logical[story].indices),
+                indices: std::mem::take(&mut input.plan.stories[story].indices),
                 origin,
                 items: std::mem::take(&mut stories[story]),
                 page,
             });
         }
+        Ok(())
     }
     /// Gives the paragraphs of a story the letters of the frame that it goes
     /// on in. Says whether any changed.

@@ -604,7 +604,17 @@ fn walk(
         only.lead(plan, worker, &mut list)?;
     }
     let first = again.map(Again::chapter).or(door.map(|d| d.id.chapter)).or(plan.only.map(|o| o.chapter)).unwrap_or(0);
-    for (chapter, c) in plan.chapters.iter().enumerate().skip(first) {
+    // Source fences for incoming stories are measured once, ahead of the
+    // receiving chapter. They are never paginated a second time.
+    let imports = plan.doc.context().map_or(0, |b| b.arrivals.len());
+    if imports != 0 && plan.chapters.len() != imports + 1 {
+        return Err(Error::Manifest("book.json: expected one source fence for each jump".into()));
+    }
+    let active_chapters = plan.chapters.len() - imports;
+    for chapter in (active_chapters..plan.chapters.len()).chain(first..active_chapters) {
+        let c = &plan.chapters[chapter];
+        let importing = chapter >= active_chapters;
+        let mut imported = false;
         work.enter(chapter, c.len());
         let own = plan.scopes.chapter(chapter);
         let styled = Plan { styles: own, main: own, ..*plan };
@@ -615,7 +625,7 @@ fn walk(
             part_scope = None;
             local = scope(chapter, None, palette.as_ref())?;
         }
-        if chapter > 0 && fresh_start {
+        if chapter > 0 && fresh_start && !importing {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
                 Control::Break { target: PageBreak::Page, force: false, manual: false },
@@ -883,6 +893,13 @@ fn walk(
                 let trials = super::flow::fixed::Trials::new(sheet, &mut routes, work, worker, stats);
                 let inside = sheets.inside(page_at, &list);
                 page.finish(sheet, &mut list, diagnostics, job, trials)?;
+                if importing {
+                    let entry = &plan.doc.context().ok_or(Error::InvalidPosition)?.arrivals[chapter - 1];
+                    routes.import_notes(entry, &mut notes);
+                    imported = true;
+                    break;
+                }
+                routes.carry_notes(page_at, &mut sheet_notes, &mut notes);
                 sheets.after(inside, &sheet_notes, (&mut list, &mut notes));
                 due = Some(list.len());
                 if !plan.main_measure
@@ -1670,6 +1687,13 @@ fn walk(
                 sheets.room.measure,
                 job.cancel,
             )?;
+        }
+        if importing {
+            if !imported {
+                return Err(Error::Manifest("book.json: missing source fence for story".into()));
+            }
+            list.truncate(from);
+            continue;
         }
         list.append(&mut notes);
         if !ends.is_empty() {

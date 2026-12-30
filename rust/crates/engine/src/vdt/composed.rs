@@ -354,6 +354,14 @@ impl PartialEq for ModuleWindow {
     }
 }
 
+/// The chapter host takes the source envelopes. The affected blocks
+/// also let us distinguish a mark beyond the cut from one on this page.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Outbox {
+    pub jumps: Vec<serde_json::Value>,
+    pub transferred: std::collections::BTreeSet<BlockId>,
+}
+
 /// A physical page composed from a template. A spread shares one
 /// authored fence between its two facing pages.
 #[derive(Clone, Debug, PartialEq)]
@@ -380,6 +388,8 @@ pub struct ComposedPage {
     /// Frames in layout order. Empty frames remain queryable.
     pub frames: Arc<[ComposedFrame]>,
     pub(crate) reservations: Box<[ContinuationMark]>,
+    /// Stories addressed to a later chapter composed by the host.
+    pub(crate) outgoing: Option<Arc<Outbox>>,
     /// Indices into [Self::frames] from back to front.
     pub paint_order: Arc<[usize]>,
     /// Indices in exchange reading order. Both views keep their frame

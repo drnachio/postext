@@ -78,6 +78,7 @@ const FEATURES: &[&str] = &[
     "closeDocument",
     "treeChanges",
     "bookContext",
+    "storyJumps",
     "placeInBook",
     "editingLayout",
 ];

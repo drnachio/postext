@@ -114,6 +114,9 @@ impl Map {
     pub fn fields(&self) -> &[(Key, Value)] {
         &self.0
     }
+    pub(super) fn fields_mut(&mut self) -> &mut [(Key, Value)] {
+        &mut self.0
+    }
 }
 
 impl Index<&str> for Map {

@@ -380,6 +380,19 @@ is absent is read from the document. Unknown fields are ignored.
 | `outline` | `OutlineEntry[]`, all the chapters in order | The rows of `:::toc`, of lists of figures and of `:::index`, `:::solutions{scope=book}` and the names of references. An entry has `kind`: `heading`, `part`, `resource`, `anchor`, `indexMark` or `exercise`. `pageIndex` is the page of the book, from zero, and is absent when it is not known yet |
 | `citations` | `CitationContext` | The works and the citations of the whole book in their order. `local` and `captions` say which are of this document. The list of works goes after it when it is `last` and no chapter has placed it |
 | `glossary` | `GlossaryCarry` | The entries of the book, and in `used` those that an earlier chapter introduced. `marginFootnotes` is not read |
+| `laterPageIds` | `Record<string, number>` | A named page and the zero-based number of the next chapter that has it |
+| `storyJumps` | Continuations from the same build | The sender's `pendingJumps` with the host's chapter numbers and a staged file per entry |
+
+With `storyJumps: true` a host can take a tree's `pendingJumps` and open
+another session for the receiving chapter. Set `fromChapter` to the sender's
+number and set `chapter` to that number only if absent. Move `native.source`
+to a separate chapter file after the receiving chapter, in array order.
+Keep the other fields intact. Stage the same fonts and resources. The extra
+files supply measurement context only. A call to `placeInBook` cannot change
+the staged files. Open a new document when a transfer changes. The receiving
+tree reports the original `sourceChapter` on each transferred fragment and
+lists the places of entries under `carriedOutline`. Never persist these
+transient files as extra chapters of the user's book.
 
 The contents of a longer book point at pages that the document does not have.
 Those rows have a null `target` in `contents`, and `bookPage`. EPUB, Word and

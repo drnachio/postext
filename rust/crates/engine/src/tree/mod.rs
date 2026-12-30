@@ -5,6 +5,7 @@
 mod activity;
 mod annotation;
 mod block;
+mod carried;
 mod cell;
 pub(crate) use block::style as style_of;
 pub(crate) use cell::lengthened;
@@ -173,6 +174,21 @@ impl Snapshot {
         out.set("baselineGrid", own.unwrap_or(book).body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         out.flag("editing", self.document().editing());
+        let mut transferred = std::collections::BTreeSet::new();
+        if self.document().context().is_some_and(|c| !c.later.is_empty()) {
+            let pending = self
+                .pages()
+                .filter_map(|p| p.composed.as_ref()?.outgoing.as_deref())
+                .flat_map(|out| {
+                    transferred.extend(out.transferred.iter().copied());
+                    &out.jumps
+                })
+                .map(Value::from)
+                .collect::<Vec<_>>();
+            if !pending.is_empty() {
+                out.set("pendingJumps", pending);
+            }
+        }
         // What the book goes on from.
         out.some("pageIndexOffset", start.pages.filter(|n| *n > 0));
         out.some("chapterOrdinalOffset", start.headings.map(|h| h[0]).filter(|n| *n > 0));
@@ -236,9 +252,11 @@ impl Snapshot {
         if !exercises.is_empty() {
             out.set("exercises", exercises).set("exerciseDigital", self.exercises().digital.interchange());
         }
+        let carried = carried::outline(self);
         let lists = [
-            ("anchors", marks::anchors(self)),
-            ("indexMarks", marks::index(self)),
+            ("anchors", marks::anchors(self, &transferred, &carried)),
+            ("indexMarks", marks::index(self, &transferred)),
+            ("carriedOutline", carried),
             ("partMarks", marks::parts(self, names)),
         ];
         for (key, list) in lists {

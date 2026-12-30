@@ -42,7 +42,15 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &block::Na
     out.set("attrSources", attributes(composed.attrs.keys(), |k| book.page_attribute(page.index, k)));
     out.set("configPath", composed.config_path.as_ref());
     let log = book.page_reflow(page.index).map(|r| r.events);
-    out.set("log", log.iter().flatten().map(crate::ReflowEvent::exchange).collect::<Vec<_>>());
+    let mut events = log.iter().flatten().map(crate::ReflowEvent::exchange).collect::<Vec<_>>();
+    if composed.outgoing.is_some() {
+        for frame in composed.frames.iter().filter(|f| f.continues_to.is_none() && f.facing.is_none()) {
+            if let Some(chapter) = frame.continues_to_chapter {
+                events.push(serde_json::json!({"frame":frame.name.as_ref(),"kind":"continued","toChapter":chapter}));
+            }
+        }
+    }
+    out.set("log", events);
     if let Some(span) = book.page_source(page.index) {
         out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
     }
@@ -140,14 +148,28 @@ fn frame(
     out.some("continuedFrom", frame.continued_from.as_deref()).some("continuesTo", frame.continues_to.as_deref());
     out.some("continuedFromChapter", frame.continued_from_chapter);
     out.some("continuesToChapter", frame.continues_to_chapter);
-    if let Some(s) = book.exchange_frame_source(page.index, &frame.name) {
-        out.set("sourceStart", s.start.utf16).set("sourceEnd", s.end.utf16);
+    let source = book.exchange_frame_source(page.index, &frame.name);
+    let incoming = source
+        .map(|s| s.chapter)
+        .or_else(|| page.fragments.get(frame.fragments.clone())?.first().map(|f| f.block.chapter))
+        .and_then(|chapter| super::carried::from(book, chapter));
+    if let Some(s) = source {
+        let start = incoming.map_or(0, |j| j.start);
+        out.set("sourceStart", s.start.utf16 + start).set("sourceEnd", s.end.utf16 + start);
+    }
+    if let Some(j) = incoming {
+        out.set("sourceChapter", j.chapter).set("readIndex", names.index(composed.last) as f64 + 0.5);
     }
     let mut own = vec![];
     if frame.facing.is_some() {
         out.some("facingBlocks", facing(sheet, frame, drawn, names));
     } else {
-        let made = held(inner, composed, (index, frame), names);
+        let mut made = held(inner, composed, (index, frame), names);
+        if let Some(j) = incoming {
+            for block in &mut made {
+                j.stamp(block);
+            }
+        }
         own = made.iter().map(|b| b["id"].clone()).collect();
         blocks.extend(made);
     }

@@ -645,7 +645,7 @@ fn collect(
                 let came = origin.filter(|_| leaf == 0);
                 if let Some(c) = came.filter(|_| p == 0) {
                     content.from = Some(c.from.clone());
-                    content.from_chapter = (c.chapter != input.chapter).then_some(c.chapter);
+                    content.from_chapter = (c.remote || c.chapter != input.chapter).then_some(c.chapter);
                 }
                 let start = at;
                 let settings = &geometry.styles.settings;
@@ -806,10 +806,11 @@ fn collect(
                     return Err(Error::Layout("two stories claim the same physical receiver".into()));
                 }
                 if let Some(seat) = seat {
-                    content.to = Some(seat.id());
+                    content.to = seat.id();
                     content.transfer = true;
-                    content.to_chapter = (seat.chapter() != input.chapter).then_some(seat.chapter());
+                    content.to_chapter = seat.destination(input.chapter);
                     let origin = Origin {
+                        remote: false,
                         slot: seat.slot.clone(),
                         item: input.start,
                         cursor: at,
@@ -1294,6 +1295,7 @@ impl SheetBuilder<'_> {
             .collect();
         let info = ComposedPage {
             reservations: furniture.reservations.into(),
+            outgoing: None,
             modules: self.instances(),
             template: design.id().into(),
             config_path: design.path().into(),

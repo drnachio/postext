@@ -29,6 +29,10 @@ pub struct BookContext {
     #[cfg_attr(not(feature = "csl"), allow(dead_code))]
     pub(crate) citations: Option<Arc<Cited>>,
     pub(crate) glossary: Option<Arc<Carried>>,
+    /// Page ids of chapters that the host will compose separately.
+    pub(crate) later: BTreeMap<String, usize>,
+    /// Entries correspond to the source fences staged after chapter zero.
+    pub(crate) arrivals: Arc<[Value]>,
 }
 
 /// Where the book prints something.
@@ -350,12 +354,31 @@ impl BookContext {
             given if given.is_object() => Some(Arc::new(Carried::read(given)?)),
             _ => return Err(bad("glossary")),
         };
-        Ok(Self { outline, citations, glossary })
+        let later = match v["laterPageIds"].take() {
+            Value::Null => BTreeMap::new(),
+            value => serde_json::from_value(value).map_err(|_| bad("laterPageIds"))?,
+        };
+        let arrivals = match v["storyJumps"].take() {
+            Value::Null => Arc::default(),
+            Value::Array(values)
+                if values.iter().all(|v| {
+                    v["target"].is_string() && v["fromFrameId"].is_string() && v["native"]["story"].is_u64()
+                }) =>
+            {
+                values.into()
+            }
+            _ => return Err(bad("storyJumps")),
+        };
+        Ok(Self { outline, citations, glossary, later, arrivals })
     }
 
     /// Whether the book gives nothing.
     pub fn is_empty(&self) -> bool {
-        self.outline.is_none() && self.citations.is_none() && self.glossary.is_none()
+        self.outline.is_none()
+            && self.citations.is_none()
+            && self.glossary.is_none()
+            && self.later.is_empty()
+            && self.arrivals.is_empty()
     }
 
     /// Where a title of the outline is written, in the text of its chapter.
@@ -375,7 +398,11 @@ impl BookContext {
         fn given(c: &BookContext) -> Option<&Value> {
             c.citations.as_ref().map(|c| &c.given)
         }
-        self.outline == other.outline && self.glossary == other.glossary && given(self) == given(other)
+        self.outline == other.outline
+            && self.glossary == other.glossary
+            && given(self) == given(other)
+            && self.later == other.later
+            && self.arrivals == other.arrivals
     }
 
     /// Keep what is the same in an earlier one, with what was read from it.
@@ -387,6 +414,9 @@ impl BookContext {
         }
         if self.outline == old.outline {
             self.outline.clone_from(&old.outline);
+        }
+        if self.arrivals == old.arrivals {
+            self.arrivals.clone_from(&old.arrivals);
         }
         if self.glossary == old.glossary {
             self.glossary.clone_from(&old.glossary);
