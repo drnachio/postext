@@ -254,7 +254,7 @@ impl<'a> Writer<'a> {
                 _ => None,
             };
             let Some(key) = key.and_then(|k| self.named_resource(k)).map(|r| r.id().to_owned()) else { continue };
-            if !self.explicit.contains(&key) {
+            if !self.explicit.contains_key(&key) {
                 out += &self.resource(&key, None)?;
             }
             self.guard(out.len())?;
@@ -267,7 +267,7 @@ impl<'a> Writer<'a> {
         while j < self.pending.len() {
             let key = self.pending[j].clone();
             j += 1;
-            if skip_explicit && self.explicit.contains(&key) {
+            if skip_explicit && self.explicit.contains_key(&key) {
                 continue;
             }
             out += &self.resource(&key, None)?;

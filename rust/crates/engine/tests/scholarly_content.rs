@@ -196,3 +196,43 @@ fn a_proof_and_a_script_without_a_base_are_valid() {
     has(&xml, "<mml:msup><mml:mrow></mml:mrow><mml:mn>2</mml:mn></mml:msup>");
     assert!(!xml.contains(" semantics="), "{xml}");
 }
+
+#[test]
+fn fenced_figures_resolve_before_and_after_the_block() {
+    let source = r#"See :ref{id="fig:lend"}.
+
+```mermaid {caption="Lending a book" #fig:lend placement=here}
+flowchart TD
+  A --> B
+```
+
+See :ref{id="fig:lend" text="the diagram"} again.
+"#;
+    for format in [Format::Jats, Format::Bits] {
+        let xml = export(format, "en", &[source], json!({}), json!([]));
+        assert_eq!(xml.matches("<fig id=\"fig-lend\">").count(), 1, "{xml}");
+        assert_eq!(xml.matches("ref-type=\"fig\" rid=\"fig-lend\"").count(), 2, "{xml}");
+        has(&xml, ">the diagram</xref>");
+        has(&xml, "<preformat preformat-type=\"mermaid\">");
+    }
+}
+
+#[test]
+fn tables_defined_in_the_text_are_targets_but_missing_pictures_are_not() {
+    let source = r#"See :ref{id="tbl:data"} then [@tbl:data] and :ref{id="fig:lost"}.
+
+Table: Weights {#data}
+
+| Item | Grams |
+| ---- | ----- |
+| Pear | 125 |
+
+![Missing](nowhere.jpg) {#lost}
+"#;
+    for format in [Format::Jats, Format::Bits] {
+        let xml = export(format, "en", &[source], json!({}), json!([]));
+        assert_eq!(xml.matches("<table-wrap id=\"data\">").count(), 1, "{xml}");
+        assert_eq!(xml.matches("ref-type=\"table\" rid=\"data\"").count(), 2, "{xml}");
+        assert!(!xml.contains("rid=\"lost\""), "{xml}");
+    }
+}

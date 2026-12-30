@@ -88,8 +88,15 @@ module. Opening JATS fetched the writers once for both the article and
 the BITS book. The XML and reading views shared the instance. The
 Spanish Archiving 1.4 file and the Spanish and English BITS 2.2 files
 downloaded from the diagram manual passed local DTD validation.
-A valid file can still have an unresolved reference. Check the warnings
-and links as well as the DTD.
+The first download passed the DTD with four references written as
+literal ids. The resource lookup now includes targets declared by a
+Markdown block (#2793). After rebuilding, both Spanish downloads passed
+the DTD, contained exactly the five figure ids in source order and linked
+the four authored cross-references to `fig-lend`, `fig-renew`,
+`fig-share` and `fig-month`. The fifth diagram, `fig-states`, has no
+reference in the source. The notices about including Mermaid as source
+text remain. The regression tests cover forward and backward references,
+authored labels, citation syntax, tables and a missing picture.
 
 ## Braille downloads from installed packages
 

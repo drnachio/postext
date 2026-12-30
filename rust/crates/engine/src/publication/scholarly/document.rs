@@ -69,7 +69,9 @@ pub(super) struct Writer<'a> {
     pub placed: BTreeSet<String>,
     pub requested: BTreeSet<String>,
     pub pending: Vec<String>,
-    pub explicit: BTreeSet<String>,
+    /// Explicit placement and, for resources defined by the block itself,
+    /// its JATS cross-reference type. No diagram rendering in the prepass.
+    pub explicit: BTreeMap<String, Option<&'static str>>,
     pub index: BTreeMap<BlockId, String>,
     pub terms: BTreeMap<String, (String, Value)>,
     pub recursion: usize,
@@ -189,7 +191,7 @@ impl<'a> Writer<'a> {
             placed: BTreeSet::new(),
             requested: BTreeSet::new(),
             pending: vec![],
-            explicit: BTreeSet::new(),
+            explicit: BTreeMap::new(),
             index: BTreeMap::new(),
             terms: BTreeMap::new(),
             recursion: 0,
@@ -254,7 +256,13 @@ impl<'a> Writer<'a> {
                     }
                 }
                 BlockKind::Resource(key) => {
-                    self.explicit.insert(key.to_string());
+                    let ty = i.b.model.as_deref().and_then(|model| match s(&model["kind"]) {
+                        "diagram" => Some("fig"),
+                        "table" => Some("table"),
+                        "image" => self.book.document.picture(s(&model["file"])).map(|_| "fig"),
+                        _ => None,
+                    });
+                    self.explicit.entry(key.to_string()).or_insert(ty);
                 }
                 _ => (),
             }

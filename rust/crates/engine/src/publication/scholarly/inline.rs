@@ -154,26 +154,38 @@ impl Writer<'_> {
         let key = keys.next()?;
         (keys.next().is_none() && !self.citations.contains(key)).then_some(key)
     }
+    fn embedded<'k>(&self, key: &'k str) -> Option<(&'k str, &'static str)> {
+        std::iter::once(key)
+            .chain(reference::unprefixed(key))
+            .find_map(|name| self.explicit.get(name).copied().flatten().map(|ty| (name, ty)))
+    }
     fn reference(&mut self, key: &str, attrs: &Attributes) -> String {
         let authored = attrs.get("text").map(String::as_str);
         let style = attrs.get("style").map_or("", String::as_str);
         let bare = reference::unprefixed(key).unwrap_or(key);
-        if let Some(r) = self.book.document.resource(key).or_else(|| self.book.document.resource(bare)) {
+        let target = if let Some(r) = self.book.document.resource(key).or_else(|| self.book.document.resource(bare)) {
             let name = r.id();
             if self.requested.insert(name.into()) {
                 self.pending.push(name.into());
             }
+            let ty = match s(&r.metadata()["kind"]) {
+                "table" => "table",
+                "bitmap" | "svg" | "diagram" | "score" | "video" => "fig",
+                _ => "other",
+            };
+            Some((name, ty))
+        } else {
+            // Inline definitions already have a block. Never enqueue a
+            // second copy of the figure when a reference precedes it.
+            self.embedded(key)
+        };
+        if let Some((name, ty)) = target {
             let label = self
                 .book
                 .outline
                 .resources
                 .get(name)
                 .map_or_else(|| authored.unwrap_or(name).into(), |n| n.reference(attrs));
-            let ty = match s(&r.metadata()["kind"]) {
-                "table" => "table",
-                "bitmap" | "svg" | "diagram" | "score" | "video" => "fig",
-                _ => "other",
-            };
             return tag("xref", &[("ref-type", ty), ("rid", &self.ids.assign("res", name))], escape(&label));
         }
         let numbers = &self.book.outline.numbering;
@@ -203,11 +215,13 @@ impl Writer<'_> {
     fn cite(&mut self, raw: &str, address: Address<'_>, span: usize) -> String {
         if let Some(key) = self.sole_key(raw) {
             let bare = reference::unprefixed(key).unwrap_or(key);
-            if [key, bare].iter().any(|k| {
-                self.book.document.resource(k).is_some()
-                    || self.heading_keys.contains_key(*k)
-                    || self.book.outline.numbering.get(k).is_some()
-            }) {
+            if self.embedded(key).is_some()
+                || [key, bare].iter().any(|k| {
+                    self.book.document.resource(k).is_some()
+                        || self.heading_keys.contains_key(*k)
+                        || self.book.outline.numbering.get(k).is_some()
+                })
+            {
                 return self.reference(key, &Attributes::new());
             }
         }
