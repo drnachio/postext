@@ -13,6 +13,8 @@ const PUBLISHED: [&str; 1] = ["postext-verovio"];
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 type Packages = BTreeMap<String, Value>;
+/// The features that the crates of the repository ask of each other.
+type Asked = BTreeMap<String, BTreeSet<String>>;
 
 fn metadata(dir: &Path) -> Result<Packages> {
     let cmd = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
@@ -28,9 +30,10 @@ fn metadata(dir: &Path) -> Result<Packages> {
     Ok(out)
 }
 
-fn reachable(root: &Path, sdk: &Value) -> Result<Packages> {
+fn reachable(root: &Path, sdk: &Value) -> Result<(Packages, Asked)> {
     let mut workspace = metadata(&root.join("rust"))?;
     let mut out = Packages::new();
+    let mut asked = Asked::new();
     let mut queue = vec![sdk.clone()];
     while let Some(p) = queue.pop() {
         for d in p["dependencies"].as_array().ok_or("dependencies")? {
@@ -39,13 +42,12 @@ fn reachable(root: &Path, sdk: &Value) -> Result<Packages> {
             if PUBLISHED.contains(&name) {
                 continue;
             }
-            if d["optional"] != false
-                || !d["target"].is_null()
-                || !d["rename"].is_null()
-                || !d["kind"].is_null()
-                || d["features"].as_array().is_none_or(|a| !a.is_empty())
-            {
+            if d["optional"] != false || !d["target"].is_null() || !d["rename"].is_null() || !d["kind"].is_null() {
                 return Err(format!("unhandled path dependency {d}").into());
+            }
+            for feature in d["features"].as_array().ok_or("dependency features")? {
+                let feature = feature.as_str().ok_or("feature name")?;
+                asked.entry(name.to_owned()).or_default().insert(feature.to_owned());
             }
             let expected =
                 root.join("rust/crates").join(name.strip_prefix("postext-").ok_or("private package prefix")?);
@@ -66,10 +68,16 @@ fn reachable(root: &Path, sdk: &Value) -> Result<Packages> {
             out.insert(name.to_owned(), pkg);
         }
     }
-    Ok(out)
+    for (name, features) in &asked {
+        // One that brings others or a dependency has to be in the manifest.
+        if features.iter().any(|f| out[name]["features"][f].as_array().is_none_or(|links| !links.is_empty())) {
+            return Err(format!("unhandled features of {name}: {features:?}").into());
+        }
+    }
+    Ok((out, asked))
 }
 
-fn copy(src: &Path, dst: &Path, relocate: Option<(&str, &BTreeSet<String>)>) -> Result<()> {
+fn copy(src: &Path, dst: &Path, relocate: Option<&source::Place>) -> Result<()> {
     let meta = src.symlink_metadata()?;
     if meta.is_dir() {
         fs::create_dir_all(dst)?;
@@ -83,11 +91,11 @@ fn copy(src: &Path, dst: &Path, relocate: Option<(&str, &BTreeSet<String>)>) -> 
         }
     } else if !meta.is_file() {
         return Err(format!("refusing nonordinary file {}", src.display()).into());
-    } else if let Some((name, names)) = relocate
+    } else if let Some(place) = relocate
         && src.extension().is_some_and(|s| s == "rs")
     {
         let text = fs::read_to_string(src)?;
-        fs::write(dst, source::relocate(&text, name, names)?)?;
+        fs::write(dst, place.relocate(&text)?)?;
     } else {
         fs::copy(src, dst)?;
     }
@@ -104,7 +112,7 @@ fn main() -> Result<()> {
     }
     let folder = root.join("packages/postext-rust");
     let sdk = metadata(&folder)?.remove("postext").ok_or("SDK metadata")?;
-    let packages = reachable(root, &sdk)?;
+    let (packages, asked) = reachable(root, &sdk)?;
     let manifest = manifest::render(&fs::read_to_string(folder.join("Cargo.toml"))?, &sdk, &packages)?;
     for item in ["README.md", "LICENSE", "src", "examples", "tests"] {
         copy(&folder.join(item), &dest.join(item), None)?
@@ -154,11 +162,13 @@ fn main() -> Result<()> {
     }
     let mut declarations = String::new();
     let names = packages.keys().map(|name| name.replace('-', "_")).collect();
+    let none = BTreeSet::new();
     for key in packages.keys() {
         let short = key.strip_prefix("postext-").unwrap();
         let module = if short == "engine" { "engine".into() } else { key.replace('-', "_") };
         let path = format!("rust/crates/{short}/src");
-        copy(&root.join(&path), &dest.join(&path), Some((&module, &names)))?;
+        let place = source::Place { name: &module, internal: &names, features: asked.get(key).unwrap_or(&none) };
+        copy(&root.join(&path), &dest.join(&path), Some(&place))?;
         if module != "engine" {
             writeln!(declarations, "#[allow(dead_code, unused_imports, missing_docs)]")?;
             writeln!(declarations, "#[path = \"../{path}/lib.rs\"]\nmod {module};")?;

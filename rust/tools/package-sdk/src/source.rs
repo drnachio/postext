@@ -8,11 +8,28 @@ use std::ops::Range;
 
 type Change = (Range<usize>, String);
 
-fn edits(tokens: TokenStream, name: &str, internal: &BTreeSet<String>, changes: &mut Vec<Change>) {
+/// Where the code of a crate goes in the package.
+pub struct Place<'a> {
+    pub name: &'a str,
+    pub internal: &'a BTreeSet<String>,
+    /// What the crates around it turn on. The package has no such features.
+    pub features: &'a BTreeSet<String>,
+}
+
+fn edits(tokens: TokenStream, place: &Place, changes: &mut Vec<Change>) {
     let mut tokens = tokens.into_iter().peekable();
     while let Some(tok) = tokens.next() {
         match tok {
-            TokenTree::Group(g) => edits(g.stream(), name, internal, changes),
+            TokenTree::Group(g) => edits(g.stream(), place, changes),
+            TokenTree::Ident(ident)
+                if ident == "feature" && matches!(tokens.peek(),Some(TokenTree::Punct(p)) if p.as_char()=='=') =>
+            {
+                let Some(TokenTree::Literal(value)) = tokens.clone().nth(1) else { continue };
+                if place.features.contains(value.to_string().trim_matches('"')) {
+                    // Always true, also in `not` and `any`.
+                    changes.push((ident.span().byte_range().start..value.span().byte_range().end, "all()".into()));
+                }
+            }
             TokenTree::Ident(ident) if matches!(tokens.peek(),Some(TokenTree::Punct(p)) if p.as_char()==':') => {
                 let word = ident.to_string();
                 let range = ident.span().byte_range();
@@ -23,8 +40,8 @@ fn edits(tokens: TokenStream, name: &str, internal: &BTreeSet<String>, changes: 
                     continue;
                 }
                 if word == "crate" {
-                    changes.push((range.end..range.end, format!("::{name}")))
-                } else if internal.contains(&word) {
+                    changes.push((range.end..range.end, format!("::{}", place.name)))
+                } else if place.internal.contains(&word) {
                     changes.push((range.start..range.start, "crate::".into()))
                 }
             }
@@ -52,20 +69,22 @@ fn documentation(text: &str, name: &str, changes: &mut Vec<Change>) {
     }
 }
 
-pub fn relocate(text: &str, name: &str, internal: &BTreeSet<String>) -> Result<String, proc_macro2::LexError> {
-    let mut changes = vec![];
-    edits(text.parse()?, name, internal, &mut changes);
-    documentation(text, name, &mut changes);
-    changes.sort_by_key(|(at, _)| at.start);
-    let mut out = String::with_capacity(text.len() + changes.len() * 12);
-    let mut start = 0;
-    for (at, value) in changes {
-        out.push_str(&text[start..at.start]);
-        out.push_str(&value);
-        start = at.end;
+impl Place<'_> {
+    pub fn relocate(&self, text: &str) -> Result<String, proc_macro2::LexError> {
+        let mut changes = vec![];
+        edits(text.parse()?, self, &mut changes);
+        documentation(text, self.name, &mut changes);
+        changes.sort_by_key(|(at, _)| at.start);
+        let mut out = String::with_capacity(text.len() + changes.len() * 12);
+        let mut start = 0;
+        for (at, value) in changes {
+            out.push_str(&text[start..at.start]);
+            out.push_str(&value);
+            start = at.end;
+        }
+        out.push_str(&text[start..]);
+        Ok(out)
     }
-    out.push_str(&text[start..]);
-    Ok(out)
 }
 
 #[test]
@@ -82,7 +101,8 @@ pub(in crate::layout) fn work() {
 }
 "##;
     let names = BTreeSet::from(["postext_parse".to_owned()]);
-    let result = relocate(input, "engine", &names).unwrap();
+    let place = Place { name: "engine", internal: &names, features: &BTreeSet::new() };
+    let result = place.relocate(input).unwrap();
     let expected = input
         .replace("use crate::", "use crate::engine::")
         .replace("[crate::", "[crate::engine::")
@@ -91,4 +111,13 @@ pub(in crate::layout) fn work() {
         .replace("in crate::", "in crate::engine::")
         .replace("call!(postext_parse", "call!(crate::postext_parse");
     assert_eq!(result, expected);
+}
+
+#[test]
+fn turns_on_what_the_other_crates_ask() {
+    let on = BTreeSet::from(["recall".to_owned()]);
+    let place = Place { name: "postext_shaping", internal: &BTreeSet::new(), features: &on };
+    let input = "#[cfg(feature = \"recall\")]\nmod a;\n#[cfg(not(feature = \"recall\"))]\nmod b;\n#[cfg(feature = \"wide\")]\nmod c;";
+    let expected = "#[cfg(all())]\nmod a;\n#[cfg(not(all()))]\nmod b;\n#[cfg(feature = \"wide\")]\nmod c;";
+    assert_eq!(place.relocate(input).unwrap(), expected);
 }
