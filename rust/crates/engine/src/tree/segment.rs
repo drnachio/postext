@@ -709,14 +709,25 @@ pub(super) fn write(
                 // The characters of two scripts that a face sets apart are
                 // one piece under the same marks.
                 let same = n > 0 && runs[n - 1].span == run.span && runs[n - 1].text.end == run.text.start;
-                if same
-                    && line.cells
-                    && segment.0.contains_key("cjkMarks")
+                // A repeated hyphen has a separate advance but belongs
+                // to the continued word, including its link. Leave the
+                // logical range untouched (the mark owns no source unit).
+                let repeat = line.repeated_hyphen
+                    && n == 1
+                    && runs[0].text == (0..1)
+                    && run.text.start == 1
+                    && at - piece.utf16_len() == begins;
+                if (repeat || same && line.cells && segment.0.contains_key("cjkMarks"))
                     && let Some(last) = out.last_mut().filter(|last| alike(last, &segment))
                 {
                     let text = last.0["text"].as_str().unwrap_or_default().to_owned() + piece;
                     let whole = last.0["width"].as_f64().unwrap_or_default() + width;
                     last.set("text", text).set("width", whole);
+                    if repeat {
+                        let last = out.len() - 1;
+                        pens[last] = pens[last].min(pen);
+                        joined = None;
+                    }
                     continue;
                 }
                 // The letters of a word join over a change of style.

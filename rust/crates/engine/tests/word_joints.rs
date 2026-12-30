@@ -424,3 +424,50 @@ fn emergency_fitting_keeps_a_full_em_cell_that_fits_by_kerning() {
         assert!((l.line.advance - 48.9).abs() < 1e-8);
     }
 }
+
+#[test]
+fn an_emergency_break_at_a_typed_hyphen_does_not_make_it_discretionary() {
+    let e = engine();
+    let code = "**Part** ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOP-0123456789012345678901234567890 fits.";
+    let mut typed = 0;
+    for width in (66..171).step_by(7) {
+        let v = e.compose(&book(code, cfg(width))).unwrap();
+        for (_, line) in v.pages().flat_map(|p| p.lines()) {
+            let at = line.line.source.end;
+            if line.text().ends_with('-') && code[..at].ends_with('-') {
+                assert!(line.line.hyphenated && line.line.hard_hyphen, "{width}: {}", line.text());
+                assert!(!line.line.inserted_hyphen);
+                typed += 1;
+            }
+        }
+    }
+    assert!(typed > 0);
+}
+
+#[test]
+fn a_repeated_hyphen_belongs_to_the_link_of_the_continued_word() {
+    let e = engine();
+    let md = "Veja o [guarda-chuva](https://example.org/g) e o [homem-aranha](https://example.org/h) aqui.";
+    let mut seen = 0;
+    for width in (44..100).step_by(3) {
+        let mut settings = cfg(width);
+        settings["bodyText"]["repeatHyphen"] = json!(true);
+        let doc = Document::book("Links", "pt", vec![Chapter::new("one.md", "", md)], settings).unwrap();
+        let tree = e.compose(&doc).unwrap().document_tree();
+        for line in tree["pages"][0]["columns"][0]["blocks"][0]["lines"].as_array().unwrap() {
+            if line["repeatedHyphen"] != true {
+                continue;
+            }
+            let word = line["text"].as_str().unwrap().split_whitespace().next().unwrap();
+            let first = &line["segments"][0];
+            assert_eq!(first["text"], word, "{width}");
+            assert_eq!(
+                first["href"],
+                if word.starts_with("-ch") { "https://example.org/g" } else { "https://example.org/h" }
+            );
+            assert!(first["width"].as_f64().unwrap() > 5.);
+            seen += 1;
+        }
+    }
+    assert!(seen > 0);
+}

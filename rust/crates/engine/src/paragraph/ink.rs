@@ -1146,7 +1146,16 @@ impl Ink {
             letter_spacing: style.text.tracking,
             tracking: spec.tracking,
             hyphenated: spec.hyphenated,
-            hard_hyphen: spec.hard,
+            // An emergency division may land on the author's hyphen
+            // (including the letter-number seam of a product code) even
+            // when the ordinary compound breaker had no opportunity there.
+            hard_hyphen: spec.hard
+                || (spec.hyphenated
+                    && !last.hyphen
+                    && !spec.last
+                    && !last.units.is_empty()
+                    && ctx.input.units[last.units.end - 1] == u16::from(b'-')
+                    && !ctx.input.inside_address(last.units.end)),
             inserted_hyphen: last.hyphen,
             repeated_hyphen: first.lead,
             given_hyphen: false,
