@@ -111,7 +111,27 @@ that document to 1.x.
 
 ## Where it stands
 
-### Source comparison on 2026-12-30
+### Installed packages on 2026-12-30
+
+At `925c564b9d` the npm tarballs installed outside the checkout took all 3,765 builds through Rust. The input
+and the 1.x reference were the same recordings as in the earlier runs. Of those builds, 1,882 were equal, 1,565
+differed only as listed in `known.json` and 318 had at least one other difference. The per-field counts overlap.
+Page counts matched in 3,763 builds, lines in 3,671, appearance in 3,603, the tree in 3,461, warnings in 3,647 and
+configuration in 3,765. The two page-count differences are still paged HTML of the Spanish *Señales* in
+chapter 9 (zero based) and the whole book. Neither the controls nor the list of differences were updated.
+
+All 67 installed editions also passed the worker edit checks, including restart, cancellation, a requested family
+with no supplied file and the music example with its optional peer. See `package-check.mjs --all --edits --books`
+above. The viewer, Folio, SCORM, citation, IDML, EPUB and PDF suites passed against the built engine, including
+1,038 passing PDF tests and two skips with `VERAPDF=1`. The Sandbox suite still had 27 failures, 2,927 passes
+and 589 skips. This checks integration with the existing writers. It does not certify their replacement by Rust
+or complete visual equivalence.
+
+The web module was 20,080,758 bytes (7,084,365 with Brotli). The compressed main npm archive was 13,505,772
+bytes, including the module. The book compositor and dictionary files of 1.x were absent from the archive.
+The standalone text measurement entry points still included TypeScript composition code at this revision.
+
+### Earlier source comparison on 2026-12-30
 
 The release-optimised layout module took 3,747 of 3,765 builds. Of these, 1,886 were equal, 1,603 differed only as
 listed in `known.json` and 258 had at least one other difference. The comparison found the same page counts in
