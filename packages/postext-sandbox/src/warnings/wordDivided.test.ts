@@ -1,3 +1,4 @@
+import { fixedCells } from '../__tests__/fixtures/measurement.js';
 import { describe, expect, it } from 'vitest';
 import { buildDocument } from 'postext';
 import type { PostextConfig } from 'postext';
@@ -20,6 +21,8 @@ class StubCtx {
     return new StubCtx();
   }
 };
+
+fixedCells(875, 'EB Garamond', [400, 700]);
 
 const pt = (value: number) => ({ value, unit: 'pt' as const });
 

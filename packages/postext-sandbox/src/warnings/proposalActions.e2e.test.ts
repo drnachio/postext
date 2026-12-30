@@ -5,6 +5,7 @@
 // (#899) and undoing it gives the book back; a shorter text is only
 // selected; a proposal the book no longer matches is refused.
 
+import { fixedCells } from '../__tests__/fixtures/measurement.js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { buildDocument, createMeasurementCache } from 'postext';
 import type { FrameOverflowProposal, PostextConfig, Resource, VDTDocument } from 'postext';
@@ -20,6 +21,8 @@ import {
 } from './proposalActions.js';
 import { proposalQuestion, runProposal } from './ProposalButtons.js';
 import type { Warning } from './types.js';
+
+fixedCells(160, 'EB Garamond', [400, 700]);
 
 type Fixture = (locale: 'es' | 'en') => { markdown: string; config: PostextConfig; resources: Resource[] };
 const FIXTURES = '../../../postext/src/__tests__/composed/fixtures/';

@@ -3,12 +3,15 @@
 // one (the one-click fix of the Checks and Reflow panels), lays the book
 // out again and says whether the frame fits; sandbox_undo takes it back.
 
+import { fixedCells } from '../../__tests__/fixtures/measurement.js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { buildDocument, createMeasurementCache } from 'postext';
 import type { PostextConfig, Resource } from 'postext';
 import { setActiveHistory } from '../../history/sandboxHistory.js';
 import { resetViewerEdits } from '../../editor/viewerEdits.js';
 import { chapter, harness } from './testHarness.js';
+
+fixedCells(168, 'EB Garamond', [400, 700]);
 
 type Fixture = (locale: 'es' | 'en') => { markdown: string; config: PostextConfig; resources: Resource[] };
 const FIXTURES = '../../../../postext/src/__tests__/composed/fixtures/';

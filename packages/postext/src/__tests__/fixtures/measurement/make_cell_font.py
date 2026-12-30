@@ -11,7 +11,7 @@ def build(width, units=1000, name=None, extra=()):
     font = FontBuilder(units, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
-    characters = {n: "space" if n == 32 else "cell" for n in range(32, 256 if width in (160, 500, 672, 700, 768, 800, 875, 1000) else 127)}
+    characters = {n: "space" if n == 32 else "cell" for n in range(32, 256 if width in (160, 168, 420, 500, 672, 700, 768, 800, 875, 1000) else 127)}
     if width == 500:
         characters.update({n: "cell" for n in range(0x600, 0x700)})
     if width in (700, 800, 875, 1000):
@@ -99,6 +99,8 @@ if __name__ == "__main__":
     build(700, 1200, "SevenAt12", "שלוםسلام")
     build(700, 1600, "SevenAt16")
     build(700, 1800, "SevenAt18", "示例市出版协会关于举办年中文排版实务培训班的通知")
+    build(168, 1100)  # 7px at 11pt, 300dpi
+    build(420)  # 0.42em in the Sandbox edition tests
     build(160)  # 10.5pt at 300dpi
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi

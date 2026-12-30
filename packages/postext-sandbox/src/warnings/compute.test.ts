@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDocument, defaultResourceTypes } from 'postext';
+import { packagedLayoutId } from 'postext/worker';
 import type { PostextConfig, Resource, VDTDocument } from 'postext';
 import { computeWarnings } from './compute.js';
 import { warningCategory } from './categories.js';
@@ -724,14 +725,30 @@ describe('engine content warnings', () => {
     expect(found.map((w) => w.line)).toEqual([17, 31]);
     expect(warningCategory('afterText')).toBe('typesetting');
 
-    // The section the heading opens has no side column: B has no page.
+    // The section the heading opens has no side column. The 1.x build
+    // drops B. The native engine keeps it on page 2 (decision 373).
     const plain: PostextConfig = {
       ...config,
       headings: { levels: [{ level: 2, breakBefore: { enabled: false } }] },
       headingStyles: [{ id: 'plain', layout: { layoutType: 'single' } }],
     };
     const lost = ['Text.', '## Section {style="plain"}', 'More.', box('A'), box('B')].join('\n\n');
-    const unplaced = computeWarnings({ markdown: lost, config: plain, doc: buildDocument({ markdown: lost }, plain) })
+    const kept = buildDocument({ markdown: lost }, plain);
+    if (packagedLayoutId) {
+      expect(kept.pages).toHaveLength(2);
+      const notes = computeWarnings({ markdown: lost, config: plain, doc: kept })
+        .filter((w) => w.payload.kind === 'unplaced' || w.payload.kind === 'afterText');
+      expect(notes.map((w) => w.payload)).toEqual([{ kind: 'afterText', page: 2 }]);
+      expect(lost.slice(notes[0]!.sourceStart, notes[0]!.sourceEnd)).toContain('B1');
+      expect(kept.blocks.filter(b => b.pageIndex === 1).flatMap(b => b.lines.map(l => l.text)))
+        .toEqual(['B1', 'B2', 'B3', 'B4', 'B5', 'B6']);
+    }
+    // A viewer can also open a document produced by 1.x. Exercise that
+    // exact warning on both builds, even when B has a page of its own.
+    const reference: VDTDocument = packagedLayoutId
+      ? { ...kept, contentWarnings: [{ kind: 'unplaced', sourceStart: lost.indexOf(box('B')), sourceEnd: lost.length }] }
+      : kept;
+    const unplaced = computeWarnings({ markdown: lost, config: plain, doc: reference })
       .filter((w) => w.payload.kind === 'unplaced');
     expect(unplaced.map((w) => w.payload)).toEqual([{ kind: 'unplaced' }]);
     expect(lost.slice(unplaced[0]!.sourceStart, unplaced[0]!.sourceEnd)).toContain('B1');

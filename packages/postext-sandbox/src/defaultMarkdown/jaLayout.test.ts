@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildBundle, initMathEngine, type VDTDocument } from 'postext';
 import { loadPostextGuide } from '../presets/index.js';
+import { guideFonts } from '../__tests__/fixtures/guideFonts.js';
+
+guideFonts('ja');
 
 // Advances of the characters the Japanese guide sets outside the CJK blocks,
 // in thousandths of an em, read with fontkit from Noto Serif JP (instances

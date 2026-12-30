@@ -1,3 +1,4 @@
+import { fixedCells } from '../__tests__/fixtures/measurement.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildDocument } from 'postext';
 import type { VDTDocument } from 'postext';
@@ -28,6 +29,8 @@ class StubCtx {
 (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = class {
   getContext(): StubCtx { return new StubCtx(); }
 };
+
+fixedCells(420, 'EB Garamond', [400, 700]);
 
 const LABELS = { overflow: '__mm__ mm short', scaled: 'text at __percent__ %', imageScaled: 'pictures at __percent__ %' };
 

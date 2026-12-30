@@ -12,6 +12,9 @@ import { setActiveHistory } from '../../history/sandboxHistory.js';
 import { MAP_NOTES_CONFIG, MAP_NOTES_MARKDOWN, MAP_NOTES_RESOURCES } from '../../templates/mapNotes.fixture.js';
 import { RESHAPE_CONFIG, RESHAPE_RESOURCES, oneOffPage } from '../../templates/reshape.fixture.js';
 import { chapter, harness } from './testHarness.js';
+import { fixedCells } from '../../__tests__/fixtures/measurement.js';
+
+fixedCells(160, 'EB Garamond', [400, 700]);
 
 afterEach(() => {
   setActiveHistory(null);

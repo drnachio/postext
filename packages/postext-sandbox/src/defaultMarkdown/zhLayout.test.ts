@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildBundle, initMathEngine, type VDTDocument } from 'postext';
 import { loadPostextGuide } from '../presets/index.js';
+import { guideFonts } from '../__tests__/fixtures/guideFonts.js';
+
+guideFonts('zh');
 import { fontPx } from '../__tests__/fontPx.js';
 
 // Advances of the characters the Chinese guide sets outside the CJK blocks,
