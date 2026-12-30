@@ -117,6 +117,8 @@ export interface Capabilities {
   bundledFallbacks?: boolean;
   /** Inspect a diagram at book scale without changing the open document. */
   diagramPreview?: boolean;
+  /** Return printed exercise style ids in the order selected by layout. */
+  printedExerciseStyles?: boolean;
   /** Story hand-off between independently composed chapters. */
   storyJumps?: boolean;
   bundledFonts: boolean;

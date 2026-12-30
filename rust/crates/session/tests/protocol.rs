@@ -22,6 +22,33 @@ fn err(reply: Reply, code: &str) {
 }
 
 #[test]
+fn the_viewer_can_read_the_used_exercise_styles_without_laying_out_the_grids_again() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["printedExerciseStyles"], true);
+    let mut styles = |text: &str| {
+        json(
+            &mut h,
+            json!({"op":"open","config":{"exerciseStyles":[{"id":"plain"},{"id":"paired"}]}}),
+            text.as_bytes(),
+        );
+        json(&mut h, json!({"op":"compose"}), &[]);
+        let names = json(&mut h, json!({"op":"printedExerciseStyles"}), &[])["styles"].clone();
+        json(&mut h, json!({"op":"closeDocument"}), &[]);
+        names
+    };
+    let pairs = ":::exercise{type=match style=paired}\nJoin.\n\n- cat -> gato\n- dog -> perro\n:::\n";
+    assert_eq!(
+        styles(&format!("{pairs}\n{pairs}\n:::exercise{{style=plain}}\nAnswer.\n:::\n")),
+        json!(["paired", "plain"])
+    );
+    assert_eq!(styles(&format!(":::solutions{{scope=book}}\n:::\n\n{pairs}")), json!(["plain", "paired"]));
+    assert_eq!(styles(":::solutions\n:::\n"), json!([]));
+    assert_eq!(styles(":::exercise{overlay type=gaps}\n- [[a]]\n:::\n"), Value::Null);
+    assert_eq!(styles("No exercises."), Value::Null);
+}
+
+#[test]
 fn diagram_preview_uses_the_book_slot_without_replacing_the_editable_page() {
     let mut h = Host::default();
     json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);

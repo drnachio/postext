@@ -224,7 +224,7 @@ export class NativeLayout {
       this.#shown = undefined;
     }
     return {
-      tree, config: documentSettings(content, config), ...(options.changes && since !== undefined ? { partial: true } : {}),
+      tree, config: documentSettings(this.#session, content, config), ...(options.changes && since !== undefined ? { partial: true } : {}),
       ...(reflow ? { reflow } : {}), missingFonts: [...new Set(missing)], faces: resolveDebugConfig(config?.debug).warnings.missingFont ? this.#faces : [],
     };
   }
@@ -258,7 +258,7 @@ export class NativeLayout {
     const doc = layOutChapterRuns(content, config, runs, (part, own) => {
       const { tree, missingFonts, faces } = this.build(part, styled.get(own));
       for (const family of missingFonts) missing.add(family);
-      return documentOfTree(tree, settingsWith(part, own), faces);
+      return documentOfTree(tree, settingsWith(this.#session, part, own), faces);
     });
     return { doc, missingFonts: [...missing] };
   }

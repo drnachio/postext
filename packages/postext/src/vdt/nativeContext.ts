@@ -7,16 +7,19 @@ import { resolveCalloutStylesConfig } from '../defaults/boxes/calloutStyles.js';
 import { chapterConfig, chapterConfigOf } from '../defaults/chapterStyles.js';
 import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
 import { relinkToPalette } from '../defaults/shared.js';
-import { expandDocumentExercises, needsExerciseExpansion, withExerciseStyles } from '../exercises/build.js';
+import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
+import { exerciseSettingsFor, withExerciseStyles } from '../exercises/build.js';
+import { exerciseBoxStyles } from '../exercises/styles.js';
 import { isMusicReady } from '../music/engine.js';
 import { contentHasScore } from '../music/types.js';
 import { packagedLayout } from '../knuthPlass/wasm/target.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdownMemo, type ContentBlock } from '../parse/index.js';
-import { computePageMetrics } from '../pipeline/blocks/buildHelpers.js';
+import type { NativeSession } from '../session/index.js';
+import { dimensionToPx } from '../units.js';
 import { chapterRuns } from '../pipeline/build/bookChapters.js';
 import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
-import { computeColumnBboxes, resolveAllConfig, validateConfigCache } from '../pipeline/config.js';
+import { resolveAllConfig, validateConfigCache } from '../pipeline/config.js';
 import { withSectionBreakStyle } from '../pipeline/text/sectionBreaks.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { ResolvedConfig } from './document.js';
@@ -90,31 +93,36 @@ const exercised = new WeakMap<ResolvedConfig, { key: string; config: ResolvedCon
 /** The settings that `buildDocument` gives back with a document: those of
  *  its chapter style and numbering, with the styles that its exercises and
  *  section breaks bring. The same object while they read the same. */
-export function documentSettings(content: PostextContent, config: PostextConfig | undefined): ResolvedConfig {
+export function documentSettings(session: NativeSession, content: PostextContent, config: PostextConfig | undefined): ResolvedConfig {
   const { markdown, continuation, chapters } = content;
   validateConfigCache(config);
-  if (!config) return settingsWith(content, config);
+  if (!config) return settingsWith(session, content, config);
   const own = numberingConfigOf(config, markdown, content.metadata, continuation);
   const style = own.chapterStyles?.length && chapters?.length ? chapterRuns(markdown, chapters, own, continuation)[0]?.style : undefined;
-  return settingsWith(content, chapters?.length ? chapterConfig(own, style) : chapterConfigOf(own, markdown, continuation?.part?.style));
+  return settingsWith(session, content, chapters?.length ? chapterConfig(own, style) : chapterConfigOf(own, markdown, continuation?.part?.style));
 }
 
 /** {@link documentSettings} of a chapter whose style is in `own` already. */
-export function settingsWith(content: PostextContent, own: PostextConfig | undefined): ResolvedConfig {
-  const { markdown, continuation } = content;
+export function settingsWith(session: NativeSession, content: PostextContent, own: PostextConfig | undefined): ResolvedConfig {
   let resolved = resolveAllConfig(own);
-  const exercises = /:::+\s*(exercise|solution|hint)/.test(markdown);
-  if (!exercises && resolved.bodyText.sectionBreak?.design !== 'ornament') return resolved;
-  const blocks = blocksOf(content, resolved);
-  resolved = withSectionBreakStyle(resolved, blocks);
-  if (!exercises || !needsExerciseExpansion(blocks)) return resolved;
-  const { contentArea } = computePageMetrics(resolved);
-  const { wrapped, boxes } = expandDocumentExercises(blocks, resolved, computeColumnBboxes(contentArea, resolved)[0]?.width ?? contentArea.width, continuation, content.outline);
-  if (!wrapped) return resolved;
+  if (resolved.bodyText.sectionBreak?.design === 'ornament') resolved = withSectionBreakStyle(resolved, blocksOf(content, resolved));
+  if (!/:::+\s*(exercise|solution)/.test(content.markdown)) return resolved;
+  // The tree already contains the grids and their geometry. Only the names
+  // of the printed styles are needed to attach the viewer's configuration.
+  const ids = session.printedExerciseStyles();
+  if (ids === null) return resolved;
+  const settings = exerciseSettingsFor(resolved);
   resolved = withExerciseStyles(resolved);
-  const key = JSON.stringify(boxes);
+  const key = JSON.stringify(ids);
   const held = exercised.get(resolved);
   if (held?.key === key) return held.config;
+  const dpi = resolved.page.dpi;
+  const size = (dimensionToPx(resolved.bodyText.fontSize, dpi) * 72) / dpi;
+  const boxes = ids.length ? ids.flatMap(id => {
+    const style = pickExerciseStyle(settings.styles, id);
+    const box = solutionsOf(style, settings.exercises).box;
+    return exerciseBoxStyles(style, box && resolved.calloutStyles.some(s => s.id === box) ? box : undefined, size);
+  }) : exerciseBoxStyles(settings.styles[0]!, undefined, size);
   const styles = resolveCalloutStylesConfig(boxes, resolved.bodyText, resolved.headings, resolved.unorderedLists, own?.locale)
     .map((s) => relinkToPalette(s, own?.colorPalette)).filter((s) => !s.design?.enabled);
   const out = styles.length > 0 ? { ...resolved, calloutStyles: [...resolved.calloutStyles, ...styles] } : resolved;

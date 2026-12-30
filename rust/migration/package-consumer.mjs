@@ -30,6 +30,16 @@ if (!isMainThread) {
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
+  // The host has neither a DOM nor a canvas. Read styles from the
+  // composition. Rebuilding the matching grid here used to require both.
+  {
+    const markdown = ':::exercise{type=match}\nJoin.\n\n- cat -> gato\n- dog -> perro\n:::\n';
+    const match = buildDocument({ markdown });
+    assert.equal(match.exercises[0].slots.length, 2);
+    assert.equal(match.exercises[0].grids.length, 1);
+    assert.equal(match.exercises[0].key, 'cat – gato · dog – perro');
+    assert.ok(match.config.calloutStyles.some(s => s.id === '__postext-ex-exercise-frame'));
+  }
   // No measurement stub here. Use the shipped font and collect every
   // overflow page, including a jump over an unrelated chapter. A cut
   // through a paragraph must not drop or duplicate a word.

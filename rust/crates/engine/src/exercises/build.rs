@@ -65,6 +65,7 @@ impl Exercises {
             values: vec![],
             blocks: BTreeMap::new(),
             outside: vec![],
+            solutions: vec![],
             digital: DigitalSettings::new(&styles.settings, locale),
         }
     }
@@ -115,7 +116,11 @@ impl Exercises {
                 self.outside.push(BlockId { chapter: c.number, index: i });
             }
             let solved = matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="solutions");
-            if solved && b.attrs.get("scope").is_some_and(|v| v == "book") {
+            let whole_book = solved && b.attrs.get("scope").is_some_and(|v| v == "book");
+            if solved {
+                self.solutions.push((BlockId { chapter: c.number, index: i }, whole_book));
+            }
+            if whole_book {
                 // The list and its lines are two boxes, with no slot in them.
                 pending.clear();
                 area += 2;

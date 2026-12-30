@@ -116,6 +116,11 @@ export class NativeSession {
   }
 
   capabilities() { return this.request<Capabilities>('capabilities'); }
+  /** Printed styles in first-use order, [] for a solutions directive alone,
+   *  or null when the viewer needs no additional exercise styles. */
+  printedExerciseStyles() {
+    return this.request<{ styles: string[] | null }>('printedExerciseStyles').styles;
+  }
   /** Validate and retain a PVDT v1 archive independently of the current composition. */
   openCompact(bytes: Uint8Array) { return this.request<CompactInfo>('openCompact', {}, bytes); }
   compactInfo(archive: number) { return this.request<CompactInfo>('compactInfo', { archive }); }

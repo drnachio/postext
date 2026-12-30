@@ -343,6 +343,9 @@ pub struct Exercises {
     pub(crate) blocks: BTreeMap<BlockId, BlockSettings>,
     /// Solutions and hints that belong to no exercise.
     pub(crate) outside: Vec<BlockId>,
+    /// Solutions directives, with the scope of each. These can introduce
+    /// a style even in a chapter with no exercise of its own.
+    solutions: Vec<(BlockId, bool)>,
     /// Effective student-facing policy.
     pub digital: DigitalSettings,
 }
@@ -375,6 +378,44 @@ impl Exercises {
     }
 }
 impl Snapshot {
+    /// Style ids needed by the printed exercises and whole-book solutions,
+    /// in first-use order. A solutions directive alone still introduces
+    /// the default boxes (an empty list). Overlays have no printed boxes.
+    /// Returns `None` when no exercise styles need adding to a viewer.
+    pub fn printed_exercise_styles(&self) -> Option<Vec<&str>> {
+        let ex = self.exercises();
+        let mut ids = Vec::new();
+        let mut seen = std::collections::BTreeSet::new();
+        let mut add = |id| {
+            if seen.insert(id) {
+                ids.push(id);
+            }
+        };
+        let mut book = ex
+            .solutions
+            .iter()
+            .find(|(_, whole)| *whole)
+            .filter(|_| {
+                self.document()
+                    .context()
+                    .and_then(|b| b.outline.as_ref())
+                    .map_or(!ex.values.is_empty(), |listed| !listed.solved.is_empty())
+            })
+            .map(|(at, _)| *at);
+        let default = || ex.digital.style(None)["id"].as_str().unwrap_or("exercise");
+        for e in ex.all().iter().filter(|e| e.overlay.is_none()) {
+            if book.is_some_and(|at| at < e.start) {
+                add(default());
+                book = None;
+            }
+            add(e.style.as_str());
+        }
+        if book.is_some() {
+            add(default());
+        }
+        (!ids.is_empty() || !ex.solutions.is_empty()).then_some(ids)
+    }
+
     /// Assessment records and control locations in logical order.
     pub fn exercises(&self) -> &Exercises {
         &self.exercises

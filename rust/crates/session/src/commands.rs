@@ -74,6 +74,7 @@ const FEATURES: &[&str] = &[
     "caretAt",
     "musicScores",
     "diagramPreview",
+    "printedExerciseStyles",
     "documentTree",
     "closeDocument",
     "treeChanges",
@@ -416,6 +417,7 @@ impl Host {
             "export" | "exportDiagnostics" | "companion" | "companions" => {
                 Err(Error::Unsupported("session built without publication".into()))
             }
+            "printedExerciseStyles" => Ok(Reply::json(json!({"styles":view(session)?.printed_exercise_styles()}))),
             "documentTree" | "pageTree" | "treeChanges" => {
                 super::tree::write(view(session)?, command, op, &mut self.held)
             }
