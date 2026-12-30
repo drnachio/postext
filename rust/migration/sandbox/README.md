@@ -113,6 +113,27 @@ that document to 1.x.
 
 ### Installed packages on 2026-12-30
 
+The follow-up to `8a9ecf8ac6` passed 2,960 Sandbox tests with the installed engine. Running the
+opt-in Word corpus separately (`WORD_CORPUS=1 pnpm exec vitest run scripts/word-corpus` in
+`packages/postext-sandbox`) passed all 589 chapters. The 299 packaged API tests, 1,704 standalone
+paragraph comparisons, 1,038 PDF tests with veraPDF (two skipped) and 1,459 tests in the six other
+packages (36 EPUB skips) also passed. The PDF suite here still exercises the TypeScript PDF writer.
+
+The chapter guides and the tests that used fixed Canvas widths now supply reproducible font files.
+The two font generators are in the test fixtures, outside the package. The comics tests use real
+lettering to check reflow, one-step undo and a concurrent edit of the same length (#2806).
+The test of a side box checks that Rust keeps its six lines when the next section has no side column
+(decision 373). A warning must point to the source even when the box needs a new page.
+
+The same 67 editions passed the edit checks from a fresh tarball install. The 3,765 replays retained
+every comparison below. In particular 3,461 trees still matched, after a trial that replaced hard
+breaks in titles with spaces failed this check. The expanded source map now applies to titles with
+resolved references. The 1.x recordings and the ledger of known differences were left intact.
+
+The layout module was 20,158,719 bytes, 9,265,965 gzip and 7,109,728 Brotli. Its SHA-256 was
+`6cdd5bb4ec6f6be8cf534862217481161dc698c6ae0e467451418012f38c7536`. The main npm tarball
+was 13,467,557 bytes. The JSR dry run staged 18,248,499 bytes for the same package.
+
 At `7a169c94a8` a fresh recording, tarball install and replay returned the same counts as `925c564b9d`
 below, including all 67 worker edit checks. There were no gains or losses in the comparison. The ten builds,
 the six sibling suites, the PDF suite with veraPDF and the 299 tests with the packaged module passed. The
