@@ -8,6 +8,9 @@ export interface FontOptions {
   index?: number;
   axes?: Record<string, number>;
   redistributable?: boolean;
+  /** The characters of a file of a face split by range, as CSS writes them.
+   *  Check capabilities().fontRanges. */
+  unicodeRange?: string;
 }
 export interface OpenOptions {
   /** Check top-level media files and posters on bundle or project input.

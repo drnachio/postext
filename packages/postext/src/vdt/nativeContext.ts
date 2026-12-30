@@ -1,0 +1,106 @@
+// What a chapter is laid out with besides its text, for the native engine
+// (#2805): what it takes from its book, the settings that 1.x gives back
+// with its document, and what only the TypeScript engine lays out.
+import { composedPages } from '../composed/document.js';
+import { continueInPage, continueInTemplate, isModuleTemplate, resolveContinueIn, resolvePageTemplate } from '../composed/templates.js';
+import { resolveCalloutStylesConfig } from '../defaults/boxes/calloutStyles.js';
+import { chapterConfig, chapterConfigOf } from '../defaults/chapterStyles.js';
+import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
+import { relinkToPalette } from '../defaults/shared.js';
+import { expandDocumentExercises, needsExerciseExpansion, withExerciseStyles } from '../exercises/build.js';
+import { isMusicReady } from '../music/engine.js';
+import { contentHasScore } from '../music/types.js';
+import { extractFrontmatter } from '../parse/frontmatter.js';
+import { parseMarkdownMemo, type ContentBlock } from '../parse/index.js';
+import { computePageMetrics } from '../pipeline/blocks/buildHelpers.js';
+import { chapterRuns } from '../pipeline/build/bookChapters.js';
+import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
+import { computeColumnBboxes, resolveAllConfig, validateConfigCache } from '../pipeline/config.js';
+import { withSectionBreakStyle } from '../pipeline/text/sectionBreaks.js';
+import type { PostextConfig, PostextContent } from '../types.js';
+import type { ResolvedConfig } from './document.js';
+
+/** `book.json` of a session: what the rest of the book gives to a chapter.
+ *  Nothing for a document that is a book of its own. */
+export function bookContextOf(content: PostextContent): string | undefined {
+  const { outline, citations, continuation } = content;
+  const glossary = continuation?.glossary;
+  return outline || citations || glossary ? JSON.stringify({ outline, citations, glossary }) : undefined;
+}
+
+const blocksOf = (content: PostextContent, resolved: ResolvedConfig): ContentBlock[] =>
+  parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, undefined, content.continuation?.glossary));
+
+/** Whether a story of the chapter may go on in a page of a later one. */
+function sendsStories(content: PostextContent, config: PostextConfig | undefined): boolean {
+  const later = content.laterPageIds;
+  if (!later || !config?.pageTemplates || !content.markdown.includes(':::page')) return false;
+  const resolved = resolveAllConfig(chapterConfigOf(config, content.markdown, content.continuation?.part?.style));
+  const source = { pageTemplates: resolved.pageTemplates, calloutStyles: resolved.calloutStyles };
+  const modules = (resolved.pageTemplates ?? []).map((t) => t.id).filter((id) => isModuleTemplate(resolvePageTemplate(source, id)));
+  return composedPages(blocksOf(content, resolved)).some((page) => {
+    // Its template, the ones its frames go on in, and the modules.
+    const open = [page.template, ...modules];
+    const seen = new Set<string>();
+    for (let id = open.pop(); id !== undefined; id = open.pop()) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      for (const frame of resolvePageTemplate(source, id)?.frames ?? []) {
+        if (frame.overflow.continueIn === undefined) continue;
+        const rule = resolveContinueIn(frame.overflow.continueIn, page.attrs);
+        const next = continueInTemplate(rule);
+        if (next !== undefined) open.push(next);
+        const target = continueInPage(rule)?.page;
+        if (target !== undefined && Object.prototype.hasOwnProperty.call(later, target)) return true;
+      }
+    }
+    return false;
+  });
+}
+
+/** Why the native engine does not lay the document out, in words for a
+ *  reader. Nothing for a document that it takes. */
+export function nativeObstacle(content: PostextContent, config?: PostextConfig): string | undefined {
+  if (content.editing) return 'the editing layout';
+  if (content.continuation?.jumps?.length) return 'a story that comes from an earlier chapter';
+  if (sendsStories(content, config)) return 'a story that may go on in a later chapter';
+  // The session asks for the notes, which `initMusicEngine` draws.
+  return contentHasScore(content) && !isMusicReady() ? 'scores without the music engine' : undefined;
+}
+
+const exercised = new WeakMap<ResolvedConfig, { key: string; config: ResolvedConfig }>();
+
+/** The settings that `buildDocument` gives back with a document: those of
+ *  its chapter style and numbering, with the styles that its exercises and
+ *  section breaks bring. The same object while they read the same. */
+export function documentSettings(content: PostextContent, config: PostextConfig | undefined): ResolvedConfig {
+  const { markdown, continuation, chapters } = content;
+  validateConfigCache(config);
+  if (!config) return settingsWith(content, config);
+  const own = numberingConfigOf(config, markdown, content.metadata, continuation);
+  const style = own.chapterStyles?.length && chapters?.length ? chapterRuns(markdown, chapters, own, continuation)[0]?.style : undefined;
+  return settingsWith(content, chapters?.length ? chapterConfig(own, style) : chapterConfigOf(own, markdown, continuation?.part?.style));
+}
+
+/** {@link documentSettings} of a chapter whose style is in `own` already. */
+export function settingsWith(content: PostextContent, own: PostextConfig | undefined): ResolvedConfig {
+  const { markdown, continuation } = content;
+  let resolved = resolveAllConfig(own);
+  const exercises = /:::+\s*(exercise|solution|hint)/.test(markdown);
+  if (!exercises && resolved.bodyText.sectionBreak?.design !== 'ornament') return resolved;
+  const blocks = blocksOf(content, resolved);
+  resolved = withSectionBreakStyle(resolved, blocks);
+  if (!exercises || !needsExerciseExpansion(blocks)) return resolved;
+  const { contentArea } = computePageMetrics(resolved);
+  const { wrapped, boxes } = expandDocumentExercises(blocks, resolved, computeColumnBboxes(contentArea, resolved)[0]?.width ?? contentArea.width, continuation, content.outline);
+  if (!wrapped) return resolved;
+  resolved = withExerciseStyles(resolved);
+  const key = JSON.stringify(boxes);
+  const held = exercised.get(resolved);
+  if (held?.key === key) return held.config;
+  const styles = resolveCalloutStylesConfig(boxes, resolved.bodyText, resolved.headings, resolved.unorderedLists, own?.locale)
+    .map((s) => relinkToPalette(s, own?.colorPalette)).filter((s) => !s.design?.enabled);
+  const out = styles.length > 0 ? { ...resolved, calloutStyles: [...resolved.calloutStyles, ...styles] } : resolved;
+  exercised.set(resolved, { key, config: out });
+  return out;
+}

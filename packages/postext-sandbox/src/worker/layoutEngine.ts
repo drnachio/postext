@@ -107,8 +107,9 @@ async function openModule(url: string, signal: AbortSignal): Promise<LayoutEngin
   const module = await WebAssembly.compile(bytes);
   // A session opened here tells whether the module speaks the protocol of
   // this package, before a stored layout is taken for one of its own.
-  const { SessionLibrary } = await import('postext/session');
-  (await SessionLibrary.fromWasm(module)).session().close();
+  const [{ SessionLibrary }, { missingAbilities }] = await Promise.all([import('postext/session'), import('postext')]);
+  const missing = missingAbilities(await SessionLibrary.fromWasm(module));
+  if (missing.length > 0) throw new Error(`its module is older than this package (${missing.join(', ')})`);
   return { engine: 'native', module, id: moduleId(bytes) };
 }
 

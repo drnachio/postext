@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The engine the Sandbox lays out with (#2805): settled once, the module
 // fetched only when asked for, and every failure with its reason.
 
-const session = vi.hoisted(() => ({ fails: null as string | null, close: vi.fn() }));
+const session = vi.hoisted(() => ({ fails: null as string | null, lacks: '', close: vi.fn() }));
 vi.mock('postext/session', () => ({
   SessionLibrary: {
     fromWasm: async () => {
       if (session.fails) throw new Error(session.fails);
-      return { session: () => ({ close: session.close }) };
+      // It can do whatever it is asked about, but for what it lacks.
+      const capabilities = () => new Proxy({}, { get: (_, ability) => ability !== session.lacks });
+      return { session: () => ({ capabilities, close: session.close }) };
     },
   },
 }));
@@ -25,6 +27,7 @@ const native = (sessionWasmUrl = '/session.wasm') => configureLayoutEngine({ eng
 
 beforeEach(() => {
   session.fails = null;
+  session.lacks = '';
   session.close.mockClear();
   request.mockReset().mockImplementation(async () => new Response(MODULE));
   vi.stubGlobal('fetch', request);
@@ -116,8 +119,13 @@ describe('a native engine that cannot be used', () => {
     session.fails = 'speaks protocol 3';
     native();
     await failed(/speaks protocol 3/);
-    // The next mount tries again.
     session.fails = null;
+    // Before any stored layout is taken for one of its own.
+    session.lacks = 'placeInBook';
+    native();
+    await failed(/older than this package \(placeInBook\)/);
+    session.lacks = '';
+    // The next mount tries again.
     native();
     expect((await settledLayoutEngine()).engine).toBe('native');
   });

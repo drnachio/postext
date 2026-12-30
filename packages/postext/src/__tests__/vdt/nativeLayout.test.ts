@@ -1,50 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { NativeLayout, nativeObstacle, textEdit } from '../../vdt/nativeLayout.js';
+import { missingAbilities, NativeLayout, nativeObstacle, textEdit } from '../../vdt/nativeLayout.js';
 import { resolveAllConfig } from '../../pipeline/config.js';
 import { documentOfChanges, documentOfTree } from '../../vdt/nativeTree.js';
 import { encodeCompactVdt } from '../../vdt/compact.js';
 import { initMusicEngine } from '../../music/index.js';
-import { SessionLibrary, SESSION_PROTOCOL } from '../../session/index.js';
-import type { SessionABI } from '../../session/index.js';
 import type { VDTDocument } from '../../vdt.js';
-
-/** A session module that keeps the requests and answers with `reply`. */
-function recorder(reply: (op: string) => unknown) {
-  const memory = new WebAssembly.Memory({ initial: 4 });
-  const calls: { op: string; payload: string; [key: string]: unknown }[] = [];
-  let size = 0;
-  let out: Uint8Array = new Uint8Array();
-  const api: SessionABI = {
-    memory,
-    px_version: () => SESSION_PROTOCOL,
-    px_new: () => 1,
-    px_close: () => 1,
-    px_prepare(_, bytes) { size = bytes; return 8; },
-    px_call(_, header) {
-      const input = new Uint8Array(memory.buffer, 8, size);
-      const decoder = new TextDecoder();
-      const command = JSON.parse(decoder.decode(input.slice(0, header))) as { op: string };
-      calls.push({ ...command, payload: decoder.decode(input.slice(header)) });
-      let answer: unknown;
-      try {
-        answer = reply(command.op);
-      } catch (err) {
-        out = new TextEncoder().encode(JSON.stringify({ code: 'layout', message: (err as Error).message }));
-        input.set(out);
-        return 2;
-      }
-      out = answer instanceof Uint8Array ? answer : new TextEncoder().encode(JSON.stringify(answer ?? null));
-      new Uint8Array(memory.buffer, 8, out.length).set(out);
-      return answer instanceof Uint8Array ? 1 : 0;
-    },
-    px_len: () => out.length,
-    px_data: () => 8,
-  };
-  return { library: new SessionLibrary(api), calls, ops: () => calls.map((c) => c.op) };
-}
-
-const tree = encodeCompactVdt({ pages: [], metadata: { title: 'T' } } as unknown as VDTDocument);
-const answers = (op: string): unknown => ({ open: { revision: 0 }, compose: { revision: 0 }, edit: { revision: 1, reflow: 'paragraph' }, diagnostics: [], documentTree: tree, treeChanges: tree } as Record<string, unknown>)[op];
+import { answers, recorder, tree } from './session.test-helper.js';
 
 describe('NativeLayout', () => {
   it('opens a document as a project of one chapter', () => {
@@ -90,6 +51,40 @@ describe('NativeLayout', () => {
     layout.build({ markdown: 'One line of text.' });
     expect(layout.build({ markdown: 'One line of the text.' }).reflow).toBeUndefined();
     expect(ops().filter((op) => op === 'open')).toHaveLength(2);
+  });
+
+  it('puts the open document where its book has it now', () => {
+    const { library, calls, ops } = recorder((op) => (op === 'placeInBook' ? { revision: 2, composed: true } : answers(op)));
+    const layout = new NativeLayout(library);
+    const content = { markdown: 'One line of text.', continuation: { pageIndexOffset: 3 }, outline: [] };
+    layout.build(content);
+    expect(JSON.parse(calls.find((c) => c.name === 'preset.json')!.payload).start).toEqual({ pageIndexOffset: 3 });
+    expect(JSON.parse(calls.find((c) => c.name === 'book.json')!.payload)).toEqual({ outline: [] });
+    calls.length = 0;
+    expect(layout.build({ ...content, continuation: { pageIndexOffset: 5 } }).reflow).toBe('publication');
+    expect(calls[0]).toMatchObject({ op: 'placeInBook', start: { pageIndexOffset: 5 } });
+    expect(ops()).not.toContain('open');
+    // The same place again asks for nothing.
+    calls.length = 0;
+    expect(layout.build({ ...content, continuation: { pageIndexOffset: 5 } }).reflow).toBe('unchanged');
+    expect(ops()).not.toContain('placeInBook');
+  });
+
+  it('lays a book of chapters in several styles out by runs, and any other in one document', () => {
+    const { library, calls, ops } = recorder(answers);
+    const markdown = '# One\n\nText.\n\n---\nchapterStyle: wide\n---\n\n# Two\n\nText.\n';
+    const second = markdown.indexOf('---');
+    const chapters = [{ start: 0, end: second }, { start: second, end: markdown.length }];
+    const layout = new NativeLayout(library);
+    expect(layout.book({ markdown, chapters }, {})).toBeUndefined();
+    expect(ops()).toEqual([]);
+    expect(layout.book({ markdown, chapters }, { chapterStyles: [{ id: 'other', config: {} }] })).toBeUndefined();
+    const text = (value: number) => ({ bodyText: { fontSize: { value, unit: 'pt' as const } } });
+    const wide = { id: 'wide', config: text(14) };
+    expect(layout.book({ markdown, chapters }, { ...text(10), chapterStyles: [wide] })).toMatchObject({ doc: { pages: [] }, missingFonts: [] });
+    const presets = calls.filter((c) => c.name === 'preset.json').map((c) => JSON.parse(c.payload).config);
+    expect(presets.map((c) => c.bodyText.fontSize.value)).toEqual([10, 14]);
+    expect(presets[1].chapterStyles).toEqual([{ id: 'wide', config: {} }]);
   });
 
   it('names the families set in another face', () => {
@@ -143,7 +138,7 @@ describe('the changes of a native tree', () => {
 describe('the scores of a native layout', () => {
   it('draws those that the session waits for', async () => {
     const markdown = '```abc\nX:1\nT:Air\nK:C\nCDEF|\n```';
-    expect(nativeObstacle({ markdown })).toBe('scores');
+    expect(nativeObstacle({ markdown })).toBe('scores without the music engine');
     await initMusicEngine();
     expect(nativeObstacle({ markdown })).toBeUndefined();
     const score = { format: 'abc', source: 'X:1\nT:Air\nK:C\nCDEF|', width: 400, staffSize: 24, musicFont: 'Bravura', textFont: 'EB Garamond', spacing: 1, barNumbers: 'none' };
@@ -181,10 +176,18 @@ describe('textEdit', () => {
   });
 });
 
+describe('missingAbilities', () => {
+  it('names what a module of older sources cannot do', () => {
+    const has = { treeChanges: true, closeDocument: true, fontMatching: true, fontRanges: true, bookContext: true };
+    const { library } = recorder((op) => (op === 'capabilities' ? has : answers(op)));
+    expect(missingAbilities(library)).toEqual(['placeInBook']);
+  });
+});
+
 describe('nativeObstacle', () => {
   it('says what a document needs that the session does not have', () => {
     expect(nativeObstacle({ markdown: 'x', resources: [] })).toBeUndefined();
-    expect(nativeObstacle({ markdown: 'x', outline: [] })).toBe('outline');
-    expect(nativeObstacle({ markdown: 'x', editing: true })).toBe('editing');
+    expect(nativeObstacle({ markdown: 'x', outline: [], continuation: { pageIndexOffset: 4 } })).toBeUndefined();
+    expect(nativeObstacle({ markdown: 'x', editing: true })).toBe('the editing layout');
   });
 });

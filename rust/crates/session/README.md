@@ -311,10 +311,13 @@ await worker.registerFonts(faces);
 const doc = await worker.build(content, config, { onStats: (s) => console.log(s.engine, s.engineReason) });
 ```
 
-A chapter that continues others, the editing layout and families
-without a file are laid out by the TypeScript engine. `engineReason` names what was in the way. Scores
-need the music engine of `postext`, which the worker starts by itself
-(`initMusicEngine` for a `NativeLayout`).
+A chapter that continues others is laid out with what its book gives to
+it, and a whole book of chapters in several styles is joined. The editing
+layout, a story that goes on from one chapter to another and families
+without a file are laid out by the TypeScript engine, and so is a text
+that stops the module, which then starts again. `engineReason` names what
+was in the way. Scores need the music engine of `postext`, which the
+worker starts by itself (`initMusicEngine` for a `NativeLayout`).
 
 A library reporting `closeDocument: true` can open one document after
 another. `session.closeDocument()` keeps the registered fonts. The

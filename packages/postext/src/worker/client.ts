@@ -243,11 +243,11 @@ export function createLayoutWorker(
   let nativeConfig: { key: number; config: ResolvedConfig } | null = null;
 
   /** The document of a native build. */
-  function nativeDoc({ tree, base, configKey }: NativeDocumentMessage): VDTDocument {
+  function nativeDoc({ tree, base, configKey, faces }: NativeDocumentMessage): VDTDocument {
     if (nativeConfig?.key !== configKey) throw new Error('The layout worker names settings that the client does not hold');
-    if (base === undefined) return documentOfTree(new Uint8Array(tree), nativeConfig.config);
+    if (base === undefined) return documentOfTree(new Uint8Array(tree), nativeConfig.config, faces);
     if (heldDoc?.seq !== base) throw new Error('The layout worker sent changes of a document the client does not hold');
-    return documentOfChanges(new Uint8Array(tree), heldDoc.doc, nativeConfig.config);
+    return documentOfChanges(new Uint8Array(tree), heldDoc.doc, nativeConfig.config, faces);
   }
 
   worker.addEventListener('message', (event: MessageEvent<ResponseMessage>) => {

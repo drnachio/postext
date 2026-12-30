@@ -18,7 +18,7 @@ import { contentHasMath } from '../parse/inlineSnippet.js';
 import { citationEngine, ensureCitationEngine, mayNeedCitations } from '../citations/registry.js';
 import { createMeasurementCache, evictFontFamilies } from '../measure/index.js';
 import type { MeasurementCache } from '../measure/index.js';
-import type { RequestMessage, ResponseMessage, FontPayload, SessionWasmSource } from './protocol.js';
+import type { BuildStats, RequestMessage, ResponseMessage, FontPayload, SessionWasmSource } from './protocol.js';
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from './fonts.js';
 import { createFontGenerations, installFontGenerations } from './fontGenerations.js';
 import { forgetFontFiles, keepFontFiles, keptFamilies, measuredByCanvas, measureMode, setMeasureMode } from './fontFiles.js';
@@ -29,8 +29,9 @@ import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.
 import { tapesRest } from '../pipeline/build/passReuse.js';
 import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
+import { nextTask } from '../pipeline/build/drivers.js';
 import type { NativeBuild } from '../vdt/nativeLayout.js';
-import { nativeBuild, nativeEngineOn, nativeMessage, setNativeEngine } from './nativeEngine.js';
+import { nativeBuild, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
 import { encodeCompactVdt } from '../vdt/compact.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -50,9 +51,12 @@ let cancelRequestedFor: number | null = null;
  *  opened, or opened again, costs no pass. Dropped whenever the fonts
  *  change, as the measurements are. */
 const DOC_CACHE_SLOTS = 8;
-const docCache = new Map<string, VDTDocument | NativeBuild>();
+const docCache = new Map<string, CachedDocument>();
 
-function docCacheGet(key: string): VDTDocument | NativeBuild | undefined {
+/** A document kept, with the engine that laid it out and why it was. */
+type CachedDocument = { native: NativeBuild } | { doc: VDTDocument; by: Pick<BuildStats, 'engine' | 'engineReason'> };
+
+function docCacheGet(key: string): CachedDocument | undefined {
   const hit = docCache.get(key);
   if (hit) {
     docCache.delete(key);
@@ -61,7 +65,7 @@ function docCacheGet(key: string): VDTDocument | NativeBuild | undefined {
   return hit;
 }
 
-function docCachePut(key: string, doc: VDTDocument | NativeBuild): void {
+function docCachePut(key: string, doc: CachedDocument): void {
   docCache.delete(key);
   docCache.set(key, doc);
   if (docCache.size > DOC_CACHE_SLOTS) {
@@ -331,6 +335,42 @@ async function pump(): Promise<void> {
   }
 }
 
+/** The document of a build in what the native engine remembers: a chapter
+ *  being edited by its name, any other by its text. */
+const nativeName = (msg: BuildRequest): string => msg.tapesKey ?? msg.content.markdown;
+
+/** Lay a build out with the native engine and send it: null when that is
+ *  done, or the build was cancelled, else why it is for the TypeScript one. */
+async function buildNative(msg: BuildRequest, cacheKey: string | undefined): Promise<string | null> {
+  const { content } = msg;
+  // The engine does not stop for a message. A build that another one took
+  // the place of while the one before ran is cancelled here (#2805).
+  await nextTask();
+  const cancelled = (): boolean => {
+    if (cancelRequestedFor === msg.id) post({ kind: 'cancelled', id: msg.id });
+    return cancelRequestedFor === msg.id;
+  };
+  if (cancelled()) return null;
+  if (!isMusicReady() && contentHasScore(content)) {
+    await initMusicEngine().catch((err: unknown) => console.error(err));
+    if (cancelled()) return null;
+  }
+  const startedAt = performance.now();
+  const seq = msg.tapesKey !== undefined && msg.wantDoc !== false ? ++docSeq : undefined;
+  const build = await nativeBuild(nativeName(msg), content, msg.config, seq === undefined ? undefined : { seq, have: msg.haveDoc });
+  if ('reason' in build) return build.reason;
+  const keep = cacheKey !== undefined && msg.tapesKey === undefined;
+  const stats = { passes: [], totalMs: performance.now() - startedAt, engine: 'native' as const };
+  if ('doc' in build) {
+    if (keep) docCachePut(cacheKey, { doc: build.doc, by: { engine: 'native' } });
+    postBuiltDoc(msg.id, msg.wantDoc === false ? null : build.doc, stats, msg.compact);
+    return null;
+  }
+  if (keep) docCachePut(cacheKey, { native: build });
+  postNative(msg, build, { ...stats, ...(build.reflow ? { reflow: build.reflow } : {}) }, keep, seq);
+  return null;
+}
+
 async function runBuild(msg: BuildRequest): Promise<void> {
   currentBuildId = msg.id;
   const content = msg.content;
@@ -339,28 +379,16 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     // one a host's fingerprint names without it.
     const cacheKey = documentCacheKey(msg.cacheKey, content);
     const cached = cacheKey ? docCacheGet(cacheKey) : undefined;
-    if (cached && 'tree' in cached) {
-      postNative(msg, cached, { passes: [], totalMs: 0, cached: true, engine: 'native' }, true);
+    if (cached && 'native' in cached) {
+      postNative(msg, cached.native, { passes: [], totalMs: 0, cached: true, engine: 'native' }, true);
       return;
     }
     if (cached) {
-      postBuiltDoc(msg.id, msg.wantDoc === false ? null : cached, { passes: [], totalMs: 0, cached: true }, msg.compact);
+      postBuiltDoc(msg.id, msg.wantDoc === false ? null : cached.doc, { passes: [], totalMs: 0, cached: true, ...cached.by }, msg.compact);
       return;
     }
-    let engineReason: string | undefined;
-    if (nativeEngineOn()) {
-      const startedAt = performance.now();
-      if (!isMusicReady() && contentHasScore(content)) await initMusicEngine().catch((err: unknown) => console.error(err));
-      const seq = msg.tapesKey !== undefined && msg.wantDoc !== false ? ++docSeq : undefined;
-      const build = nativeBuild(content, msg.config, seq === undefined ? undefined : { seq, have: msg.haveDoc });
-      if ('tree' in build) {
-        const keep = cacheKey !== undefined && msg.tapesKey === undefined;
-        if (keep) docCachePut(cacheKey, build);
-        postNative(msg, build, { passes: [], totalMs: performance.now() - startedAt, engine: 'native', ...(build.reflow ? { reflow: build.reflow } : {}) }, keep, seq);
-        return;
-      }
-      engineReason = build.reason;
-    }
+    const engineReason = nativeEngineOn() ? await buildNative(msg, cacheKey) : undefined;
+    if (engineReason === null) return;
     await glyphProbe;
     // Bring MathJax up before the build path calls renderMath — otherwise
     // the VDT receives placeholder MathRenders and inline formulas paint as
@@ -425,12 +453,17 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     } else {
       // A document built with tapes is not kept: the next build of its
       // chapter moves the places in the source of its pages in place.
-      if (cacheKey && msg.tapesKey === undefined) docCachePut(cacheKey, doc);
+      const families = documentFontFamilies(doc);
+      // The text no longer has the families that kept it from the native
+      // engine: it is asked after all.
+      if (engineReason && refusalEnded(nativeName(msg), families) && await buildNative(msg, cacheKey) === null) return;
+      const by = { engine: 'typescript' as const, ...(engineReason ? { engineReason } : {}) };
+      if (cacheKey && msg.tapesKey === undefined) docCachePut(cacheKey, { doc, by });
       const totalMs = performance.now() - startedAt;
       const missing = missingFonts(doc);
-      const byCanvas = measuredByCanvas(documentFontFamilies(doc));
+      const byCanvas = measuredByCanvas(families);
       const held = msg.tapesKey !== undefined && heldTapes?.key === msg.tapesKey && msg.wantDoc !== false ? heldTapes : undefined;
-      const stats = { passes, totalMs, engine: 'typescript' as const, ...(engineReason ? { engineReason } : {}), measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
+      const stats = { passes, totalMs, ...by, measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
       if (!held) {
         postBuiltDoc(msg.id, msg.wantDoc === false ? null : doc, stats, msg.compact);
       } else {

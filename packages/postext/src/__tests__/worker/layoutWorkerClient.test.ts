@@ -90,9 +90,9 @@ describe('createLayoutWorker', () => {
     const first = layout.build({ markdown: 'x' }, {}, { signal: abort.signal });
     abort.abort();
     await expect(first).rejects.toThrow('Aborted');
-    worker.reply({ kind: 'built', id: 2, doc: null, stats, native: { tree: bytes(), configKey: 1, config } });
+    worker.reply({ kind: 'built', id: 2, doc: null, stats, native: { tree: bytes(), configKey: 1, faces: [], config } });
     const second = layout.build({ markdown: 'x' }, {});
-    worker.reply({ kind: 'built', id: 3, doc: null, stats, native: { tree: bytes(), configKey: 1 } });
+    worker.reply({ kind: 'built', id: 3, doc: null, stats, native: { tree: bytes(), configKey: 1, faces: [] } });
     const doc = await second;
     expect(doc.config).toBe(config);
     expect(doc.blocks.map((b) => b.id)).toEqual(blocks.map((b) => b.id));

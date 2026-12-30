@@ -1,5 +1,6 @@
 import type { PostextContent, PostextConfig } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from '../vdt.js';
+import type { FontFaceLike } from '../fonts/faces.js';
 import type { BuildPassInfo, BuildProgress, LayoutTapeStats } from '../pipeline/build.js';
 import type { DocumentPatch } from './docPatch.js';
 
@@ -52,6 +53,8 @@ export interface NativeDocumentMessage {
   configKey: number;
   /** Those settings, when the page does not hold them yet. */
   config?: ResolvedConfig;
+  /** The faces that the engine had. */
+  faces: readonly FontFaceLike[];
 }
 
 /** A font face as it crosses to the layout worker. */

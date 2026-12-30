@@ -108,7 +108,7 @@ export class NativeSession {
       if (status === 1) return output.slice() as T;
       const value = JSON.parse(decoder.decode(output));
       if (status === 2) throw new SessionError(value.code, value.message);
-      if (op === 'compose' || op === 'edit' || op === 'open') this.#revision = value.revision;
+      if (op === 'compose' || op === 'edit' || op === 'open' || op === 'placeInBook') this.#revision = value.revision;
       return value as T;
     } finally {
       this.#busy = false;
@@ -172,6 +172,12 @@ export class NativeSession {
   closeDocument() { this.request<null>('closeDocument'); }
 
   compose() { return this.request<Summary>('compose'); }
+  /** Give the open document another `start` of its manifest and another
+   *  `book.json`, whole: what is left out is taken away. `composed` is
+   *  false when it prints the same. Check capabilities().placeInBook. */
+  placeInBook(start?: object, book?: Uint8Array) {
+    return this.request<Summary & { composed: boolean }>('placeInBook', { start, revision: this.#revision }, book);
+  }
   summary() { return this.request<Summary>('summary'); }
   fonts() { return this.request<SessionFont[]>('fonts'); }
   spread(spread: number) {

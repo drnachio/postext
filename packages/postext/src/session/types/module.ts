@@ -35,6 +35,14 @@ export interface Capabilities {
   documentTree?: boolean;
   /** `treeChanges` writes only the pages that changed since a reading. */
   treeChanges?: boolean;
+  /** The sources and features that the module was built from. */
+  build?: string;
+  /** A face can come in files split by `unicodeRange`. */
+  fontRanges?: boolean;
+  /** `book.json` gives a chapter what the rest of its book has. */
+  bookContext?: boolean;
+  /** `placeInBook` moves an open document in its book. */
+  placeInBook?: boolean;
   /** A session can close its document and open another one. */
   closeDocument?: boolean;
   /** True if this build can open IDML without a host converter. */

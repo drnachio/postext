@@ -83,7 +83,11 @@ export function buildDocument(
  *  message-channel hop (a `setTimeout(0)` is clamped to 4 ms once nested). */
 export function yieldToEventLoop(): Promise<void> {
   const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
-  if (scheduler?.yield) return scheduler.yield();
+  return scheduler?.yield ? scheduler.yield() : nextTask();
+}
+
+/** Let what already waits in the event loop go first, messages too. */
+export function nextTask(): Promise<void> {
   if (typeof MessageChannel !== 'undefined') {
     return new Promise((resolve) => {
       const channel = new MessageChannel();
@@ -206,7 +210,7 @@ function* buildDocumentSteps(
   validateConfigCache(config);
   const read = config;
   lap('build.before');
-  let doc = runs && runs.length > 1 ? yield* buildChapterRuns(content, book!, runs, cache, options) : yield* buildDocumentRounds(content, config, cache, options);
+  let doc = runs && runs.length > 1 ? yield* buildChapterRuns(content, book!, runs, (part, own) => buildDocumentRounds(part, own, cache, options)) : yield* buildDocumentRounds(content, config, cache, options);
   // The warnings below read the book's settings and where each chapter lies.
   lap('build.rounds');
   if (runs && runs.length > 1) config = book;
@@ -425,8 +429,7 @@ function* buildChapterRuns(
   content: PostextContent,
   book: PostextConfig,
   runs: readonly ChapterRun[],
-  cache?: MeasurementCache,
-  options?: BuildDocumentOptions,
+  layOut: (content: PostextContent, config: PostextConfig) => Generator<void, VDTDocument, void>,
 ): Generator<void, VDTDocument, void> {
   const resolved = resolveAllConfig(chapterConfig(book, runs[0]!.style));
   const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, undefined, content.continuation?.glossary));
@@ -447,7 +450,7 @@ function* buildChapterRuns(
       // The stories sent to the book arrive at its first run: the
       // continuation of a later one carries none (`nextRunContinuation`).
       const sent = continuation;
-      const doc = yield* buildDocumentRounds({ ...rest, markdown, ...(docs[0] ? { metadata: docs[0].metadata } : {}), ...(outline ? { outline } : {}), ...(sent ? { continuation: sent } : {}) }, config, cache, options);
+      const doc = yield* layOut({ ...rest, markdown, ...(docs[0] ? { metadata: docs[0].metadata } : {}), ...(outline ? { outline } : {}), ...(sent ? { continuation: sent } : {}) }, config);
       docs.push(doc);
       continuation = nextRunContinuation(doc, continuationAfter({ markdown, ...(content.resources ? { resources: content.resources } : {}) }, config, sent), content);
     }
@@ -457,6 +460,12 @@ function* buildChapterRuns(
     if (sameOutline(after, outline!)) return doc;
     outline = after;
   }
+}
+
+/** {@link buildChapterRuns} with each run laid out by `layOut`, whole: the
+ *  native engine's (#2805). */
+export function layOutChapterRuns(content: PostextContent, book: PostextConfig, runs: readonly ChapterRun[], layOut: (content: PostextContent, config: PostextConfig) => VDTDocument): VDTDocument {
+  return drainPasses(buildChapterRuns(content, book, runs, function* (part, config) { return layOut(part, config); }));
 }
 
 /** A document's own outline, its exercises' anchors named as a reference

@@ -5,25 +5,74 @@ import type { ResolvedConfig, VDTDocument } from './document.js';
 import type { VDTBlock } from './blocks.js';
 import type { VDTPage } from './pages.js';
 import { SOURCE_KEYS, placeAfter } from '../pipeline/build/passMade.js';
+import { documentFontFaces, fontFallbacks, type FontFaceLike } from '../fonts/faces.js';
+import { baseFontFamily } from '../fonts/figureStyle.js';
 import { decodeCompactValue } from './compact.js';
 
-/** The blocks of `pages` in reading order: those of the columns of each
- *  page, then its notes and the boxes apart from them. A figure in a band
- *  is only in its page. */
+/** The blocks of `pages` as `buildDocument` lists them: those of the
+ *  columns in order, each box apart from them where its content comes, and
+ *  the footnotes of all the pages at the end. A figure in a band is only in
+ *  its page. */
 function documentBlocks(pages: readonly VDTPage[]): VDTBlock[] {
-  return pages.flatMap((page) => [
-    ...page.columns.flatMap((column) => column.blocks),
-    ...(page.floats ?? []).filter((block) => block.type !== 'resource'),
-  ]);
+  const blocks: VDTBlock[] = [];
+  const notes: VDTBlock[] = [];
+  for (const page of pages) {
+    const flow = page.columns.flatMap((column) => column.blocks);
+    const boxes = new Map<number, VDTBlock[]>();
+    let at = 0;
+    let frame: VDTBlock['containerId'];
+    for (const block of page.floats ?? []) {
+      const inside = block.containerId !== undefined;
+      if (block.footnoteNote !== undefined) notes.push(block);
+      else if (block.type !== 'resource' || inside) {
+        // What a box holds follows it.
+        if (!inside || block.containerId !== frame) {
+          at = flow.findIndex((b) => b.contentIndex! > block.contentIndex!);
+          if (at < 0) at = flow.length;
+        }
+        frame = block.containerId ?? frame;
+        const here = boxes.get(at);
+        if (here) here.push(block);
+        else boxes.set(at, [block]);
+      }
+    }
+    for (let i = 0; i <= flow.length; i++) {
+      blocks.push(...boxes.get(i) ?? []);
+      if (i < flow.length) blocks.push(flow[i]!);
+    }
+  }
+  return [...blocks, ...notes];
+}
+
+/** What `buildDocument` tells of a document after the faces it was set in. */
+const AFTER_FACES: ReadonlySet<string> = new Set(['glyphFallback', 'glyphFallbackAt', 'duplicatePageId', 'duplicatePageLabel', 'pageLabelOutOfSequence']);
+
+/** Tell which weights and slants of `doc` were made from another cut of
+ *  their family: `faces` are those that the engine had. */
+function tellMadeFaces(doc: VDTDocument, faces: readonly FontFaceLike[]): VDTDocument {
+  if (faces.length === 0) return doc;
+  const asked = documentFontFaces(doc);
+  // The figures and the axes of `Lora@onum` are of the files of Lora.
+  const named = [...new Set(asked.map(({ family }) => family))].filter((family) => baseFontFamily(family) !== family)
+    .flatMap((family) => faces.filter((f) => f.family === baseFontFamily(family)).map((f) => ({ ...f, family })));
+  const made = fontFallbacks(asked, [...faces, ...named], { measureWidth: null })
+    .filter(({ reason }) => reason === 'synthesized')
+    .map(({ family, weight, style, reason }) => ({ kind: 'fontFallback' as const, family, weight, style, reason }));
+  if (made.length === 0) return doc;
+  const told = doc.contentWarnings ?? [];
+  const at = told.findIndex(({ kind }) => AFTER_FACES.has(kind));
+  doc.contentWarnings = at < 0 ? [...told, ...made] : [...told.slice(0, at), ...made, ...told.slice(at)];
+  return doc;
 }
 
 type Tree = Omit<VDTDocument, 'config' | 'blocks'>;
 
-/** The document of the bytes of `documentTree()`, with its settings. */
-export function documentOfTree(bytes: Uint8Array, config: ResolvedConfig): VDTDocument {
+/** The document of the bytes of `documentTree()`, with its settings, laid
+ *  out with `faces`. */
+export function documentOfTree(bytes: Uint8Array, config: ResolvedConfig, faces: readonly FontFaceLike[] = []): VDTDocument {
   const tree = decodeCompactValue(bytes) as Tree;
   if (!Array.isArray(tree?.pages)) throw new TypeError('expected the bytes of documentTree()');
-  return { ...tree, config, blocks: documentBlocks(tree.pages) };
+  return tellMadeFaces({ ...tree, config, blocks: documentBlocks(tree.pages) }, faces);
 }
 
 /** The places in the source that a native page has besides those of a page
@@ -50,7 +99,7 @@ function movePlaces(value: unknown, moves: readonly { at: number; delta: number 
  * of the reading before. `base` is used up: the pages that did not change
  * are now of the new document, their places in the source moved.
  */
-export function documentOfChanges(bytes: Uint8Array, base: VDTDocument, config: ResolvedConfig): VDTDocument {
+export function documentOfChanges(bytes: Uint8Array, base: VDTDocument, config: ResolvedConfig, faces: readonly FontFaceLike[] = []): VDTDocument {
   const { moves, ...tree } = decodeCompactValue(bytes) as Omit<Tree, 'pages'> & { pages: (number | VDTPage)[]; moves?: { at: number; delta: number }[] };
   const shifts = (moves ?? []).filter((move) => move.delta !== 0);
   const pages = tree.pages.map((page) => {
@@ -60,5 +109,5 @@ export function documentOfChanges(bytes: Uint8Array, base: VDTDocument, config: 
     if (shifts.length > 0) movePlaces(kept, shifts, false);
     return kept;
   });
-  return { ...tree, pages, config, blocks: documentBlocks(pages) };
+  return tellMadeFaces({ ...tree, pages, config, blocks: documentBlocks(pages) }, faces);
 }
