@@ -8,24 +8,19 @@
 //   node scripts/npm-publish.mjs [--dry-run]
 
 import { execFileSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, copyFileSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fileName, PLATFORMS } from './targets.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'npm', 'dist');
-const dryRun = process.argv.includes('--dry-run');
+const flags = process.argv.slice(2);
+if (flags.some(flag => !['--dry-run', '--verify'].includes(flag))) throw new Error('expected --dry-run or --verify');
+const dryRun = flags.includes('--dry-run');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const version = pkg.version;
-
-const PLATFORMS = [
-  { name: 'macos-arm64', os: 'darwin', cpu: 'arm64' },
-  { name: 'macos-x64', os: 'darwin', cpu: 'x64' },
-  { name: 'linux-x64', os: 'linux', cpu: 'x64', libc: 'glibc' },
-  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', libc: 'glibc' },
-  { name: 'linux-x64-musl', os: 'linux', cpu: 'x64', libc: 'musl' },
-  { name: 'windows-x64', os: 'win32', cpu: 'x64', exe: true },
-];
 
 const common = {
   version,
@@ -42,12 +37,30 @@ function publish(dir) {
   execFileSync('npm', args, { cwd: dir, stdio: 'inherit' });
 }
 
+// Finish checking all platforms before the first irreversible publication.
+// The release job has already validated each target's build metadata.
+const bin = join(ROOT, 'bin');
+const checksums = PLATFORMS.map(target => {
+  const name = fileName(target);
+  const source = join(bin, name);
+  const stat = lstatSync(source);
+  if (!stat.isFile() || !stat.size) throw new Error(`Invalid executable: ${name}`);
+  const sha = createHash('sha256').update(readFileSync(source)).digest('hex');
+  return `${sha}  ${name}`;
+});
+if (readFileSync(join(bin, 'SHA256SUMS'), 'utf8') !== checksums.sort().join('\n') + '\n') {
+  throw new Error('The native CLI files do not match SHA256SUMS');
+}
+if (!readFileSync(join(bin, 'readme.txt'), 'utf8').startsWith(`postext command line ${version}\n`)) {
+  throw new Error('The native CLI release has a different version');
+}
+if (flags.includes('--verify')) process.exit(0);
+
 rmSync(OUT, { recursive: true, force: true });
 const optional = {};
 for (const p of PLATFORMS) {
-  const file = `postext-${p.name}${p.exe ? '.exe' : ''}`;
+  const file = fileName(p);
   const src = join(ROOT, 'bin', file);
-  if (!existsSync(src)) throw new Error(`Missing ${src}: run the build first`);
   const name = `postext-cli-${p.name}`;
   const dir = join(OUT, name);
   mkdirSync(join(dir, 'bin'), { recursive: true });
@@ -65,7 +78,6 @@ for (const p of PLATFORMS) {
     preferUnplugged: true,
   }, null, 2) + '\n');
   writeFileSync(join(dir, 'README.md'), `# ${name}\n\nThe \`postext\` executable for ${p.os}-${p.cpu}. Install [postext-cli](https://www.npmjs.com/package/postext-cli) instead: it picks this package on this platform.\n`);
-  publish(dir);
   optional[name] = version;
 }
 
@@ -87,4 +99,5 @@ writeFileSync(join(dir, 'package.json'), JSON.stringify({
   files: pkg.files,
   optionalDependencies: optional,
 }, null, 2) + '\n');
+for (const name of Object.keys(optional)) publish(join(OUT, name));
 publish(dir);

@@ -22,10 +22,23 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dryRun = process.argv.includes('--dry-run');
 const MAX_BYTES = 20_000_000;
+
+/** Ship the same engine as npm within JSR's unpacked package quota. */
+function compressEngine(to) {
+  const dir = join(to, 'dist/knuthPlass/wasm');
+  const wasm = join(dir, 'postext.wasm');
+  const source = join(dir, 'source.js');
+  const code = readFileSync(source, 'utf8');
+  if (!code.includes('./postext.wasm')) throw new Error('missing WASM asset URL');
+  writeFileSync(wasm + '.deflate', deflateRawSync(readFileSync(wasm), { level: 9 }));
+  writeFileSync(source, code.replaceAll('./postext.wasm', './postext.wasm.deflate'));
+  rmSync(wasm);
+}
 
 // npm name → JSR name
 const PACKAGES = {
@@ -201,6 +214,7 @@ function prepareAll(dir) {
   return bytes;
 }
 
+execFileSync(process.execPath, [join(ROOT, 'packages/postext/scripts/engine-package.mjs'), '--verify'], { stdio: 'inherit' });
 const stage = mkdtempSync(join(tmpdir(), 'postext-jsr-'));
 try {
   for (const [name, jsrName] of Object.entries(PACKAGES)) {
@@ -213,9 +227,8 @@ try {
     for (const entry of [...pkg.files.filter((f) => !f.startsWith('!')), 'README.md']) {
       cpSync(join(from, entry), join(to, entry), { recursive: true, filter: shipped });
     }
+    if (name === 'postext') compressEngine(to);
     const bytes = prepareAll(to);
-    console.log(`${jsrName}@${pkg.version}: ${(bytes / 1e6).toFixed(1)} MB`);
-    if (bytes >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
     writeFileSync(join(to, 'deno.json'), JSON.stringify({
       name: jsrName,
       version: pkg.version,
@@ -223,6 +236,20 @@ try {
       exports: moduleExports(pkg),
       imports: importMap(pkg, from),
     }, null, 2));
+    const size = bytes + statSync(join(to, 'deno.json')).size;
+    console.log(`${jsrName}@${pkg.version}: ${size} bytes`);
+    if (size >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
+    if (name === 'postext') {
+      execFileSync('deno', ['eval', '--no-config', '--cached-only', `
+        import { compile, compileSync } from './dist/knuthPlass/wasm/source.js';
+        for (const module of [compileSync(), await compile()]) {
+          const instance = await WebAssembly.instantiate(module, {});
+          if (instance.exports.px_version() !== 1 || typeof instance.exports.lb_break !== 'function') {
+            throw new Error('incomplete JSR engine');
+          }
+        }
+      `], { cwd: to, stdio: 'inherit' });
+    }
   }
   writeFileSync(join(stage, 'deno.json'), JSON.stringify({ workspace: Object.keys(PACKAGES).map((name) => `./${name}`) }, null, 2));
 

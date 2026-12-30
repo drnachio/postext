@@ -66,6 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/scripts/release-push.test.sh
+      - run: node .github/scripts/native-release.test.mjs
 
   test:
     name: Test ${{ matrix.name }}
@@ -145,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: hash
         env:
-          BINARY: ${{ hashFiles('rust/Cargo.*', 'rust/crates/**', 'packages/postext-rust/Cargo.*', 'packages/postext-rust/src/**', 'packages/postext-verovio/**', 'packages/postext-cli/fonts/**', 'packages/postext/icc/**', '!**/target/**', '!**/node_modules/**') }}
+          BINARY: ${{ hashFiles('rust/Cargo.*', 'rust/rust-toolchain.toml', 'packages/postext-cli/scripts/*.mjs', 'packages/postext-cli/package.json', 'rust/crates/**', 'packages/postext-rust/Cargo.*', 'packages/postext-rust/src/**', 'packages/postext-verovio/**', 'packages/postext-cli/fonts/**', 'packages/postext/icc/**', '!**/target/**', '!**/node_modules/**') }}
           SAMPLES: ${{ hashFiles('.github/workflows/ci.yml', 'rust/migration/native-validators.py', 'apps/web/public/cookbook/*/en/*.postext', 'apps/web/public/cookbook/arabic-workbook-rtl/ar/*.postext') }}
         run: |
           echo "binary=$BINARY" >> "$GITHUB_OUTPUT"
@@ -159,9 +160,10 @@ jobs:
       - name: Build
         if: steps.built.outputs.cache-hit != 'true'
         run: |
-          rustup toolchain install stable --profile minimal && rustup default stable
-          (cd packages/postext-rust && cargo build --release --features cli --bin postext-native)
-          mkdir -p .native && cp packages/postext-rust/target/release/postext-native .native/
+          (cd rust && rustup show active-toolchain)
+          node packages/postext-cli/scripts/build-bin.mjs linux-x64
+          mkdir -p .native && cp packages/postext-cli/bin/postext-linux-x64 .native/postext-native
+          sh packages/postext-cli/scripts/smoke.sh .native/postext-native
       - if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
@@ -560,8 +562,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - uses: ./.github/actions/web-engine
 
       - run: pnpm turbo run build --filter=!web
+      - name: Check the published files without the source checkout
+        run: node rust/migration/package-check.mjs --all
 
       # The site's route types, which `next build` would write: next-env.d.ts
       # imports them.
@@ -588,21 +593,6 @@ jobs:
       - name: JSR dry run
         run: node .github/scripts/jsr-publish.mjs --dry-run
 
-      # The command line as a self-contained executable: built for this
-      # runner and run with nothing else (the release builds every platform).
-      - name: CLI executable
-        run: |
-          pnpm --filter postext-cli build:bin linux-x64 windows-x64
-          sh packages/postext-cli/scripts/smoke.sh packages/postext-cli/bin/postext-linux-x64
-
-      # Windows has needs of its own (Skia's ICU data beside the addon): the
-      # cli-windows job runs this executable on a Windows runner.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: postext-cli-windows
-          path: packages/postext-cli/bin/postext-windows-x64.exe
-          retention-days: 3
-
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -611,19 +601,19 @@ jobs:
 
   cli-windows:
     name: CLI on Windows
-    needs: checks
+    needs: lockfile
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          sparse-checkout: packages/postext-cli/scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: postext-cli-windows
-          path: bin
-      - name: Smoke test
+          node-version-file: .nvmrc
+      - name: Build and smoke-test the native executable
         shell: bash
-        run: sh packages/postext-cli/scripts/smoke.sh bin/postext-windows-x64.exe
+        run: |
+          (cd rust && rustup show active-toolchain)
+          node packages/postext-cli/scripts/build-bin.mjs windows-x64
+          sh packages/postext-cli/scripts/smoke.sh packages/postext-cli/bin/postext-windows-x64.exe
 
   # One check that stands for all of them, for branch protection.
   ci:

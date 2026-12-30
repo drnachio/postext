@@ -1,13 +1,7 @@
-// Compares the layouts the release executables gave on each platform
-// (.github/workflows/measure-parity.yml, #1941). Reads the `postext check
-// --json` reports in <dir>, named <target>.<measure>.<book>.json, prints a
-// Markdown report and exits 1 when HarfBuzz's layouts differ between
-// platforms (Skia's are reported only). Where HarfBuzz's places differ and
-// the dumps <target>.<book>.places.txt are there (POSTEXT_LAYOUT_DUMP), it
-// prints the first entries that differ.
-//
-//   node .github/scripts/measure-parity.mjs <dir>
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// Compare the native layout digests of each release target (#1941).
+// node .github/scripts/measure-parity.mjs <dir>
+import { PLATFORMS } from '../../packages/postext-cli/scripts/targets.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = process.argv[2];
@@ -16,31 +10,23 @@ if (!dir) {
   process.exit(2);
 }
 
-/** measure → book → target → { pages, lines, places } */
-const runs = new Map();
-const targets = new Set();
+const order = PLATFORMS.map((target) => target.name).sort();
+const books = ['don-quijote', 'paradise-lost', 'openstax-fisica', 'alf-layla', 'kokoro'];
 const missing = [];
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
-  const [target, measure, book] = file.replace(/\.json$/, '').split('.');
-  targets.add(target);
-  let layout;
+function report(book, target) {
+  const file = `${target}.harfbuzz.${book}.json`;
   try {
-    layout = JSON.parse(readFileSync(join(dir, file), 'utf8')).layout;
+    const { engine, layout } = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    const digest = (s) => typeof s === 'string' && /^[a-f0-9]{16}$/.test(s);
+    if (engine === 'native' && layout?.measure === 'harfbuzz' && Number.isSafeInteger(layout.pages)
+        && layout.pages > 0 && digest(layout.lines) && digest(layout.places)) return layout;
   } catch {
-    layout = undefined;
+    // Report all the missing or invalid combinations together.
   }
-  if (!layout) {
-    missing.push(file);
-    continue;
-  }
-  if (layout.measure !== measure) missing.push(`${file} (measured with ${layout.measure})`);
-  if (!runs.has(measure)) runs.set(measure, new Map());
-  const books = runs.get(measure);
-  if (!books.has(book)) books.set(book, new Map());
-  books.get(book).set(target, layout);
+  missing.push(file);
+  return undefined;
 }
 
-const order = [...targets].sort();
 const out = [];
 const differences = [];
 
@@ -64,31 +50,26 @@ function placeDifferences(book) {
   });
   differences.push('```', '');
 }
-let failed = missing.length > 0;
-out.push('## Measure parity', '');
-out.push('The same books laid out by the release executable of each platform. `lines`: every line\'s text, page and hyphen; `places`: also where each block and line stands, to 0.01 px.', '');
-for (const measure of ['harfbuzz', 'skia']) {
-  const books = runs.get(measure);
-  if (!books) continue;
-  out.push(`### ${measure === 'harfbuzz' ? 'HarfBuzz (must agree)' : 'Skia (reported only)'}`, '');
-  out.push(`| Book | ${order.join(' | ')} | Same lines | Same places |`);
-  out.push(`|---|${order.map(() => '---|').join('')}---|---|`);
-  for (const [book, byTarget] of books) {
-    const layouts = order.map((t) => byTarget.get(t));
-    const present = layouts.filter(Boolean);
-    const sameLines = present.length === order.length && new Set(present.map((l) => `${l.pages}/${l.lines}`)).size === 1;
-    const samePlaces = sameLines && new Set(present.map((l) => l.places)).size === 1;
-    if (measure === 'harfbuzz' && !(sameLines && samePlaces)) {
-      failed = true;
-      placeDifferences(book);
-    }
-    const cells = layouts.map((l) => (l ? `${l.pages} p · \`${l.lines.slice(0, 8)}\` · \`${l.places.slice(0, 8)}\`` : '—'));
-    out.push(`| ${book} | ${cells.join(' | ')} | ${sameLines ? 'yes' : '**no**'} | ${samePlaces ? 'yes' : '**no**'} |`);
+let failed = false;
+out.push('## Native layout parity', '');
+out.push('The line digest includes text, page and hyphenation. The placement digest also covers block and line coordinates to 0.01 px.', '');
+out.push(`| Book | ${order.join(' | ')} | Same lines | Same places |`);
+out.push(`|---|${order.map(() => '---|').join('')}---|---|`);
+for (const book of books) {
+  const layouts = order.map((t) => report(book, t));
+  const present = layouts.filter(Boolean);
+  const sameLines = present.length === order.length && new Set(present.map((l) => `${l.pages}/${l.lines}`)).size === 1;
+  const samePlaces = sameLines && new Set(present.map((l) => l.places)).size === 1;
+  if (!samePlaces) {
+    failed = true;
+    placeDifferences(book);
   }
-  out.push('');
+  const cells = layouts.map((l) => (l ? `${l.pages} p · \`${l.lines.slice(0, 8)}\` · \`${l.places.slice(0, 8)}\`` : '—'));
+  out.push(`| ${book} | ${cells.join(' | ')} | ${sameLines ? 'yes' : '**no**'} | ${samePlaces ? 'yes' : '**no**'} |`);
 }
+out.push('');
 if (differences.length > 0) out.push('### Where HarfBuzz\'s places differ', '', ...differences);
-if (missing.length > 0) out.push(`Reports without a layout: ${missing.join(', ')}`, '');
-out.push(failed ? '**HarfBuzz layouts differ between platforms.**' : 'HarfBuzz layouts agree on every platform.');
+if (missing.length > 0) out.push(`Missing or invalid native reports: ${missing.join(', ')}`, '');
+out.push(failed ? '**Native parity is incomplete or failed.**' : 'HarfBuzz layouts agree on every platform.');
 console.log(out.join('\n'));
 process.exit(failed ? 1 : 0);

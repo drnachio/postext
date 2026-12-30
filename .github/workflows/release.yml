@@ -128,37 +128,25 @@ jobs:
             echo "::notice::main is at $tip, not ${{ github.sha }}: the newer run releases it; this one stops."
           fi
 
-  release:
-    name: Version & Publish
+  version:
+    name: Select a release version
     runs-on: ubuntu-latest
     needs: gate
-    # Skip release commits to avoid infinite loops, and stale runs (gate)
     if: needs.gate.outputs.current == 'true'
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       version: ${{ steps.version.outputs.version }}
-      published: ${{ steps.current.outputs.current }}
-
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.gate.outputs.sha }}
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # A sha as `ref` leaves a bare commit; the push and the sync work on main
-      - run: git checkout -B main
-
-      - uses: pnpm/action-setup@v4
-
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
 
-      - run: pnpm install --frozen-lockfile
-
-      # Determine bump type from merged PR labels
       - name: Get version bump type
         id: bump
         uses: actions/github-script@v7
@@ -201,6 +189,55 @@ jobs:
         id: version
         run: |
           VERSION=$(.github/scripts/release-version.sh packages/postext postext ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
+          # The first native release is 2.0.0, including an unlabelled merge.
+          if [ "${VERSION%%.*}" -lt 2 ]; then VERSION=2.0.0; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  cli-native:
+    name: Native executables
+    needs: [gate, version]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/measure-parity.yml
+    with:
+      sha: ${{ needs.gate.outputs.sha }}
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    name: Version & Publish
+    runs-on: ubuntu-latest
+    needs: [gate, version, cli-native]
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.current.outputs.current }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # A sha as `ref` leaves a bare commit; the push and the sync work on main
+      - run: git checkout -B main
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Use the version tested on all platforms
+        id: version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          (cd packages/postext && npm version "$VERSION" --no-git-tag-version --allow-same-version)
+          node packages/postext-cli/scripts/set-version.mjs "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       # One version for every package (#1952): each library is released at
@@ -214,45 +251,37 @@ jobs:
             echo "$dir: ${{ steps.version.outputs.version }}"
           done
 
-      # The command line carries the engine it was built with: same version.
-      - name: Set postext-cli version
-        run: |
-          node -e "const f='packages/postext-cli/package.json';const fs=require('fs');const p=JSON.parse(fs.readFileSync(f));p.version='${{ steps.version.outputs.version }}';fs.writeFileSync(f,JSON.stringify(p,null,2)+'\\n')"
-
       # The Python package (#1443) downloads the executable of its own
       # version from the GitHub Release: same version again.
       - name: Set postext (Python) version
         run: |
           sed -i 's/^__version__ = .*/__version__ = "${{ steps.version.outputs.version }}"/' packages/postext-python/src/postext/_version.py
 
-      # The Rust crate (#1595) does the same: same version again (the first
-      # `version =` line of its manifest is the package's).
-      - name: Set postext (Rust) version
-        run: |
-          sed -i '0,/^version = .*/s//version = "${{ steps.version.outputs.version }}"/' packages/postext-rust/Cargo.toml
-          grep -q '^version = "${{ steps.version.outputs.version }}"' packages/postext-rust/Cargo.toml
-
       # Build & test the packages (postext-pdf, postext-folio,
       # postext-citeproc and postext-epub build against the freshly bumped
       # workspace postext)
       # The Sandbox's own suite runs on the release PR (CI); here it is built.
+      - uses: ./.github/actions/web-engine
       - run: pnpm turbo run build --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-sandbox --filter=postext-cli
+      - name: Check all tarballs and run the installed engine offline
+        run: node rust/migration/package-check.mjs --all
       - run: pnpm turbo run test --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-cli
 
-      # The self-contained executables (Bun, cross-compiled for every
-      # platform from this runner) and bin/readme.txt. The cli-smoke job
-      # runs them on each system before cli-release publishes them.
-      # Never blocks the packages' release: without the artifact, the
-      # cli-smoke and cli-release jobs fail on their own.
-      - name: Build the command-line executables
-        continue-on-error: true
-        run: pnpm --filter postext-cli build:bin
-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-cli-*
+          path: packages/postext-cli/bin
+          merge-multiple: true
+      - name: Verify the version, target and checksum of each tested executable
+        run: node packages/postext-cli/scripts/build-bin.mjs --assemble
       - uses: actions/upload-artifact@v4
-        continue-on-error: true
         with:
           name: postext-cli
-          path: packages/postext-cli/bin/
+          path: |
+            packages/postext-cli/bin/postext-*
+            packages/postext-cli/bin/SHA256SUMS
+            packages/postext-cli/bin/readme.txt
+          if-no-files-found: error
           retention-days: 7
 
       # The build and the tests took minutes: if a newer commit has its own
@@ -353,7 +382,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add packages/postext/package.json packages/postext/src/version.ts packages/postext-pdf/package.json packages/postext-folio/package.json packages/postext-citeproc/package.json packages/postext-epub/package.json packages/postext-scorm/package.json packages/postext-idml/package.json packages/postext-viewer/package.json packages/postext-sandbox/package.json packages/postext-sandbox/src/version.ts packages/postext-cli/package.json packages/postext-cli/bin/readme.txt packages/postext-python/src/postext/_version.py packages/postext-rust/Cargo.toml
+          git add packages/postext/package.json packages/postext/src/version.ts packages/postext-pdf/package.json packages/postext-folio/package.json packages/postext-citeproc/package.json packages/postext-epub/package.json packages/postext-scorm/package.json packages/postext-idml/package.json packages/postext-viewer/package.json packages/postext-sandbox/package.json packages/postext-sandbox/src/version.ts packages/postext-cli/package.json packages/postext-cli/bin/readme.txt packages/postext-python/src/postext/_version.py packages/postext-rust/Cargo.toml packages/postext-rust/Cargo.lock
           # The pagination, when the step above wrote and verified all of it
           if [ "${{ steps.layouts.outcome }}" = success ]; then
             git add apps/web/public/presets
@@ -396,45 +425,13 @@ jobs:
         continue-on-error: true
         run: .github/scripts/release-sync-develop.sh
 
-  # The executables on the systems they were built for: help, a PDF, a page
-  # image, a bundle round trip and a Word export (scripts/smoke.sh).
-  cli-smoke:
-    name: CLI smoke (${{ matrix.file }})
-    needs: release
-    if: needs.release.outputs.published == 'true'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, file: postext-linux-x64 }
-          - { os: ubuntu-24.04-arm, file: postext-linux-arm64 }
-          - { os: ubuntu-latest, file: postext-linux-x64-musl, alpine: true }
-          - { os: macos-latest, file: postext-macos-arm64 }
-          - { os: windows-latest, file: postext-windows-x64.exe }
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: packages/postext-cli/scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: postext-cli
-          path: bin
-      - name: Smoke test
-        if: ${{ !matrix.alpine }}
-        shell: bash
-        run: sh packages/postext-cli/scripts/smoke.sh "bin/${{ matrix.file }}"
-      # musl: in an Alpine container (actions themselves cannot run in one)
-      - name: Smoke test (Alpine)
-        if: ${{ matrix.alpine }}
-        run: docker run --rm -v "$PWD:/w" -w /w alpine:3 sh -c 'apk add --no-cache libstdc++ libgcc >/dev/null && sh packages/postext-cli/scripts/smoke.sh "bin/${{ matrix.file }}"'
-
   # GitHub Release v<version> with every executable, SHA256SUMS and
   # readme.txt; then npm (postext-cli + one package per platform). The npm
   # steps never fail the release (see the header).
   cli-release:
     name: Publish the command line
-    needs: [release, cli-smoke]
+    needs: release
+    if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -448,6 +445,8 @@ jobs:
         with:
           name: postext-cli
           path: packages/postext-cli/bin
+      - name: Check the release files before uploading any of them
+        run: node packages/postext-cli/scripts/npm-publish.mjs --verify
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -502,7 +501,7 @@ jobs:
   # architectures. Never fails the release.
   cli-image:
     name: Container images
-    needs: [release, cli-smoke]
+    needs: release
     if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -641,15 +640,15 @@ jobs:
             git -C "$dir" push
           done
 
-  # The action's moving tags (#1999). `uses: drnachio/postext@v1` names the
+  # The action's moving tags (#1999). `uses: drnachio/postext@v2` names the
   # major tag, which this job moves (force-pushes) to the commit of each new
-  # release, with `v1.Y` beside it: workflows on @v1 get every 1.x release
-  # without an edit, and the pinned @v1.Y.Z keeps working for Dependabot. Only
+  # release, with `v2.Y` beside it: workflows on @v2 get every 2.x release
+  # without an edit, and the pinned @v2.Y.Z keeps working for Dependabot. Only
   # once the GitHub Release has its executables (cli-release), since the action
   # downloads them; a re-run of an older release never moves a tag back.
   # Lightweight tags; the release's own vX.Y.Z tag stays as it was.
   action-tags:
-    name: Move the action's v1 tags
+    name: Move the action's v2 tags
     needs: [release, cli-release]
     if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
@@ -684,12 +683,12 @@ jobs:
             echo "::notice::${refs[*]#refs/tags/} → v$VERSION ($sha)"
           fi
 
-  # `uses: drnachio/postext@v1` on a small book, after the tags moved: it has
-  # to run the release just published (.github/workflows/action-v1.yml).
-  action-v1:
-    name: The action at v1
+  # `uses: drnachio/postext@v2` on a small book, after the tags moved: it has
+  # to run the release just published (.github/workflows/action-v2.yml).
+  action-v2:
+    name: The action at v2
     needs: [release, action-tags]
-    uses: ./.github/workflows/action-v1.yml
+    uses: ./.github/workflows/action-v2.yml
     with:
       expect: ${{ needs.release.outputs.version }}
 
@@ -698,6 +697,7 @@ jobs:
   jsr:
     name: Publish on JSR
     needs: release
+    if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     continue-on-error: true
@@ -709,6 +709,7 @@ jobs:
         with:
           ref: v${{ needs.release.outputs.version }}
       - uses: ./.github/actions/setup
+      - uses: ./.github/actions/web-engine
       - run: pnpm turbo run build --filter=postext --filter=postext-pdf --filter=postext-epub --filter=postext-folio --filter=postext-citeproc --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-sandbox
       - uses: denoland/setup-deno@v2.0.5
         with:

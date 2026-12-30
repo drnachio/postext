@@ -1,18 +1,17 @@
 postext command line 1.149.1
 ============================
 
-One self-contained executable per system: no installation, no runtime and
-no libraries. The postext engine, the PDF, EPUB, HTML and Word writers,
-the page painter (Skia), the SVG rasteriser (resvg), the default fonts
-(EB Garamond, Open Sans) and the print colour profiles are all inside.
+Each file contains the Rust engine, the PDF, EPUB, HTML and Word writers,
+the page painter, default fonts and print colour profiles. Run it directly
+without Node.js, Bun or a browser.
 
-Executables (115 to 140 MB each)
---------------------------------
+Executables
+-----------
 
-  postext-macos-arm64          macOS, Apple silicon (M1 and later)
+  postext-macos-arm64          macOS, Apple silicon
   postext-macos-x64            macOS, Intel
-  postext-linux-x64            Linux x86-64 (glibc: Debian, Ubuntu, Fedora…)
-  postext-linux-arm64          Linux ARM64 (glibc: Raspberry Pi OS 64-bit, Graviton…)
+  postext-linux-x64            Linux x86-64, glibc
+  postext-linux-arm64          Linux ARM64, glibc
   postext-linux-x64-musl       Linux x86-64, musl (Alpine)
   postext-windows-x64.exe      Windows x64
 
@@ -46,8 +45,7 @@ Linux and macOS:
   ./postext                       # prints the help
   sudo mv postext /usr/local/bin  # optional: run it from anywhere
 
-Linux builds need only the C library every distribution has (glibc 2.27
-or later; musl for Alpine, which also needs `apk add libstdc++ libgcc`).
+Use the glibc build for glibc 2.27 or later and the musl build for Alpine.
 
 macOS: a file downloaded with a browser is quarantined; clear the flag once:
 

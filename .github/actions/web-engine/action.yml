@@ -1,0 +1,13 @@
+name: Build the Rust engine for the web
+description: Compile the editor and kernels once and use the exact same asset in every packaging step
+runs:
+  using: composite
+  steps:
+    - name: Build the pinned module
+      shell: bash
+      run: |
+        (cd rust && rustup show active-toolchain && rustup target add wasm32-unknown-unknown)
+        wasm="$RUNNER_TEMP/postext-web.wasm"
+        node rust/scripts/session-wasm.mjs "$wasm" --web
+        echo "POSTEXT_WEB_WASM=$wasm" >> "$GITHUB_ENV"
+        echo "POSTEXT_WEB_SHA256=$(sha256sum "$wasm" | cut -d' ' -f1)" >> "$GITHUB_ENV"

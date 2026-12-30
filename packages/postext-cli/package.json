@@ -66,11 +66,11 @@
   ],
   "scripts": {
     "build": "tsc --noEmit",
-    "build:bin": "bun scripts/build-bin.ts",
+    "build:bin": "node scripts/build-bin.mjs",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "bun test --timeout 60000",
-    "start": "bun src/main.ts"
+    "start": "cargo run --quiet --locked --release --manifest-path ../postext-rust/Cargo.toml --features cli --bin postext-native --"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

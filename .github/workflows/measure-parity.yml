@@ -1,114 +1,141 @@
 name: Measure parity
 
-# The same books, laid out by the release executable of each platform, must
-# set the same pages (#1941). The executables are built once, on Linux, as
-# the release builds them, and each runs on its own OS: Linux x64 and arm64,
-# macOS arm64 and Windows x64. Every one checks five public books (Latin,
-# Greek and Cyrillic; Arabic right to left; Japanese, #1943) twice:
-# measuring text from the font files with HarfBuzz (#1942, the default), and
-# with Skia (POSTEXT_MEASURE=skia), whose widths come from the OS font
-# backend (#1937). `postext check --json` reports two digests of each
-# layout: `lines` (every line's text, page and hyphen) and `places` (where
-# each block and line stands, to 0.01 px).
-#
-# HarfBuzz's digests must agree on every platform: a difference fails the
-# run. Skia's are reported only: they differ by platform, which is the
-# reason for the HarfBuzz measurer.
+# The same six Rust executables are tested and shipped. A release supplies the
+# exact source commit and version. Develop and pull requests test the checkout.
 on:
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
   push:
-    branches: [main, develop]
+    branches: [develop]
     paths:
       - .github/workflows/measure-parity.yml
       - .github/scripts/measure-parity.mjs
-      - packages/postext-cli/src/**
-      - packages/postext-cli/scripts/vdtHash.ts
-      - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext/src/shaping/**
-      - packages/postext/src/measure/**
-      - pnpm-lock.yaml
+      - packages/postext-cli/scripts/**
+      - packages/postext-cli/fonts/**
+      - packages/postext-rust/**
+      - packages/postext-verovio/**
+      - packages/postext/icc/**
+      - rust/crates/**
+      - rust/rust-toolchain.toml
   pull_request:
     branches: [main, develop]
     paths:
       - .github/workflows/measure-parity.yml
       - .github/scripts/measure-parity.mjs
-      - packages/postext-cli/src/**
-      - packages/postext-cli/scripts/vdtHash.ts
-      - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext/src/shaping/**
-      - packages/postext/src/measure/**
-      - pnpm-lock.yaml
+      - packages/postext-cli/scripts/**
+      - packages/postext-cli/fonts/**
+      - packages/postext-rust/**
+      - packages/postext-verovio/**
+      - packages/postext/icc/**
+      - rust/crates/**
+      - rust/rust-toolchain.toml
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: measure-parity-${{ github.ref }}
-  cancel-in-progress: true
+  group: measure-parity-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ !inputs.version }}
 
 jobs:
-  build:
-    name: Build the executables
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - run: pnpm turbo run build --filter='postext-cli...'
-      - run: pnpm --filter postext-cli build:bin linux-x64 linux-arm64 macos-arm64 windows-x64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: measure-parity-executables
-          path: packages/postext-cli/bin/postext-*
-          retention-days: 3
-
   check:
     name: Check on ${{ matrix.target }}
-    needs: build
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, target: linux-x64, exe: postext-linux-x64 }
-          - { os: ubuntu-24.04-arm, target: linux-arm64, exe: postext-linux-arm64 }
-          - { os: macos-latest, target: macos-arm64, exe: postext-macos-arm64 }
-          - { os: windows-latest, target: windows-x64, exe: postext-windows-x64.exe }
+          - { os: ubuntu-latest, target: linux-x64, glibc: true }
+          - { os: ubuntu-24.04-arm, target: linux-arm64, glibc: true }
+          - { os: ubuntu-latest, target: linux-x64-musl, alpine: true }
+          - { os: macos-latest, target: macos-arm64 }
+          - { os: macos-15-intel, target: macos-x64 }
+          - { os: windows-latest, target: windows-x64, suffix: .exe }
+    env:
+      TARGET: ${{ matrix.target }}
+      EXE: packages/postext-cli/bin/postext-${{ matrix.target }}${{ matrix.suffix }}
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: |
-            apps/web/public/presets/don-quijote
-            apps/web/public/presets/paradise-lost
-            apps/web/public/presets/openstax-fisica
-            apps/web/public/presets/alf-layla
-            apps/web/public/presets/kokoro
-      - uses: actions/download-artifact@v4
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
-          name: measure-parity-executables
-          path: bin
-      - name: Check the books with each measurer
+          node-version-file: .nvmrc
+      - name: Set the release version
+        shell: bash
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node packages/postext-cli/scripts/set-version.mjs "$VERSION"
+      - name: Install the pinned Rust compiler
+        working-directory: rust
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          if [ "$TARGET" = linux-x64-musl ]; then
+            rustup target add x86_64-unknown-linux-musl
+            sudo apt-get update && sudo apt-get install -y musl-tools
+          fi
+      - uses: actions/setup-python@v5
+        if: matrix.glibc
+        with:
+          python-version: '3.12'
+      - name: Link for the supported glibc baseline
+        if: matrix.glibc
+        run: python -m pip install cargo-zigbuild==0.25.1 ziglang==0.14.1
+      - name: Build the native CLI
+        shell: bash
+        run: |
+          node packages/postext-cli/scripts/build-bin.mjs "$TARGET" ${{ matrix.glibc && '--glibc-2.27' || '' }}
+          if [ "${{ matrix.glibc }}" = true ]; then
+            newest=$(readelf --version-info "$EXE" | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+            test -n "$newest"
+            test "$(printf '%s\n' "$newest" GLIBC_2.27 | sort -V | tail -1)" = GLIBC_2.27
+          fi
+      - name: Smoke test without network fonts
+        if: ${{ !matrix.alpine }}
         shell: bash
         env:
-          TARGET: ${{ matrix.target }}
-          EXE: bin/${{ matrix.exe }}
+          VERSION: ${{ inputs.version }}
+        run: sh packages/postext-cli/scripts/smoke.sh "$EXE" "$VERSION"
+      - name: Smoke test on Alpine
+        if: matrix.alpine
+        env:
+          VERSION: ${{ inputs.version }}
+        run: docker run --rm --network none -v "$PWD:/w:ro" -w /w alpine:3 sh packages/postext-cli/scripts/smoke.sh "$EXE" "$VERSION"
+      - name: Check five public books from their own font files
+        shell: bash
         run: |
-          chmod +x "$EXE"
           mkdir -p parity
           for book in don-quijote paradise-lost openstax-fisica alf-layla kokoro; do
-            for measure in harfbuzz skia; do
-              out="parity/$TARGET.$measure.$book.json"
-              dump=""
-              if [ "$measure" = harfbuzz ]; then dump="parity/$TARGET.$book.places.txt"; fi
-              POSTEXT_MEASURE=$measure POSTEXT_LAYOUT_DUMP=$dump "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
-              test -s "$out" || { echo "::error::$TARGET $measure $book: no report"; exit 1; }
-            done
+            out="parity/$TARGET.harfbuzz.$book.json"
+            # Status 3 means the book has findings. The layout must still exist.
+            POSTEXT_LAYOUT_DUMP="parity/$TARGET.$book.places.txt" "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || test "$?" = 3
+            test -s "$out"
           done
       - uses: actions/upload-artifact@v4
         with:
           name: measure-parity-${{ matrix.target }}
           path: parity/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: inputs.version != ''
+        with:
+          name: native-cli-${{ matrix.target }}
+          path: |
+            ${{ env.EXE }}
+            packages/postext-cli/bin/build/${{ matrix.target }}.json
+          if-no-files-found: error
           retention-days: 7
 
   compare:
@@ -119,7 +146,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/scripts
+          ref: ${{ inputs.sha || github.sha }}
+          sparse-checkout: |
+            .github/scripts
+            packages/postext-cli/scripts
       - uses: actions/download-artifact@v4
         with:
           pattern: measure-parity-*-*

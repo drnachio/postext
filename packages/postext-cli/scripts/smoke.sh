@@ -4,10 +4,11 @@
 # help, a PDF, a page image, a bundle round trip and a Word export, with
 # nothing but the executable.
 #
-#   sh scripts/smoke.sh path/to/postext
+#   sh scripts/smoke.sh path/to/postext [expected-version]
 set -eu
 BIN=$1
 WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
 case "$BIN" in
   *.exe) P="$WORK/postext.exe" ;;
   *) P="$WORK/postext" ;;
@@ -17,7 +18,18 @@ chmod +x "$P"
 cd "$WORK"
 export POSTEXT_CACHE_DIR="$WORK/.cache"
 
-"$P" --version
+VERSION=$("$P" --version)
+echo "$VERSION"
+case "$VERSION" in
+  *", native "*) ;;
+  *) echo "Expected the native postext executable" >&2; exit 1 ;;
+esac
+if [ -n "${2:-}" ]; then
+  case "$VERSION" in
+    "postext $2 (engine $2, native "*) ;;
+    *) echo "Expected version $2" >&2; exit 1 ;;
+  esac
+fi
 "$P" > help.txt
 grep -q "Usage" help.txt
 
@@ -31,11 +43,13 @@ head -c 5 book.pdf | grep -q '%PDF-'
 [ -s p1.png ]
 "$P" html book -o book.html --offline -q
 grep -q '<!doctype html>' book.html
-"$P" pack book -o book.postext -q
+"$P" pack book -o book.postext --offline -q
 "$P" unpack book.postext -o unpacked -q
 [ -f unpacked/preset.json ]
-"$P" docx book.postext -o book.docx -q
+"$P" docx book.postext -o book.docx --offline -q
 [ -s book.docx ]
 "$P" check book --offline --json > check.json
 grep -q '"ok": true' check.json
-echo "smoke test passed: $(uname -s 2>/dev/null || echo windows) $("$P" --version)"
+grep -q '"engine": "native"' check.json
+grep -q '"measure": "harfbuzz"' check.json
+echo "smoke test passed: $(uname -s 2>/dev/null || echo windows) $VERSION"

@@ -1,21 +1,21 @@
-# `uses: drnachio/postext@v1` (#1999): the moving major tag runs the newest
+# `uses: drnachio/postext@v2` (#1999): the moving major tag runs the newest
 # release. The release workflow calls this after its action-tags job has
-# moved v1 and v1.Y to the release commit; run it by hand to look again
-# (Actions › The action at v1 › Run workflow). A two-chapter book, checked
+# moved v2 and v2.Y to the release commit; run it by hand to look again
+# (Actions › The action at v2 › Run workflow). A two-chapter book, checked
 # and set as a PDF: about a minute.
-name: The action at v1
+name: The action at v2
 
 on:
   workflow_dispatch:
     inputs:
       expect:
-        description: The version v1 should run (empty, the latest release)
+        description: The version v2 should run (empty, the latest release)
         required: false
         default: ''
   workflow_call:
     inputs:
       expect:
-        description: The version v1 should run
+        description: The version v2 should run
         type: string
         required: true
 
@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 jobs:
-  v1:
-    name: drnachio/postext@v1
+  v2:
+    name: drnachio/postext@v2
     runs-on: ubuntu-latest
     steps:
       - name: Expected version
@@ -54,11 +54,11 @@ jobs:
       - name: A small book
         run: |
           mkdir -p book
-          printf -- '---\ntitle: The action at v1\n---\n\n# One\n\nSome *text* and a formula $x^2$.\n' > book/01.md
+          printf -- '---\ntitle: The action at v2\n---\n\n# One\n\nSome *text* and a formula $x^2$.\n' > book/01.md
           printf '# Two\n\nMore text.\n' > book/02.md
 
       - name: Check
-        uses: drnachio/postext@v1
+        uses: drnachio/postext@v2
         with:
           book: book/
           command: check
@@ -69,7 +69,7 @@ jobs:
 
       - name: Build
         id: build
-        uses: drnachio/postext@v1
+        uses: drnachio/postext@v2
         with:
           book: book/
           command: build
@@ -85,7 +85,7 @@ jobs:
           PAGES: ${{ steps.build.outputs.pages }}
         run: |
           postext --version
-          postext --version | grep -q "^postext $V " || { echo "::error::@v1 ran $(postext --version), not $V"; exit 1; }
+          postext --version | grep -q "^postext $V " || { echo "::error::@v2 ran $(postext --version), not $V"; exit 1; }
           head -c 5 out/book.pdf | grep -q '%PDF-'
           [ "${PAGES:-0}" -gt 0 ]
-          echo "drnachio/postext@v1 runs postext $V ($PAGES pages)" >> "$GITHUB_STEP_SUMMARY"
+          echo "drnachio/postext@v2 runs postext $V ($PAGES pages)" >> "$GITHUB_STEP_SUMMARY"

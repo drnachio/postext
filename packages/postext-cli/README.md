@@ -2,7 +2,12 @@
 
 **The [postext](https://postext.dev/) command line.**
 
-`postext` turns a book written in Markdown into a PDF, HTML, an EPUB, page images or a Word file, from a terminal, a script or an agent. It is one self-contained executable per system: the Bun runtime, the postext engine, the PDF, EPUB, HTML and Word writers, the page painter (Skia), HarfBuzz, the default fonts (EB Garamond, Open Sans) and the ICC print profiles are all inside it. There is nothing to install.
+The standalone Rust command turns Markdown and `.postext` projects into
+PDF, HTML, EPUB, page images, Word and other publications. Each executable
+contains the engine, writers, CPU renderer, default fonts (EB Garamond
+and Open Sans) and ICC print profiles. It runs without a JavaScript runtime.
+Use `--offline` to disable font downloads. Only an explicit `--validate`
+asks an external installation of veraPDF to check a finished PDF.
 
 ## Get it
 
@@ -12,9 +17,9 @@ Every postext release attaches the executables to its [GitHub Release](https://g
 |---|---|
 | `postext-macos-arm64` | macOS, Apple silicon |
 | `postext-macos-x64` | macOS, Intel |
-| `postext-linux-x64` | Linux x86-64 (glibc) |
-| `postext-linux-arm64` | Linux ARM64 (glibc) |
-| `postext-linux-x64-musl` | Linux x86-64, musl (Alpine: `apk add libstdc++ libgcc`) |
+| `postext-linux-x64` | Linux x86-64 (glibc 2.27 or newer) |
+| `postext-linux-arm64` | Linux ARM64 (glibc 2.27 or newer) |
+| `postext-linux-x64-musl` | Linux x86-64, musl (Alpine) |
 | `postext-windows-x64.exe` | Windows x64 |
 
 ```bash
@@ -81,15 +86,29 @@ A family the book does not carry is looked up in the `--font-dir` folders, then,
 
 ## Develop
 
+From the repository root, with the Rust toolchain in `rust/rust-toolchain.toml`
+and Node for the packaging script, build and test your system's executable.
+Replace the example file name with the one in the table above.
+
 ```bash
-pnpm --filter postext-cli start pdf book.postext      # run from the sources
-pnpm --filter postext-cli test                        # bun test (units and end to end)
-pnpm --filter postext-cli build:bin                   # every executable into bin/
-pnpm --filter postext-cli build:bin --current         # this machine's only
-sh scripts/smoke.sh bin/postext-macos-arm64           # smoke test an executable
+node packages/postext-cli/scripts/build-bin.mjs --current
+sh packages/postext-cli/scripts/smoke.sh packages/postext-cli/bin/postext-macos-arm64
+POSTEXT_BIN="$PWD/packages/postext-cli/bin/postext-macos-arm64" rust/migration/command-suite.sh
 ```
 
-`scripts/build-bin.ts` cross-compiles every target from one machine: it fetches Skia's native addon for each platform from npm and embeds it. The release workflow builds them, runs `scripts/smoke.sh` on Linux (glibc and Alpine), macOS and Windows runners, attaches them to the GitHub Release and publishes the npm packages (`scripts/npm-publish.mjs`).
+The smoke test uses only the executable and a shell. The last command also
+requires the workspace's test dependencies and Bun to run the existing
+JavaScript client tests. The 1.x command in `src/main.ts` remains available
+in a checkout for comparisons. It is absent from both the executables and
+the npm launcher.
+
+The release workflow builds the six targets on matching runners. It checks
+a PDF, an image, a project round trip and a Word file, then compares the
+page count, line breaks and positions in five books across the targets.
+The GNU Linux builds use `--glibc-2.27` with cargo-zigbuild. Once all six
+tests pass, `node packages/postext-cli/scripts/build-bin.mjs --assemble`
+checks the per-target build records and writes `SHA256SUMS` and
+`readme.txt`. The npm launcher selects one platform package.
 
 ## License
 
