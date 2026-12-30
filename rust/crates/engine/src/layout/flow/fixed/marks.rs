@@ -11,8 +11,13 @@ use std::{collections::BTreeMap, sync::Arc};
 pub(super) struct Mark {
     pub paragraph: Paragraph,
     incoming: bool,
-    template: Option<Arc<Template>>,
+    /// Its words, and how they are set.
+    template: Arc<Template>,
+    /// The frame that sent the story, with its chapter when it is another
+    /// one. The frame with the mark need not be the first that received it.
+    sender: Option<Sender>,
 }
+type Sender = (Arc<str>, Option<usize>);
 
 struct Template {
     text: Arc<str>,
@@ -23,6 +28,7 @@ struct Template {
 
 pub(super) struct Pending {
     template: Arc<Template>,
+    sender: Option<Sender>,
     at: usize,
 }
 
@@ -49,14 +55,27 @@ impl Mark {
         style: ParagraphStyle,
         measure: f64,
     ) -> Result<Self> {
-        if !text.contains("{page}") {
-            return Ok(Self { paragraph: worker.plain(text, &style, measure)?, incoming, template: None });
+        let template = Template { text: text.into(), guess: guessed.to_string().into(), style, measure };
+        Self::set(worker, incoming, template)
+    }
+    fn set(worker: &mut Composer, incoming: bool, template: Template) -> Result<Self> {
+        let words = template.text.replace("{page}", &template.guess);
+        let paragraph = worker.plain(&words, &template.style, template.measure)?;
+        Ok(Self { paragraph, incoming, template: Arc::new(template), sender: None })
+    }
+    pub fn sent_by(mut self, frame: Option<Arc<str>>, chapter: Option<usize>) -> Self {
+        self.sender = frame.map(|frame| (frame, chapter));
+        self
+    }
+    /// The same mark in lines of another width.
+    pub fn resized(self, worker: &mut Composer, measure: f64) -> Result<Self> {
+        let old = &self.template;
+        if (old.measure - measure).abs() <= 1e-8 {
+            return Ok(self);
         }
-        let guess = guessed.to_string().into_boxed_str();
-        let value = text.replace("{page}", &guess);
-        let paragraph = worker.plain(&value, &style, measure)?;
-        let template = Template { text: text.into(), guess, style, measure };
-        Ok(Self { paragraph, incoming, template: Some(Arc::new(template)) })
+        let (text, guess, style) = (old.text.clone(), old.guess.clone(), old.style.clone());
+        let next = Self::set(worker, self.incoming, Template { text, guess, style, measure })?;
+        Ok(Self { sender: self.sender, ..next })
     }
 }
 
@@ -68,13 +87,15 @@ impl Furniture {
         };
         let mode = line.writing;
         marks.extend(placed(&mark.paragraph, bounds, offset));
-        if let Some(template) = &mark.template {
-            self.pending.push(Pending { template: template.clone(), at: self.reservations.len() });
+        let paged = mark.template.text.contains("{page}");
+        if paged {
+            let (template, sender) = (mark.template.clone(), mark.sender.clone());
+            self.pending.push(Pending { template, sender, at: self.reservations.len() });
         }
         self.reservations.push(ContinuationMark {
             frame,
             incoming: mark.incoming,
-            template: mark.template.as_ref().map(|t| t.text.trim().into()),
+            template: paged.then(|| mark.template.text.trim().into()),
             lines: start..marks.len(),
             bounds: mode.physical(bounds, 0., offset, mode.measure(bounds), mark.paragraph.depth),
         });
@@ -156,7 +177,9 @@ impl super::Sheet {
             let k = mark.frame;
             let f = &info.frames[k];
             let t = &pending.template;
-            let (other, owner) = if mark.incoming {
+            let (other, owner) = if let Some((frame, chapter)) = &pending.sender {
+                (&Some(frame.clone()), *chapter)
+            } else if mark.incoming {
                 (&f.continued_from, f.continued_from_chapter)
             } else {
                 (&f.continues_to, f.continues_to_chapter)
@@ -164,10 +187,12 @@ impl super::Sheet {
             let Some(label) = other.as_deref().and_then(|id| labels.get(&(owner.unwrap_or(chapter), id))) else {
                 continue;
             };
-            let measure = f.writing.measure(mark.bounds);
-            if label.as_ref() == t.guess.as_ref() && (measure - t.measure).abs() < 1e-8 {
+            // The measure that it was set in, without the rounding of its place.
+            let measure = Some(f.writing.measure(mark.bounds)).filter(|m| (m - t.measure).abs() >= 1e-8);
+            if label.as_ref() == t.guess.as_ref() && measure.is_none() {
                 continue;
             }
+            let measure = measure.unwrap_or(t.measure);
             let value = t.text.replace("{page}", label);
             if value.trim().is_empty() {
                 continue;

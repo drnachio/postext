@@ -14,6 +14,8 @@ mod remedies;
 mod retained;
 mod routes;
 mod trials;
+mod turned;
+mod upright;
 use super::{Content, Control, Geometry, Item, Job, Plan};
 use crate::{
     BlockId, Column, Diagnostic, Error, Fragment, PageStyle, Result,
@@ -215,6 +217,11 @@ impl Prepared {
             })
             .collect();
         Some(Arc::new(crate::vdt::ModuleDirectory::new(definitions)))
+    }
+
+    /// Whether a block of the manuscript stands between its fences.
+    fn holds(&self, id: BlockId) -> bool {
+        self.chapter == id.chapter && self.source.blocks.contains(&id.index)
     }
 
     /// The same page to be laid out again, with another design.
@@ -443,30 +450,11 @@ impl Prepared {
         }
         trials.receive(start, &mut self, &mut stories, job)?;
         for (s, story) in stories.iter_mut().enumerate() {
-            let k = self.plan.template.frame_index(&self.plan.stories[s].head);
-            let titled = k.is_some_and(|k| self.formats[k].title_depth() > 0.);
-            fit::lead(story, titled);
-            if story.is_empty() {
-                // A whitespace-only manuscript paragraph owns a range
-                // even without a line. A query (e.g. empty contents)
-                // that generated no matching rows has no such range.
-                let mut authored = self.plan.stories[s]
-                    .indices
-                    .iter()
-                    .copied()
-                    .filter(|&i| {
-                        plan.chapters[self.chapter].block(i).is_some_and(|b| {
-                            b.kind == crate::BlockKind::Paragraph
-                                && !b.text.value.is_empty()
-                                && b.text
-                                    .value
-                                    .chars()
-                                    .all(|c| matches!(c, ' ' | '\t'..='\r' | '\u{feff}' | '\u{2028}' | '\u{2029}'))
-                        })
-                    })
-                    .map(|index| BlockId { chapter: self.chapter, index });
-                if let Some(first) = authored.next() {
-                    self.blank_text.insert(s, [first, authored.next_back().unwrap_or(first)]);
+            fit::lead(story, self.heads(s, plan.styles));
+            if story.iter().all(|item| matches!(item.content, Content::Control(_))) {
+                let span = fit::blank_span(&plan.chapters[self.chapter], &self.plan.stories[s].indices);
+                if let Some(span) = span {
+                    self.blank_text.insert(s, span.map(|index| BlockId { chapter: self.chapter, index }));
                 }
             }
             if story.iter().any(pictures::pictured) {
@@ -484,8 +472,8 @@ impl Prepared {
             joint: super::Joint::WHOLE,
             left: None,
         };
-        if !stories.iter().flatten().all(remake::supple) {
-            trials.sheet = Some(Box::new(self.again(self.plan.template.clone(), self.formats.clone())));
+        if stories.iter().flatten().any(|item| !remake::supple(item) && self.holds(item.id)) {
+            trials.sheets.push(Arc::new(self.again(self.plan.template.clone(), self.formats.clone())));
         }
         let before = remedies::Before::new(&self, &stories);
         let mut sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;

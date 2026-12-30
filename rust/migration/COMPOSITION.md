@@ -98,7 +98,7 @@ divided, are again those of the revision that stays.
 
 ## Composed pages beside 1.x
 
-State of 28 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the
+State of 30 December 2026, for [#2474](https://github.com/drnachio/postext/issues/2474). Each decision has the
 reasons and the counts. Where 1.x is at fault, its issue is named if there is one.
 
 ### Different on purpose
@@ -145,13 +145,78 @@ not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-i
 
 ### Still different, and work to do
 
-- **Groups of `:::columns` in linked frames.** Between a quarter and a third of the random stories differ in more than the
-  source ranges they record. Columns that run beside each other stay together between frames (457).
-- **A vertical frame that is too small** makes its pictures smaller in 1.x before the text overflows. The native engine
-  gives a picture in a box all the room that is left and prints the rest past the foot.
-- **Small values of narrow justified lines** in frames: their tracking (391).
-- **Random frames.** 1,224 of 1,400 frames with content chosen at random have the tree of 1.x. The other 176 were not put
-  in a list by cause (454).
+3,000 random documents with frames (the kinds `frames`, `frame-content`, `frame-stories`, `frame-columns` and
+`frame-titles` of [`random/documents.py`](random/documents.py), seeds 1, 2 and 3) were compared with 1.x. 1,919 have the
+same tree, 576 more look the same, and 505 differ. Except for the open point at the end, the differences have the
+causes below. In them 1.x breaks a rule of its own (479), except for upright objects and automatic heights in vertical
+frames, where the two engines differ by design (454).
+
+- **Groups of `:::columns` in linked frames.** 1.x does not end a frame right after a group, and does not divide a group
+  that fits whole. It leaves the frame empty, adds empty pages, makes the text smaller or prints past the foot (392, 457).
+  About one in six documents with groups differs for this. In about half of them only the source ranges of the frames
+  differ.
+- **Room at the end of a story.** 1.x adds the room of a last `:::space` or `* * *` under each part of the story, so it puts
+  fewer lines in each frame (457). In a frame of automatic height it also counts the room beside a `:::columnbreak`. Between
+  two lists in a frame, 1.x drops the margin of the list.
+- **Added pages.** In 1.x the last frame of an added page can stay empty though there is text left (457).
+- **A first page that takes nothing.** 1.x prints the rest past the foot of the next page or adds up to 16 empty pages.
+  Native goes on page by page (479).
+- **Pages with too little room.** When a repeated title and the marks leave no room for a piece, both engines print the
+  rest past the foot. The mark "From page N" stands over it, and can be on another page than in 1.x. Native still ends
+  the page at a `:::columnbreak`; 1.x adds up to 16 empty pages (479). In the other cases where 1.x prints the rest past
+  the foot, native goes on page by page. Each page repeats the title and the marks, so there can be more pages than in
+  1.x. A vertical frame that takes nothing of a story sends it on only when the next page has a deeper one. When the last
+  of the linked frames that received a story takes nothing, both engines make the text smaller to end the story there. If
+  no size fits, native goes on to another page at full size, and 1.x prints past the foot (479).
+- **The number in "From page N".** When the first frame of the receiving chain takes nothing, 1.x prints the mark in the
+  next one with the number that it guessed. Native prints the label of the page that sent the story (479).
+- **Empty frames with a title.** With an automatic height, the box has the height 0 in 1.x and the title is printed past it.
+- **Places to cut.** 1.x divides a heading of several lines between two frames, and ignores a `:::columnbreak` before a box
+  when a later cut fits. At some cuts in a paragraph it repeats or loses letters or words.
+- **Narrow justified lines.** 1.x loses their tracking in the part of a paragraph that goes on in the next frame, and can
+  break that part into other lines (313).
+- **Code and verse that go on in a frame of another width** keep the lines of the first frame in 1.x, past the edge of a
+  narrower one (454). In native they are broken again, and can take more pages.
+- **Exercises** are laid for the width of the page's column in 1.x, and not for that of the frame.
+- **Vertical frames.** 1.x turns a picture or a table with the text, and measures the numbers of lists for horizontal
+  lines (454). In native they stand upright, in the room that 1.x gives them (479). One in a box is as deep across the
+  lines as it is lying in 1.x, but its caption goes along the lines, so a picture there is smaller by the depth of the
+  caption (some 14 % in the cases seen, more in a low frame). When no later frame is deeper it is also small enough for
+  an empty frame, with at least a line, and several in one box share the last frame when each gets a third of it. 1.x
+  prints them past the foot. One in a later column has the room of that column, where 1.x makes it 1 px wide. One that
+  follows a box in the frame has what is left there by the formula of 1.x, which can be a few pixels in both engines.
+  When only pictures and tables are left in linked frames that print "Continued", each frame holds one of them, with room
+  for the mark, where 1.x makes the second one 1 px wide or goes past the foot. With text too, this is done in frames of
+  several columns and when a group of `:::columns` comes first: native leaves room for the mark and goes on page by page,
+  and 1.x makes most of these objects 1 px wide. In frames of one column, a picture that misses its place under the title
+  and the marks goes past the foot of the last frame in both engines, with the rest of the story. When a story that ends
+  in a frame would go a little past its foot, objects in the later columns give up that room, down to a third of a column.
+  When nothing of a story fits in a vertical frame, 1.x gives it the height 0 and prints the first paragraph in it with
+  one letter in each line; in native the frame takes nothing. When the frame is too small 1.x says that it makes the
+  pictures smaller, but it leaves turned pictures as they are.
+- **Vertical frames with automatic height.** Both engines look for the least height at which the lines have room (479). It
+  can be less than the gaps between the columns, or than an object needs: then the columns or the object are 1 px or a
+  few pixels long in both. An object alone under a mark has a real size in both. On a vertical page the frame, and what stands upright in it,
+  goes at most to the foot of the page area. With several columns native can find a lower height than 1.x, because upright
+  objects go into narrower columns. When its text gets smaller, the frame keeps in native the height that it had at full
+  size.
+- **The gap between columns.** A story that goes on in a frame of several columns has in 1.x the gap of the frame that sent
+  it, and in native that of its own frame. A paragraph can have one line more or less.
+- **Frames from right to left.** The order of the columns, the place of the marks and that of captions follow the direction
+  of the text in native, and not in 1.x (454, 479).
+- **Notices.** `imageScale` where no picture changes (392), frames that cover others or leave the area (360, 390), the sizes
+  and heights offered for a frame that is too small (390), `columnsTooNarrow` in frames, the page of `slotEmpty`, and the
+  source of a ragged line in an exercise.
+- **Line numbers** in frames with smaller or vertical text (454), and **Arabic** in a font that does not have it (391).
+
+Work to do:
+
+- The height of a vertical frame with automatic height is not looked for again when its text gets smaller.
+- A vertical frame of two columns with a `:::columnbreak` can keep its text at full size and print past the foot, where 1.x
+  sets it at 0.6 (479).
+- A heading that is a few thousandths of a pixel wider than its line has two lines in native and one in 1.x, and a cell
+  of a table can divide a word that 1.x keeps whole. The tolerance belongs to the paragraph and table kernels.
+- After an edit, a mark as long as its line can stand some pixels from its place in a new composition (479).
 
 A named jump together with a change of template, a spread and modules that flow is compared in
 [`composed/combined.mjs`](composed/combined.mjs): 228 cases. 83 have the tree of 1.x and 134 have the same pages with other

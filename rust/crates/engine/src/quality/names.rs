@@ -439,12 +439,33 @@ impl Snapshot {
         };
         let places = self.locations(id);
         let found = places.iter().find(|loc| self.fragment(**loc).is_some_and(shown));
-        // What leaves no trace on a page is where the text after it is.
+        // What leaves no trace on a page is where the frame around it is, or
+        // else where the text after it is.
         let after = || {
             let count = self.chapters.get(id.chapter).map_or(0, |c| c.parsed.len());
-            (id.index + 1..count).find_map(|index| self.locations(BlockId { index, ..id }).first())
+            let text = (id.index + 1..count).find_map(|index| {
+                let id = BlockId { index, ..id };
+                Some((self.source(id)?.start.utf16, self.locations(id).first()?.page))
+            });
+            let mut next = text;
+            for (page, frame) in self
+                .pages()
+                .filter_map(|p| Some((p.index, p.composed.as_ref()?)))
+                .flat_map(|(n, c)| c.frames.iter().map(move |f| (n, f)))
+            {
+                let Some(s) = self.frame_source(page, &frame.name).filter(|s| s.chapter == id.chapter) else {
+                    continue;
+                };
+                if (s.start.utf16..=s.end.utf16).contains(&at) {
+                    return Some(page);
+                }
+                if s.start.utf16 > at && next.is_none_or(|(start, _)| s.start.utf16 < start) {
+                    next = Some((s.start.utf16, page));
+                }
+            }
+            next.map(|(_, page)| page)
         };
-        found.or(places.first()).or_else(after).map(|loc| loc.page)
+        found.or(places.first()).map(|loc| loc.page).or_else(after)
     }
 
     /// A note from its mark, `[^name]:`, to the end of its text.

@@ -19,6 +19,8 @@ mod stack;
 pub(super) struct Sizing {
     pub heights: Vec<f64>,
     pub widths: BTreeMap<usize, f64>,
+    /// The heights of the turned frames, whose text is deep to the side.
+    pub turned: BTreeMap<usize, f64>,
     pub first_module: usize,
     pub final_module_turn: bool,
     pub turn: Option<Box<super::fit::continued::Turn>>,
@@ -49,7 +51,8 @@ impl Sizing {
         self.widths.get(&index).map_or(room, |w| w.min(room))
     }
     fn height(&self, index: usize) -> f64 {
-        self.heights.get(index).copied().unwrap_or_default()
+        let own = self.turned.get(&index).or_else(|| self.heights.get(index));
+        own.copied().unwrap_or_default()
     }
 }
 /// The boxes that a page came to, on the axes of its template.

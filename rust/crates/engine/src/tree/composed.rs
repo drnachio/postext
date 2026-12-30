@@ -174,7 +174,10 @@ fn held(
 ) -> Vec<Value> {
     let Sheet { book, page, .. } = sheet;
     let overlay = panel(sheet, Some((composed, index)), frame);
-    if frame.fragments.is_empty() && overlay.is_empty() {
+    let source = book.exchange_frame_source(page.index, &frame.name).map(|s| (s.start.utf16, s.end.utf16));
+    // One that holds only room or a break has a box too, though nothing in it
+    // is drawn.
+    if frame.fragments.is_empty() && overlay.is_empty() && source.is_none() {
         return vec![];
     }
     let (number, name, at) = names.frame(page.index, index).clone();
@@ -182,7 +185,7 @@ fn held(
         name,
         number: FRAMES + number,
         index: at,
-        source: book.exchange_frame_source(page.index, &frame.name).map(|s| (s.start.utf16, s.end.utf16)),
+        source,
         first: 0,
         back: frame.content_transform.inverse().filter(|_| frame.scale != 1. || frame.rotate != 0.),
     };
@@ -211,7 +214,7 @@ pub(super) fn filled(
     names: &block::Names,
 ) -> Vec<Value> {
     let Sheet { page, .. } = sheet;
-    if frame.fragments.is_empty() && overlay.is_empty() {
+    if frame.fragments.is_empty() && overlay.is_empty() && holder.source.is_none() {
         return vec![];
     }
     let Holder { name, number, index, source, first, back } = holder;
@@ -283,7 +286,7 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
     let axes = sheet.axes;
     let mut out: Vec<Record> = vec![];
     let written = |key: &str| {
-        let block = sheet.book.block(frame.fence?)?;
+        let block = sheet.book.block(frame.panel.as_ref().and_then(|p| p.fence).or(frame.fence)?)?;
         let value = block.attrs.get(key)?;
         Some((value, sheet.book.frame_attribute(sheet.page.index, &frame.name, key)?))
     };
@@ -341,6 +344,9 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
             for (row, text) in title.0["lines"].as_array_mut().into_iter().flatten().zip(words) {
                 row["text"] = text.into();
                 row["xOffset"] = 0.into();
+            }
+            if panel.repeated {
+                title.set("artifact", true);
             }
             out.push(title);
         }

@@ -1,0 +1,338 @@
+//! The title, the label and the marks of a frame, over the text that it is
+//! given, and the width of what a story takes with it to another frame.
+use postext_engine::{
+    CONFIG_VERSION, Chapter, Document, Edit, Engine, FontDescriptor, HeldTree, OpenOptions, Snapshot,
+};
+use serde_json::{Value, json};
+
+const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
+const LONG: &str = "Hills and runs for many miles through a dry valley before it meets the sea at a wide mouth where \
+    boats wait for the evening tide the river rises in the hills.";
+
+fn px(n: f64) -> Value {
+    json!({"value":n,"unit":"px"})
+}
+fn at(y: f64) -> Value {
+    json!({"anchor":{"to":"trim","edge":"top-left"},"offset":{"x":px(50.),"y":px(y)}})
+}
+fn engine() -> Engine {
+    let mut engine = Engine::new();
+    for (weight, file) in [(400, "EBGaramond-400.ttf"), (700, "EBGaramond-700.ttf")] {
+        let bytes = std::fs::read(format!("{FONTS}{file}")).unwrap();
+        engine.register_font(FontDescriptor::new("EB Garamond").style(weight, false), bytes).unwrap();
+    }
+    engine.register_font("Open Sans", std::fs::read(format!("{FONTS}OpenSans-400.ttf")).unwrap()).unwrap();
+    engine
+}
+/// A page with a story in the frame `a`, and a page `late` whose frame `z`
+/// can take the rest. A body can begin with a line of attributes.
+fn text(body: &str) -> String {
+    let (attrs, body) = body.split_once('\n').filter(|(line, _)| line.starts_with("title=")).unwrap_or(("", body));
+    format!(
+        "::::page{{template=p}}\n:::frame{{slot=a {attrs}}}\n{body}\n:::\n::::\n\nBetween.\n\n\
+         ::::page{{template=q id=late}}\n::::\n"
+    )
+}
+fn document(body: &str, frames: Value, last: Value) -> Document {
+    let edge = || json!({"top":px(10.),"bottom":px(10.),"left":px(10.),"right":px(10.)});
+    let look = |id: &str, more: Value| {
+        let mut style = json!({"id":id,"padding":edge(),"body":{"fontSize":px(32.),"lineHeight":px(40.)}});
+        style.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        style
+    };
+    let config = json!({
+        "page":{"sizePreset":"custom","width":px(1200.),"height":px(1700.),"dpi":96},
+        "pageTemplates":[{"id":"p","frames":frames},{"id":"q","frames":[last]}],"layout":{"layoutType":"single"},
+        "codeStyle":{"fontFamily":"Open Sans","fontWeight":400,"fontSize":px(20.)},
+        "calloutStyles":[look("plain", json!({})), look("open", json!({"keepTogether":false})),
+            look("head", json!({"title":"Speech"})), look("again", json!({"title":"Speech","repeatTitle":true})),
+            look("marked", json!({"title":"Speech","continuesMarkerEnabled":true}))],
+        "headings":{"fontFamily":"EB Garamond"},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32.),"lineHeight":px(40.),
+        "hyphenation":{"enabled":false},"firstLineIndent":px(0.),"textAlign":"left"}
+    });
+    let svg = |n: usize| json!({"fileId":format!("{n}.svg"),"width":2000,"height":1000,"viewBox":"0 0 2000 1000"});
+    let cells = json!([[{"text":"One"},{"text":"Two"}],[{"text":"Three"},{"text":"Four"}]]);
+    let manifest = json!({"id":"titles","name":"Titles","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "config":config,"chapters":[{"file":"one.md","title":"One"}],
+        "resources":[{"id":"art","kind":"svg","typeId":"figure","altText":"Art","svg":svg(1)},
+            {"id":"grid","kind":"table","typeId":"table","table":{"headerRows":1,"rows":cells}}]});
+    let files =
+        [("1.svg".into(), b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1000'/>".to_vec().into())];
+    OpenOptions::default()
+        .from_parts(manifest, vec![Chapter::new("one.md", "One", text(body))], files.into_iter().collect())
+        .unwrap()
+}
+fn compose(body: &str, frames: Value, last: Value) -> Value {
+    engine().compose(&document(body, frames, last)).unwrap().document_tree()
+}
+/// The frame `a` with these settings, and one that follows it on the page.
+fn pair(first: Value, second: Value) -> Value {
+    let whole = |name: &str, y: f64, more: Value| {
+        let mut frame = json!({"name":name,"placement":at(y),"width":px(500.),"height":px(300.)});
+        frame.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        frame
+    };
+    json!([whole("a", 50., first), whole("b", 900., second)])
+}
+fn receiver(width: f64, style: Value) -> Value {
+    json!({"name":"z","placement":at(50.),"width":px(width),"height":px(1500.),"flow":true,"style":style})
+}
+fn frame<'a>(tree: &'a Value, page: usize, name: &str) -> &'a Value {
+    let frames = tree["pages"][page]["composed"]["frames"].as_array().unwrap();
+    frames.iter().find(|f| f["name"] == name).unwrap()
+}
+/// The blocks of a frame: its box, when it has one, and what stands in it.
+fn held<'a>(tree: &'a Value, page: usize, name: &str) -> Vec<&'a Value> {
+    let ids = frame(tree, page, name)["blockIds"].as_array().unwrap();
+    let blocks = tree["pages"][page]["floats"].as_array();
+    ids.iter().map(|id| blocks.unwrap().iter().find(|b| b["id"] == *id).unwrap()).collect()
+}
+/// The words that the box of a frame prints, from the top.
+fn printed(tree: &Value, page: usize, name: &str) -> Vec<String> {
+    let blocks = held(tree, page, name);
+    let Some(own) = blocks.first() else { return vec![] };
+    let words = own["designOverlay"]["blocks"].as_array().unwrap().iter().filter(|b| b["kind"] == "text");
+    words.map(|b| b["lines"][0]["text"].as_str().unwrap().to_string()).collect()
+}
+fn number(v: &Value) -> f64 {
+    v.as_f64().unwrap()
+}
+
+#[test]
+fn a_frame_without_ink_goes_from_the_first_to_the_last_thing_that_it_holds() {
+    let bodies = [
+        ":::space{lines=1}\n\n:::space{lines=2}",
+        ":::columnbreak\n\n* * *\n\n:::numbering{format=lower-roman}",
+        "* * *\n\n:::pagebreak",
+    ];
+    for body in bodies {
+        let around = [body.to_string(), format!(":::toc\n\n{body}"), format!("{body}\n\n:::toc")];
+        for whole in around {
+            let tree = compose(&whole, pair(json!({}), json!({})), receiver(500., Value::Null));
+            let from = text(&whole).find(body).unwrap();
+            let own = frame(&tree, 0, "a");
+            assert_eq!(own["sourceStart"], from, "{whole}");
+            assert_eq!(own["sourceEnd"], from + body.len(), "{whole}");
+            // It has a box, in which nothing is drawn.
+            assert_eq!(own["blockIds"], json!(["cp0:a"]), "{whole}");
+        }
+    }
+}
+
+#[test]
+fn what_goes_on_in_a_frame_of_another_width_takes_that_width() {
+    let pieces = [
+        ("::resource{id=\"art\"}".to_string(), "resource"),
+        ("::resource{id=\"grid\"}".to_string(), "resource"),
+        (format!(":::callout{{type=\"plain\"}}\n{LONG}\n:::"), "callout"),
+        ("```js\nlet one = 1;\n```".to_string(), "callout"),
+        ("$$\nx^2\n$$".to_string(), "mathDisplay"),
+        (LONG.to_string(), "paragraph"),
+    ];
+    let ways = [
+        (json!({"overflow":{"continueIn":"page:late"}}), 2, "z"),
+        (json!({"overflow":{"continueIn":"page:late#z"}}), 2, "z"),
+        (json!({"overflow":{"continueIn":"template:q"}}), 1, "z"),
+        (json!({"next":"b"}), 0, "b"),
+    ];
+    // The size of a piece and the words and width of each of its lines.
+    let set = |tree: &Value, page: usize, name: &str, kind: &str| {
+        let last = held(tree, page, name).into_iter().rev().find(|b| b["type"] == kind).unwrap().clone();
+        let lines = last["lines"].as_array().into_iter().flatten();
+        let lines: Vec<_> = lines.map(|l| (l["text"].clone(), number(&l["bbox"]["width"]).round())).collect();
+        (number(&last["bbox"]["width"]), number(&last["bbox"]["height"]).round(), lines)
+    };
+    for (body, kind) in &pieces {
+        let wide = json!([pair(json!({"width":px(800.),"height":px(600.)}), json!({}))[0]]);
+        let alone = set(&compose(body, wide, receiver(800., Value::Null)), 0, "a", kind);
+        assert_eq!(alone.0, 800., "{body}");
+        for (first, page, name) in &ways {
+            // The frame holds words, or is too low for anything.
+            for (before, height) in [(format!("{LONG}\n\n:::columnbreak\n\n"), 300.), (String::new(), 10.)] {
+                let mut frames = pair(first.clone(), json!({"width":px(800.),"height":px(600.)}));
+                frames[0]["height"] = px(height);
+                let tree = compose(&format!("{before}{body}"), frames, receiver(800., Value::Null));
+                assert_eq!(set(&tree, *page, name, kind), alone, "{height} {first} {body}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_box_that_goes_on_in_a_named_page_can_be_divided_there() {
+    let body = format!("Word.\n\n:::columnbreak\n\n:::callout{{type=\"open\"}}\n{}\n:::", format!("{LONG} ").repeat(6));
+    let mut last = receiver(700., json!("head"));
+    last["height"] = px(400.);
+    let tree = compose(&body, pair(json!({"overflow":{"continueIn":"page:late"}}), json!({})), last);
+    let parts: Vec<_> = (2..4).map(|page| held(&tree, page, "z")).collect();
+    let id = |n: usize| parts[n][1]["id"].as_str().unwrap();
+    assert_eq!((parts[0][1]["type"].as_str(), parts[1][1]["type"].as_str()), (Some("callout"), Some("callout")));
+    assert!(id(0) != id(1) && parts.iter().all(|p| number(&p[1]["bbox"]["width"]) == 680.));
+    assert_eq!(number(&frame(&tree, 2, "z")["overflowPx"]), 0.);
+}
+
+#[test]
+fn an_edit_on_either_page_keeps_the_width_of_the_frame_that_receives() {
+    let body = format!(
+        "{LONG}\n\n:::columnbreak\n\nSecond words.\n\n::resource{{id=\"art\"}}\n\n::resource{{id=\"grid\"}}\n\n\
+         :::callout{{type=\"plain\"}}\n{LONG}\n:::\n\n```js\nlet one = 1;\n```\n\n$$\nx^2\n$$"
+    );
+    for way in ["page:late", "page:late#z", "template:q", "next-page"] {
+        let frames = pair(json!({"style":"again","overflow":{"continueIn":way,"fromMark":"From {page}"}}), json!({}));
+        let engine = engine();
+        let mut session = engine.session(document(&body, frames, receiver(800., json!("again")))).unwrap();
+        let mut view: Snapshot = session.compose().unwrap();
+        let mut source = text(&body);
+        for (word, put) in [("Hills", "The hills"), ("Second", "Then more second"), ("Between", "In between")] {
+            let from = source.find(word).unwrap();
+            source.replace_range(from..from + word.len(), put);
+            view = session.edit(Edit::new(&view, 0, from..from + word.len(), put)).unwrap().snapshot;
+            let clean = engine.compose(view.document()).unwrap();
+            assert_eq!(view.document_tree(), clean.document_tree(), "{way} {word}");
+        }
+    }
+}
+
+#[test]
+fn an_edit_on_another_page_keeps_the_notice_of_a_divided_word_in_a_mark() {
+    let down = json!({"writingMode":"vertical-rl","overflow":{"continueIn":"page:late","fromMark":"From {page}"}});
+    let frames = pair(down, json!({}));
+    let mut last = receiver(700., Value::Null);
+    last["height"] = px(60.);
+    last["writingMode"] = json!("vertical-rl");
+    let engine = engine();
+    let body = [LONG; 6].join("\n\n");
+    let mut session = engine.session(document(&body, frames, last)).unwrap();
+    let view: Snapshot = session.compose().unwrap();
+    let mut reader = HeldTree::new(&view);
+    let told = |tree: &Value| {
+        let all = tree["contentWarnings"].as_array().unwrap().iter();
+        all.filter(|w| w["kind"] == "wordDividedByCharacter").cloned().collect::<Vec<_>>()
+    };
+    assert!(!told(&view.document_tree()).is_empty());
+    let from = text(&body).find("Hills").unwrap();
+    let edited = session.edit(Edit::new(&view, 0, from..from, "x ")).unwrap();
+    reader.edited(&edited);
+    let whole = edited.snapshot.document_tree();
+    assert_eq!(told(&reader.update(&edited.snapshot)), told(&whole));
+}
+
+#[test]
+fn the_title_stands_over_the_first_piece_wherever_it_is_placed() {
+    let art = "::resource{id=\"art\"}";
+    let low = |more: Value| {
+        let mut frame = json!({"height":px(100.),"style":"head"});
+        frame.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        frame
+    };
+    let ways = [
+        (low(json!({"next":"b"})), json!({"height":px(500.),"style":"head"}), 0, "b"),
+        (low(json!({"overflow":{"continueIn":"page:late"}})), json!({}), 2, "z"),
+        (low(json!({"overflow":{"continueIn":"template:q"}})), json!({}), 1, "z"),
+    ];
+    for (first, second, page, name) in ways {
+        let tree = compose(art, pair(first.clone(), second), receiver(500., json!("head")));
+        // The first frame takes nothing, and has no box.
+        assert_eq!(frame(&tree, 0, "a")["blockIds"], json!([]), "{first}");
+        assert_eq!(frame(&tree, 0, "a")["sourceStart"], Value::Null, "{first}");
+        assert_eq!(printed(&tree, page, name), ["Speech"], "{first}");
+    }
+    // After the first piece only a style that asks for it prints it again.
+    for (style, title) in [("head", vec!["From 1"]), ("again", vec!["Speech (cont.)", "From 1"])] {
+        let first = json!({"style":style,"overflow":{"continueIn":"page:late","fromMark":"From {page}"}});
+        let tree = compose(&LONG.repeat(4), pair(first, json!({})), receiver(500., json!(style)));
+        assert_eq!(printed(&tree, 0, "a"), ["Speech", "Continued"]);
+        assert_eq!(printed(&tree, 2, "z"), title);
+    }
+}
+
+#[test]
+fn the_title_of_the_fence_is_told_where_it_is_printed() {
+    let frames = pair(json!({"height":px(100.),"overflow":{"continueIn":"page:late"}}), json!({}));
+    let body = "title=\"Own words\"\n::resource{id=\"art\"}";
+    let from = text(body).find("Own words").unwrap();
+    let tree = compose(body, frames, receiver(500., json!("head")));
+    let blocks = held(&tree, 2, "z");
+    let words = blocks[0]["designOverlay"]["blocks"].as_array().unwrap();
+    let title = words.iter().find(|b| b["kind"] == "text").unwrap();
+    assert_eq!(title["lines"][0]["text"], "Own words");
+    assert_eq!((&title["sourceStart"], &title["sourceEnd"]), (&json!(from), &json!(from + 9)));
+}
+
+#[test]
+fn room_at_the_head_stays_under_a_title() {
+    let top = |body: &str, style: Value| {
+        let tree = compose(body, pair(json!({"style":style}), json!({})), receiver(500., Value::Null));
+        number(&held(&tree, 0, "a")[1]["bbox"]["y"])
+    };
+    for (room, depth) in [(":::space{lines=2}", 80.), ("* * *", 40.)] {
+        let body = format!("{room}\n\nWords.");
+        assert_eq!(top(&body, json!("head")) - top("Words.", json!("head")), depth);
+        assert_eq!(top(&body, json!("plain")), top("Words.", json!("plain")));
+    }
+}
+
+#[test]
+fn a_frame_with_a_height_of_its_content_counts_its_title_and_its_marks() {
+    let height = |body: &str, more: Value| {
+        let mut first = json!({"height":"auto","style":"head"});
+        first.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        number(&frame(&compose(body, pair(first, json!({})), receiver(500., json!("head"))), 0, "a")["rect"]["height"])
+    };
+    // The gap under the title stands only over something with ink.
+    let (one, gap) = (height("Words.", json!({})), 16.);
+    let title = one - 40. - gap - 20.;
+    assert!(title > 0.);
+    assert!((height(":::space{lines=1}", json!({})) - (20. + title + 40.)).abs() < 1e-6);
+    // The mark stands under a piece that the author ends.
+    let sent = json!({"overflow":{"continueIn":"page:late"}});
+    let cut = "Words.\n\n:::columnbreak\n\nMore words.";
+    assert!((height(cut, sent.clone()) - (one + 40.)).abs() < 1e-6);
+    let linked = |style: &str| json!({"next":"b","style":style});
+    assert!((height(cut, linked("head")) - one).abs() < 1e-6);
+    assert!((height(cut, linked("marked")) - (one + 40.)).abs() < 1e-6);
+    // A break with nothing after it sends nothing.
+    assert!((height("Words.\n\n:::columnbreak", sent) - one).abs() < 1e-6);
+}
+
+#[test]
+fn a_style_with_a_mark_prints_it_between_linked_frames() {
+    for (style, words) in [("head", vec!["Speech"]), ("marked", vec!["Speech", "Continued"])] {
+        let tree = compose(
+            &LONG.repeat(3),
+            pair(json!({"style":style,"next":"b"}), json!({"style":style,"height":px(700.)})),
+            receiver(500., Value::Null),
+        );
+        assert_eq!(printed(&tree, 0, "a"), words);
+        assert_eq!(printed(&tree, 0, "b"), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn a_story_goes_on_before_its_text_gets_smaller() {
+    let first = json!({"height":"auto","maxHeight":px(300.),"next":"b"});
+    let second = json!({"height":px(200.),"overflow":{"continueIn":"page:late"}});
+    let tree = compose(&LONG.repeat(5), pair(first, second), receiver(500., Value::Null));
+    for (page, name) in [(0, "a"), (0, "b"), (2, "z")] {
+        assert_eq!(number(&frame(&tree, page, name)["scale"]), 1.);
+        assert!(!held(&tree, page, name).is_empty());
+    }
+}
+
+#[test]
+fn a_frame_with_a_height_of_its_content_sends_on_what_follows_each_break() {
+    let body = ["One.", "Two.", "::resource{id=\"art\"}", "Four."].join("\n\n:::columnbreak\n\n");
+    for (way, first) in [("page:late", 2), ("template:q", 1)] {
+        for style in [Value::Null, json!("head"), json!("again")] {
+            let mut last = receiver(500., style.clone());
+            last["height"] = json!("auto");
+            let tree = compose(&body, pair(json!({"overflow":{"continueIn":way}}), json!({})), last);
+            for page in first..first + 3 {
+                assert_eq!(number(&frame(&tree, page, "z")["overflowPx"]), 0., "{way} {style} {page}");
+                let pieces = held(&tree, page, "z").iter().filter(|b| b["type"] != "callout").count();
+                assert_eq!(pieces, 1, "{way} {style} {page}");
+            }
+        }
+    }
+}

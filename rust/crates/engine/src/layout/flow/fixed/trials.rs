@@ -7,8 +7,9 @@ use serde_json::Value;
 pub(in crate::layout) struct Trials<'a, 'b> {
     pub(super) plan: &'a super::Plan<'a>,
     pub(super) originals: Option<super::pictures::Originals>,
-    /// The page as it was read, when it holds more than text.
-    pub(super) sheet: Option<Box<Prepared>>,
+    /// The page as it was read, when it holds more than text, and those that
+    /// sent it a story that does.
+    pub(super) sheets: Vec<std::sync::Arc<Prepared>>,
     pub(super) routes: &'a mut super::Routes,
     pub(super) outgoing: Vec<super::routes::Delivery>,
     /// The frame that a story goes on in.
@@ -25,7 +26,7 @@ impl<'a, 'b> Trials<'a, 'b> {
         worker: &'a mut Composer,
         stats: &'a mut Statistics,
     ) -> Self {
-        Self { plan, routes, originals: None, sheet: None, outgoing: vec![], facing: None, work, worker, stats }
+        Self { plan, routes, originals: None, sheets: vec![], outgoing: vec![], facing: None, work, worker, stats }
     }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
@@ -314,7 +315,7 @@ impl Trials<'_, '_> {
                 if let Some(s) = owner {
                     fitter.enlarge(format, (k, start, top), &mut stories[s], sizing);
                 }
-                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self, job)? {
+                if sizing.turn.is_none() || self.send_on(input, k, stories, sizing, boxes, job)? {
                     continue;
                 }
                 can_continue = false;
@@ -328,6 +329,30 @@ impl Trials<'_, '_> {
                     lacks = sizing.short(input, k, boxes);
                 }
             }
+            // A story that stays has all the room that its pictures can leave.
+            if lacks
+                && !can_continue
+                && mode.vertical()
+                && let Some(s) = owner
+            {
+                let whole = format.limited(r, input.area(), format.scale, sizing.heights[k]) - top;
+                let room = super::upright::Room {
+                    whole,
+                    mark: top,
+                    foot: 0.,
+                    goes: false,
+                    deeper: false,
+                    fresh: false,
+                    search: false,
+                };
+                self.stand(&mut stories[s], start, (format, format.measure, format.scale), room, job)?;
+                let height = super::fit::tail_height(&stories[s], format, start, format.scale) + top * format.scale;
+                if (height - sizing.heights[k]).abs() > 1e-8 {
+                    sizing.heights[k] = height;
+                    *boxes = sizing.resolve(input, em);
+                    lacks = sizing.short(input, k, boxes);
+                }
+            }
             let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let shrink = fit["shrinkText"] != false && budget > 0 && self.shrinks(story, start.item);
             let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
@@ -337,7 +362,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self, job)?;
+                    self.send_on(input, k, stories, sizing, boxes, job)?;
                 }
                 continue;
             }
@@ -354,7 +379,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self, job)?;
+                    self.send_on(input, k, stories, sizing, boxes, job)?;
                 }
                 continue;
             }
@@ -373,6 +398,8 @@ impl Trials<'_, '_> {
                 || responsive && (f["height"] == "auto" || moving_rows || !sizing.redistribute.is_empty());
             loop {
                 let scale = candidates[index];
+                // The story can come from a frame of another depth.
+                self.facing = Some(format.facing(scale));
                 let mut candidate = if start == super::fit::Cursor::default() {
                     self.try_width(story, measure(scale), job)?
                 } else {
@@ -380,8 +407,19 @@ impl Trials<'_, '_> {
                     self.reflow(&mut next, start, measure(scale), job)?;
                     next
                 };
-                let area = input.page.writing.depth(input.page.content_area(input.at));
-                self.stand(&mut candidate, start, (format, measure(scale), scale), (area, false), job)?;
+                self.facing = None;
+                let title = format.rewrap_title(measure(scale), self)?;
+                let left = format.limited(r, input.area(), scale, base) - top - format.title_change(&title);
+                let room = super::upright::Room {
+                    whole: left,
+                    mark: top,
+                    foot: 0.,
+                    goes: false,
+                    deeper: false,
+                    fresh: false,
+                    search: false,
+                };
+                self.stand(&mut candidate, start, (format, measure(scale), scale), room, job)?;
                 // The pictures keep the size on the page that they already have.
                 if let Some(&(by, _)) = sizing.pictures.get(&k) {
                     let items = &mut candidate[start.item..];
@@ -393,7 +431,6 @@ impl Trials<'_, '_> {
                 budget -= 1;
                 // Scaling changes both the measured story and how far
                 // siblings may move. Re-solve only when this can matter.
-                let title = format.rewrap_title(measure(scale), self)?;
                 let natural = super::fit::tail_height(&candidate, format, start, scale)
                     + top * scale
                     + format.title_change(&title) * scale;
@@ -462,7 +499,7 @@ impl Trials<'_, '_> {
                     if let Some(s) = owner {
                         fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
                     }
-                    sizing.forward(input, k, stories, boxes, self, job)?;
+                    self.send_on(input, k, stories, sizing, boxes, job)?;
                 }
             }
         }
@@ -472,6 +509,66 @@ impl Trials<'_, '_> {
         self.originals = fitter.originals;
         boxes.drawn = sizing.draw(input, em, boxes);
         Ok(())
+    }
+    /// Measures the marks under the frames whose stories go on, so that a
+    /// frame with a height of its content has room for its own.
+    pub(super) fn sends(&mut self, input: &mut Prepared, styles: &Styles) -> Result<()> {
+        (0..input.formats.len()).try_for_each(|k| self.send(input, styles, k))
+    }
+    /// Measures the mark of one frame, which can go on by its own rule or by
+    /// that of the story that it receives.
+    pub(super) fn send(&mut self, input: &mut Prepared, styles: &Styles, k: usize) -> Result<()> {
+        let design = input.plan.template.clone();
+        let (f, format) = (&design.frames()[k], &input.formats[k]);
+        if f["height"] != "auto" {
+            return Ok(());
+        }
+        let mark = if !f["next"].is_null() {
+            self.chained(styles, format, f)?
+        } else if format.onward || super::fit::off_page(&input.source, f) {
+            self.mark(styles, format, f, false, input.at + 2, None)?
+        } else {
+            None
+        };
+        input.formats[k].sends = mark.map_or(0., |mark| mark.paragraph.depth);
+        Ok(())
+    }
+    /// The title of a frame in the lines that it has where the text of a
+    /// linked story is set at another size.
+    pub(super) fn retitled<'f>(
+        &mut self,
+        mut format: std::borrow::Cow<'f, Format>,
+        measure: f64,
+    ) -> Result<std::borrow::Cow<'f, Format>> {
+        let title = format.rewrap_title(measure, self)?;
+        if title.is_some() {
+            format.to_mut().apply_title(title);
+        }
+        Ok(format)
+    }
+    /// A mark in the lines of a frame with text of another size.
+    pub(super) fn resized(
+        &mut self,
+        mark: Option<super::marks::Mark>,
+        format: &Format,
+        measure: f64,
+    ) -> Result<Option<super::marks::Mark>> {
+        mark.map(|mark| mark.resized(self.worker, format.spread(measure))).transpose()
+    }
+    /// The mark under a piece that goes on in the next frame of its chain,
+    /// when the style of the frame asks for one.
+    pub(super) fn chained(
+        &mut self,
+        styles: &Styles,
+        format: &Format,
+        frame: &Value,
+    ) -> Result<Option<super::marks::Mark>> {
+        let list = styles.settings["calloutStyles"].as_array();
+        let style = list.and_then(|list| list.iter().find(|it| it["id"] == frame["style"]));
+        if style.is_none_or(|style| style["continuesMarkerEnabled"] != true) {
+            return Ok(None);
+        }
+        self.mark(styles, format, &serde_json::json!({"style": frame["style"]}), false, 0, None)
     }
     pub(super) fn mark(
         &mut self,
@@ -544,7 +641,6 @@ impl Trials<'_, '_> {
         if !same_width {
             self.remake(items, cursor, width, job)?;
         }
-        let stands = self.facing.filter(|_| !same_width).and_then(|f| Some((f.room?, f.goes)));
         for i in cursor.item..items.len() {
             job.cancel.check()?;
             let area = items.get(i + 1).is_some_and(Item::written);
@@ -608,9 +704,6 @@ impl Trials<'_, '_> {
             }
             tail(self.worker, record, &item.style, paragraph, cut, &Measures::uniform(&width))?;
             self.stats.measured += 1;
-        }
-        if let Some(room) = stands {
-            self.stand_in(items, cursor, width, room, job)?;
         }
         Ok(())
     }

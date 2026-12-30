@@ -190,6 +190,14 @@ pub(super) struct Frame {
     designed: bool,
 }
 
+/// The title of a box where the box goes on.
+pub(super) fn repeated(title: &str, cfg: &Value, styles: &crate::Styles) -> String {
+    let usual = || crate::project::continued(&styles.settings, &styles.body.text.language).1;
+    let suffix = cfg["continuedSuffix"].as_str().unwrap_or_else(usual).trim();
+    let close = suffix.is_empty() || suffix.chars().next().is_some_and(crate::markup::part::wide);
+    format!("{title}{}{suffix}", if close { "" } else { " " })
+}
+
 impl Frame {
     /// What the box holds, in its order.
     pub fn items(&self) -> impl Iterator<Item = &super::Item> {
@@ -439,16 +447,7 @@ impl Scope {
         };
         let mut first = header(title)?;
         let next = if cfg["repeatTitle"] == true && !title.trim().is_empty() {
-            let suffix = cfg["continuedSuffix"]
-                .as_str()
-                .unwrap_or_else(|| crate::project::continued(&plan.styles.settings, &plan.styles.body.text.language).1)
-                .trim();
-            let gap = if suffix.is_empty() || suffix.chars().next().is_some_and(crate::markup::part::wide) {
-                ""
-            } else {
-                " "
-            };
-            header(&format!("{title}{gap}{suffix}"))?
+            header(&repeated(title, &cfg, plan.styles))?
         } else {
             Header::default()
         };
@@ -749,6 +748,10 @@ impl Frame {
                     }
                     (Content::Text { paragraph: a, .. }, Content::Text { paragraph: b, .. }) => {
                         let mut item = old.item.clone();
+                        // Its rest stands as the lines of the next frame do.
+                        if item.style.writing != new.item.style.writing {
+                            Arc::make_mut(&mut item.style).writing = new.item.style.writing;
+                        }
                         let set = match recoded(a, b, line) {
                             Some(set) => Some(set),
                             None => text(&item, line, measure)?,

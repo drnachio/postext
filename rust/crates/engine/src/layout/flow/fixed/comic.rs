@@ -366,7 +366,7 @@ impl Prepared {
             let mut page = self.again(self.plan.template.clone(), self.formats.clone());
             page.source.blocks = first - 1..self.source.blocks.end + 1;
             page.owners.insert(0, None);
-            trials.sheet = Some(Box::new(page));
+            trials.sheets.push(Arc::new(page));
         }
         self.settle(&geometry, &stories, job, &mut trials)?;
         let sheet = self.lay(&geometry, &mut stories, diagnostics, job, &mut trials)?;

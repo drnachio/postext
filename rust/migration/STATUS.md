@@ -193,6 +193,7 @@ mention a difference in passing may be missing here. Before the default changes,
 | Closing bands, parts and vertical pages in small documents: a closing cut is raised again, no title is cut from its text, and a box does not run off a vertical page | [452](DECISIONS.md#452-closing-bands-parts-hidden-titles-and-vertical-pages-follow-the-page-rules-of-1x) |
 | Whole books: no column left empty when a figure moves after a page-wide box | [453](DECISIONS.md#453-whole-books-follow-1x-in-the-limits-of-their-trials-and-in-what-crosses-the-side-column) |
 | Content in frames: right-to-left and vertical frames, code that keeps its words, overflowing text that is printed | [454](DECISIONS.md#454-a-frame-of-a-composed-page-treats-each-kind-of-content-as-a-box-does) |
+| Frames that end, are sized and tell what they hold as in 1.x | [479](DECISIONS.md#479-frames-end-and-tell-what-they-hold-as-in-1x) |
 | Holes: text keeps clear of them on mirrored, right-to-left and vertical pages | [455](DECISIONS.md#455-text-keeps-clear-of-holes-in-every-direction-and-wrap-gives-the-notices-of-1x) |
 | Public chapters: the closing cut that 1.x loses, round dots, measured bold words, breaks in Thai and edges of highlights | [456](DECISIONS.md#456-closing-pages-and-what-the-trees-of-the-public-chapters-record) |
 | Frames that end after a group of columns, and notes on the page of a part | [457](DECISIONS.md#457-empty-chapters-parts-listings-tables-and-groups-of-columns-are-divided-as-in-1x) |

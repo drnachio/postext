@@ -5,6 +5,7 @@ use super::{
     super::{
         Format, Prepared, Trials,
         groups::{Boxes, Sizing},
+        upright::Room,
     },
     BoxContent, Cursor, EPS, Item, Job, columns,
 };
@@ -224,6 +225,11 @@ pub(super) fn follow(
             continue;
         }
         followed = true;
+        // A story that can go on to another page does so before its text gets
+        // smaller.
+        let goes = trials.plan.max_continuations > 0
+            && f["fit"]["preferContinue"] != false
+            && super::off_page(&input.source, f);
         // The lines of these trials are not those of the page.
         let mut story = story.clone();
         let mut measured = Window::new(&story, input.formats[chain[0]].measure, true, false);
@@ -234,29 +240,63 @@ pub(super) fn follow(
             let mut at = Cursor::default();
             let mut lacks = 0.;
             for (p, &k) in chain.iter().enumerate() {
-                let format = &input.formats[k];
+                let mut face = super::opened(&input.formats[k], &story, at, p == 0);
+                if let Some(scale) = search.scale() {
+                    let measure = face.body.writing.measure(face.column_at(boxes.rects[k], 0, scale));
+                    face = trials.retitled(face, measure.max(1.))?;
+                }
+                let format = &*face;
+                if at == Cursor::default() {
+                    super::lead(&mut story, format.keeps_lead());
+                }
                 let mode = format.body.writing;
                 let scale = search.scale().unwrap_or(format.scale);
-                let measure = match search.scale() {
-                    Some(_) => mode.measure(format.column_at(boxes.rects[k], 0, scale)).max(1.),
-                    None => format.measure,
-                };
+                if format.turned {
+                    let height = trials.turned(input, &story, at, (format, boxes.rects[k], scale), None, job)?;
+                    sizing.turned.insert(k, height);
+                    *boxes = sizing.resolve(input, em);
+                }
+                let measure = format.own_measure(boxes.rects[k], scale, search.scale().is_some());
                 measured.face(mode);
-                trials.facing = Some(format.facing(scale, k != last));
+                trials.facing = Some(format.facing(scale));
                 measured.ensure(&mut story, at, measure, None, |items, from| {
                     trials.resize(items, from, measure, (search.pictures(), input.page.mirrored_flow), job)
                 })?;
-                if auto(k) || p > 0 && sizing.grown.contains_key(&k) {
-                    let height = if at.item < story.len() { super::tail_height(&story, format, at, scale) } else { 0. };
-                    if (sizing.heights[k] - height).abs() > 1e-8 {
-                        sizing.heights[k] = height;
-                        *boxes = sizing.resolve(input, em);
+                let whole = format.left(boxes.rects[k], input.area(), scale);
+                let deeper = k != last && trials.deeper(input, k, false, job)?;
+                let fresh = p > 0 || search.scale().is_some();
+                let room = Room { whole, mark: 0., foot: 0., goes: k != last, deeper, fresh, search: false };
+                trials.stand(&mut story, at, (format, measure, scale), room, job)?;
+                // Its text can end past the place of the frame. What stands
+                // upright then has the room of its box.
+                for held in [false, true] {
+                    if held
+                        && !trials.stand_held(&mut story, at, (format, measure, scale), (boxes.rects[k], room), job)?
+                    {
+                        break;
+                    }
+                    if auto(k) || p > 0 && sizing.grown.contains_key(&k) {
+                        let boxed = at.item < story.len() || format.panel.is_some();
+                        let height = if boxed { super::tail_height(&story, format, at, scale) } else { 0. };
+                        if (sizing.heights[k] - height).abs() > 1e-8 {
+                            sizing.heights[k] = height;
+                            *boxes = sizing.resolve(input, em);
+                        }
                     }
                 }
                 let room = mode.depth(format.column_at(boxes.rects[k], 0, scale));
                 let mut content = BoxContent::default();
                 let settings = &geometry.styles.settings;
+                let start = at;
                 content.place(measured.story(&story), &mut at, format, room, k == last, settings);
+                if k != last && at.item < story.len() {
+                    let mark = trials.chained(geometry.styles, format, &design.frames()[k])?;
+                    let depth = trials.resized(mark, format, measure)?.map_or(0., |mark| mark.paragraph.depth);
+                    if depth > 0. && content.used() + depth > room + EPS {
+                        at = start;
+                        content.place(measured.story(&story), &mut at, format, room - depth, false, settings);
+                    }
+                }
                 if k == last {
                     lacks = (content.used() - room).max(0.) * scale;
                 }
@@ -265,7 +305,7 @@ pub(super) fn follow(
                 sizing.grown.insert(last, h.max(px(&f["minHeight"])));
                 continue;
             }
-            if !search.retry(trials, &story, &f["fit"], lacks) {
+            if goes || !search.retry(trials, &story, &f["fit"], lacks) {
                 break;
             }
         }

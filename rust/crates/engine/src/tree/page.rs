@@ -181,7 +181,9 @@ pub(super) fn vertical(book: &Snapshot, page: &Page, only: Option<&ComposedFrame
 /// The axis that each family of a vertical page is centred on, in ems.
 fn central_axes(book: &Snapshot, page: &Page, only: Option<&ComposedFrame>) -> BTreeMap<std::sync::Arc<str>, f64> {
     let fonts = book.fonts();
-    let used = flowing(page, only).flat_map(|l| l.line.runs.iter()).map(|r| (r.font, r.figures));
+    // The mark that stands for a formula in its line is not drawn.
+    let drawn = flowing(page, only).flat_map(|l| l.line.runs.iter()).filter(|r| r.equation.is_none());
+    let used = drawn.map(|r| (r.font, r.figures));
     // The face of a text counts too when all its words have others.
     let shown = |&(at, f): &(usize, &Fragment)| {
         f.object.is_none() && !f.hidden && !page.heading_band(at).is_some_and(|b| b.opener)

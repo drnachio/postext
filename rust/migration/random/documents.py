@@ -423,6 +423,47 @@ def frames(c):
     return framed(c, frame, [made[c.pick(*CONTENT)]() for _ in range(c.int(2, 6))])
 
 
+def frame_titles(c):
+    """Frames whose style has a title, stories that go on in a frame of another
+    width, also on a named page, and things without ink one after the other."""
+    made = contents(c)
+    blank = lambda: c.pick('* * *', f':::space{{lines={c.int(1, 3)}}}', ':::columnbreak', ':::pagebreak', ':::numbering{format=lower-roman}')
+    inked = lambda: c.pick(c.par, c.par, *(made[name] for name in (
+        'heading', 'list', 'formula', 'code', 'long code', 'verse', 'figure', 'figure', 'cited figure', 'figure in a box', 'table', 'table',
+        'long table', 'plain table', 'box', 'open box', 'box in a box', 'columns')))()
+    looks = {'card': {}, 'head': {'title': 'Speech'}, 'again': {'title': 'Speech', 'repeatTitle': True}, 'tab': {'title': 'Speech', 'label': {'position': 'top-left'}},
+             'cut': {'title': 'Speech', 'repeatTitle': True, 'continuesMarkerEnabled': True}}
+    look = lambda: c.pick({}, *({'style': name} for name in looks))
+    where = c.pick('page:late', 'page:late', 'page:late#z', 'next', 'next', 'next-page', 'template:q', None)
+    at = lambda x, y: {'anchor': {'to': 'trim', 'edge': 'top-left'}, 'offset': {'x': mm(x), 'y': mm(y)}}
+    first = {'name': 'a', 'placement': at(12, 12), 'width': mm(c.pick(50, 60, 90)), 'height': c.pick(mm(20), mm(35), mm(60), 'auto'), **look()}
+    second = {'name': 'b', 'placement': at(12, 100), 'width': mm(c.pick(45, 60, 80)), 'height': mm(c.pick(25, 55)), **look()}
+    third = {'name': 'z', 'placement': at(12, 12), 'width': mm(c.pick(45, 60, 95)), 'height': c.pick(mm(60), mm(110), 'auto'), 'flow': True, **look()}
+    marks = {'fromMark': 'From {page}'} if c.chance(.4) else {}
+    if where == 'next':
+        first['next'] = 'b'
+        if c.chance(.4):
+            second['overflow'] = {'continueIn': c.pick('next-page', 'page:late'), **marks}
+    elif where:
+        first['overflow'] = {'continueIn': where, **marks}
+    if c.chance(.3):
+        first['fit'] = {'minScale': .6, 'imageMinScale': .4}
+    config = c.sheet(120, 170, 'single', bodyText={'fontFamily': 'EB Garamond'})
+    config['page'].update(margins={s: mm(12) for s in SIDES})
+    config['pageTemplates'] = [{'id': 'p', 'frames': [first, second]}, {'id': 'q', 'frames': [third]}]
+    style = lambda name, **k: {'id': name, 'padding': {s: mm(2) for s in SIDES}, 'background': ink('#eef2f8'), **k}
+    config['calloutStyles'] = [style('plain'), style('open', keepTogether=False), style('inner', background=ink('#ffffff')),
+                               *(style(name, **k) for name, k in looks.items())]
+    blanks = [blank() for _ in range(c.pick(0, 0, 1, 2, 3))]
+    held = [] if c.chance(.15) else [inked() for _ in range(c.int(1, 4))]
+    pieces = [*blanks, *held] if c.chance(.6) else [*held[:1], *blanks, *held[1:]]
+    attrs = c.pick('', '', '', f' title="{c.words(1, 4)}"', f' label="{c.words(1, 2)}"')
+    c.label = f'{where}/{first.get("style", "bare")}'
+    page = lambda template, body, more='': f'::::page{{template="{template}"{more}}}\n{body}\n::::'
+    late = page('q', '', ' id="late"') if c.chance(.7) else page('q', f':::frame{{slot="z"}}\n{c.par(5, 20)}\n:::', ' id="late"')
+    return [page('p', f':::frame{{slot="a"{attrs}}}\n{join(pieces)}:::'), 'Between the pages.', late, 'After the pages.'], config
+
+
 # Decisions 455 and 456: text beside objects and holes, and closing pages.
 
 def beside(c, holes):
@@ -689,7 +730,7 @@ KINDS = {
     'before-part': before_part, 'formulas': formulas, 'closing-tables': closing_tables, 'wide-titles': wide_titles, 'parts': parts,
     'part-text': part_text, 'chapter-notes': chapter_notes, 'vertical': vertical, 'other-sheets': other_sheets, 'listings': listings,
     'long-tables': long_tables, 'exercises': exercises, 'foot-boxes': foot_boxes, 'frame-content': frame_content, 'frames': frames,
-    'frame-stories': frame_stories, 'frame-columns': frame_columns, 'wrap': lambda c: beside(c, False), 'holes': lambda c: beside(c, True),
+    'frame-stories': frame_stories, 'frame-columns': frame_columns, 'frame-titles': frame_titles, 'wrap': lambda c: beside(c, False), 'holes': lambda c: beside(c, True),
     'two-columns': two_columns, 'arabic-marks': arabic_marks,
     'cjk-lines': cjk_lines, 'mixed': mixed, 'books': books, 'settings': settings, 'passages': passages,
     'note-figures': note_figures, 'medley': medley,

@@ -227,6 +227,14 @@ impl Trials<'_, '_> {
             let story = &mut stories[s];
             if carried {
                 self.reflow(story, at, format.measure, job)?;
+                let whole = format.left(layout.rects[k], input.area(), format.scale) - top;
+                let goes = fit::goes_on(input, k);
+                let deeper = goes && self.deeper(input, k, !input.received.contains_key(&s), job)?;
+                let room =
+                    super::upright::Room { whole, mark: top, foot: 0., goes, deeper, fresh: false, search: false };
+                let face = (format, format.measure, format.scale);
+                self.stand(story, at, face, room, job)?;
+                self.stand_held(story, at, face, (layout.rects[k], room), job)?;
             }
             let Some(band) = input.band(k, layout.rects[k], format.scale) else {
                 if !carried {

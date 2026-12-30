@@ -6,10 +6,12 @@ use super::routes::{Delivery, Origin};
 use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design};
 use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
 use crate::{ComposedFrame, style::PageBreak};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 mod backdrop;
+mod blank;
 pub(super) mod columns;
 pub(super) mod continued;
 mod cut;
@@ -18,8 +20,11 @@ mod log;
 mod unread;
 
 pub(super) use crate::layout::galley::EPS;
+pub(in crate::layout::flow) use blank::blank_span;
 pub(super) use linked::Sizes;
 pub(super) use log::Drawn;
+/// What a frame may be short of its text without a message.
+const SLACK: f64 = 0.5;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Cursor {
     pub item: usize,
@@ -62,6 +67,20 @@ struct BoxContent {
     /// The box that goes on in the next frame, as it was before it took the
     /// width of that one.
     cut: Option<Item>,
+    /// Whether its label and its title stand here, and whether it holds
+    /// nothing with ink. None is as the page has it.
+    face: Option<(bool, bool)>,
+    /// Its title in the lines of a story with smaller text.
+    title: Option<crate::Paragraph>,
+    /// Nothing of the story fits, and all of it goes on. No box is drawn.
+    passed: bool,
+}
+/// The frame as it stands for what a story still has to place. `first` is
+/// whether no frame of the chain comes before it.
+fn opened<'a>(format: &'a super::Format, story: &[Item], at: Cursor, first: bool) -> Cow<'a, super::Format> {
+    let rest = story.get(at.item..).unwrap_or_default();
+    let begins = at == Cursor::default() && (first || !rest.is_empty());
+    format.face(begins, !rest.iter().any(|item| count(item) > 0))
 }
 pub(super) fn depth(item: &Item, range: Range<usize>) -> f64 {
     match &item.content {
@@ -119,17 +138,26 @@ pub(super) fn unseen(item: &Item) -> bool {
     matches!(item.content, Content::HeadingAnchor(_))
 }
 /// Room asked for before anything else is dropped, as at the head of a column.
-/// It stays under a title, and in a frame that holds nothing else.
-pub(super) fn lead(story: &mut [Item], titled: bool) {
-    if titled {
-        return;
-    }
+/// It stays under a title, and in a frame that holds nothing else. A story
+/// that moves whole to another frame can have it back there.
+pub(super) fn lead(story: &mut [Item], stays: bool) {
     let first = story.iter().position(|item| count(item) > 0).unwrap_or(0);
     for item in &mut story[..first] {
         if let Content::Control(Control::Skip(px)) = &mut item.content {
-            *px = 0.;
+            if stays {
+                *px += std::mem::take(&mut item.skip);
+            } else {
+                item.skip += std::mem::take(px);
+            }
         }
     }
+}
+/// The room at the head of a story when nothing under it has contents of its
+/// own, as a box without text. The frame then holds nothing else, and the room
+/// that `lead` dropped is still there.
+fn unfilled<'a>(story: &[Item], mut placed: impl Iterator<Item = &'a Item>) -> f64 {
+    let hollow = |item: &Item| matches!(&item.content, Content::Inset(frame) if frame.rows() == 0);
+    if placed.all(hollow) { story.iter().take_while(|item| count(item) == 0).map(|item| item.skip).sum() } else { 0. }
 }
 fn natural(story: &[Item]) -> f64 {
     remaining(story, Cursor::default())
@@ -154,6 +182,9 @@ pub(super) fn remaining(story: &[Item], from: Cursor) -> f64 {
         let offset = if i == from.item { from.line } else { 0 };
         total += depth(item, offset..count(item));
         after = Some(item.style.after);
+    }
+    if after.is_some() && from == Cursor::default() {
+        total += unfilled(story, story.iter().filter(|item| count(item) > 0));
     }
     total
 }
@@ -296,7 +327,8 @@ pub(super) fn parted(story: &[Item], from: Cursor) -> bool {
 }
 pub(super) fn off_page(source: &crate::composed::PageSource, f: &serde_json::Value) -> bool {
     let rule = f["overflow"]["continueIn"].as_str().unwrap_or_default();
-    rule == "next-page" || rule.starts_with("page:") || source.jump(rule).is_some()
+    let sends = |start| rule.starts_with(start);
+    rule == "next-page" || sends("page:") || sends("template:") || source.jump(rule).is_some()
 }
 pub(super) fn turn(r: Rect, angle: f64) -> Transform {
     if angle == 0. {
@@ -317,7 +349,31 @@ fn empty_box(content: &BoxContent) -> bool {
     content.columns.iter().all(|c| c.pieces.is_empty())
 }
 
+/// Whether a frame took nothing and sends its whole story to another page. It
+/// keeps its height when a frame before it holds the story.
+fn emptied(input: &Prepared, boxes: &[BoxContent], k: usize) -> bool {
+    let design = &input.plan.template;
+    boxes[k].passed
+        && boxes[k].to.is_some()
+        && !input.plan.stories.iter().any(|s| {
+            let chain = design.chain(&s.head);
+            chain.contains(&k) && chain.iter().any(|&other| !empty_box(&boxes[other]))
+        })
+}
+
 impl BoxContent {
+    fn faced<'a>(&self, format: &'a super::Format) -> Cow<'a, super::Format> {
+        let mut out = self.face.map_or(Cow::Borrowed(format), |(begins, bare)| format.face(begins, bare));
+        if self.title.is_some() {
+            out.to_mut().apply_title(self.title.clone());
+        }
+        out
+    }
+    /// Whether the frame took a part of the story, from `from` to `at`. Room
+    /// asked for at its head is none, unless the story has nothing else.
+    fn took(&self, story: &[Item], from: Cursor, at: Cursor) -> bool {
+        story.is_empty() || from != at && (!empty_box(self) || from == Cursor::default() && at.item >= story.len())
+    }
     /// Whether a word wider than its line is divided here.
     fn divides(&self, story: &[Item]) -> bool {
         self.columns.iter().flat_map(|c| &c.pieces).any(|p| match &story[p.item].content {
@@ -339,12 +395,13 @@ impl BoxContent {
         force: bool,
         settings: &serde_json::Value,
     ) {
+        let (story, from) = (input.items, *at);
         if format.count > 1 {
             self.columns = columns::place(input, at, format, room, force);
         } else {
-            let story = input.items;
-            let from = *at;
             let end = input.limit(*at, format, room, force);
+            // The rest of a story stays where it is half a pixel too deep.
+            let room = if blank::ends_within(story, from, room + SLACK) { room + SLACK } else { room };
             let cuts = (format.child_min, format.even, format.onward, format.full);
             let mut laid = Contents::default();
             // A bad place to cut is better than an empty frame.
@@ -356,15 +413,58 @@ impl BoxContent {
                 }
                 laid.blank(story, from, at, room, format, settings);
                 laid.guard(story, from, at, format, settings);
-                if !laid.pieces.is_empty() || *at != from || from.item >= story.len() {
+                if !laid.pieces.is_empty() || at.item >= story.len() {
                     break;
+                }
+            }
+            if !force {
+                // Room asked for at the end is not past the foot of a frame
+                // that can go on.
+                laid.used = laid.used.min(room);
+            }
+            if from == Cursor::default() && !laid.pieces.is_empty() {
+                let head = unfilled(story, laid.pieces.iter().map(|p| &story[p.item]));
+                if force || laid.used + head <= room + EPS {
+                    laid.pieces.iter_mut().for_each(|p| p.y += head);
+                    laid.used += head;
                 }
             }
             self.columns.clear();
             self.columns.push(laid);
         }
+        // A break or a space draws nothing: the text still begins after it, and
+        // it takes no other frame when no text follows.
+        if at.item < story.len() {
+            if empty_box(self) {
+                *at = from;
+            } else if story[at.item..].iter().all(|item| count(item) == 0) {
+                *at = Cursor { item: story.len(), line: 0 };
+            }
+        }
     }
-    fn marks(&mut self, top: Option<Mark>, bottom: Option<Mark>) {
+    /// What fits in no frame is printed past the foot. A column break of the
+    /// author still ends the frame there, and the rest goes on.
+    fn past(
+        &mut self,
+        input: columns::Story<'_>,
+        at: &mut Cursor,
+        format: &super::Format,
+        room: f64,
+        settings: &serde_json::Value,
+    ) {
+        let whole = input.items;
+        let ends = |item: &Item| {
+            matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+        };
+        let first = (at.item..whole.len()).find(|&i| count(&whole[i]) > 0).unwrap_or(whole.len());
+        let end = (first..whole.len()).find(|&i| ends(&whole[i])).map_or(whole.len(), |i| i + 1);
+        let goes = format.count == 1 && whole[end..].iter().any(|item| count(item) > 0);
+        let part = if goes { input.until(end) } else { input };
+        self.place(part, at, format, room, true, settings);
+    }
+    /// `gap` is the one under the title, which stands over the text and not
+    /// over the mark.
+    fn marks(&mut self, top: Option<Mark>, bottom: Option<Mark>, gap: f64) {
         if !self.columns.iter().any(|c| !c.pieces.is_empty()) {
             return;
         }
@@ -383,7 +483,7 @@ impl BoxContent {
                 }
                 laid.used += mark.paragraph.depth;
             }
-            self.columns[0].marks.insert(0, (0., mark));
+            self.columns[0].marks.insert(0, (-gap, mark));
         }
     }
 }
@@ -425,6 +525,7 @@ fn collect(
             }
             prev = Some((leaf, k));
             leaves[leaf][k].story = Some(s);
+            leaves[leaf][k].passed = true;
             leaf += 1;
             if leaf == leaves.len() {
                 leaves.push(empty(rects.len()));
@@ -472,6 +573,7 @@ fn collect(
                         continue 'story;
                     }
                     leaves[leaf][k].linked_scale = search.scale();
+                    leaves[leaf][k].face = Some((false, true));
                     // A declared empty receiver points back to the last
                     // placed piece. It never advances the source cursor.
                     if let Some((old_page, old_frame)) = prev {
@@ -487,11 +589,26 @@ fn collect(
                     && !input.formats[k].deferred
                     && (origin.is_some() || off_page(&input.source, f));
                 let mut seat = None;
-                let format = &input.formats[k];
-                let mode = format.body.writing;
-                let scale = search.scale().unwrap_or(format.scale);
+                let mut face = opened(&input.formats[k], story, at, p == 0 && leaf == 0);
+                let mode = face.body.writing;
+                let scale = search.scale().unwrap_or(face.scale);
+                if search.scale().is_some()
+                    && let Some(trials) = trials.as_deref_mut()
+                {
+                    let measure = mode.measure(face.column_at(rects[k], 0, scale)).max(1.);
+                    face = trials.retitled(face, measure)?;
+                }
+                let measure = face.own_measure(rects[k], scale, search.scale().is_some());
+                if face.turned
+                    && let Some(trials) = trials.as_deref_mut()
+                {
+                    face = trials.retitled(face, measure)?;
+                }
+                let format = &*face;
+                if at == Cursor::default() {
+                    lead(story, format.keeps_lead());
+                }
                 let col = format.column_at(rects[k], 0, scale);
-                let measure = if search.scale().is_some() { mode.measure(col).max(1.) } else { format.measure };
                 let capacity = mode.depth(col);
                 let force = end && !next_page;
                 if let Some((page, frame)) = prev
@@ -504,7 +621,7 @@ fn collect(
                 let slot = (bounded && !force).then_some((format, capacity));
                 measured.face(mode);
                 if let Some(trials) = trials.as_deref_mut() {
-                    trials.facing = Some(format.facing(scale, !end || next_page));
+                    trials.facing = Some(format.facing(scale));
                 }
                 measured.ensure(story, at, measure, slot, |items, from| {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.resize(
@@ -519,10 +636,14 @@ fn collect(
                     story: Some(s),
                     linked_scale: search.scale(),
                     linked_pictures: search.pictures().zip(chain.last().copied()),
+                    face: Some((format.begins, format.bare)),
+                    title: (search.scale().is_some() || format.turned).then(|| format.titled()).flatten(),
                     ..BoxContent::default()
                 };
-                let came = origin.filter(|_| leaf == 0 && p == 0);
-                if let Some(c) = came {
+                // The mark stands over the first piece, also when a frame
+                // before it takes nothing.
+                let came = origin.filter(|_| leaf == 0);
+                if let Some(c) = came.filter(|_| p == 0) {
                     content.from = Some(c.from.clone());
                     content.from_chapter = (c.chapter != input.chapter).then_some(c.chapter);
                 }
@@ -540,6 +661,10 @@ fn collect(
                 } else {
                     None
                 };
+                let top = match trials.as_deref_mut() {
+                    Some(trials) => trials.resized(top, format, measure)?,
+                    None => top,
+                };
                 let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
                 if !input.obstacles.is_empty() {
                     let band = input.band(k, rects[k], scale);
@@ -552,6 +677,23 @@ fn collect(
                             .receive_band(story, at, restore, band, inset, job)?;
                     }
                 }
+                if let Some(trials) = trials.as_deref_mut() {
+                    let whole = format.left(rects[k], input.area(), scale) - inset;
+                    let fresh = p > 0 || leaf > 0 || came.is_some() || search.scale().is_some();
+                    let away = !(came.is_some() || leaf > 0) || start != first;
+                    let deeper = !force && trials.deeper(input, k, away, job)?;
+                    let room = super::upright::Room {
+                        whole,
+                        mark: inset,
+                        foot: 0.,
+                        goes: !force,
+                        deeper,
+                        fresh,
+                        search: false,
+                    };
+                    trials.stand(story, at, (format, measure, scale), room, job)?;
+                    trials.stand_held(story, at, (format, measure, scale), (rects[k], room), job)?;
+                }
                 let window = measured.story(story);
                 content.place(window, &mut at, format, capacity - inset, force, settings);
                 let mut bottom = None;
@@ -559,17 +701,29 @@ fn collect(
                     let trials = trials.as_deref_mut().ok_or(Error::InvalidPosition)?;
                     seat = trials.jump(input, k, &meta.head, diagnostics, job)?;
                 }
-                if next_page
-                    && at.item < story.len()
-                    && let Some(mark) = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
+                let mark = if at.item == story.len() || end && !next_page {
+                    None
+                } else if end {
+                    let to = seat.as_ref().map_or(input.at + leaf + 2, |to| to.page + 1);
+                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
                         geometry.styles,
                         format,
                         f,
                         false,
-                        seat.as_ref().map_or(input.at + leaf + 2, |to| to.page + 1),
+                        to,
                         None,
                     )?
-                {
+                } else {
+                    match trials.as_deref_mut() {
+                        Some(trials) => trials.chained(geometry.styles, format, f)?,
+                        None => None,
+                    }
+                };
+                let mark = match trials.as_deref_mut() {
+                    Some(trials) => trials.resized(mark, format, measure)?,
+                    None => mark,
+                };
+                if let Some(mark) = mark {
                     if content.used() + inset + mark.paragraph.depth > capacity + EPS {
                         at = start;
                         content.place(
@@ -583,7 +737,8 @@ fn collect(
                     }
                     bottom = Some(mark);
                 }
-                content.marks(top, bottom);
+                let marks = (top.clone(), bottom.clone());
+                content.marks(top, bottom, format.title_gap());
                 if next_page && seat.is_none() && first == at && at.item < story.len() {
                     // A non-splittable item larger than every slot must
                     // make progress and remain visible to preflight.
@@ -596,7 +751,9 @@ fn collect(
                             job,
                         )
                     })?;
-                    content.place(measured.story(story), &mut at, format, capacity, true, settings);
+                    content.past(measured.story(story), &mut at, format, capacity, settings);
+                    let (top, bottom) = marks;
+                    content.marks(top, bottom.filter(|_| at.item < story.len()), format.title_gap());
                 }
                 content.overflow = (content.used() - capacity).max(0.) * scale;
                 if leaf == 0 {
@@ -629,8 +786,8 @@ fn collect(
                     measured.rewind();
                     continue 'story;
                 }
-                // Room asked for at the head of a frame is no part of the story.
-                let took = start != at && (chain.len() == 1 || !empty_box(&content));
+                let took = if chain.len() == 1 { start != at } else { content.took(story, start, at) };
+                content.passed = start == at && !story.is_empty();
                 if took {
                     if let Some((old_page, old_frame)) = prev {
                         let previous: &mut BoxContent = &mut leaves[old_page][old_frame];
@@ -638,7 +795,7 @@ fn collect(
                         content.from = Some(id(input, old_frame, old_page));
                     }
                     prev = Some((leaf, k));
-                } else if chain.len() > 1 && !story.is_empty() {
+                } else if chain.len() > 1 {
                     content.story = None;
                     if let Some((old_page, old_frame)) = prev {
                         leaves[old_page][old_frame].to = Some(id(input, k, leaf));
@@ -653,6 +810,7 @@ fn collect(
                     content.transfer = true;
                     content.to_chapter = (seat.chapter() != input.chapter).then_some(seat.chapter());
                     let origin = Origin {
+                        slot: seat.slot.clone(),
                         item: input.start,
                         cursor: at,
                         leaf: seat.leaf,
@@ -662,6 +820,7 @@ fn collect(
                         mark: f["overflow"]["fromMark"].as_str().map(Arc::from),
                         width: format.measure,
                         columns: (format.count, format.gap),
+                        attrs: input.attrs(s).map(|(id, attrs)| (id, attrs.into_owned())),
                     };
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.outgoing.push(Delivery {
                         seat,
@@ -837,7 +996,9 @@ impl SheetBuilder<'_> {
         let design = &self.input.plan.template;
         let name = design.frames()[k]["name"].as_str().unwrap_or_default();
         let fed = |j: usize| boxes[j].story.is_some() || boxes[j].from.is_some();
-        self.input.formats[k].panel.is_some() && (fed(k) || design.containing_chain(name).into_iter().any(fed))
+        self.input.formats[k].panel.is_some()
+            && !boxes[k].passed
+            && (fed(k) || design.containing_chain(name).into_iter().any(fed))
     }
 
     /// Where the box of a frame stands on the sheet of a spread: whether it
@@ -901,13 +1062,7 @@ impl SheetBuilder<'_> {
             }
             let content = &boxes[k];
             let mut r = self.placement.rects[k];
-            // It keeps its height when a frame before it holds the story.
-            let empty_sender = content.to.is_some()
-                && empty_box(content)
-                && !input.plan.stories.iter().any(|s| {
-                    let chain = design.chain(&s.head);
-                    chain.contains(&k) && chain.iter().any(|&other| !empty_box(&boxes[other]))
-                });
+            let empty_sender = emptied(input, boxes, k);
             if empty_sender {
                 if input.formats[k].body.writing.vertical() {
                     r.width = 0.;
@@ -943,7 +1098,8 @@ impl SheetBuilder<'_> {
             let declared = declared.filter(|&d| !empty_sender && !near(d, r));
             let start = fragments.len();
             let from = columns.len();
-            let format = &input.formats[k];
+            let face = content.faced(&input.formats[k]);
+            let format = &*face;
             let transform = turn(r, angle);
             let scale = if empty_sender { 1. } else { content.linked_scale.unwrap_or(format.scale) };
             let content_transform = Transform::scale_about(r.origin(), scale).then(transform);
@@ -1045,11 +1201,7 @@ impl SheetBuilder<'_> {
             .or(fence.map(|b| b.index))
             .unwrap_or(usize::MAX);
             order.push((key, frames.len()));
-            let mut panel = format
-                .panel
-                .as_ref()
-                .filter(|_| !empty_sender && self.boxed(boxes, k))
-                .map(|p| p.place(r, if format.begins { 0 } else { self.continuation }, scale));
+            let mut panel = (!empty_sender && self.boxed(boxes, k)).then(|| format.drawn(r, scale)).flatten();
             let filled = panel.is_some() || content.columns.iter().any(|c| !c.pieces.is_empty());
             if filled && !empty_sender && f["rules"].is_object() {
                 let sizes = (input.page.dpi, self.geometry.styles.body.text.size);
@@ -1059,12 +1211,16 @@ impl SheetBuilder<'_> {
                     paint: crate::vdt::BoxPaint::solid(fill),
                     rule: true,
                 });
-                let ((label, tab), title, below) = match panel.as_deref() {
-                    Some(p) => ((p.label.clone(), p.tab), p.title.clone(), p.surfaces.clone()),
-                    None => Default::default(),
-                };
-                let surfaces = below.iter().cloned().chain(lines).collect();
-                panel = Some(Arc::new(crate::vdt::FramePanel { surfaces, label, tab, title }));
+                let base = panel.as_deref().cloned().unwrap_or_else(|| crate::vdt::FramePanel {
+                    surfaces: Default::default(),
+                    label: None,
+                    tab: None,
+                    title: Default::default(),
+                    repeated: false,
+                    fence: None,
+                });
+                let surfaces = base.surfaces.iter().cloned().chain(lines).collect();
+                panel = Some(Arc::new(crate::vdt::FramePanel { surfaces, ..base }));
             }
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
             if facing.is_none() {
@@ -1177,17 +1333,29 @@ pub(super) fn place(
     job: &Job<'_>,
     trials: &mut super::Trials<'_, '_>,
 ) -> Result<Set> {
-    super::panels::prepare(input, geometry.styles, false, trials, job)?;
+    let design = input.plan.template.clone();
+    let seats = input.plan.stories.iter().enumerate().filter_map(|(story, meta)| {
+        let origin = input.received.get(&story);
+        let frame = design.frame_index(&meta.head).filter(|_| origin.is_none_or(|o| o.leaf == 0))?;
+        let from = origin.map_or_else(Cursor::default, |o| o.cursor);
+        Some(super::panels::Seated::new(frame, story, from, &stories[story]))
+    });
+    let seats = seats.collect::<Vec<_>>();
+    super::panels::prepare(input, geometry.styles, &seats, trials, job)?;
+    trials.sends(input, geometry.styles)?;
     for (s, story) in stories.iter_mut().enumerate() {
         if let Some(k) = input.plan.template.frame_index(&input.plan.stories[s].head) {
             let format = &input.formats[k];
-            let area = input.page.writing.depth(input.page.content_area(input.at));
-            let room = (area, goes_on(input, k));
-            trials.stand(story, Cursor::default(), (format, format.measure, 1.), room, job)?;
+            let (whole, fresh) = (format.across(input.area(), 1.), input.received.contains_key(&s));
+            let goes = goes_on(input, k);
+            let deeper = goes && trials.deeper(input, k, !fresh, job)?;
+            let room = super::upright::Room { whole, mark: 0., foot: 0., goes, deeper, fresh, search: false };
+            trials.stand(story, input.start(s), (format, format.measure, 1.), room, job)?;
         }
     }
     let mut sizing = measurements(input, stories);
     trials.intrinsic(input, stories, &mut sizing, job)?;
+    trials.turned_heads(input, stories, &mut sizing, job)?;
     sizing.turn = continued::Turn::first(input, geometry.styles, trials.plan.max_continuations != usize::MAX);
     if sizing.turn.is_some() {
         return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
@@ -1200,9 +1368,7 @@ pub(super) fn place(
             return Err(Error::Limit("pages"));
         }
         let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
-        if trials.stand_cut(input, stories, &mut sizing, &boxes, job)? {
-            boxes = sizing.resolve(input, geometry.styles.body.text.size);
-        }
+        trials.stand_heads(input, stories, &mut sizing, &mut boxes, job)?;
         trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
         if linked::follow(input, geometry, stories, &mut sizing, &mut boxes, job, trials)? {
             boxes.linked.clone_from(&sizing.linked);
@@ -1229,22 +1395,28 @@ pub(super) fn place(
     Ok(Set { spread: input.plan.template.spread(), pages })
 }
 
+/// A break of the author that ends the frame.
+fn column_break(item: &Item) -> bool {
+    matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+}
+
 pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
     tail_height(story, style, Cursor::default(), scale)
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
     // What the author sends to the next frame takes no room in this one.
-    let ends = |item: &Item| {
-        matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
-    };
     let mut seen = false;
     let end = story.iter().skip(from.item).position(|item| {
         seen |= count(item) > 0;
-        style.onward && seen && ends(item)
+        style.onward && seen && column_break(item)
     });
+    // Without ink after it, the break sends nothing.
+    let end = end.filter(|n| story[from.item + n..].iter().any(|item| count(item) > 0));
+    // The mark of continuation stands under what is left.
+    let mark = if end.is_some() { style.sends } else { 0. };
     let story = end.map_or(story, |n| &story[..from.item + n]);
     let depth = if style.count > 1 { columns::height(story, style, from) } else { remaining(story, from) };
-    (depth + style.title_depth()) * scale + style.padding.top + style.padding.bottom
+    (depth + mark + style.title_depth()) * scale + style.padding.top + style.padding.bottom
 }
 pub(super) fn padding(style: &super::Format) -> f64 {
     style.padding.top + style.padding.bottom + style.title_depth() * style.scale

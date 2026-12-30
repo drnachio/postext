@@ -241,6 +241,19 @@ impl Frame {
         self.group.as_ref().is_some_and(|g| g.inside)
     }
 
+    /// What a group of columns holds from a row on, in its order: each block,
+    /// how far it stands from that row before the columns are cut, and how
+    /// deep it is.
+    pub(in crate::layout) fn galley(&self, from: usize) -> impl Iterator<Item = (&crate::layout::Item, f64, f64)> {
+        let first = self.children.partition_point(|c| c.rows.end <= from);
+        let base = self.prefix[from]
+            + self.children.get(first).map_or(0., |c| if c.rows.start == from { c.before } else { 0. });
+        self.children[first..].iter().map(move |c| {
+            let start = self.prefix[c.rows.start] + c.before;
+            (&c.item, (start - base).max(0.), self.prefix[c.rows.end] - start)
+        })
+    }
+
     /// The depth of the pictures of a group of columns that holds any.
     pub(in crate::layout) fn pictures(&self) -> Option<f64> {
         self.group.as_ref()?;

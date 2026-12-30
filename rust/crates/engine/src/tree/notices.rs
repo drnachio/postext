@@ -69,11 +69,16 @@ pub(super) fn marked(book: &Snapshot, names: &super::block::Names) -> impl Itera
         let bands = page.heading_bands.iter().flat_map(|b| b.elements.iter());
         let art = page.fragments.iter().filter_map(|f| f.callout.as_ref()?.art.as_ref());
         let words = page.fragments.iter().flat_map(|f| f.lines.iter()).chain(art.clone().flat_map(|a| a.lines.iter()));
+        // The title of a frame and the marks where its story goes on.
+        let frames = page.composed.iter().flat_map(|c| c.frames.iter());
+        let mut printed =
+            frames.flat_map(|f| f.marks.iter().chain(f.panel.iter().flat_map(|p| p.title.iter().chain(&p.label))));
         page.decorations.iter().any(|d| match d {
             Decoration::Text(l) => misfit(&l.line),
             Decoration::Image(i) => clamped(i),
             _ => false,
         }) || words.into_iter().any(|l| misfit(&l.line))
+            || printed.any(|l| misfit(&l.line))
             || bands.chain(art.flat_map(|a| a.elements.iter())).any(|e| match &e.content {
                 HeadingContent::Image(i) => clamped(i),
                 _ => false,

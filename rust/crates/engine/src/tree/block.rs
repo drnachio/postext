@@ -1117,8 +1117,14 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
     let mut lines = 0.;
     // A break of the page or of the column takes the space before it.
     let mut broken = false;
+    // A list without rows gives what is before it to the next block.
+    let bare = |index, name: &str| {
+        matches!(name, "toc" | "index" | "glossary") && book.locations(BlockId { index, ..f.block }).is_empty()
+    };
     let set = |index| match book.block(BlockId { index, ..f.block }).map(|b| &b.kind) {
-        Some(BlockKind::Directive(n)) => !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering"),
+        Some(BlockKind::Directive(n)) => {
+            !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering") && !bare(index, n)
+        }
         Some(BlockKind::Begin(_) | BlockKind::End(_)) | None => false,
         Some(_) => true,
     };
@@ -1137,10 +1143,7 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
             BlockKind::Directive(name) if name.as_ref() == "columnbreak" => broken = true,
             BlockKind::Directive(name) if name.as_ref() == "numbering" => (),
             BlockKind::Begin(name) | BlockKind::End(name) if name.as_ref() != "part" => (),
-            // A list without rows gives what is before it to the next block.
-            BlockKind::Directive(name)
-                if matches!(name.as_ref(), "toc" | "index" | "glossary")
-                    && book.locations(BlockId { index, ..f.block }).is_empty() => {}
+            BlockKind::Directive(name) if bare(index, name) => (),
             _ => break,
         }
     }

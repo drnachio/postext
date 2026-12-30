@@ -47,9 +47,9 @@ pub(super) fn note(
     let limit = trials.plan.max_continuations;
     let mut stats = Statistics::default();
     let mut routes = super::Routes::default();
-    let sheet = trials.sheet.take();
+    let sheets = trials.sheets.clone();
     let mut trials = Trials::new(trials.plan, &mut routes, &mut *trials.work, &mut *trials.worker, &mut stats);
-    trials.sheet = sheet;
+    trials.sheets = sheets;
     for n in 0..set.pages.len() {
         let info = &set.pages[n].info;
         let received = |k: usize| info.frames[k].continued_from.is_some() || info.modules.is_some();
@@ -108,22 +108,33 @@ impl Review<'_, '_, '_, '_> {
         self.input.page.page_to_flow(self.input.page.trim()).bounds(self.info.frames[i].rect).height
     }
 
+    /// Whether a story is in it. Room and breaks alone take height too.
     fn holds(&self, i: usize) -> bool {
-        !self.info.frames[i].fragments.is_empty()
+        let frame = &self.info.frames[i];
+        !frame.fragments.is_empty()
+            || self.info.names.get(&frame.name).is_some_and(|first| self.info.limits.contains_key(first))
     }
 
     fn story(&self, k: usize) -> Option<usize> {
         let design = self.design();
         let stories = &self.input.plan.stories;
+        let name = design.frames()[k]["name"].as_str()?;
+        let from = self.info.frame(name).and_then(|f| f.continued_from.as_deref()?.split_once(':'));
+        let slot = from.map(|(_, from)| from.rsplit_once('~').map_or(from, |(name, _)| name));
+        // One that came from another page stands in the frame of a story that
+        // the page has of its own, on a sheet after it.
+        let came = |(_, origin): &(&usize, &super::routes::Origin)| slot == Some(&*origin.slot);
+        if self.info.continuation > 0
+            && let Some((&s, _)) = self.input.received.iter().find(came)
+        {
+            return Some(s);
+        }
         if let Some(s) = stories.iter().position(|s| design.chain(&s.head).contains(&k)) {
             return Some(s);
         }
         // The story of another template came from one of its frames.
-        let name = design.frames()[k]["name"].as_str()?;
-        let from = self.info.frame(name)?.continued_from.as_deref()?.split_once(':')?.1;
-        let from = from.rsplit_once('~').map_or(from, |(name, _)| name);
         let first = &self.before.template;
-        let sender = first.frame_index(from)?;
+        let sender = first.frame_index(slot?)?;
         stories.iter().position(|s| first.chain(&s.head).contains(&sender))
     }
 

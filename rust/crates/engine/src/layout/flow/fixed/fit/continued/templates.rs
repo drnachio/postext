@@ -10,7 +10,9 @@ use super::{
     empty, room,
 };
 use crate::layout::flow::fixed::design::Dress;
+use crate::layout::flow::fixed::panels::Seated;
 use crate::layout::flow::fixed::routes::{Delivery, Origin};
+use crate::layout::flow::fixed::upright::{Room, makes_way, only_objects};
 use crate::{
     Diagnostic, Error, Result, Styles,
     composed::{PageSource, Side, Template},
@@ -148,14 +150,16 @@ pub(super) fn first(input: &Prepared, styles: &Styles, repeat: bool) -> Option<B
     let waits = |story: &usize| input.received.get(story).is_some_and(|origin| origin.leaf > 0);
     let arrives = !input.received.is_empty();
     let modules = modules_go(design);
-    let mut switched = modules && design.spread() || input.received.keys().any(waits);
-    for frame in design.frames() {
+    let mut switched = modules && design.spread() || arrives;
+    for (frame, format) in design.frames().iter().zip(&input.formats) {
         let Some(rule) = frame["overflow"]["continueIn"].as_str() else { continue };
         switched |= rule.starts_with("template:")
             || (rule == "next-page"
                 && (modules
                     || design.settings()["overflowTemplate"].is_string()
-                    || repeat && !arrives && design.groups().is_empty()));
+                    // It looks for its height again on every page.
+                    || format.turned
+                    || repeat && design.groups().is_empty()));
     }
     if !switched {
         return None;
@@ -166,8 +170,10 @@ pub(super) fn first(input: &Prepared, styles: &Styles, repeat: bool) -> Option<B
         let chain = design.chain(&meta.head);
         let head = *chain.first()?;
         let tail = *chain.last()?;
-        let target = Target::resolve((&input.source, design), tail, None, styles);
         let origin = input.received.get(&story);
+        // A story from another page goes on from here as it came.
+        let came = origin.and_then(|_| Target::to(design, "next-page", None, styles));
+        let target = Target::resolve((&input.source, design), tail, came.as_ref(), styles);
         let from = origin.map(|o| o.from.clone());
         let chapter = origin.map(|o| o.chapter).filter(|&chapter| chapter != input.chapter);
         routes.insert(head, Route { chain, slot: name(design, tail).into(), from, chapter, target });
@@ -182,10 +188,11 @@ pub(super) fn first(input: &Prepared, styles: &Styles, repeat: bool) -> Option<B
 /// and only its rest takes room.
 fn welcome(
     input: &Prepared,
-    stories: &[Vec<Item>],
+    stories: &mut [Vec<Item>],
     sizing: &mut Sizing,
     trials: &mut Trials<'_, '_>,
     styles: &Styles,
+    job: &Job<'_>,
 ) -> Result<()> {
     let Some(turn) = &mut sizing.turn else { return Ok(()) };
     for (&k, run) in &mut turn.runs {
@@ -194,10 +201,54 @@ fn welcome(
         if origin.cursor != super::super::Cursor::default() {
             let f = &input.plan.template.frames()[k];
             run.top = trials.mark(styles, format, f, true, origin.page + 1, origin.mark.as_deref())?;
+            run.sent = Some((origin.page + 1, origin.mark.clone()));
         }
         let inset = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
+        let goes =
+            turn.routes.as_ref().and_then(|r| r.get(&k)).is_some_and(|r| r.chain.len() > 1 || r.target.is_some());
+        let deeper = goes && trials.deeper(input, k, origin.cursor == super::super::Cursor::default(), job)?;
+        let room = Room {
+            whole: format.across(input.area(), 1.) - inset,
+            mark: inset,
+            foot: 0.,
+            goes,
+            deeper,
+            fresh: true,
+            search: false,
+        };
+        trials.stand(&mut stories[run.story], origin.cursor, (format, format.measure, 1.), room, job)?;
         sizing.heights[k] = inset + super::super::tail_height(&stories[run.story], format, origin.cursor, 1.);
     }
+    Ok(())
+}
+
+/// Gives the turned frames of a page their height before it decides which
+/// stories go on. The chains take theirs frame by frame.
+fn turned(
+    input: &mut Prepared,
+    stories: &mut [Vec<Item>],
+    sizing: &mut Sizing,
+    trials: &mut Trials<'_, '_>,
+    job: &Job<'_>,
+) -> Result<()> {
+    let Some(mut turn) = sizing.turn.take() else { return Ok(()) };
+    let Turn { runs, routes, hidden, .. } = &mut *turn;
+    for (&k, run) in runs {
+        let Some(route) = routes.as_ref().and_then(|routes| routes.get(&k)) else { continue };
+        if !input.formats[k].turned || route.chain.len() > 1 || sizing.turned.contains_key(&k) || hidden.contains(&k) {
+            continue;
+        }
+        let story = &mut stories[run.story];
+        if run.start.item >= story.len() {
+            continue;
+        }
+        let goes = route.target.is_some();
+        let deeper = goes && trials.deeper(input, k, run.start == super::super::Cursor::default(), job)?;
+        let top = run.top.take();
+        run.top = trials.turned_head(input, k, (story, run.start), (goes, deeper), top, sizing, job)?;
+        run.unread = None;
+    }
+    sizing.turn = Some(turn);
     Ok(())
 }
 
@@ -235,7 +286,7 @@ fn waiting(input: &Prepared, styles: &Styles) -> Result<Vec<Request>> {
         out.push(Request::Story(Box::new(Transfer {
             run: Run { story, start: origin.cursor, ..Default::default() },
             sender: head.clone(),
-            slot: head.clone(),
+            slot: origin.slot.clone(),
             head,
             from: origin.from.clone(),
             page: origin.page,
@@ -345,7 +396,14 @@ fn receive(
     (input.page, input.formats) =
         Prepared::design(styles, &design, input.at, heads, |i| assigned.get(&i).map(|req| req.columns))?;
     input.plan.template = design.clone();
-    super::super::super::panels::prepare(input, styles, true, trials, job)?;
+    let cards = modules.iter().flat_map(|m| &m.stories).filter_map(|&(s, _)| {
+        let k = design.frame_index(&input.plan.stories[s].head)?;
+        Some(Seated::new(k, s, Default::default(), &stories[s]))
+    });
+    let runs = assigned.iter().map(|(&k, req)| Seated::new(k, req.run.story, req.run.start, &stories[req.run.story]));
+    let seats = cards.chain(runs).collect::<Vec<_>>();
+    super::super::super::panels::prepare(input, styles, &seats, trials, job)?;
+    trials.sends(input, styles)?;
     let mut heights = vec![0.; design.frames().len()];
     let mut routes = BTreeMap::new();
     for (k, req) in assigned {
@@ -365,6 +423,7 @@ fn receive(
             let format = &mut input.formats[tail];
             format.onward = true;
             format.even |= chain.len() == 1 && target.template.as_ref() == design.id();
+            trials.send(input, styles, tail)?;
         }
         for n in req.trailing {
             if let Some(i) = design.frame_index(&n) {
@@ -374,6 +433,9 @@ fn receive(
         let mut run = req.run;
         let format = &input.formats[k];
         let story = &mut stories[run.story];
+        if run.start == Default::default() {
+            super::super::lead(story, format.keeps_lead());
+        }
         let same_width = (req.width - format.measure).abs() <= 1e-8;
         let receiver = (req.dress != format.dress).then_some(format);
         if run.measured.is_some()
@@ -385,7 +447,7 @@ fn receive(
             pending
                 .ensure(story, run.start, req.width, None, |items, from| trials.reflow(items, from, req.width, job))?;
         }
-        trials.facing = Some(format.facing(1., true));
+        trials.facing = Some(format.facing(1.));
         if run.measured.is_none() && (!same_width || receiver.is_some() || trials.turns(story, run.start)) {
             trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
             run.unread = None;
@@ -395,9 +457,25 @@ fn receive(
         run.top = if run.start == super::super::Cursor::default() {
             None
         } else {
+            run.sent = Some((req.page + 1, req.mark.clone()));
             trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?
         };
         let inset = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
+        if run.measured.is_none() && format.body.writing.vertical() {
+            let goes = target.is_some() || chain.len() > 1;
+            let deeper = goes && trials.deeper(input, k, run.start == super::super::Cursor::default(), job)?;
+            let room = Room {
+                whole: format.across(input.area(), 1.) - inset,
+                mark: inset,
+                foot: 0.,
+                goes,
+                deeper,
+                fresh: true,
+                search: false,
+            };
+            trials.stand(story, run.start, (format, format.measure, 1.), room, job)?;
+            run.unread = None;
+        }
         if format.count != 1 {
             run.unread = None;
         }
@@ -442,13 +520,30 @@ fn receive(
 
 struct PageFit<'a> {
     input: &'a Prepared,
-    layout: &'a Boxes,
+    sizing: &'a mut Sizing,
+    layout: &'a mut Boxes,
     content: Vec<BoxContent>,
     generation: usize,
     outgoing: &'a mut VecDeque<Request>,
     diagnostics: &'a mut Vec<Diagnostic>,
 }
 impl PageFit<'_> {
+    /// Gives a frame of a chain the height of the text that is left, as 1.x
+    /// does when it comes to it.
+    fn settle(&mut self, k: usize, height: f64, em: f64) {
+        let known = if self.input.formats[k].turned {
+            self.sizing.turned.insert(k, height)
+        } else {
+            Some(std::mem::replace(&mut self.sizing.heights[k], height))
+        };
+        if known.is_some_and(|known| (known - height).abs() <= 1e-8) {
+            return;
+        }
+        let next = self.sizing.resolve(self.input, em);
+        let last = std::mem::replace(self.layout, next);
+        (self.layout.hidden, self.layout.drawn) = (last.hidden, last.drawn);
+    }
+
     fn layout_story(
         &mut self,
         mut run: Run,
@@ -465,7 +560,7 @@ impl PageFit<'_> {
         let head = route.chain[0];
         let leaving = turn.leaving.contains(&head);
         let whole = turn.hidden.contains(&head);
-        let first = run.start;
+        let (first, sent) = (run.start, run.sent.take());
         let address = |n| identifier(input.source.index, &route.slot, n);
         let arrived = (route.from.clone(), run.top.clone());
         let came = generation > 0 || route.from.is_some();
@@ -480,6 +575,17 @@ impl PageFit<'_> {
         let mut dress = &input.formats[head].dress;
         let linked = route.chain.len() > 1;
         let mut masked = false;
+        // Whether what stands upright leaves room for the mark under a frame.
+        let mut tight = run.foot > 0.;
+        // The depth past the foot before they did, in linked frames.
+        let mut without = None::<f64>;
+        let makes_way = |story: &[Item]| {
+            let chain: Vec<_> = route.chain.iter().map(|&k| &input.formats[k]).collect();
+            only_objects(story, first) && chain.iter().all(|f| f.count == 1) || makes_way(&chain, story, first)
+        };
+        // Whether the sizes are tried to keep the story on this page, though it
+        // can go on. A trial of a smaller least size goes on as before.
+        let mut stays = fit["tried"].is_number().then_some(false);
         if linked
             && run.measured.is_none()
             && route
@@ -504,24 +610,49 @@ impl PageFit<'_> {
                     prior.to = Some(id.clone());
                 }
                 if i > 0 && run.start.item >= story.len() {
+                    if design.frames()[k]["height"] == "auto" {
+                        self.settle(k, 0., styles.body.text.size);
+                    }
                     // A chain still addresses its empty next column. It
                     // has no manuscript range and must not send a new turn.
                     self.content[k].from = from.clone();
                     self.content[k].linked_scale = search.scale();
+                    self.content[k].face = Some((false, true));
                     lacks = Some(0.);
                     continue;
                 }
-                let format = &input.formats[k];
+                let mut face = super::super::opened(&input.formats[k], story, run.start, i == 0);
+                if let Some(scale) = search.scale() {
+                    let measure = face.body.writing.measure(face.column_at(self.layout.rects[k], 0, scale));
+                    face = trials.retitled(face, measure.max(1.))?;
+                }
+                let format = &*face;
+                if run.start == Default::default() {
+                    super::super::lead(story, format.keeps_lead());
+                }
                 let scale = search.scale().unwrap_or(format.scale);
                 let mode = format.body.writing;
-                let column = format.column_at(self.layout.rects[k], 0, scale);
                 let sized = search.scale().is_some();
-                let measure = if sized { mode.measure(column).max(1.) } else { format.measure };
+                if format.turned {
+                    let height = trials.turned(
+                        input,
+                        story,
+                        run.start,
+                        (format, self.layout.rects[k], scale),
+                        run.top.as_ref(),
+                        job,
+                    )?;
+                    self.settle(k, height, styles.body.text.size);
+                }
+                let measure = face.own_measure(self.layout.rects[k], scale, sized);
+                if face.turned {
+                    face = trials.retitled(face, measure)?;
+                }
+                let format = &*face;
                 let same_width = (measure - width).abs() <= 1e-8;
-                let receiver = (*dress != format.dress).then_some(format);
+                let receiver = (*dress != input.formats[k].dress).then_some(format);
                 let trying = search.sizes() != Default::default();
                 let mut send = last && route.target.is_some() && if linked { !trying } else { leaving };
-                let capacity = if sized { mode.depth(column) } else { room(format, self.layout, k) };
                 if let Some(p) = previous
                     && run.start.line > 0
                     && let Some(item) = story.get(run.start.item)
@@ -529,10 +660,11 @@ impl PageFit<'_> {
                 {
                     self.content[p].cut = Some(item.clone());
                 }
-                trials.facing = Some(format.facing(scale, !last || send));
+                trials.facing = Some(format.facing(scale));
                 if let Some(window) = &mut run.measured {
                     window.face(mode);
-                    let slot = (!last || send).then_some((format, capacity));
+                    // Only frames with a height of their own are read so.
+                    let slot = (!last || send).then(|| (format, room(format, self.layout, k)));
                     window.ensure(story, run.start, measure, slot, |items, from| {
                         trials.reflow(items, from, measure, job)
                     })?;
@@ -549,9 +681,47 @@ impl PageFit<'_> {
                             scale,
                         );
                     }
-                    dress = &format.dress;
+                    dress = &input.formats[k].dress;
                     run.unread = None;
                     width = measure;
+                }
+                if linked && send {
+                    let to = trials.aim(input, k, job)?.map_or(input.at + 2, |named| named + 1);
+                    run.bottom = trials.mark(styles, format, &design.frames()[k], false, to, None)?;
+                }
+                let below = if last { None } else { trials.chained(styles, format, &design.frames()[k])? };
+                let below = trials.resized(if send { run.bottom.clone() } else { below }, format, measure)?;
+                if i > 0
+                    && run.start == first
+                    && let Some((page, words)) = &sent
+                {
+                    // No frame before this one took any of the story.
+                    let mark = trials.mark(styles, format, &design.frames()[k], true, *page, words.as_deref())?;
+                    run.top = mark.map(|mark| mark.sent_by(arrived.0.clone(), route.chapter));
+                }
+                run.top = trials.resized(run.top.take(), format, measure)?;
+                let inset = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
+                let left = format.left(self.layout.rects[k], input.area(), scale) - inset;
+                let goes = !last || send;
+                let away = !came || run.start != first || first == super::super::Cursor::default();
+                let deeper = goes && trials.deeper(input, k, away, job)?;
+                // The mark under the frame has its room too, when what stands
+                // upright did not leave any.
+                let foot = below.as_ref().filter(|_| tight && goes).map_or(0., |mark| mark.paragraph.depth);
+                let fresh = i > 0 || came || sized || tight;
+                let room = Room { whole: left - foot, mark: inset, foot, goes, deeper, fresh, search: false };
+                trials.stand(story, run.start, (format, measure, scale), room, job)?;
+                // Its text can end past the place of the frame. What stands
+                // upright then has the room of its box.
+                for held in [false, true] {
+                    let place = (self.layout.rects[k], room);
+                    if held && !trials.stand_held(story, run.start, (format, measure, scale), place, job)? {
+                        break;
+                    }
+                    if linked && !format.turned && design.frames()[k]["height"] == "auto" {
+                        let height = super::super::tail_height(story, format, run.start, scale) + inset * scale;
+                        self.settle(k, height, styles.body.text.size);
+                    }
                 }
                 if linked && !input.obstacles.is_empty() {
                     let band = input.band(k, self.layout.rects[k], format.scale);
@@ -562,29 +732,93 @@ impl PageFit<'_> {
                         run.unread = None;
                     }
                 }
-                if linked && send {
-                    let to = trials.aim(input, k, job)?.map_or(input.at + 2, |named| named + 1);
-                    run.bottom = trials.mark(styles, format, &design.frames()[k], false, to, None)?;
-                }
+                let capacity = if sized {
+                    mode.depth(format.column_at(self.layout.rects[k], 0, scale))
+                } else {
+                    self::room(format, self.layout, k)
+                };
                 let cut = Cut { format, story, settings: &styles.settings };
                 let (mut slot, mut at) = if whole && send {
-                    (BoxContent { story: Some(run.story), ..Default::default() }, run.start)
+                    (BoxContent { story: Some(run.story), passed: true, ..Default::default() }, run.start)
                 } else {
-                    cut.place(&run, capacity, !last || send, if send { run.bottom.as_ref() } else { None })
+                    cut.place(&run, capacity, !last || send, below.as_ref())
                 };
-                if send && came && at == first && at.item < story.len() {
+                let stuck = send
+                    && came
+                    && at == first
+                    && at.item < story.len()
+                    && !trials.passes_on(input, k, (story, first), job)?;
+                // The other steps of the fit left too little room as well.
+                let short =
+                    !linked && came && !send && route.target.is_some() && slot.used() > capacity + super::super::SLACK;
+                if stuck || short {
                     if let Some(window) = &mut run.measured {
                         window.ensure(story, run.start, format.measure, None, |items, from| {
                             trials.reflow(items, from, format.measure, job)
                         })?;
                     }
-                    (slot, at) = Cut { format, story, settings: &styles.settings }.place(&run, capacity, false, None);
-                    send = false;
+                    let below = if short {
+                        let to = trials.aim(input, k, job)?.map_or(input.at + 2, |named| named + 1);
+                        trials.mark(styles, format, &design.frames()[k], false, to, None)?
+                    } else {
+                        below
+                    };
+                    let cut = Cut { format, story, settings: &styles.settings };
+                    (slot, at) = cut.past(&run, capacity, below.as_ref());
+                    // Pictures and tables take all the room of a frame, so the
+                    // mark under one can send it on from every frame. Then
+                    // each frame leaves room for its mark, and takes one. When
+                    // more then goes past the foot, they stand as before.
+                    let over = slot.used() - capacity;
+                    let again = match without {
+                        None => {
+                            over > super::super::SLACK
+                                && below.is_some()
+                                && input.obstacles.is_empty()
+                                && makes_way(story)
+                        }
+                        Some(before) => tight && over > before + super::super::SLACK,
+                    };
+                    if linked && again {
+                        tight = !tight;
+                        without = without.or(Some(over));
+                        for &k in &route.chain {
+                            self.content[k] = BoxContent::default();
+                        }
+                        (from, run.top) = arrived.clone();
+                        (run.start, run.measured, run.unread) = (first, None, None);
+                        (previous, width, dress) = (None, f64::INFINITY, &input.formats[head].dress);
+                        continue 'chain;
+                    }
+                    send = at.item < story.len();
+                }
+                // As in 1.x, a story from another page whose last frame takes
+                // nothing ends here when smaller text makes it fit. When none
+                // does it goes on as it was. 1.x prints it past the foot.
+                if linked
+                    && send
+                    && came
+                    && stays.is_none()
+                    && at == run.start
+                    && at != first
+                    && input.obstacles.is_empty()
+                {
+                    stays = Some(search.retry(trials, story, fit, f64::INFINITY));
+                    if stays == Some(true) {
+                        for &k in &route.chain {
+                            self.content[k] = BoxContent::default();
+                        }
+                        (from, run.top) = arrived.clone();
+                        (run.start, run.measured, run.unread) = (first, None, None);
+                        (previous, width, dress) = (None, f64::INFINITY, &input.formats[head].dress);
+                        continue 'chain;
+                    }
                 }
                 if linked && last && !send {
                     lacks = Some((slot.used() - capacity).max(0.) * scale);
                 }
                 slot.linked_scale = search.scale();
+                slot.title = (sized || format.turned).then(|| format.titled()).flatten();
                 slot.linked_pictures = search.pictures().map(|s| (s, k));
                 if i == 0 && generation > 0 {
                     slot.address = Some(id.clone());
@@ -603,6 +837,7 @@ impl PageFit<'_> {
                         slot.transfer = true;
                         slot.to_chapter = (seat.chapter() != input.chapter).then_some(seat.chapter());
                         let origin = Origin {
+                            slot: seat.slot.clone(),
                             item: input.start,
                             cursor: at,
                             leaf: seat.leaf,
@@ -612,6 +847,7 @@ impl PageFit<'_> {
                             mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
                             width: measure,
                             columns: (format.count, format.gap),
+                            attrs: input.attrs(run.story).map(|(id, attrs)| (id, attrs.into_owned())),
                         };
                         trials.outgoing.push(Delivery { seat, origin, story: run.story });
                         target = None;
@@ -645,8 +881,9 @@ impl PageFit<'_> {
                         chapter: None,
                     })));
                 }
+                slot.passed = at == run.start && !story.is_empty();
                 self.content[k] = slot;
-                if at != run.start && !super::super::empty_box(&self.content[k]) || !linked {
+                if !linked || self.content[k].took(story, run.start, at) {
                     previous = Some(k);
                     from = Some(id);
                 } else {
@@ -660,7 +897,11 @@ impl PageFit<'_> {
             }
             let short = lacks.filter(|_| came && input.obstacles.is_empty());
             if short.is_none_or(|lacks| !search.retry(trials, story, fit, lacks)) {
-                break 'chain;
+                if stays != Some(true) || short.is_none_or(|lacks| lacks <= super::super::SLACK) {
+                    break 'chain;
+                }
+                stays = Some(false);
+                search = Search::default();
             }
             for &k in &route.chain {
                 self.content[k] = BoxContent::default();
@@ -683,7 +924,7 @@ pub(super) fn paginate(
     trials: &mut Trials<'_, '_>,
     mut sizing: Sizing,
 ) -> Result<Set> {
-    welcome(input, stories, &mut sizing, trials, geometry.styles)?;
+    welcome(input, stories, &mut sizing, trials, geometry.styles, job)?;
     let mut pages = vec![];
     let mut spread = false;
     let mut queue = VecDeque::new();
@@ -695,21 +936,25 @@ pub(super) fn paginate(
         if pages.len() >= geometry.max_pages {
             return Err(Error::Limit("pages"));
         }
+        turned(input, stories, &mut sizing, trials, job)?;
         let mut layout = sizing.resolve(input, geometry.styles.body.text.size);
+        trials.stand_heads(input, stories, &mut sizing, &mut layout, job)?;
         trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
         let mut turn = sizing.turn.take().ok_or(Error::InvalidPosition)?;
         let routes = turn.routes.take().ok_or(Error::InvalidPosition)?;
+        let content = empty(layout.rects.len());
         let mut fit = PageFit {
             input,
-            layout: &layout,
-            content: empty(layout.rects.len()),
+            sizing: &mut sizing,
+            layout: &mut layout,
+            content,
             generation,
             outgoing: &mut next,
             diagnostics,
         };
         let mut later = vec![];
         for (k, route) in routes {
-            if layout.skip(k) {
+            if fit.layout.skip(k) {
                 later.extend(turn.runs.remove(&k).map(|run| (run.story, input.formats[k].measure)));
                 continue;
             }
@@ -717,8 +962,8 @@ pub(super) fn paginate(
             let story = &mut stories[run.story];
             fit.layout_story(run, route, &turn, story, trials, job)?;
         }
-        if let Some(first) = layout.next {
-            if first <= sizing.first_module {
+        if let Some(first) = fit.layout.next {
+            if first <= fit.sizing.first_module {
                 return Err(Error::Layout("a module row made no progress".into()));
             }
             let design = &input.plan.template;
@@ -728,15 +973,13 @@ pub(super) fn paginate(
         }
         fit.outgoing.extend(waiting.drain(..));
         for (k, slot) in fit.content.iter_mut().enumerate() {
-            super::check_overflow(input, &layout, k, slot);
+            super::check_overflow(input, fit.layout, k, slot);
         }
+        let content = fit.content;
         let pair = input.plan.template.spread();
         spread |= pair;
-        SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }.append(
-            &mut pages,
-            &fit.content,
-            job,
-        )?;
+        SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }
+            .append(&mut pages, &content, job)?;
         if queue.is_empty() {
             if next.is_empty() {
                 break;

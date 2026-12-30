@@ -5,6 +5,7 @@ mod templates;
 use super::super::{
     Format, Trials,
     groups::{Boxes, Sizing},
+    upright::{self, Room},
 };
 use super::Mark;
 use super::unread::Unread;
@@ -19,7 +20,11 @@ struct Run {
     unread: Option<Unread>,
     measured: Option<super::linked::Window>,
     top: Option<Mark>,
+    /// The page that sent the story, and the words of the mark that it gives.
+    sent: Option<(usize, Option<std::sync::Arc<str>>)>,
     bottom: Option<Mark>,
+    /// The room that what stands upright leaves for the mark at the foot.
+    foot: f64,
     trailing: Vec<usize>,
 }
 #[derive(Default)]
@@ -43,6 +48,7 @@ impl Turn {
             && !design.spread()
             && input.formats[0].count == 1
             && input.formats[0].panel.is_none()
+            && !input.formats[0].turned
             && !styles.templates().has_variants(design.id());
         if let Some(turn) = templates::first(input, styles, repeat && !steady) {
             return Some(turn);
@@ -91,6 +97,11 @@ impl Turn {
     }
     pub fn inset(&self, k: usize) -> f64 {
         self.runs.get(&k).and_then(|r| r.top.as_ref()).map_or(0., |p| p.paragraph.depth)
+    }
+    fn keep_foot(&mut self, k: usize, foot: f64) {
+        if let Some(run) = self.runs.get_mut(&k) {
+            run.foot = foot;
+        }
     }
     // Return the siblings that follow the sender in its stack,
     // with addresses in the template's frame array.
@@ -142,7 +153,8 @@ struct Cut<'a> {
 impl Cut<'_> {
     fn place(&self, run: &Run, room: f64, allow: bool, mark: Option<&Mark>) -> (BoxContent, Cursor) {
         let mut at = run.start;
-        let mut content = BoxContent { story: Some(run.story), ..Default::default() };
+        let face = Some((self.format.begins, self.format.bare));
+        let mut content = BoxContent { story: Some(run.story), face, ..Default::default() };
         let top = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
         let window = run.measured.as_ref().map_or_else(
             || columns::Story::with_floor(self.story, run.unread.filter(|_| self.format.scale == 1.).map(|u| u.floor)),
@@ -160,7 +172,17 @@ impl Cut<'_> {
             }
             bottom = Some(m.clone());
         }
-        content.marks(run.top.clone(), bottom);
+        content.marks(run.top.clone(), bottom, self.format.title_gap());
+        (content, at)
+    }
+    /// Text that fits nowhere, up to the next column break of the author.
+    fn past(&self, run: &Run, room: f64, mark: Option<&Mark>) -> (BoxContent, Cursor) {
+        let mut at = run.start;
+        let face = Some((self.format.begins, self.format.bare));
+        let mut content = BoxContent { story: Some(run.story), face, ..Default::default() };
+        content.past(columns::Story::new(self.story, false), &mut at, self.format, room, self.settings);
+        let bottom = mark.filter(|_| at.item < self.story.len()).cloned();
+        content.marks(run.top.clone(), bottom, self.format.title_gap());
         (content, at)
     }
 }
@@ -191,11 +213,9 @@ impl Sizing {
         let styles = trials.plan.styles;
         let em = styles.body.text.size;
         let format = &input.formats[k];
-        let f = &input.plan.template.frames()[k];
-        let page = if turn.routed() { input.at } else { input.at + generation };
-        let to = trials.aim(input, k, job)?.map_or(page + 2, |named| named + 1);
-        let mark = trials.mark(styles, format, f, false, to, None)?;
+        let mark = trials.leaving_mark(input, k, turn, job)?;
         let cut = Cut { format, story, settings: &styles.settings };
+        let passes = trials.passes_on(input, k, (story, turn.start(k)), job)?;
         let turn = self.turn.as_mut().unwrap();
         let came = generation > 0 || turn.arrived(k);
         if !came && format.count == 1 && format.scale == 1. {
@@ -240,7 +260,7 @@ impl Sizing {
         }
         let turn = self.turn.as_mut().unwrap();
         whole |= turn.start(k) == at;
-        if whole && came {
+        if whole && came && !passes {
             // A receiver unable to take a legal piece must try the
             // remaining fit options. It must not forward itself forever.
             turn.leaving.remove(&k);
@@ -261,6 +281,59 @@ impl Sizing {
         }
         *boxes = layout;
         Ok(true)
+    }
+}
+
+impl Trials<'_, '_> {
+    /// The mark under a frame that sends its story on.
+    fn leaving_mark(&mut self, input: &Prepared, k: usize, turn: &Turn, job: &Job<'_>) -> Result<Option<Mark>> {
+        let page = if turn.routed() { input.at } else { input.at + turn.generation };
+        let to = self.aim(input, k, job)?.map_or(page + 2, |named| named + 1);
+        self.mark(self.plan.styles, &input.formats[k], &input.plan.template.frames()[k], false, to, None)
+    }
+
+    /// Sends the story of a frame on. What stands upright takes all the room
+    /// of a frame of columns, so the mark at the foot can leave nothing of the
+    /// story here. It then stands again with room for the mark.
+    pub(in crate::layout::flow::fixed) fn send_on(
+        &mut self,
+        input: &Prepared,
+        k: usize,
+        stories: &mut [Vec<Item>],
+        sizing: &mut Sizing,
+        boxes: &mut Boxes,
+        job: &Job<'_>,
+    ) -> Result<bool> {
+        if sizing.forward(input, k, stories, boxes, self, job)? {
+            return Ok(true);
+        }
+        let Some(turn) = &sizing.turn else { return Ok(false) };
+        let Some(run) = turn.runs.get(&k) else { return Ok(false) };
+        let (s, from, top, format) = (run.story, run.start, turn.inset(k), &input.formats[k]);
+        if !input.obstacles.is_empty() || !upright::makes_way(&[format], &stories[s], from) {
+            return Ok(false);
+        }
+        let Some(mark) = self.leaving_mark(input, k, turn, job)? else { return Ok(false) };
+        let foot = mark.paragraph.depth;
+        let whole = format.left(boxes.rects[k], input.area(), format.scale) - top - foot;
+        let deeper = self.deeper(input, k, from == Cursor::default(), job)?;
+        let room = Room { whole, mark: top, foot, goes: true, deeper, fresh: true, search: false };
+        let face = (format, format.measure, format.scale);
+        let (before, height) = (stories[s].clone(), sizing.heights[k]);
+        self.stand(&mut stories[s], from, face, room, job)?;
+        self.stand_held(&mut stories[s], from, face, (boxes.rects[k], room), job)?;
+        sizing.heights[k] = super::tail_height(&stories[s], format, from, format.scale) + top * format.scale;
+        if let Some(turn) = &mut sizing.turn {
+            turn.keep_foot(k, foot);
+        }
+        if sizing.forward(input, k, stories, boxes, self, job)? {
+            return Ok(true);
+        }
+        (stories[s], sizing.heights[k]) = (before, height);
+        if let Some(turn) = &mut sizing.turn {
+            turn.keep_foot(k, 0.);
+        }
+        Ok(false)
     }
 }
 
@@ -285,6 +358,7 @@ pub(super) fn paginate(
             return Err(Error::Limit("pages"));
         }
         let mut layout = sizing.resolve(input, em);
+        trials.stand_heads(input, stories, &mut sizing, &mut layout, job)?;
         trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
         let turn = sizing.turn.take().unwrap();
         let generation = turn.generation;
@@ -305,9 +379,10 @@ pub(super) fn paginate(
                 let story = &stories[run.story];
                 let send = turn.leaving.contains(&k);
                 let cut = Cut { format, story, settings: &geometry.styles.settings };
-                let at;
+                let mut at;
                 if send && turn.hidden.contains(&k) {
                     slot.story = Some(run.story);
+                    slot.passed = true;
                     at = run.start;
                 } else {
                     (*slot, at) = cut.place(run, capacity, send, run.bottom.as_ref());
@@ -315,37 +390,40 @@ pub(super) fn paginate(
                 if generation > 0 {
                     slot.from = Some(id(input, k, generation - 1));
                 }
+                // A sibling may have changed the available height after the
+                // sender's last trial. Keep its text visible.
+                let stuck = at.item < story.len() && at == run.start;
+                let short = !send && !turn.terminal && slot.used() > capacity + super::SLACK;
+                if generation > 0 && (stuck || short) {
+                    let to = input.at + generation + 2;
+                    let mark = trials.mark(geometry.styles, format, &design.frames()[k], false, to, None)?;
+                    (*slot, at) = cut.past(run, capacity, mark.as_ref());
+                    slot.from = Some(id(input, k, generation - 1));
+                }
                 if at.item < story.len() {
-                    if at == run.start && generation > 0 {
-                        // A sibling may have changed the available height
-                        // after the sender's last trial. Keep its text visible.
-                        *slot = cut.place(run, capacity, false, None).0;
-                        slot.from = Some(id(input, k, generation - 1));
+                    slot.to = Some(id(input, k, generation + 1));
+                    let top = if at == Cursor::default() {
+                        None
                     } else {
-                        slot.to = Some(id(input, k, generation + 1));
-                        let top = if at == Cursor::default() {
-                            None
-                        } else {
-                            trials.mark(
-                                geometry.styles,
-                                format,
-                                &design.frames()[k],
-                                true,
-                                input.at + generation + 1,
-                                None,
-                            )?
-                        };
-                        let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
-                        let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
-                        let later = if at == Cursor::default() { format.clone() } else { format.later() };
-                        heights[k] = unread.map_or_else(
-                            || super::tail_height(story, &later, at, 1.),
-                            |u| u.depth + super::padding(&later),
-                        ) + inset;
-                        next.runs.insert(k, Run { story: run.story, start: at, top, unread, ..Default::default() });
-                        next.hidden.remove(&k);
-                        next.change(&run.trailing, false);
-                    }
+                        trials.mark(
+                            geometry.styles,
+                            format,
+                            &design.frames()[k],
+                            true,
+                            input.at + generation + 1,
+                            None,
+                        )?
+                    };
+                    let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
+                    let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
+                    let later = super::opened(format, story, at, true);
+                    heights[k] = unread.map_or_else(
+                        || super::tail_height(story, &later, at, 1.),
+                        |u| u.depth + super::padding(&later),
+                    ) + inset;
+                    next.runs.insert(k, Run { story: run.story, start: at, top, unread, ..Default::default() });
+                    next.hidden.remove(&k);
+                    next.change(&run.trailing, false);
                 }
             }
             check_overflow(input, &layout, k, slot);
@@ -357,11 +435,31 @@ pub(super) fn paginate(
         }
         for (k, f) in input.formats.iter_mut().enumerate() {
             f.scale = 1.;
-            if next.runs.get(&k).is_some_and(|run| run.start == Cursor::default()) {
-                f.begins = true;
-            } else {
-                *f = f.later();
+            let run = next.runs.get(&k);
+            *f = run
+                .map_or_else(|| f.face(false, true), |run| super::opened(f, &stories[run.story], run.start, true))
+                .into_owned();
+        }
+        for (&k, run) in &mut next.runs {
+            // What stands upright has the room of this frame, and not what
+            // the one before it had left.
+            let (format, inset) = (&input.formats[k], run.top.as_ref().map_or(0., |p| p.paragraph.depth));
+            if !format.body.writing.vertical() {
+                continue;
             }
+            let room = Room {
+                whole: format.across(input.area(), 1.) - inset,
+                mark: inset,
+                foot: 0.,
+                goes: !next.terminal,
+                deeper: false,
+                fresh: true,
+                search: false,
+            };
+            let story = &mut stories[run.story];
+            trials.stand(story, run.start, (format, format.measure, 1.), room, job)?;
+            run.unread = None;
+            heights[k] = super::tail_height(story, format, run.start, 1.) + inset;
         }
         sizing = Sizing { heights, turn: Some(Box::new(next)), ..Default::default() };
     }
@@ -369,7 +467,7 @@ pub(super) fn paginate(
 }
 
 fn check_overflow(input: &Prepared, layout: &Boxes, k: usize, slot: &mut BoxContent) {
-    let format = &input.formats[k];
+    let format = slot.faced(&input.formats[k]);
     let scale = slot.linked_scale.unwrap_or(format.scale);
     let capacity = format.body.writing.depth(format.column_at(layout.rects[k], 0, scale));
     slot.overflow = ((slot.used() - capacity) * scale).max(layout.missing(k));

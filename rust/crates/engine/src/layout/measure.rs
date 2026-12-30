@@ -295,7 +295,8 @@ fn alone(scopes: &[(inset::Scope, Lists)]) -> bool {
 fn resource_measure(scopes: &[(inset::Scope, Lists)], width: f64) -> objects::Measure<'_> {
     match scopes.last() {
         Some((scope, _)) => {
-            let margins = scopes.iter().map(|(scope, _)| scope.margins()).sum();
+            let boxed = scopes.iter().any(|(scope, _)| !scope.is_group());
+            let margins = boxed.then(|| scopes.iter().map(|(scope, _)| scope.margins()).sum());
             objects::Measure::Inset(scope.measure(), &scope.body, margins)
         }
         None => objects::Measure::Column(width),

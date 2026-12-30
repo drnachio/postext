@@ -1,6 +1,6 @@
 //! Compares the boxes of a sheet with those that its template draws.
 use super::super::groups::{Boxes, Settled, Sizing};
-use super::{BoxContent, Item, Prepared, design};
+use super::{BoxContent, Item, Prepared, design, emptied};
 use crate::{
     Rect,
     composed::anchor,
@@ -235,7 +235,10 @@ pub(super) fn events(
         if boxes.skip(k) {
             continue;
         }
-        motions.tell(k, &mut out);
+        // One whose whole story goes to another page takes no room here.
+        if !emptied(input, content, k) {
+            motions.tell(k, &mut out);
+        }
         let mut push = |change, cause| out.push(ReflowEvent { frame: motions.name(k), change, cause });
         let held = slot.columns.iter().any(|c| !c.pieces.is_empty());
         // Of a chain, only the frames that show a picture say that it is smaller.

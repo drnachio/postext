@@ -235,8 +235,9 @@ fn display_style(base: &crate::ParagraphStyle) -> crate::ParagraphStyle {
 pub(super) enum Measure<'a> {
     Column(f64),
     Slot(f64),
-    /// In a box, with the depth that the boxes around it take.
-    Inset(f64, &'a crate::ParagraphStyle, f64),
+    /// In a box, with the depth that the boxes around it take. Without a box
+    /// it stands in a group of columns alone.
+    Inset(f64, &'a crate::ParagraphStyle, Option<f64>),
 }
 
 impl Measure<'_> {
@@ -389,13 +390,18 @@ pub(super) fn build(
     // Keep the normal float gap and use a whole number of grid lines.
     let band = (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.);
     let mut width = if vertical && let Some(format) = fixed {
-        format.max_depth.unwrap_or_else(|| writing.depth(area).max(1.))
+        let own = format.rooms.as_ref().and_then(|rooms| rooms.get(&id).copied());
+        let room = own.or(format.max_depth).unwrap_or_else(|| writing.depth(area).max(1.));
+        match measure {
+            Measure::Inset(_, _, Some(_)) => room.min(lying(plan, worker, id, key, spec, measure, format)?),
+            _ => room,
+        }
     } else if let Measure::Inset(_, _, margins) = measure
         && vertical
         && is_table
     {
         // It stands within the sides of its box.
-        (band + grid - margins).clamp(1., band)
+        (band + grid - margins.unwrap_or(0.)).clamp(1., band)
     } else if across {
         band
     } else {
@@ -635,6 +641,26 @@ pub(super) fn build(
         content: Content::Display(display),
     };
     Ok(whole.and_then(|table| table.stacked(&item)).unwrap_or_else(|| vec![item]))
+}
+
+/// The depth of an object in a box of a vertical frame when its lines run as
+/// those of the text. 1.x sets it so, and never gives it less for the text
+/// around it. Native makes it stand upright in the same room.
+fn lying(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    id: BlockId,
+    key: &Arc<str>,
+    spec: &Value,
+    measure: Measure<'_>,
+    frame: &super::flow::fixed::Format,
+) -> Result<f64> {
+    let mut spec = spec.clone();
+    if matches!(spec["placement"], Value::Object(_) | Value::Null) {
+        spec["placement"]["rotate"] = "none".into();
+    }
+    let items = build(plan, worker, id, key, &spec, measure, Some(&frame.lying()))?;
+    Ok(items.iter().map(|item| if let Content::Display(d) = &item.content { d.depth } else { 0. }).sum::<f64>().max(1.))
 }
 
 pub(super) fn translated(object: &Object, delta: Point) -> Object {

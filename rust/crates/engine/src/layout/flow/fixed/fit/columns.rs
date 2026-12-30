@@ -50,6 +50,9 @@ impl<'a> Story<'a> {
     pub(super) fn with_floor(items: &'a [Item], floor: Option<f64>) -> Self {
         Self { items, floor }
     }
+    pub(super) fn until(self, end: usize) -> Self {
+        Self { items: &self.items[..end], ..self }
+    }
     pub(super) fn row_limit(format: &Format, room: f64, floor: f64) -> usize {
         let rows = ((room.max(0.) + EPS) / floor).ceil() as usize;
         rows.saturating_add(1).saturating_mul(format.count).saturating_add(format.child_min)
@@ -105,7 +108,8 @@ impl Galley {
                 }
             }
         }
-        Self { allowed, top, bottom: stack.used }
+        // Room asked for at the end ends with the last column.
+        Self { allowed, top, bottom: stack.used - stack.idle }
     }
 
     // Fill each column up to the furthest permitted break. Keep one
@@ -131,7 +135,7 @@ fn divide(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bo
     let partial = end.item < story.len();
     if partial || {
         let used = Galley::new(story, &stack, format, false).view().balanced(n, &mut cuts);
-        !force && used > room + EPS
+        !force && used > room + super::SLACK
     } {
         if !format.split_columns {
             return vec![];
@@ -161,7 +165,9 @@ pub(super) fn place(story: Story<'_>, at: &mut Cursor, format: &Format, room: f6
     let cuts = divide(story, *at, format, room, force);
     let mut result = Vec::with_capacity(cuts.len());
     for to in cuts {
-        result.push(range(story.items, *at, to));
+        let mut column = range(story.items, *at, to);
+        column.used -= std::mem::take(&mut column.idle);
+        result.push(column);
         *at = to;
     }
     result

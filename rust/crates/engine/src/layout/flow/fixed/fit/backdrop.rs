@@ -99,7 +99,7 @@ impl SheetBuilder<'_> {
                 continue;
             }
             let content = &boxes[k];
-            let leaves = content.to.is_some() && content.columns.iter().all(|c| c.pieces.is_empty());
+            let leaves = content.to.is_some() && content.passed;
             let collapsed = leaves || self.placement.hidden.contains(&k);
             let vacant = f["optional"] == true && content.story.is_none() && content.from.is_none();
             let rect = across(self.placement.rects[k], first);

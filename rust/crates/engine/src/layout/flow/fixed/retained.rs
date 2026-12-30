@@ -61,11 +61,7 @@ pub(super) fn eligible(input: &Prepared, stories: &[Vec<Item>], sheets: &Set, wo
             .frames
             .iter()
             .any(|f| f.scale != 1. || f.overflow > fit::EPS || f.continues_to.is_some())
-        || input.plan.template.frames().iter().any(|f| {
-            fit::off_page(&input.source, f)
-                || f["overflow"]["continueIn"].as_str().is_some_and(|r| r.starts_with("template:"))
-                || f["width"] == "auto"
-        })
+        || input.plan.template.frames().iter().any(|f| fit::off_page(&input.source, f) || f["width"] == "auto")
     {
         return false;
     }
@@ -221,6 +217,23 @@ impl Isolated {
             left: None,
         };
         let mut found = false;
+        // What stands upright has the room that the text leaves, so the text
+        // must stay as deep as it was.
+        let mut stands = self
+            .stories
+            .iter()
+            .flatten()
+            .any(|member| matches!(member, Member::Display(item) if super::upright::upright(item)));
+        if stands {
+            let before = old.entry(id).and_then(|e| e.measured.as_deref());
+            stands = before.is_none_or(|m| {
+                let (a, b) = (&m.paragraph, &change.paragraph);
+                a.lines.len() != b.lines.len() || a.depth != b.depth
+            });
+        }
+        if stands {
+            return Ok(None);
+        }
         for members in &self.stories {
             job.cancel.check()?;
             let mut story = Vec::with_capacity(members.len());
@@ -262,13 +275,6 @@ impl Isolated {
         let em = geometry.styles.body.text.size;
         let mut sizing = fit::measurements(input, &stories);
         let mut placement = sizing.resolve(input, em);
-        let cut = |(s, story): (usize, &Vec<Item>)| {
-            let k = input.plan.template.frame_index(&input.plan.stories[s].head);
-            k.is_some_and(|k| placement.cuts_upright(input, story, sizing.heights[k], k))
-        };
-        if stories.iter().enumerate().any(cut) {
-            return Ok(None);
-        }
         if !input.pictures.is_empty() {
             let mut fitter =
                 super::pictures::Fitter { doc: old.document(), em, originals: None, full: Default::default() };

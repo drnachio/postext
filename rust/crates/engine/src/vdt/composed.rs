@@ -50,6 +50,12 @@ pub struct FramePanel {
     pub tab: Option<Rect>,
     /// Title lines, before the first block in this frame.
     pub title: Arc<[PlacedLine]>,
+    /// The title was printed where the story began, and stands here again. It
+    /// is no part of the text.
+    pub repeated: bool,
+    /// The fence that gives the label and the title. It stands on another
+    /// page when a story came from there before anything of it was printed.
+    pub fence: Option<BlockId>,
 }
 
 impl FramePanel {
@@ -696,6 +702,10 @@ impl VisualDocument {
     pub fn exchange_frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
         let (page, frame, _) = self.frame_owner(index, name)?;
         let index = page.index;
+        let sheet = page.composed.as_ref()?;
+        if frame.fragments.is_empty() && !sheet.names.get(name).is_some_and(|n| sheet.limits.contains_key(n)) {
+            return None;
+        }
         let mut range = self.frame_source(index, name)?;
         if frame.columns.len() > 1
             && let Some((next, successor)) = self.frame_successor(index, name)
@@ -720,7 +730,11 @@ impl VisualDocument {
     /// revision and carries both UTF-8 bytes and UTF-16 code units.
     /// A default supplied by a style has no range in the manuscript.
     pub fn frame_attribute(&self, index: usize, name: &str, key: &str) -> Option<SourceRange> {
-        let id = self.frame_owner(index, name)?.1.fence?;
+        let frame = self.frame_owner(index, name)?.1;
+        if key == "title" && frame.panel.as_ref().is_some_and(|p| p.repeated) {
+            return None;
+        }
+        let id = frame.panel.as_ref().and_then(|p| p.fence).or(frame.fence)?;
         let block = self.block(id)?;
         if !block.attrs.contains_key(key) {
             return None;

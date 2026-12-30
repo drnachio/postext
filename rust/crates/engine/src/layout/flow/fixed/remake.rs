@@ -13,6 +13,7 @@ use crate::{
     runtime::Job,
 };
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet, VecDeque},
     sync::Arc,
 };
@@ -28,6 +29,8 @@ pub(in crate::layout) struct Opening {
 /// The page to go through again, and what is asked of it.
 pub(in crate::layout) struct Again<'a> {
     pub page: &'a Prepared,
+    /// Its frames, at the measure that is asked for.
+    formats: Vec<super::Format>,
     pub opening: &'a Opening,
     wanted: BTreeSet<usize>,
     /// The pictures that an earlier page did not place.
@@ -43,7 +46,7 @@ impl Again<'_> {
     }
     /// A copy of the page that the text goes into.
     pub fn sheet(&self) -> Prepared {
-        self.page.again(self.page.plan.template.clone(), self.page.formats.clone())
+        self.page.again(self.page.plan.template.clone(), self.formats.clone())
     }
     pub fn places(&self, key: &str) -> bool {
         self.placed.contains(key)
@@ -54,6 +57,14 @@ impl Again<'_> {
             if !crate::layout::inset::boxed(name) && !matches!(name.as_ref(), "columns" | "part"));
         !passage && !self.wanted.contains(&index)
     }
+}
+
+/// The room across the lines for what stands upright.
+pub(super) enum Limit {
+    /// What the frame has.
+    None,
+    All(f64),
+    Each(super::design::Rooms),
 }
 
 /// Text takes another width by itself, and so does the design of a heading.
@@ -72,43 +83,6 @@ fn placed(item: &Item, out: &mut BTreeSet<Arc<str>>) {
     }
 }
 
-fn standing(d: &crate::layout::Display) -> bool {
-    matches!(d.frame, Some(crate::layout::objects::Frame::Upright { .. }))
-}
-
-/// The room that each upright object of a box takes across its lines.
-fn stood(frame: &Frame, out: &mut Vec<f64>) {
-    for item in frame.items() {
-        match &item.content {
-            Content::Display(d) if standing(d) => out.push(d.depth),
-            Content::Inset(inner) => stood(inner, out),
-            _ => (),
-        }
-    }
-}
-
-impl super::groups::Boxes {
-    /// Whether a frame of a vertical page that sets its own depth was cut and
-    /// holds something that stands upright.
-    pub(super) fn cuts_upright(&self, input: &Prepared, story: &[Item], natural: f64, k: usize) -> bool {
-        let format = &input.formats[k];
-        let upright = |item: &Item| match &item.content {
-            Content::Display(d) => standing(d),
-            Content::Inset(frame) => {
-                let mut widths = vec![];
-                stood(frame, &mut widths);
-                !widths.is_empty()
-            }
-            _ => false,
-        };
-        format.body.writing.vertical()
-            && format.max_depth.is_none()
-            && !self.skip(k)
-            && natural - format.body.writing.depth(self.rects[k]) > 0.5
-            && story.iter().any(upright)
-    }
-}
-
 /// Whether an item has text to set smaller. A picture, a table or a box with
 /// nothing else has none.
 pub(super) fn worded(item: &Item) -> bool {
@@ -122,10 +96,17 @@ pub(super) fn worded(item: &Item) -> bool {
 impl Trials<'_, '_> {
     /// Whether everything from here on can take another width.
     pub(super) fn pliable(&self, items: &[Item]) -> bool {
-        let own = |id: BlockId| {
-            self.sheet.as_ref().is_some_and(|p| p.chapter == id.chapter && p.source.blocks.contains(&id.index))
-        };
-        items.iter().all(|item| supple(item) || own(item.id))
+        items.iter().all(|item| supple(item) || self.source_page(item).is_some())
+    }
+
+    /// The page that a block was read in, which can be another one than that
+    /// of the frame that it stands in.
+    fn source_page(&self, item: &Item) -> Option<&Arc<Prepared>> {
+        self.sheets.iter().find(|page| page.holds(item.id))
+    }
+    /// The page that a story comes from, if it holds more than text.
+    pub(super) fn origin_page(&self, items: &[Item]) -> Option<Arc<Prepared>> {
+        self.source_page(items.iter().find(|item| !supple(item))?).cloned()
     }
 
     /// Whether a story has text to set smaller, before `from` or after it.
@@ -157,96 +138,15 @@ impl Trials<'_, '_> {
     /// Make again what is not text from the cursor on. Says whether all of it
     /// was found.
     pub(super) fn remake(&mut self, items: &mut [Item], at: Cursor, width: f64, job: &Job<'_>) -> Result<bool> {
-        self.remake_in(items, at, (width, None), job)
+        self.remake_in(items, at, width, Limit::None, job)
     }
 
-    /// What stands upright in vertical text goes across it, and is as wide as
-    /// the room that its frame has left there. The gap below it takes none if
-    /// what follows goes on in another frame.
-    pub(super) fn stand(
-        &mut self,
-        items: &mut [Item],
-        from: Cursor,
-        (format, measure, scale): (&super::Format, f64, f64),
-        (area, goes): (f64, bool),
-        job: &Job<'_>,
-    ) -> Result<()> {
-        if !format.body.writing.vertical() || format.count != 1 {
-            return Ok(());
-        }
-        let whole = format.max_depth.unwrap_or(area - format.padding.top - format.padding.bottom) / scale;
-        self.stand_in(items, from, measure, (whole, goes), job)
-    }
-
-    pub(super) fn stand_in(
-        &mut self,
-        items: &mut [Item],
-        from: Cursor,
-        measure: f64,
-        (whole, goes): (f64, bool),
-        job: &Job<'_>,
-    ) -> Result<()> {
-        for i in from.item..items.len() {
-            let boxed = match &items[i].content {
-                Content::Display(d) if standing(d) => None,
-                Content::Inset(frame) if !frame.grouped() => {
-                    let mut widths = vec![];
-                    stood(frame, &mut widths);
-                    if widths.is_empty() {
-                        continue;
-                    }
-                    Some(widths)
-                }
-                _ => continue,
-            };
-            let above = super::fit::remaining(&items[..=i], from)
-                - super::fit::depth(&items[i], 0..super::fit::count(&items[i]));
-            let last = !items[i + 1..].iter().any(|item| item.lines() > 0);
-            let below = if last || goes { 0. } else { items[i].style.after };
-            let mut left = (whole - above - below).max(1.);
-            if let Some(widths) = boxed {
-                // What stands in a box shares the room that its words leave.
-                let excess = super::fit::depth(&items[i], 0..super::fit::count(&items[i])) - left;
-                if excess <= 0. {
-                    continue;
-                }
-                left = ((widths.iter().sum::<f64>() - excess) / widths.len() as f64).max(1.);
-            }
-            self.remake_in(&mut items[i..=i], Cursor::default(), (measure, Some(left)), job)?;
-        }
-        Ok(())
-    }
-
-    /// What stands upright in a frame that its group cut is as wide as the
-    /// room that the cut left. Says whether any changed.
-    pub(super) fn stand_cut(
-        &mut self,
-        input: &Prepared,
-        stories: &mut [Vec<Item>],
-        sizing: &mut super::groups::Sizing,
-        boxes: &super::groups::Boxes,
-        job: &Job<'_>,
-    ) -> Result<bool> {
-        let mut changed = false;
-        for (s, story) in stories.iter_mut().enumerate() {
-            let Some(k) = input.plan.template.frame_index(&input.plan.stories[s].head) else { continue };
-            if !boxes.cuts_upright(input, story, sizing.heights[k], k) {
-                continue;
-            }
-            let format = &input.formats[k];
-            let room = (format.body.writing.depth(boxes.rects[k]), super::fit::goes_on(input, k));
-            self.stand(story, Cursor::default(), (format, format.measure, 1.), room, job)?;
-            sizing.heights[k] = super::fit::height(story, format, format.scale);
-            changed = true;
-        }
-        Ok(changed)
-    }
-
-    fn remake_in(
+    pub(super) fn remake_in(
         &mut self,
         items: &mut [Item],
         at: Cursor,
-        (width, depth): (f64, Option<f64>),
+        width: f64,
+        limit: Limit,
         job: &Job<'_>,
     ) -> Result<bool> {
         // A box that was divided goes on at the new width from its cut.
@@ -256,25 +156,23 @@ impl Trials<'_, '_> {
         if !self.pliable(items) {
             return Ok(false);
         }
-        let Some(mut page) = self.sheet.take() else { return Ok(false) };
-        // The room of one object is not that of the next one to be made.
-        let rooms: Vec<_> = page.formats.iter().map(|format| format.max_depth).collect();
-        for format in &mut page.formats {
+        let Some(page) = self.origin_page(items) else { return Ok(false) };
+        let mut formats = page.formats.clone();
+        for format in &mut formats {
             format.measure = width;
             if let Some(frame) = self.facing {
                 if frame.mode != format.body.writing {
                     Arc::make_mut(&mut format.body).writing = frame.mode;
                 }
-                format.max_depth = frame.room.or(format.max_depth);
+                format.max_depth = frame.room;
             }
-            format.max_depth = depth.or(format.max_depth);
+            match &limit {
+                Limit::None => (),
+                Limit::All(depth) => format.max_depth = Some(*depth),
+                Limit::Each(rooms) => format.rooms = Some(rooms.clone()),
+            }
         }
-        let made = self.make(&page, items, job);
-        for (format, room) in page.formats.iter_mut().zip(rooms) {
-            format.max_depth = room;
-        }
-        self.sheet = Some(page);
-        let Some(made) = made? else { return Ok(false) };
+        let Some(made) = self.make(&page, formats, items, job)? else { return Ok(false) };
         let mut found = BTreeMap::<BlockId, VecDeque<Content>>::new();
         for item in made.into_iter().filter(|item| !supple(item)) {
             found.entry(item.id).or_default().push_back(item.content);
@@ -309,20 +207,30 @@ impl Trials<'_, '_> {
             // the box takes the new measure.
             let Some(base) = base.filter(|_| generated.is_none()) else { return Ok(Some(paragraph)) };
             job.cancel.check()?;
-            super::tail(self.worker, base, &base.style, &mut paragraph, line, &Measures::uniform(&inner))?;
+            let mut style = Cow::Borrowed(&*base.style);
+            if style.writing != child.style.writing {
+                style.to_mut().writing = child.style.writing;
+            }
+            super::tail(self.worker, base, &style, &mut paragraph, line, &Measures::uniform(&inner))?;
             self.stats.measured += 1;
             Ok(Some(paragraph))
         })
     }
 
-    fn make(&mut self, page: &Prepared, items: &[Item], job: &Job<'_>) -> Result<Option<Vec<Item>>> {
+    fn make(
+        &mut self,
+        page: &Prepared,
+        formats: Vec<super::Format>,
+        items: &[Item],
+        job: &Job<'_>,
+    ) -> Result<Option<Vec<Item>>> {
         let Some(opening) = page.opening.as_ref() else { return Ok(None) };
         let (mut wanted, mut keys) = (BTreeSet::new(), BTreeSet::new());
         for item in items.iter().filter(|item| !supple(item)) {
             wanted.insert(item.id.index);
             placed(item, &mut keys);
         }
-        let again = Again { page, opening, wanted, placed: keys };
+        let again = Again { page, formats, opening, wanted, placed: keys };
         // The page keeps its measures of full size. A trial leaves no trace.
         let blocks = &page.source.blocks;
         let range = blocks.start..blocks.end.min(self.work.measured[page.chapter].len());

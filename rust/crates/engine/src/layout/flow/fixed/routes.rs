@@ -4,6 +4,7 @@ use super::{Content, Control, Item, Job, Plan, Prepared, Trials, fit::Cursor};
 use crate::{
     BlockId, Diagnostic, Error, Result,
     composed::{Story, Template, jump_priority},
+    markup::Attributes,
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -19,21 +20,27 @@ pub(super) struct Origin {
     pub chapter: usize,
     pub page: usize,
     pub mark: Option<Arc<str>>,
+    /// The frame that names its pieces: the one that sent it when it waits
+    /// for an added page.
+    pub slot: Arc<str>,
     pub width: f64,
     /// Its columns and the gap between them.
     pub columns: (usize, f64),
+    /// What the fence of the story says.
+    pub attrs: Option<(BlockId, Arc<Attributes>)>,
 }
 
 pub(super) struct Seat {
     first: BlockId,
     index: usize,
     pub name: String,
+    pub slot: Arc<str>,
     pub leaf: usize,
     pub page: usize,
 }
 impl Seat {
     pub fn id(&self) -> Arc<str> {
-        super::fit::identifier(self.index, &self.name, self.leaf)
+        super::fit::identifier(self.index, &self.slot, self.leaf)
     }
     pub fn chapter(&self) -> usize {
         self.first.chapter
@@ -49,7 +56,10 @@ struct Incoming {
     indices: Vec<usize>,
     origin: Origin,
     items: Vec<Item>,
+    /// The page that the story was read in, when it holds more than text.
+    page: Option<Arc<Prepared>>,
 }
+#[derive(Clone)]
 struct Target {
     first: BlockId,
     page: usize,
@@ -96,6 +106,7 @@ impl Target {
             first: self.first,
             index: self.index,
             name: chosen.to_owned(),
+            slot: if self.leaf > 0 { sender } else { chosen }.into(),
             leaf: self.leaf,
             page: self.page + self.leaf,
         })
@@ -210,14 +221,28 @@ impl Trials<'_, '_> {
     pub(super) fn aim(&mut self, input: &Prepared, k: usize, job: &Job<'_>) -> Result<Option<usize>> {
         let rule = input.plan.template.frames()[k]["overflow"]["continueIn"].as_str();
         let Some((target, _)) = rule.and_then(|rule| input.source.jump(rule)) else { return Ok(None) };
+        Ok(self.later(input, &target, job)?.map(|page| page.page + page.leaf))
+    }
+    /// The page with a name that comes after this one.
+    fn later(&mut self, input: &Prepared, target: &str, job: &Job<'_>) -> Result<Option<&Target>> {
         if self.routes.index.is_none() {
             self.routes.index = Some(Routes::index(self.plan, job)?);
         }
         let index = self.routes.index.as_ref();
-        let page = index.and_then(|i| i.get(&target)?.range(input.chapter..).next());
-        Ok(page
-            .filter(|(_, page)| page.first.chapter != input.chapter || page.first.index >= input.source.blocks.end)
-            .map(|(_, page)| page.page + page.leaf))
+        let page = index.and_then(|i| i.get(target)?.range(input.chapter..).next()).map(|(_, page)| page);
+        Ok(page.filter(|page| page.first.chapter != input.chapter || page.first.index >= input.source.blocks.end))
+    }
+    /// The design of a named page and the frame that would take a story now.
+    pub(super) fn landing(
+        &mut self,
+        input: &Prepared,
+        (target, goal): (&str, Option<&str>),
+        (head, sender): (&str, &str),
+        job: &Job<'_>,
+    ) -> Result<Option<(Arc<Template>, usize)>> {
+        let Some(mut page) = self.later(input, target, job)?.cloned() else { return Ok(None) };
+        let seat = page.choose(goal, head, sender);
+        Ok(seat.and_then(|seat| Some((page.design.clone(), page.design.frame_index(&seat.name)?))))
     }
 
     /// The place on a named page that takes the rest of a story. Without
@@ -256,13 +281,15 @@ impl Trials<'_, '_> {
     }
 
     pub(super) fn dispatch(&mut self, stories: &mut [Vec<Item>], logical: &mut [Story]) {
-        for Delivery { seat, origin, story } in self.outgoing.drain(..) {
+        for Delivery { seat, origin, story } in std::mem::take(&mut self.outgoing) {
             self.routes.deferred |= seat.leaf > 0;
+            let page = self.origin_page(&stories[story]);
             self.routes.pending.entry(seat.first).or_default().push(Incoming {
                 name: seat.name,
                 indices: std::mem::take(&mut logical[story].indices),
                 origin,
                 items: std::mem::take(&mut stories[story]),
+                page,
             });
         }
     }
@@ -302,7 +329,8 @@ impl Trials<'_, '_> {
         job: &Job<'_>,
     ) -> Result<()> {
         let Some(batch) = self.routes.pending.remove(&first) else { return Ok(()) };
-        for Incoming { name, origin, mut items, indices } in batch {
+        for Incoming { name, origin, mut items, indices, page } in batch {
+            self.sheets.extend(page);
             let frame = input.plan.template.frame_index(&name).ok_or(Error::InvalidPosition)?;
             // A story keeps its columns on every page that it goes on to.
             let (count, gap) = origin.columns;
@@ -313,8 +341,12 @@ impl Trials<'_, '_> {
                 (format.count, format.gap) = (count, gap);
                 format.measure = format.body.writing.measure(format.column(boxes.rects[frame], 0)).max(1.);
             }
+            // It goes on with the rule that brought it, from the last frame of
+            // the chain that receives it.
+            let tail = input.plan.template.chain(&name).last().copied().unwrap_or(frame);
+            input.formats[tail].onward = true;
             let format = &input.formats[frame];
-            self.facing = Some(format.facing(1., true));
+            self.facing = Some(format.facing(1.));
             let dressed = self.dress(&mut items, origin.cursor, format)?;
             if dressed || (format.measure - origin.width).abs() > 1e-8 || self.turns(&items, origin.cursor) {
                 let receiver = dressed.then_some(format);

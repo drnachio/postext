@@ -40,6 +40,7 @@ python3 random/run.py --count 200 --edits 12 --wide               # also passage
 | 457 | listings, long-tables, exercises, foot-boxes, frame-stories, frame-columns |
 | 473 | mixed, books, settings, passages |
 | 478 | note-figures, medley |
+| 479 | frame-titles |
 | [Pictures](../CONFORMANCE.md#printed-pages-of-composed-pages-2474) | cjk-lines |
 
 The generators of decisions 452 and 454 were lost, and their kinds were written again from the cases stored in

@@ -181,31 +181,39 @@ pub(in crate::layout) struct Format {
     /// Its text is smaller than it needs to be to fit, for the sake of a
     /// word that is wider than the frame.
     pub(super) whole: bool,
-    /// The page before held nothing of the story, so the frame begins on this
-    /// one, with its label and its title.
+    /// Nothing of its story stands before it, so it shows its label and its
+    /// title.
     pub(super) begins: bool,
+    /// It holds nothing with ink.
+    pub(super) bare: bool,
+    /// The depth of the mark that it prints when its story goes on in a page.
+    pub(super) sends: f64,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub(super) dress: Dress,
     pub measure: f64,
     pub max_depth: Option<f64>,
+    /// The room of what stands upright in its groups of columns, one by one.
+    pub rooms: Option<Rooms>,
     // Logical sides until the final conversion to physical columns.
     pub(super) padding: Insets,
     pub(super) mirror: bool,
     pub count: usize,
     pub gap: f64,
     pub direction: Option<bool>,
+    /// Its lines run against those of the page, and its height follows them.
+    pub(super) turned: bool,
 }
 
 /// The frame that a story goes on in.
 #[derive(Clone, Copy)]
 pub(super) struct Facing {
     pub mode: crate::WritingMode,
-    /// The room across the lines of one column of vertical text.
+    /// The room across the lines of vertical text.
     pub room: Option<f64>,
-    /// Whether the story can leave it for another frame.
-    pub goes: bool,
 }
+/// The room of some upright objects, across the lines.
+pub(in crate::layout) type Rooms = Arc<std::collections::BTreeMap<crate::BlockId, f64>>;
 /// The box style of a frame, with what its looks change in it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Dress {
@@ -326,6 +334,8 @@ impl Format {
             deferred: false,
             whole: false,
             begins: false,
+            bare: false,
+            sends: 0.,
             even: false,
             onward: false,
             full: styles.page.writing.depth(styles.page.content_area(0)),
@@ -333,6 +343,7 @@ impl Format {
             scale: 1.,
             measure: 0.,
             max_depth: None,
+            rooms: None,
             padding,
             mirror: page.mirrored_flow && !writing.vertical(),
             count: if linked { 1 } else { (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 6) },
@@ -340,6 +351,7 @@ impl Format {
             direction,
             body,
             dress,
+            turned: f["height"] == "auto" && writing.vertical() != page.writing.vertical(),
         };
         let inner = format.column(width, 0);
         format.measure = writing.measure(inner).max(1.);
@@ -354,14 +366,25 @@ impl Format {
         self.column_at(r, index, self.scale)
     }
     /// This frame at a scale, for a story that comes to it from another one.
-    pub(super) fn facing(&self, scale: f64, goes: bool) -> Facing {
+    pub(super) fn facing(&self, scale: f64) -> Facing {
         let mode = self.body.writing;
-        let room = self.max_depth.filter(|_| mode.vertical() && self.count == 1);
-        Facing { mode, room: room.map(|depth| depth / scale), goes }
+        let room = self.max_depth.filter(|_| mode.vertical());
+        Facing { mode, room: room.map(|depth| depth / scale) }
+    }
+    /// The same frame with lines from side to side, as wide as they are now.
+    pub(in crate::layout) fn lying(&self) -> Self {
+        let mut out = self.clone();
+        Arc::make_mut(&mut out.body).writing = crate::WritingMode::Horizontal;
+        out.max_depth = None;
+        out
     }
     /// The width of all its columns, for a line that goes across them.
     pub(super) fn whole_measure(&self) -> f64 {
-        self.measure * self.count as f64 + self.gap * self.count.saturating_sub(1) as f64
+        self.spread(self.measure)
+    }
+    /// The same when each column is `measure` wide.
+    pub(super) fn spread(&self, measure: f64) -> f64 {
+        measure * self.count as f64 + self.gap * self.count.saturating_sub(1) as f64
     }
     pub(super) fn column_at(&self, r: Rect, index: usize, scale: f64) -> Rect {
         let mode = self.body.writing;
@@ -373,8 +396,11 @@ impl Format {
         let content =
             Rect::new(r.x + (c.x - r.x) / scale, r.y + (c.y - r.y) / scale, c.width / scale, c.height / scale);
         let full = mode.measure(content);
-        let gap = if self.count > 1 { self.gap.min(full / (self.count - 1) as f64) } else { 0. };
-        let width = (full - (self.count - 1) as f64 * gap) / self.count as f64;
+        let gaps = self.count.saturating_sub(1) as f64;
+        // The search of a height can leave less room than the gaps. As in 1.x
+        // the columns then keep them, so their letters do not meet.
+        let (gap, least) = if self.turned { (self.gap, 1.) } else { (self.gap.min(full / gaps.max(1.)), 0.) };
+        let width = ((full - gaps * gap) / self.count as f64).max(least);
         let i = if self.body.rtl && !mode.vertical() { self.count - 1 - index } else { index };
         mode.physical(content, i as f64 * (width + gap), 0., width, mode.depth(content))
     }

@@ -60,7 +60,8 @@ impl Reader<'_> {
 
     pub(super) fn frame_title(&self, out: &mut String, at: Location, done: &mut Titled) -> Result<()> {
         let Some((_, panel)) = self.opened(at, done) else { return Ok(()) };
-        let title: String = (0..panel.title.len()).filter_map(|n| panel.exchange_title_text(n)).collect();
+        let told = if panel.repeated { 0 } else { panel.title.len() };
+        let title: String = (0..told).filter_map(|n| panel.exchange_title_text(n)).collect();
         if !title.trim().is_empty() {
             writeln!(out, r#"<p class="pt-callout-title">{}</p>"#, Xml(title.trim()))?;
         }
@@ -77,6 +78,7 @@ impl Reader<'_> {
             let piece = Piece::from(line);
             Piece { bounds: frame.content_transform.bounds(piece.bounds), ..piece }
         };
-        panel.title.iter().chain(&panel.label).map(place).collect()
+        let title = panel.title.iter().filter(|_| !panel.repeated);
+        title.chain(&panel.label).map(place).collect()
     }
 }
