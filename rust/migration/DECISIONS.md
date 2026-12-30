@@ -13466,3 +13466,170 @@ The other differences are those of decisions 313, 360, 390, 391, 392, 454 and 45
 - In the 24 other kinds, seeds 1 and 4, no equal case is lost. `books`, which holds composed pages, gives other trees in 20 of its 400 documents, and three more of them look the same as in 1.x than before. One of them (4/86) has 2165 px past the foot, against 2123 before and 2120 in 1.x: native breaks the lines of a listing again, and 1.x prints them past the edge. In the rest only one `settings` and one `passages` document change, by the `spaceBefore` above.
 - The tests are in `tests/frame_ends.rs`, `tests/frame_titles.rs` and `tests/frame_upright.rs`.
 - In 384 stories of plain text whose end comes under a mark to an automatic vertical frame, none goes past the foot, as in 1.x. 128 did before. In 42 of 1440 stories with a picture or a table in columns the object now goes to one page more than in 1.x, which makes it 1 px long.
+
+## 480. Spaces, titles, boxes and words of random books are set as in 1.x
+
+Status: accepted (2026-12-30).
+
+All kinds of `migration/random`, the small documents of `random/small.py` and those on a grid of `random/grids.py` were compared with 1.x, with many seeds, and the differences were read in groups by cause. The rules below were wrong in the native engine. Each one is now the decision that the pass of 1.x takes, with the same inputs, except where "Differences kept" says that 1.x is at fault.
+
+**Spaces.**
+
+- A `:::space` stays where it is written and takes its room from the column at that point. It takes none at the head of a column. An object that is written or named before it is placed first.
+- A space that does not fit ends the column where it stands, and does not go on to the next one. Several spaces after a block that is deeper than its column count once.
+- Blocks that leave a column leave the spaces written above them there. The space over titles that leave is spent and counts once, from the text over the titles, also when that is a box.
+- A space at the end of a chapter counts in the closing cut, with or without a note on the page. A closing cut over a written space is sought line by line. A space above a section counts once.
+- The space under a paragraph that fills its column is no part of its height.
+- The space under a title that opens a page, when the title goes across it, is not shared by the columns beside it.
+
+**Titles, parts and breaks.**
+
+- What is written between two titles parts them: a space, an object that floats, or an instruction such as `:::numbering` or `:::terms`. A fence, a note, or a list of the book that prints nothing does not.
+- `:::numbering` and `:::terms` also part a paragraph from the poem, the formula or the list that it introduces. A list that opens a box or a group of columns is a list too.
+- An instruction for the page numbers belongs to the block after it. It is dropped when the next page is another chapter's.
+- A title stays with the text under it across a space and an object that floats.
+- Titles that are all a short column holds go on with a box or a text that does not fit under them, the space over that text included, if a longer column takes it. They do so also after a part page, with an undivided box that comes later, and when the column is short only for the sheets of their own section. A column that a cut makes short does not count, nor one that the title across the page heads. At most four such moves are made, and those on the pages before count.
+- Titles over a box count their lines at the measure of their column.
+- A box takes its titles along also where `keepWithNextSpread` lets a title end a page. A figure set in the text never takes them, nor does a box that text runs beside.
+- A title goes on with the first group of an index. A run of titles comes to the grid as one.
+- A title across the page counts its text from the grid line under it, with the notes of the first lines. It goes on with the titles after it when their text or box has no room. Over a space it needs the room of that space and of the first lines, or it does not enter. With only spaces under it, it needs only its own cut, unless a box shares its page.
+- A title across the page that starts its page leaves it with the titles after it when an object between them takes the room of what follows. It does not leave for a box alone: there the box goes on and the titles stay. An object before one of those titles stands under the titles before it only, and takes its place on the page that they leave.
+- What is written between titles takes its place before the box under the titles is judged. The space over that box counts in the room.
+- A title across the page in one column gives no object the head of the page under it. A box across the page is an ordinary one there.
+- A break written as a word, such as `"breakBefore": "page"`, is not read. The default of the level stays.
+- The break after a part waits for the next text, also when that is in another chapter. The text that goes on from the page of a part leaves level columns when a box leaves the next page.
+- A manual page break before a title with its own sheets belongs to the text before it whenever an object stands on the last page of that text.
+- A chapter leaves nothing to the next one but its page.
+
+**Boxes and figures.**
+
+- A floating box is judged in the column where its titles first came to. It waits from the page that asked for it. The book is placed again until every box is measured for its column. A box carried to another page is measured for the main column and keeps floating. A floating box that begins in the text is an ordinary box, and stays there.
+- A floating object is parted from the box in the text by the other objects between them.
+- Objects that wait are offered their places again at each title that leaves. An object that another one keeps back is free once the text that names it is set.
+- Objects take the measure of a side column that is wider than the main one.
+- A note stands clear of a figure at the foot of its column that the text runs beside. The native engine printed one over the other.
+- The rest of a stanza from right to left keeps its distance from the right side of the column that it goes on in. Its lines are not broken again, as in 1.x, unless one of them would leave the sheet. 1.x prints such a line off the sheet, and here the column breaks the rest of the stanza for its own width.
+- A box tries longer columns a limited number of times. Columns that objects take whole do not use up these tries.
+- A wrapped figure in the text stands under a wrapped one at the head of the column.
+- The titles of a page end at an object at the head of the first column. Other objects written between the titles count in the room.
+- A cut column without room under a floating box gives text no place over the box.
+- A figure across the page under a closed band stands under the cut of the band. The way of the last box to the grid, which passes the cut, does not count.
+- A figure that is set where the text cites it takes the words of a later `:::figure` fence.
+- A figure that a box names is placed before one that is written after the box.
+- A figure in the text that opens a page keeps its room there from the objects that wait, also when the band is set again under another cut.
+
+**Closing cuts and balancing.**
+
+- A cut belongs to the block that opens its band, to the part of that block and to the visit, not to a page. What stands there at the first turn, and what is placed before the first text, limits how low it may stand.
+- The cut of a band counts from the head of the page, also for a listing, a box, a table or a `:::columns` group under an object. One function gives this depth, for the cut and for the trim of the foot.
+- A cut is raised by the lines that each column leaves empty above its notes and the objects at its foot. Balancing counts the free lines in the same way.
+- A band that is level closes there, also when no column reaches the cut that was asked for.
+- Nothing that waits goes over or under a closing cut.
+- The cut before a section keeps the measure from before balancing, unless the pages after it were balanced or another cut is sought in the chapter, also one further on.
+- A band tries its own higher cut, unless a box left the band before.
+- Lines of another leading count from the title that opened the page.
+- A balancing round that moves the band takes the cut along. It is refused when the band still opens and its cut is lost, when the next text starts on another page, or when an object goes past the pages of the text, or past a break that follows it. It is placed again when the text before it moved.
+- A cut does not hold if a title ends its column and the text goes on in a later one. A box that text runs beside is no part of that text. Nor does it hold if another box would float under it.
+- Notes are no part of what the first cut shares. A band that was level before balancing is not cut, unless another closing cut was sought in the chapter. The rest of a box ends level with its first part.
+- A paragraph with more lines in the narrow column counts by those lines when a cut is tried.
+- A note is not divided when the text and the whole note fit in another way. A note too deep for a whole column is divided, also under a cut.
+
+**Words and recorded values.**
+
+- The text and the segments of lines with a tab at the end, of note numbers with a space in front, and of readings over marked, struck, code or raised text.
+- `contentIndex` of the rows of a list of works, and `spaceBefore` after `:::terms`, `:::references` and `:::space`.
+- `resourceMoved` past the definition of a note, `designTextTruncated`, and the notes of figures on composed pages. A running head that is cut is told once for each chapter, and the title of a part does not count as another chapter.
+
+**Edits.** A session could use a placement whose lines were set for another column, and the revision stopped with a panic, in the text or in a box. After an edit in one chapter, the findings and the height of a column in the next one could be those of the former text. Lines set again for another column are no longer taken as the start of a new placement. A placement is used again only with figures at the size they had. A figure that takes another size after the columns are cut makes the whole book be placed again, so an edit in another chapter knows it. A book with floating boxes that were measured again is set as a whole after an edit. A balancing round that changes nothing does not set the whole book again.
+
+**Differences kept: 1.x is at fault.** `random/as-1x.patch` gives the engine the first five faults of 1.x again. A build with it tells whether a document differs only for them.
+
+1. Two objects at one side of the text take the room of the wider one, because each inset counts from the side of the column. 1.x adds them (`lineInsetsAt` in `measure/types.ts`), which leaves an empty strip and once put words at x = 917 on a page 900 px wide.
+2. A paragraph whose first line has less room than one em goes on below, at the nearest foot of an object that gives it room. 1.x prints one word a line there, or prints over the object. If the room ends in the middle of a paragraph, the words still go over the hole as in 1.x, because the pagination kernel cannot stop at such a line.
+3. A box too tall for a short column goes on when a full one can divide it. 1.x prints it over the head or past the foot.
+4. A floating box that is too tall for its column goes to the one that holds it. 1.x prints it over the head.
+5. A figure across the page stands clear of a box at the foot and of a tall figure. 1.x prints one over the other.
+
+Other faults of 1.x that are not followed:
+
+- In columns of two widths it does not measure listings, paragraphs, tables and pictures again for the side column (454), so lines stand past its side, and it sets the last line of a divided box in the body size.
+- It can print a figure for the whole page at the width of one column.
+- It lets a listing, a box or a wrapped box run past the foot of the page. It leaves a box without its title, or a title alone at the foot of a column (467).
+- It prints a box twice in some documents, when the box begins in the text and goes on under deeper sheets. Here it goes on once.
+- It prints titles, boxes, tables, lists and groups of columns over a hole or a wrapped object (467, 471).
+- A box that floats to the head or the foot of a page ends the wrapping beside another object, against the comment in its own code.
+- It loses the closing cut of some chapters, or sets it one line lower (456, 460). It can also drop a cut that it had delivered when it raises another one (`settings` 8/144, `wide-titles` 29/50).
+- A section with its own sheets ends with the file of its chapter. Here it lasts until the next title of the same or a higher level.
+- A term defined in a later chapter is not known: the text shows its name in the source, or the glossary is empty. The documentation says that a use may come before the definition.
+- A figure named only in the text of a part with `parts.page: false` is printed, though that text is skipped.
+- With `:tab` in a column that is cut level, it loses the tab and prints the number alone on a new line.
+- A figure across the page in a page of one column is put in an inner box that the author did not write.
+- It does not end in some documents: 13 of 300 of `mixed`, and on a grid `grid-sections` 1/106, 1/165, 1/260, 2/39, 2/290 and 14/271, `grid-gutters` 2/161 and `grid-across` 1/218. In `mixed` a paragraph goes on beside a hole that begins below the cursor: `measureLineRoom` rejects the new lines and calls `settleColumnWraps`, which keeps the hole because it is still below. The native engine gives those books.
+
+On the page of a part, a hole is measured against the text column of the part. The native engine used the columns of the body.
+
+Seven cases of `openers/chapter-rules.json` differ from 1.x for the faults 1 and 2. The result of 1.x stays in the file, with a `fault` that says what is wrong and the `own` result of the native engine. The test requires that the native result is the stored one, differs from 1.x and has no line over a hole.
+
+**In the tools.**
+
+- `random/no-loss.py` compares two builds of the native engine with 1.x, in all kinds, in the small documents and in those on a grid. It fails when a document that was equal is not any more, when one has no tree or other words, when it has more lines one over another, more lines off the sheet, more titles alone or more pages than both 1.x and the engine before, and when an edit gives another tree than a new composition. More pages are no loss where 1.x and the engine before both print more over other text, off the sheet or alone. Every change of the native layout has to pass it.
+- With a build that has `as-1x.patch` as `--trial`, a document that is lost only for one of the five faults is excused. A document is excused too where the pages of 1.x show a fault: a figure for the whole page at the width of one column, a figure in the text wider than its column, or words that 1.x prints twice.
+- `random/accepted-losses.json` has the few cases that this does not show, each with its reason: 15 documents in seven groups. In the last group 1.x is not at fault.
+  - The last column is recorded with more height than its text needs, because 1.x drops the closing cut when it sets the cut before it at another depth: `wide-titles` 29/50. The lines are the same.
+  - 1.x prints a listing or a box past the foot of its column, off the sheet or over the object at the foot. Dividing it takes a page more: `settings` 33/87, 42/73, 43/51, 45/36, 47/44 and `grid-rtl` 41/169.
+  - 1.x breaks the lines of a listing for the first column and prints them past the side of a narrower one: `settings` 35/83, 42/127, 43/24 and 45/99.
+  - 1.x keeps a figure in the text at the width of the narrow column that it left: `grid-floats` 42/49.
+  - 1.x cuts two bands in one pass, and drops the good cut of the second one when the first one sends a box on: `wide-titles` 38/11.
+  - 1.x tries at most four cuts of the closing bands. They all go to the first page, and the band that ends on the second one is left uneven: `small` 51/1068.
+  - The native engine sets a section with its own sheets after the text before it, and does not know that the pages of the section were balanced. 1.x measures the cut before the section after balancing then. The recorded height of one column differs, and no line does: `grid-sections` 51/67.
+- `random/run.py` also takes the kinds of `small.py` and `grids.py`.
+- `tree/compare.py` joins the `calloutOverflow` notices, which 1.x keeps in another list, to the content findings.
+- `openers/even_columns.py` writes the places of 1.x into `tests/even_columns/cases.json`, and the heights of the columns for books that ask for them.
+
+**Still different.** Nothing here was followed to its cause, unless it says so.
+
+- The lines of a stanza from right to left that leave the sheet are the only ones that are broken again. Those that only pass the side of their column stay as in 1.x.
+- A paragraph whose room beside two objects ends in the middle can print two words over a box: `holes` 63/91. 1.x adds the room of both objects there and prints one letter on each line. This is the limit of fault 2.
+- `note-figures` 61/123 is equal to 1.x, and both print six lines over others. The engine before printed three.
+- Four documents were equal and are not: `mixed` 63/41 and 64/12 (the first notes go to the next page; 1.x prints two and three lines over others), `note-figures` 63/190 (the height of two titles) and 64/135 (one more notice that a figure moved).
+- Four have one or two pages more than both 1.x and the engine before: `grid-across` 62/17 and 64/45, `grid-keep` 62/5 and `settings` 62/106.
+- Nine have one title more alone at the foot of a column: `grid-across` 61/119 and 62/176, `grid-floats` 61/38, `grid-keep` 62/130 and 64/96, `grid-sections` 62/95, `mixed` 62/153, `note-figures` 64/55 and `settings` 62/128.
+
+**Checked.**
+
+- `random/no-loss.py` with seeds 61 to 64 over all kinds: 40,000 documents, of which 23,658 had the tree of 1.x with the engine before and 32,489 have it now. Seeds 61 and 62 were used once before, and one fault that they showed was corrected. No document is left without a tree or with other words, and none has more lines off the sheet. The 19 documents that fail are the ones above, and in 90 more 1.x or the build with `as-1x.patch` shows the fault.
+- Each of the 40,000 documents was edited 12 times. Every edit gives the pages of a new composition.
+- 8,917 documents became equal and 86 are not any more. 82 of these are equal, or lost nothing, with a build that has `as-1x.patch`, or 1.x shows the fault. Most are of `holes`, `mixed` and `foot-boxes`, the three kinds with fewer equal trees than before. Eight documents of `holes`, eight of `mixed` and six of `foot-boxes` were looked at one by one, and all are equal with the patch.
+- Of the 3,306 cases of `openers/chapter-rules.json` 3,149 have the tree of 1.x, against 3,156 before. The seven others are those with a `fault`.
+- Of the 630 chapters of the published recipes 568 have the tree of 1.x, against 567 before, and none is lost.
+- The tests are `tests/even_columns.rs` (120 small books with the places of 1.x), `tests/text_by_holes.rs`, `tests/chapter_seams.rs` and the cases of `openers/chapter-rules.json`.
+
+## 481. The chapters of a book are joined, and each counts its own pages
+
+Status: accepted (2026-12-30).
+
+**Context.** 1.x sets each chapter of a book as a document of its own and hands the next one the counters that go on. The native engine sets the whole book. `tree/reference.mjs` took only the first chapter of a case, so the kinds `books` and `settings` of `migration/random` compared one chapter of each book. It now sets all of them with `buildBundle` and joins the trees: the pages, boxes, blocks, exercises and findings are counted on through the book, and each page says its chapter. The comparison found the rules below.
+
+**Decision.** These are as in 1.x, as its guide says:
+
+- `{totalPages}` prints the pages of the chapter and `{bookTotalPages}` those of the book, with the blank pages. A blank page before a title belongs to the chapter that it opens. When an edit gives one chapter another page, `{bookTotalPages}` changes in all of them.
+- `{firstMark}` and `{lastMark}` start again in each chapter. A chapter without a mark prints none, and not the last one of the chapter before.
+- A chapter does not go on under the part that ends the chapter before it, also when `parts.breakAfter` is off.
+- A term that is written twice is told of when both are in one chapter, and not when two chapters have it.
+
+These differ from 1.x on purpose:
+
+- **The title of the chapter before.** `{chapterTitle}` is the title of the last chapter title on the page or before it, and the guide says that it stays right from one chapter to the next. In a chapter that has no title, or before its first one, 1.x has forgotten it and prints nothing. The native engine prints the title that the book has there. `random/run.py` puts a case that differs only in this in a group of its own, "a chapter without a title of its own (decision 481)", and does not count it as equal.
+- **A break at the end of a chapter.** The next chapter starts a page anyway, so a `:::pagebreak` with nothing after it adds no empty page. With "Words." and a break in one chapter and "Words." in the next, 1.x gives three pages, and the second one is empty. It gives two for the same text in one document, and the native engine gives two in both. Before a title that opens on the right it is two pages more: 1.x gives five for a page of text, a break and the next chapter, and three in one document. A break that ends the last chapter leaves its empty page, as in 1.x.
+- **The list that a term links to.** Where several chapters print a glossary, 1.x gives each chapter an anchor for each term. The tree of the native engine has one, in the first list. The PDF of a whole book of 1.x has one place for each name too, and it keeps the first one. So this differs in the trees and not in the PDF.
+
+The tree of a chapter in 1.x says nothing of the book, so the joined tree has the anchors in the order of a single document, and one place for the contents, that of the first list.
+
+The tests are in `tests/chapter_seams.rs`: the counts, with an edit in the last chapter, the title of the chapter before, the marks, the breaks, the part, and the findings.
+
+**Notes after a split box.** A retry can still hold the previous page's
+column widths. A cut taken from those columns gives the new page the wrong
+space for its notes. Only take that cut on the live page. In 174 variations
+of a box with a note, 25 had text over the note before the fix and none
+after it. The published chapter comparison ran all 630 chapters again,
+including the fourth cached partition when run with three workers.

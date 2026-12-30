@@ -90,7 +90,7 @@ pub(in crate::layout) fn band(
 ) -> Result<Band> {
     let head = Head { named: &Value::Null, level: &Value::Null, style, slot: design };
     let page = &plan.styles.page;
-    let mut fields = Fields::new(plan, id, &head, "1", 1, None)?;
+    let mut fields = Fields::new(plan, id, &head, "1", crate::layout::furniture::Extent::whole(1), None)?;
     fields.words = Some(words);
     let order = head.order(plan, 0, None);
     let area = Rect::new(0., 0., width, super::DEEP);

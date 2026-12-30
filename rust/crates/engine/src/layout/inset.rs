@@ -846,6 +846,11 @@ impl Frame {
         let span = rows.into();
         self.claimed(span.start.row, self.body_depth(span) + self.onward(span.end.row, self.rows()))
     }
+    /// How far under its top the last block of the box starts.
+    pub fn last(&self) -> f64 {
+        let last = self.pieces((0..self.rows()).into()).last();
+        last.map_or(0., |p| self.top + self.header(0).height + p.start + p.y)
+    }
     /// Room under the last line of a piece that ends in a list, down to the
     /// foot of the frame.
     pub fn under_list(&self, rows: Range<usize>) -> Option<f64> {

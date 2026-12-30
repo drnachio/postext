@@ -66,6 +66,7 @@ impl Book {
             // These count over the pages of the book.
             && styles.settings["lineNumbers"]["enabled"] != true
             && !furniture::marks::used(styles)
+            && !(pages.iter().any(|p| p.fragments.iter().any(|f| f.block.chapter > 0)) && super::owners::counted(styles))
             && pages.iter().all(|p| p.composed.is_none() && p.comic().is_none())
     }
 }
@@ -84,8 +85,6 @@ pub(in crate::layout) struct Only<'a> {
     pub section: Option<Arc<crate::HeadingSection>>,
     /// The steps that balancing takes in the whole book, when it has others.
     pub steps: Option<super::Steps>,
-    /// What the chapter before leaves to it.
-    pub left: super::Left,
     /// Its sheets in the book, when it has to keep them.
     old: Option<(&'a Snapshot, &'a Book)>,
     /// The sheets before it.
@@ -116,9 +115,8 @@ impl<'a> Only<'a> {
         let from = RefCell::default();
         let section = old.page(start).filter(|_| chapter > 0).and_then(|p| p.section.clone());
         let steps = (old.chapters.len() > 1).then(|| super::Asks::all(&old.asks).steps());
-        let left = super::Asks::left(&old.asks[..chapter.min(old.asks.len())])?;
         let old = Some((old, book));
-        own.then_some(Self { chapter, start, pages: begins..end, seen, total, section, steps, left, old, from })
+        own.then_some(Self { chapter, start, pages: begins..end, seen, total, section, steps, old, from })
     }
 
     /// A chapter that goes on after `from` and can take any number of
@@ -127,7 +125,7 @@ impl<'a> Only<'a> {
         from: Pages,
         chapter: usize,
         seen: BTreeMap<Arc<str>, usize>,
-        (total, steps, left): (usize, super::Steps, super::Left),
+        (total, steps): (usize, super::Steps),
     ) -> Self {
         let first = from.ready.len();
         Self {
@@ -138,7 +136,6 @@ impl<'a> Only<'a> {
             total,
             section: from.ready.last().and_then(|p| p.section.clone()),
             steps: Some(steps),
-            left,
             old: None,
             from: RefCell::new(Some(from)),
         }
@@ -352,11 +349,6 @@ pub(in crate::layout) fn attempt(
         return Ok(None);
     }
     if super::Asks::meet(&old.asks, |c| c == at) || super::Asks::meet(&asks, |c| c == at) {
-        return Ok(None);
-    }
-    // The next chapter goes on from the last band and title of this one.
-    let left = |asks: &[super::Asks]| super::Asks::left(&asks[..asks.len().min(at + 1)]);
-    if !super::Asks::bears(&asks[asks.len().min(at + 1)..], left(&old.asks), left(&asks)) {
         return Ok(None);
     }
     opening::findings(doc, &pages, &chapters, &mut found);

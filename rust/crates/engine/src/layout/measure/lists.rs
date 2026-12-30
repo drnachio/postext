@@ -211,7 +211,6 @@ pub(in crate::layout) struct Lists {
     known: [[Option<Arc<Level>>; 5]; 2],
     numbers: [Track; 9],
     counters: [u32; 9],
-    widths: [f64; 9],
     bullets: [Option<f64>; 5],
     /// Widest number of each level in a chapter, where deeper levels start.
     levels: [Option<(usize, f64)>; 5],
@@ -271,10 +270,13 @@ impl Lists {
         settings: &Settings<'_>,
         depth: usize,
         style: &ParagraphStyle,
-        chapter: Option<usize>,
+        chapter: usize,
         measure: &mut Measurement<'_, '_>,
     ) -> Result<f64> {
         let plan = measure.plan;
+        // The numbers of the chapter are measured as its text sets them, also
+        // for a box with lists of its own.
+        let own = Settings::new(plan.styles, settings.ordered, None);
         let px = |v| dim(v, plan.styles.page.dpi, style.text.size, 0.);
         let gap = px(settings.dimension("gap"));
         let mut offset = 0.;
@@ -290,11 +292,12 @@ impl Lists {
             }
             let parent = settings.level(i - 1);
             let body = if settings.ordered { &plan.styles.body } else { style };
-            let known = match (settings.ordered, chapter) {
-                (true, Some(chapter)) => match self.levels[i - 1].filter(|(c, _)| *c == chapter) {
+            let known = if settings.ordered {
+                match self.levels[i - 1].filter(|(c, _)| *c == chapter) {
                     Some((_, width)) => Some(width),
                     None => {
-                        let style = settings.face(parent, body, plan.styles)?;
+                        let parent = own.level(i - 1);
+                        let style = own.face(parent, body, plan.styles)?;
                         let cancel = measure.cancel;
                         let worker = &mut *measure.worker;
                         let width = Measurement { worker, plan, style: &style, settings: parent, cancel }
@@ -302,9 +305,9 @@ impl Lists {
                         self.levels[i - 1] = Some((chapter, width));
                         Some(width)
                     }
-                },
-                (true, None) => Some(self.widths[i - 1]),
-                _ => self.bullets[i - 1],
+                }
+            } else {
+                self.bullets[i - 1]
             };
             let width = if let Some(width) = known.filter(|w| !settings.ordered || *w > 0.) {
                 width
@@ -372,13 +375,11 @@ impl Lists {
         };
         self.made = false;
         if previous.is_none() {
-            self.widths.fill(0.);
             self.bullets.fill(None);
             self.explained = super::explained::Explained::read(chapter, id.index);
         }
         if previous.is_none_or(|(was, old)| was != ordered || depth > old) {
             self.counters[depth] = 0;
-            self.widths[depth] = 0.;
         }
         self.active = Some((ordered, depth));
         self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
@@ -461,9 +462,7 @@ impl Lists {
         } else {
             line.natural
         };
-        if ordered {
-            self.widths[depth] = width;
-        } else if kind == ListKind::Bullet && options.label.is_none() {
+        if kind == ListKind::Bullet && options.label.is_none() {
             self.bullets[depth.min(4)] = Some(width);
         }
         let align = if let Some(number) = previous_number {
@@ -479,11 +478,8 @@ impl Lists {
         } else {
             line
         };
-        let indent = if depth == 0 {
-            known.start
-        } else {
-            self.indent(&settings, depth, style, options.local.is_none().then_some(id.chapter), &mut measure)?
-        };
+        let indent =
+            if depth == 0 { known.start } else { self.indent(&settings, depth, style, id.chapter, &mut measure)? };
         let offset = indent + width + known.gap;
         // A marker and gap are outside the paragraph's own indent.
         // Japanese bracket compression must never eat into that column.

@@ -58,6 +58,20 @@ impl<'a> Seats<'a> {
             .map_or_else(|| &self.objects[item - self.regular], |set| set.get(width).unwrap_or(&set[0]))
     }
 
+    /// Depth of the notes that an item calls from one of its lines on.
+    pub fn called_from(&self, index: usize, paragraph: Option<&Paragraph>, line: usize) -> f64 {
+        let list = &self.notes.list;
+        let called = self.notes.called(index..index + 1);
+        let called = called.filter(|&n| list[n].site == Site::Text && line_of(paragraph, list[n].offset) >= line);
+        let mut depth = 0.;
+        for n in called {
+            let item = self.note(n, 0);
+            depth += if depth == 0. { self.notes.head } else { item.style.after.max(0.) };
+            depth += item.height() * item.lines().max(1) as f64;
+        }
+        depth
+    }
+
     /// Whether a note has other lines on a part page.
     fn apart(&self, n: usize) -> bool {
         self.slots.get(&self.notes.list[n].item).is_some_and(|set| set.len() > self.columns)
@@ -81,13 +95,12 @@ impl Live {
         self.sheet.space.noted.contains(item) || self.sheet.desk.holds(n) || self.done.noted.contains(item)
     }
 
-    /// Depth of the column under its text, down to the true foot. All that is
-    /// below a cut is free, though the way of a box to the grid passes it.
+    /// Depth of the column under its text, down to the true foot. An object
+    /// there that the text runs beside keeps it.
     fn under(&self, seats: &Seats<'_>, column: usize) -> f64 {
         let s = &self.sheet;
-        let c = &s.columns[column];
-        let used = s.cut.map_or(c.used, |cut| c.used.min((cut - s.top - c.head).max(0.)));
-        s.height.unwrap_or(seats.height) - c.foot - s.top - c.head - used
+        let held = s.beside.iter().map(|b| b.held(column)).fold(0., f64::max);
+        s.height.unwrap_or(seats.height) - s.columns[column].foot - held - s.bottom(column)
     }
 
     /// What notes add to the foot of a column that has some or has none.
@@ -130,6 +143,32 @@ impl Live {
                 self.stacked(seats, column, true, &wait) <= room + 0.01
             })
             .count()
+    }
+
+    /// Whether the line that comes to an empty column under a cut has notes
+    /// that no whole column holds with it. They are divided, as they are
+    /// where nothing is cut.
+    pub fn divides(
+        &mut self,
+        seats: &Seats<'_>,
+        column: usize,
+        (index, line): (usize, usize),
+        leading: f64,
+        lines: Lines<'_, '_>,
+    ) -> bool {
+        if seats.notes.is_empty() || self.sheet.part || self.sheet.columns.get(column).is_none_or(|c| c.used > 0.) {
+            return false;
+        }
+        let c = self.sheet.columns[column];
+        // A column that something else shortens sends the line on.
+        if self.sheet.top + c.head + c.foot >= seats.grid {
+            return false;
+        }
+        let Some(cut) = self.sheet.cut.take() else { return false };
+        let owed = self.owed(seats, column, index, (index, line + 1), lines);
+        let room = self.free(seats, column);
+        self.sheet.cut = Some(cut);
+        owed > 0. && leading + owed > room + 0.01
     }
 
     /// Depth that the text from item `start` up to line `end.1` of item
@@ -364,8 +403,6 @@ impl Live {
             }
             y += depth;
         }
-        // What is stacked at the foot stays under them.
-        s.stacks.retain(|k| !(k.from..k.to).contains(&column));
         let c = &mut s.columns[column];
         c.direct |= c.foot == 0.;
         c.noted = Some((bottom - depth, floor));

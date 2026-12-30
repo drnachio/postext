@@ -1,11 +1,11 @@
 use super::{Record, Sheet, block, comic, composed, figures, marks, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::{
-    Snapshot, WritingMode,
+    FontId, Snapshot, WritingMode,
     style::PageBreak,
     vdt::{BlankReason, ComposedFrame, Fragment, Page, PageRole, PlateArea, Role},
 };
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value {
     let style = &book.styles().page;
@@ -91,10 +91,9 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
         out.some("comic", comic::write(sheet, f, board));
     }
     let opener = page.heading_bands.iter().find(|b| b.opener).filter(|_| page.composed.is_none());
-    out.some("openerBand", opener.map(|b| slot::heading(sheet, b.fragment, &page.fragments[b.fragment], b)));
-    if let Some(band) = slot::part(sheet) {
-        out.set("openerBand", band);
-    }
+    // The opener of a chapter takes the place of that of its part.
+    let band = opener.map(|b| slot::heading(sheet, b.fragment, &page.fragments[b.fragment], b));
+    out.some("openerBand", band.or_else(|| slot::part(sheet)));
     out.some("paper", page.paper.as_deref().map(paper));
     out.some("partInfo", page.part_opener().map(|p| part(book, page.index, p)));
     out.some("lineNumbers", marks::line_numbers(sheet)).some("dieCut", marks::die(page));
@@ -158,7 +157,9 @@ fn flowing<'a>(page: &'a Page, only: Option<&'a ComposedFrame>) -> impl Iterator
     });
     let texts = held(page, only).map(|(_, f)| f).filter(|f| f.object.is_none() && !f.hidden).flat_map(|f| {
         let art = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(|a| a.lines.iter());
-        f.positioned_lines().chain(art)
+        // A part in the contents has a design.
+        let part = f.contents_design().into_iter().flat_map(|d| d.lines.iter());
+        f.positioned_lines().chain(art).chain(part)
     });
     texts.chain(boxes)
 }
@@ -192,8 +193,13 @@ fn central_axes(book: &Snapshot, page: &Page, only: Option<&ComposedFrame>) -> B
         let text = &super::block::style(book, f).text;
         Some((fonts.select(&text.family, text.weight, text.italic)?, figures::mask(&text.features)))
     });
+    // The box of a frame has the type of the body.
+    let body = only.filter(|f| !f.fragments.is_empty()).and_then(|_| {
+        let text = &book.styles().body.text;
+        Some((fonts.select(&text.family, text.weight, text.italic)?, figures::mask(&text.features)))
+    });
     // Measured once for each face: a page has thousands of runs of a few.
-    let faces: std::collections::BTreeSet<_> = used.chain(named).collect();
+    let faces: std::collections::BTreeSet<_> = used.chain(named).chain(body).collect();
     let of = |(id, set)| {
         let family = &fonts.get(id)?.descriptor().family;
         Some((figures::tagged(family, set).into(), fonts.family_center(id)))
@@ -209,15 +215,25 @@ fn dash_advances(
 ) -> BTreeMap<String, BTreeMap<String, f64>> {
     // The lightest face of a family tells the length, as in 1.x.
     let mut out: BTreeMap<_, BTreeMap<_, ((bool, u16), f64)>> = BTreeMap::new();
-    for line in flowing(page, only) {
+    let named = |id| book.fonts().get(id).map(|f| f.descriptor().family.clone());
+    // A word in bold or italics is also measured in the face of its block.
+    let blocks = held(page, only).filter(|(_, f)| f.object.is_none() && !f.hidden).flat_map(|(_, f)| {
+        let text = &super::block::style(book, f).text;
+        let own: Arc<[FontId]> = book.fonts().select_cut(&text.family, text.weight, text.italic, None).into();
+        f.positioned_lines().map(move |l| (l, Some((own.clone(), (text.italic, text.weight)))))
+    });
+    for (line, own) in flowing(page, only).map(|l| (l, None)).chain(blocks) {
         for run in line.line.runs.iter() {
             let dashes = line.line.text[run.text.clone()].chars();
             let dashes = dashes.filter(|c| matches!(c, '\u{2013}'..='\u{2015}' | '\u{2e3a}' | '\u{2e3b}' | '\u{ff0d}'));
             for c in dashes {
-                let Some(font) = book.fonts().get(run.font) else { continue };
+                let has = |id: &&FontId| book.fonts().get(**id).is_some_and(|face| face.covers(c));
+                let own = own.as_ref().and_then(|(cut, look)| Some((*cut.iter().find(has)?, *look)));
+                let own = own.filter(|(id, _)| named(*id) == named(run.font));
+                let (id, look) = own.unwrap_or((run.font, (run.italic, run.weight)));
+                let Some(font) = book.fonts().get(id) else { continue };
                 let family =
                     out.entry(figures::tagged(&font.descriptor().family, run.figures).into_owned()).or_default();
-                let look = (run.italic, run.weight);
                 if family.get(&c.to_string()).is_none_or(|known| look < known.0)
                     && let Ok(face) = font.open()
                     && let Some(units) = face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g))

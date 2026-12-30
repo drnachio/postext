@@ -91,7 +91,7 @@ impl<'a> Sheet<'a> {
             let map = laid.maps[sheet.half.unwrap_or(0).min(1)];
             for frame in sheet.frames.iter().filter(|f| f.facing.is_none()) {
                 let Some(order) = laid.template.frame_index(&frame.name) else { continue };
-                let ink = ink::frame(view.document(), page, frame, map, false);
+                let ink = ink::frame(view, page, frame, map, false);
                 pieces.push(Piece { page, frame, design: &laid.template.frames()[order], order, ink });
             }
         }

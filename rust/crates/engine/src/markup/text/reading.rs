@@ -1,7 +1,7 @@
 //! Apply a pronunciation after parsing emphasis in its base. Changing
 //! span boundaries must never change the map back to the authored text.
 use super::{Attributes, Builder, Inline, Span};
-use crate::style::annotations::{carry, inherited};
+use crate::style::annotations::{SCRIPT, carry, inherited};
 use crate::utf16::Utf16 as _;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -46,6 +46,11 @@ impl Builder {
             Inline::Link(link) => Some(link.to_string()),
             _ => None,
         };
+        // A base in a raised text is raised.
+        let raised = match context {
+            Inline::Mark(name) if matches!(&**name, "sup" | "sub") => Some(name.to_string()),
+            _ => None,
+        };
         let outer = if let Inline::Link(link) = context { Some(link.to_string()) } else { None };
         // A word inside that has its own reading keeps it, as an object does.
         let own = |s: &Span| matches!(&s.role, Inline::Ruby(label, _) if !label.is_empty());
@@ -75,6 +80,7 @@ impl Builder {
             let kept = if objects { self.spans.split_off(start.span) } else { vec![] };
             self.spans.extend(kept.first().cloned());
             let first = &mut self.spans[start.span];
+            let script = first.script().map(str::to_owned).or(raised);
             first.range = start.unit..self.units;
             first.replacement = None;
             let name = if paired {
@@ -87,6 +93,9 @@ impl Builder {
             };
             first.role = if name.is_empty() { context.clone() } else { Inline::Ruby(name.into(), !paired) };
             carry(&first.attrs, &mut attrs);
+            if let Some(script) = script {
+                attrs.insert(SCRIPT.into(), script);
+            }
             first.attrs = attrs;
             self.spans.truncate(start.span + 1);
             if objects {
@@ -130,6 +139,9 @@ impl Builder {
             attrs.extend(inherited(&styles[style].attrs));
             if let Some(href) = link(&styles[style]).or_else(|| outer.clone()) {
                 attrs.insert("href".into(), href);
+            }
+            if let Some(script) = styles[style].script().or(raised.as_deref()) {
+                attrs.insert(SCRIPT.into(), script.into());
             }
             self.spans.push(Span {
                 range: at..end,

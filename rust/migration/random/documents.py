@@ -603,7 +603,7 @@ def mixed(c):
     if c.chance(.2):
         config['lineNumbers'] = {'enabled': True}
     if c.chance(.3):
-        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'content': c.pick('{chapterTitle} {pageNumber}', '{pageCount}')}]}
+        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'placement': {'anchor': {'to': 'container', 'edge': 'top'}}, 'content': c.pick('{chapterTitle} {pageNumber}', '{totalPages} / {bookTotalPages}')}]}
     width, height = config['page']['width']['value'] - 100, c.int(100, 260)
     at = {'anchor': {'to': 'trim', 'edge': 'top-left'}, 'offset': {'x': px(50), 'y': px(80 + height)}}
     frames = [{'name': 'a', 'width': px(width), 'height': c.pick(px(height), 'auto'), **c.pick({}, {'next': 'b'}, {'columns': 2})},
@@ -657,8 +657,8 @@ def settings(c):
                ('headings', 'balancing', {'fillShortColumns': True, 'closingBox': c.pick('first', 'last', 'off')}),
                ('headings', 'balancing', {'enabled': False}), ('parts', 'page', c.chance(.5)),
                ('headings', 'balancing', {'maxLinesPerHeading': c.int(1, 3), 'beforeSpan': c.chance(.5)}),
-               ('header', 'elements', [{'id': 'h', 'kind': 'text', 'content': c.pick('{chapterTitle} {pageNumber}', '{pageCount}')}]),
-               ('headings', 'levels', [{'level': 1, 'breakBefore': c.pick('page', 'odd', 'none'), 'span': c.pick('page', 'column')}])]
+               ('header', 'elements', [{'id': 'h', 'kind': 'text', 'placement': {'anchor': {'to': 'container', 'edge': 'top'}}, 'content': c.pick('{chapterTitle} {pageNumber}', '{totalPages} / {bookTotalPages}')}]),
+               ('headings', 'levels', [{'level': 1, 'breakBefore': c.pick({'parity': 'any'}, {'parity': 'odd'}, {'enabled': False}), 'span': c.pick('page', 'column')}])]
     for _ in range(c.int(1, 6)):
         section, name, value = c.pick(*choices)
         config.setdefault(section, {})[name] = value
@@ -709,7 +709,7 @@ def passages(c):
         config['lineNumbers'] = {'enabled': True, 'every': c.pick(1, 5)}
     if c.chance(.5):
         words = c.pick('{firstMark.entry} {lastMark.entry}', '{firstMark.h2}', '{chapterTitle}', '{sectionTitle} {pageNumber}')
-        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'content': words}]}
+        config['header'] = {'elements': [{'id': 'h', 'kind': 'text', 'placement': {'anchor': {'to': 'container', 'edge': 'top'}}, 'content': words}]}
     colon = lambda: c.par(3, 30)[:-1] + c.pick(':', ':', '.', ' : ', ':*', '')
     rows = lambda low, high: '\n'.join(c.pick('', '  ') + c.words(3, 9) for _ in range(c.int(low, high)))
     verse = lambda: ':::verse\n' + '\n\n'.join(rows(2, 5) for _ in range(c.int(1, 3))) + '\n:::'

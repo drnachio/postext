@@ -160,7 +160,7 @@ pub(super) fn write(
     out.some("raggedSpaceRatio", line.ragged_space_ratio);
     out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
     out.some("wordDivided", divided(line));
-    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line, book.fonts()));
+    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line));
     if line.tracking != 0. {
         out.set("letterSpacing", line.tracking);
     }
@@ -407,10 +407,13 @@ fn verse(
     let mut out = Record::default();
     out.set("stanza", model["stanza"].clone()).set("line", before + own).set("turnover", turnover);
     if first && (written[0].as_f64().is_some_and(|n| n > 0.) || written[1] == true) {
-        // A line without an indent stands where the poem starts.
+        // A line without an indent stands where the poem starts. The rest of
+        // one that turned over in the column before stands further in.
         let level = |l: &&PlacedLine| {
-            let w = &model["lines"][row(text, l.line.plain.start)];
-            w[0].as_f64() == Some(0.) && w[1] != true
+            let start = l.line.plain.start;
+            let own = row(text, start);
+            let w = &model["lines"][own];
+            w[0].as_f64() == Some(0.) && w[1] != true && (start == 0 || row(text, start - 1) != own)
         };
         let edge = |l: &PlacedLine| if style.rtl { -l.line.offset - l.line.advance } else { l.line.offset };
         let stepped = written[1] == true && own > 0;

@@ -106,7 +106,7 @@ impl HeadingSource<'_> {
             attrs: &b.attrs,
             styles: self.styles,
             front: Front::new(self.doc, self.chapters.first().map(AsRef::as_ref), &self.styles.locale),
-            total: PageTotals::new(self.styles, 0),
+            total: PageTotals::new(self.styles, Default::default()),
         };
         let page = &self.styles.page;
         let to_flow = page.page_to_flow(page.trim());

@@ -210,6 +210,8 @@ enum Content {
 struct Numbering {
     start: Option<i64>,
     format: Option<&'static str>,
+    /// It waits for the page after one of this chapter.
+    after: Option<usize>,
 }
 
 #[derive(Clone)]

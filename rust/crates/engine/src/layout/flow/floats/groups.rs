@@ -47,6 +47,11 @@ impl Group<'_> {
         let b = self.slot(page, column, wide);
         (depth - b.head - b.foot).max(0.)
     }
+    /// The depth of a column down to a cut. The cut counts from the head of
+    /// the page, and the depth from under the objects there.
+    pub fn above(&self, cut: Option<f64>, depth: f64, page: u32, column: u32) -> f64 {
+        cut.map_or(depth, |cut| depth.min((cut - self.top(page, column)).max(0.)))
+    }
     // A direct note occupies its own frame's foot. The trial already
     // limits that column to the room above the note. Other columns
     // can still reach a common cut below that physical limit.
@@ -84,9 +89,11 @@ impl Space {
                 .get(&(page, group, c))
                 .copied()
                 .unwrap_or_else(|| if group == 0 { physical } else { Band::default() });
-            shared = shared.min(b.foot);
-            foot = foot.max(physical.foot);
-            total += b.foot + b.head;
+            // Notes stand under the cut, in their own column.
+            let own = b.foot - b.notes;
+            shared = shared.min(own);
+            foot = foot.max(physical.foot - physical.notes);
+            total += own + b.head;
         }
         Reservations { extra: (total - shared * f64::from(columns)).max(0.), foot, ..Reservations::default() }
     }

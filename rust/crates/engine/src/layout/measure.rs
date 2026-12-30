@@ -1312,7 +1312,9 @@ fn walk(
                 let s = Arc::make_mut(&mut style);
                 (s.stacks, s.spaces) = (None, Default::default());
             }
-            if plan.styles.settings["math"]["keepWithLeadIn"] == true
+            // In the text, `flow::lead` takes only the last line with it.
+            if (frame.is_some() || !scopes.is_empty())
+                && plan.styles.settings["math"]["keepWithLeadIn"] == true
                 && c.block(index + 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
             {
                 Arc::make_mut(&mut style).keep_next = true;
@@ -1391,6 +1393,9 @@ fn walk(
                 },
                 |s| s.frame.inner,
             );
+            if verse.is_some() && style.rtl && scopes.is_empty() && frame.is_none() {
+                Arc::make_mut(&mut style).poem = Some(width);
+            }
             let mut text = if let Some(value) = generated {
                 if matches!(b.kind, BlockKind::Math(_)) {
                     Text::display_math(&value, b.length.utf16, style.math.enabled)

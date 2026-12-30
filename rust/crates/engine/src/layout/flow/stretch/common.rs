@@ -15,23 +15,11 @@ pub(crate) struct Asks {
     moves: u64,
     /// The rounds that tried something in it.
     tried: u64,
-    /// A bit for each value that its placements left in [Left::rest].
-    rests: u32,
-}
-
-/// What a chapter leaves to the next one, although that starts on a page of
-/// its own.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Left {
-    /// Its last band changes the first cuts, before balancing and after.
-    pub cuts: [bool; 2],
-    /// The marks of its last title across the page.
-    pub rest: u8,
 }
 
 impl Asks {
     const fn bit(n: u32) -> Self {
-        Self { bits: 1 << n, moves: 0, tried: 0, rests: 0 }
+        Self { bits: 1 << n, moves: 0, tried: 0 }
     }
 
     /// Whether a round of the book moved one chapter and tried another after
@@ -61,17 +49,13 @@ impl Asks {
     pub const TRIED: Self = Self::bit(5);
     /// It has objects that leave the text.
     pub const FLOATS: Self = Self::bit(6);
-    /// Lines were set at another measure when the bands were opened.
+    /// Lines were set at another measure, or figures at another size, when
+    /// the bands were opened.
     pub const RESET: Self = Self::bit(7);
     /// The same during the rounds.
     pub const BROKEN: Self = Self::bit(8);
     /// Bands stay cut after the first rounds.
     pub const CUT: Self = Self::bit(9);
-    /// Its last band left something to the cuts of the next chapter, or not,
-    /// before balancing and after.
-    const SPILLS: [[Self; 2]; 2] = [[Self::bit(13), Self::bit(14)], [Self::bit(15), Self::bit(16)]];
-    /// Its own cuts depend on what the chapter before left.
-    const READS: [Self; 2] = [Self::bit(17), Self::bit(18)];
     /// `MOVED`, `TRIED` and `BROKEN` after the closing cuts.
     const LATER: [(Self, Self); 3] =
         [(Self::MOVED, Self::bit(10)), (Self::TRIED, Self::bit(11)), (Self::BROKEN, Self::bit(12))];
@@ -87,36 +71,6 @@ impl Asks {
     /// Whether a book with these requests goes past the first look.
     fn runs(self) -> bool {
         self.has(Self::EXITS) || self.has(Self::SHORT) && self.has(Self::OFFERS)
-    }
-
-    pub fn spills(&mut self, later: bool, left: bool) {
-        self.add(Self::SPILLS[usize::from(later)][usize::from(left)]);
-    }
-
-    pub fn reads(&mut self, later: bool) {
-        self.add(Self::READS[usize::from(later)]);
-    }
-
-    pub fn rests(&mut self, rest: u8) {
-        self.rests |= 1 << rest;
-    }
-
-    /// Whether the first of these chapters with text stays as it is when the
-    /// one before it leaves `now` and not `old`.
-    pub fn bears(chapters: &[Self], old: Option<Left>, now: Option<Left>) -> bool {
-        let (Some(old), Some(now)) = (old, now) else { return false };
-        let near = chapters.iter().position(|a| a.rests != 0).map_or(chapters.len(), |n| n + 1);
-        let reads = |k: usize| chapters[..near].iter().any(|a| a.has(Self::READS[k]));
-        near == 0 || old.rest == now.rest && (0..2).all(|k| old.cuts[k] == now.cuts[k] || !reads(k))
-    }
-
-    /// What the last chapter with text of these leaves to the next one.
-    /// `None` if one placement left another thing than the next.
-    pub fn left(chapters: &[Self]) -> Option<Left> {
-        let Some(last) = chapters.iter().rev().find(|a| a.rests != 0) else { return Some(Left::default()) };
-        let one = Self::SPILLS.iter().all(|[no, yes]| !(last.has(*no) && last.has(*yes)));
-        let cuts = Self::SPILLS.map(|[_, yes]| last.has(yes));
-        (one && last.rests.is_power_of_two()).then(|| Left { cuts, rest: last.rests.trailing_zeros() as u8 })
     }
 
     /// The same request in the rounds after the closing cuts.

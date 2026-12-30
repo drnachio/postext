@@ -1,0 +1,52 @@
+[
+ {
+  "reason": "1.x drops the cut that closes the text when it sets the cut before it at another depth, so the last column is recorded with more height than its text needs. The printed lines are the same.",
+  "cases": [
+   "wide-titles 29/50"
+  ]
+ },
+ {
+  "reason": "1.x prints a listing or a box past the foot of its column, off the sheet or over the figure at the foot. The native engine divides it, which takes a page more.",
+  "cases": [
+   "settings 33/87",
+   "settings 42/73",
+   "grid-rtl 41/169",
+   "settings 43/51",
+   "settings 45/36",
+   "settings 47/44"
+  ]
+ },
+ {
+  "reason": "1.x breaks the lines of a listing for the first column and prints them past the side of a narrower one. The native engine breaks them for the column they stand in. They are more lines there, and what comes after them starts a page later.",
+  "cases": [
+   "settings 35/83",
+   "settings 42/127",
+   "settings 43/24",
+   "settings 45/99"
+  ]
+ },
+ {
+  "reason": "1.x keeps a figure in the text at the width of the narrow column that it left. The native engine gives it the width of the wide one that it stands in, and it takes more room there.",
+  "cases": [
+   "grid-floats 42/49"
+  ]
+ },
+ {
+  "reason": "1.x cuts two bands in one pass. The cut of the first one sends a box to the next page, and with it 1.x also drops the good cut of the second one, whose columns then end one line apart. The native engine tries each cut by itself.",
+  "cases": [
+   "wide-titles 38/11"
+  ]
+ },
+ {
+  "reason": "1.x tries at most four cuts of the closing bands. All go to the first page here, and one of them sends text on. The band that then ends on the second page gets no cut, and its columns end uneven. The native engine tries each cut by itself.",
+  "cases": [
+   "small 51/1068"
+  ]
+ },
+ {
+  "reason": "No fault of 1.x, but a limit of the native engine. The lines are the same, and only the recorded height of one column differs. Before a section with its own sheets 1.x measures the cut after balancing when the pages of that section were balanced too. The native engine sets the section later, and does not know that.",
+  "cases": [
+   "grid-sections 51/67"
+  ]
+ }
+]

@@ -2,7 +2,9 @@
 //! sheets has them from the next page on. What it sets before that page is
 //! measured here once more, for the sheets that it starts on.
 use super::super::{Content, Control, Item, Plan, Run, Working, flow::fixed::remake::Again, scopes::Palette};
-use crate::{BlockId, BlockKind, Composer, HeadingSection, Result, Statistics, runtime::Job, style::PageBreak};
+use crate::{
+    BlockId, BlockKind, Composer, HeadingSection, Result, Statistics, runtime::Job, style::PageBreak, vdt::Role,
+};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -104,7 +106,9 @@ impl Room {
             return Self { measure, main: measure, wide: measure, side_text: false, rest };
         }
         if main {
-            frames.truncate(1);
+            let measure = |r: &crate::Rect| page.writing.measure(*r);
+            let widest = (0..frames.len()).rev().max_by(|&a, &b| measure(&frames[a]).total_cmp(&measure(&frames[b])));
+            frames = vec![frames[widest.unwrap_or(0)]];
         }
         Self {
             measure: frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min),
@@ -117,24 +121,31 @@ impl Room {
 }
 
 /// A space belongs to the block below it, so it never divides the run of
-/// text it stands in. One with no block below it stays on its own.
-fn spaced(list: &mut Vec<Item>, cuts: &mut [Cut]) {
+/// text it stands in. One with no block below it stays on its own. A note
+/// that goes to the foot of its page is no block of the text.
+fn spaced(list: &mut Vec<Item>, first: &crate::Styles, cuts: &mut [Cut]) {
+    let at_feet = |styles: &crate::Styles| styles.settings["footnotes"]["placement"] != "chapterEnd";
     let skips = |item: &Item| matches!(item.content, Content::Control(Control::Skip(_)));
     if !list.iter().any(skips) {
         return;
     }
     let old = std::mem::take(list);
     let mut waiting: Vec<Item> = Vec::new();
-    let mut at = 0;
+    let (mut at, mut feet) = (0, at_feet(first));
     for (i, mut item) in old.into_iter().enumerate() {
         let cut = cuts.get(at).is_some_and(|c| c.at == i);
         if cut {
             list.append(&mut waiting);
             cuts[at].at = list.len();
+            feet = at_feet(&cuts[at].styles);
             at += 1;
         }
         if skips(&item) {
             waiting.push(item);
+            continue;
+        }
+        if feet && matches!(item.role, Role::Note(_)) {
+            list.push(item);
             continue;
         }
         if item.aside() || matches!(item.content, Content::Control(_)) {
@@ -299,7 +310,7 @@ impl Sheets {
     }
 
     pub fn runs(mut self, mut list: Vec<Item>) -> Vec<Run> {
-        spaced(&mut list, &mut self.cuts);
+        spaced(&mut list, &self.first, &mut self.cuts);
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         let mut followed = false;
         for Cut { at, styles, door, left, broken } in self.cuts.into_iter().rev() {

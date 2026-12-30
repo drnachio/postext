@@ -113,7 +113,8 @@ impl Catalogue {
         let mut book = Self::resolve(&styles.settings, &styles.locale, dpi)?;
         let body = &styles.body;
         book.policy.language = (!body.text.host_shaping).then(|| styles.locale.clone());
-        book.policy.composition = Some(crate::paragraph::cjk::composition(body, false));
+        book.policy.composition =
+            (body.cjk["plainDesignText"] != true).then(|| crate::paragraph::cjk::composition(body, false));
         book.policy.upright_digits = crate::paragraph::cjk::upright_digits(body);
         Ok(book)
     }

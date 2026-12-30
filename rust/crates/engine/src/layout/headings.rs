@@ -232,7 +232,7 @@ impl<'a> Head<'a> {
         // a place on a sheet, so the page anchors measure from the heading.
         let (trim, bleed) = if boxed { (band, band) } else { (shift(page.trim()), shift(page.bleed())) };
         let frames = Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: page.dpi };
-        let fields = Fields::new(plan, id, self, "1", 1, None)?;
+        let fields = Fields::new(plan, id, self, "1", super::furniture::Extent::whole(1), None)?;
         let order = self.order(plan, loc.page, None);
         let color = self.color(plan);
         let mut layout = self.layout(plan, &fields, &color, frames, None);
@@ -333,7 +333,7 @@ pub(super) fn publish(
     plan: &Plan<'_>,
     entries: &[Entry<'_>],
     page: &mut Page,
-    total: usize,
+    total: super::furniture::Extent,
     worker: &mut Composer,
     work: &mut Working<'_>,
     diagnostics: &mut Vec<Diagnostic>,

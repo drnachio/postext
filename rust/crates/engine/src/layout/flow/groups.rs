@@ -3,8 +3,11 @@
 use super::{FlowGroup, FlowGroupRule, Item};
 use crate::style::{ContentsRow, Rows};
 
-fn same(a: &Item, b: &Item) -> bool {
-    a.id == b.id && a.style.rows.map(|r| r.group()) == b.style.rows.map(|r| r.group())
+/// Whether two items are rows of one group.
+pub(super) fn same(a: &Item, b: &Item) -> bool {
+    a.style.rows.is_some_and(|r| r != Rows::Free)
+        && a.id == b.id
+        && a.style.rows.map(|r| r.group()) == b.style.rows.map(|r| r.group())
 }
 
 /// The group a run reaches at block `at`, if the group begins there or

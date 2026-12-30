@@ -47,6 +47,8 @@ type Lost = Vec<(Asked, Vec<(char, Option<FontId>)>)>;
 struct Scan<'a> {
     fonts: &'a FontLibrary,
     known: BTreeMap<(FontId, char), bool>,
+    /// Whether the chips in the lines of the text are read too.
+    chips: bool,
 }
 
 impl Scan<'_> {
@@ -85,6 +87,9 @@ impl Scan<'_> {
     fn line(&mut self, line: &Line, out: &mut Lost) {
         for run in line.runs.iter() {
             if let Some(chip) = &run.chip {
+                if !self.chips {
+                    continue;
+                }
                 if let Some(label) = &chip.label {
                     self.line(&label.line, out);
                 }
@@ -102,15 +107,19 @@ impl Scan<'_> {
         }
     }
 
-    fn fragment(&mut self, f: &Fragment) -> Lost {
+    fn fragment(&mut self, f: &Fragment, designed: bool) -> Lost {
         let mut out = vec![];
+        let chips = self.chips;
+        self.chips |= designed;
         for l in f.painted_lines() {
             self.line(&l.line, &mut out);
         }
+        self.chips = chips;
         if let Some(Object::Image(image)) = f.object.as_deref() {
             let words = image.labels.iter().flat_map(|all| all.items.iter()).flat_map(|label| label.lines.iter());
             words.for_each(|l| self.line(&l.line, &mut out));
         }
+        self.chips = true;
         if let Some(c) = &f.callout {
             let tab = c.label.as_ref().map(|t| &t.line);
             let art = c.art.iter().flat_map(|a| a.lines.iter());
@@ -118,6 +127,7 @@ impl Scan<'_> {
                 self.line(&l.line, &mut out);
             }
         }
+        self.chips = chips;
         out
     }
 
@@ -166,31 +176,35 @@ impl Snapshot {
     /// The paragraphs that set characters their face lacks, apart for each
     /// face and each family that draws them. A chapter reports 200 at most.
     pub fn missing_characters(&self) -> Vec<MissingCharacters> {
-        self.characters().0
+        self.characters(true).0
     }
 
     /// The faces that lack some of the characters of the book. Those that the
     /// symbol font of the settings draws are as they were asked for.
     pub fn incomplete_faces(&self) -> Vec<MissingCharacters> {
-        self.characters().1
+        self.characters(true).1
     }
 
-    pub(crate) fn characters(&self) -> (Vec<MissingCharacters>, Vec<MissingCharacters>) {
+    /// Both lists. The findings of 1.x leave out the `chips` in the text.
+    pub(crate) fn characters(&self, chips: bool) -> (Vec<MissingCharacters>, Vec<MissingCharacters>) {
         let fonts = self.fonts();
-        let mut scan = Scan { fonts, known: BTreeMap::new() };
+        let mut scan = Scan { fonts, known: BTreeMap::new(), chips };
         let family = |id: FontId| fonts.get(id).map(|f| f.descriptor().family.clone()).unwrap_or_default();
         let (mut places, mut faces) = (vec![], Faces::default());
         let mut counts = BTreeMap::<usize, usize>::new();
         for page in self.pages() {
-            let mut blocks: Vec<_> = page.fragments.iter().filter(|f| !f.hidden).collect();
-            blocks.sort_by_key(|f| f.floating);
-            let mut found: Vec<_> = blocks.into_iter().map(|f| (f, scan.fragment(f))).collect();
+            let mut blocks: Vec<_> = page.fragments.iter().enumerate().filter(|(_, f)| !f.hidden).collect();
+            blocks.sort_by_key(|(_, f)| f.floating);
+            let designed = |i| page.heading_band(i).is_some_and(|b| b.advanced);
+            let mut found: Vec<_> = blocks.into_iter().map(|(i, f)| (f, scan.fragment(f, designed(i)))).collect();
             // The title of a frame and its marks are with its first text.
             for frame in page.composed.iter().flat_map(|c| c.frames.iter()).filter(|frame| frame.facing.is_none()) {
                 let Some(f) = page.fragments.get(frame.fragments.clone()).and_then(<[Fragment]>::first) else {
                     continue;
                 };
+                scan.chips = true;
                 found.push((f, scan.frame(frame)));
+                scan.chips = chips;
             }
             for (f, lost) in found {
                 if lost.is_empty() {
@@ -230,7 +244,9 @@ impl Snapshot {
                 scan.comic(comic, &mut lettering);
             }
             faces.add(lettering, None, page.index);
+            scan.chips = true;
             faces.add(scan.margins(page), None, page.index);
+            scan.chips = chips;
         }
         (places, faces.finish(fonts, family))
     }

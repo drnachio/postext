@@ -469,18 +469,22 @@ impl<'a> Bands<'a> {
             append(geometry, item, s, piece, ids, fragments, self.layout.stream(s));
         }
         let gap = self.layout.gap(s);
-        if gap > 0. {
+        if gap != 0. {
             let pos = &mut self.used[s.column];
             pos.bottom += gap;
             if let Some(free) = &mut pos.remaining {
-                *free = (*free - gap).max(0.);
+                // One below zero ends the column at its foot.
+                *free = if gap < 0. { 0. } else { (*free - gap).max(0.) };
             }
         }
     }
     pub fn finish(mut self) -> Arc<[Column]> {
         // A keep-with-next rollback may leave the last band empty.
         if let Some(&cut) = self.layout.boundaries.get(&(self.page, self.band)) {
-            self.emit(Some(cut.bottom));
+            // A title that left the head of its page had no band over it.
+            if cut.bottom > self.start || cut.top > self.start {
+                self.emit(Some(cut.bottom));
+            }
             self.band += 1;
             self.start = cut.top;
             self.opener = cut.reservation.map(|v| [cut.top, v]);

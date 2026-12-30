@@ -9,12 +9,14 @@ cases where the native tree has the same ones, as the reference of
     sample.py REFERENCE NATIVE 0 CASES KEY... > detail-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > breaks-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > named-sample.json
+    sample.py REFERENCE NATIVE 0 CASES KEY... > words-sample.json
 
 With CASES each tree goes with its case, and keeps the frames of its pages.
 With `lines` every case is kept, down to its lines without their pieces.
 With keys, those cases also keep their notes, marks and comics, without the
 parts that only `compare.py` can match, and the warnings about text beside an
-object. Their blocks are in the order of the frames of the page.
+object, figures that moved on and designs without room for their text. Their
+blocks are in the order of the frames of the page.
 """
 import json
 import random
@@ -34,7 +36,7 @@ COMPOSED = {'composed', 'frames', 'name', 'rect', 'declaredRect', 'rotate', 'sca
 DETAIL = {'warichu', 'upper', 'lower', 'upperDy', 'lowerDy', 'runs', 'dx', 'dy',
           'kunten', 'kaeri', 'okuri', 'tate', 'sideMarker', 'inserted', 'highlights', 'marks', 'opacity', 'comic', 'panels', 'polygon',
           'balloons', 'designOverlay', 'paragraphLayout', 'indentEm', 'textAlign', 'footnoteNote', 'paragraphStyleId', 'justifiedSpaceRatio',
-          'ragged', 'raggedSpaceRatio', 'letterSpacing', 'givenBreakHyphen'}
+          'ragged', 'raggedSpaceRatio', 'letterSpacing', 'givenBreakHyphen', 'spaceBefore'}
 
 
 def kept(value, path=''):
@@ -77,8 +79,8 @@ def ordered(page):
     return {**page, 'floats': blocks + list(held.values())} if blocks else page
 
 
-def wraps(tree):
-    return [w for w in tree.get('contentWarnings') or [] if w['kind'] == 'textWrap']
+def warned(tree, *kinds):
+    return [w for w in tree.get('contentWarnings') or [] if w['kind'] in kinds]
 
 
 def main():
@@ -103,7 +105,9 @@ def main():
                     a['tree']['pages'] = list(map(ordered, a['tree']['pages']))
                 tree, own = ({'pages': kept(t['tree']['pages'], 'pages')} for t in (a, b))
                 if named:
-                    tree = {**agreed(tree, own), 'wraps': wraps(a['tree'])}
+                    tree = {**agreed(tree, own), 'wraps': warned(a['tree'], 'textWrap')}
+                    if notices := agreed(*(warned(t['tree'], 'resourceMoved', 'designTextTruncated') for t in (a, b))):
+                        tree['notices'] = notices
                 if named or same(tree, own):
                     out.append((len(json.dumps(tree)), a['key'], tree))
     print(len(out), 'cases with the same parts', file=sys.stderr)

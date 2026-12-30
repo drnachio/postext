@@ -31,7 +31,11 @@ pub(super) fn labels(pages: &[Arc<Page>]) -> super::outline::Labels {
 
 impl Numbering {
     pub(super) fn read(start: Option<&str>, format: Option<&str>, locale: &str) -> Self {
-        Self { start: start.and_then(positive), format: format.and_then(|s| parse_number_format(s, locale)) }
+        Self {
+            start: start.and_then(positive),
+            format: format.and_then(|s| parse_number_format(s, locale)),
+            after: None,
+        }
     }
 }
 

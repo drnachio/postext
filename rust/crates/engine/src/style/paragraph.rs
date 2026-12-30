@@ -217,6 +217,12 @@ impl Emphasis {
 pub struct ParagraphStyle {
     /// Name of a style that the engine makes, such as the ones of an exercise.
     pub(crate) name: Option<Arc<str>>,
+    /// Depth of a column of its own section, where a title of it stands on
+    /// the sheets of the one before.
+    pub(crate) column: Option<f64>,
+    /// Width of the column that the lines of a poem from right to left are
+    /// set for.
+    pub(crate) poem: Option<f64>,
     /// Font and shaping properties.
     pub text: TextStyle,
     /// Requested treatment of emphasis, resolved against the publication language.
@@ -554,6 +560,8 @@ impl ParagraphStyle {
             references: (v["referenceBold"] != false, v["referenceItalic"] == true),
             note_inline: false,
             name: None,
+            column: None,
+            poem: None,
             note_marker: None,
             arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
             script_context: v["scriptContext"] != false,

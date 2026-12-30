@@ -486,6 +486,10 @@ def settle(v):
     if 'pages' in v:
         # The name of the edition is what the host asked for, not the layout.
         v = measured({k: x for k, x in v.items() if k != 'editionLocale'})
+    if 'pages' in v and v.get('warnings'):
+        # 1.x has a list of its own for a box too deep for its column. Native has one list.
+        told = [*v.get('contentWarnings', ()), *v['warnings']]
+        v = {**{k: x for k, x in v.items() if k != 'warnings'}, 'contentWarnings': told}
     if 'pages' in v and 'contentWarnings' in v:
         v = converted(v)
     if 'frames' in (v.get('composed') or {}):
@@ -619,10 +623,18 @@ class Report:
                 # The letters that the face lacks. Rust names the face that
                 # draws them, and 1.x leaves it to its painter.
                 b = {k: x for k, x in b.items() if k != 'runs'}
-            if a.get('lines') and isinstance(b.get('lines'), list) and b['lines'] and a.get('sourceEnd', 0) > b.get('sourceEnd', 0) == b['lines'][-1].get('sourceEnd') and not b['lines'][-1]['isLastLine']:
+            if a.get('lines') and isinstance(b.get('lines'), list) and b['lines'] and isinstance(b['lines'][-1], dict) and a.get('sourceEnd', 0) > b.get('sourceEnd', 0) == b['lines'][-1].get('sourceEnd') and not b['lines'][-1]['isLastLine']:
                 a = {**a, 'sourceEnd': b['sourceEnd']}  # The rest of the paragraph is in the next column (ADR 408).
             if 'hyphenated' in a and a.get('text') and a.get('sourceStart', -1) == a.get('sourceEnd') == b.get('sourceStart') != b.get('sourceEnd'):
                 a = {**a, 'sourceEnd': b['sourceEnd']}  # A line within one citation (ADR 408).
+            if isinstance(a.get('lines'), list) and isinstance(b.get('lines'), list) and len(a['lines']) == len(b['lines']):
+                # A line that starts within the words of a reference. Rust
+                # gives it the reference, and 1.x what follows (ADR 408).
+                rows = [dict(l) if isinstance(l, dict) else l for l in b['lines']]
+                for before, x, y in zip(a['lines'], a['lines'][1:], rows[1:]):
+                    if all(isinstance(l, dict) for l in (before, x, y)) and before.get('sourceEnd') == x.get('sourceStart', 0) and before.get('sourceStart', 0) <= y.get('sourceStart', 0) < x.get('sourceStart', 0):
+                        y['sourceStart'] = x['sourceStart']
+                b = {**b, 'lines': rows}
             if 'declaredRect' in a and 'declaredRect' in b and re.search(r'\[([2-9]|\d\d+)\]', a.get('name') or ''):
                 # The later rows of a grid of modules: 1.x gives their final
                 # place, and Rust the one of the template (ADR 391).

@@ -1,6 +1,6 @@
 //! Guide words: the first and the last title of a level, or headword of a
 //! passage, that begin on a page. A page where none begins repeats the last
-//! one before it.
+//! one before it in its chapter.
 use super::{Piece, field, pieces};
 use crate::{
     Block, BlockId, BlockKind, Page, Styles,
@@ -77,6 +77,7 @@ pub(in crate::layout) struct Marks {
     /// The words of the blocks that have some, with the index of their key.
     words: BTreeMap<BlockId, (usize, Arc<str>)>,
     now: Vec<Arc<str>>,
+    chapter: usize,
 }
 
 /// The first and last word of each key on one page.
@@ -132,11 +133,15 @@ impl Marks {
                 }
             }
         }
-        Self { now: vec![Arc::default(); keys.len()], keys, words }
+        Self { now: vec![Arc::default(); keys.len()], keys, words, chapter: 0 }
     }
 
-    /// The words of the next page.
-    pub fn page(&mut self, page: &Page) -> Words {
+    /// The words of the next page. They are not taken from the chapter before.
+    pub fn page(&mut self, page: &Page, chapter: Option<usize>) -> Words {
+        let own = chapter.or_else(|| page.fragments.first().map(|f| f.block.chapter)).unwrap_or(self.chapter);
+        if std::mem::replace(&mut self.chapter, own) != own {
+            self.now.fill(Arc::default());
+        }
         let mut found: Vec<[Arc<str>; 2]> = self.now.iter().map(|w| [w.clone(), w.clone()]).collect();
         if page.composed.is_none() && !self.words.is_empty() {
             let mut open = vec![false; found.len()];

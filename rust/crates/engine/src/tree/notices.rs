@@ -373,7 +373,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         item.set("text", n.text.as_ref()).set("lineHeightEm", n.pitch_em).set("neededEm", n.needed_em);
         out.push(item.into());
     }
-    let (places, faces) = book.characters();
+    let (places, faces) = book.characters(false);
     let lost = |item: &mut Record, n: &MissingCharacters| {
         item.set("family", n.family.as_ref()).set("weight", n.weight);
         item.set("style", if n.italic { "italic" } else { "normal" });

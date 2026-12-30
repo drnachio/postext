@@ -1,7 +1,7 @@
 //! Words of a design that did not fit in the width of their element.
 use crate::{
-    Snapshot, SourceRange,
-    vdt::{CutText, DecorationSource, HeadingContent, Location, Page, PartContent, PartElement, Role},
+    BlockKind, Fragment, Snapshot, SourceRange,
+    vdt::{BlankReason, CutText, DecorationSource, HeadingContent, Location, Page, PartContent, PartElement, Role},
 };
 use std::{collections::BTreeSet, sync::Arc};
 
@@ -28,7 +28,13 @@ impl Snapshot {
         let mut chapter = Arc::from("");
         let mut told = BTreeSet::new();
         for page in self.pages() {
-            let mut titles = page.fragments.iter().filter(|f| f.role == Role::Heading(1) && f.first_line == 0);
+            // A blank page before a chapter belongs to it, as its running heads.
+            let filler = |p: &&Page| p.blank_reason == Some(BlankReason::Parity);
+            let opened = self.pages().skip(page.index).find(|p| !filler(p)).unwrap_or(page);
+            // The title of a part is not that of a chapter.
+            let named = |f: &&Fragment| self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Heading(_)));
+            let titles = opened.fragments.iter().filter(|f| f.role == Role::Heading(1) && f.first_line == 0);
+            let mut titles = titles.filter(named);
             if let Some(title) = titles.next_back().and_then(|f| self.resolved_text(f.block)) {
                 chapter = title.value.clone();
             }

@@ -275,6 +275,8 @@ pub(super) fn set(
         let (width, indent) = widths.at(n);
         let mut stops = None;
         let mut placements = vec![];
+        // The last tab of the line that is only a space.
+        let mut loose = None;
         let mut z = start;
         let lead = super::repeat::mark(worker, ink, ctx, &tokens[start].piece)?;
         let mut x = lead.as_ref().map_or(0., |p| p.width);
@@ -313,6 +315,7 @@ pub(super) fn set(
                         }
                         Outcome::Space => {
                             if word {
+                                loose = Some(z);
                                 let space = ctx.faces.space + ctx.style.text.tracking + ctx.style.text.word_spacing;
                                 x += space.max(0.5);
                             }
@@ -387,7 +390,7 @@ pub(super) fn set(
             pieces.push(head);
         } else {
             let mut end = z;
-            while end > start && blank(ctx, &tokens[end - 1]) {
+            while end > start && (blank(ctx, &tokens[end - 1]) || loose == Some(end - 1)) {
                 end -= 1
             }
             for token in &tokens[start..end] {

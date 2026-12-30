@@ -216,6 +216,25 @@ pub(super) fn sections(full: &mut Value) -> Result<()> {
     restore(full, super::defaults());
     let hyphenation = json!({"hyphenation":super::defaults()["bodyText"]["hyphenation"]});
     restore(&mut full["bodyText"], &hyphenation);
+    // So does a break written as a word, such as `"breakBefore": "page"`. In
+    // a named style of titles it leaves the break of the level.
+    let breaks = |own: &Value| json!({"breakBefore":own["breakBefore"],"breakAfter":own["breakAfter"]});
+    if full["parts"].is_object() {
+        restore(&mut full["parts"], &breaks(&super::defaults()["parts"]));
+    }
+    for level in full["headings"]["levels"].as_array_mut().into_iter().flatten() {
+        let of = super::array(&super::defaults()["headings"]["levels"]).iter().find(|l| l["level"] == level["level"]);
+        if let (Some(of), true) = (of, level.is_object()) {
+            restore(level, &breaks(of));
+        }
+    }
+    for style in full["headingStyles"].as_array_mut().into_iter().flatten() {
+        if !style["breakBefore"].is_object()
+            && let Some(own) = style.as_object_mut()
+        {
+            own.shift_remove("breakBefore");
+        }
+    }
     Ok(())
 }
 

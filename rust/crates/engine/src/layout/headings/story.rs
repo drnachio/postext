@@ -214,7 +214,7 @@ impl HeadingSource<'_> {
         }
         let Some(head) = Head::resolve(settings, b, style).filter(Head::advanced) else { return Ok(None) };
         let part = self.part_of(id);
-        let fields = Fields::from_source(*self, id, &head, "", 0, part.as_ref())?.logical();
+        let fields = Fields::from_source(*self, id, &head, "", Default::default(), part.as_ref())?.logical();
         let page = &self.styles.page;
         let transform = page.page_to_flow(page.trim());
         let area = transform.bounds(page.content_area(0));

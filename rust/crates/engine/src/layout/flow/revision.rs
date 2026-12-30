@@ -5,7 +5,11 @@
 use super::{Asks, Page, Pages, Plan, Result, Role, chapter::Only, coloured};
 use crate::{
     BlockId, BlockKind, Composer, Diagnostic, HeadingSection, Offset, ParsedChapter, Snapshot, Statistics,
-    layout::{Changes, Outline, Working, furniture::RunningChapter, lists_book, measure},
+    layout::{
+        Changes, Outline, Working,
+        furniture::{Extent, RunningChapter},
+        lists_book, measure,
+    },
     runtime::Job,
     sequence::Sequence,
     vdt::{BlankReason, ChapterIndex, Entry, Influence, Location, PageRole},
@@ -198,16 +202,10 @@ impl<'a> Revision<'a> {
         for chapter in 0..self.units.len() {
             job.cancel.check()?;
             asks.extend(chapter.checked_sub(1).map(|before| self.units[before].asks));
-            let left = Asks::left(&asks);
-            let same = self
-                .old
-                .asks
-                .get(..chapter)
-                .is_some_and(|before| Asks::bears(&[self.units[chapter].asks], Asks::left(before), left));
             let begin = Begin::of(&pages);
             let first = pages.ready.len();
             let unit = &mut self.units[chapter];
-            let fits = !unit.stale && !lost && same && !unit.seen.iter().any(|key| seen.contains_key(key));
+            let fits = !unit.stale && !lost && !unit.seen.iter().any(|key| seen.contains_key(key));
             if fits && begin == unit.begin && unit.pages[0].index == first {
                 let end = BlockId { chapter: chapter + 1, index: 0 };
                 let heading = plan.outline.chapters.range(..end).next_back().map(|(_, c)| c.clone());
@@ -224,8 +222,7 @@ impl<'a> Revision<'a> {
                 seen.extend(unit.seen.iter().map(|key| (key.clone(), chapter)));
                 continue;
             }
-            let Some(left) = left else { return Ok(None) };
-            let only = Only::after(pages, chapter, seen.clone(), (self.total, steps, left));
+            let only = Only::after(pages, chapter, seen.clone(), (self.total, steps));
             let plan = Plan { only: Some(&only), ..*plan };
             let mut found = Vec::new();
             work.heading_shifted = false;
@@ -383,7 +380,7 @@ fn owner(d: &Diagnostic, units: &[Unit]) -> Option<usize> {
 }
 
 /// Whether a design of the book prints one of these fields.
-fn prints(settings: &serde_json::Value, names: &[&str]) -> bool {
+pub(super) fn prints(settings: &serde_json::Value, names: &[&str]) -> bool {
     match settings {
         serde_json::Value::String(s) => names.iter().any(|name| s.contains(name)),
         serde_json::Value::Array(all) => all.iter().any(|v| prints(v, names)),
@@ -468,7 +465,7 @@ impl Unit {
             let mut page = pages.renumber(Page::clone(old));
             let paint = coloured(plan, &mut page)?;
             let plan = Plan { styles: paint.as_deref().unwrap_or(plan.styles), ..*plan };
-            pages.deliver(&plan, worker, page, Some(total), job)?;
+            pages.deliver(&plan, worker, page, Some(Extent::whole(total)), job)?;
         }
         self.pages = pages.ready[pages.ready.len() - self.pages.len()..].to_vec();
         Ok(())

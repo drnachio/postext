@@ -583,7 +583,9 @@ impl Composer {
         width: f64,
         settings: &VerseSettings,
     ) -> Result<Vec<Paragraph>> {
-        let mut poem = Poem { frame: Frame::new(style, width), style: style.clone(), worker: self };
+        // Read as formatted text: a word wider than its line is divided with a hyphen.
+        let own = ParagraphStyle { rows: Some(crate::style::Rows::Free), ..style.clone() };
+        let mut poem = Poem { frame: Frame::new(style, width), style: own, worker: self };
         match settings {
             VerseSettings::Lines(settings) => poem.lines(stanzas, settings),
             VerseSettings::Bayts(settings) => stanzas.iter().map(|s| poem.bayts(s, settings)).collect(),

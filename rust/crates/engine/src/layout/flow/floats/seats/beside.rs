@@ -57,6 +57,29 @@ impl Beside {
         self.column == column && self.state == State::Hole
     }
 
+    /// What it takes from the foot of a column whose text runs beside it.
+    pub fn held(&self, column: usize) -> f64 {
+        match self.state {
+            State::OpenFoot(need) if self.column == column => need,
+            _ => 0.,
+        }
+    }
+
+    /// Where its band begins and ends on the page.
+    pub fn band(&self) -> (f64, f64) {
+        (self.y, self.y + self.depth)
+    }
+
+    /// The same while the text runs beside it. What stands at the foot of the
+    /// column has no end.
+    pub fn span(&self) -> Option<(f64, f64)> {
+        match self.state {
+            State::OpenHead | State::Hole => Some(self.band()),
+            State::OpenFoot(_) => Some((self.y, f64::INFINITY)),
+            _ => None,
+        }
+    }
+
     /// The room that it takes from a column `width` wide, its gap included.
     pub fn block(&self, width: f64) -> super::holes::Block {
         let own = self.wrap.width;
@@ -66,7 +89,12 @@ impl Beside {
         let ends = self.bands.iter().flat_map(|bands| bands.iter()).map(|b| [b.x, b.right()]);
         let [start, end] = ends.reduce(|a, b| [a[0].min(b[0]), a[1].max(b[1])]).unwrap_or(side);
         let sides = if self.wrap.end { [0., own] } else { [own, 0.] };
-        super::holes::Block { room: Rect::new(start, self.y, end - start, self.depth), gap: self.wrap.gap, sides }
+        super::holes::Block {
+            room: Rect::new(start, self.y, end - start, self.depth),
+            gap: self.wrap.gap,
+            sides,
+            across: width,
+        }
     }
 
     /// Whether its band stands in a stretch of the page.
@@ -325,6 +353,9 @@ impl Live {
         let Some(page) = self.sheet.page.filter(|_| seats.alongside) else { return };
         let column = cursor.col_index as usize;
         let boxed = self.sheet.beside.iter().any(|b| b.boxed && b.column == column);
+        // An object of the text at the head of the column stands under the
+        // others there, which keep their band.
+        let headed = cursor.blocks_in_col > 0 && !boxed;
         for b in std::mem::take(&mut self.sheet.beside) {
             if b.column != column || !matches!(b.state, State::Head(_) | State::Foot(_)) {
                 self.sheet.beside.push(b);
@@ -334,7 +365,7 @@ impl Live {
             let c = self.sheet.columns[column];
             let state = match b.state {
                 State::Head(need) => {
-                    let first = c.used <= 0. && cursor.used_height <= 0.01;
+                    let first = !headed && c.used <= 0. && cursor.used_height <= 0.01;
                     if !first || (y + depth - self.sheet.top - c.head).abs() > 0.5 {
                         continue;
                     }
@@ -378,7 +409,7 @@ impl Live {
         let column = column as usize;
         let Some(c) = self.sheet.columns.get(column).filter(|_| leading > 0.) else { return out };
         let y = self.sheet.top + c.head + y;
-        let width = seats.widths[column];
+        let width = self.measure(seats, column);
         let open =
             |b: &&Beside| b.column == column && matches!(b.state, State::OpenHead | State::OpenFoot(_) | State::Hole);
         for b in self.sheet.beside.iter().filter(open) {
@@ -399,7 +430,10 @@ impl Live {
                 if out.len() <= line {
                     out.resize(line + 1, [0.; 2]);
                 }
-                out[line][usize::from(b.wrap.end)] += inset;
+                // Each counts from the side of the column, so of two at one
+                // side the wider one tells where the line starts or ends.
+                let side = &mut out[line][usize::from(b.wrap.end)];
+                *side = side.max(inset);
             }
         }
         out

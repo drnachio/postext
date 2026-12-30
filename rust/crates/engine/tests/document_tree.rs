@@ -142,8 +142,9 @@ fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
 fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     let mut cases: Vec<Value> = vec![];
     // The second file has pages as the IDML import writes them, and the third
-    // paragraphs that say where their lines end.
-    for file in ["detail-sample", "idml-sample", "breaks-sample", "named-sample"] {
+    // paragraphs that say where their lines end. The last one has the smallest
+    // documents of words, notes and closing pages that once came out otherwise.
+    for file in ["detail-sample", "idml-sample", "breaks-sample", "named-sample", "words-sample"] {
         let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/{file}.json")).unwrap();
         cases.extend(serde_json::from_str::<Vec<Value>>(&text).unwrap());
     }
@@ -152,10 +153,12 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
         let mut tree = book.document_tree();
         let all = tree["contentWarnings"].as_array().cloned().unwrap_or_default();
-        tree["wraps"] = all.into_iter().filter(|w| w["kind"] == "textWrap").collect();
+        tree["wraps"] = all.iter().filter(|w| w["kind"] == "textWrap").cloned().collect();
+        let told = ["resourceMoved", "designTextTruncated"].map(Value::from);
+        tree["notices"] = all.into_iter().filter(|w| told.contains(&w["kind"])).collect();
         bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &tree));
     }
-    assert!(cases.len() >= 152 && bad.is_empty(), "{}", bad.join("\n"));
+    assert!(cases.len() >= 194 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// A box beside the text takes no room of its column: the notice of a figure

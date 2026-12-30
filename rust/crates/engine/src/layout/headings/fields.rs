@@ -7,7 +7,7 @@ use crate::{
     article::Front,
     layout::{
         design::{Label, art::Source},
-        furniture::{RunningChapter, running_text},
+        furniture::{Extent, RunningChapter, running_text},
     },
     markup::Text,
 };
@@ -61,7 +61,7 @@ impl<'a> Fields<'a> {
         id: BlockId,
         head: &Head<'_>,
         label: &'a str,
-        total: usize,
+        total: Extent,
         part: Option<&'a Part>,
     ) -> Result<Self> {
         Self::from_source(plan.headings(), id, head, label, total, part)
@@ -71,7 +71,7 @@ impl<'a> Fields<'a> {
         id: BlockId,
         head: &Head<'_>,
         label: &'a str,
-        total: usize,
+        total: Extent,
         part: Option<&'a Part>,
     ) -> Result<Self> {
         let c = &plan.chapters[id.chapter];
@@ -123,8 +123,8 @@ impl<'a> Fields<'a> {
     #[cfg(feature = "publication")]
     pub fn logical(mut self) -> Self {
         self.ordinal = self.number.bytes().all(|c| c.is_ascii_digit()).then(|| self.number.parse().ok()).flatten();
-        if self.total.pages.is_empty() {
-            self.total.pages.push('0');
+        if self.total.book.is_empty() {
+            self.total.book.push('0');
         }
         self
     }

@@ -63,6 +63,8 @@ impl Spaces {
             .runs
             .iter()
             .filter(|r| !marks.folded(r) && !r.cell.has(Cell::GAP) && line.code_index(r).is_none())
+            // A blank in the base of a reading is one of its letters.
+            .filter(|r| line.reading_index(r).is_none())
             .map(|r| (r, free(line, r, text, entry, marks)))
             .filter(|(_, n)| *n > 0)
             .collect();
@@ -213,7 +215,16 @@ pub(super) fn tightened(book: &Snapshot, line: &Line, text: &Text, style: &Parag
 
 /// The runs of a text that hold a stretch of it: a highlight, a line
 /// through or under the words, and a named style.
-pub(super) fn passages(out: &mut Record, text: &Text, range: Range<usize>, word: bool, style: &ParagraphStyle) {
+/// `written` ends before the hyphen of a divided word.
+pub(super) fn passages(
+    out: &mut Record,
+    text: &Text,
+    (range, written): (Range<usize>, usize),
+    word: bool,
+    style: &ParagraphStyle,
+) {
+    let full = range.end;
+    let range = range.start..full.min(written.max(range.start));
     let first = text.spans.partition_point(|s| s.range.end <= range.start);
     let near = || text.spans[first.min(text.spans.len())..].iter().take_while(|s| s.range.start < range.end);
     // The run starts where its first span does.
@@ -236,7 +247,7 @@ pub(super) fn passages(out: &mut Record, text: &Text, range: Range<usize>, word:
         if style.is_some() {
             part.flag("start", from >= range.start).flag("end", to <= range.end);
         }
-        if from > range.start || to < range.end {
+        if from > range.start || to.min(range.end) < full {
             part.set("from", from.max(range.start) - range.start).set("to", to.min(range.end) - range.start);
         }
         out.set(key, part);
@@ -314,7 +325,7 @@ pub(super) fn write(
     let mut base = None;
     // A link of a formatted text ends where its own words do. In other texts
     // it has the whole of the word it stands in.
-    let parted = made.is_none() && text.is_some_and(|t| line.cells || formatted(t, style));
+    let parted = made.is_none() && text.is_some_and(|t| line.cells || line.letter_spacing != 0. || formatted(t, style));
     let parted = match (parted, line.cells) {
         (true, true) => Parted::Links,
         (true, false) => Parted::Citations,
@@ -401,7 +412,8 @@ pub(super) fn write(
                 segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
                 if let Some(text) = text {
                     segment.some("href", run.hyperlink(text));
-                    passages(&mut segment, text, from..from + code.utf16_len(), true, style);
+                    let end = from + code.utf16_len();
+                    passages(&mut segment, text, (from..end, end), true, style);
                 }
                 out.push(segment);
                 pens.push(example.start);
@@ -603,7 +615,7 @@ pub(super) fn write(
                     cell::turned(&mut segment, line, first);
                     owned(&mut segment, sheet, (first, text), from..from + piece.utf16_len(), style, parted);
                 }
-                passages(&mut segment, text, from..from + piece.utf16_len(), !space, style);
+                passages(&mut segment, text, (from..from + piece.utf16_len(), line.plain.end), !space, style);
             }
             if let Some(lang) = passage.filter(|_| !segment.0.contains_key("lang")) {
                 segment.set("lang", lang);
@@ -627,6 +639,19 @@ pub(super) fn write(
                 segment.set("gloss", term);
             }
             segment.some("kunten", kunten);
+            // A blank in the base of a reading is part of it.
+            let within = space
+                .then(|| line.reading_index(run))
+                .flatten()
+                .filter(|&i| base == Some(i) && at < line.text.trim_end().utf16_len());
+            if within.is_some()
+                && let Some(first) = out.last_mut()
+            {
+                let text = first.0["text"].as_str().unwrap_or_default().to_owned() + piece;
+                let whole = first.0["width"].as_f64().unwrap_or_default() + width;
+                first.set("text", text).set("width", whole);
+                continue;
+            }
             if space {
                 segment.flag("autospace", run.cell.has(Cell::GAP));
             } else {
@@ -713,7 +738,7 @@ pub(super) fn write(
                     && fonts.one_cut(run.font, runs[n - 1].font);
                 let count = out.len();
                 if let Some(last) = out.last_mut().filter(|last| resumes && (!line.cells || boxes(last, &segment)))
-                    && let Some(whole) = resumed(last, &segment, from..stop, text, style)
+                    && let Some(whole) = resumed(last, &segment, (from..stop, line.plain.end), text, style)
                 {
                     joined = begins_word.then(|| Word::new(count - 1, whole, last)).flatten();
                     continue;
@@ -1147,7 +1172,7 @@ pub(super) fn look(
     if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other)) {
         out.set("fontString", face(sheet.book, shown));
     }
-    let lowered = span.is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "sub"));
+    let lowered = span.is_some_and(|s| s.script() == Some("sub"));
     if let Some(shift) = shifted(line, run, lowered) {
         out.set("script", if shift > 0. { "sub" } else { "sup" }).set("baselineShift", shift);
     }

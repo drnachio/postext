@@ -594,6 +594,8 @@ pub(super) fn set(
     let mut levels = direction.prepare(ctx);
     let out = &cjk.out;
     let mut pieces = vec![];
+    // The blank after the number of a note keeps its width.
+    let kept = |at: usize| input.fixed.contains(&(at as u32));
     let mut at = 0;
     let start = lines.len();
     for i in 0..count as usize {
@@ -676,7 +678,7 @@ pub(super) fn set(
             if flags & (CJK_SEG_FLAG_UPPER_ROW | CJK_SEG_FLAG_LOWER_ROW) != 0 {
                 let half = ctx.faces.specs[piece.slot].px / 2.;
                 piece.row = if flags & CJK_SEG_FLAG_UPPER_ROW != 0 { half } else { -half };
-            } else if piece.space && flags & CJK_SEG_FLAG_AUTOSPACE == 0 {
+            } else if piece.space && flags & CJK_SEG_FLAG_AUTOSPACE == 0 && !kept(piece.units.start) {
                 spaces += 1;
             }
             // The kernel gives a label as one piece, with the width of its
@@ -729,7 +731,7 @@ pub(super) fn set(
         let width = widths.at(i).0 + widths.at(i).1 - dim[0];
         let room = width - natural;
         if p.align == Alignment::Justify && !last && !loose && room > 0.01 && spaces > 0 {
-            let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty();
+            let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty() && !kept(s.units.start);
             // The spaces between characters are all set alike, also those of
             // another face.
             let own: f64 = pieces.iter_mut().filter(between).map(|s| s.width).sum();

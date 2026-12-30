@@ -303,9 +303,10 @@ pub(super) fn cap(
         // The room that balancing added is not content.
         bottoms.iter_mut().zip(room).for_each(|(b, r)| *b -= r);
         // A column that an object takes down to the cut is not read.
-        let open = heads.iter().zip(&bottoms).filter(|(h, _)| target - **h > 0.5).map(|(_, b)| b).collect::<Vec<_>>();
-        let slack =
-            open.iter().map(|b| ((target - *b + 0.01) / grid).floor() as usize).sum::<usize>() / open.len().max(1);
+        let open = heads.iter().zip(&bottoms).zip(&probe.outcome.floors).filter(|((h, _), _)| target - **h > 0.5);
+        let empty = open.map(|((_, b), floor)| ((target.min(*floor) - b + 0.01) / grid).floor() as usize);
+        let (free, open) = empty.fold((0, 0), |(free, n), lines| (free + lines, n + 1));
+        let slack = free / open.max(1);
         if slack == 0 || slack >= lines {
             return target;
         }
@@ -316,9 +317,11 @@ pub(super) fn cap(
     };
     if items.iter().any(Item::is_strip)
         || reserved == 0.
-            && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure | Role::Callout))
+            && items
+                .iter()
+                .any(|i| i.skip > 0. || matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure | Role::Callout))
     {
-        // Heading keeps and unsplit objects make fit non-monotone. As in the trailing-band
+        // Heading keeps, unsplit objects and written spaces make fit non-monotone. As in the trailing-band
         // coordinator, retry at most three grid rows below the mean.
         // Leave the original flow intact when no legal cut is found.
         let lo = lo.max(count(mean(occupied + reserved)));

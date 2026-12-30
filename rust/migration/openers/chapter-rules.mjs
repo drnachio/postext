@@ -7,6 +7,8 @@
 // `start` is the state that the chapter takes from a book before it.
 // `drawnElsewhere` holds the objects that Rust sets in a place of its own, by
 // their index in the reference, and why.
+// `fault` says what 1.x does wrong in a case that Rust sets otherwise, and
+// `own` has what Rust places there (POSTEXT_PLACED in the test prints it).
 // `overHole` marks a case where 1.x prints a box or a title over a hole of the
 // page. Rust keeps it clear, so its places have to differ.
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -35,7 +37,7 @@ const titles=doc=>doc.pages.flatMap(page=>(page.composed?.frames??[]).flatMap(fr
       .map(e=>[e.elementId,rect(e.bbox),(e.lines??[]).map(l=>l.text)]).sort((a,b)=>a[0]<b[0]?-1:1)]);
 }));
 const rows=[];
-for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,overHole,furniture,start} of cases){
+for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,overHole,fault,own,furniture,start} of cases){
   let placed,findings;
   try{
     const doc=p.buildDocument({markdown,resources,...(start?{continuation:bundleStart(start)}:{})},config);
@@ -48,7 +50,7 @@ for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,overHole,furn
   }catch(error){
     throw new Error(key,{cause:error});
   }
-  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(overHole?{overHole}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed),...(findings.length?{findings}:{})}));
+  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(overHole?{overHole}:{}),...(fault?{fault,own}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed),...(findings.length?{findings}:{})}));
 }
 if(missing.size)console.error('unmeasured faces',[...missing]);
 writeFileSync(process.argv[3],'{"cases":[\n'+rows.join(',\n')+'\n]}\n');

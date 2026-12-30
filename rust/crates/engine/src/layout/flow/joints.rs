@@ -5,7 +5,7 @@
 //! these sheets, and gives way at the page where the sheets change.
 use super::{
     Content, Control, Item, Numbering, PageBreak, Pagination, Plan, Role, Settled, fixed, floats, leftover, others,
-    turns,
+    spaces, turns,
 };
 use crate::{
     BlockId, Composer, Diagnostic, Measures, Result, Statistics, Styles,
@@ -32,12 +32,17 @@ pub(super) struct Joint {
     pub line: usize,
     /// The first page that another run sets.
     pub until: usize,
+    /// How many of its first items are objects that wait for a page.
+    pub carried: usize,
     /// A manual page break follows the last item.
     pub broken: bool,
+    /// A sheet of another kind holds text of the same chapter.
+    pub shares: bool,
 }
 
 impl Joint {
-    pub const WHOLE: Self = Self { goes_on: false, line: 0, until: usize::MAX, broken: false };
+    pub const WHOLE: Self =
+        Self { goes_on: false, line: 0, until: usize::MAX, carried: 0, broken: false, shares: false };
 }
 
 /// Tells the first page that another run sets, once the pages are placed.
@@ -74,7 +79,7 @@ pub(super) fn width(styles: &Styles) -> f64 {
 }
 
 /// The measure that text is first set at: the one of the first column.
-fn opening(styles: &Styles) -> f64 {
+pub(super) fn opening(styles: &Styles) -> f64 {
     let page = &styles.page;
     page.writing.measure(page.frames(0, styles.body.rtl)[0])
 }
@@ -95,6 +100,8 @@ struct Head {
     begun: Option<(Content, Option<Arc<Measured>>)>,
     /// Objects that wait for a page.
     carried: Vec<Item>,
+    /// The same at the measure of the main column, where that differs.
+    wide: Vec<Item>,
     /// Objects of the text ahead that have their place already.
     done: BTreeSet<(usize, Name)>,
     numbers: BTreeMap<usize, Numbering>,
@@ -182,7 +189,9 @@ pub(super) fn settle(
             broken: false,
         };
         let broken = !stretch.open && stretch.stop.is_none() && runs[runs.len() - 1].broken;
-        let joint = Joint { goes_on: !out.is_empty(), line: head.line, until: usize::MAX, broken };
+        let carried = head.carried.len();
+        let joint =
+            Joint { goes_on: !out.is_empty(), line: head.line, until: usize::MAX, carried, broken, shares: true };
         let until = |items: &[Item], placed: &Pagination| turn(items, placed).map_or(usize::MAX, |turn| turn.page);
         exchange(work, &mut records);
         let set = super::place(&local, worker, run, (head.page, joint, &until), &mut found, stats, work, job);
@@ -258,6 +267,7 @@ impl Chain<'_, '_> {
             out.items.push(item.clone());
             out.origins.push(None);
         }
+        out.wide.extend(head.wide.iter().cloned());
         let mut found = 0.;
         for (run, own) in self.runs.iter().enumerate().skip(head.run) {
             let from = if run == head.run { head.item } else { 0 };
@@ -302,10 +312,18 @@ impl Chain<'_, '_> {
                 if let (Some(a), Some(b)) = (items.first_mut(), own.items.first()) {
                     a.skip = b.skip;
                 }
+                // The space above the next section is written with that section.
+                let last = |set: &[Item]| set.iter().rposition(|i| !matches!(i.role, Role::Note(_)));
+                let space = |set: &[Item]| last(set).filter(|&n| spaces(&set[n]));
+                while let Some(at) = space(&items).filter(|_| space(&own.items).is_none()) {
+                    items.remove(at);
+                }
                 if (full(&own.styles) - full(sheet)).abs() > 0.01 {
                     for item in &mut items {
-                        if let Content::Inset(frame) = &mut item.content {
-                            Arc::make_mut(frame).column = Some(full(&own.styles));
+                        match (&mut item.content, &item.role) {
+                            (Content::Inset(frame), _) => Arc::make_mut(frame).column = Some(full(&own.styles)),
+                            (_, Role::Heading(_)) => Arc::make_mut(&mut item.style).column = Some(full(&own.styles)),
+                            _ => (),
                         }
                     }
                 }
@@ -487,6 +505,13 @@ impl Chain<'_, '_> {
                 }
                 (content, own) => *content = own.clone(),
             }
+            // A box with a part in the text goes on in the text.
+            if let Content::Inset(frame) = &mut content {
+                let frame = Arc::make_mut(frame);
+                frame.floating = None;
+                // A deeper sheet could hold it whole, but it has begun.
+                frame.keep &= frame.depth(0..frame.rows()) > full(styles);
+            }
             work.influence.insert(id, Influence::Pinned);
             head.begun = Some((content, record));
         }
@@ -503,10 +528,20 @@ impl Chain<'_, '_> {
                         floats::citation_offset(self.plan, text.id, float).is_some_and(|named| named < start)
                     })
             };
-            let before = origin.is_none_or(|(at, _)| at < first || named(at));
+            // The titles over a box can leave the page where it asked for its
+            // place. It waits from there.
+            let waited = turn.line == 0
+                && s.page >= end
+                && matches!(float.content, Content::Inset(_))
+                && set.placed.space.asked_before(s.item, end);
+            let before = origin.is_none_or(|(at, _)| at < first || named(at)) || waited;
             if s.page >= end {
                 if before {
                     head.carried.push(leftover::again(self.plan, worker, float, (door, styles), stats, job)?);
+                    if others::main_column(styles).is_some() {
+                        let plan = Plan { main_measure: true, ..*self.plan };
+                        head.wide.push(leftover::again(&plan, worker, float, (door, styles), stats, job)?);
+                    }
                 }
             } else if !before && let Some((_, (run, item))) = origin {
                 head.done.insert((run, self.names[run][item].clone()));

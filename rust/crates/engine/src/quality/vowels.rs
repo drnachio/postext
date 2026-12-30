@@ -1,8 +1,8 @@
 //! Vowel marks of Arabic that meet the ink of the next line.
 //!
 //! The marks stand in the space between the lines, which never grows for
-//! them. Two lines are compared at every pixel along them, by the outlines of
-//! their glyphs, and only where one of the two words has marks.
+//! them. Two lines are compared word by word, and two words that meet at every
+//! pixel along them, as 1.x compares them once painted.
 use crate::utf16::Utf16 as _;
 use crate::{
     CancellationToken, FontId, Point, Result, Snapshot, SourceRange,
@@ -18,6 +18,8 @@ use std::{
 /// The ink of two lines can touch by this much, in pixels.
 const TOUCH: f64 = 0.5;
 const NONE: f64 = f64::NEG_INFINITY;
+/// A pixel covered by less than this, of 255, has no ink.
+const FAINT: f64 = 32.;
 
 /// A line whose vowel marks meet those of the line above, or its letters.
 /// Each paragraph is told once for a column.
@@ -41,54 +43,97 @@ pub(crate) fn vowel(c: char) -> bool {
         || matches!(c, '\u{6d6}'..='\u{6ed}') && !matches!(c, '\u{6dd}' | '\u{6de}' | '\u{6e5}' | '\u{6e6}' | '\u{6e9}')
 }
 
-/// How far some ink reaches over and under the baseline at each pixel.
-#[derive(Default)]
-struct Reach {
-    start: i64,
-    columns: Vec<[f64; 2]>,
+/// How much of each pixel some ink covers, from the signed area at the right
+/// of every side of its outline.
+struct Coverage {
+    width: usize,
+    height: usize,
+    /// The area of the glyph being drawn.
+    area: Vec<f32>,
+    /// What the glyphs drawn so far cover.
+    ink: Vec<f32>,
 }
-impl Reach {
-    fn new(from: f64, to: f64) -> Self {
-        let start = from.floor();
-        // A line of a book has some hundreds of pixels.
-        let count = (to.ceil() - start).clamp(0., 100_000.);
-        Self { start: start as i64, columns: vec![[NONE; 2]; count as usize] }
+impl Coverage {
+    fn new(width: usize, height: usize) -> Self {
+        // A side at the last pixel spends area in the next one.
+        let count = (width + 2) * height;
+        Self { width, height, area: vec![0.; count], ink: vec![0.; count] }
     }
-    fn mark(&mut self, a: Point, b: Point) {
-        let (a, b) = if a.x <= b.x { (a, b) } else { (b, a) };
-        let last = self.columns.len() as i64 - 1;
-        let column = |x: f64| (x.floor() as i64 - self.start).clamp(0, last.max(0));
-        let slope = if b.x > a.x { (b.y - a.y) / (b.x - a.x) } else { 0. };
-        for i in column(a.x)..=column(b.x).min(last) {
-            let left = (self.start + i) as f64;
-            let y = |x: f64| if b.x > a.x { a.y + (x.clamp(a.x, b.x) - a.x) * slope } else { a.y };
-            let ends = if b.x > a.x { [y(left), y(left + 1.)] } else { [a.y, b.y] };
-            let [above, below] = &mut self.columns[i as usize];
-            for y in ends {
-                *above = above.max(-y);
-                *below = below.max(y);
+
+    fn side(&mut self, a: Point, b: Point) {
+        if a.y == b.y {
+            return;
+        }
+        let (sign, a, b) = if a.y < b.y { (1., a, b) } else { (-1., b, a) };
+        let slope = (b.x - a.x) / (b.y - a.y);
+        let (first, last) = (a.y.max(0.), b.y.min(self.height as f64));
+        let stride = self.width + 2;
+        for row in first as usize..(last.ceil().max(0.) as usize) {
+            let (top, bottom) = (first.max(row as f64), last.min(row as f64 + 1.));
+            let depth = (bottom - top) * sign;
+            let at = |y: f64| (a.x + (y - a.y) * slope).clamp(0., self.width as f64);
+            let (x, y) = (at(top), at(bottom));
+            let (left, right) = (x.min(y), x.max(y));
+            let cells = &mut self.area[row * stride..(row + 1) * stride];
+            let (from, to) = (left as usize, (right.ceil() as usize).max(left as usize + 1));
+            // What each pixel has at the right of the side, up to its own end.
+            let mut before = 0.;
+            for (i, cell) in cells[from..=to].iter_mut().enumerate() {
+                let end = (from + i + 1) as f64;
+                let covered = if right - left < 1e-9 {
+                    (end - left).clamp(0., 1.)
+                } else {
+                    let over = |x: f64| {
+                        let x = x.clamp(left, right) - left;
+                        x * x / (2. * (right - left))
+                    };
+                    // The part of the side already passed, and all of it
+                    // once the pixel is past its end.
+                    let whole = |x: f64| over(x) + (x - right).max(0.);
+                    whole(end) - whole(end - 1.)
+                };
+                *cell += ((covered - before) * depth) as f32;
+                before = covered;
             }
         }
     }
-    fn at(&self, x: i64, side: usize) -> f64 {
-        usize::try_from(x - self.start).ok().and_then(|i| self.columns.get(i)).map_or(NONE, |c| c[side])
-    }
-    /// The room that the ink of this line and that of the one under it take,
-    /// where they stand over each other.
-    fn need(&self, under: &Self) -> f64 {
-        let columns = under.columns.iter().enumerate().filter(|(_, c)| c[0] != NONE);
-        let need = columns.map(|(i, c)| {
-            let x = under.start + i as i64;
-            c[0] + (x - 1..=x + 1).map(|x| self.at(x, 1)).fold(NONE, f64::max)
-        });
-        need.fold(NONE, f64::max)
+
+    /// The glyph is complete.
+    fn close(&mut self) {
+        for (area, ink) in self.area.chunks_mut(self.width + 2).zip(self.ink.chunks_mut(self.width + 2)) {
+            let mut sum = 0.;
+            for (area, ink) in area.iter_mut().zip(ink) {
+                sum += std::mem::take(area);
+                *ink = 1. - (1. - *ink) * (1. - sum.abs().min(1.));
+            }
+        }
     }
 }
 
-/// The ink of a line: all of it, and that of the words with marks.
-struct Ink {
-    all: Reach,
-    marked: Reach,
+/// A word, with how far its ink reaches over and under the baseline at each
+/// pixel from its start. 1.x reads this off the painted word: the last pixel
+/// of a column is as deep as the part of it that is covered.
+struct Word {
+    from: f64,
+    to: f64,
+    marked: bool,
+    start: i64,
+    columns: Vec<[f64; 2]>,
+}
+impl Word {
+    /// The room that the ink of this word and that of one above it take,
+    /// where they stand over each other.
+    fn need(&self, above: &Self) -> f64 {
+        let mut need = NONE;
+        for (i, column) in self.columns.iter().enumerate().filter(|(_, c)| c[0] != NONE) {
+            let x = self.from + (self.start + i as i64) as f64 - above.from - above.start as f64;
+            let end = ((x + 1.).ceil() as i64).min(above.columns.len() as i64 - 1);
+            for k in (x.floor() as i64).max(0)..=end {
+                need = need.max(column[0] + above.columns[k as usize][1]);
+            }
+        }
+        need
+    }
 }
 
 /// The sides of an outline, in the units of its font.
@@ -129,41 +174,60 @@ impl Outlines<'_> {
         out
     }
 
-    fn ink(&mut self, placed: &PlacedLine, stands: &[bool]) -> Ink {
+    /// The words of a line in their places.
+    fn ink(&mut self, placed: &PlacedLine, stands: &[bool]) -> Vec<Word> {
         let line = &placed.line;
         let left = placed.bounds.x + line.alignment;
-        let end = line.runs.iter().map(|r| r.start + r.advance).fold(line.advance, f64::max);
-        // Ink can overhang the ends of its line.
-        let reach = || Reach::new(left - line.height, left + end + line.height);
-        let mut out = Ink { all: reach(), marked: reach() };
+        let mut out = vec![];
         for run in line.runs.iter().filter(|r| !r.space && r.equation.is_none()) {
             let Some(face) = self.view.fonts().get(run.font) else { continue };
             let units = face.metrics().units_per_em;
+            let from = left + run.start;
+            let mut glyphs = vec![];
+            let mut marked = false;
             for g in &line.glyphs[run.glyphs.clone()] {
                 let known = self.sides.entry((run.font, g.id)).or_insert_with(|| {
                     let mut sides = vec![];
                     trace(&self.cache.outline(run.font, g.id).ok()?, |a, b| sides.push((a, b)));
                     Some(sides.into())
                 });
+                marked |= stands.get(g.cluster as usize).copied().unwrap_or_default();
                 let Some(sides) = known else { continue };
                 let place = run.placement(g, units);
                 let to = |p: Point| {
                     let p = place.apply(p);
-                    Point::new(p.x + left, p.y - line.baseline)
+                    Point::new(p.x - run.start, p.y - line.baseline)
                 };
-                let marked = stands.get(g.cluster as usize).copied().unwrap_or_default();
-                // Most sides begin where the one before ends.
-                let mut last = (Point::default(), to(Point::default()));
-                for &(a, b) in sides.iter() {
-                    let from = if a == last.0 { last.1 } else { to(a) };
-                    last = (b, to(b));
-                    out.all.mark(from, last.1);
-                    if marked {
-                        out.marked.mark(from, last.1);
-                    }
-                }
+                glyphs.push(sides.iter().map(|&(a, b)| (to(a), to(b))).collect::<Vec<_>>());
             }
+            let ends = || glyphs.iter().flatten().map(|s| s.0);
+            let edge = |f: fn(Point) -> f64| ends().map(f).fold((f64::MAX, f64::MIN), |e, v| (e.0.min(v), e.1.max(v)));
+            let ((x0, x1), (y0, y1)) = (edge(|p| p.x), edge(|p| p.y));
+            let mut word = Word { from, to: from + run.advance, marked, start: 0, columns: vec![] };
+            // A line of a book has some hundreds of pixels.
+            if x1 >= x0 && x1 - x0 < 100_000. && y1 - y0 < 10_000. {
+                let (x0, top) = (x0.floor(), y0.floor());
+                let mut ink = Coverage::new((x1.ceil() - x0) as usize, (y1.ceil() - top) as usize);
+                for sides in &glyphs {
+                    for (a, b) in sides {
+                        let to = |p: &Point| Point::new(p.x - x0, p.y - top);
+                        ink.side(to(a), to(b));
+                    }
+                    ink.close();
+                }
+                word.start = x0 as i64;
+                word.columns.extend((0..ink.width).map(|x| {
+                    let at = |y: usize| (f64::from(ink.ink[y * (ink.width + 2) + x]) * 255.).round();
+                    let mut inked = (0..ink.height).filter(|&y| at(y) >= FAINT);
+                    let Some(first) = inked.next() else { return [NONE; 2] };
+                    let last = inked.next_back().unwrap_or(first);
+                    let depth = |y: usize| at(y) / 255.;
+                    [depth(first) - 1. - (first as f64 + top), last as f64 + top + depth(last)]
+                }));
+            }
+            out.push(word);
         }
+        out.sort_by(|a, b| a.from.total_cmp(&b.from));
         out
     }
 }
@@ -250,7 +314,7 @@ struct Row<'a> {
     f: &'a Fragment,
     line: &'a PlacedLine,
     marked: Option<Vec<bool>>,
-    ink: Option<Ink>,
+    ink: Option<Vec<Word>>,
 }
 
 impl Snapshot {
@@ -309,7 +373,13 @@ impl Snapshot {
                     }
                 }
                 let (Some(above), Some(below)) = (&a.ink, &b.ink) else { continue };
-                let need = above.all.need(&below.marked).max(above.marked.need(&below.all));
+                let mut need = NONE;
+                for lower in below.iter().filter(|w| w.to > w.from) {
+                    let meets = |w: &&Word| w.to > w.from && w.from < lower.to && w.to > lower.from;
+                    for upper in above.iter().filter(meets).filter(|w| w.marked || lower.marked) {
+                        need = need.max(lower.need(upper));
+                    }
+                }
                 if need <= pitch + TOUCH {
                     continue;
                 }

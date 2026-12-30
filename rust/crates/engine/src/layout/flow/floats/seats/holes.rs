@@ -28,6 +28,8 @@ pub(in crate::layout::flow) struct Holes {
     before: usize,
     /// The columns of a front and of a back, on the axes of the flow.
     columns: [Vec<Rect>; 2],
+    /// The text of a part page, where the columns have another measure.
+    part: Option<[Rect; 2]>,
     axes: Transform,
     /// The die in force from an item on, where that changes.
     runs: Vec<(usize, Option<Arc<Die>>)>,
@@ -40,6 +42,8 @@ impl Holes {
         let axes = page.page_to_flow(page.trim());
         let columns = [0, 1]
             .map(|n| page.frames(n + page.before % 2, plan.styles.body.rtl).iter().map(|f| axes.bounds(*f)).collect());
+        let part = crate::layout::flow::others::sheet(plan.styles, items)
+            .map(|sheet| [0, 1].map(|n| axes.bounds(sheet.content_area(n + page.before % 2))));
         let mut runs: Vec<(usize, Option<Arc<Die>>)> = vec![];
         if plan.outline.fences.cuts() {
             for (i, item) in items.iter().enumerate() {
@@ -50,7 +54,7 @@ impl Holes {
                 }
             }
         }
-        (!runs.is_empty() || dice.on_pages()).then_some(Self { dice, before: page.before, columns, axes, runs })
+        (!runs.is_empty() || dice.on_pages()).then_some(Self { dice, before: page.before, columns, part, axes, runs })
     }
 
     fn die(&self, index: usize) -> Option<&Arc<Die>> {
@@ -58,15 +62,28 @@ impl Holes {
         self.runs[n.checked_sub(1)?].1.as_ref()
     }
 
+    /// The text column of a page of a book that opens a part.
+    fn part(&self, page: usize) -> Option<&Rect> {
+        self.part.as_ref().map(|sides| &sides[page % 2])
+    }
+
     /// What a hole takes from the columns of a band between two depths.
-    fn avoid(&self, seats: &Seats<'_>, page: usize, (top, depth): (f64, f64), hole: &DieHole, out: &mut Vec<Beside>) {
+    fn avoid(
+        &self,
+        seats: &Seats<'_>,
+        (page, part): (usize, bool),
+        (top, depth): (f64, f64),
+        hole: &DieHole,
+        out: &mut Vec<Beside>,
+    ) {
         let path = outline::transformed(&hole.path, self.axes);
         let Some(bounds) = outline::hull(&path) else { return };
         let shape = outline::polygons(&path);
         let gap = hole.clearance;
         let grown = bounds.expand(gap);
         // The head of a page of vertical text changes with its margins.
-        let columns = &self.columns[page % 2];
+        let part = self.part(page).filter(|_| part);
+        let columns = part.map_or(&self.columns[page % 2][..], std::slice::from_ref);
         let origin = columns.first().map_or(seats.origin, |c| c.y);
         let (top, bottom) = (origin + top, origin + depth);
         if grown.bottom() <= top || grown.y >= bottom {
@@ -101,6 +118,8 @@ pub(super) struct Block {
     pub gap: f64,
     /// What the lines beside it lose on each side of the column.
     pub sides: [f64; 2],
+    /// The width of the column.
+    pub across: f64,
 }
 
 impl Block {
@@ -149,7 +168,7 @@ impl Live {
         }
         self.sheet.pierced = place;
         for hole in holes.dice.holes(page, usize::MAX, dies.iter().cloned()).holes.iter().filter(|h| h.clearance > 0.) {
-            holes.avoid(seats, page, (self.sheet.top, depth), hole, &mut self.sheet.beside);
+            holes.avoid(seats, (page, self.sheet.part), (self.sheet.top, depth), hole, &mut self.sheet.beside);
         }
     }
 
@@ -175,6 +194,45 @@ impl Live {
         self.sheet.broken = true;
     }
 
+    /// The text goes on under the objects beside the cursor. If its next line
+    /// has no room there, it goes down to the first foot after which the line
+    /// has it, and runs on beside what is deeper. `line` is the height of the
+    /// line and the room that it needs.
+    pub fn send_under(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor, line: Option<(f64, f64)>) {
+        let column = cursor.col_index as usize;
+        let Some((c, (leading, room))) = self.sheet.columns.get(column).zip(line) else {
+            return self.clear_beside(seats, cursor, None);
+        };
+        let origin = self.sheet.top + c.head;
+        let width = self.measure(seats, column);
+        let has_room = |y: f64| {
+            let [start, end] = self.insets(seats, cursor.col_index, y, leading).first().copied().unwrap_or_default();
+            width - start - end >= room
+        };
+        // Where each object that takes room from the text begins and ends.
+        let own = self.sheet.beside.iter().filter(|b| b.column() == column);
+        let spans = own.filter_map(|b| b.span()).map(|(from, foot)| (from - origin, foot - origin)).collect::<Vec<_>>();
+        let mut y = cursor.used_height + cursor.owed(false);
+        let mut fits = has_room(y);
+        while !fits {
+            let beside = spans.iter().filter(|(from, foot)| *from < y + leading - 0.01 && *foot > y + 0.01);
+            // An object at the foot of the column has nothing under it.
+            let Some(foot) = beside.map(|s| s.1).reduce(f64::min).filter(|foot| foot.is_finite()) else { break };
+            y = foot;
+            fits = has_room(y);
+        }
+        if y > cursor.used_height + cursor.owed(false) + 0.01 {
+            (cursor.used_height, cursor.pending_spacing, cursor.exact_spacing) = (y, 0., None);
+        }
+        if !fits {
+            return self.clear_beside(seats, cursor, None);
+        }
+        self.sheet.beside.retain(|b| b.column() != column || b.span().is_none_or(|(_, foot)| foot - origin > y + 0.01));
+        if let Some(page) = self.sheet.page {
+            self.sheet.space.under.insert((page, self.sheet.band, cursor.col_index), origin + y);
+        }
+    }
+
     /// The same for an item that the paginator does not place by itself.
     pub fn meets(&mut self, seats: &Seats<'_>, index: usize, (item, cut): (&Item, bool), cursor: &mut FlowCursor) {
         if seats.holes.is_none() {
@@ -187,7 +245,14 @@ impl Live {
         }
     }
 
-    fn holes(&self, column: usize, width: f64) -> Vec<Block> {
+    /// The measure of the text in a column of the open page.
+    pub(super) fn measure(&self, seats: &Seats<'_>, column: usize) -> f64 {
+        let part = seats.holes.filter(|_| self.sheet.part).and_then(|h| h.part(0));
+        part.map_or(seats.widths[column], |own| own.width)
+    }
+
+    fn holes(&self, seats: &Seats<'_>, column: usize) -> Vec<Block> {
+        let width = self.measure(seats, column);
         self.sheet.beside.iter().filter(|b| b.pierces(column)).map(|b| b.block(width)).collect()
     }
 
@@ -196,7 +261,7 @@ impl Live {
     pub(super) fn lands(&self, seats: &Seats<'_>, item: &Item, cursor: &FlowCursor) -> (f64, bool) {
         let column = cursor.col_index as usize;
         let origin = self.sheet.top + self.sheet.columns[column].head;
-        let holes = self.holes(column, seats.widths[column]);
+        let holes = self.holes(seats, column);
         stand(seats, item, &self.headed_at(cursor), &holes, origin, self.depth(seats, cursor.col_index, false))
     }
 
@@ -220,11 +285,11 @@ impl Live {
         self.pierce(seats, index);
         self.reach(seats, column);
         let column = column as usize;
-        let width = seats.widths[column];
+        let width = self.measure(seats, column);
         let origin = self.sheet.top + self.sheet.columns[column].head;
         let [start, end] = extent(seats, item, width);
         let own = Rect::new(start, origin + from, end - start, to - from);
-        let holes = self.holes(column, width).into_iter().filter(|h| h.meets(own, h.gap));
+        let holes = self.holes(seats, column).into_iter().filter(|h| h.meets(own, h.gap));
         let first = holes.min_by(|a, b| a.room.y.total_cmp(&b.room.y))?;
         Some([first.room.y - origin, first.room.bottom() - origin])
     }
@@ -240,8 +305,8 @@ impl Live {
         let origin = self.sheet.top + self.sheet.columns[column].head;
         let snap = matches!(&item.content, Content::Inset(f) if f.snap_top);
         let y = panels::origin(*cursor, item.style.before, snap, seats.grid);
-        let own = area(seats, item, column, origin + y);
-        let holes = self.holes(column, seats.widths[column]);
+        let own = area(seats, item, self.measure(seats, column), origin + y);
+        let holes = self.holes(seats, column);
         let first = holes.iter().filter(|h| h.meets(own, h.gap)).map(|h| h.room.y).reduce(f64::min);
         first.is_none_or(|top| cuts(top - origin - y))
     }
@@ -256,7 +321,7 @@ impl Live {
         }
         let column = cursor.col_index as usize;
         let origin = self.sheet.top + self.sheet.columns[column].head;
-        let holes = self.holes(column, seats.widths[column]);
+        let holes = self.holes(seats, column);
         // Under text, the room beside a hole counts as used. A designed title
         // as deep as its page takes what is left under the hole: its design
         // hangs from the page.
@@ -288,7 +353,7 @@ impl Live {
             let (used, fits) = self.lands(seats, item, cursor);
             return !fits && used > cursor.used_height + 0.01;
         }
-        let here = self.holes(column, seats.widths[column]);
+        let here = self.holes(seats, column);
         let leaves = |run: &[Item], least: f64| {
             let (origin, depth) = self.span_of(seats, column);
             let at = (cursor.page_index, cursor.col_index);
@@ -337,9 +402,7 @@ impl Live {
         let whole = |at: (u32, usize), blocks: &[Block], (origin, depth): (f64, f64)| {
             holds(seats, run, (at.0, at.1 as u32), (blocks, origin, depth), other) == Holds::Whole
         };
-        if (column + 1..seats.columns)
-            .any(|c| whole((open, c), &self.holes(c, seats.widths[c]), self.span_of(seats, c)))
-        {
+        if (column + 1..seats.columns).any(|c| whole((open, c), &self.holes(seats, c), self.span_of(seats, c))) {
             return true;
         }
         let page = open as usize + 1 + holes.before;
@@ -348,7 +411,7 @@ impl Live {
         dies.retain(|(at, die)| at / 2 + die.leaves > page / 2);
         let mut found = vec![];
         for hole in holes.dice.holes(page, usize::MAX, dies.into_iter()).holes.iter().filter(|h| h.clearance > 0.) {
-            holes.avoid(seats, page, (0., seats.height), hole, &mut found);
+            holes.avoid(seats, (page, false), (0., seats.height), hole, &mut found);
         }
         (0..seats.columns).any(|c| {
             let own = found.iter().filter(|b| b.column() == c).map(|b| b.block(seats.widths[c])).collect::<Vec<_>>();
@@ -376,6 +439,7 @@ fn holds(
     other: &impl Fn(usize, (u32, u32)) -> Option<Arc<Item>>,
 ) -> Holds {
     let mut head = FlowCursor { col_index: at.1, ..FlowCursor::default() };
+    let width = across(seats, at.1, holes);
     let mut pierced = false;
     let mut fits = true;
     for (n, block) in run.iter().enumerate() {
@@ -392,8 +456,8 @@ fn holds(
         }
         let snap = matches!(&block.content, Content::Inset(f) if f.snap_top);
         let y = panels::origin(head, block.style.before, snap, seats.grid);
-        let foot = y + area(seats, block, at.1 as usize, y).height;
-        head = panels::after(head, block, foot, seats.grid, depth).0;
+        let foot = y + area(seats, block, width, y).height;
+        head = panels::after(head, (block, block.style.snap), foot, seats.grid, depth).0;
         // A title right under another one does not begin at a grid line.
         if run.get(n + 1).is_some_and(|next| matches!(next.role, crate::vdt::Role::Heading(_))) {
             (head.used_height, head.pending_spacing) = (foot, block.style.after);
@@ -447,9 +511,13 @@ fn rebroken(item: &Item, width: f64) -> Option<usize> {
     Some(((own.sum::<f64>() / width).ceil() as usize).max(paragraph.lines.len()))
 }
 
+/// The width of a column with some holes.
+fn across(seats: &Seats<'_>, column: u32, holes: &[Block]) -> f64 {
+    holes.first().map_or(seats.widths[column as usize], |h| h.across)
+}
+
 /// The area of a block `y` below the head of the page.
-fn area(seats: &Seats<'_>, item: &Item, column: usize, y: f64) -> Rect {
-    let width = seats.widths[column];
+fn area(seats: &Seats<'_>, item: &Item, width: f64, y: f64) -> Rect {
     let [start, end] = extent(seats, item, width);
     let lines = rebroken(item, width).unwrap_or_else(|| item.lines()).max(1);
     Rect::new(start, y, end - start, item.height() * lines as f64)
@@ -465,11 +533,11 @@ fn worded(item: &Item) -> bool {
 /// cursor is beside, unless it is wrapped and stands clear of it.
 fn stand(seats: &Seats<'_>, item: &Item, cursor: &FlowCursor, holes: &[Block], origin: f64, room: f64) -> (f64, bool) {
     let mut at = *cursor;
-    let column = (seats.widths[cursor.col_index as usize], seats.grid);
+    let column = (across(seats, cursor.col_index, holes), seats.grid);
     loop {
         let snap = matches!(&item.content, Content::Inset(f) if f.snap_top);
         let y = panels::origin(at, item.style.before, snap, seats.grid);
-        let own = area(seats, item, cursor.col_index as usize, origin + y);
+        let own = area(seats, item, column.0, origin + y);
         let used = origin + at.used_height + 0.01;
         let meets = |h: &&Block| {
             let beside = h.room.y < used && h.room.bottom() > used;

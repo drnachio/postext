@@ -10,7 +10,7 @@ use std::sync::Arc;
 mod ends;
 mod segment;
 use ends::{Break, forced, leaves, left};
-pub(super) use segment::{Candidate, GROWN, Gap, Key, Kind, Known, Segment};
+pub(super) use segment::{Candidate, GROWN, Gap, Key, Kind, Known, Last, Segment};
 use segment::{Open, Wide};
 
 const EPS: f64 = 0.01;
@@ -36,6 +36,17 @@ fn hidden(item: &Item) -> bool {
     item.style.hidden || matches!(item.content, Content::HeadingAnchor(_))
 }
 
+/// The last page of a chapter whose text ends in `end`, pages with nothing but
+/// objects included. Where the chapter goes on in `next`, the page before it.
+fn closes(items: &[Item], placed: &Pagination, (end, next): (&Slice, Option<&Slice>)) -> Option<Last> {
+    let next = next.filter(|n| !n.floating);
+    if let Some(n) = next.filter(|n| items[n.item].id.chapter == items[end.item].id.chapter) {
+        return n.page.checked_sub(1).map(Last::Before);
+    }
+    let count = placed.slices.partition_point(|s| next.is_none_or(|n| s.page < n.page));
+    placed.slices[..count].last().map(|s| Last::Closing(s.page))
+}
+
 /// The segments of `placed`. `known` spares reading the pages that have not
 /// changed since another placement.
 pub(super) fn collect(
@@ -57,9 +68,11 @@ pub(super) fn collect(
             && let Some(same) = known.at(page)
         {
             // The blank pages before it can be others.
-            out.push(Segment { pages: first..=same.text, rounds: 0, ..same.clone() });
+            let end = start + body[start..].partition_point(|s| s.page <= same.text);
+            let last = closes(items, placed, (body[end - 1], body.get(end).copied()));
+            out.push(Segment { pages: first..=same.text, last, rounds: 0, ..same.clone() });
             first = same.text + 1;
-            start += body[start..].partition_point(|s| s.page < first);
+            start = end;
             continue;
         }
         let end = start + body[start..].partition_point(|s| s.page == page);
@@ -80,7 +93,8 @@ pub(super) fn collect(
         if !flows {
             let Open { gaps, shape } = std::mem::take(&mut open);
             let (gaps, shape) = (Arc::new(gaps), Arc::new(shape));
-            out.push(Segment { pages: first..=page, text: page, gaps, shape, rounds: 0, done: false });
+            let last = closes(items, placed, (body[end - 1], body.get(end).copied()));
+            out.push(Segment { pages: first..=page, text: page, last, gaps, shape, rounds: 0, done: false });
             first = page + 1;
         }
         start = end;
@@ -195,16 +209,21 @@ impl Sheet<'_> {
             {
                 spare = spare.max(limit - self.ink(c) + room);
             }
-            // The margin of a box at the foot of its column ends there.
+            // The margin of a box at the foot of its column ends there, and so
+            // does the space under a paragraph that fills its column.
             let low = |k: &Column<'_>| match self.items[k.tail().item].content {
                 Content::Inset(_) => k.used.min(limit.max(self.ink(k))),
+                _ if matches!(self.items[k.tail().item].role, Role::Paragraph) && limit - k.used <= EPS => {
+                    k.used.min(k.tail().y + k.tail().depth)
+                }
                 _ => k.used,
             };
             if (cut.is_some() || !self.flows)
                 && let Some(level) = beside(&low)
             {
                 // Such a band ends with its tallest column.
-                spare = spare.max(limit - c.used).min((level - c.used).max(0.));
+                let own = if matches!(self.items[c.tail().item].content, Content::Inset(_)) { c.used } else { low(c) };
+                spare = spare.max(limit - own).min((level - own).max(0.));
             }
             // Its lines are broken for the place where they stand.
             if self.placed.space.shaped.contains(&(page as u32, c.band, c.index as u32)) {
@@ -321,6 +340,17 @@ impl Sheet<'_> {
         (px > grid * 0.1).then_some(px)
     }
 
+    /// The foot of the part of a box that stands before `s` on this page.
+    fn before(&self, s: &Slice) -> Option<f64> {
+        let earlier =
+            |p: &&Slice| p.page == self.page && p.item == s.item && !p.floating && p.lines.start < s.lines.start;
+        let prior = self.placed.slices.iter().rfind(earlier)?;
+        match &self.placed.shown(self.items, prior).content {
+            Content::Inset(frame) => Some(prior.y + frame.depth(prior.lines.clone())),
+            _ => None,
+        }
+    }
+
     fn last_box(
         &self,
         c: &Column<'_>,
@@ -339,7 +369,9 @@ impl Sheet<'_> {
             return;
         }
         let part = s.lines.start > 0;
-        let foot = if part { limit } else { ((limit + EPS) / grid).floor() * grid };
+        // The rest of a box ends level with the part before it on the page.
+        let before = part.then(|| self.before(s)).flatten().filter(|&foot| foot <= limit + EPS);
+        let foot = if part { before.unwrap_or(limit) } else { ((limit + EPS) / grid).floor() * grid };
         let mut px = foot - self.ink(c);
         if closing && !opens && !part {
             px = fraction(px, grid);

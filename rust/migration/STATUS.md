@@ -216,6 +216,8 @@ mention a difference in passing may be missing here. Before the default changes,
 | Words of chips, notes of verse and notes of figures in braille | [476](DECISIONS.md#476-braille-has-the-words-of-chips-the-notes-of-verse-and-the-notes-of-figures) |
 | Figures and tables that the text refers to in braille, and chips and notes in a reading | [477](DECISIONS.md#477-braille-has-the-figures-and-tables-that-the-text-refers-to-and-a-reading-keeps-its-chips-and-notes) |
 | Figures named only in the last notes, the own words of a figure, marks in a reading, and parts in braille | [478](DECISIONS.md#478-the-print-has-the-figures-that-only-the-last-notes-name-and-braille-has-the-title-of-a-part) |
+| Random books: spaces, titles, boxes, figures, closing cuts and the words of the tree, with the faults of 1.x that are not followed | [480](DECISIONS.md#480-spaces-titles-boxes-and-words-of-random-books-are-set-as-in-1x) |
+| Books of several chapters: the counts of pages, running heads, marks and breaks | [481](DECISIONS.md#481-the-chapters-of-a-book-are-joined-and-each-counts-its-own-pages) |
 | Text, marks and sections | 327, 328, 337, 345, 346, 347, 349, [407](DECISIONS.md#407-justified-texts-of-a-design) |
 | Notes, indexes, tables and boxes | 330, 331, 338, 340, 342 |
 | Figures, holes in the leaves and columns | 336, 341, 343, 344, [348](DECISIONS.md#348--holes-through-the-leaves-2688), [404](DECISIONS.md#404-give-a-figure-the-place-its-author-asks-for), [405](DECISIONS.md#405-figures-around-openers-page-wide-boxes-and-closing-columns) |

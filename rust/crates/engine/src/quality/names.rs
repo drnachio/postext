@@ -439,33 +439,63 @@ impl Snapshot {
         };
         let places = self.locations(id);
         let found = places.iter().find(|loc| self.fragment(**loc).is_some_and(shown));
-        // What leaves no trace on a page is where the frame around it is, or
-        // else where the text after it is.
-        let after = || {
-            let count = self.chapters.get(id.chapter).map_or(0, |c| c.parsed.len());
-            let text = (id.index + 1..count).find_map(|index| {
-                let id = BlockId { index, ..id };
-                Some((self.source(id)?.start.utf16, self.locations(id).first()?.page))
-            });
-            let mut next = text;
-            for (page, frame) in self
-                .pages()
-                .filter_map(|p| Some((p.index, p.composed.as_ref()?)))
-                .flat_map(|(n, c)| c.frames.iter().map(move |f| (n, f)))
-            {
-                let Some(s) = self.frame_source(page, &frame.name).filter(|s| s.chapter == id.chapter) else {
-                    continue;
-                };
-                if (s.start.utf16..=s.end.utf16).contains(&at) {
-                    return Some(page);
-                }
-                if s.start.utf16 > at && next.is_none_or(|(start, _)| s.start.utf16 < start) {
-                    next = Some((s.start.utf16, page));
+        found.or(places.first()).map(|loc| loc.page).or_else(|| self.beside(id, at))
+    }
+
+    /// The page of what leaves no trace. It is that of the frame around it,
+    /// or else of the text or the frame that comes next. At the end of a box
+    /// it is the page of the text before it.
+    fn beside(&self, id: BlockId, start: usize) -> Option<usize> {
+        let mut frame: Option<(usize, usize)> = None;
+        for (page, f) in self
+            .pages()
+            .filter_map(|p| Some((p.index, p.composed.as_ref()?)))
+            .flat_map(|(n, c)| c.frames.iter().map(move |f| (n, f)))
+        {
+            let Some(s) = self.frame_source(page, &f.name).filter(|s| s.chapter == id.chapter) else {
+                continue;
+            };
+            if (s.start.utf16..=s.end.utf16).contains(&start) {
+                return Some(page);
+            }
+            if s.start.utf16 > start && frame.is_none_or(|(first, _)| s.start.utf16 < first) {
+                frame = Some((s.start.utf16, page));
+            }
+        }
+        let parsed = &self.chapters.get(id.chapter)?.parsed;
+        let at = |index| self.locations(BlockId { index, ..id });
+        let within = || {
+            let (mut open, mut place) = (0, None);
+            for index in (0..id.index).rev() {
+                place = place.or_else(|| at(index).last());
+                match parsed.block(index)?.kind {
+                    BlockKind::End(_) => open += 1,
+                    BlockKind::Begin(_) if open == 0 => return place,
+                    BlockKind::Begin(_) => open -= 1,
+                    _ => (),
                 }
             }
-            next.map(|(_, page)| page)
+            None
         };
-        found.or(places.first()).map(|loc| loc.page).or_else(after)
+        let mut open = usize::from(matches!(parsed.block(id.index)?.kind, BlockKind::Begin(_)));
+        for (index, b) in parsed.blocks().enumerate().skip(id.index + 1) {
+            if let Some(place) = at(index).first() {
+                let text = self.source(BlockId { index, ..id }).map(|s| s.start.utf16);
+                let sooner = frame.filter(|(first, _)| text.is_some_and(|t| *first < t));
+                return Some(sooner.map_or(place.page, |(_, page)| page));
+            }
+            match b.kind {
+                BlockKind::Begin(_) => open += 1,
+                BlockKind::End(_) if open > 0 => open -= 1,
+                BlockKind::End(_) => {
+                    if let Some(place) = within() {
+                        return Some(place.page);
+                    }
+                }
+                _ => (),
+            }
+        }
+        frame.map(|(_, page)| page)
     }
 
     /// A note from its mark, `[^name]:`, to the end of its text.

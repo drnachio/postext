@@ -454,9 +454,11 @@ fn definitions(model: &Value, chapter: usize, entries: &mut BTreeMap<String, (us
         if !value.is_object() {
             return None;
         }
-        match entries.get(&id) {
-            Some((home, first)) if *home == chapter || first != value => Some(MarkProblem::DuplicateEntry(id.into())),
-            Some(_) => None,
+        match entries.get_mut(&id) {
+            Some((home, first)) => {
+                let again = std::mem::replace(home, chapter) == chapter;
+                (again || first != value).then(|| MarkProblem::DuplicateEntry(id.into()))
+            }
             None => {
                 entries.insert(id, (chapter, value.clone()));
                 None

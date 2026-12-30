@@ -3,7 +3,7 @@
 use super::{Record, Sheet, block::face, hex, styled};
 use crate::tree::value::{Value, json};
 use crate::{
-    FontLibrary, GlyphRun, Inline, Line, ParagraphStyle,
+    GlyphRun, Inline, Line, ParagraphStyle,
     markup::Span,
     paragraph::{Cell, Reading, RubyPosition, decor::eastern, ruby_style},
     quality::vowel,
@@ -151,28 +151,29 @@ fn vocalised(line: &str, run: std::ops::Range<usize>) -> bool {
 }
 
 /// How far the words with vowel marks reach over and under the baseline.
-pub(super) fn vowels(line: &Line, fonts: &FontLibrary) -> Option<Value> {
+pub(super) fn vowels(line: &Line) -> Option<Value> {
     if line.writing.vertical() || !line.text.chars().any(vowel) {
         return None;
     }
     let mut reach = [0f64; 2];
-    // The signs of a word can be in another file of its font.
-    let whole = |n: usize| {
-        let joined = |pair: &[GlyphRun]| {
-            let [a, b] = pair else { return false };
-            let parts = a.font != b.font && a.text.end == b.text.start && !a.space && !b.space;
-            parts && a.span == b.span && fonts.one_cut(a.font, b.font)
-        };
-        let from = line.runs[..=n].windows(2).rev().take_while(|p| joined(p)).count();
-        let to = line.runs[n..].windows(2).take_while(|p| joined(p)).count();
-        line.runs[n - from].text.start..line.runs[n + to].text.end
+    // A word is what stands between two spaces in one style, also when its
+    // signs come from another font.
+    let whole = |run: &GlyphRun| {
+        let mut word = run.text.clone();
+        let own = || line.runs.iter().filter(|r| !r.space && r.span == run.span);
+        while let Some(next) = own().find(|r| r.text.start == word.end && !r.text.is_empty()) {
+            word.end = next.text.end;
+        }
+        while let Some(last) = own().find(|r| r.text.end == word.start && !r.text.is_empty()) {
+            word.start = last.text.start;
+        }
+        word
     };
-    for (n, run) in line.runs.iter().enumerate() {
-        let word = if fonts.sliced() { whole(n) } else { run.text.clone() };
-        if let Some(ink) = run.ink.filter(|_| vocalised(&line.text, word)) {
+    for run in line.runs.iter() {
+        if let Some(ink) = run.ink.filter(|_| vocalised(&line.text, whole(run))) {
             reach = [reach[0].max(line.baseline - ink.y), reach[1].max(ink.bottom() - line.baseline)];
         }
     }
-    let round = |n: f64| (n * 1000.).round() / 1000.;
+    let round = |n: f64| (n * 1000. - 1e-6).round() / 1000.; // Half of a thousandth goes down, as in 1.x.
     (reach != [0.; 2]).then(|| json!({"above":round(reach[0]),"below":round(reach[1])}))
 }

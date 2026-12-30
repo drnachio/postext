@@ -16,7 +16,7 @@ mod ahead;
 mod common;
 mod gaps;
 mod propose;
-pub(crate) use common::{Asks, Left, Steps};
+pub(crate) use common::{Asks, Steps};
 use gaps::{Candidate, GROWN, Key, Kind, Segment};
 use propose::Trial;
 
@@ -44,8 +44,6 @@ pub(super) struct Levers {
     pub asked: BTreeMap<usize, super::cuts::Asked>,
     /// Leave the bands that end a section uncut.
     pub open: bool,
-    /// This placement looks for the cuts of the balanced text.
-    pub later: bool,
     /// White that keeps figures level.
     pub pads: super::floats::Pads,
     /// Pictures that can lose a part to stay with their citation.
@@ -63,7 +61,6 @@ impl Levers {
             caps: None,
             asked: BTreeMap::new(),
             open: false,
-            later: false,
             pads: BTreeMap::new(),
             crops: BTreeSet::new(),
         }
@@ -83,10 +80,6 @@ impl Levers {
     /// above it, at most `before`, and the lines that it runs long.
     pub fn added(&self, item: usize, piece: u32, before: f64) -> f64 {
         self.piece(item, piece).min(before).max(0.) + if piece == 0 { self.longer(item) } else { 0. }
-    }
-    /// The closing bands look for their cuts.
-    pub fn seeks(&self) -> bool {
-        self.caps.is_none() && !self.open
     }
     pub fn idle(&self) -> bool {
         self.lines.is_empty() && self.longer.is_empty()
@@ -336,25 +329,32 @@ impl Driver<'_, '_, '_, '_, '_> {
         let mut given = None;
         self.levers.open = cuts;
         if closing {
-            // Lines set for a column of another width, and reduced
-            // pictures, belong to the last placement.
+            // Lines set for a column of another width, and figures at the
+            // size of their place, belong to the last placement.
             let mut own = self.on.fit.original.is_empty();
+            let sizes = super::floats::widths::sizes(self.on.items);
             self.ask_set(Asks::RESET);
             let open = self.place()?;
-            own &= self.on.fit.original.is_empty();
+            let now = super::floats::widths::sizes(self.on.items);
+            let resized = sizes.iter().zip(&now).filter(|(a, b)| a != b).map(|(a, _)| a.0).collect::<Vec<_>>();
+            own &= self.on.fit.original.is_empty() && resized.is_empty();
             self.ask_set(Asks::RESET);
+            self.ask(resized, Asks::RESET);
             let last = std::mem::replace(placed, open);
-            given = steps.map_or(own, |s| !s.again).then_some(last);
-            // A chapter is cut by the height of its text before balancing.
-            self.levers.asked = std::mem::take(&mut placed.asked);
+            // A chapter set again alone can need what its book did not. The
+            // book is then set as a whole, but this placement still ends.
+            given = (own && steps.is_none_or(|s| !s.again)).then_some(last);
             self.reset(placed);
         }
+        // A chapter is cut by the height of its text before balancing, and
+        // stays uncut if no cut held then.
+        self.levers.asked = std::mem::take(&mut placed.asked);
         self.rounds(placed, false)?;
         self.stale |= steps.is_some_and(|s| s.again);
         if !cuts {
             return self.finish(placed);
         }
-        (self.levers.open, self.levers.later) = (false, true);
+        self.levers.open = false;
         self.levers.caps = None;
         self.kept.forget();
         let idle = self.applied.lines.is_empty() && self.applied.loose.is_empty();
@@ -451,6 +451,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         self.stand = common::Stand::read(self.on.items, placed);
         self.kept.forget();
         let mut ended = false;
+        let mut renewed = false;
         for n in 0..DOCUMENT_ROUNDS {
             // Lines set for a side column. A trial puts others in their place.
             let set = !self.on.fit.original.is_empty();
@@ -493,6 +494,9 @@ impl Driver<'_, '_, '_, '_, '_> {
                 let pairs = || self.segments.iter().zip(found);
                 pairs().position(|(a, b)| a.pages != b.pages).unwrap_or(pairs().len())
             });
+            // The text before all that was tried stands on other pages, so the
+            // last placement no longer holds. The round has nothing to say.
+            let other = next.is_some() && trials.iter().take(level + 1).all(Option::is_none);
             let mut moved = BTreeSet::new();
             if let Some((next, found)) = next.as_ref().filter(|_| self.on.plan.chapters.len() > 1) {
                 let stand = common::Stand::read(self.on.items, next);
@@ -518,20 +522,47 @@ impl Driver<'_, '_, '_, '_, '_> {
             self.grow();
             if let Some((next, _)) = next {
                 if !kept.is_empty() {
+                    let texts = kept.clone();
                     let of = &self.stand.of;
                     let kept: Vec<usize> = kept.iter().filter_map(|page| of.get(page).copied()).collect();
                     self.on.fit.trace.whole |= kept.iter().any(|c| moved.contains(c));
                     self.ask(kept, what(Asks::MOVED));
                     *placed = next;
+                    if !later {
+                        self.ask_cuts(placed, &texts);
+                    }
                     self.stale = refused > 0;
                 } else if set || !self.on.fit.original.is_empty() || !self.on.floats.is_empty() {
                     self.ask_set(what(Asks::BROKEN));
                     self.stale = true;
                 }
             }
+            if other && level < self.segments.len() && !std::mem::replace(&mut renewed, true) {
+                *placed = self.place()?;
+                self.stale = false;
+                self.reset(placed);
+                self.levers.caps = Some(placed.caps.clone());
+                self.stand = common::Stand::read(self.on.items, placed);
+                self.on.fit.trace.whole = true;
+            }
         }
         self.exhausted |= !ended;
         Ok(())
+    }
+
+    /// The end of a section asks for its cut again when the pages of the item
+    /// after it were set again. Another chapter changes nothing here.
+    fn ask_cuts(&mut self, placed: &Pagination, texts: &[usize]) {
+        let items = &*self.on.items;
+        let kept = self.segments.iter().filter(|s| texts.contains(&s.text));
+        for s in kept {
+            let opens = placed.slices.iter().filter(|p| s.pages.contains(&p.page)).map(|p| p.item).min();
+            if let Some(at) = opens.filter(|&at| at > 0 && items[at].id.chapter == items[at - 1].id.chapter)
+                && let Some(&asked) = placed.asked.get(&at)
+            {
+                self.levers.asked.insert(at, asked);
+            }
+        }
     }
 
     /// Keep or refuse the share of one segment in the round just placed.
@@ -602,7 +633,8 @@ impl Driver<'_, '_, '_, '_, '_> {
     }
 
     /// The cuts of the segment still hold their bands, and so do the
-    /// sheets that a float shares with its citation.
+    /// sheets that a float shares with its citation. No object leaves the
+    /// pages of the text for those after it.
     fn held(&self, s: &Segment, next: &After<'_>) -> bool {
         let placed = next.placed;
         // The pages are those of a sheet, and no segment shares one: what a
@@ -614,7 +646,16 @@ impl Driver<'_, '_, '_, '_, '_> {
             pages
         });
         let own = (*s.pages.start(), 0)..=(*s.pages.end(), usize::MAX);
-        self.levers.caps.iter().all(|caps| caps.range(own.clone()).all(|(key, _)| placed.caps.contains_key(key)))
+        // A cut that closes the text is missed where its band still opens.
+        let due = |(key, cut): (_, &super::Cut)| {
+            placed.caps.contains_key(key) || cut.closing && cut.opens.is_some_and(|at| !placed.heads(at))
+        };
+        let objects = s.objects();
+        let after = placed.slices.partition_point(|p| p.page <= s.text);
+        // It can also pass the break that ends the segment.
+        let mut after = placed.slices[after..].iter().take_while(|p| p.page <= *s.pages.end() + 2);
+        !after.any(|p| p.floating && p.lines.start == 0 && objects.contains(&p.item))
+            && self.levers.caps.iter().all(|caps| caps.range(own.clone()).all(due))
             && gone.range(s.pages.clone()).next().is_none()
     }
 

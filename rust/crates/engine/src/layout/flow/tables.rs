@@ -2,11 +2,12 @@
 //! The rest opens the next column, before the text that follows.
 use super::{
     BodyRun, Content, Error, FIT_EPS, Flow, FlowRunConfig, FlowRunOutput, Geometry, Item, PageBreak, Pagination,
-    Result, SLICE_F64_STRIDE, SLICE_U32_STRIDE, cuts::Row, floats, others::Others, panels,
+    Result, SLICE_F64_STRIDE, SLICE_U32_STRIDE, cuts::Row, floats, heading, others::Others, panels,
 };
 use crate::{
     layout::objects::divide::{Divided, Excess, Part, Search},
     runtime::Job,
+    vdt::Role,
 };
 use std::sync::Arc;
 
@@ -57,7 +58,7 @@ impl Flow {
     fn room_for(&self, snaps: bool, item: &Item, lever: f64, config: FlowRunConfig) -> (f64, bool, f64) {
         let c = &self.cursor;
         let height = self.column_foot(config);
-        let height = self.cutting.cut.map_or(height, |cut| height.min(cut)) - self.top;
+        let height = self.above_cut(height, c.page_index, c.col_index) - self.top;
         let snaps = item.style.snap_top.unwrap_or(snaps);
         let mut y = if self.live.unread(c.col_index) {
             c.used_height
@@ -150,11 +151,10 @@ impl Flow {
                 plan.levers.piece(index, out.standing(index)),
                 config,
             );
-            if table.excess == Excess::Drop
-                && let Some(cut) = self.cutting.cut
-            {
+            if table.excess == Excess::Drop && self.cutting.cut.is_some() {
                 // No row is left out to make the columns level.
-                room += (self.column_foot(config) - cut).max(0.);
+                let foot = self.column_foot(config);
+                room += foot - self.above_cut(foot, self.cursor.page_index, self.cursor.col_index);
             }
             let rest = (start > 0).then(|| table.rest(item, start));
             let rest = rest.as_ref().unwrap_or(item);
@@ -256,9 +256,11 @@ impl Flow {
     ) -> Result<usize> {
         self.heading_follows = false;
         self.external_next = true;
-        self.following_space = 0.;
-        (self.closing, self.balance) = (false, false);
         let (text, rest) = run.items.split_at(at);
+        let last = &text[at - 1];
+        self.following_space =
+            if matches!(last.role, Role::Heading(_)) { heading::space_after(plan, last, rest.first()) } else { 0. };
+        (self.closing, self.balance) = (false, false);
         self.run(plan, BodyRun { items: text, next: rest.first(), turns: run.turns }, from, config, seats, out)
     }
 }

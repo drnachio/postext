@@ -129,7 +129,11 @@ pub(super) fn block(cursor: &Cursor<'_>, options: &Options<'_>, arena: &ChapterA
     if flags & BFLAG_GFM_BREAK != 0 {
         item.model = Some(json!({"construct":"break"}).into());
     }
-    if flags & BFLAG_TS_INLINE != 0 {
+    // The kernel does not say that the base of a reading is raised or lowered.
+    let rows = arena.spans_u32.as_chunks::<SPAN_STRIDE>().0.iter();
+    let read = rows.skip(row[6] as usize).take(row[7] as usize).any(|s| s[0] & SFLAG_RUBY != 0)
+        && cursor.slice(a, b)?.contains(['^', '~', '+']);
+    if flags & BFLAG_TS_INLINE != 0 || read {
         let quote = matches!(item.kind, BlockKind::Quote);
         let (raw, offset) = if quote || flags & BFLAG_MULTILINE != 0 {
             (cursor.slice(a, b)?, 0)

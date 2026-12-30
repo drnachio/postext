@@ -2,8 +2,9 @@
 //! heading state and furniture. Retain the actual page sent to the
 //! application so pagination never builds or delivers it a second time.
 use super::{
-    Column, Composer, Content, Control, Error, Fragment, Item, Job, Page, PageRole, Plan, Result, Role, fixed::Sheet,
-    furniture,
+    Column, Composer, Content, Control, Error, Fragment, Item, Job, Page, PageRole, Plan, Result, Role,
+    fixed::Sheet,
+    furniture::{self, Extent},
 };
 use crate::PageStyle;
 use std::sync::Arc;
@@ -17,6 +18,8 @@ pub(in crate::layout) struct Pages {
     pub(super) number_at: i64,
     pub(super) format: Arc<str>,
     is_decimal: bool,
+    /// The chapter of each page, when a design prints something of it.
+    owners: Vec<usize>,
     cache: furniture::Cache,
     numbers: Option<super::numbers::Numbers>,
     /// What the paper gives to each page.
@@ -59,11 +62,24 @@ impl Pages {
             number_at,
             format: plan.styles.numerals.style(numbering).into(),
             is_decimal: numbering == "decimal",
+            owners: Vec::new(),
             cache: furniture::Cache::default(),
             numbers: super::numbers::Numbers::new(plan.styles),
             leaves: Default::default(),
             findings: Vec::new(),
         }
+    }
+
+    /// Take the chapter of each page of the book.
+    pub(super) fn own(&mut self, owners: Vec<usize>) {
+        self.owners = owners;
+    }
+
+    /// The pages of a book of `count`, and those of the chapter of a page.
+    pub(super) fn extent(&self, index: usize, count: usize) -> Extent {
+        let Some(chapter) = self.owners.get(index) else { return Extent::whole(count) };
+        let own = self.owners.partition_point(|c| c <= chapter) - self.owners.partition_point(|c| c < chapter);
+        Extent { book: count, chapter: own }
     }
 
     /// Go on after `last`, in the chapter in force there.
@@ -177,6 +193,7 @@ impl Pages {
         Page {
             index: self.ready.len(),
             number: self.number_at,
+            number_format: self.format.clone(),
             label: if self.is_decimal && self.number_at == 0 {
                 "".into()
             } else {
@@ -205,7 +222,7 @@ impl Pages {
         plan: &Plan<'_>,
         worker: &mut Composer,
         mut page: Page,
-        total: Option<usize>,
+        total: Option<Extent>,
         job: &mut Job<'_>,
     ) -> Result<()> {
         // The title of a chapter can stand in a frame or in a box.
@@ -219,7 +236,8 @@ impl Pages {
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         let before = std::mem::take(&mut self.before);
-        let words = self.words.page(&page);
+        let chapter = self.owners.get(page.index).copied();
+        let words = self.words.page(&page, chapter);
         let heading = furniture::Heading {
             words: &words,
             chapter: &self.heading,
@@ -233,6 +251,7 @@ impl Pages {
         }
         self.leaves.lift(page.index, self.cache.cuts.drain(..));
         let index = page.index;
+        let total = total.map(|t| t.book);
         if self.leaves.waits {
             self.ready.push(Arc::new(page));
             let style = &plan.styles.page;
@@ -257,7 +276,7 @@ impl Pages {
         worker: &mut Composer,
         page: &mut Page,
         heading: furniture::Heading<'_>,
-        total: usize,
+        total: Extent,
     ) -> Result<()> {
         cache.loose.clear();
         let mut pieces = cache.compose(design, worker, page, heading, total)?;

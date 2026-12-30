@@ -31,13 +31,13 @@ pub(super) fn formatted(text: &Text, style: &TextStyle) -> bool {
 /// A change of hyperlink alone must not disable kerning around a word.
 /// Neither does inline code that has no style of its own, or paint over
 /// the same letters. Other authored styling and adjacent distinct targets
-/// retain their boundaries. So do, in a `formatted` text, the links that the
-/// book makes itself: to an entry of the bibliography or a page of the index.
+/// retain their boundaries. So do the links from the index to a page and, in a
+/// `formatted` text, those to an entry of the bibliography.
 pub(super) fn joined(one: &Span, two: &Span, (plain_code, formatted): (bool, bool)) -> bool {
     let word =
         |s: &Span| matches!(s.role, Inline::Text) || plain_code && matches!(s.role, Inline::Code) || highlighted(s);
-    let own = |url: &str| url.starts_with("#ref-") || url.starts_with("#index-mark-");
-    let link = |s: &Span| matches!(&s.role, Inline::Link(url) if !(formatted && own(url)));
+    let own = |url: &str| url.starts_with("#index-mark-") || formatted && url.starts_with("#ref-");
+    let link = |s: &Span| matches!(&s.role, Inline::Link(url) if !own(url));
     let code = matches!(one.role, Inline::Code) || matches!(two.role, Inline::Code);
     let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps, s.marks.character.clone());
     (word(one) && link(two) || link(one) && word(two) || (code || one.apart() || repainted(one, two)) && word(one) && word(two))

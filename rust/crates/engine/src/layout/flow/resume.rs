@@ -129,7 +129,7 @@ impl Sheets<'_> {
             );
             // No definition can read the total. The count is still unknown.
             let heading = furniture::Heading { chapter: self.heading, top: self.heading, words: &Default::default() };
-            Pages::decorate(&mut self.cache, &self.design, self.composer, &mut page, heading, 0)?;
+            Pages::decorate(&mut self.cache, &self.design, self.composer, &mut page, heading, Default::default())?;
             page
         };
         job.page(&page, None)?;

@@ -6,7 +6,7 @@ use super::super::{
         art::{Layout, Placed, Source},
         geometry::{Frames, Order, Placement},
     },
-    furniture::{RunningChapter, anchor, running_text},
+    furniture::{Extent, PageTotals, RunningChapter, anchor, running_text},
 };
 #[cfg(feature = "publication")]
 use crate::layout::headings::HeadingSource;
@@ -24,7 +24,7 @@ use std::{ops::Range, sync::Arc};
 
 pub(in crate::layout) struct Opening<'a> {
     pub page: &'a Page,
-    pub total: usize,
+    pub total: Extent,
     pub chapter: &'a RunningChapter,
     pub plan: &'a Plan<'a>,
     pub row: Option<(&'a ContentsEntry, Rect)>,
@@ -157,7 +157,7 @@ impl Opening<'_> {
             return result;
         };
         let number = part.numeric_value();
-        let total = crate::layout::furniture::PageTotals::new(styles, self.total);
+        let total = PageTotals::new(styles, self.total);
         let front = Front::new(self.plan.doc, self.plan.chapters.first().map(AsRef::as_ref), &styles.locale);
         for piece in template.split_inclusive('}') {
             let Some((before, field)) = piece.rsplit_once('{') else {
@@ -476,7 +476,7 @@ pub(in crate::layout) fn verso(
     worker: &mut Composer,
     page: &mut Page,
     chapter: &RunningChapter,
-    total: usize,
+    total: Extent,
 ) -> Result<()> {
     use crate::vdt::{Decoration, DecorationSource};
     let authored = plan.styles.settings["parts"]["versoDesign"]["elements"].as_array().filter(|a| !a.is_empty());
@@ -513,7 +513,7 @@ pub(in crate::layout) fn design_rows(
     worker: &mut Composer,
     page: &mut Page,
     chapter: &RunningChapter,
-    total: usize,
+    total: Extent,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Result<()> {
     if !plan.outline.parted() || !page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0)) {

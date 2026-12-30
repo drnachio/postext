@@ -24,6 +24,10 @@ pub(super) enum Row {
     Part(Cursor),
 }
 
+/// The item that opens a band, how many pieces of it stand before, and how
+/// many bands it opened before this one and left.
+pub(super) type Opens = (usize, u32, u32);
+
 /// What closes a band.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum End {
@@ -37,6 +41,13 @@ pub(super) enum End {
     Exit(panels::Exit),
 }
 
+impl End {
+    /// The box that leaves the page.
+    fn exit(self) -> Option<usize> {
+        if let Self::Exit(box_) = self { Some(box_.item) } else { None }
+    }
+}
+
 pub(super) enum Verdict {
     /// The band stands. What closes it goes under it.
     Stands,
@@ -46,11 +57,12 @@ pub(super) enum Verdict {
     Again,
 }
 
-/// The first cut to try in the band that ends a chapter, and its start.
+/// The first cut to try in the band before a section, and its start.
 #[derive(Clone, Copy)]
 pub(super) struct Asked {
     item: usize,
     piece: u32,
+    /// None if its columns were level before they were balanced.
     lines: usize,
     pitch: f64,
 }
@@ -60,18 +72,25 @@ struct Start {
     item: usize,
     /// How many pieces of the item stand before the band.
     piece: u32,
+    visit: u32,
     row: Row,
     cursor: FlowCursor,
     top: f64,
     under_opener: Option<UnderOpener>,
+    opener_space: f64,
     opener_snaps: bool,
     opener_above: bool,
     opener_keeps: bool,
     reentered: bool,
     deferred: bool,
     parted: Option<(usize, usize)>,
+    /// The space above the item is part of the band. What stood under the
+    /// block before it until then.
+    spaced: Option<f64>,
     /// How low a cut may stand, before the band holds anything.
     base: f64,
+    /// The item had its first turn.
+    grounded: bool,
     live: floats::Mark,
     out: Mark,
 }
@@ -128,11 +147,11 @@ pub(super) struct Cutting {
     spilled: bool,
     /// The chapter of the text that opens the band.
     chapter: Option<usize>,
-    /// It is the first band of that chapter.
-    begins: bool,
-    /// The same of the band before. Its text would have changed where this
-    /// one starts, so this one keeps its first cut.
+    /// The same of a band before that a box left. That text would start this
+    /// one, so this one keeps its first cut.
     pushed: bool,
+    /// A closing cut was sought in the chapter.
+    pub sought: bool,
 }
 
 /// A band that nothing comes back to.
@@ -146,21 +165,47 @@ pub(super) struct Closed {
 
 impl From<Closed> for Cutting {
     fn from(Closed { key, cut, chapter, flags }: Closed) -> Self {
-        let [settled, short, fresh, spilled, pushed, begins] = flags;
-        Self { key, start: None, search: None, cut, chapter, settled, short, fresh, spilled, pushed, begins }
+        let [settled, short, fresh, spilled, pushed, sought] = flags;
+        Self { key, start: None, search: None, cut, chapter, settled, short, fresh, spilled, pushed, sought }
     }
 }
 
 impl Cutting {
+    pub fn opens(&self) -> Option<Opens> {
+        self.start.as_ref().map(|s| (s.item, s.piece, s.visit))
+    }
+
+    /// The space above `item` goes into the band that it opens.
+    pub fn over_space(&mut self, item: usize, out: &Pagination) {
+        if let Some(start) = self.start.as_mut().filter(|s| s.item == item) {
+            start.spaced = Some(out.slices.last().map_or(0., |s| out.gap(s)));
+        }
+    }
+
+    /// Whether `item` opens the band again, its space first.
+    pub fn starts_over(&self, item: usize) -> bool {
+        self.start.as_ref().is_some_and(|s| s.item == item && s.spaced.is_some())
+    }
+
+    /// Whether its band is this one.
+    pub fn of(&self, page: usize, band: usize) -> bool {
+        self.key.is_none_or(|own| own == (page, band))
+    }
+
     /// The band, once no cut is sought for it.
     pub fn closed(&self) -> Option<Closed> {
-        let flags = [self.settled, self.short, self.fresh, self.spilled, self.pushed, self.begins];
+        let flags = [self.settled, self.short, self.fresh, self.spilled, self.pushed, self.sought];
         self.search.is_none().then_some(Closed { key: self.key, cut: self.cut, chapter: self.chapter, flags })
     }
 
     /// A band of the same text whose start was not kept.
     pub fn unknown(&self, key: (usize, usize)) -> Self {
-        Self { key: Some(key), chapter: self.chapter, ..Self::default() }
+        Self { key: Some(key), chapter: self.chapter, sought: self.sought, ..Self::default() }
+    }
+
+    /// The last page is entered again.
+    pub fn reentered(&self) -> Self {
+        Self { sought: self.sought, ..Self::default() }
     }
 
     /// The cut under trial levels the band of a section that ends there.
@@ -194,41 +239,53 @@ impl Flow {
             return;
         }
         let begins = self.cursor.col_index == 0 && (self.cursor.blocks_in_col == 0 || self.top > 0.);
-        let mut pushed = self.cutting.spilled;
-        // The cuts of a chapter start with what the one before it left.
+        // The cuts of a chapter owe nothing to the one before it.
         let before = self.cutting.chapter.filter(|&c| c != chapter);
-        if let Some(before) = before.filter(|_| plan.levers.seeks()) {
-            if let Some((_, left)) = plan.left.filter(|(own, _)| *own == chapter) {
-                pushed = left.cuts[usize::from(plan.levers.later)];
-            }
-            out.spills.insert(before, pushed);
-        }
-        self.cutting =
-            Cutting { key: Some(key), chapter: Some(chapter), begins: before.is_some(), pushed, ..Cutting::default() };
+        let pushed = self.cutting.spilled && before.is_none();
+        self.cutting = Cutting {
+            key: Some(key),
+            chapter: Some(chapter),
+            pushed,
+            sought: self.cutting.sought && before.is_none(),
+            ..Cutting::default()
+        };
         if !begins || out.parts.contains_key(&key.0) {
             return;
         }
+        let piece = out.standing(item);
+        let visit = self.opened.filter(|last| (last.0, last.1) == (item, piece)).map_or(0, |last| last.2 + 1);
+        self.opened = Some((item, piece, visit));
         self.cutting.start = Some(Box::new(Start {
             item,
-            piece: out.standing(item),
+            piece,
+            visit,
             row,
             cursor: self.cursor,
             top: self.top,
             under_opener: self.under_opener,
+            opener_space: self.opener_space,
             opener_snaps: self.opener_snaps,
             opener_above: self.opener_above,
             opener_keeps: self.opener_keeps,
             reentered: self.reentered,
             deferred: self.deferred_cap,
             parted: self.parted,
+            spaced: None,
             base: self.base(plan),
+            grounded: false,
             live: self.live.mark(seats),
             out: out.mark(key.0),
         }));
         if let Some(caps) = &plan.levers.caps {
             // A balancing round keeps the cuts of the layout it improves.
             self.cutting.settled = true;
-            if let Some(&cut) = caps.get(&key) {
+            let opens = self.cutting.opens();
+            let own = |cut: &&Cut| !cut.after_layout && cut.opens.is_some() && cut.opens == opens;
+            // The text can open the band of another page now.
+            let given = caps.get(&key).filter(|c| c.after_layout || c.opens.is_none() || own(c));
+            let base = self.cutting.start.as_ref().map_or(f64::INFINITY, |s| s.base);
+            let given = given.or_else(|| caps.values().find(own)).filter(|c| c.after_layout || c.depth <= base + 0.5);
+            if let Some(&cut) = given {
                 self.cutting.cut = (!cut.after_layout).then_some(cut.depth);
                 self.cutting.search = Some(Search {
                     from: cut.depth,
@@ -249,6 +306,19 @@ impl Flow {
         }
     }
 
+    /// Item `index` had its turn. If it opens the band, what found its
+    /// place first also stops a cut. An object that sends it to another
+    /// column does not.
+    pub(super) fn ground(&mut self, plan: &Geometry<'_>, index: usize) {
+        let base = self.base(plan);
+        let first =
+            self.cutting.start.as_mut().filter(|s| s.item == index && !s.grounded && self.cutting.search.is_none());
+        if let Some(start) = first {
+            start.grounded = true;
+            start.base = start.base.min(base);
+        }
+    }
+
     /// The text left the page of a band that is being cut.
     pub(super) fn escaped(&self) -> bool {
         self.cutting.search.is_some()
@@ -261,7 +331,7 @@ impl Flow {
         let next = self.cutting.search.take().and_then(|mut s| {
             if let Some(lines) = s.held.take() {
                 (s.lines, s.sure) = (lines, true);
-                self.cutting.spilled = escaped;
+                self.cutting.spilled = escaped && s.exit.is_some();
                 return Some(s);
             }
             if s.sure || s.left == 0 || s.from + (s.lines + 1) as f64 * s.pitch > s.floor + 0.5 {
@@ -283,6 +353,7 @@ impl Flow {
         self.top = at.top;
         self.band = key.1;
         self.under_opener = at.under_opener;
+        self.opener_space = at.opener_space;
         self.opener_snaps = at.opener_snaps;
         self.opener_above = at.opener_above;
         self.opener_keeps = at.opener_keeps;
@@ -291,6 +362,9 @@ impl Flow {
         self.parted = at.parted;
         self.live.back(&at.live);
         out.back(&at.out, key, at.item, at.row);
+        if let (Some(gap), Some(s)) = (at.spaced, out.slices.last()) {
+            out.gaps.insert((s.page, s.column, s.item), gap);
+        }
         (at.item, at.row)
     }
 
@@ -340,7 +414,14 @@ impl Flow {
     }
 
     /// Whether the text under the cut is set as it would be without one.
-    fn holds(&self, seats: &floats::Seats<'_>, items: &[Item], out: &Pagination, e: &Edges, s: &Search) -> bool {
+    fn holds(
+        &self,
+        seats: &floats::Seats<'_>,
+        items: &[Item],
+        out: &Pagination,
+        (e, s): (&Edges, &Search),
+        index: usize,
+    ) -> bool {
         let cut = self.cutting.cut.unwrap_or(f64::INFINITY);
         if !s.span
             && (self.live.outcome(seats, &s.homes, e.tops.len() as u32).displaced || e.open(cut).nth(1).is_none())
@@ -350,17 +431,32 @@ impl Flow {
         if e.ink.iter().zip(&e.tops).any(|(ink, top)| *ink > cut.max(*top) + 0.5) {
             return false;
         }
-        // Nor does it part a title across the page from what follows it. An
-        // object can follow it.
-        let titled = self.cutting.start.as_ref().is_some_and(|s| s.opener_keeps && s.opener_above);
-        let titled = titled && e.tops[0] <= self.top;
-        if titled && !e.filled[0] && e.filled.contains(&true) {
+        // Nor does it change which boxes float.
+        if let Some(stays) = seats.stays.filter(|stays| !stays.is_empty()) {
+            let page = self.cursor.page_index as usize;
+            let text = out.slices.iter().rev().take_while(|s| s.page == page).filter(|s| !s.floating && !s.wide);
+            let text = text.map(|s| (&items[s.item], s.page, s.column)).collect::<Vec<_>>();
+            if !stays.agree(text.into_iter().rev(), e.tops.len(), items.get(index)) {
+                return false;
+            }
+        }
+        // Nor does the cut of a closing band leave a title at the foot of a
+        // column that goes on in the next. One made for a box can.
+        if s.span {
+            return true;
+        }
+        let shortened = |c: usize| e.floors[c] > cut + 0.01;
+        let titled = self.cutting.start.as_ref().is_some_and(|s| s.opener_keeps && s.opener_above && s.top > 0.);
+        if titled && shortened(0) && !e.filled[0] && e.filled.contains(&true) {
             return false;
         }
-        let here = self.open_band_of(out).count();
-        out.slices[out.slices.len() - here..]
-            .windows(2)
-            .all(|pair| pair[0].column == pair[1].column || !protects(&items[pair[0].item]))
+        let mut below: Option<&Slice> = None;
+        // A box that text wraps is no part of the text of its column.
+        let beside = |s: &Slice| matches!(items[s.item].content, Content::Inset(_)) && items[s.item].wrap().is_some();
+        self.open_band_of(out).filter(|s| !s.floating && !beside(s)).all(|s| {
+            let next = below.replace(s);
+            next.is_none_or(|next| next.column == s.column || !shortened(s.column) || !protects(&items[s.item]))
+        })
     }
 
     /// The band ends before item `index`, which closes it.
@@ -393,7 +489,7 @@ impl Flow {
         let text = e.filled.contains(&true);
         let item = items.get(index).filter(|_| end == End::Box);
         let tried = self.cutting.key == Some(key) && self.cutting.search.is_some();
-        let asker = matches!(end, End::Exit(_)).then_some(index);
+        let asker = end.exit();
         if let Some(s) = self.cutting.search.as_ref().filter(|s| tried && s.exit != asker) {
             // The cut in force is that of another boundary. Either the text
             // leaves it here, or the box that asked for it did not.
@@ -410,21 +506,19 @@ impl Flow {
                 let room = item.is_none() || !s.span || stays;
                 // Columns that run beside something keep their own length.
                 let shaped = !s.span && self.live.shaped(page, self.band);
-                if !room || shaped || !self.holds(seats, items, out, &e, &s) {
+                if !room || shaped || !self.holds(seats, items, out, (&e, &s), index) {
                     self.cutting.search = Some(s);
                     return Verdict::Again;
                 }
                 let cut = self.cutting.cut.expect("a cut");
                 let tries = !s.sure && end != End::Box && !s.lowered && s.held.is_none();
-                if tries && self.cutting.begins {
-                    out.reads.extend(self.cutting.chapter);
-                }
                 if tries && !self.cutting.pushed {
                     // One try at the lines that every column leaves empty.
                     let (mut free, mut n) = (0, 0);
                     let added = self.added(plan, out, columns);
                     for c in e.open(cut) {
-                        free += ((cut - e.ink[c] + added[c] + 0.01) / s.pitch).floor().max(0.) as usize;
+                        let foot = cut.min(e.floors[c]);
+                        free += ((foot - e.ink[c] + added[c] + 0.01) / s.pitch).floor().max(0.) as usize;
                         n += 1;
                     }
                     let slack = free / n.max(1);
@@ -448,6 +542,7 @@ impl Flow {
                         for_box: s.span,
                         exit: s.exit,
                         short: self.cutting.short,
+                        opens: self.cutting.opens(),
                     },
                 );
             }
@@ -469,7 +564,8 @@ impl Flow {
             }
             return self.even(plan, seats, items, &e, (index, end), out);
         };
-        if !text {
+        // A title across the page and the space under it make a band too.
+        if !text && !(self.opener_above && self.cursor.blocks_in_col > 0) {
             let balancing = &plan.styles.settings["headings"]["balancing"];
             if self.opener_above
                 && !cut
@@ -513,9 +609,10 @@ impl Flow {
         exit: Option<usize>,
         (pitch, grid): (f64, f64),
     ) {
-        let from = e.top();
+        let from = self.counted(e, pitch, grid);
         self.cutting.cut = Some(from + lines as f64 * pitch);
         self.cutting.fresh = true;
+        self.cutting.sought |= !span;
         let (deferred, base) = self.cutting.start.as_ref().map_or((false, e.floor()), |s| (s.deferred, s.base));
         self.cutting.search = Some(Search {
             from,
@@ -550,27 +647,38 @@ impl Flow {
             return Verdict::Stands;
         }
         let ends = end == End::Stop && index > 0;
-        let ends = ends && items.get(index).is_none_or(|i| i.id.chapter != items[index - 1].id.chapter);
+        if ends
+            && (plan.levers.open || plan.levers.idle())
+            && let Some(start) = &self.cutting.start
+        {
+            let pitch = self.band_pitch(plan, items, out);
+            let lines = if e.spread() > grid + 0.5 { self.level_lines(plan, e, true, pitch) } else { 0 };
+            out.asked.insert(index, Asked { item: start.item, piece: start.piece, lines, pitch });
+        }
         if plan.levers.open {
-            if ends
-                && e.spread() > grid + 0.5
-                && let Some(start) = &self.cutting.start
-            {
-                let pitch = self.band_pitch(plan, items, out);
-                let lines = self.level_lines(plan, e, true, pitch);
-                out.asked.insert(index, Asked { item: start.item, piece: start.piece, lines, pitch });
-            }
             return Verdict::Stands;
         }
         self.cutting.short |= end == End::Stop && self.short(e, items, out, grid);
         let asked = plan.levers.asked.get(&index).filter(|_| ends);
         let asked =
             asked.filter(|a| self.cutting.start.as_ref().is_some_and(|s| (s.item, s.piece) == (a.item, a.piece)));
-        if asked.is_none() && e.spread() <= grid + 0.5 {
-            if !matches!(end, End::Title | End::Exit(_)) {
-                self.close_level(plan, e, key, out);
-            }
+        let level = asked.is_some_and(|a| a.lines == 0);
+        // On other sheets the chapter can have a cut that is not known here.
+        // Nor is it known, but as the first placement asked for it, in a band
+        // further on.
+        let same = |i: usize| items[i - 1].id.chapter == items[index - 1].id.chapter;
+        let ahead = || plan.levers.asked.iter().any(|(&i, a)| a.lines > 0 && i > 0 && same(i));
+        let sought = self.cutting.sought || plan.joint.shares || level && ahead();
+        let asked = asked.filter(|a| a.lines > 0 || !sought);
+        if level && e.spread() > grid + 0.5 && !sought {
+            // Only the room that balancing added parts its columns. Another
+            // cut in the chapter has them measured with that room.
             return Verdict::Stands;
+        }
+        // What balancing left level closes when no cut held.
+        let tried = self.cutting.settled && plan.levers.caps.is_none();
+        if (asked.is_none() || level || tried) && e.spread() <= grid + 0.5 {
+            return self.end_level(plan, e, (key, end), out);
         }
         let Some(base) = self.cutting.start.as_ref().map(|s| s.base) else { return Verdict::Stands };
         if self.cutting.settled || self.cutting.key != Some(key) {
@@ -583,15 +691,35 @@ impl Flow {
             },
             |a| (a.lines, a.pitch),
         );
-        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * pitch > base + 0.5 {
-            return Verdict::Stands;
+        if e.open(f64::INFINITY).nth(1).is_none() || self.counted(e, pitch, grid) + lines as f64 * pitch > base + 0.5 {
+            // No column reaches down to that cut.
+            let level = e.spread() <= grid + 0.5;
+            return if level { self.end_level(plan, e, (key, end), out) } else { Verdict::Stands };
         }
         let mut homes = self.live.here(seats);
         if !matches!(end, End::Exit(_)) {
             homes.extend(self.live.homes(seats, self.cursor));
         }
-        self.seek(e, lines, homes, false, matches!(end, End::Exit(_)).then_some(index), (pitch, grid));
+        self.seek(e, lines, homes, false, end.exit(), (pitch, grid));
         Verdict::Again
+    }
+
+    /// The columns end level without a cut.
+    fn end_level(
+        &mut self,
+        plan: &Geometry<'_>,
+        e: &Edges,
+        (key, end): ((usize, usize), End),
+        out: &mut Pagination,
+    ) -> Verdict {
+        if !matches!(end, End::Title | End::Exit(_)) {
+            self.close_level(plan, e, key, out);
+            if let Some(cut) = out.caps.get(&key).filter(|_| end == End::Stop && self.live.waiting()) {
+                // What still waits finds no room over it nor under it.
+                self.live.cut_at(Some(cut.depth), true);
+            }
+        }
+        Verdict::Stands
     }
 
     /// The leading of the open band. The lines of an index or a

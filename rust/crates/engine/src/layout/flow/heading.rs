@@ -2,8 +2,9 @@
 //! top margin. Keep the two edges distinct through physical placement.
 use super::{
     Content, Control, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Role, Slice,
-    floats,
+    floats, others::Others,
 };
+use crate::BlockKind;
 
 use postext_layout::paginate::{BLOCK_F64_STRIDE, FlowRemainder, SLICE_F64_STRIDE, paginate_flow_run};
 
@@ -26,18 +27,34 @@ impl Pagination {
     pub(super) fn opens(&self, s: &Slice) -> bool {
         s.wide && !s.floating || self.opened(s).is_some()
     }
+    /// Whether this part of an item comes first in the columns of a band.
+    pub(super) fn heads(&self, (item, piece, _): super::cuts::Opens) -> bool {
+        let text = || self.slices.iter().filter(|s| !s.floating);
+        let part = text().enumerate().filter(|(_, s)| s.item == item).nth(piece as usize);
+        let before = |n: usize| n.checked_sub(1).and_then(|n| text().nth(n));
+        part.is_some_and(|(n, s)| before(n).is_none_or(|b| b.page != s.page || b.wide || self.opened(s).is_some()))
+    }
 }
 
-pub(super) fn space_after(items: &[Item]) -> f64 {
-    let mut sum = 0.;
-    for item in items {
-        match &item.content {
-            Content::Control(Control::Skip(amount)) => sum += *amount,
-            Content::Control(Control::Break { manual: true, .. } | Control::Number(_)) => (),
-            _ => return sum + item.skip,
+/// The room that a title keeps for the spaces written under it, up to the next
+/// block with text of its own. Text in an object that floats is such a block.
+pub(super) fn space_after(plan: &Geometry<'_>, title: &Item, next: Option<&Item>) -> f64 {
+    let Some(chapter) = plan.chapters.get(title.id.chapter) else { return 0. };
+    let blocks = (title.id.index + 1..).map_while(|i| Some((i, chapter.block(i)?)));
+    // The lines of a list that the book makes are items of its block.
+    let own = next.filter(|n| n.id.chapter == title.id.chapter).map(|n| n.id.index);
+    let mut lines = 0.;
+    for (i, b) in blocks.filter(|(_, b)| b.footnote.is_none()) {
+        match &b.kind {
+            BlockKind::Begin(_) | BlockKind::End(_) => (),
+            BlockKind::Directive(name) if &**name == "space" => {
+                lines += crate::markup::space::lines(b.attrs.get("lines").map(String::as_str));
+            }
+            BlockKind::Directive(name) if own != Some(i) || !LISTS.contains(&name.as_ref()) => (),
+            _ => break,
         }
     }
-    sum
+    lines * plan.styles.body.text.leading
 }
 
 /// Whether something follows `last` in the text, and whether it is a title.
@@ -46,7 +63,7 @@ pub(super) fn ahead(plan: &Geometry<'_>, last: &Item, next: Option<&Item>) -> Op
     let Some(next) = next else { return parted(plan, last) };
     match &next.content {
         Content::Control(Control::Part(_) | Control::EndPart | Control::PageFence | Control::Sheets(_)) => {
-            written_next(plan, last).map(titles)
+            written_next(plan, last, Some(next)).map(titles)
         }
         Content::Control(Control::Break { manual: false, .. }) => parted(plan, last),
         Content::Control(_) => Some(false),
@@ -54,23 +71,47 @@ pub(super) fn ahead(plan: &Geometry<'_>, last: &Item, next: Option<&Item>) -> Op
     }
 }
 
-/// The block written after that of an item. A fence is none.
-pub(super) fn written_next<'a>(plan: &Geometry<'a>, item: &Item) -> Option<&'a crate::Block> {
+/// The block written after that of an item. `next` is the item set after it.
+pub(super) fn written_next<'a>(plan: &Geometry<'a>, item: &Item, next: Option<&Item>) -> Option<&'a crate::Block> {
     let chapter = plan.chapters.get(item.id.chapter)?;
-    let mut rest = (item.id.index + 1..).map_while(|i| chapter.block(i));
-    rest.find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
+    let own = next.filter(|n| n.id.chapter == item.id.chapter).map(|n| n.id.index);
+    let mut rest = (item.id.index + 1..).map_while(|i| Some((i, chapter.block(i)?)));
+    let shown = |(i, b): &(usize, &crate::Block)| matches!(b.kind, BlockKind::Directive(_)) && own == Some(*i);
+    rest.find(|at| shown(at) || !quiet(at.1)).map(|(_, b)| b)
+}
+
+/// The lists that the book makes.
+const LISTS: [&str; 6] = ["toc", "index", "glossary", "bibliography", "references", "solutions"];
+
+/// Whether a block is no text of its own: a fence, a note, or a list that the
+/// book makes. The lines of such a list are items, and one without lines
+/// prints nothing. An instruction, such as `:::terms`, is none of these.
+fn quiet(b: &crate::Block) -> bool {
+    b.footnote.is_some()
+        || match &b.kind {
+            BlockKind::Begin(_) | BlockKind::End(_) => true,
+            BlockKind::Directive(name) => LISTS.contains(&name.as_ref()),
+            _ => false,
+        }
 }
 
 pub(super) fn titles(b: &crate::Block) -> bool {
-    matches!(b.kind, crate::BlockKind::Heading(_))
+    matches!(b.kind, BlockKind::Heading(_))
 }
 
-/// Whether the next item is a title. A space written between two titles
-/// parts them, though it goes with the second one.
+/// Whether the next item is a title. What is written between two titles, a
+/// space or an object that floats, parts them.
 pub(super) fn meets(plan: &Geometry<'_>, item: &Item, next: &Item) -> bool {
-    let space = |b: &crate::Block| matches!(&b.kind, crate::BlockKind::Directive(name) if &**name == "space");
+    let written = |i: &Item| plan.chapters.get(i.id.chapter).and_then(|c| c.block(i.id.index)).is_some_and(titles);
+    let between = |b: &crate::Block| !titles(b) && written(next);
     matches!(next.role, Role::Heading(_))
-        && !(matches!(item.role, Role::Heading(_)) && written_next(plan, item).is_some_and(space))
+        && !(matches!(item.role, Role::Heading(_)) && written_next(plan, item, Some(next)).is_some_and(between))
+}
+
+/// Whether an item is a title in a run of them, `follows` being whether the
+/// next item is one too. The grid then waits for the last title.
+pub(super) fn runs(plan: &Geometry<'_>, item: &Item, next: Option<&Item>, follows: bool) -> bool {
+    matches!(item.role, Role::Heading(_)) && (follows || written_next(plan, item, next).is_some_and(titles))
 }
 
 /// The title that ends a chapter keeps the room of a text when its source goes
@@ -79,11 +120,7 @@ fn parted(plan: &Geometry<'_>, last: &Item) -> Option<bool> {
     if !matches!(last.role, Role::Heading(_)) {
         return None;
     }
-    let chapter = plan.chapters.get(last.id.chapter)?;
-    let mut rest = (last.id.index + 1..).map_while(|i| chapter.block(i));
-    let block = rest
-        .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)) && b.footnote.is_none())?;
-    (!matches!(block.kind, crate::BlockKind::Heading(_))).then_some(false)
+    (!titles(written_next(plan, last, None)?)).then_some(false)
 }
 
 /// A title across the page that may stand under the text of its page. A
@@ -106,6 +143,9 @@ pub(super) fn banded(item: &Item) -> Option<Banded> {
     }
 }
 
+/// The objects of the pages, and the blocks as other columns measure them.
+type Placed<'a, 'b> = (&'a floats::Seats<'b>, Option<&'a Others>);
+
 /// An item that leaves the columns above it to go across the page.
 pub(super) fn opens_band(item: &Item) -> bool {
     item.style.span || item.style.opens_band.is_some()
@@ -122,7 +162,8 @@ impl Flow {
         items: &[Item],
         first: usize,
         cfg: FlowRunConfig,
-        room: f64,
+        ((seats, others), top, room): (Placed<'_, '_>, f64, f64),
+        boxes: bool,
     ) -> Option<f64> {
         let following = &items[1..];
         let count = following
@@ -133,9 +174,17 @@ impl Flow {
             })
             .count();
         let title = &items[0];
+        let room = self.room_for_titles(seats, items, first, (top, room))?;
+        // Over text its band closes on the grid, and the space above the text
+        // goes under that. The next title only leaves the wider space.
+        let (used_height, pending_spacing) = if count == 0 && on_grid(plan, title) {
+            (super::panels::snap(title.height() + title.style.after, cfg.baseline_grid), 0.)
+        } else {
+            (title.height(), title.style.after)
+        };
         let start = FlowCursor {
-            used_height: title.height(),
-            pending_spacing: title.style.after,
+            used_height,
+            pending_spacing,
             // The previous band gives this run somewhere to move from.
             blocks_in_col: 2,
             trailing_headings: 1,
@@ -167,19 +216,67 @@ impl Flow {
             let extra = plan.levers.above(first + 1 + i) + items[1 + i].skip;
             if extra > 0. {
                 let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
-                *before = before.max(title.style.after) + extra;
+                *before = if i == 0 && items[1].skip > 0. && on_grid(plan, title) {
+                    // The band of the title closes over a written space.
+                    let foot = super::panels::snap(title.height() + title.style.after, cfg.baseline_grid);
+                    foot - title.height() + *before + extra
+                } else {
+                    before.max(title.style.after) + extra
+                };
             }
         }
+        // The space written over the text counts with its first lines.
+        let text = |n: &&Item| count > 0 && matches!(n.content, Content::Text { .. });
+        let gap = following.get(count).filter(text).map_or(0., |n| space_after(plan, &following[count - 1], Some(n)));
         paginate_flow_run(
             probe,
             &self.ints,
             &self.dimensions,
-            FlowRunConfig { col_height: room, cols_per_page: 1, ..cfg },
+            FlowRunConfig { col_height: room - gap, cols_per_page: 1, ..cfg },
             start,
             &mut self.output,
         );
-        (self.output.blocks_consumed < probe as u32)
+        let mut under = self.output.cursor;
+        let below = following.get(count).filter(|n| count > 0 && matches!(n.content, Content::Inset(_)));
+        under.used_height += below.map_or(0., |n| n.skip);
+        // A space over the box needs its room, and the first lines theirs.
+        let least = plan.styles.body.widows.max(1) as f64 * cfg.baseline_grid;
+        let spaced = below.is_some_and(|n| n.skip > 0.) && under.used_height + least > room + FIT_EPS;
+        // The titles leave with a box that finds no room under the last one.
+        // At the head of the page they stay, and the box leaves alone.
+        let boxed = below.filter(|_| boxes).is_some_and(|next| {
+            // As the first column measures it.
+            let next = others.and_then(|o| o.at(first + 1 + count, (self.cursor.page_index, 0))).map_or(next, |o| o);
+            let Content::Inset(frame) = &next.content else { return false };
+            let at = super::panels::origin(under, next.style.before, frame.snap_top, cfg.baseline_grid);
+            frame.floating.is_none()
+                && !next.style.span
+                && next.style.break_before == PageBreak::Auto
+                && next.height() > room - at + FIT_EPS
+                && (!super::panels::can_split(next, cfg)
+                    || frame.cut(Default::default(), room - at, cfg.col_height).is_none())
+        });
+        (boxed || spaced || self.output.blocks_consumed < probe as u32)
             .then(|| self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|s| s[1]).sum())
+    }
+
+    /// The depth of the notes that the first lines under a title at `top` call
+    /// for in the first column.
+    fn notes_under(&mut self, seats: &floats::Seats<'_>, items: &[Item], first: usize, top: f64) -> f64 {
+        let Some(next) = items.first().filter(|i| i.splittable()) else { return 0. };
+        let lines = super::events::lines(items, first, None);
+        let least = (super::events::begins(next) / next.height().max(0.01)).round() as usize;
+        let mark = self.live.mark(seats);
+        // The band that ends over the title has nothing to do with it.
+        self.live.cut_at(None, false);
+        self.live.enter(seats, self.cursor.page_index, self.band + 1, top, false);
+        let notes = if self.live.divides(seats, 0, (first, 0), next.height(), &lines) {
+            0.
+        } else {
+            self.live.owed(seats, 0, first, (first, least), &lines)
+        };
+        self.live.back(&mark);
+        notes
     }
 
     pub(super) fn heading_band(
@@ -188,12 +285,41 @@ impl Flow {
         items: &[Item],
         first: usize,
         cfg: FlowRunConfig,
-        seats: &floats::Seats<'_>,
+        (seats, others): Placed<'_, '_>,
         out: &mut Pagination,
     ) -> crate::Result<()> {
         let item = &items[0];
-        let Some(Banded { depth, before, after }) = banded(item) else { return Ok(()) };
         let page = self.cursor.page_index;
+        let Some(Banded { depth, before, after }) = banded(item) else {
+            // A title that starts its page leaves it too, with the titles after
+            // it, when the objects between them take the room of what follows.
+            let opens = matches!(&item.content, Content::Designed(head) if item.style.span && head.start_page);
+            if cfg.cols_per_page > 1
+                && opens
+                && item.style.keep_next
+                && self.top == 0.
+                && self.cursor.blocks_in_col == 0
+            {
+                let limit = self.group(page).available(page, 0, true, cfg.col_height);
+                let at = ((seats, others), 0., limit);
+                let left = self.room_for_titles(seats, items, first, (0., limit));
+                if left.is_some_and(|left| left < cfg.col_height - cfg.baseline_grid)
+                    && let Some(spacing) = self.keep_headings(plan, items, first, cfg, at, false)
+                {
+                    // So does the space written over the title after it.
+                    let spacing = spacing.max(items[1].skip);
+                    if spacing > 0. {
+                        out.heading_space.insert((page as usize, self.band + 1, 0), spacing);
+                    }
+                    let foot = super::panels::snap(item.height() + item.style.after, cfg.baseline_grid);
+                    let left = Boundary { bottom: 0., top: 0., reservation: Some(foot), hidden: None };
+                    out.boundaries.insert((page as usize, self.band), left);
+                    self.pass_titles(seats, items, first, foot);
+                    self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+                }
+            }
+            return Ok(());
+        };
         if out.parts.contains_key(&(page as usize)) {
             return Ok(());
         }
@@ -201,6 +327,20 @@ impl Flow {
         for s in out.slices.iter().rev().take_while(|s| s.page == page as usize) {
             if s.wide && !s.floating && last.is_none() && self.cursor.blocks_in_col == 0 {
                 // A fresh band after a spanning figure has no text to close.
+                let room = self.group(page).available(page, 0, true, cfg.col_height) - self.top;
+                let titles = items.get(1).is_some_and(|n| matches!(n.role, Role::Heading(_)));
+                if titles
+                    && item.style.keep_next
+                    && self.keep_headings(plan, items, first, cfg, ((seats, others), self.top, room), true).is_some()
+                {
+                    self.pass_titles(
+                        seats,
+                        items,
+                        first,
+                        self.top + super::panels::snap(depth + after, cfg.baseline_grid),
+                    );
+                    self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+                }
                 return Ok(());
             }
             last = Some(last.unwrap_or(0.).max(s.y + s.depth + out.gap(s)));
@@ -215,10 +355,28 @@ impl Flow {
         let Some(last) = last else {
             // Only pictures stand above it. It leaves them if its text does.
             let limit = offset + group.available(page, 0, true, cfg.col_height);
-            if offset > 0.
-                && item.style.keep_next
-                && self.keep_headings(plan, items, first, cfg, limit - self.top - offset).is_some()
-            {
+            let room = limit - self.top - offset;
+            let noted = |flow: &mut Self| {
+                let next = items.get(1).filter(|n| !matches!(n.role, Role::Heading(_)));
+                let notes = flow.notes_under(seats, &items[1..], first + 1, flow.top);
+                notes > 0.
+                    && next.is_some_and(|n| snap(depth + after) + super::events::begins(n) + notes > room + FIT_EPS)
+            };
+            // An object written under it can leave the page no room as well.
+            let short = |flow: &mut Self| {
+                let left = flow.room_for_titles(seats, items, first, (flow.top, room));
+                left.is_some_and(|left| left < cfg.col_height - grid)
+            };
+            let kept = item.style.keep_next
+                && (offset > 0. || short(self))
+                && self.keep_headings(plan, items, first, cfg, ((seats, others), self.top, room), false).is_some();
+            if kept && cfg.cols_per_page > 1 {
+                let foot = self.top + snap(depth + after);
+                let left = Boundary { bottom: self.top, top: self.top, reservation: Some(foot), hidden: None };
+                out.boundaries.insert((page as usize, self.band), left);
+                self.pass_titles(seats, items, first, foot);
+            }
+            if kept || item.style.keep_next && (offset > 0. || short(self)) && noted(self) {
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             }
             return Ok(());
@@ -256,22 +414,45 @@ impl Flow {
             let at = snap(snap(previous.natural) + self.cursor.owed(true).max(before));
             prior = Some(at);
             self.deferred_cap = at + title + min_lines as f64 * grid > limit + FIT_EPS
-                || self.keep_headings(plan, items, first, cfg, limit - at).is_some();
+                || self.keep_headings(plan, items, first, cfg, ((seats, others), at, limit - at), true).is_some();
+        }
+        // Under a written space, the next title or box needs that space and the
+        // first lines of a text. Without them the title does not enter.
+        if item.style.keep_next
+            && let Some(next) = items.get(1).filter(|n| n.skip > 0. && n.style.break_before == PageBreak::Auto)
+            && matches!((&next.role, &next.content), (Role::Heading(_), _) | (_, Content::Inset(_)))
+        {
+            let below = if on_grid(plan, item) { snap(title) } else { title };
+            if top + below + min_lines as f64 * grid + next.skip > limit + FIT_EPS {
+                self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+                return Ok(());
+            }
         }
         if item.style.keep_next
             && let Some(next) = items.get(1)
             && !matches!(next.role, Role::Heading(_))
         {
             let title = item.height() + item.style.after;
-            let below = if item.style.snap || plan.styles.settings["bodyText"]["snapTopToGrid"] == true {
-                snap(title)
-            } else {
-                title
-            };
+            let below = if on_grid(plan, item) { snap(title) } else { title };
             let min_lines = min_lines.max(next.initial().map_or(1, |cap| cap.sink));
-            let gap = space_after(&items[1..]);
+            let gap = space_after(plan, &items[0], items.get(1));
+            // Where only spaces follow it on the page, they end at the cut
+            // that closes its own band, and it needs no more than that. A box
+            // that would stand under it on a page of its own is in the cut too.
+            let silent = |i: &&Item| matches!(i.content, Content::Control(Control::Skip(_) | Control::Number(_)));
+            let spaces = items[1..].iter().take_while(silent).count();
+            let ends = items
+                .get(1 + spaces)
+                .is_none_or(|i| matches!(i.content, Content::Control(_)) || i.style.break_before == PageBreak::Page);
+            let lines = ((below + gap / f64::from(cfg.cols_per_page) - 0.01) / grid).ceil();
+            let held = self.balance
+                && cfg.cols_per_page > 1
+                && gap > 0.
+                && ends
+                && top + lines * grid <= limit + 0.5
+                && !seats.shares_page(first..first + 1 + spaces, below);
             if let Content::Inset(frame) = &next.content
-                && !next.style.span
+                && !(next.style.span && cfg.cols_per_page > 1)
                 && next.style.break_before == PageBreak::Auto
             {
                 // A box starts a separate run. Ask the same cut solver
@@ -281,12 +462,12 @@ impl Flow {
                 {
                     let never_entered = old + title + min_lines as f64 * grid > limit + FIT_EPS;
                     let first = if never_entered { 0. } else { old };
-                    let old_room = limit - first - below;
-                    let gap = if frame.snap_top { snap(next.style.before) } else { next.style.before };
+                    let old_room = limit - first - below - gap;
+                    let above = if frame.snap_top { snap(next.style.before) } else { next.style.before };
                     self.deferred_cap =
-                        !never_entered && frame.cut(Default::default(), old_room - gap, cfg.col_height).is_none();
+                        !never_entered && frame.cut(Default::default(), old_room - above, cfg.col_height).is_none();
                 }
-                let at = top + below + next.style.before;
+                let at = top + below + gap + next.style.before;
                 let room = limit - if frame.snap_top { snap(at) } else { at };
                 if next.height() > room + FIT_EPS
                     && (!super::panels::can_split(next, cfg)
@@ -300,7 +481,16 @@ impl Flow {
                     return Ok(());
                 }
             }
-            if top + below + min_lines as f64 * grid + gap > limit + FIT_EPS {
+            let notes = self.notes_under(seats, &items[1..], first + 1, top);
+            let noted = notes > 0. && top + below + super::events::begins(next) + gap + notes > limit + FIT_EPS;
+            let short = !held && top + below + min_lines as f64 * grid + gap > limit + FIT_EPS;
+            if noted
+                && !short
+                && let Some(band) = out.boundaries.get_mut(&key)
+            {
+                band.reservation = Some(snap(top + below).min(cfg.col_height));
+            }
+            if short || noted {
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                 return Ok(());
             }
@@ -308,14 +498,19 @@ impl Flow {
         // First check the minimum against the snapped title. Only
         // a title that entered its band can leave a reservation behind.
         if item.style.keep_next
-            && let Some(spacing) = self.keep_headings(plan, items, first, cfg, limit - top)
+            && let Some(spacing) =
+                self.keep_headings(plan, items, first, cfg, ((seats, others), top, limit - top), true)
         {
+            // The space under the title closes its band where text follows it.
+            let titles = items.get(1).is_some_and(|n| matches!(n.role, Role::Heading(_)));
+            let foot = if titles || !on_grid(plan, item) { item.height() } else { item.height() + item.style.after };
             if let Some(band) = out.boundaries.get_mut(&key) {
-                band.reservation = Some(snap(top + item.height()).min(cfg.col_height));
+                band.reservation = Some(snap(top + foot).min(cfg.col_height));
             }
             if spacing > 0. {
                 out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
             }
+            self.pass_titles(seats, items, first, snap(top + title));
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return Ok(());
         }
@@ -330,6 +525,11 @@ impl Flow {
         }
         Ok(())
     }
+}
+
+/// Whether the band of a title ends on the grid.
+fn on_grid(plan: &Geometry<'_>, title: &Item) -> bool {
+    title.style.snap || plan.styles.settings["bodyText"]["snapTopToGrid"] == true
 }
 
 /// The part of the space above a heading that a column head keeps when it

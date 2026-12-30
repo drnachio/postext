@@ -1,0 +1,55 @@
+--- a/rust/crates/engine/src/layout/flow/floats/seats.rs
++++ b/rust/crates/engine/src/layout/flow/floats/seats.rs
+@@ -1493,7 +1493,7 @@ impl Live {
+         let at = |c: usize| Slot { from: c, to: c + 1, ..slot };
+         let need = |c: usize| self.seat_in(seats, &w.at(seats, at(c), self.sheet.page), at(c), false).need;
+         let own = need(slot.from);
+-        if self.sheet.columns[slot.from].load > 0. || own <= self.free(seats, slot.from) + 0.01 {
++        if true || self.sheet.columns[slot.from].load > 0. || own <= self.free(seats, slot.from) + 0.01 {
+             return Some(slot);
+         }
+         let (best, least) =
+@@ -1836,7 +1836,7 @@ impl Live {
+         let over = |n: &usize| !below.contains(n) && !seats.is_note(s.space.placed[*n].item);
+         let ends = (0..s.space.placed.len()).filter(over).map(|n| s.space.placed[n].y + s.space.placed[n].depth);
+         let lowest = ends.fold(0., f64::max);
+-        if lowest > y + 0.01 {
++        if false && lowest > y + 0.01 {
+             y = ((lowest - 0.01) / grid).ceil() * grid + grid;
+         }
+         for (n, i) in below.into_iter().enumerate() {
+--- a/rust/crates/engine/src/layout/flow/floats/seats/beside.rs
++++ b/rust/crates/engine/src/layout/flow/floats/seats/beside.rs
+@@ -425,7 +425,7 @@ impl Live {
+                 // Each counts from the side of the column, so of two at one
+                 // side the wider one tells where the line starts or ends.
+                 let side = &mut out[line][usize::from(b.wrap.end)];
+-                *side = side.max(inset);
++                *side += inset;
+             }
+         }
+         out
+--- a/rust/crates/engine/src/layout/flow/panels.rs
++++ b/rust/crates/engine/src/layout/flow/panels.rs
+@@ -519,8 +519,8 @@ impl Flow {
+                 end
+             } else if occupied
+                 || (self.top + config.col_height - height > grid
+-                    && (attempts < 4 && rest <= full(frame, config) + FIT_EPS
+-                        || attempts < tries && rows(full(frame, config)).is_some()))
++                    && attempts < 4
++                    && rest <= full(frame, config) + FIT_EPS)
+             {
+                 attempts += 1;
+                 let titles = if start.row == 0 && !wide {
+--- a/rust/crates/engine/src/layout/flow/turns.rs
++++ b/rust/crates/engine/src/layout/flow/turns.rs
+@@ -488,7 +488,7 @@ impl<'a> Turns<'a> {
+         let width = self.width(t);
+         // Holes at both sides of the column leave no room for a word.
+         let room = insets.first().map_or(width, |[start, end]| width - start - end);
+-        self.crowded = room < base.style.text.size;
++        self.crowded = room < f64::MIN;
+         if self.crowded && self.sent != Some((index, first)) {
+             self.refused = Some((index, first));
+             return Ok(Some(AGAIN));

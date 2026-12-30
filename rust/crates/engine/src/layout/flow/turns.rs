@@ -120,6 +120,7 @@ pub(super) fn place(
         shaped: BTreeMap::new(),
         active: None,
         refused: None,
+        crowded: false,
         sent: None,
         failure: None,
     };
@@ -203,6 +204,8 @@ pub(super) struct Turns<'a> {
     active: Option<Current>,
     /// The item and first line that go under an object, not beside it.
     refused: Option<(usize, usize)>,
+    /// That text has no room beside them at all.
+    crowded: bool,
     /// The same, while the place under the object is looked at.
     sent: Option<(usize, usize)>,
     failure: Option<Error>,
@@ -258,6 +261,11 @@ impl<'a> Turns<'a> {
     pub fn under(&mut self, index: usize, first: usize) -> bool {
         self.sent = self.refused.take_if(|at| *at == (index, first));
         self.sent.is_some()
+    }
+
+    /// Whether it goes there for want of room.
+    pub fn crowded(&self) -> bool {
+        self.crowded
     }
 
     /// The height of an object in the column that would receive it.
@@ -415,6 +423,15 @@ impl<'a> Turns<'a> {
         Ok(Some(remaining))
     }
 
+    /// The lines of a title that is not set yet, in the column it comes to.
+    pub fn title(&mut self, item: &Item, index: usize, (page, column): (u32, u32)) -> usize {
+        let active = self.active.take();
+        let turn = ColumnTurn { block: 0, first_line: 0, page, column };
+        let lines = self.lines(std::slice::from_ref(item), index, 0, false, turn);
+        self.active = active;
+        lines.map_or_else(|| item.lines(), |n| n as usize)
+    }
+
     fn shape(&self, index: usize) -> floats::Insets {
         self.shaped.get(&index).cloned().unwrap_or_default()
     }
@@ -469,6 +486,13 @@ impl<'a> Turns<'a> {
         }
         let Some((base, natural)) = self.source(item, index) else { return Ok(None) };
         let width = self.width(t);
+        // Holes at both sides of the column leave no room for a word.
+        let room = insets.first().map_or(width, |[start, end]| width - start - end);
+        self.crowded = room < base.style.text.size;
+        if self.crowded && self.sent != Some((index, first)) {
+            self.refused = Some((index, first));
+            return Ok(Some(AGAIN));
+        }
         let mut shape = (0..first).map(|n| at(before, n)).collect::<Vec<_>>();
         shape.extend_from_slice(insets);
         self.cancel.check()?;
@@ -521,8 +545,12 @@ impl<'a> Turns<'a> {
         let id = item.id;
         let base = self.measured.get(id.chapter)?.get(id.index)?.as_deref()?;
         let own = (Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines) || self.keep.contains_key(&index))
-            && [self.widths[0], self.part].iter().any(|w| (base.width - w).abs() <= WIDTH_TOLERANCE)
-            && base.poem.is_none();
+            && if base.poem.is_some() {
+                // A stanza that its columns break again (`Others::turn_poems`).
+                base.style.poem.is_some() && item.style.poem.is_none()
+            } else {
+                [self.widths[0], self.part].iter().any(|w| (base.width - w).abs() <= WIDTH_TOLERANCE)
+            };
         own.then_some((base, paragraph))
     }
 

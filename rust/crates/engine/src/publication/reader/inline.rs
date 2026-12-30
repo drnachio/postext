@@ -61,10 +61,11 @@ pub(super) fn passage(
     if s.marks.strike {
         tags.push("s")
     }
+    if let Some(script) = s.script() {
+        tags.push(if script == "sup" { "sup" } else { "sub" });
+    }
     match &s.role {
         Inline::Code => tags.push("code"),
-        Inline::Mark(name) if name.as_ref() == "sup" => tags.push("sup"),
-        Inline::Mark(name) if name.as_ref() == "sub" => tags.push("sub"),
         Inline::Mark(name) if !nested && name.as_ref() == "mark" => tags.push("mark"),
         Inline::Mark(name) if !nested && matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
         _ => (),

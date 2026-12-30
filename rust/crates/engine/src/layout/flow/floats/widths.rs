@@ -8,7 +8,7 @@ use crate::{
         Plan,
         objects::{self, Measure},
     },
-    vdt::Role,
+    vdt::{Object, Role},
 };
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -88,6 +88,24 @@ pub(super) fn slots(
         }
     }
     Ok(slots)
+}
+
+/// The size at which each floating figure and table is set now, and its
+/// chapter.
+pub(in crate::layout::flow) fn sizes(items: &[Item]) -> Vec<(usize, Option<[f64; 2]>)> {
+    let size = |item: &Item| match &item.content {
+        Content::Display(d) if d.floating.is_some() => {
+            let width = match d.object.as_deref()? {
+                Object::Image(image) => image.bounds.width,
+                Object::Table(table) => table.bounds.width,
+                Object::Vector { bounds, .. } => bounds.width,
+                _ => 0.,
+            };
+            Some([width, d.depth])
+        }
+        _ => None,
+    };
+    items.iter().map(|item| (item.id.chapter, size(item))).collect()
 }
 
 #[derive(Default)]

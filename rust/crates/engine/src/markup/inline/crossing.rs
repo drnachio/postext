@@ -382,7 +382,12 @@ impl Reader<'_, '_> {
         let links = self.links.as_ref()?;
         let Some(inside) = links.inside.last() else { return links.linked(f) };
         let around = if inside.linked { links.linked(f) } else { None };
-        let base = around.as_ref().unwrap_or(f).base();
+        let mut base = around.as_ref().unwrap_or(f).base();
+        // Words that are raised or lowered within the base stay so.
+        let raised = matches!(&f.role, Inline::Mark(name) if matches!(&**name, "sup" | "sub"));
+        if raised && f.role != inside.around.role {
+            base.role = f.role.clone();
+        }
         if inside.linked { Some(base) } else { links.linked(&base).or(Some(base)) }
     }
 

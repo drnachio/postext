@@ -22,11 +22,12 @@ fn alike(a: &Map, b: &Map) -> bool {
 }
 
 /// Add the rest of a word that a font keeps in another of its files. The place
-/// is that of the rest in the text. Gives the place of the whole.
+/// is that of the rest in the text, which was written up to `written`. Gives
+/// the place of the whole.
 pub(super) fn resumed(
     first: &mut Record,
     rest: &Record,
-    at: Range<usize>,
+    (at, written): (Range<usize>, usize),
     text: Option<&Text>,
     style: &ParagraphStyle,
 ) -> Option<Range<usize>> {
@@ -42,7 +43,7 @@ pub(super) fn resumed(
     first.set("text", before + &words(rest)).set("width", whole);
     if let Some(text) = text {
         ["mark", "strike", "underline"].iter().for_each(|key| _ = first.0.shift_remove(key));
-        passages(first, text, range.clone(), true, style);
+        passages(first, text, (range.clone(), written), true, style);
     }
     Some(range)
 }
@@ -169,7 +170,7 @@ impl Word {
         ["mark", "strike", "underline", "kashida"].iter().for_each(|key| _ = out.0.shift_remove(key));
         out.some("kashida", (!self.kashida.is_empty()).then(|| self.kashida.clone()));
         if let Some(text) = text {
-            passages(out, text, self.range.clone(), true, style);
+            passages(out, text, (self.range.clone(), self.range.end), true, style);
             // The places are those of the word with its long strokes.
             for key in ["mark", "strike", "underline"] {
                 let Some(part) = out.0.get_mut(key) else { continue };

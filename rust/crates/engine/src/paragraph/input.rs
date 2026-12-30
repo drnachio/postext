@@ -26,6 +26,9 @@ pub(super) struct Input {
     /// Set line by line, a compound breaks at its hyphen. The optimal
     /// lines keep it whole, and only measure its parts.
     pub whole_compounds: bool,
+    /// The hyphens that no line ends at, though the parts of their words are
+    /// measured one by one.
+    pub halves: Vec<u32>,
     authored: Vec<u32>,
     free: Vec<u32>,
     pub character_spaces: Vec<u32>,
@@ -246,6 +249,21 @@ impl Input {
         self.breaks = breaks;
     }
 
+    /// A justified paragraph without a style takes the break of a compound
+    /// between two letters on each side of its hyphen: none ends on `e-`.
+    fn keep_long_halves(&mut self) {
+        let units = &self.units;
+        let letter = |at: Option<usize>| {
+            at.and_then(|i| units.get(i)).and_then(|&u| char::from_u32(u.into())).is_some_and(char::is_alphabetic)
+        };
+        let short = |b: &Opportunity| {
+            let at = b.at as usize;
+            b.bare && units[at - 1] == u16::from(b'-') && !(letter(at.checked_sub(3)) && letter(Some(at + 1)))
+        };
+        self.halves.extend(self.breaks.iter().filter(|b| short(b)).map(|b| b.at));
+        self.breaks.retain(|b| !short(b));
+    }
+
     /// Whether a line ending here ends between two words of a script
     /// written without spaces.
     pub(super) fn word_end(&self, at: usize) -> bool {
@@ -273,6 +291,7 @@ impl Input {
         self.map.clear();
         self.spans.clear();
         self.breaks.clear();
+        self.halves.clear();
         self.addresses.clear();
         self.character_spaces.clear();
         // Without the setting, only justified text without a style in it
@@ -508,6 +527,16 @@ impl Input {
         if plain_slashes && !self.whole_compounds && self.divided(style) {
             self.keep_short_pairs();
         }
+        if style.optimal
+            && style.hard_hyphen
+            && (style.compounds || !style.hyphenate)
+            && style.align == crate::Alignment::Justify
+            && style.text.shaping_language().is_empty()
+            && raw.contains('-')
+            && super::unstyled(text, style)
+        {
+            self.keep_long_halves();
+        }
         let mut next = 0;
         let fold = named.iter().position(|t| t.style.is_some_and(folded));
         let mut previous_span = None;
@@ -619,8 +648,13 @@ impl Input {
                         small_caps = true;
                         0.
                     }
-                    Inline::Mark(name) if &**name == "sup" => -0.333,
-                    Inline::Mark(name) if &**name == "sub" => 0.15,
+                    _ if span.script().is_some() => {
+                        if span.script() == Some("sup") {
+                            -0.333
+                        } else {
+                            0.15
+                        }
+                    }
                     Inline::Mark(name) if &**name == "label-lead" => {
                         self.fixed.push(start as u32);
                         0.

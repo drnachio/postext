@@ -14,20 +14,6 @@ pub(super) fn upright(sheet: Sheet<'_>, f: &Fragment) -> bool {
     f.transform == Transform::IDENTITY && writing.vertical() && sheet.axes.0[0].abs() < 1e-9
 }
 
-/// The depth of an upright figure, without the room that the flow leaves
-/// after it.
-fn depth(f: &Fragment) -> f64 {
-    let body = match f.object.as_deref() {
-        Some(Object::Image(i)) => Some(i.bounds),
-        Some(Object::Table(t)) => Some(t.bounds),
-        Some(Object::Vector { bounds, .. }) => Some(*bounds),
-        _ => None,
-    };
-    let bar = f.caption_background.as_deref().map(|c| c.0);
-    let ends = body.into_iter().chain(bar).chain(f.lines.iter().map(|l| l.bounds)).map(|r| r.bottom());
-    ends.reduce(f64::max).map_or(f.bounds.height, |end| end - f.bounds.y)
-}
-
 /// A turned object is described upright, from the corner of its own frame.
 fn local<'a>(sheet: Sheet<'a>, f: &Fragment) -> Sheet<'a> {
     if f.transform == Transform::IDENTITY && !upright(sheet, f) {
@@ -63,7 +49,10 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
         _ => f.anchor.as_deref().or_else(|| own.as_ref()?["id"].as_str())?,
     };
     let own = own.as_ref().filter(|r| r["id"] == id);
-    let spec = own.map(AsRef::as_ref).or_else(|| Some(doc.resource(id)?.metadata()))?;
+    // One set where the text cites it can have the words of a later fence.
+    let words = book.chapter(f.block.chapter).and_then(|c| c.figure_words(id));
+    let cited = doc.resource(id).filter(|_| own.is_none()).map(|r| r.with_figure_words(words));
+    let spec = own.map(AsRef::as_ref).or(cited.as_deref())?;
     let outer = sheet;
     let sheet = local(sheet, f);
     let axes = sheet.axes;
@@ -160,7 +149,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
         out.set(
             "rotation",
             json!({"direction":if b < 0. {"ccw"} else {"cw"},"originX":origin.x,"originY":origin.y,
-                "width":f.bounds.width,"height":depth(f)}),
+                "width":f.bounds.width,"height":f.drawn_depth()}),
         );
     }
     legend(&mut out, sheet, f, kinds, number)?;

@@ -2,7 +2,7 @@
 //! sheets. A title or a part gives them pages with the sheets of the new
 //! section. A manual page break before it still belongs to the old one, and
 //! they go under it.
-use super::{Content, Control, Item, PageBreak, Plan, Role, Settled, Slice, joints};
+use super::{Content, Control, Item, PageBreak, Plan, Role, Settled, Slice, joints, others};
 use crate::{
     Composer, Diagnostic, Result, Statistics, Styles,
     layout::{Run, Working, measure},
@@ -60,18 +60,23 @@ fn alone(set: &Settled) -> (usize, Vec<usize>) {
     (end, left.collect())
 }
 
+/// Whether an object waits after the text of `set`, or stands beside the end
+/// of it, where a break after the text might not leave it.
 pub(super) fn waits(set: &Settled) -> bool {
-    !alone(set).1.is_empty()
+    let end = from(set, usize::MAX);
+    let moves = |s: &&Slice| s.floating && !matches!(set.items[s.item].role, Role::Note(_));
+    set.placed.slices.iter().rev().take_while(|s| s.page + 1 >= end).any(|s| moves(&s))
 }
 
 /// Take the last pages of `set`, the ones with nothing but objects, and
-/// return their objects at the measure of `next`.
+/// return their objects at the measure of `next`. Where its columns differ,
+/// it also receives them at the measure of the main one.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn take(
     plan: &Plan<'_>,
     worker: &mut Composer,
     set: &mut Settled,
-    next: &Run,
+    next: &mut Run,
     diagnostics: &mut Vec<Diagnostic>,
     stats: &mut Statistics,
     job: &mut Job<'_>,
@@ -82,6 +87,14 @@ pub(super) fn take(
     let mut items = vec![];
     for &i in &left {
         items.push(again(plan, worker, &set.items[i], (Some(door), &next.styles), stats, job)?);
+    }
+    if others::main_column(&next.styles).is_some() {
+        let plan = Plan { main_measure: true, ..*plan };
+        let mut wide = vec![];
+        for &i in &left {
+            wide.push(again(&plan, worker, &set.items[i], (Some(door), &next.styles), stats, job)?);
+        }
+        next.wide.splice(0..0, wide);
     }
     // They have their pages before the title asks for its own.
     items.push(Item::control(set.items[last].id, Control::PageFence, &next.styles));
@@ -131,5 +144,6 @@ pub(super) fn again(
         }
     }
     let local = Plan { styles: sheet, main: sheet, ..*plan };
-    joints::again(&local, worker, item, joints::width(sheet))
+    let width = if plan.main_measure { joints::opening(sheet) } else { joints::width(sheet) };
+    joints::again(&local, worker, item, width)
 }

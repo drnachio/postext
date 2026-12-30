@@ -24,6 +24,8 @@ pub(in crate::layout) type Pads = BTreeMap<usize, Pad>;
 #[derive(Clone, Copy)]
 pub(super) struct Landing {
     pub page: u32,
+    /// The page of the text that asked for it.
+    pub asked: u32,
     pub column: usize,
     pub band: usize,
     pub top: bool,

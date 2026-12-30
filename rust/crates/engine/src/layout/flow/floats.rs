@@ -7,13 +7,14 @@ mod pads;
 mod pins;
 pub(super) mod seats;
 mod side;
+pub(super) mod stays;
 pub(super) mod widths;
 
 use super::{FlowRunConfig, objects::Frame};
 use super::{Geometry, Item, Pagination, Slice, turns};
 use crate::{
     Diagnostic, Result,
-    layout::{Content, FloatPosition},
+    layout::{Content, Control, FloatPosition},
     runtime::Job,
     vdt::{LineRole, Role},
 };
@@ -21,7 +22,7 @@ pub(super) use asks::ROUNDS as HEAD_ROUNDS;
 pub(super) use groups::Group;
 pub(super) use pads::{Pads, ROUNDS as PAD_ROUNDS, same as same_pads};
 pub(super) use seats::{Carried, Insets, Live, Mark, Outcome, Pages, Seats, runs};
-use std::{collections::BTreeMap, sync::Arc};
+use std::{collections::BTreeMap, rc::Rc, sync::Arc};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
 struct Band {
@@ -113,6 +114,11 @@ pub(super) struct Space {
     lacking: std::collections::BTreeSet<(u32, usize)>,
 }
 impl Space {
+    /// Whether an object of the text waited for another page before `page`.
+    pub(super) fn asked_before(&self, item: usize, page: usize) -> bool {
+        self.landings.get(&item).is_some_and(|l| (l.asked as usize) < page)
+    }
+
     pub(super) fn short(&self, item: usize) -> Option<(u32, f64)> {
         self.short.get(&item).copied()
     }
@@ -221,6 +227,9 @@ struct Pending {
     within: Option<crate::BlockId>,
     /// `offset` as it was before the entry waited for another item.
     source: Option<usize>,
+    /// The item that comes after it, and the space written between that and
+    /// the item before that stands above the object.
+    above: Option<(usize, f64)>,
 }
 
 impl Pending {
@@ -313,7 +322,49 @@ pub(super) struct Floats {
     pub levels: bool,
     /// A page may be set tighter to keep the figures it names.
     pub pulls: bool,
+    /// The boxes that float or not by the column where the text stands.
+    stays: Rc<stays::Stays>,
+    /// The changes of the folios between two blocks.
+    changes: super::numbering::Changes,
 }
+/// Spaces written before objects that leave the text go on to the next text,
+/// as a title does with the text that it is kept with. The answer has how much
+/// of that space stands above each object.
+fn pass_over(
+    items: &mut Vec<Item>,
+    styles: &crate::Styles,
+    leaves: impl Fn(&Item) -> bool,
+) -> BTreeMap<crate::BlockId, f64> {
+    let mut above = BTreeMap::new();
+    let mut from = 0;
+    while let Some(at) = items[from..].iter().position(|i| i.skip > 0. || super::spaces(i)).map(|n| from + n) {
+        let quiet = |item: &Item| super::spaces(item) || leaves(item);
+        let end = items[at..].iter().position(|i| !quiet(i)).map_or(items.len(), |n| at + n);
+        from = end.max(at + 1);
+        if !items[at..end].iter().any(&leaves) {
+            continue;
+        }
+        let id = items[at].id;
+        let (mut space, mut passed) = (0., vec![]);
+        for mut item in items.splice(at..end, []).collect::<Vec<_>>() {
+            if let Content::Control(Control::Skip(amount)) = item.content {
+                space += amount;
+                continue;
+            }
+            space += std::mem::take(&mut item.skip);
+            above.insert(item.id, space);
+            passed.push(item);
+        }
+        match items.get_mut(at).filter(|n| n.lines() > 0 && n.id.chapter == id.chapter) {
+            Some(next) => next.skip += space,
+            None => passed.push(Item::control(id, Control::Skip(space), styles)),
+        }
+        from = at + passed.len();
+        items.splice(at..at, passed);
+    }
+    above
+}
+
 impl Floats {
     /// Measure the objects for every column they can stand in, where the
     /// columns differ.
@@ -325,7 +376,9 @@ impl Floats {
         others: &super::others::Others,
     ) -> Result<()> {
         let objects = self.queue.iter().map(|e| e.item);
-        let notes = self.notes.list.iter().map(|n| (n.owner, n.item));
+        // The notes of a composed page stand under its frames, at one width.
+        let apart = |n: &&notes::Citation| !matches!(n.site, notes::Site::Sheet(_));
+        let notes = self.notes.list.iter().filter(apart).map(|n| (n.owner, n.item));
         self.slots = widths::slots(plan, worker, items, objects, notes)?;
         self.slots.extend(others.floated(items, plan.styles.page.frames(0, false).len()));
         self.alongside |= others.beside() || self.slots.values().flatten().any(|i| i.wrap().is_some());
@@ -348,7 +401,7 @@ impl Floats {
             && self.margins.is_empty()
     }
 
-    pub fn collect(items: &mut Vec<Item>, plan: &crate::layout::Plan<'_>) -> Self {
+    pub fn collect(items: &mut Vec<Item>, stays: &Rc<stays::Stays>, plan: &crate::layout::Plan<'_>) -> Self {
         let mut queue = vec![];
         let mut extra = vec![];
         let mut notes = notes::take(items, plan, &mut extra);
@@ -359,12 +412,8 @@ impl Floats {
         let candidate = |item: &Item| {
             let d = match &item.content {
                 Content::Display(d) => d,
-                // A box no column can hold is cut in the text, if it can be.
                 Content::Inset(frame) => {
-                    return frame.pin.is_some()
-                        || frame.floating.is_some()
-                            && (item.height() <= height + 0.01
-                                || frame.cut(crate::layout::inset::Cursor::default(), height, height).is_none());
+                    return frame.pin.is_some() || frame.floating.is_some() && !stays.stays(item);
                 }
                 _ => return false,
             };
@@ -374,12 +423,17 @@ impl Floats {
                     || matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
                     || matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))))
         };
+        let leaves = |item: &Item| item.aside() || item.floats().is_some() && candidate(item);
+        let changes = super::numbering::take(items, leaves);
+        let above = pass_over(items, plan.styles, leaves);
         // A declared object keeps its BlockId and geometry. Only the
         // reservation moves to the earlier text reference. The outline
         // has already resolved aliases and the order within a paragraph.
         let mut earlier = BTreeMap::new();
         let mut asides = vec![];
         let mut citing = vec![];
+        // The same for a reference in a box, with the block that has it.
+        let mut enclosed = BTreeMap::new();
         // The blocks of the last item, if it is a box.
         let mut boxed = None;
         items.retain_mut(|item| {
@@ -390,19 +444,33 @@ impl Floats {
                     earlier.entry(target).or_insert((regular, n));
                 }
             }
+            if let Content::Inset(frame) = &item.content {
+                let block = |index| crate::BlockId { index, ..item.id };
+                let from = item.id.index + 1;
+                let named = plan.outline.cited_declarations.range(block(from)..block(frame.end.max(from)));
+                for (&id, declarations) in named {
+                    for &(target, _) in declarations {
+                        enclosed.entry(target).or_insert((regular, id));
+                    }
+                }
+            }
             let within = Some(item.id).filter(|id| {
                 boxed.as_ref().is_some_and(|(chapter, blocks): &(_, std::ops::Range<usize>)| {
                     *chapter == id.chapter && blocks.contains(&id.index)
                 })
             });
+            let (sender, within) = match enclosed.get(&item.id) {
+                Some(&(anchor, id)) => (Some(anchor), Some(id)),
+                None => (within.map(|_| regular - 1), within),
+            };
             if item.aside() {
                 let cited = earlier.get(&item.id).filter(|_| matches!(item.content, Content::Display(_))).copied();
                 // A figure that is only cited comes right after its text.
                 let named = |id: &crate::BlockId| {
                     matches!(item.content, Content::Display(_)) && citation_offset(plan, *id, item).is_some()
                 };
-                let after = within.is_some() || citing.last().is_some_and(named);
-                let cited = cited.or(after.then(|| (regular - 1, usize::MAX)));
+                let after = sender.or_else(|| citing.last().filter(|id| named(id)).map(|_| regular - 1));
+                let cited = cited.or(after.map(|at| (at, usize::MAX)));
                 let (at, mention) = cited.unwrap_or((regular, usize::MAX));
                 let kind = numbered(plan, item);
                 asides.push(side::Aside { at, item: extra.len(), cited: cited.is_some(), mention, kind });
@@ -411,9 +479,11 @@ impl Floats {
             }
             let citation = earlier.get(&item.id);
             if item.floats().is_some() && candidate(item) {
-                let before = citation.is_none() && previous != Some(item.id.chapter);
-                let (anchor, mention) =
-                    citation.copied().unwrap_or_else(|| (if before { regular } else { regular - 1 }, usize::MAX));
+                let before =
+                    citation.is_none() && !enclosed.contains_key(&item.id) && previous != Some(item.id.chapter);
+                let (anchor, mention) = citation
+                    .copied()
+                    .unwrap_or_else(|| (sender.unwrap_or_else(|| regular - usize::from(!before)), usize::MAX));
                 let offset =
                     if before { None } else { citing.get(anchor).and_then(|&id| citation_offset(plan, id, item)) };
                 let kind = numbered(plan, item);
@@ -428,9 +498,16 @@ impl Floats {
                     ask: asks::Ask::read(plan, item),
                     within: within.filter(|_| citation.is_none()),
                     source: offset,
+                    above: above.get(&item.id).map(|&space| (regular, space)),
                 });
                 extra.push(item.clone());
                 return false;
+            }
+            if let Content::Inset(frame) = &mut item.content
+                && frame.floating.is_some()
+            {
+                // It is set in the text, as any other box.
+                Arc::make_mut(frame).floating = None;
             }
             previous = if item.lines() == 0 { None } else { Some(item.id.chapter) };
             boxed = match &item.content {
@@ -441,8 +518,9 @@ impl Floats {
             regular += 1;
             true
         });
-        if !earlier.is_empty() {
-            queue.sort_by_key(|f| (f.anchor, !f.before, f.mention));
+        if !earlier.is_empty() || !enclosed.is_empty() {
+            // What a box names comes before what is written after the box.
+            queue.sort_by_key(|f| (f.anchor, !f.before, f.mention, f.within.is_none(), f.within));
         }
         // Before an item come the objects set there, then those it cites.
         asides.sort_by_key(|a| (a.at, a.cited, a.cited.then_some(a.mention)));
@@ -494,6 +572,8 @@ impl Floats {
             row: layout["footFloatRow"] == true,
             levels: layout["alignFloatsAcrossColumns"] == true,
             pulls: layout["pullFloatsToCitation"] == true,
+            stays: Rc::clone(stays),
+            changes,
         }
     }
 
@@ -569,7 +649,7 @@ impl Floats {
             let closing = items[..self.regular].get(next).is_none_or(|i| {
                 i.id.chapter != item.id.chapter
                     || matches!(i.content, Content::Control(_))
-                        && !matches!(i.content, Content::Control(crate::layout::Control::Skip(_)))
+                        && !matches!(i.content, Content::Control(Control::Skip(_)))
             });
             // Nothing else is set on the page that a last break opens.
             let alone =
@@ -695,21 +775,11 @@ impl Floats {
         items: &mut [Item],
         base: &Space,
         job: &Job<'_>,
-        mut fit: Option<&mut turns::Fitting<'_, '_>>,
+        fit: Option<&mut turns::Fitting<'_, '_>>,
     ) -> Result<Pagination> {
         let (text, objects) = items.split_at_mut(self.regular);
         let seats = Seats::new(plan, self, objects, base);
-        let placed = turns::place(plan, text, &seats, job, fit.as_deref_mut())?;
-        if let Some(fit) = fit {
-            for (&chapter, &left) in &placed.spills {
-                fit.trace.asks[chapter].spills(plan.levers.later, left);
-            }
-            for (&chapter, &rest) in &placed.rests {
-                fit.trace.asks[chapter].rests(rest);
-            }
-            placed.reads.iter().for_each(|&chapter| fit.trace.asks[chapter].reads(plan.levers.later));
-        }
-        Ok(placed)
+        turns::place(plan, text, &seats, job, fit)
     }
 
     /// Join the objects to the text they stand with.
@@ -728,6 +798,11 @@ impl Floats {
         }
         space.owners.append(&mut base.owners);
         for (i, item) in std::mem::take(&mut space.sized).into_iter().chain(std::mem::take(&mut base.sized)) {
+            if self.slots.contains_key(&i) {
+                // Balancing can go back to a placement after another one
+                // set the object in a column of another width.
+                body.pieces.insert((i, 0), item.clone());
+            }
             items[i] = Arc::unwrap_or_clone(item);
         }
         body.pieces.append(&mut space.parts);

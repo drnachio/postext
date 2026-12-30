@@ -66,7 +66,12 @@ pub(super) fn set(
     // breaks of Unicode, also where no line of the paragraph can end.
     let plain =
         if p.optimal { super::unstyled(ctx.text, p) } else { p.stacks.is_none() && super::plain_greedy(ctx.text, p) };
-    let parts = if p.text.host_shaping && plain { super::dash::parts(&input.units, &input.breaks) } else { vec![] };
+    let mut parts = if p.text.host_shaping && plain { super::dash::parts(&input.units, &input.breaks) } else { vec![] };
+    if !input.halves.is_empty() {
+        parts.extend(&input.halves);
+        parts.sort_unstable();
+        parts.dedup();
+    }
     // Its lines give way by a hair.
     let ease = if p.text.host_shaping && plain && !p.optimal { super::fit::EPSILON } else { 0. };
     let mut sizes = std::borrow::Cow::from(&widths.sizes[..]);

@@ -43,6 +43,8 @@ pub(super) fn units(
         && input.addresses.is_empty()
         && super::plain_greedy(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&input.units));
+    let first_fit = ctx.style.text.host_shaping && !ctx.style.optimal && !host;
+    let starts = |at: usize| input.spans.binary_search_by_key(&(at as u32), |s| s.start).is_ok();
     // Unicode divides Korean between any two syllables.
     let whole = super::cjk::keeps_words(ctx.style);
     let mut breaks = segmentation.lang.line_breaks(&text)?.into_iter().peekable();
@@ -82,6 +84,15 @@ pub(super) fn units(
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
             // 1.x takes either side of a dash in text without a style.
             && (host || !super::dash::protected(&input.units, b))
+            // A formula stays with the word that it touches.
+            && (space || !super::dash::formula(&input.units, b))
+            // No line of formatted text ends before a dash.
+            && !(first_fit && super::dash::opens(&input.units, b))
+            // Nor after one that another style begins or ends with.
+            && !(first_fit
+                && !ctx.style.dashes
+                && matches!(input.units[b - 1], 0x2013 | 0x2014)
+                && [b - 1, b].iter().any(|&at| starts(at)))
             && !input.leads_after_box(b)
             && (host
                 || ctx.style.dashes
@@ -533,6 +544,7 @@ pub(super) fn set(
     let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style) || whole;
     // The hyphen or dash inside a word is such a cut as well, except in
     // text of one style without a language, set part by part.
+    let first_fit = ctx.style.text.host_shaping && !ctx.style.optimal && !super::plain_greedy(ctx.text, ctx.style);
     let shaped = !ctx.style.optimal
         && !ctx.style.writing.vertical()
         && !(ctx.style.text.shaping_language().is_empty() && super::plain_words(ctx.text, ctx.style));
@@ -624,6 +636,10 @@ pub(super) fn set(
         let mut sum = adjustment + carried + lead.as_ref().map_or(0., |p| p.width);
         let mut last = None;
         let mut fallback = None;
+        // The last break that adds no hyphen, and the last syllable of a word
+        // that another run touches: 1.x sends such a group down as a whole.
+        let mut bare = None;
+        let mut within = None;
         let mut room = width - sum;
         let mut prefix = start;
         let mut before = sum;
@@ -643,6 +659,17 @@ pub(super) fn set(
                 && (whole || ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok())
                 && tokens[z - 1].piece.joins(&item.piece, ctx.input)
                 && (whole || !ctx.input.inside_address(at));
+            if first_fit
+                && z > start
+                && !item.piece.space
+                && !tokens[z - 1].piece.space
+                && !tokens[z - 1].piece.joins(&item.piece, ctx.input)
+            {
+                let syllable = last.filter(|l| l.1).or(fallback);
+                within = syllable.or(within);
+                last = last.filter(|l| !l.1).or(bare);
+                fallback = None;
+            }
             let next = if z > start
                 && let Some(join) = ctx.input.code_join(at)
             {
@@ -701,13 +728,16 @@ pub(super) fn set(
                     fallback = Some((z, true, false));
                 } else {
                     last = Some((z, hyphen, dictionary));
+                    if !hyphen {
+                        bare = last;
+                    }
                 }
             }
         }
         let mut division = None;
         let mut divided = false;
         let used_fallback = last.is_none() && fallback.is_some();
-        let last = last.or(fallback);
+        let last = last.or(fallback).or(within);
         pieces.clear();
         let mut dictionary = false;
         let mut hyphen = false;

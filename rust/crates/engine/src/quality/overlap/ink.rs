@@ -1,6 +1,6 @@
 //! What a frame of a composed page paints, as boxes on its sheet.
 use crate::{
-    Color, Document, Page, PlacedLine, Point, Rect, Transform,
+    Color, Document, Page, PlacedLine, Point, Rect, Snapshot, Transform,
     vdt::{BoxPaint, ComposedFrame, HeadingContent, HeadingElement, Image, LineRole, Object},
 };
 use std::sync::Arc;
@@ -135,9 +135,10 @@ pub(super) fn lettering(line: &PlacedLine) -> Option<Rect> {
 /// The ink of a frame, in paint order. As in 1.x, a check between frames
 /// reads a title with a design as the lines of its text, which are what
 /// moves with the frame.
-pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Transform, designs: bool) -> Vec<Ink> {
-    let mut pen = Pen { doc, frame, to, out: vec![] };
+pub(super) fn frame(view: &Snapshot, page: &Page, frame: &ComposedFrame, to: Transform, designs: bool) -> Vec<Ink> {
+    let mut pen = Pen { doc: view.document(), frame, to, out: vec![] };
     let map = frame.content_transform;
+    let mirrored = page.flow_axes(&view.styles().page).0[0] < 0.;
     if let Some(panel) = &frame.panel {
         for s in panel.surfaces.iter() {
             pen.paint(s.bounds, frame.transform, &s.paint);
@@ -190,7 +191,12 @@ pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Tran
                 LineRole::Caption | LineRole::ResourceNote => Kind::Fixed,
                 _ => Kind::Line,
             };
-            let r = l.advance_bounds();
+            // The check of 1.x reads a line from the start of its measure,
+            // however it is aligned there.
+            let mut r = l.bounds;
+            if mirrored && (l.line.rtl || l.role == LineRole::Body) {
+                r.x += l.line.measure - l.line.natural;
+            }
             if !l.text().trim().is_empty() && r.width > 0. && r.height > 0. {
                 pen.add(r, map, kind, l.text(), true);
             }

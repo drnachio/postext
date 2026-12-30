@@ -189,7 +189,7 @@ impl<'a> Marks<'a> {
         if let Some(text) = self.text {
             let unit = |byte: usize| self.plain(self.line.text[..byte].utf16_len());
             let range = unit(runs[0].text.start)..unit(runs[runs.len() - 1].text.end);
-            segment::passages(&mut out, text, range, true, style);
+            segment::passages(&mut out, text, (range.clone(), range.end), true, style);
             // The style of its letters is told by their faces.
             out.0.shift_remove("charStyle");
         }

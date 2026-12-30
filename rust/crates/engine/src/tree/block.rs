@@ -114,7 +114,10 @@ impl Names {
             if let Some(g) = &f.generated {
                 let count = match g.kind {
                     // They stand beside the block that makes them.
-                    GeneratedKind::CitationNote(_) | GeneratedKind::Definition(_) => continue,
+                    GeneratedKind::CitationNote(_)
+                    | GeneratedKind::Definition(_)
+                    | GeneratedKind::BibliographyHeading
+                    | GeneratedKind::BibliographyEntry(_) => continue,
                     GeneratedKind::Exercise(_) => (g.ordinal & ORDINAL) + 1,
                     _ => g.ordinal,
                 };
@@ -202,7 +205,11 @@ impl Names {
 
     fn content(&self, book: &Snapshot, f: &Fragment) -> usize {
         let own = f.generated.as_ref().map_or(usize::from(drawn(book, f)), |g| match g.kind {
-            GeneratedKind::CitationNote(_) | GeneratedKind::Definition(_) => 0,
+            // The number of the place already counts the rows of a list of works.
+            GeneratedKind::CitationNote(_)
+            | GeneratedKind::Definition(_)
+            | GeneratedKind::BibliographyHeading
+            | GeneratedKind::BibliographyEntry(_) => 0,
             GeneratedKind::Exercise(_) => (g.ordinal & ORDINAL) + 1,
             _ => g.ordinal,
         });
@@ -567,6 +574,15 @@ pub(super) fn write(
             if counter {
                 map.clear();
             }
+            // A made row that goes on in the next column ends with the place
+            // of its last character here.
+            if f.generated.is_some() && !f.last {
+                let last = out.0.get("lines").and_then(Value::as_array).and_then(|lines| lines.last());
+                let ends = last.and_then(|l| Some((l.get("plainEnd")?.as_u64()?, l.get("sourceEnd").cloned())));
+                if let Some((at, own)) = ends {
+                    out.some("sourceEnd", map.get(at as usize).map(|&place| Value::from(place)).or(own));
+                }
+            }
             out.set("sourceMap", Value::places(map)).set("plainPrefixLen", prefix);
         }
     }
@@ -574,7 +590,7 @@ pub(super) fn write(
         initial(&mut out, sheet, f, cap, text);
     }
     named(&mut out, sheet, f, names);
-    before(&mut out, book, f, frame.is_some());
+    before(&mut out, book, f, frame.is_some() || f.parent.is_some());
     if let Some(GeneratedKind::Index(entry)) = f.generated.as_ref().map(|g| &g.kind) {
         out.some("indexLevel", entry.terms.last().map(|t| t.level));
     }
@@ -1132,7 +1148,7 @@ fn style_rtl(line: &crate::Line) -> bool {
 }
 
 /// The space and the page break that the author writes before a block.
-fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
+fn before(out: &mut Record, book: &Snapshot, f: &Fragment, each: bool) {
     // Of the rows that a block makes, the first one.
     let made = f.generated.as_ref().is_some_and(|g| {
         let list = matches!(
@@ -1158,8 +1174,8 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
         let rows = book.locations(f.block).iter().filter_map(|l| part(&book.page(l.page)?.fragments[l.fragment]));
         out.flag("pageBreakBefore", rows.into_iter().any(|n| n < own));
     }
-    // In the frames of a page each part of a paragraph says it.
-    if f.first_line > 0 && !framed || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
+    // In the frames of a page and in a box each part of a paragraph says it.
+    if f.first_line > 0 && !each || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
         return;
     }
     let mut lines = 0.;
@@ -1171,7 +1187,8 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
     };
     let set = |index| match book.block(BlockId { index, ..f.block }).map(|b| &b.kind) {
         Some(BlockKind::Directive(n)) => {
-            !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering") && !bare(index, n)
+            let none = ["pagebreak", "columnbreak", "space", "numbering", "terms", "references"];
+            !none.contains(&n.as_ref()) && !bare(index, n)
         }
         Some(BlockKind::Begin(_) | BlockKind::End(_)) | None => false,
         Some(_) => true,
@@ -1189,7 +1206,7 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment, framed: bool) {
                 broken = true;
             }
             BlockKind::Directive(name) if name.as_ref() == "columnbreak" => broken = true,
-            BlockKind::Directive(name) if name.as_ref() == "numbering" => (),
+            BlockKind::Directive(name) if matches!(name.as_ref(), "numbering" | "terms" | "references") => (),
             BlockKind::Begin(name) | BlockKind::End(name) if name.as_ref() != "part" => (),
             BlockKind::Directive(name) if bare(index, name) => (),
             _ => break,

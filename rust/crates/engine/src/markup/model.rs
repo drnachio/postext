@@ -184,6 +184,16 @@ impl Span {
                 || matches!(self.role, Inline::Math(_)))
     }
 
+    /// Whether the text is raised, `sup`, or lowered, `sub`. The base of a
+    /// reading keeps it apart from its role.
+    pub(crate) fn script(&self) -> Option<&str> {
+        match &self.role {
+            Inline::Mark(name) if matches!(&**name, "sup" | "sub") => Some(name),
+            Inline::Ruby(..) => self.attrs.get(crate::style::annotations::SCRIPT).map(String::as_str),
+            _ => None,
+        }
+    }
+
     /// Hyperlink on text, code, a label, a swatch or an annotated base. The returned
     /// value is authored data. A consumer must resolve internal targets
     /// and validate external destinations before activating them.

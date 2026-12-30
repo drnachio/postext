@@ -7,11 +7,14 @@ impl Flow {
     pub(super) fn close_level(&self, plan: &Geometry<'_>, e: &Edges, key: (usize, usize), out: &mut Pagination) {
         let grid = plan.styles.body.text.leading;
         let short = self.cutting.short;
-        let depth = ((e.low() - 0.02) / grid).ceil() * grid;
+        let depth = ((e.low() - 0.02) / grid).ceil().max(0.) * grid;
         let height = plan.styles.page.writing.depth(plan.styles.page.content_area(key.0));
-        if depth > 0. && (self.live.crowded() || depth < height - 0.01) {
+        // A page with nothing but hidden titles closes at its head.
+        if (depth > 0. || e.filled.contains(&true)) && (self.live.crowded() || depth < height - 0.01) {
             let natural = e.low();
-            let cut = Cut { depth, natural, after_layout: true, closing: true, for_box: false, exit: None, short };
+            let opens = self.cutting.opens();
+            let cut =
+                Cut { depth, natural, after_layout: true, closing: true, for_box: false, exit: None, short, opens };
             out.caps.insert(key, cut);
         }
     }

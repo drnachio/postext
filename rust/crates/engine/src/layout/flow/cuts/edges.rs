@@ -37,7 +37,10 @@ fn ink(out: &Pagination, item: &Item, s: &Slice) -> f64 {
     match &item.content {
         Content::Inset(frame) => out.stream(s).map_or_else(|| frame.depth(s.lines.clone()), |span| frame.depth(*span)),
         Content::Text { paragraph, .. } if item.style.band.is_none() => {
-            paragraph.lines.get(s.lines.clone()).map_or(s.depth, |v| v.iter().map(|l| l.height).sum())
+            // Broken for a narrower column it can have more lines than here.
+            let last = paragraph.lines.last().map_or(s.depth, |l| l.height);
+            let line = |i: usize| paragraph.lines.get(i).map_or(last, |l| l.height);
+            s.lines.clone().map(line).sum::<f64>().min(s.depth)
         }
         _ => s.depth.min(item.height()),
     }
@@ -90,6 +93,12 @@ impl Flow {
         added
     }
 
+    /// Where the lines of a cut are counted from. Lines of another leading
+    /// than the text count from the title that opened the page.
+    pub(super) fn counted(&self, e: &Edges, pitch: f64, grid: f64) -> f64 {
+        if self.opener_above && (pitch - grid).abs() > 0.01 { 0. } else { e.top() }
+    }
+
     /// The least lines that hold what the columns hold, shared out evenly.
     /// Columns of different widths count by area.
     pub(super) fn level_lines(&self, plan: &Geometry<'_>, e: &Edges, feet: bool, pitch: f64) -> usize {
@@ -114,6 +123,7 @@ impl Flow {
         };
         let heads = (0..e.tops.len()).filter(|&c| !e.filled[c] && e.tops[c] > top).map(|c| e.tops[c] - top);
         let head = heads.fold(0., f64::max);
-        ((mean.max(head) - 0.01) / pitch).ceil().max(1.) as usize
+        let above = top - self.counted(e, pitch, plan.styles.body.text.leading);
+        ((above + mean.max(head) - 0.01) / pitch).ceil().max(1.) as usize
     }
 }

@@ -2,6 +2,7 @@
 use super::super::{BOX_EPS, Driver, Pagination};
 use crate::layout::flow::BTreeMap;
 use std::{
+    collections::BTreeSet,
     ops::{Range, RangeInclusive},
     sync::Arc,
 };
@@ -62,6 +63,15 @@ impl Gap {
 
 pub(super) type Shape = BTreeMap<(usize, usize, usize), Vec<(usize, bool)>>;
 
+/// The last page before the text that follows a segment.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) enum Last {
+    /// The segment ends its chapter.
+    Closing(usize),
+    /// The chapter goes on after it, blank pages included.
+    Before(usize),
+}
+
 /// Pages between two forced breaks. No line moves across either.
 #[derive(Clone, Debug)]
 #[cfg_attr(test, derive(PartialEq))]
@@ -69,6 +79,8 @@ pub(in super::super) struct Segment {
     pub pages: RangeInclusive<usize>,
     /// The last page with text. Only objects that wait stand after it.
     pub text: usize,
+    /// Where the pages up to the next text end.
+    pub last: Option<Last>,
     pub gaps: Arc<Vec<Gap>>,
     pub shape: Arc<Shape>,
     pub rounds: usize,
@@ -105,9 +117,21 @@ impl Segment {
     pub fn empty(&self) -> usize {
         self.gaps.iter().map(|g| g.lines).sum()
     }
+    /// The objects on the pages of the text.
+    pub fn objects(&self) -> BTreeSet<usize> {
+        let places = self.shape.iter().filter(|((page, band, _), _)| *page <= self.text && *band == usize::MAX);
+        places.flat_map(|(_, blocks)| blocks.iter().map(|b| b.0)).collect()
+    }
     /// Whether both hold the same pages of text, with no more pages after them.
     pub fn stands(&self, next: &Self) -> bool {
-        self.pages.start() == next.pages.start() && self.text == next.text && next.pages.end() <= self.pages.end()
+        self.pages.start() == next.pages.start()
+            && self.text == next.text
+            && next.pages.end() <= self.pages.end()
+            // A chapter is balanced like a document of its own.
+            && match (self.last, next.last) {
+                (Some(Last::Closing(own)), Some(Last::Closing(next))) => next <= own,
+                (own, next) => own == next,
+            }
     }
     pub fn box_room(&self) -> f64 {
         let rooms = self.gaps.iter().flat_map(|g| &g.candidates);

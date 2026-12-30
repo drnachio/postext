@@ -893,6 +893,20 @@ pub struct Fragment {
 }
 
 impl Fragment {
+    /// The depth of an upright figure or table with its caption and its note,
+    /// without the room that the flow leaves after it.
+    pub(crate) fn drawn_depth(&self) -> f64 {
+        let body = match self.object.as_deref() {
+            Some(Object::Image(i)) => Some(i.bounds),
+            Some(Object::Table(t)) => Some(t.bounds),
+            Some(Object::Vector { bounds, .. }) => Some(*bounds),
+            _ => None,
+        };
+        let bar = self.caption_background.as_deref().map(|c| c.0);
+        let ends = body.into_iter().chain(bar).chain(self.lines.iter().map(|l| l.bounds)).map(|r| r.bottom());
+        ends.reduce(f64::max).map_or(self.bounds.height, |end| end - self.bounds.y)
+    }
+
     /// Inline source of a caption, note or rich table cell. The first
     /// code unit is local to that resource field, never to the paragraph
     /// that introduced the object. Plain cells use [Cell::content].

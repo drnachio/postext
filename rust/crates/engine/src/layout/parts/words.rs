@@ -68,7 +68,7 @@ pub(crate) fn opening_words(
             words.push_str(&own.unwrap_or_else(|| match name.strip_prefix("attr.") {
                 Some(key) => b.attrs.get(key).map_or(String::new(), |s| s.replace("\\n", " ")),
                 None => {
-                    let total = PageTotals::new(styles, 0);
+                    let total = PageTotals::new(styles, Default::default());
                     running_text(&format!("{{{name}}}"), "", &total, &front, &RunningChapter::default(), Some(&part))
                 }
             }));

@@ -8,7 +8,8 @@ NATIVE and BEFORE are builds of the example `document_tree`. The trees of 1.x
 in WORK are used again. With BEFORE the command fails when a chapter that was
 equal to 1.x with it is not equal any more. The variables are those of
 `openers/faces.mjs`. LANGUAGES names the editions to read, all of them if it
-is not set, and JOBS the processes to use.
+is not set, and JOBS the processes to use. WORK keeps the parts that its first
+run made, whatever JOBS is later, and all of them are compared.
 """
 import collections, hashlib, json, os, pathlib, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -63,7 +64,8 @@ def verdict(row):
     key, a, b = row
     run = rules()
     a, b = json.loads(a), json.loads(b)
-    assert key == a['key'] == b['key'], (key, a['key'], b['key'])
+    if not key == a['key'] == b['key']:
+        raise ValueError(f"chapter mismatch: {key}, {a['key']}, {b['key']}")
     if a['tree'] is None or b['tree'] is None:
         return key, 'refused' if a['tree'] is b['tree'] else 'different', []
     found, painted = run.differences(a['tree'], b['tree'], key)
@@ -72,8 +74,25 @@ def verdict(row):
     return key, 'different' if painted or not run.same_lines(a['tree'], b['tree']) else 'sameLook', found[:3]
 
 
-def lines(folder, name):
-    for part in range(JOBS):
+def keys(rows):
+    names = [json.loads(row)['key'] for row in rows]
+    if not names or len(set(names)) != len(names):
+        raise ValueError('expected a non-empty list of distinct chapter keys')
+    return names
+
+
+def parts(work):
+    """How many parts WORK has. They hold every chapter, or nothing is compared."""
+    count = len(list(work.glob('in.*.jsonl')))
+    if count:
+        chapters = keys((work / 'all.jsonl').read_text(encoding='utf-8').splitlines())
+        if sorted(keys(lines(work, 'in', count))) != sorted(chapters):
+            sys.exit(f'the parts in {work} do not hold the chapters of its all.jsonl: start with an empty folder')
+    return count
+
+
+def lines(folder, name, count):
+    for part in range(count):
         with open(folder / f'{name}.{part}.jsonl', encoding='utf-8') as file:
             yield from file
 
@@ -81,11 +100,14 @@ def lines(folder, name):
 def run(work, native, before=None):
     work.mkdir(parents=True, exist_ok=True)
     node = lambda *command: subprocess.run(['node', *map(str, command)], check=True, cwd=HERE)
-    if not (work / f'ref.{JOBS - 1}.jsonl').exists():
+    count = parts(work)
+    if not count:
         node('public.mjs', work / 'all.jsonl', *os.environ.get('LANGUAGES', '').split())
         cases = sorted((work / 'all.jsonl').read_text(encoding='utf-8').splitlines(True), key=len, reverse=True)
-        for part in range(JOBS):
-            (work / f'in.{part}.jsonl').write_text(''.join(cases[part::JOBS]), encoding='utf-8')
+        keys(cases)
+        count = min(JOBS, len(cases))
+        for part in range(count):
+            (work / f'in.{part}.jsonl').write_text(''.join(cases[part::count]), encoding='utf-8')
 
     def one(part):
         given = work / f'in.{part}.jsonl'
@@ -101,12 +123,12 @@ def run(work, native, before=None):
                 subprocess.run([program, given, work / f'{name}.{part}.jsonl'], check=True, stdout=subprocess.DEVNULL)
 
     with ThreadPoolExecutor(JOBS) as pool:
-        list(pool.map(one, range(JOBS)))
-    keys = [json.loads(line)['key'] for line in lines(work, 'in')]
+        list(pool.map(one, range(count)))
+    chapters = keys(lines(work, 'in', count))
     seen = {}
     for name in ('new', *(['old'] if before else [])):
         with ProcessPoolExecutor(JOBS) as pool:
-            rows = list(pool.map(verdict, zip(keys, lines(work, 'ref'), lines(work, name), strict=True), chunksize=4))
+            rows = list(pool.map(verdict, zip(chapters, lines(work, 'ref', count), lines(work, name, count), strict=True), chunksize=4))
         seen[name] = {key: (kind, found) for key, kind, found in rows}
         print(name, len(rows), dict(collections.Counter(kind for _, kind, _ in rows)))
     (work / 'report.json').write_text(json.dumps(seen, ensure_ascii=False, indent=1), encoding='utf-8')

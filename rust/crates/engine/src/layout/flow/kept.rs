@@ -268,9 +268,7 @@ impl Pagination {
             fixed: copy!(fixed, from..until),
             parts: copy!(parts, from..until),
             space: floats::Space::default(),
-            spills: Default::default(),
-            rests: Default::default(),
-            reads: Default::default(),
+            titles: floats::stays::Titles::default(),
         })
     }
 

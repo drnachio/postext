@@ -16,6 +16,8 @@ pub(crate) const KAERI: &str = "postext/kunten-kaeri";
 pub(crate) const OKURI: &str = "postext/kunten-okuri";
 pub(crate) const TATE: &str = "postext/kunten-tate";
 
+/// Whether the base of a reading is raised or lowered: `sup` or `sub`.
+pub(crate) const SCRIPT: &str = "postext/script";
 /// A highlight and the style it names.
 pub(crate) const MARK: &str = "postext/mark";
 pub(crate) const MARK_STYLE: &str = "postext/mark-style";

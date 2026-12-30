@@ -308,6 +308,30 @@ fn the_second_vertical_stack_translates_its_alphabetic_axis_without_moving_glyph
 }
 
 #[test]
+fn balancing_the_next_page_cannot_free_space_for_a_note_over_an_earlier_box() {
+    let e = engine();
+    let mut paragraphs = vec!["Shore."; 25];
+    paragraphs[19] = "Shore[^n].";
+    let text = format!(":::callout{{type=card}}\n{}\n\n[^n]: {}\n:::\n", paragraphs.join("\n\n"), "Coast. ".repeat(11));
+    for kind in ["double", "oneAndHalf"] {
+        let mut cfg = style(204);
+        cfg["layout"]["layoutType"] = json!(kind);
+        cfg["calloutStyles"][0]["keepTogether"] = json!(false);
+        let view = e.compose(&book(&text, cfg)).unwrap();
+        assert_eq!(view.page_count(), 2);
+        // The second column has less than one line left under the callout.
+        // Only the following page has room for the pending definition.
+        assert_eq!(view.page(0).unwrap().notes().count(), 0, "{kind}");
+        let last = view.page(1).unwrap();
+        assert_eq!(last.notes().count(), 1, "{kind}");
+        let area = last.note_areas[0].bounds;
+        for f in last.fragments.iter().filter(|f| f.parent.is_some()) {
+            assert!(f.bounds.bottom() <= area.y, "{kind}");
+        }
+    }
+}
+
+#[test]
 fn a_terminal_frame_spends_the_full_depth_on_notes() {
     // At 13 words per line the first note has twelve lines. The second
     // fits in the same frame only when no body row is charged there.

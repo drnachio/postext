@@ -475,6 +475,9 @@ impl<'a> Artist<'a> {
             if let Some(color) = style.background {
                 let beside = style.beside.pixels(em);
                 let (start, end) = (ends(from, true), ends(to, false));
+                // A part of a word with one end of the phrase is closed at both.
+                let word = !self.line.text[runs[first].text.start..runs[last].text.end].contains(char::is_whitespace);
+                let (start, end) = if word { (start || end, start || end) } else { (start, end) };
                 let left = left - if start { beside } else { 0. };
                 let right = right + if end { beside } else { 0. };
                 let top = -(BAND.0 * em + style.above.pixels(em));

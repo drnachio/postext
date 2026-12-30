@@ -4,15 +4,15 @@ count the trees that are equal.
 
     run.py [KIND ...] [--count 100] [--seed 1] [--work DIR] [--out DIR] [--edits N [--wide]]
 
-DIR of `--work` takes the cases and both trees, and that of `--out` one report
-for each kind. NATIVE names the example `document_tree`, and README.md the
-other variables. With `--edits` the native engine edits each case N times
+KIND can also be `small`, the documents of small.py, or a kind of grids.py. DIR of `--work` takes the
+cases and both trees, and that of `--out` one report for each kind. NATIVE
+names the example `document_tree`, and README.md the other variables. With `--edits` the native engine edits each case N times
 instead, and compares the result with a new composition. `--wide` also moves,
 repeats and removes passages and blocks, changes fences and attributes, and
 takes edits back, in every chapter.
 """
 import argparse, collections, json, os, pathlib, re, subprocess, sys, tempfile, time
-import documents
+import documents, grids, small
 
 HERE = pathlib.Path(__file__).resolve().parent
 TREE = HERE.parent / 'tree'
@@ -43,15 +43,57 @@ class First(rules['Report']):
         self.painted |= bool(PAINTED.search(path)) and not RECORDED.search(path) and not small
 
 
+def forgotten(a, b, title):
+    """Take out the running texts of a page that differ because the native
+    engine has TITLE, that of the chapter before, and 1.x has none."""
+    found = False
+    for name in ('header', 'footer'):
+        slots = [(page.get(name) or {}).get('blocks', []) for page in (a, b)]
+        old, new = ([''.join(line['text'] for line in x['lines']) if x['kind'] == 'text' else None for x in s] for s in slots)
+        for at in reversed(range(len(new))):
+            if new[at] is None or new[at] in old or not title or title.casefold() not in new[at].casefold():
+                continue
+            # What is left of the text without the title, such as the folio.
+            rest = next((n for n, text in enumerate(old) if text is not None and text not in new and text.strip() in new[at]), None)
+            del slots[1][at]
+            if rest is not None:
+                del slots[0][rest], old[rest]
+            found = True
+    return found
+
+
 def differences(a, b, key):
     """Each difference, and whether one of them is of something PAINTED."""
     a.pop('blocks', None)
+    for tree in (a, b):
+        # A text of a running head without words has a place in 1.x only.
+        for page in tree['pages']:
+            for slot in filter(None, (page.get('header'), page.get('footer'))):
+                slot['blocks'] = [x for x in slot['blocks'] if x['kind'] != 'text' or any(line['text'] for line in x['lines'])]
+    # Each chapter counts its blocks from the start.
+    own = [[p.pop('chapter', 0) for p in a['pages']], [m.pop('chapter', 0) for m in a.get('partMarks', [])]]
+    for tree in (a, b):
+        for page, chapter in zip(tree['pages'], own[0]):
+            for block in [x for c in page['columns'] for x in c['blocks']] + page.get('floats', []):
+                if 'contentIndex' in block:
+                    block['contentIndex'] += 1000000 * chapter
+        for mark, chapter in zip(tree.get('partMarks', []), own[1]):
+            mark['afterContentIndex'] += 1000000 * chapter
+    kept, title = [], None
+    for n, (p, q) in enumerate(zip(a['pages'], b['pages'])):
+        if p.pop('untitled', False) and forgotten(p, q, title):
+            kept.append(n)
+        for block in [x for c in q['columns'] for x in c['blocks']] + q.get('floats', []):
+            if block.get('headingLevel') == 1:
+                title = ' '.join(' '.join(line['text'] for line in block['lines']).split())
     report = First()
     rules['names'].clear()
     a = rules['settle'](a)
     rules['names'].clear()
     report.walk(a, rules['settle'](b), '', key)
-    return report.found, report.painted
+    if kept and not report.found:
+        report.add('.pages[].header a chapter without a title of its own (decision 481)', '', f'pages {kept}', 'the title before', key)
+    return report.found, report.painted or bool(kept)
 
 
 def lines(tree):
@@ -134,6 +176,13 @@ def compare(kind, cases, reference, native):
     return {**counts, 'groups': sorted(groups.values(), key=lambda g: (-g['count'], g['first']))}
 
 
+def made(kind, seed, n):
+    """A document of one kind of documents.py, small.py or grids.py."""
+    if kind == 'small':
+        return small.case(seed, n)
+    return (grids if kind in grids.KINDS else documents).case(kind, seed, n)
+
+
 def edited(kind, cases, folder, count, wide):
     given, out = folder / f'{kind}.jsonl', folder / f'{kind}.edits'
     done = subprocess.run([NATIVE, given, out], capture_output=True, text=True,
@@ -158,14 +207,14 @@ def main():
     ask.add_argument('--edits', type=int)
     ask.add_argument('--wide', action='store_true')
     asked = ask.parse_args()
-    unknown = set(asked.kinds) - set(documents.KINDS)
+    unknown = set(asked.kinds) - {*documents.KINDS, 'small', *grids.KINDS}
     if unknown:
         sys.exit(f'no such kind: {", ".join(sorted(unknown))}')
     work = (asked.work or pathlib.Path(tempfile.mkdtemp())).resolve()
     for folder in filter(None, (work, asked.out)):
         folder.mkdir(parents=True, exist_ok=True)
     for kind in asked.kinds or documents.KINDS:
-        cases = [json.dumps(documents.case(kind, asked.seed, n), ensure_ascii=False) + '\n' for n in range(asked.count)]
+        cases = [json.dumps(made(kind, asked.seed, n), ensure_ascii=False) + '\n' for n in range(asked.count)]
         (work / f'{kind}.jsonl').write_text(''.join(cases), encoding='utf-8')
         if asked.edits:
             report = edited(kind, cases, work, asked.edits, asked.wide)

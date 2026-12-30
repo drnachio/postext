@@ -250,6 +250,16 @@ fn compare(cases: &[Value]) -> Vec<String> {
                     }
                     continue;
                 }
+                // What is wrong in 1.x is written with the case, and so is what
+                // is right. The two have to differ.
+                if let Some(fault) = case["fault"].as_str() {
+                    if found.is_none() {
+                        failed.push(format!("{} is as in 1.x: {fault}", case["key"]));
+                    }
+                    let own = differs("", &case["own"], &placed);
+                    failed.extend(own.map(|d| format!("{} {d}, and not as stored", case["key"])));
+                    continue;
+                }
                 failed.extend(found.map(|d| format!("{} {d}", case["key"])))
             }
             Err(e) => failed.push(format!("{} {e}", case["key"])),

@@ -87,6 +87,20 @@ pub(super) fn protected(text: &[u16], at: usize) -> bool {
         || (text[at - 1] == 0x2013 && sides(text, at).is_some_and(|(a, b)| number(a) && number(b)))
 }
 
+/// Whether a formula and a word that is not of cells meet at `at`.
+pub(super) fn formula(text: &[u16], at: usize) -> bool {
+    let word = |c: char| !c.is_whitespace() && !postext_measure::cjk::classes::is_cjk_code_point(c.into(), false);
+    let next = char::decode_utf16(text[at..].iter().copied()).next().and_then(|c| c.ok());
+    let (before, after) = (last(&text[..at]), next);
+    (before == Some('\u{fffc}') || after == Some('\u{fffc}')) && before.is_some_and(word) && after.is_some_and(word)
+}
+
+/// Whether a dash begins at `at`, right after a word that is not of cells.
+pub(super) fn opens(text: &[u16], at: usize) -> bool {
+    let word = |c: char| !c.is_whitespace() && !postext_measure::cjk::classes::is_cjk_code_point(c.into(), false);
+    matches!(text.get(at), Some(0x2013 | 0x2014)) && last(&text[..at]).is_some_and(word)
+}
+
 /// Unicode also divides a word after a hyphen beside a sign, as in `->` or
 /// `-x`, and after `!`, `?`, `|` or an ellipsis. The words of an alphabet
 /// stay whole there.

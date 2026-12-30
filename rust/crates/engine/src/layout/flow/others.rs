@@ -1,7 +1,7 @@
 //! Objects of a page whose text columns differ in width. Text takes the
 //! measure of its column line by line (`turns`). An object is measured for
 //! each width, and the column that receives it says which one stands.
-use super::{Content, Control, Item, Plan, floats, turns};
+use super::{Content, Control, Item, Plan, Settled, floats, turns};
 use crate::{
     BlockId, Composer, Result, Statistics,
     layout::{Run, Working, measure as measuring},
@@ -14,7 +14,8 @@ use std::{
     sync::Arc,
 };
 
-/// The main column, when the columns of the page differ and all take text.
+/// The wide column, when the columns of the page differ and all take text. A
+/// side column can be wider than the main one.
 pub(super) fn main_column(styles: &crate::Styles) -> Option<Vec<bool>> {
     let page = &styles.page;
     if page.side.is_none() || !page.side_text {
@@ -24,8 +25,7 @@ pub(super) fn main_column(styles: &crate::Styles) -> Option<Vec<bool>> {
     let widths = frames.iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
     let least = widths.iter().copied().fold(f64::INFINITY, f64::min);
     let wide = widths.iter().map(|w| w - least > 0.5).collect::<Vec<_>>();
-    // Without a wide main column the first measurement already fits.
-    wide.first().copied().filter(|&w| w).map(|_| wide)
+    wide.contains(&true).then_some(wide)
 }
 
 /// The measure of a part page that text goes on in, when no break follows it
@@ -57,6 +57,12 @@ fn written(styles: &crate::Styles, items: &[Item]) -> Option<f64> {
 /// The measure of the part pages that paragraphs and notes stand in.
 pub(super) fn taken(styles: &crate::Styles, items: &[Item]) -> Option<f64> {
     parted(styles, items).or_else(|| written(styles, items))
+}
+
+/// The sheet of the part pages with a measure of their own.
+pub(super) fn sheet<'a>(styles: &crate::Styles, items: &'a [Item]) -> Option<&'a crate::PageStyle> {
+    let sheet = items.iter().find_map(opens)?;
+    differing(styles, sheet).map(|_| sheet.as_ref())
 }
 
 /// The measure of a sheet, unless every column has it.
@@ -209,6 +215,22 @@ fn loosen(work: &Working<'_>, run: &mut Run) {
     }
 }
 
+/// The rest of a stanza from right to left keeps its lines, although they
+/// pass the side of a narrower column. These are the stanzas with a line that
+/// leaves the sheet there.
+pub(super) fn off_sheet(set: &Settled) -> impl Iterator<Item = BlockId> + '_ {
+    let rests = set.placed.slices.iter().filter(|s| !s.floating && s.lines.start > 0);
+    rests.filter_map(|s| {
+        let item = set.placed.shown(&set.items, s);
+        let (Some(measure), Content::Text { paragraph, .. }) = (item.style.poem, &item.content) else { return None };
+        let page = set.placed.parts.get(&s.page).map_or(&set.styles.page, |(_, sheet)| sheet);
+        let frame = *page.slots(s.page, set.styles.body.rtl).get(s.column)?;
+        let start = frame.right() - measure;
+        let leaves = |l: &Arc<crate::Line>| start + l.offset < page.trim_offset() - 0.5;
+        (!page.writing.vertical() && paragraph.lines[s.lines.clone()].iter().any(leaves)).then_some(item.id)
+    })
+}
+
 type Name = (BlockId, Option<Arc<str>>, usize);
 type Seen = BTreeMap<(BlockId, Option<Arc<str>>), usize>;
 
@@ -276,6 +298,15 @@ impl Others {
             }
         }
         Self { wide: columns, part: Cell::new(None), items: list, parted, inside }
+    }
+
+    /// The columns break these stanzas again, as they do a paragraph.
+    pub fn turn_poems(&mut self, items: &mut [Item], turned: &BTreeSet<BlockId>) {
+        for (i, item) in items.iter_mut().enumerate().filter(|(_, item)| turned.contains(&item.id)) {
+            Arc::make_mut(&mut item.style).poem = None;
+            self.items.remove(&i);
+            self.parted.remove(&i);
+        }
     }
 
     /// The item at the measure of a column of a page, unless that is its
