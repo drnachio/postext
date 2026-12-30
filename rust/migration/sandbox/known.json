@@ -1,0 +1,8 @@
+{
+  "differences": [
+    {"builds": "*", "fields": ["iterationCount"], "why": "How many passes 1.x took. The native engine says 1, and no reader shows it."}
+  ],
+  "fallbacks": [
+    {"builds": "made-no-file.en/*", "reason": "^fonts: ", "why": "Only the canvas can measure a family without a file."}
+  ]
+}

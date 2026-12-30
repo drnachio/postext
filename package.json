@@ -12,7 +12,8 @@
     "test:changed": "TURBO_SCM_BASE=HEAD turbo run test --affected",
     "test:affected": "turbo run test --affected",
     "publish-postext": "pnpm --filter postext publish --access public",
-    "cookbook": "pnpm --dir apps/web run cookbook"
+    "cookbook": "pnpm --dir apps/web run cookbook",
+    "sandbox:engine": "node rust/migration/sandbox/run.mjs"
   },
   "devDependencies": {
     "turbo": "2.11.14"
