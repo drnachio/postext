@@ -19,6 +19,9 @@ export interface OpenOptions {
   locale?: string;
   config?: object;
   strictFonts?: boolean;
+  /** Add bundled families not registered by the caller when opening this
+   *  document. Check capabilities().bundledFallbacks. */
+  bundledFallbacks?: boolean;
   /** Preserve typed spaces and empty paragraphs in an editing view. */
   editing?: boolean;
   /** Prefer the requested slant, then use the nearest weight (default) or CSS weight order. */

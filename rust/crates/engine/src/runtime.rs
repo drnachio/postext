@@ -198,6 +198,12 @@ impl Engine {
     pub fn set_font_fallback(&mut self, policy: crate::FontFallback) {
         self.fonts.set_fallback(policy);
     }
+    /// Add families missing from the host's collection for future
+    /// sessions. A host-provided family stays together even if one of
+    /// the fallback faces has a closer weight.
+    pub fn add_font_fallbacks(&mut self, fonts: &FontLibrary) {
+        self.fonts.add_fallbacks(fonts);
+    }
     /// Add a reusable face.
     pub fn register_font(
         &mut self,

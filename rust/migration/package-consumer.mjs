@@ -109,18 +109,21 @@ if (!isMainThread) {
     await assert.rejects(api.useEngine('native', { sessionWasm, packagedId: 'stale' }), /stale/);
     assert.deepEqual(await api.useEngine('native', { sessionWasm, packagedId: packagedLayoutId }), { engine: 'native' });
     if (process.argv[2]) {
-      const family = 'Offline test face';
-      const settings = { bodyText: { fontFamily: family } };
-      const paragraph = { markdown: 'The quick brown fox jumps over the lazy dog.' };
-      const fallback = await api.build(paragraph, settings, { cacheKey: 'face', ...options });
-      assert.ok(stats.at(-1).missingFonts?.includes(family));
-      const buffer = Uint8Array.from(readFileSync(process.argv[2])).buffer;
-      await api.registerFonts([{ family, weight: '400', style: 'normal', buffer }]);
-      const loaded = await api.build(paragraph, settings, { cacheKey: 'face', ...options });
-      assert.ok(!stats.at(-1).missingFonts?.includes(family));
-      assert.notDeepEqual(lines(loaded), lines(fallback));
-      await api.unregisterFonts([family]);
-      assert.deepEqual(lines(await api.build(paragraph, settings, { cacheKey: 'face', ...options })), lines(fallback));
+      // Register Open Sans under both an unknown and an embedded family.
+      for (const family of ['Offline test face', 'EB Garamond']) {
+        const isBundled = family === 'EB Garamond';
+        const settings = { bodyText: { fontFamily: family } };
+        const paragraph = { markdown: 'The quick brown fox jumps over the lazy dog.' };
+        const fallback = await api.build(paragraph, settings, { cacheKey: 'face', ...options });
+        assert.equal(!!stats.at(-1).missingFonts?.includes(family), !isBundled);
+        const buffer = Uint8Array.from(readFileSync(process.argv[2])).buffer;
+        await api.registerFonts([{ family, weight: '400', style: 'normal', buffer }]);
+        const loaded = await api.build(paragraph, settings, { cacheKey: 'face', ...options });
+        assert.ok(!stats.at(-1).missingFonts?.includes(family));
+        assert.notDeepEqual(lines(loaded), lines(fallback));
+        await api.unregisterFonts([family]);
+        assert.deepEqual(lines(await api.build(paragraph, settings, { cacheKey: 'face', ...options })), lines(fallback));
+      }
     }
     // Bad modules must fail explicitly. The worker must settle the request
     // and still serve the next build from the previous engine.

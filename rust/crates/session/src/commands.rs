@@ -199,6 +199,14 @@ impl Host {
 
     fn admit(&mut self, command: &Value, document: Document, import: Option<Value>) -> Result<Reply> {
         let mut engine = self.engine.clone();
+        // Keep host registrations and their stable IDs on the host. A
+        // document gets only the bundled families missing from that set.
+        if flag(command, "bundledFallbacks", false)? {
+            #[cfg(feature = "bundled-fonts")]
+            engine.add_font_fallbacks(&postext_engine::FontLibrary::bundled()?);
+            #[cfg(not(feature = "bundled-fonts"))]
+            return Err(Error::Unsupported("this build has no bundled fonts".into()));
+        }
         let policy = engine.options_mut();
         policy.max_pages = integer(command, "maxPages", policy.max_pages)?;
         policy.max_passes = integer(command, "maxPasses", policy.max_passes)?;
@@ -295,6 +303,7 @@ impl Host {
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
                 "formats":formats.0,"manuscriptFormats":formats.1,
+                "bundledFallbacks":cfg!(feature="bundled-fonts"),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER});
             for name in FEATURES {

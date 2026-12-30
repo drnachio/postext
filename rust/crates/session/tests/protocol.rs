@@ -1043,6 +1043,32 @@ fn opening_references_real_lines_and_preview_is_independent() {
     assert_eq!(changed["initial"]["source"]["end"]["utf8"], start + 1);
 }
 
+#[cfg(feature = "bundled-fonts")]
+#[test]
+fn the_host_owns_a_registered_family_across_opens() {
+    let mut h = Host::default();
+    let open = json!({"op":"open","bundledFallbacks":true,"fontMatching":"css"});
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["bundledFallbacks"], true);
+    json(&mut h, open.clone(), b"Title.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let fonts = json(&mut h, json!({"op":"fonts"}), &[]);
+    assert!(fonts.as_array().unwrap().iter().filter(|f| f["family"] == "EB Garamond").count() > 1);
+    json(&mut h, json!({"op":"closeDocument"}), &[]);
+    let family = "eb garamond";
+    assert_eq!(json(&mut h, json!({"op":"font","family":family}), ROMAN), 0);
+    json(&mut h, open, b"Title.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let fonts = json(&mut h, json!({"op":"fonts"}), &[]);
+    let all = fonts.as_array().unwrap();
+    assert_eq!(all[0]["family"], family);
+    assert!(!all.iter().any(|f| f["family"] == "EB Garamond"));
+    assert!(all.iter().any(|f| f["family"] == "Open Sans"));
+    json(&mut h, json!({"op":"closeDocument"}), &[]);
+    json(&mut h, json!({"op":"open"}), b"Title.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    assert_eq!(json(&mut h, json!({"op":"fonts"}), &[]).as_array().unwrap().len(), 1);
+}
+
 #[test]
 fn open_selects_fallback_without_losing_font_registrations() {
     for mode in [None, Some("registered"), Some("declared")] {

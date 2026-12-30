@@ -3,6 +3,9 @@ import { buildDocument, caretRect, createLayoutAhead, createMeasurementCache, ty
 import { createSelection } from '../select.js';
 import { DEFAULT_LABELS } from '../labels.js';
 import type { ViewerState } from '../state.js';
+import { sevenPixelCells } from './fixtures/caretFont.js';
+
+sevenPixelCells(350);
 
 // #1858: a chapter title set in an opener band, its heading written
 // `text + ' {attrs}'`. A person types spaces, then letters, at the end of

@@ -417,6 +417,7 @@ source geometry, including visual reordering.
 | --- | --- |
 | `capabilities` | Version, compiled formats, limits, font and profile features. `build` names the sources and the features that the library was compiled from, in 16 hexadecimal digits: two libraries with the same `build` lay out the same |
 | `font`, `bundledFonts` | Register a font payload and optional family, style, face index, axes and `unicodeRange`: files of one weight and slant that are split by a CSS range are one face, and a character takes the last file given that has it (capability `fontRanges`). Load bundled faces first if enabled |
+| `bundledFallbacks` on open | When the capability of the same name is true, fill missing families with the embedded fonts for this document. Registered families take precedence regardless of case. Closing it retains only the host's registrations. |
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |

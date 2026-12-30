@@ -133,6 +133,7 @@ function manifestOf(content: PostextContent, config: PostextConfig | undefined):
 export class NativeLayout {
   readonly #library: SessionLibrary;
   readonly #defaults: boolean;
+  #registered: readonly FontFaceLike[] = [];
   #faces: readonly FontFaceLike[] = [];
   #session: NativeSession;
   #reflow: NativeBuild['reflow'];
@@ -150,7 +151,6 @@ export class NativeLayout {
     this.#library = library;
     this.#defaults = options.bundledFonts === true;
     this.#session = library.session();
-    if (this.#defaults) this.#session.bundledFonts();
   }
 
   /** The session, for what a build does not give: caret geometry, exports. */
@@ -162,15 +162,14 @@ export class NativeLayout {
   registerFont(bytes: Uint8Array, face: FontOptions, weight = String(face.weight ?? 400)): void {
     this.#leave();
     this.#session.registerFont(bytes, face);
-    if (face.family) this.#faces = [...this.#faces, { family: face.family, weight, style: face.italic ? 'italic' : 'normal', status: 'loaded' }];
+    if (face.family) this.#registered = [...this.#registered, { family: face.family, weight, style: face.italic ? 'italic' : 'normal', status: 'loaded' }];
   }
 
   /** Forget every face. */
   clearFonts(): void {
     this.close();
-    this.#faces = [];
+    this.#registered = this.#faces = [];
     this.#session = this.#library.session();
-    if (this.#defaults) this.#session.bundledFonts();
   }
 
   /** Lay `content` out. Throws a `SessionError` for a document or font
@@ -192,6 +191,7 @@ export class NativeLayout {
     if (reflow === undefined) {
       this.#open(content, config, book);
       this.#session.compose();
+      this.#faces = this.#registered;
       if (this.#defaults) {
         // Include the defaults actually built into the module. Preserve
         // CSS weight ranges provided for the host's variable faces.
@@ -308,6 +308,9 @@ export class NativeLayout {
   }
 
   #open(content: PostextContent, config: PostextConfig | undefined, book: string | undefined): void {
+    if (this.#defaults && !layoutAbilities(this.#library, this.#session).bundledFallbacks) {
+      throw new Error('the module does not support bundled font fallbacks');
+    }
     if (content.editing && !layoutAbilities(this.#library, this.#session).editingLayout) {
       throw new Error('the module does not support the editing layout');
     }
@@ -319,7 +322,8 @@ export class NativeLayout {
         [CHAPTER, encoder.encode(content.markdown)],
         ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
       ],
-      { fontMatching: 'css', ...(content.editing ? { editing: true } : {}),
+      { fontMatching: 'css', ...(this.#defaults ? { bundledFallbacks: true } : {}),
+        ...(content.editing ? { editing: true } : {}),
         ...(content.metadata ? { metadata: content.metadata } : {}) },
     );
   }

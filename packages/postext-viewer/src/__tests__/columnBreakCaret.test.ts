@@ -3,6 +3,9 @@ import { buildDocument, caretRect, createMeasurementCache, type PostextConfig, t
 import { createSelection } from '../select.js';
 import { DEFAULT_LABELS } from '../labels.js';
 import type { ViewerState } from '../state.js';
+import { sevenPixelCells } from './fixtures/caretFont.js';
+
+sevenPixelCells(210);
 
 // #1861: a stanza of verse goes on in the next column after a line feed. A
 // person who puts the caret at the start of the line that opens the second

@@ -113,6 +113,8 @@ export interface Capabilities {
   manuscriptFormats?: Format[];
   maxHeader: number;
   maxInput: number;
+  /** Apply bundled fonts only to families absent from the host. */
+  bundledFallbacks?: boolean;
   bundledFonts: boolean;
   pressProfiles: boolean;
 }
