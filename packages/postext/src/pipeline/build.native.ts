@@ -4,7 +4,7 @@ import type { PostextContent, PostextConfig } from '../types.js';
 import type { MeasurementCache } from '../measure/index.js';
 import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
 import { setMeasureDpi } from '../shaping/fontFileMeasure.js';
-import { configureHyphenation } from './build/measureContext.js';
+import { configureHyphenation } from '../hyphenation/configure.js';
 import { setHyphenationRules } from '../hyphenation/hyphenate.js';
 import { compose } from './nativeDesk.js';
 import { presentTag } from '../hyphenation/locale.js';

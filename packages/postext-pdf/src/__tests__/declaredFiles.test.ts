@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
@@ -349,6 +350,7 @@ describe('a face that grows, given with its ranges (#770)', () => {
 // A layout measured as the page measures a face of three files declared
 // `latin`, 118, 113: each character in the file that answers for it, no
 // pair kerned across two files.
+layoutFaces({ 'Noto Serif JP': [LATIN, S118, S113] }, { range: [RANGE.latin, RANGE[118], RANGE[113]] });
 const FACES = { latin: fontkit.create(Buffer.from(LATIN)), 118: fontkit.create(Buffer.from(S118)), 113: fontkit.create(Buffer.from(S113)) };
 class StubCtx {
   font = '';

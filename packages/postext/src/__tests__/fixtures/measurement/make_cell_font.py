@@ -6,8 +6,8 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 
-def build(width, units=1000):
-    name = f"Unit{width}"
+def build(width, units=1000, name=None, extra=()):
+    name = name or f"Unit{width}"
     font = FontBuilder(units, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
@@ -16,6 +16,7 @@ def build(width, units=1000):
         characters.update({n: "cell" for n in range(0x600, 0x700)})
     if width in (700, 800, 875, 1000):
         characters[0x2022] = "cell"  # List markers use the same test face.
+    characters.update({ord(c): "cell" for c in extra})
     font.setupCharacterMap(characters)
     shape = TTGlyphPen(None)
     shape.moveTo((30, 0))
@@ -93,6 +94,11 @@ def pdf_faces():
 
 if __name__ == "__main__":
     pdf_faces()
+    # The PDF fixture's artificial Canvas measures every character at 7px.
+    # Choose the em to make the advance exact at each tested size.
+    build(700, 1200, "SevenAt12", "שלוםسلام")
+    build(700, 1600, "SevenAt16")
+    build(700, 1800, "SevenAt18", "示例市出版协会关于举办年中文排版实务培训班的通知")
     build(160)  # 10.5pt at 300dpi
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi

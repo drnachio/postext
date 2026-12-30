@@ -1,3 +1,4 @@
+import { sevenPixelFace } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
@@ -150,6 +151,7 @@ describe('bookmarks of headings with a forced break', () => {
   const joined = '示例市出版协会关于举办2026年中文排版实务培训班的通知';
 
   it('join a Chinese character and a number with nothing, in the bookmark and the document title', async () => {
+    sevenPixelFace('Open Sans', 18, 700);
     // 300 pt sets the title on one line, the break as a space (the
     // Han–Latin space); 180 pt wraps it after the break, 120 pt at it.
     const printed: Record<number, string[]> = {

@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,6 +17,8 @@ import { parseFontString } from '../fontString.js';
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
 const fontProvider = async () => new Uint8Array(fontBytes);
+layoutFaces({ 'Open Sans': fontBytes, 'EB Garamond': fontBytes, Lora: fontBytes });
+layoutFaces({ 'Open Sans': fontBytes, 'EB Garamond': fontBytes, Lora: fontBytes }, { weight: 700 });
 const face = fontkit.create(Buffer.from(fontBytes));
 
 class StubCtx {

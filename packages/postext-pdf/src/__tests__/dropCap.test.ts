@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +18,8 @@ import { parseFontString } from '../fontString.js';
 
 const lora = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
 const fraunces = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Fraunces-Bold.ttf', import.meta.url));
+layoutFaces({ Lora: lora });
+layoutFaces({ Fraunces: fraunces }, { weight: 700 });
 const fontProvider = async (family: string) => new Uint8Array(family === 'Fraunces' ? fraunces : lora);
 const faces = { lora: fontkit.create(lora), fraunces: fontkit.create(fraunces) };
 

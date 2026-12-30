@@ -34,7 +34,7 @@ const FACES: Record<string, Uint8Array[]> = {
 };
 /** The families the measurer sets at the size a browser does. */
 const CUT_SIZES = /Cut$/;
-layoutFaces(FACES, 'U+0600-08FF');
+layoutFaces(FACES, { range: 'U+0600-08FF' });
 const fontProvider = async (family: string) => FACES[family] ?? FACES.Amiri!;
 
 /** The file the browser takes a character from: the `arabic` one for the

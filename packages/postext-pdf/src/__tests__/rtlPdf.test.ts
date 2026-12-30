@@ -26,6 +26,7 @@ const AMIRI = fixture('amiri-subset.ttf');
 const AMIRI_BOLD = fixture('amiri-bold-subset.ttf');
 const LATIN_SLICE = fixture('amiri-latin-slice.ttf');
 layoutFaces({ Amiri: AMIRI });
+layoutFaces({ Amiri: AMIRI_BOLD }, { weight: 700 });
 const ARABIC_SLICE = fixture('amiri-arabic-slice.ttf');
 const fontProvider = async (_family: string, weight: number) => (weight >= 600 ? AMIRI_BOLD : AMIRI);
 

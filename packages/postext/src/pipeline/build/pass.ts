@@ -5,7 +5,7 @@ import type { PostextContent, PostextConfig, Resource } from '../../types.js';
 import { type VDTColumn, type VDTPage } from '../../vdt.js';
 import { withFigureWords } from '../resources/figureWords.js';
 import type { MeasurementCache } from '../../measure/index.js';
-import { configureHyphenation } from './measureContext.js';
+import { configureHyphenation } from '../../hyphenation/configure.js';
 import { setSymbolFont } from '../../measure/font.js';
 import { setMeasureDpi } from '../../shaping/fontFileMeasure.js';
 import { setCjkLineBreak } from '../../measure/cjk/cjkClasses.js';

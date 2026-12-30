@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, decodePDFRawStream } from 'pdf-lib';
@@ -15,6 +16,7 @@ import { parseFontString } from '../fontString.js';
 const FIXTURES = new URL('./fixtures/cjk/', import.meta.url);
 const TC = new Uint8Array(fs.readFileSync(new URL('noto-serif-tc-vertical.ttf', FIXTURES)));
 const SC = new Uint8Array(fs.readFileSync(new URL('noto-serif-sc-vertical.ttf', FIXTURES)));
+layoutFaces({ 'Noto Serif TC': TC, 'Noto Serif SC': SC });
 const faces = { tc: fontkit.create(Buffer.from(TC)), sc: fontkit.create(Buffer.from(SC)) };
 const fontProvider = async (family: string) => (family.includes('SC') ? SC : TC);
 

@@ -1,3 +1,4 @@
+import { sevenPixelFace } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
@@ -51,6 +52,7 @@ const spacings = (content: string): number[] => [...content.matchAll(/(-?[\d.]+)
 
 describe('line tracking in the PDF', () => {
   it('paints a tracked line with its character spacing, and resets it', async () => {
+    sevenPixelFace('Lora', 16);
     // 72 dpi: 1 px = 1 pt. 50‰ of 16 px is 0.8 px a letter.
     const doc = buildDocument({ markdown: 'aaaaa bbbbb cccccccccc' }, config(50));
     expect(doc.blocks.find((b) => b.type === 'paragraph')!.lines[0]!.letterSpacing).toBeCloseTo(0.8, 5);
@@ -69,6 +71,7 @@ describe('line tracking in the PDF', () => {
   }, 60_000);
 
   it('adds a line\'s tracking to its block\'s, and paints a negative block tracking', async () => {
+    sevenPixelFace('Lora', 16);
     const doc = buildDocument({ markdown: 'aaaaa bbbbb cccccccccc' }, config(50));
     const block = doc.blocks.find((b) => b.type === 'paragraph')!;
     block.letterSpacing = -0.2;
@@ -92,6 +95,7 @@ describe('line tracking in the PDF', () => {
   }, 60_000);
 
   it('keeps the tracking of a Hebrew run of a design text and lifts it for an Arabic one (#703)', async () => {
+    sevenPixelFace('Lora', 12);
     // A running head is measured with its tracking unless it holds a letter
     // of a joining script. Up to postext 1.27 every right-to-left run was
     // set untracked (`Tc` 0 around it), a Hebrew one narrower than its place.

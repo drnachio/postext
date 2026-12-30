@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,6 +17,7 @@ import { parseFontString } from '../fontString.js';
 // without them.
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
+layoutFaces({ Lora: fontBytes, 'EB Garamond': fontBytes });
 const fontProvider = async () => new Uint8Array(fontBytes);
 const face = fontkit.create(fontBytes);
 

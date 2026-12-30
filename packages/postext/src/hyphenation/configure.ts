@@ -1,9 +1,9 @@
 // A build leaves its dictionary, exceptions and limits active for
 // subsequent public queries. The other paragraph settings are local to
 // a composition pass (see measuringAsFound).
-import type { ResolvedConfig } from '../../vdt/document.js';
-import { initHyphenator } from '../../measure/font.js';
-import { setHyphenationLimits } from '../../hyphenation/hyphenate.js';
+import type { ResolvedConfig } from '../vdt/document.js';
+import { initHyphenator } from '../measure/font.js';
+import { setHyphenationLimits } from './hyphenate.js';
 
 export function configureHyphenation(config: ResolvedConfig) {
   // The document's hyphenation dictionary, set whatever the alignment: every

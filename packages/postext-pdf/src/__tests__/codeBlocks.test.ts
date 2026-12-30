@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +20,8 @@ const lora = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Reg
 const mono = fs.readFileSync(new URL('../../../../apps/web/public/fonts/JetBrainsMono-Regular.ttf', import.meta.url));
 const monoBold = fs.readFileSync(new URL('../../../../apps/web/public/fonts/JetBrainsMono-Bold.ttf', import.meta.url));
 const MONO = 'JetBrains Mono';
+layoutFaces({ 'EB Garamond': lora, [MONO]: mono });
+layoutFaces({ [MONO]: monoBold }, { weight: 700 });
 const fontProvider = async (family: string, weight: number) =>
   new Uint8Array(family === MONO ? (weight >= 600 ? monoBold : mono) : lora);
 const faces = { text: fontkit.create(lora), mono: fontkit.create(mono) };

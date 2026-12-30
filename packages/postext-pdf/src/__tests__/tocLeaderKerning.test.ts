@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
@@ -15,6 +16,8 @@ import { parseFontString } from '../fontString.js';
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/CormorantGaramond.ttf', import.meta.url));
 const fontProvider = async () => new Uint8Array(fontBytes);
+// The fixture and its PDF provider use the file's default variable instance.
+layoutFaces({ 'Cormorant Garamond': fontBytes }, { variationSettings: '"wght" 300' });
 const face = fontkit.create(fontBytes);
 
 /** Canvas stand-in: every string measured as the face shapes it (kerning

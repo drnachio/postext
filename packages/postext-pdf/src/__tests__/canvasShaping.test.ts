@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
@@ -188,6 +189,7 @@ describe('the glyphs of a string painted word by word (#770)', () => {
 // font's own advances, each string as fontkit sets it alone. The composer
 // measures a CJK character by itself, so every kana and every mark is one
 // em in its line.
+layoutFaces({ 'Noto Serif JP': FILES.serifJP });
 const jp = fontkit.create(Buffer.from(FILES.serifJP));
 class StubCtx {
   font = '';

@@ -67,10 +67,11 @@ function layoutInstance(): WebAssembly.Instance {
 export function openLayout(instance: WebAssembly.Instance = layoutInstance()): NativeLayout {
   const layout = new NativeLayout(new SessionLibrary(instance.exports), { bundledFonts: true });
   try {
-    for (const { family, weight: [lo, hi], style, bytes, unicodeRange } of measuredFiles()) {
+    for (const { family, weight: [lo, hi], style, bytes, unicodeRange, variations } of measuredFiles()) {
       layout.registerFont(bytes, {
         family, weight: Math.min(hi, Math.max(lo, 400)), italic: style === 'italic',
         ...(unicodeRange ? { unicodeRange } : {}),
+        ...(variations.length ? { axes: Object.fromEntries(variations) } : {}),
       }, lo === hi ? String(lo) : `${lo} ${hi}`);
     }
     return layout;

@@ -40,7 +40,7 @@ const FAMILIES: Record<string, Uint8Array[]> = {
   Amiri: [AMIRI, PLEX_HEBREW],
   'IBM Plex Sans Arabic': [PLEX_ARABIC, PLEX_HEBREW],
 };
-layoutFaces(FAMILIES, 'U+0590-05FF, U+FB1D-FB4F');
+layoutFaces(FAMILIES, { range: 'U+0590-05FF, U+FB1D-FB4F' });
 const fontProvider = async (family: string) => FAMILIES[family] ?? FAMILIES.Amiri!;
 
 const faces = new Map<Uint8Array, { hasGlyphForCodePoint(cp: number): boolean }>();
