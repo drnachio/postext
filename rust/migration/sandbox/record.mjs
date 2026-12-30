@@ -112,8 +112,9 @@ zip.end();await new Promise(done=>file.on('finish',done));
 // The records that the preset ships say whether this is the Sandbox.
 const placed=l=>l&&JSON.stringify([l.pageCount,l.outlinePages]);
 const shipped=book.layouts?chapters.filter(c=>placed(book.layouts[c.id])!==placed(laid.layouts[c.id])).length:null;
-writeFileSync(join(part,'cases.json.gz'),gzipSync(JSON.stringify({edition,rawConfig:config,chapters,configs,resources:lists,faces,builds,plans:first.byId}),{level:1}));
-const info={edition,stamp,sha:sum.digest('hex').slice(0,16),chapters:chapters.length,builds:builds.length,pages,covers,settled:laid.settled,shippedDiffers:shipped,
+const inputs=gzipSync(JSON.stringify({edition,rawConfig:config,chapters,configs,resources:lists,faces,builds,plans:first.byId}),{level:1});
+writeFileSync(join(part,'cases.json.gz'),inputs);
+const info={edition,stamp,inputs:sha(inputs),sha:sum.digest('hex').slice(0,16),chapters:chapters.length,builds:builds.length,pages,covers,settled:laid.settled,shippedDiffers:shipped,
   ms:Math.round(builds.reduce((n,b)=>n+b.ms,0)),fetched:new Set(asked).size,unmeasured:[...unmeasured],peakMB:Math.round(process.resourceUsage().maxRSS/1024)};
 writeFileSync(join(part,'info.json'),JSON.stringify(info));
 rmSync(dir,{recursive:true,force:true});renameSync(part,dir);

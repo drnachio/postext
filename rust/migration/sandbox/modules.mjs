@@ -1,4 +1,4 @@
-// The working tree of postext and the Sandbox as plain modules in WORK/js,
+// The working tree of postext, its citation provider and the Sandbox as plain modules in WORK/js,
 // file by file and without a check of the types.
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 export const here=fileURLToPath(new URL('.',import.meta.url)),root=join(here,'../../..');
 export const work=process.env.POSTEXT_SANDBOX_WORK??join(root,'rust/target/sandbox-engine');
-const PACKAGES=['postext','postext-sandbox'];
+const PACKAGES=['postext','postext-sandbox','postext-citeproc'];
 const files=function*(dir){for(const f of readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){
   if(/^(__tests__|__fixtures__|__bench__|fixtures)$/.test(f.name)||/\.(test|bench|d)\.tsx?$/.test(f.name))continue;
   const path=join(dir,f.name);if(f.isDirectory())yield* files(path);else yield path;}};
@@ -20,7 +20,7 @@ export function stampOf(){
   for(const file of [...PACKAGES.flatMap(p=>[...files(join(root,'packages',p,'src'))]),...own])if(!NATIVE.test(file))sum.update(file.slice(root.length)).update(readFileSync(file));
   return sum.digest('hex').slice(0,16);
 }
-/** One value for each state of the two packages. */
+/** One value for each state of the packages. */
 const stateOf=()=>{const sum=createHash('sha256').update(readFileSync(join(here,'modules.mjs')));
   for(const p of PACKAGES)for(const file of files(join(root,'packages',p,'src')))sum.update(file).update(readFileSync(file));return sum.digest('hex');};
 const FONTS=`const files=new Map();

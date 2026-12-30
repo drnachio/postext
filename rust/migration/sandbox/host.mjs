@@ -68,7 +68,7 @@ globalThis.postMessage=(msg,transfer)=>{const data=structuredClone(msg,{transfer
 globalThis.close=()=>{};
 await load('postext','worker/layout.worker');
 // `postext-citeproc/register`, for this copy of the engine.
-const {createCiteprocEngine,STYLES,LOCALES}=await import(pathToFileURL(join(root,'packages/postext-citeproc/dist/index.js')));
+const {createCiteprocEngine,STYLES,LOCALES}=await load('postext-citeproc','index');
 postext.setCitationEngineLoader(async()=>{postext.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));});
 const worker={
   addEventListener(kind,fn){if(kind==='message')toPage.add(fn);},removeEventListener(){},terminate(){},

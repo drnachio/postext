@@ -44,7 +44,11 @@ would make a fresh build and a broken edit look identical.
 
 Pass `--books` last to compare every recorded build with the installed
 worker. Options after it go to `run.mjs`. For example, use
-`node rust/migration/package-check.mjs --all --books --out packed --before previous --keep`.
+`node rust/migration/package-check.mjs --all --books --replay --out packed --before previous --keep`.
+Run `--only-record` first. The replay verifies the inputs and expected
+trees of every selected edition and requires one source revision across
+all of them. It never refreshes the 1.x results. The reference host loads
+its citation provider from the same source snapshot as the compositor.
 The package has no access to the checkout's fallback engine, so a refused
 or stopped layout fails even if the source comparison allows a fallback.
 Use `run.mjs --installed /path/to/node_modules/postext` to test a specific

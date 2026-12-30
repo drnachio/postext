@@ -10,8 +10,12 @@
 //     --jobs N          books at the same time (2)
 //     --record          record 1.x again, also what is up to date
 //     --only-record     stop after the recording
+//     --replay          use one recorded reference, rejecting missing or modified data
 //     --keep            keep the documents of the native engine
 //     --check           alter recorded documents, to see that the comparison finds it
+import {createHash} from 'node:crypto';
+import {createReadStream} from 'node:fs';
+import {createGunzip} from 'node:zlib';
 import {spawn} from 'node:child_process';
 import {existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,matchesGlob,resolve} from 'node:path';
@@ -19,7 +23,8 @@ import {parseArgs} from 'node:util';
 import {coverage,select} from './coverage.mjs';
 import {here,stampOf,work,writeModules} from './modules.mjs';
 const flag={type:'boolean',default:false},text={type:'string'};
-const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,installed:text,rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,keep:flag,check:flag}});
+const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,installed:text,rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,replay:flag,keep:flag,check:flag}});
+if(ask.replay&&(ask.record||ask['only-record']))throw new Error('--replay never records a reference');
 if(ask.installed&&ask.wasm)throw new Error('the installed package already includes its engine');
 if(!Number.isSafeInteger(+ask.jobs)||+ask.jobs<1)throw new Error('--jobs must be a positive integer');
 if(ask.before&&resolve(work,'out',ask.before)===resolve(work,'out',ask.out??'last'))throw new Error('choose a different --out for the new report');
@@ -38,7 +43,26 @@ const {editions}=await import('./books.mjs');
 const names=select(editions(),positionals);
 if(!names.length)throw new Error(`no such edition: ${positionals.join(' ')}`);
 const infoOf=n=>join(work,'cases',n,'info.json');
-const stale=names.filter(n=>ask.record||!existsSync(infoOf(n))||json(infoOf(n)).stamp!==stamp);
+// A package comparison must be able to replay a fixed corpus even while
+// work on the next engine changes the source stamp. Never rewrite a
+// reference or silently keep only the editions still on disk in this mode.
+if(ask.replay){
+  const versions=new Set();
+  await each(names,async n=>{
+    const info=json(infoOf(n)),dir=join(work,'cases',n);
+    versions.add(info.stamp);
+    const input=createHash('sha256').update(readFileSync(join(dir,'cases.json.gz'))).digest('hex').slice(0,24);
+    if(info.edition!==n||!info.stamp||input!==info.inputs)throw new Error(`${n}: missing or changed recorded inputs`);
+    const sum=createHash('sha256');
+    const source=createReadStream(join(dir,'ref.jsonl.gz')),unzip=createGunzip();
+    source.on('error',e=>unzip.destroy(e));
+    for await(const bytes of source.pipe(unzip))sum.update(bytes);
+    if(sum.digest('hex').slice(0,16)!==info.sha)throw new Error(`${n}: changed 1.x reference`);
+  });
+  if(versions.size!==1)throw new Error('the selected recordings came from different source revisions');
+  console.log(`Replaying ${names.length} editions of ${[...versions][0]}`);
+}
+const stale=ask.replay?[]:names.filter(n=>ask.record||!existsSync(infoOf(n))||json(infoOf(n)).stamp!==stamp);
 let failed=0;
 await each(stale,async n=>{
   const before=existsSync(infoOf(n))?json(infoOf(n)):null,{code,err}=await node('record.mjs',n,stamp);
