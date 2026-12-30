@@ -86,7 +86,7 @@ fn an_exercise_too_large_for_its_column_is_named_whole() {
         "left":px(30.),"right":px(30.)}}});
     let view = pages::view(&format!("The river.\n\n{text}\n\nThe hills.\n"), own, &[]);
     let tree: Value = view.document_tree();
-    let warnings = tree["contentWarnings"].as_array().unwrap();
+    let warnings = tree["warnings"].as_array().unwrap();
     let found = warnings.iter().find(|w| w["kind"] == "calloutOverflow").unwrap();
     assert_eq!((found["sourceStart"].as_u64(), found["sourceEnd"].as_u64()), (Some(12), Some(12 + text.len() as u64)));
 }

@@ -299,6 +299,10 @@ impl Resource {
     pub(crate) fn local(spec: Value) -> Option<Self> {
         spec["id"].is_string().then_some(Self { spec, codes: None })
     }
+    /// The resource as the project declares it, in the words of the edition.
+    pub(crate) fn spec(&self) -> &Value {
+        &self.spec
+    }
     /// Resource class, for instance figure or table.
     pub fn type_id(&self) -> &str {
         self.spec["typeId"].as_str().unwrap_or("")

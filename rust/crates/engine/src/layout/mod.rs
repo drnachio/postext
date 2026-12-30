@@ -80,10 +80,10 @@ mod sections;
 mod symbols;
 mod verse;
 use flow::chapter;
-pub(crate) use flow::{Asks, Tail, chapter::Book, fixed::SheetPlan};
+pub(crate) use flow::{Asks, Tail, chapter::Book, fixed::SheetPlan, last_line_number};
 pub(crate) use reuse::Measured;
 use reuse::{Limits, Moved, Trial, Tried, Working};
-pub(crate) use scopes::{Cache as ScopeCache, PageStyles, chapter_settings};
+pub(crate) use scopes::{Cache as ScopeCache, PageStyles, chapter_settings, page_palette};
 #[cfg(feature = "publication")]
 pub(crate) use scopes::{ChapterStyle, chapter_styles};
 pub(crate) use verse::Verse;

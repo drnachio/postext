@@ -164,15 +164,20 @@ const KINDS: &[&str] = &[
     "wordDividedBySyllable",
 ];
 
+/// The boxes that are deeper than any column. 1.x has them in a list of
+/// their own.
+pub(super) fn boxes(book: &Snapshot) -> Vec<Value> {
+    let found = |(i, d): (usize, &Diagnostic)| {
+        let o = book.diagnostic_callout(i)?;
+        let mut item = notice(d.code, d.source, d.page);
+        item.set("columnIndex", o.column).set("overflowPx", o.overflow_px);
+        Some(item.into())
+    };
+    book.diagnostics().iter().enumerate().filter_map(found).collect()
+}
+
 pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
-    let mut out: Vec<Value> = vec![];
-    for (i, d) in book.diagnostics().iter().enumerate() {
-        if let Some(o) = book.diagnostic_callout(i) {
-            let mut item = notice(d.code, d.source, d.page);
-            item.set("columnIndex", o.column).set("overflowPx", o.overflow_px);
-            out.push(item.into());
-        }
-    }
+    let mut out = boxes(book);
     for (n, page) in book.condition_notices() {
         let mut item = notice("condition", Some(n.source), page);
         item.0.extend((&n.fields()).into());

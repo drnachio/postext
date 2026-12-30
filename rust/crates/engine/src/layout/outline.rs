@@ -282,7 +282,11 @@ impl Outline {
             ..Default::default()
         };
         let scope = doc.config()["numbering"]["scope"].as_str();
-        out.through_document = scope == Some("document");
+        // An article counts through all of it, though only its first chapter
+        // says that it is one.
+        let article = |front: &Value| !front["article"].is_null() && front["article"] != false;
+        out.through_document = scope == Some("document")
+            || scope != Some("chapter") && (styles.start.through || article(&doc.metadata()["front"]));
         let mut aliases = Vec::new();
         let start = &styles.start;
         let mut counters = start.headings.unwrap_or_default();
@@ -315,8 +319,7 @@ impl Outline {
             next_note: start.note.unwrap_or(0) as usize,
         };
         for (c, chapter) in chapters.iter().enumerate() {
-            let article = &chapter.front.metadata["article"];
-            if scope != Some("chapter") && !article.is_null() && article != false {
+            if scope != Some("chapter") && article(&chapter.front.metadata) {
                 out.through_document = true;
             }
             let styles = local(c);

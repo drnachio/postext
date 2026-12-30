@@ -2,7 +2,7 @@
 //! in the margin of a finished page and never move a line.
 use super::{Composer, Fragment, Page, Plan, Result, Role};
 use crate::{
-    BlockId, Color, Diagnostic, ParagraphStyle, PlacedLine, Rect, SourceRange,
+    BlockId, Color, Diagnostic, ParagraphStyle, ParsedChapter, PlacedLine, Rect, SourceRange, Styles,
     markup::BlockKind,
     style::dim,
     vdt::{Decoration, DecorationSource, GeneratedKind, LineRole},
@@ -23,6 +23,8 @@ pub(super) struct Numbers {
     format: Arc<str>,
     value: i64,
     fresh: bool,
+    /// The count did not go on from the number that the book was given.
+    restarted: bool,
     /// The next block whose effect on the count is still to be read.
     next: BlockId,
     /// Named styles of the open passages.
@@ -48,13 +50,23 @@ fn whole(raw: Option<&String>, least: i64) -> Option<i64> {
     raw?.trim().parse().ok().filter(|n| *n >= least)
 }
 
+/// The number of the last line counted in a finished book, and whether the
+/// count started again in it. None when lines are not numbered.
+pub(crate) fn last(book: &crate::Snapshot) -> Option<(i64, bool)> {
+    let mut numbers = Numbers::new(book.styles())?;
+    for page in book.pages() {
+        numbers.count(book.styles(), |n| book.chapter(n), page, |_, _, _, _| ());
+    }
+    Some((numbers.value, numbers.restarted))
+}
+
 impl Numbers {
-    pub fn new(plan: &Plan<'_>) -> Option<Self> {
-        let v = &plan.styles.settings["lineNumbers"];
-        if v["enabled"] != true || plan.styles.page.writing.vertical() {
+    pub fn new(styles: &Styles) -> Option<Self> {
+        let v = &styles.settings["lineNumbers"];
+        if v["enabled"] != true || styles.page.writing.vertical() {
             return None;
         }
-        let body = &plan.styles.body;
+        let body = &styles.body;
         let mut style = (**body).clone();
         let text = &mut style.text;
         text.size = dim(&v["fontSize"], body.dpi, body.text.size, 0.8 * body.text.size);
@@ -79,9 +91,10 @@ impl Numbers {
             .filter(|s| matches!(*s, "document" | "chapter" | "section" | "page" | "poem"))
             .unwrap_or(if all { "page" } else { "poem" });
         let format = v["format"].as_str().map(str::trim).filter(|s| !s.is_empty());
-        let format = format.and_then(|s| crate::parse_number_format(s, &plan.styles.locale)).unwrap_or("decimal");
+        let format = format.and_then(|s| crate::parse_number_format(s, &styles.locale)).unwrap_or("decimal");
         // A count that starts again on each page or poem inherits nothing.
-        let inherited = plan.styles.start.line.filter(|_| !matches!(restart, "page" | "poem"));
+        let given = styles.start.line;
+        let inherited = given.filter(|_| !matches!(restart, "page" | "poem"));
         Some(Self {
             style: style.into(),
             gap,
@@ -90,9 +103,10 @@ impl Numbers {
             all,
             first: v["numberFirst"] == true,
             restart: restart.into(),
-            format: plan.styles.numerals.style(format).into(),
+            format: styles.numerals.style(format).into(),
             value: inherited.unwrap_or(start - 1),
             fresh: inherited.is_none(),
+            restarted: given.is_some() && inherited.is_none(),
             next: BlockId { chapter: 0, index: 0 },
             passages: Vec::new(),
             poem: Poem { numbered: true, interval: None },
@@ -102,14 +116,15 @@ impl Numbers {
     fn begin(&mut self, value: i64) {
         self.value = value - 1;
         self.fresh = true;
+        self.restarted = true;
     }
 
     /// Read the blocks up to this one: the titles, fences and poems that
     /// start the count again, and the style the text is set in.
-    fn advance(&mut self, plan: &Plan<'_>, to: BlockId) {
+    fn advance<'c>(&mut self, chapter: impl Fn(usize) -> Option<&'c ParsedChapter>, to: BlockId) {
         while self.next <= to {
             let id = self.next;
-            let Some(chapter) = plan.chapters.get(id.chapter) else { return };
+            let Some(chapter) = chapter(id.chapter) else { return };
             let Some(b) = chapter.block(id.index) else {
                 self.next = BlockId { chapter: id.chapter + 1, index: 0 };
                 self.passages.clear();
@@ -154,7 +169,7 @@ impl Numbers {
     }
 
     /// Whether the lines of a piece are counted, and as verse.
-    fn counts(&self, plan: &Plan<'_>, f: &Fragment) -> Option<bool> {
+    fn counts(&self, styles: &Styles, chapter: Option<&ParsedChapter>, f: &Fragment) -> Option<bool> {
         let ordinary = matches!(f.role, Role::Paragraph | Role::ListItem(_) | Role::Quote)
             && !f.hidden
             && !f.floating
@@ -163,10 +178,10 @@ impl Numbers {
         if !ordinary {
             return None;
         }
-        let b = plan.chapters.get(f.block.chapter)?.block(f.block.index)?;
+        let b = chapter?.block(f.block.index)?;
         let named = b.attrs.get("style").filter(|_| b.verse).or_else(|| self.passages.iter().rev().flatten().next());
         let own = named.and_then(|id| {
-            let list = plan.styles.settings["paragraphStyles"].as_array()?;
+            let list = styles.settings["paragraphStyles"].as_array()?;
             list.iter().find(|s| s["id"] == id.as_str())?["lineNumbers"].as_bool()
         });
         // The text of a box is only counted when its style asks for it.
@@ -180,28 +195,29 @@ impl Numbers {
         counted.then_some(b.verse)
     }
 
-    pub fn page(
+    /// Count the lines of a page, and show those that are given a number.
+    fn count<'c>(
         &mut self,
-        plan: &Plan<'_>,
-        worker: &mut Composer,
-        page: &mut Page,
-        findings: &mut Vec<Diagnostic>,
-    ) -> Result<()> {
+        styles: &Styles,
+        chapter: impl Fn(usize) -> Option<&'c ParsedChapter> + Copy,
+        page: &Page,
+        mut show: impl FnMut(i64, usize, &Fragment, &PlacedLine),
+    ) {
         if &*self.restart == "page" {
             self.begin(self.start);
         }
-        let mut pending = Vec::new();
         for (column, c) in page.columns.iter().enumerate().filter(|(_, c)| !c.reserved_for_floats) {
             for f in c.fragments.iter().map(|&i| &page.fragments[i]) {
-                self.advance(plan, f.block);
-                let Some(verse) = self.counts(plan, f) else { continue };
+                self.advance(chapter, f.block);
+                let own = chapter(f.block.chapter);
+                let Some(verse) = self.counts(styles, own, f) else { continue };
                 let interval = self.poem.interval.filter(|_| verse).unwrap_or(self.interval);
                 for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
                     // A turned over line and the second half of a pair
                     // belong to the line of verse above them. A step is a
                     // line of its own.
                     let step = || {
-                        let block = plan.chapters[f.block.chapter].block(f.block.index);
+                        let block = own.and_then(|c| c.block(f.block.index));
                         let mut units = block.into_iter().flat_map(|b| b.text.value.encode_utf16());
                         let before = l.line.plain.start.checked_sub(1).and_then(|at| units.nth(at));
                         before == Some(u16::from(b'\n'))
@@ -212,18 +228,32 @@ impl Numbers {
                     self.value = self.value.saturating_add(1);
                     let first = std::mem::take(&mut self.fresh) && self.first;
                     if self.value % interval == 0 || first {
-                        let whole = plan.chapters[f.block.chapter].range(f.block.index);
-                        let source = whole.and_then(|whole| {
-                            let text = &plan.doc.chapter(f.block.chapter)?.source;
-                            let at = |units: usize| text.at_utf16(whole.start.utf16 + units).ok();
-                            let (start, end) = (at(l.line.source.start)?, at(l.line.source.end)?);
-                            Some(SourceRange { start, end, ..whole })
-                        });
-                        pending.push(Pending { value: self.value, column, baseline: l.baseline(), source });
+                        show(self.value, column, f, l);
                     }
                 }
             }
         }
+    }
+
+    pub fn page(
+        &mut self,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        page: &mut Page,
+        findings: &mut Vec<Diagnostic>,
+    ) -> Result<()> {
+        let mut pending = Vec::new();
+        let chapter = |n: usize| plan.chapters.get(n).map(AsRef::as_ref);
+        self.count(plan.styles, chapter, page, |value, column, f, l| {
+            let whole = plan.chapters[f.block.chapter].range(f.block.index);
+            let source = whole.and_then(|whole| {
+                let text = &plan.doc.chapter(f.block.chapter)?.source;
+                let at = |units: usize| text.at_utf16(whole.start.utf16 + units).ok();
+                let (start, end) = (at(l.line.source.start)?, at(l.line.source.end)?);
+                Some(SourceRange { start, end, ..whole })
+            });
+            pending.push(Pending { value, column, baseline: l.baseline(), source });
+        });
         if pending.is_empty() {
             return Ok(());
         }

@@ -58,7 +58,7 @@ impl Pages {
             format: plan.styles.numerals.style(numbering).into(),
             is_decimal: numbering == "decimal",
             cache: furniture::Cache::default(),
-            numbers: super::numbers::Numbers::new(plan),
+            numbers: super::numbers::Numbers::new(plan.styles),
             leaves: Default::default(),
             findings: Vec::new(),
         }

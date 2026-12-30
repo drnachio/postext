@@ -38,6 +38,7 @@ mod parts;
 pub(crate) mod trim;
 pub use grid::CharacterGrid;
 mod palette;
+pub(crate) use palette::{Palette, ground};
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
 pub(crate) use page::column_count;

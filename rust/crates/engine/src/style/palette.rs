@@ -22,6 +22,14 @@ fn cents(v: f64) -> f64 {
     (v * 100.).round() / 100.
 }
 
+/// The page under a tint. A page without a colour of its own is white.
+pub(crate) fn ground(page: &Value) -> Option<Color> {
+    let hex = page["hex"].as_str()?;
+    let digits = hex.trim_start_matches('#').as_bytes();
+    let six = digits.get(..6).is_some_and(|d| d.iter().all(u8::is_ascii_hexdigit));
+    Color::from_hex(hex).filter(|_| six)
+}
+
 impl Palette {
     /// The palette of some settings, with the colours that a part, a section
     /// or a page gives to its entries.
@@ -38,8 +46,13 @@ impl Palette {
             entries.insert(id.clone(), serde_json::json!({"hex":&**hex,"model":"hex"}));
         }
         let page = &config["page"]["backgroundColor"];
-        let paper = page["hex"].as_str().and_then(Color::from_hex).map(|c| (c, inks(page)));
+        let paper = ground(page).map(|c| (c, inks(page)));
         Self { entries, paper }
+    }
+
+    /// A linked colour as its entry gives it.
+    pub fn linked(&self, link: &Value) -> Value {
+        link.as_object().and_then(|l| self.value(l)).map_or_else(|| link.clone(), Value::Object)
     }
 
     /// What a linked colour becomes, if it changes.

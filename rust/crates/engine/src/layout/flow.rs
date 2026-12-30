@@ -8,6 +8,7 @@ mod children;
 pub(super) mod comic;
 mod cuts;
 mod events;
+mod facing;
 mod fitting;
 pub(super) mod fixed;
 pub(super) use fixed::exclusions::contour;
@@ -37,6 +38,7 @@ pub(super) mod turns;
 mod unwrapped;
 use joints::Joint;
 pub(super) use lead::introduces;
+pub(crate) use numbers::last as last_line_number;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
@@ -1002,7 +1004,8 @@ impl Flow {
             if let Some(t) = turns.as_deref_mut() {
                 t.begin();
             }
-            paginate_by_column(
+            facing::paginate(
+                plan.styles.page.before,
                 FlowBlocks { count: items.len(), ints: &self.ints, dimensions: &self.dimensions },
                 FlowPages { first, following },
                 begins,

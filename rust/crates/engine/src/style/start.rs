@@ -66,6 +66,11 @@ pub struct BookStart {
     pub part: Option<StartPart>,
     /// The page before the first one is that of the part.
     pub after_part: bool,
+    /// Pages of the longer book, which `{bookTotalPages}` prints. Without
+    /// them it prints the pages up to the end of this one.
+    pub total: Option<usize>,
+    /// Figures and tables are counted through the longer book, as in an article.
+    pub through: bool,
 }
 
 const MOST: f64 = 9_007_199_254_740_991.;
@@ -137,6 +142,8 @@ impl BookStart {
             line: count(&v["lineNumber"]).map(|n| n as i64),
             part,
             after_part: v["afterPartPage"] == true,
+            total: count(&v["bookPageCount"]).map(|n| n as usize).filter(|n| *n > 0),
+            through: v["numberingScope"] == "document",
         };
         (found != Self::default()).then_some(found)
     }
@@ -184,6 +191,8 @@ impl BookStart {
             }),
         );
         set("afterPartPage", self.after_part.then(|| true.into()));
+        set("bookPageCount", self.total.map(Value::from));
+        set("numberingScope", self.through.then(|| "document".into()));
         out.into()
     }
 }

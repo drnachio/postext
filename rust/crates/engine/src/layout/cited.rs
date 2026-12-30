@@ -304,7 +304,7 @@ impl Outline {
                 worded.0.entry(key.clone()).or_default().push((words.into(), printed));
             }
         }
-        let mut next = 0;
+        let mut next = styles.start.note.unwrap_or(0) as usize;
         for (chapter, c) in chapters.iter().enumerate() {
             let mut active = Read::default();
             let continuous = matches!(foot["numbering"].as_str(), Some("document" | "book"));

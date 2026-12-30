@@ -190,7 +190,7 @@ fn section_palette(styles: &Styles, index: Option<usize>, palette: &mut Palette)
 
 /// The colours of a page: those of its part, its section, its template and
 /// its own fence, each one over the ones before.
-pub(super) fn page_palette(styles: &Styles, page: &crate::Page) -> Palette {
+pub(crate) fn page_palette(styles: &Styles, page: &crate::Page) -> Palette {
     let mut palette = page.part.as_ref().map(|p| p.palette.clone()).unwrap_or_default();
     section_palette(styles, page.section.as_ref().map(|s| s.index), &mut palette);
     if let Some(sheet) = &page.composed {

@@ -157,7 +157,8 @@ impl PageTotals {
     pub fn new(styles: &crate::Styles, count: usize) -> Self {
         let number = |n: usize| styles.numerals.format(n as i64, "decimal");
         let before = styles.page.before;
-        Self { pages: number(count), book: (before > 0).then(|| number(before + count)) }
+        let whole = styles.start.total.or((before > 0).then_some(before + count));
+        Self { pages: number(count), book: whole.map(number) }
     }
     /// A text that stands for the count.
     #[cfg(feature = "publication")]

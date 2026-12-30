@@ -572,7 +572,11 @@ fn walk(
     let mut pages = super::flow::Pages::new(plan);
     let door = spill.map(|s| s.door);
     let mut section = door.map_or_else(|| plan.only.and_then(|o| o.section.clone()), |d| d.section.clone());
-    let mut palette = door.and_then(|d| d.palette.clone());
+    // The part that the book before left open colours the text until another.
+    let mut palette = match door {
+        Some(d) => d.palette.clone(),
+        None => plan.styles.start.part.as_ref().map(|p| p.palette.clone()).filter(|p| !p.is_empty()),
+    };
     let opening = door.map_or(0, |d| d.id.chapter);
     let first = plan.scopes.chapter(opening);
     // The sheets of another section keep the text of this one.

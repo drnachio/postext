@@ -24,6 +24,7 @@ mod math;
 mod notices;
 mod order;
 mod page;
+mod print;
 mod resource;
 mod segment;
 mod slot;
@@ -170,6 +171,7 @@ impl Snapshot {
         out.some("pageIndexOffset", start.pages.filter(|n| *n > 0));
         out.some("chapterOrdinalOffset", start.headings.map(|h| h[0]).filter(|n| *n > 0));
         out.some("partStart", start.part.as_ref().map(|_| Value::from(&start.to_value()["part"])));
+        out.some("bookPageCount", start.total);
         out.flag("afterPartPage", start.after_part && book.settings["parts"]["page"] != false);
         let first = self.chapter(0);
         let mut metadata = first.map_or_else(|| json!({}), |c| Value::from(&c.front.metadata));
@@ -198,11 +200,16 @@ impl Snapshot {
         }
         out.set("converged", self.statistics().converged);
         let mut notices = notices::write(self, pages);
-        for item in notices.iter_mut().filter_map(Value::as_object_mut) {
+        let mut boxes = notices::boxes(self);
+        notices.retain(|item| item["kind"] != "calloutOverflow");
+        for item in notices.iter_mut().chain(&mut boxes).filter_map(Value::as_object_mut) {
             item.shift_remove(notices::CHAPTER);
         }
         if !notices.is_empty() {
             out.set("contentWarnings", notices);
+        }
+        if !boxes.is_empty() {
+            out.set("warnings", boxes);
         }
         let settings = notices::settings(self);
         if !settings.is_empty() {
@@ -210,6 +217,14 @@ impl Snapshot {
         }
         if !self.restarts.is_empty() {
             out.set("pageNumberRestarts", self.restarts.to_vec());
+        }
+        if let Some((last, restarted)) = crate::layout::last_line_number(self) {
+            out.set("lastLineNumber", last).flag("lineNumberRestarted", restarted);
+        }
+        out.some("gridBalancing", grid_balancing(book, self.document().config()));
+        let colors = print::colors(self);
+        if !colors.is_empty() {
+            out.set("printColors", colors);
         }
         let exercises = activity::records(self);
         if !exercises.is_empty() {
@@ -237,4 +252,18 @@ impl Snapshot {
     pub(crate) fn sheet_tree(&self, index: usize) -> Option<Value> {
         Some(page::write(self, self.page(index)?, &block::Names::of(self)))
     }
+}
+
+/// Why the columns of a page on a character grid can end short.
+fn grid_balancing(book: &crate::Styles, own: &serde_json::Value) -> Option<Value> {
+    if book.settings["cjk"]["grid"]["enabled"] != true {
+        return None;
+    }
+    let balancing = &book.settings["headings"]["balancing"];
+    if balancing["enabled"] == false {
+        let asked = !own["headings"]["balancing"]["enabled"].is_null();
+        let vertical = book.settings["layout"]["writingMode"] == "vertical-rl";
+        return (!asked && !vertical).then(|| json!({"off":true}));
+    }
+    (balancing["gridLines"] == "off").then(|| json!({"gridLines":"off"}))
 }
