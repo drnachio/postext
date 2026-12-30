@@ -56,7 +56,8 @@ impl Scan<'_> {
     }
 
     fn run(&mut self, line: &Line, run: &GlyphRun, out: &mut Lost) {
-        let whole = run.font == run.asked && line.glyphs[run.glyphs.clone()].iter().all(|g| g.id != 0);
+        let whole =
+            self.fonts.one_cut(run.font, run.asked) && line.glyphs[run.glyphs.clone()].iter().all(|g| g.id != 0);
         if run.space || whole {
             return;
         }
@@ -66,7 +67,8 @@ impl Scan<'_> {
     fn words(&mut self, run: &GlyphRun, text: &str, out: &mut Lost) {
         let key = Asked { font: run.asked, weight: run.weight, italic: run.italic };
         for c in text.chars().filter(|&c| printable(c)) {
-            if self.has(run.asked, c) {
+            // The files of one cut answer for each other.
+            if self.has(run.asked, c) || self.fonts.one_cut(run.font, run.asked) && self.has(run.font, c) {
                 continue;
             }
             let by = (run.font != run.asked && self.has(run.font, c)).then_some(run.font);

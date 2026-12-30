@@ -185,3 +185,40 @@ fn reject_changed_source_and_inconsistent_geometry_without_partial_output() -> R
     assert_eq!(painter.paint(&mut faces, &text, &set)?.commands().len(), 2);
     Ok(())
 }
+
+/// Each file has some of the letters of the face, as web fonts have them.
+#[test]
+fn a_balloon_takes_its_letters_from_every_file_of_the_face() -> Result<()> {
+    let painted = |ranges: &[&str], face: &[u8], words: &str, locale: &str| -> Result<_> {
+        let mut faces = Typesetter::default();
+        for range in ranges {
+            faces.register_font(FontDescriptor::new("Letter").unicode_range(range), face)?;
+        }
+        let s = style(locale, 16.);
+        let opts = LetterOptions::new(&s, locale, false);
+        let mut text = LetterText::default();
+        text.append(words, &Marks::default(), &(0..words.encode_utf16().count()).collect::<Vec<_>>())?;
+        let set = first(&mut faces, &text, opts)?;
+        let painted = LetterPainter::default().paint(&mut faces, &text, &set)?;
+        assert_eq!(painted.missing().count(), 0, "{words}");
+        let mut out: Vec<_> = painted.glyphs().iter().map(|g| (g.source(), g.id, g.origin)).collect();
+        out.sort_by_key(|g| g.0.start);
+        Ok((out, painted.commands().len()))
+    };
+    let arabic = file!("Lalezar-Regular");
+    for (face, words, locale, ranges) in [
+        (file!("ComicNeue-Regular"), "nun, un 9", "en", ["U+0-6D", "U+6E-FF"]),
+        (arabic, "\u{633}\u{644}\u{627}\u{645}\u{60c}\u{646}\u{639}\u{645}!", "ar", ["U+0-61F", "U+620-6FF"]),
+    ] {
+        let (whole, one) = painted(&[""], face, words, locale)?;
+        let (parts, many) = painted(&ranges, face, words, locale)?;
+        assert!(many > one);
+        assert_eq!(whole.len(), parts.len());
+        for (a, b) in whole.iter().zip(&parts) {
+            assert_eq!((&a.0, a.1), (&b.0, b.1));
+            // Only the pairs of one file are kerned.
+            assert!((a.2.x - b.2.x).abs() < 1.5 && a.2.y == b.2.y, "{a:?} {b:?}");
+        }
+    }
+    Ok(())
+}

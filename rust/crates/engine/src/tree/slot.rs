@@ -380,7 +380,7 @@ pub(super) fn vertical(book: &crate::Snapshot, lines: &[&PlacedLine]) -> Value {
     let mut centres = crate::tree::value::Map::default();
     for run in lines.iter().flat_map(|l| l.line.runs.iter()) {
         if let Some(font) = book.fonts().get(run.font) {
-            centres.insert(font.descriptor().family.to_string(), font.central_baseline().into());
+            centres.insert(font.descriptor().family.to_string(), book.fonts().family_center(run.font).into());
         }
     }
     let cjk = &book.styles().settings["cjk"];

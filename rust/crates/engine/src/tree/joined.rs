@@ -7,7 +7,7 @@ use super::{
     segment::passages,
     value::{Map, Value},
 };
-use crate::{ParagraphStyle, markup::Text};
+use crate::{ParagraphStyle, markup::Text, utf16::Utf16 as _};
 use postext_measure::rich::tokenize::inside_joining_word;
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation as _;
@@ -19,6 +19,32 @@ const OWN: &[&str] = &["text", "width", "kashida", "mark", "strike", "underline"
 fn alike(a: &Map, b: &Map) -> bool {
     let within = |a: &Map, b: &Map| a.fields().iter().all(|(k, v)| OWN.contains(&&**k) || b.get(k) == Some(v));
     within(a, b) && within(b, a)
+}
+
+/// Add the rest of a word that a font keeps in another of its files. The place
+/// is that of the rest in the text. Gives the place of the whole.
+pub(super) fn resumed(
+    first: &mut Record,
+    rest: &Record,
+    at: Range<usize>,
+    text: Option<&Text>,
+    style: &ParagraphStyle,
+) -> Option<Range<usize>> {
+    let apart = |s: &Record| ["kashida", "ruby", "gloss", "rtl"].iter().any(|key| s.0.contains_key(key));
+    let word = |s: &Record| s.0.get("kind").and_then(Value::as_str) == Some("text");
+    if !word(first) || !word(rest) || apart(first) || apart(rest) || !alike(&first.0, &rest.0) {
+        return None;
+    }
+    let words = |s: &Record| s.0.get("text").and_then(Value::as_str).unwrap_or_default().to_owned();
+    let width = |s: &Record| s.0.get("width").and_then(Value::as_f64).unwrap_or_default();
+    let (before, whole) = (words(first), width(first) + width(rest));
+    let range = at.start.checked_sub(before.utf16_len())?..at.end;
+    first.set("text", before + &words(rest)).set("width", whole);
+    if let Some(text) = text {
+        ["mark", "strike", "underline"].iter().for_each(|key| _ = first.0.shift_remove(key));
+        passages(first, text, range.clone(), true, style);
+    }
+    Some(range)
 }
 
 /// What is set as a whole is no run of a word.

@@ -54,6 +54,20 @@ fn rejects_stale_edits_and_broken_offsets_without_invalidating_a_snapshot() {
 }
 
 #[test]
+fn a_family_comes_in_files_split_by_ranges_of_characters() {
+    let mut h = Host::default();
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["fontRanges"], true);
+    for range in ["U+0000-0061", "U+0062-00FF"] {
+        json(&mut h, json!({"op":"font","family":"EB Garamond","weight":400,"unicodeRange":range}), ROMAN);
+    }
+    err(call(&mut h, json!({"op":"font","family":"EB Garamond","unicodeRange":7}), ROMAN), "configuration");
+    json(&mut h, json!({"op":"open","config":{"bodyText":{"hyphenation":{"enabled":false}}}}), b"A bad cab.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let found = json(&mut h, json!({"op":"diagnostics"}), &[]);
+    assert!(!found.to_string().contains("missing-glyphs"), "{found}");
+}
+
+#[test]
 fn page_queries_and_publication_agree_with_the_direct_library() {
     let mut h = Host::default();
     let doc = json(&mut h, json!({"op":"open","kind":"bundle"}), BOOK);

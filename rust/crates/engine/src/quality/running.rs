@@ -83,7 +83,7 @@ pub(crate) fn inspect(
         let key = |problem| (problem, run.font, run.weight, run.italic);
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let missing = glyphs.iter().filter(|g| g.id == 0).count();
-        let same = Some(run.font) == requested;
+        let same = requested.is_some_and(|id| fonts.one_cut(id, run.font));
         let Some(face) = fonts.get(run.font) else { continue };
         if missing == 0 && same {
             let d = face.descriptor();

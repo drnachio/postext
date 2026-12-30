@@ -15,8 +15,8 @@ type Axes = BTreeMap<[u8; 4], f32>;
 /// Least, ordinary and greatest coordinate of an axis.
 pub(super) type Axis = (f32, f32, f32);
 
-const FLAG: u32 = 1 << 30;
-const LIMIT: usize = 1024;
+const FLAG: u32 = 1 << 31;
+const LIMIT: usize = 4096;
 /// The optical size is kept in tenths of a CSS pixel.
 const STEP: f64 = 10.;
 
@@ -133,7 +133,7 @@ impl FontLibrary {
         if heavy.is_none() && (wide.is_none() || px.is_none()) {
             return id;
         }
-        let Some(number) = self.variable.binary_search(&id).ok().filter(|&n| n < 1 << 9) else { return id };
+        let Some(number) = self.variable.binary_search(&id).ok().filter(|&n| n < 1 << 10) else { return id };
         let mut axes = face.descriptor.axes.clone();
         let mut key = 0;
         if let Some((least, usual, most)) = heavy {

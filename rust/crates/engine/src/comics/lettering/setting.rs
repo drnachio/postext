@@ -93,6 +93,12 @@ struct Span {
 /// Font data and the word cache belong to the supplied [Typesetter].
 #[derive(Default)]
 pub struct LetterWorker {
+    stacks: face::Stacks,
+    own: Buffers,
+}
+
+#[derive(Default)]
+struct Buffers {
     prepare: Preparer,
     text: Vec<u16>,
     bytes: Vec<u32>,
@@ -115,12 +121,12 @@ impl LetterWorker {
         let style = options.style;
         let mut policy = style.policy(options.locale, options.vertical);
         if raw.text().contains(['.', '…', '‥']) {
-            let faces = Faces::new(worker, options)?;
-            let dot = self.scratch.plain(worker, &faces.fonts[0], &[0x2e], false)?;
-            let ellipsis = self.scratch.plain(worker, &faces.fonts[0], &[0x2026], false)?;
+            let faces = Faces::new(worker, options, &mut self.stacks)?;
+            let dot = self.own.scratch.plain(worker, &faces.fonts[0], &[0x2e], false)?;
+            let ellipsis = self.own.scratch.plain(worker, &faces.fonts[0], &[0x2026], false)?;
             policy = policy.with_advances(dot, ellipsis);
         }
-        Ok(self.prepare.prepare(raw, policy))
+        Ok(self.own.prepare.prepare(raw, policy))
     }
 
     /// Resolve a prepared utterance once for all substring requests.
@@ -133,6 +139,7 @@ impl LetterWorker {
         options: LetterOptions<'a>,
     ) -> Result<LetterMeasure<'a>> {
         let style = options.style;
+        let Self { stacks, own } = self;
         let n = input.sources().len();
         if n > 32768 {
             return Err(Error::Limit("dialogue length"));
@@ -140,19 +147,19 @@ impl LetterWorker {
         if options.upright_digits > 4 || !style.letter_spacing.is_finite() {
             return Err(Error::Layout("invalid lettering spacing".into()));
         }
-        let faces = Faces::new(worker, options)?;
-        self.text.clear();
-        self.text.extend(input.text().encode_utf16());
-        self.bytes.clear();
-        self.bytes.reserve(n + 1);
+        let faces = Faces::new(worker, options, stacks)?;
+        own.text.clear();
+        own.text.extend(input.text().encode_utf16());
+        own.bytes.clear();
+        own.bytes.reserve(n + 1);
         for (byte, c) in input.text().char_indices() {
-            self.bytes.push(byte as u32);
+            own.bytes.push(byte as u32);
             if c.len_utf16() > 1 {
-                self.bytes.push(u32::MAX);
+                own.bytes.push(u32::MAX);
             }
         }
-        self.bytes.push(input.text().len() as u32);
-        self.spans.clear();
+        own.bytes.push(input.text().len() as u32);
+        own.spans.clear();
         for r in input.runs() {
             let marks = &r.marks;
             let format = Format {
@@ -162,22 +169,22 @@ impl LetterWorker {
                 script: marks.baseline,
                 orient: if options.vertical { marks.orientation } else { None },
             };
-            if let Some(last) = self.spans.last_mut()
+            if let Some(last) = own.spans.last_mut()
                 && last.format == format
             {
                 last.range.end = r.units.end;
             } else {
-                self.spans.push(Span { range: r.units.clone(), format });
+                own.spans.push(Span { range: r.units.clone(), format });
             }
         }
-        let tracking = if joining_script_in(&self.text) { 0. } else { style.letter_spacing };
+        let tracking = if joining_script_in(&own.text) { 0. } else { style.letter_spacing };
         let rtl = !options.vertical
             && crate::language::first_letter_rtl(input.text())
                 .unwrap_or_else(|| crate::language::right_to_left(options.locale));
-        let rich = input.has_marks(0..self.text.len());
-        let explicit = self.spans.iter().any(|s| s.format != Default::default());
+        let rich = input.has_marks(0..own.text.len());
+        let explicit = own.spans.iter().any(|s| s.format != Default::default());
         let has_ruby = input.runs().iter().any(|r| r.marks.ruby.is_some());
-        Ok(LetterMeasure { worker, input, buffer: self, options, faces, tracking, rtl, rich, explicit, has_ruby })
+        Ok(LetterMeasure { worker, input, buffer: own, options, faces, tracking, rtl, rich, explicit, has_ruby })
     }
 }
 
@@ -185,9 +192,9 @@ impl LetterWorker {
 pub struct LetterMeasure<'a> {
     worker: &'a mut Typesetter,
     input: &'a LetterText,
-    buffer: &'a mut LetterWorker,
+    buffer: &'a mut Buffers,
     options: LetterOptions<'a>,
-    faces: Faces,
+    faces: Faces<'a>,
     tracking: f64,
     rtl: bool,
     rich: bool,

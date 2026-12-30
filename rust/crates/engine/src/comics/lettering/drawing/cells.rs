@@ -1,7 +1,8 @@
 //! Expand a resolved text run into drawing requests, using the
 //! paragraph composer's vertical cells and punctuation forms.
 use super::super::{CjkRegion, Orientation};
-use super::{Point, Result, Span, Transform, Typesetter};
+use super::{LetterFace, Point, Result, Span, Transform, Typesetter};
+use crate::FontId;
 use crate::paragraph::{
     orientation::{Mark, mark, narrow_pair},
     vertical::Cells,
@@ -22,6 +23,8 @@ pub(super) struct Piece {
     pub transform: Transform,
     pub tracking: f64,
     pub combined: bool,
+    /// The file of the face that has its characters.
+    pub font: FontId,
 }
 
 #[derive(Default)]
@@ -46,6 +49,7 @@ fn trimmable(c: char) -> bool {
 struct Context<'a> {
     worker: &'a mut Typesetter,
     font: FontSpec<'a>,
+    files: &'a [FontId],
     span: Span<'a>,
     text: &'a str,
     scratch: &'a mut Vec<u16>,
@@ -53,6 +57,10 @@ struct Context<'a> {
     x: f64,
 }
 impl Context<'_> {
+    fn file(&self, text: &str) -> usize {
+        self.font.cluster_face(&self.worker.registry, text.chars().map(u32::from))
+    }
+
     fn measure(&mut self, text: &str, ink: bool) -> (f64, Option<f64>) {
         self.scratch.clear();
         self.scratch.extend(text.encode_utf16());
@@ -63,7 +71,7 @@ impl Context<'_> {
             let centre = (ink && m.has_ink && m.ascent + m.descent > 0.).then_some((m.ascent - m.descent) / 2.);
             return (m.advance, centre);
         }
-        let face = f.faces[0];
+        let face = f.stack()[f.cluster_face(&w.registry, text.chars().map(u32::from))];
         let m = w.registry.measure_utf16(
             face.font_id,
             s,
@@ -83,18 +91,48 @@ impl Context<'_> {
         (m.advance * f.px / f64::from(face.upem), centre)
     }
 
+    /// The stretches of a text that are in one file each.
     fn flat(&mut self, bytes: Range<usize>, offset: usize, more: bool) {
+        let mut parts: Vec<(Range<usize>, usize)> = vec![];
+        if self.files.len() > 1 {
+            for (i, g) in self.text[bytes.clone()].grapheme_indices(true) {
+                let (at, file) = (bytes.start + i, self.file(g));
+                match parts.last_mut() {
+                    Some((range, last)) if *last == file => range.end = at + g.len(),
+                    _ => parts.push((at..at + g.len(), file)),
+                }
+            }
+        }
+        if parts.len() < 2 {
+            let file = parts.first().map_or(0, |p| p.1);
+            return self.stretch(bytes, offset, file, more);
+        }
+        // They stand from left to right, so those of the other direction
+        // come from the last to the first.
+        if self.span.run.level & 1 != 0 {
+            parts.reverse();
+        }
+        let last = parts.len() - 1;
+        for (n, (range, file)) in parts.into_iter().enumerate() {
+            let before = self.text[bytes.start..range.start].utf16_len();
+            self.stretch(range, offset + before, file, more || n < last);
+        }
+    }
+
+    fn stretch(&mut self, bytes: Range<usize>, offset: usize, file: usize, more: bool) {
         let s = &self.text[bytes.clone()];
         let tracking = self.span.block.value.tracking;
         let transform = translate(self.x, self.span.origin.y).then(self.span.transform);
-        self.pieces.push(Piece { bytes, offset, substitute: None, transform, tracking, combined: false });
+        let font = self.files[file];
+        self.pieces.push(Piece { bytes, offset, substitute: None, transform, tracking, combined: false, font });
         if more {
             // The text submitted to the painter can still be one shaping
             // request. Its neighbour starts at the measured run boundary,
             // which follows the word and CJK splits used by the line solver.
             self.scratch.clear();
             self.scratch.extend(s.encode_utf16());
-            let width = super::super::setting::run_width(self.worker, &self.font, self.scratch, false, &[]);
+            let rtl = self.files.len() > 1 && self.span.run.level & 1 != 0;
+            let width = super::super::setting::run_width(self.worker, &self.font, self.scratch, rtl, &[]);
             self.x += width + if tracking == 0. { 0. } else { tracking * s.graphemes(true).count() as f64 };
         }
     }
@@ -149,7 +187,8 @@ impl Context<'_> {
             let (dx, dy) = if let Some(Mark::Offset(x, y)) = form { (x * em, y * em) } else { (0., 0.) };
             matrix = translate(-w / 2. + dx, central + dy).then(matrix);
         }
-        self.pieces.push(Piece { bytes, offset, substitute, transform: matrix, tracking: 0., combined });
+        let font = self.files[self.file(substitute.as_deref().unwrap_or(text))];
+        self.pieces.push(Piece { bytes, offset, substitute, transform: matrix, tracking: 0., combined, font });
         self.x += cell + self.span.block.value.tracking;
     }
 }
@@ -158,13 +197,16 @@ impl Plan {
     pub(super) fn parts(&mut self, worker: &mut Typesetter, span: Span<'_>) -> Result<()> {
         self.pieces.clear();
         let value = span.block.value;
-        let slot = worker.slot(span.run.face.id)?;
+        let LetterFace { id, size, weight, italic } = span.run.face;
+        let files = worker.fonts.siblings(id, weight, italic, size);
+        let slots = files.iter().map(|&id| worker.slot(id)).collect::<Result<Vec<_>>>()?;
         let language = value.language.as_deref().map_or(0, |s| worker.registry.intern_language(s));
-        let font = FontSpec::new(&[slot], span.run.face.size, language);
+        let font = FontSpec::borrowed(&slots, size, language);
         let text = span.text();
         let mut c = Context {
             worker,
             font,
+            files: &files,
             span,
             text,
             scratch: &mut self.measured,

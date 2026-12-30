@@ -190,9 +190,13 @@ fn central_axes(book: &Snapshot, page: &Page, only: Option<&ComposedFrame>) -> B
         let text = &super::block::style(book, f).text;
         Some((fonts.select(&text.family, text.weight, text.italic)?, figures::mask(&text.features)))
     });
-    let of =
-        |(id, set)| fonts.get(id).map(|f| (figures::tagged(&f.descriptor().family, set).into(), f.central_baseline()));
-    used.chain(named).filter_map(of).collect()
+    // Measured once for each face: a page has thousands of runs of a few.
+    let faces: std::collections::BTreeSet<_> = used.chain(named).collect();
+    let of = |(id, set)| {
+        let family = &fonts.get(id)?.descriptor().family;
+        Some((figures::tagged(family, set).into(), fonts.family_center(id)))
+    };
+    faces.into_iter().filter_map(of).collect()
 }
 
 /// The advance of each dash that fills its cell in a vertical line, in ems.

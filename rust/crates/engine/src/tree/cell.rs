@@ -3,7 +3,7 @@
 use super::{Record, Sheet, block::face, hex, styled};
 use crate::tree::value::{Value, json};
 use crate::{
-    GlyphRun, Inline, Line, ParagraphStyle,
+    FontLibrary, GlyphRun, Inline, Line, ParagraphStyle,
     markup::Span,
     paragraph::{Cell, Reading, RubyPosition, decor::eastern, ruby_style},
     quality::vowel,
@@ -151,13 +151,25 @@ fn vocalised(line: &str, run: std::ops::Range<usize>) -> bool {
 }
 
 /// How far the words with vowel marks reach over and under the baseline.
-pub(super) fn vowels(line: &Line) -> Option<Value> {
+pub(super) fn vowels(line: &Line, fonts: &FontLibrary) -> Option<Value> {
     if line.writing.vertical() || !line.text.chars().any(vowel) {
         return None;
     }
     let mut reach = [0f64; 2];
-    for run in line.runs.iter() {
-        if let Some(ink) = run.ink.filter(|_| vocalised(&line.text, run.text.clone())) {
+    // The signs of a word can be in another file of its font.
+    let whole = |n: usize| {
+        let joined = |pair: &[GlyphRun]| {
+            let [a, b] = pair else { return false };
+            let parts = a.font != b.font && a.text.end == b.text.start && !a.space && !b.space;
+            parts && a.span == b.span && fonts.one_cut(a.font, b.font)
+        };
+        let from = line.runs[..=n].windows(2).rev().take_while(|p| joined(p)).count();
+        let to = line.runs[n..].windows(2).take_while(|p| joined(p)).count();
+        line.runs[n - from].text.start..line.runs[n + to].text.end
+    };
+    for (n, run) in line.runs.iter().enumerate() {
+        let word = if fonts.sliced() { whole(n) } else { run.text.clone() };
+        if let Some(ink) = run.ink.filter(|_| vocalised(&line.text, word)) {
             reach = [reach[0].max(line.baseline - ink.y), reach[1].max(ink.bottom() - line.baseline)];
         }
     }

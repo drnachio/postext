@@ -298,10 +298,7 @@ impl Layout<'_> {
                     // In a vertical line the letters stand on its middle, and
                     // the feet of the initial are level with those beside it.
                     let rise = |line: Option<&crate::Line>| {
-                        line.and_then(|l| l.runs.first()).map_or(0., |r| {
-                            let face = worker.fonts().get(r.font);
-                            r.size * face.map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.central_baseline())
-                        })
+                        line.and_then(|l| l.runs.first()).map_or(0., |r| r.size * worker.fonts().family_center(r.font))
                     };
                     let (foot, own) = if self.vertical() {
                         let beside = rise(rows.get(letter.line).map(|r| &*r.line));

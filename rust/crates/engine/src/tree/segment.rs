@@ -4,7 +4,7 @@ use super::{
     annotation::Marks,
     block::{face, faced},
     cell, chip, hex,
-    joined::Word,
+    joined::{Word, resumed},
     math,
 };
 use crate::paragraph::{Cell, Chip, chip::label_text, decor::marked_by_style, joins};
@@ -17,6 +17,7 @@ use crate::{
     style::annotations::{MARK, MARK_STYLE},
     vdt::{Fragment, GeneratedKind, LineRole, PlacedLine, ReferenceKind},
 };
+use postext_measure::cjk::classes::is_cjk_code_point;
 use std::ops::Range;
 
 /// The width of each space before the line is justified, by the run of its
@@ -119,6 +120,17 @@ impl Spaces {
     }
 }
 
+/// Whether two pieces have only characters of cells, all of one width.
+fn boxes(a: &Record, b: &Record) -> bool {
+    let cell = |s: &Record| {
+        let text = s.0["text"].as_str().unwrap_or_default();
+        let whole = text.chars().all(|c| is_cjk_code_point(c as u32, false));
+        let width = s.0["width"].as_f64().unwrap_or_default() / text.chars().count().max(1) as f64;
+        whole.then_some(width)
+    };
+    cell(a).zip(cell(b)).is_some_and(|(a, b)| (a - b).abs() < 1e-3)
+}
+
 /// Whether two pieces differ in nothing but their words and their width.
 fn alike(a: &Record, b: &Record) -> bool {
     let (a, b) = (a.0.fields(), b.0.fields());
@@ -167,8 +179,7 @@ fn natural_space(
     let italic = italic.unwrap_or(base.italic || named.is_some_and(|n| n.italic));
     let tracking = named.and_then(|n| n.tracking).map_or(base.tracking, |s| s.pixels(size));
     let more = named.and_then(|n| n.word_spacing).map_or(0., |s| s.pixels(size));
-    let face = book.fonts().get(book.fonts().select(family, weight, italic)?)?;
-    Some(face.space()? * size + tracking + base.word_spacing + more)
+    Some(book.fonts().word_space(family, weight, italic)? * size + tracking + base.word_spacing + more)
 }
 
 /// The room that the spaces of one kind take in a run.
@@ -319,6 +330,7 @@ pub(super) fn write(
     };
     let verse = placed.role == LineRole::Body && sheet.book.block(f.block).is_some_and(|b| b.verse);
     let mut joined: Option<Word> = None;
+    let fonts = sheet.book.fonts();
     let mut done = 0;
     for (n, &run) in runs.iter().enumerate() {
         if n < done {
@@ -513,6 +525,7 @@ pub(super) fn write(
             pens.push(run.start);
             continue;
         }
+        let begins = at;
         let mut start = at;
         let ends = at + words.utf16_len();
         let parts = marks.cut(words, at).into_iter().flat_map(|part| {
@@ -689,6 +702,21 @@ pub(super) fn write(
                     let last = out.len() - 1;
                     word.write(&mut out[last], text, style);
                     pens[last] = pen.min(pens[last]);
+                    continue;
+                }
+                // The characters of one font can be in several files. In a line
+                // of cells only those with equal boxes share a piece.
+                let placed = |r: &GlyphRun| r.cell.has(Cell::PLACED) || r.cell.has(Cell::STRETCHED);
+                let resumes = same
+                    && at - piece.utf16_len() == begins
+                    && ![run, runs[n - 1]].into_iter().any(|r| r.space || placed(r))
+                    && (line.cells || run.font != runs[n - 1].font)
+                    && fonts.one_cut(run.font, runs[n - 1].font);
+                let count = out.len();
+                if let Some(last) = out.last_mut().filter(|last| resumes && (!line.cells || boxes(last, &segment)))
+                    && let Some(whole) = resumed(last, &segment, from..stop, text, style)
+                {
+                    joined = part.and_then(|_| Word::new(count - 1, whole, last));
                     continue;
                 }
                 joined = part;

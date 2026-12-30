@@ -218,10 +218,14 @@ fn placeholder(name: &str) -> bool {
 }
 
 fn covers(worker: &mut Composer, family: &str, weight: u16, italic: bool, text: &str) -> Result<bool> {
-    let Some(font) = worker.fonts().select(family, weight, italic) else { return Ok(false) };
+    let cut = worker.fonts().select_cut(family, weight, italic, None);
     let mut visible = false;
     for c in text.chars().filter(|&c| crate::quality::running::printable(c)) {
-        if !worker.has_glyph(font, c)? {
+        let mut found = false;
+        for &font in &cut {
+            found = found || worker.has_glyph(font, c)?;
+        }
+        if !found {
             return Ok(false);
         }
         visible = true;

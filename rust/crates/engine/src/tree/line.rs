@@ -160,7 +160,7 @@ pub(super) fn write(
     out.some("raggedSpaceRatio", line.ragged_space_ratio);
     out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
     out.some("wordDivided", divided(line));
-    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line));
+    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line, book.fonts()));
     if line.tracking != 0. {
         out.set("letterSpacing", line.tracking);
     }

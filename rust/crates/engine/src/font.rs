@@ -11,6 +11,7 @@ pub(crate) mod color;
 mod custom;
 pub(crate) mod instances;
 mod licence;
+mod slices;
 pub use collection::FontCollection;
 
 use crate::{Error, Result};
@@ -44,6 +45,9 @@ pub struct FontDescriptor {
     pub index: u32,
     /// Variation coordinates. Keys are OpenType tags such as *b"wght".
     pub axes: BTreeMap<[u8; 4], f32>,
+    /// The characters that this file answers for, as pairs of the first and
+    /// the last. Empty stands for all of them. See [Self::unicode_range].
+    pub ranges: Arc<[(u32, u32)]>,
     /// Explicit permission to redistribute the original font file.
     /// This does not override restrictions in the font itself.
     pub redistributable: bool,
@@ -79,6 +83,7 @@ impl FontDescriptor {
             italic: false,
             index: 0,
             axes: BTreeMap::new(),
+            ranges: Arc::default(),
             redistributable: false,
         }
     }
@@ -91,6 +96,13 @@ impl FontDescriptor {
     /// Instance coordinate for a variable font.
     pub fn axis(mut self, tag: [u8; 4], coordinate: f32) -> Self {
         self.axes.insert(tag, coordinate);
+        self
+    }
+    /// One of the files that a family is split over, with the characters of a
+    /// CSS `unicode-range`. The files of one weight and slant are one face for
+    /// the text: each character takes the last of them that has it.
+    pub fn unicode_range(mut self, css: &str) -> Self {
+        self.ranges = slices::ranges(css);
         self
     }
 }
@@ -220,6 +232,13 @@ impl FontFace {
         }
         let bytes = sfnt(bytes)?;
         let font = parse(&descriptor, &bytes)?;
+        if let Some(own) = slices::restricted(&font, &descriptor, &bytes) {
+            return Self::read(&parse(&descriptor, &own)?, descriptor.clone(), own.clone());
+        }
+        Self::read(&font, descriptor.clone(), bytes.clone())
+    }
+
+    fn read(font: &Face<'_>, descriptor: FontDescriptor, bytes: Arc<[u8]>) -> Result<Self> {
         let metrics = FontMetrics {
             units_per_em: font.units_per_em(),
             ascender: font.ascender(),
@@ -280,7 +299,7 @@ impl FontFace {
             .map(|(top, bottom)| (top + bottom) / 2. / 100.)
             .filter(|y| (0.25..=0.5).contains(y))
             .map_or(Self::DEFAULT_CENTRAL_BASELINE, |y| (y * 1000.).round() / 1000.);
-        let (weights, free) = instances::ranges(&font, &descriptor);
+        let (weights, free) = instances::ranges(font, &descriptor);
         Ok(Self {
             weights,
             free,
@@ -434,6 +453,10 @@ pub struct FontLibrary {
     optical: f64,
     /// Whether a face has an axis of optical size that follows the text.
     sized: bool,
+    /// The faces of each family, by its name in lowercase.
+    families: Arc<BTreeMap<String, Vec<FontId>>>,
+    /// Whether some family is split over files by ranges of characters.
+    sliced: bool,
 }
 
 impl FontLibrary {
@@ -476,18 +499,30 @@ impl FontLibrary {
         let descriptor = descriptor.into();
         let data = input.into();
         let face = FontFace::decode(descriptor, data)?;
-        if let Some((id, _)) = self.iter().find(|(_, f)| {
+        let known = |id: &&FontId| {
+            let f = &self.faces[id.index()];
             f.descriptor == face.descriptor && (Arc::ptr_eq(&f.bytes, &face.bytes) || f.bytes == face.bytes)
-        }) {
-            return Ok(id);
+        };
+        if let Some(id) = self.family(&face.descriptor.family).iter().find(known) {
+            return Ok(*id);
         }
         let id = FontId(u32::try_from(self.faces.len()).map_err(|_| Error::Limit("font count"))?);
         self.push(face);
         Ok(id)
     }
     fn push(&mut self, face: FontFace) {
+        self.list(self.faces.len(), &face);
         Arc::make_mut(&mut self.faces).push(face);
         self.renew();
+    }
+    fn list(&mut self, index: usize, face: &FontFace) {
+        let name = face.descriptor.family.to_ascii_lowercase();
+        Arc::make_mut(&mut self.families).entry(name).or_default().push(FontId(index as u32));
+        self.sliced |= !face.descriptor.ranges.is_empty();
+    }
+    /// The faces of a family, in the order they were registered.
+    fn family(&self, name: &str) -> &[FontId] {
+        self.families.get(&name.to_ascii_lowercase()).map_or(&[], Vec::as_slice)
     }
     /// Add all faces from families not yet registered. A book's family
     /// stays together, even when an application font has a closer weight.
@@ -495,12 +530,15 @@ impl FontLibrary {
     pub fn add_fallbacks(&mut self, other: &Self) {
         if self.is_empty() {
             self.faces = other.faces.clone();
+            self.families = other.families.clone();
+            self.sliced = other.sliced;
         } else if !other.is_empty() {
             let present: std::collections::BTreeSet<_> =
                 self.iter().map(|(_, f)| f.descriptor.family.to_ascii_lowercase()).collect();
-            Arc::make_mut(&mut self.faces).extend(
-                other.faces.iter().filter(|f| !present.contains(&f.descriptor.family.to_ascii_lowercase())).cloned(),
-            );
+            for face in other.faces.iter().filter(|f| !present.contains(&f.descriptor.family.to_ascii_lowercase())) {
+                self.list(self.faces.len(), face);
+                Arc::make_mut(&mut self.faces).push(face.clone());
+            }
         }
         self.renew();
     }
@@ -526,31 +564,25 @@ impl FontLibrary {
     pub fn is_empty(&self) -> bool {
         self.faces.is_empty()
     }
-    fn regular_cut(&self, id: FontId) -> Option<&FontFace> {
-        let base = self.get(id)?;
-        let d = base.descriptor();
-        Some(if d.weight == 400 && !d.italic {
-            base
-        } else {
-            self.select(&d.family, 400, false).and_then(|id| self.get(id)).unwrap_or(base)
-        })
-    }
-
-    /// Vertical centre in ems derived from the regular cut of a resolved family.
+    /// Vertical centre in ems of a family, measured in its regular cut. A cut
+    /// without 中 is measured in the empty glyph that it shows for it, as
+    /// Postext 1.x does.
     pub(crate) fn family_center(&self, id: FontId) -> f64 {
-        self.regular_cut(id)
-            .filter(|f| !f.replacement_center)
-            .map_or(FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.composition_center)
-    }
-
-    /// The file measurer used for lettering probes the named family alone.
-    /// Include the ink of glyph zero when the face lacks the probe (ADR 249).
-    pub(crate) fn lettering_center(&self, id: FontId) -> f64 {
-        self.regular_cut(id).map_or(FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.composition_center)
+        let Some(base) = self.get(id) else { return FontFace::DEFAULT_CENTRAL_BASELINE };
+        let d = base.descriptor();
+        if !self.sliced && d.weight == 400 && !d.italic {
+            return base.composition_center;
+        }
+        let cut = self.select_cut(&d.family, 400, false, None);
+        let mut cut = cut.into_iter().filter_map(|id| self.get(id));
+        let first = cut.next().unwrap_or(base);
+        let shown = |f: &&FontFace| !f.replacement_center;
+        Some(first).filter(shown).or_else(|| cut.find(shown)).unwrap_or(first).composition_center
     }
 
     /// Match a named family. Prefer the requested slant and then apply
-    /// [Self::matching]. A tie is resolved by registration order. A variable
+    /// [Self::matching]. A tie is resolved by registration order, but for the
+    /// files of a font split by ranges, whose last one is given. A variable
     /// face is given at the weight, unless its descriptor sets that axis.
     pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
         self.select_at(family, weight, italic, None)
@@ -564,16 +596,12 @@ impl FontLibrary {
     fn matched(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
         let name = instances::first(family);
         let mut best = None;
-        for (id, face) in self.iter() {
-            let d = &face.descriptor;
-            if !d.family.eq_ignore_ascii_case(name) {
-                continue;
-            }
+        for &id in self.family(name) {
+            let face = &self.faces[id.index()];
             let rank = self.matching.rank(face, weight, italic);
-            if rank == (false, 0, 0) {
-                return Some(id);
-            }
-            if best.is_none_or(|(key, _)| rank < key) {
+            // The last file of a cut is the first that a character asks.
+            let after = |held: FontId| self.sliced && face.joins(&self.faces[held.index()]);
+            if best.is_none_or(|(key, held)| rank < key || rank == key && after(held)) {
                 best = Some((rank, id));
             }
         }

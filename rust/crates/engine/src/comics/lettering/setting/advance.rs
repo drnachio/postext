@@ -29,7 +29,22 @@ fn word(worker: &mut Typesetter, font: &FontSpec<'_>, text: &[u16], rtl: bool) -
         return m.advance;
     }
     // Outside the simple word domain use the full OpenType shaper.
-    let f = font.faces[0];
+    let mut f = font.stack()[0];
+    if font.stack().len() > 1 {
+        let source = String::from_utf16_lossy(text);
+        let file = |s: &str| font.cluster_face(&worker.registry, s.chars().map(u32::from));
+        let mut signs = source.graphemes(true);
+        let first = signs.next().map_or(0, file);
+        // A stretch in another file is measured by itself.
+        let mut at = source.graphemes(true).next().map_or(0, |g| g.utf16_len());
+        for g in signs {
+            if file(g) != first {
+                return word(worker, font, &text[..at], rtl) + word(worker, font, &text[at..], rtl);
+            }
+            at += g.utf16_len();
+        }
+        f = font.stack()[first];
+    }
     let dir = if rtl { Direction::RightToLeft } else { Direction::LeftToRight };
     let width = worker
         .registry

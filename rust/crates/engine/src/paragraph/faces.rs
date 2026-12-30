@@ -102,7 +102,8 @@ impl Families {
             .then_some(best.iter().copied().filter(|&id| ordinary(fonts, id)));
         let mut seen = vec![false; self.equivalent.len()];
         let mut ids = Vec::with_capacity(best.len());
-        for id in primary.into_iter().chain(explicit).chain(registered.into_iter().flatten()) {
+        let chosen = primary.into_iter().chain(explicit).chain(registered.into_iter().flatten());
+        for id in chosen.flat_map(|id| fonts.cut(id)) {
             let index = self.equivalent[id.index()];
             if !seen[index] {
                 ids.push(fonts.varied(id, request.weight, request.size.map(f64::from_bits)));
@@ -115,11 +116,16 @@ impl Families {
 
 impl Cache {
     fn wide(&mut self, fonts: &FontLibrary) -> bool {
-        if fonts.len() <= MAX_FONT_STACK || self.compact {
-            return false;
-        }
         if self.families.is_some() {
             return true;
+        }
+        // A cut can have more files than the inline prefix has places.
+        if fonts.sliced() {
+            self.families = Some(Families::new(fonts));
+            return true;
+        }
+        if fonts.len() <= MAX_FONT_STACK || self.compact {
+            return false;
         }
         // A library with many styles can still have just one family.
         // Keep this path free of heap allocations.

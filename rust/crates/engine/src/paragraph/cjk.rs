@@ -323,9 +323,10 @@ pub(crate) fn dash_metrics(
     spec: &postext_measure::FontSpec<'_>,
     center: f64,
 ) -> CjkDashMetrics {
-    let face = spec.faces[0];
-    let scale = spec.px / f64::from(face.upem);
-    let measure = |worker: &mut Typesetter, c| {
+    let em = |c| if worker.fonts.sliced() { spec.cluster_face(&worker.registry, [c].into_iter()) } else { 0 };
+    let faces = [0x2014, 0x2015].map(|c| spec.stack()[em(c)]);
+    let measure = |worker: &mut Typesetter, c: u16| {
+        let face = faces[usize::from(c == 0x2015)];
         worker.registry.measure_utf16(
             face.font_id,
             &[c],
@@ -341,6 +342,7 @@ pub(crate) fn dash_metrics(
             true,
         )
     };
+    let [dash_scale, bar_scale] = faces.map(|face| spec.px / f64::from(face.upem));
     let dash = measure(worker, 0x2014);
     let bar = measure(worker, 0x2015);
     let valid = dash.ink_left.is_finite();
@@ -350,17 +352,17 @@ pub(crate) fn dash_metrics(
         // compute_dash_rule applies the actual em once.
         central_baseline: center,
         em_has_ink: valid,
-        em_ink_start: dash.ink_left * scale,
-        em_ink_end: dash.ink_right * scale,
+        em_ink_start: dash.ink_left * dash_scale,
+        em_ink_end: dash.ink_right * dash_scale,
         em_has_box: valid,
-        em_box_ascent: dash.ink_top * scale,
-        em_box_descent: -dash.ink_bottom * scale,
+        em_box_ascent: dash.ink_top * dash_scale,
+        em_box_descent: -dash.ink_bottom * dash_scale,
         bar_has_ink: bar_valid,
-        bar_ink_start: bar.ink_left * scale,
-        bar_ink_end: bar.ink_right * scale,
+        bar_ink_start: bar.ink_left * bar_scale,
+        bar_ink_end: bar.ink_right * bar_scale,
         bar_has_box: bar_valid,
-        bar_box_ascent: bar.ink_top * scale,
-        bar_box_descent: -bar.ink_bottom * scale,
+        bar_box_ascent: bar.ink_top * bar_scale,
+        bar_box_descent: -bar.ink_bottom * bar_scale,
     }
 }
 

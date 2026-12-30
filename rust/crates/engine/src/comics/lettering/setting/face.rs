@@ -1,14 +1,17 @@
 use super::LetterOptions;
 use crate::{Error, FontId, Result, Typesetter};
-use postext_measure::FontSpec;
+use postext_measure::{FaceSlot, FontSpec};
 
-pub(super) struct Faces {
-    pub fonts: [FontSpec<'static>; 8],
+/// The files of the four faces, in the order that a character looks for its own.
+pub(super) type Stacks = [Vec<FaceSlot>; 4];
+
+pub(super) struct Faces<'a> {
+    pub fonts: [FontSpec<'a>; 8],
     pub ids: [FontId; 4],
     pub space: f64,
 }
-impl Faces {
-    pub fn new(worker: &mut Typesetter, options: LetterOptions<'_>) -> Result<Self> {
+impl<'a> Faces<'a> {
+    pub fn new(worker: &mut Typesetter, options: LetterOptions<'_>, stacks: &'a mut Stacks) -> Result<Self> {
         let style = options.style;
         if !(0.01..=1e6).contains(&style.size) || !(0.01..=1e6).contains(&(style.line_height * style.size)) {
             return Err(Error::Layout("invalid lettering size".into()));
@@ -19,13 +22,15 @@ impl Faces {
         for i in 0..4 {
             let weight = if i & 1 != 0 { style.weight.max(700) } else { style.weight };
             let italic = style.italic.unwrap_or(false) ^ (i & 2 != 0);
-            let id = worker
-                .fonts
-                .select_at(&style.family, weight, italic, Some(style.size))
-                .ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
-            ids[i] = id;
-            let face = worker.slot(id)?;
-            fonts[i] = FontSpec::new(&[face], style.size, language);
+            let cut = worker.fonts.select_cut(&style.family, weight, italic, Some(style.size));
+            ids[i] = *cut.first().ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
+            stacks[i].clear();
+            for id in cut {
+                stacks[i].push(worker.slot(id)?);
+            }
+        }
+        for (i, stack) in stacks.iter().enumerate() {
+            fonts[i] = FontSpec::borrowed(stack, style.size, language);
             fonts[i + 4] = fonts[i].with_size(style.size * 0.583);
         }
         let space = worker

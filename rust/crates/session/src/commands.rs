@@ -66,6 +66,7 @@ const FEATURES: &[&str] = &[
     "wordDivisions",
     "unknownConfigKeys",
     "fontMatching",
+    "fontRanges",
     "caretAt",
     "musicScores",
     "documentTree",
@@ -91,6 +92,9 @@ impl Host {
         face.weight = weight as u16;
         face.italic = flag(command, "italic", face.italic)?;
         face.redistributable = flag(command, "redistributable", false)?;
+        if command.get("unicodeRange").is_some() {
+            face = face.unicode_range(text(command, "unicodeRange")?);
+        }
         if let Some(axes) = command.get("axes") {
             for (tag, n) in axes.as_object().ok_or_else(|| bad("axes"))? {
                 let key = tag.as_bytes().try_into().map_err(|_| bad("axis name"))?;

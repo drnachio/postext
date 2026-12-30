@@ -615,7 +615,7 @@ impl Composer {
         if strip {
             // The named snippet font supplies the alphabetic baseline
             // even when the centre probe uses its replacement glyph.
-            faces.central_em = self.worker.fonts.lettering_center(faces.ids[0][0]);
+            faces.central_em = self.worker.fonts.family_center(faces.ids[0][0]);
         }
         let equations = equation::measure(
             text,

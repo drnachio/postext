@@ -6,9 +6,13 @@ use serde_json::{Value, json};
 const AMIRI: &[u8] = include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf");
 const GARAMOND: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
 
-fn compose(markdown: &str, mut config: Value, resources: Value) -> Snapshot {
+fn compose(markdown: &str, config: Value, resources: Value) -> Snapshot {
     let mut engine = Engine::new();
     engine.register_font(FontDescriptor::new("EB Garamond"), GARAMOND).unwrap();
+    compose_with(engine, markdown, config, resources)
+}
+
+fn compose_with(mut engine: Engine, markdown: &str, mut config: Value, resources: Value) -> Snapshot {
     engine.register_font(FontDescriptor::new("Amiri"), AMIRI).unwrap();
     config["page"] = json!({"sizePreset":"custom","width":config["width"].take(),"height":{"value":12,"unit":"cm"}});
     config.as_object_mut().unwrap().remove("width");
@@ -153,4 +157,17 @@ fn a_line_is_not_filled_inside_the_label_of_a_reference() {
         }
     }
     assert!(longer > 0 && labels > 0, "{longer} {labels}");
+}
+
+/// The letters of a word are one piece, whatever file of the font they are in.
+#[test]
+fn a_word_with_letters_in_several_files_is_one_piece() {
+    let mut engine = Engine::new();
+    for range in ["U+0000-0061", "U+0062-00FF"] {
+        engine.register_font(FontDescriptor::new("EB Garamond").unicode_range(range), GARAMOND).unwrap();
+    }
+    let tree = compose_with(engine, "A bad cab.", page(8., "en"), json!([])).document_tree();
+    let lines = found(&tree, "segments");
+    let pieces: Vec<_> = lines[0]["segments"].as_array().unwrap().iter().map(|s| s["text"].as_str().unwrap()).collect();
+    assert_eq!(pieces, ["A", " ", "bad", " ", "cab."]);
 }

@@ -37,8 +37,8 @@ impl Buffer {
         self.options.direction = if rtl { RunDirection::RightToLeft } else { RunDirection::LeftToRight };
         let text = &s.text()[p.bytes.clone()];
         let painted = p.substitute.as_deref().unwrap_or(text);
-        out.fonts.shape_graphemes_into(face.id, painted, &self.options, &mut self.raw)?;
-        let upem = out.fonts.slot(face.id)?.upem as u16;
+        out.fonts.shape_graphemes_into(p.font, painted, &self.options, &mut self.raw)?;
+        let upem = out.fonts.slot(p.font)?.upem as u16;
         let k = face.size / f64::from(upem);
         let transform = p.transform;
         let [a, b, c, d, _, _] = transform.0;
@@ -119,7 +119,7 @@ impl Buffer {
             equation: None,
             glyphs: first..out.result.glyphs.len(),
             text: s.run.bytes.start + p.bytes.start..s.run.bytes.start + p.bytes.end,
-            font: face.id,
+            font: p.font,
             asked: face.id,
             weight: face.weight,
             italic: face.italic,

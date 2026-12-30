@@ -4,7 +4,7 @@
 mod cells;
 mod position;
 
-use super::{LetterBlock, LetterLine, LetterRun, LetterText, SetText};
+use super::{LetterBlock, LetterFace, LetterLine, LetterRun, LetterText, SetText};
 use crate::{
     CancellationToken, Color, Error, FontLibrary, Glyph, GlyphRun, Letters, Point, Rect, Result, RunDirection,
     ShapeOptions, ShapedGlyph, Transform, Typesetter,
