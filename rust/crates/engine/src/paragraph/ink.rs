@@ -996,7 +996,17 @@ impl Ink {
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
                     leader: false,
-                    cell: p.cell,
+                    cell: {
+                        let mut cell = p.cell;
+                        if let Some(Inline::Mark(mark)) = span.map(|s| &s.role) {
+                            cell.marks |= match mark.as_ref() {
+                                "upright" => Cell::UPRIGHT,
+                                "sideways" => Cell::SIDEWAYS,
+                                _ => 0,
+                            };
+                        }
+                        cell
+                    },
                     decor: None,
                     continuation: !vertical
                         && p.level.is_multiple_of(2)

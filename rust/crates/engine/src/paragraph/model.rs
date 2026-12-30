@@ -57,6 +57,10 @@ impl Cell {
     pub const HANGS: u8 = 16;
     /// Digits or signs combined in one cell.
     pub const COMBINED: u8 = 32;
+    /// Explicit directions in design text, whose source spans are local
+    /// to measurement and no longer available on the placed page.
+    pub const UPRIGHT: u8 = 64;
+    pub const SIDEWAYS: u8 = 128;
 
     pub fn has(self, mark: u8) -> bool {
         self.marks & mark != 0

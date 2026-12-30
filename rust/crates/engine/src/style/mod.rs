@@ -1,6 +1,7 @@
 //! Resolve dimensions, type and page geometry once per publication.
 pub(crate) mod annotations;
 mod callouts;
+mod css;
 #[cfg(feature = "publication")]
 pub(crate) use callouts::CalloutLabel;
 mod caption;
@@ -139,7 +140,7 @@ impl Color {
         Some(Self { r: v[0], g: v[1], b: v[2], a: v[3] })
     }
     pub(crate) fn read(value: &Value, fallback: Self) -> Self {
-        value.as_str().or_else(|| value["hex"].as_str()).and_then(Self::from_hex).unwrap_or(fallback)
+        value.as_str().or_else(|| value["hex"].as_str()).and_then(Self::css).unwrap_or(fallback)
     }
 }
 
@@ -329,7 +330,7 @@ impl Styles {
     }
     /// Resolve output inks and ICC policy at most once per style sheet.
     pub fn print(&self) -> &crate::color::PrintPolicy {
-        self.print.get_or_init(|| crate::color::PrintPolicy::resolve(&self.settings, self.page.dpi))
+        self.print.get_or_init(|| crate::color::PrintPolicy::resolved(&self.settings, self.page.dpi))
     }
     /// Resolve a project without measuring or opening fonts. Edition
     /// selection chooses content. In the absence of an editorial locale or
@@ -366,6 +367,7 @@ impl Styles {
         });
         let config = marked.as_ref().unwrap_or(config);
         let varied = crate::font::instances::named(config);
+        let varied = crate::color::separate(&varied);
         let palette = palette::Palette::read(&varied, own);
         let config = &*palette.over(&varied);
         let mut full = crate::project::with_defaults(config);

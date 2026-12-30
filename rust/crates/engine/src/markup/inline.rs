@@ -1192,6 +1192,11 @@ impl Reader<'_, '_> {
                     }
                     "ref" | "swatch" | "icon" => return None,
                     _ => {
+                        // A nested reference or link has its own role. Keep
+                        // the surrounding small capitals on its marks too.
+                        if name == "smallcaps" {
+                            inner.marks.small_caps = true;
+                        }
                         if name == "span" {
                             let id = inner.attrs.get("style").map_or("", |s| s.trim());
                             inner.marks.character = Some(id.into());

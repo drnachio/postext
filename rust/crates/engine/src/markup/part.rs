@@ -28,6 +28,16 @@ fn join(before: Option<char>, after: Option<char>) -> &'static str {
 /// between a Latin word and a Japanese word. Parts use a different
 /// convention at that seam.
 pub(crate) fn continuous(text: &std::sync::Arc<str>) -> std::sync::Arc<str> {
+    joined(text, true)
+}
+
+/// The title before a lettering transform, for outlines and document
+/// metadata. Here the boundary between Han and Latin takes no space.
+pub(crate) fn plain(text: &std::sync::Arc<str>) -> std::sync::Arc<str> {
+    joined(text, false)
+}
+
+fn joined(text: &std::sync::Arc<str>, keep_width: bool) -> std::sync::Arc<str> {
     if !text.contains('\u{2028}') {
         return text.clone();
     }
@@ -36,7 +46,11 @@ pub(crate) fn continuous(text: &std::sync::Arc<str>) -> std::sync::Arc<str> {
     let mut prior = None;
     while let Some(c) = chars.next() {
         let c = if c == '\u{2028}' {
-            if join(prior, chars.peek().copied()) == "\u{3000}" { '\u{3000}' } else { ' ' }
+            match join(prior, chars.peek().copied()) {
+                "\u{3000}" => '\u{3000}',
+                "" if !keep_width => continue,
+                _ => ' ',
+            }
         } else {
             c
         };

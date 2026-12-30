@@ -92,17 +92,12 @@ pub(super) fn frame(paint: &BoxPaint, axes: Transform) -> Value {
         out.set("borderWidthPx", line.map_or(0., |(_, w)| w * grown)).set("borderRadiusPx", paint.radius * grown);
         return out.into();
     };
-    if form.fill.a != 0 {
+    if form.fill.a != 0 || form.explicit_clear {
         out.set("backgroundColor", hex(form.fill));
     }
     let ground = paint.shapes.first().map(|s| s.transformed(axes));
     if let Some((Ink::Gradient(g), path)) = ground.as_ref().and_then(|s| Some((s.fill.as_ref()?, &s.path))) {
-        let mut graded = gradient(g, outline::hull(path).unwrap_or_default());
-        // A box has no opacity of its own.
-        for (stop, own) in graded["stops"].as_array_mut().into_iter().flatten().zip(g.stops.iter()) {
-            stop["color"] = hex(own.color).into();
-        }
-        out.set("backgroundGradient", graded);
+        out.set("backgroundGradient", gradient(g, outline::hull(path).unwrap_or_default(), true));
     }
     let (radii, sides) = turned(form.radii, form.borders, axes);
     let radii = radii.map(|r| r * grown);
@@ -155,7 +150,7 @@ fn drawn(out: &mut Record, shape: &Shape, hull: Rect) {
     out.set("subpaths", subpaths(&shape.path));
     match &shape.fill {
         Some(Ink::Gradient(g)) => {
-            out.set("fill", solid(g.stops[0].color)).set("fillGradient", gradient(g, hull));
+            out.set("fill", solid(g.stops[0].color)).set("fillGradient", gradient(g, hull, g.alpha().is_none()));
             clear(out, "fillOpacity", g.alpha().unwrap_or(255));
         }
         Some(ink) if !ink.is_clear() => {
@@ -224,9 +219,12 @@ pub(super) fn contours(path: &[PathElement]) -> Vec<Vec<Value>> {
 }
 
 /// A gradient in fractions of the box that it fills.
-fn gradient(g: &Gradient, b: Rect) -> Value {
+fn gradient(g: &Gradient, b: Rect, per_stop: bool) -> Value {
     let at = |p: Point| ((p.x - b.x) / b.width.max(1e-9), (p.y - b.y) / b.height.max(1e-9));
-    let stops: Vec<_> = g.stops.iter().map(|s| json!({"offset":s.offset,"color":solid(s.color)})).collect();
+    // A path can carry one opacity for the whole gradient. Mixed stops,
+    // boxes and masks always carry their own alpha.
+    let color = if per_stop { hex } else { solid };
+    let stops: Vec<_> = g.stops.iter().map(|s| json!({"offset":s.offset,"color":color(s.color)})).collect();
     match g.line {
         GradientLine::Linear(from, to) => {
             let ((x0, y0), (x1, y1)) = (at(from), at(to));
@@ -260,6 +258,6 @@ pub(super) fn mixed(e: &Effect, bounds: Rect) -> Value {
         }
         out.set("clipPath", clip);
     }
-    out.some("maskGradient", e.mask.as_ref().map(|g| gradient(g, bounds)));
+    out.some("maskGradient", e.mask.as_ref().map(|g| gradient(g, bounds, true)));
     out.into()
 }

@@ -32,6 +32,8 @@ pub struct BoxPaint {
 /// The settings of a box before they become ink.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Form {
+    /// Distinguish an authored zero opacity from an absent background.
+    pub explicit_clear: bool,
     pub fill: Color,
     pub radii: Radii,
     pub borders: Borders,

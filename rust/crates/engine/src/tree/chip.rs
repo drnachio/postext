@@ -200,6 +200,24 @@ pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[Glyp
         Some(Value::from(out))
     });
     let runs: Vec<_> = runs.collect();
+    if order.is_none()
+        && let Some((line, _)) = words
+    {
+        // Chip rules are relative to the label's baseline and its
+        // text origin. Keep the same metrics as the native drawing.
+        let mut strikes = Vec::new();
+        for mark in line.marks() {
+            if matches!(mark.kind, crate::LineMarkKind::Strike | crate::LineMarkKind::Underline) {
+                let b = mark.bounds;
+                strikes.push(
+                    json!({"x":b.x,"y":b.y + b.height * 0.5 - line.baseline,"length":b.width,"thickness":b.height}),
+                );
+            }
+        }
+        if !strikes.is_empty() {
+            out.set("strikes", strikes);
+        }
+    }
     out.set("runs", runs).some("order", order);
     out.set("marginLeft", chip.left).set("marginRight", chip.right).set("boxWidth", chip.width);
     out.set("ascent", chip.ascent).set("descent", chip.descent).set("paddingX", chip.padding);

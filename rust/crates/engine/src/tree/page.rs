@@ -74,6 +74,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
     };
     link_boxes(&mut floats);
     let bands = page.columns.iter().any(|c| c.band > 0 || c.spanning);
+    let opener = page.heading_bands.iter().any(|b| b.opener);
     let columns: Vec<_> = page
         .columns
         .iter()
@@ -84,6 +85,9 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
             let mut out = Record::default();
             out.set("index", c.index).set("bbox", rect(bounds)).set("blocks", blocks);
             out.set("availableHeight", bounds.height - c.used).set("baselineOffset", 0);
+            if opener && !c.spanning {
+                out.some("headFloatFoot", crate::layout::gutters::head(page, c, axes).float_foot);
+            }
             if !c.exclusions.is_empty() {
                 let exclusions = c
                     .exclusions

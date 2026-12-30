@@ -9,6 +9,47 @@ use std::sync::Arc;
 
 use objects::crop;
 
+/// A design may name a non-decorative image with its caption. Read the
+/// caption once, when placing the image, so native and web readers agree.
+fn caption(raw: &str, config: &serde_json::Value) -> Arc<str> {
+    fn append(out: &mut String, raw: &str, config: &serde_json::Value, depth: usize) {
+        use crate::Inline;
+        for (span, words) in crate::Parser::snippet(raw, config).runs() {
+            match &span.role {
+                Inline::Object(kind, label) if matches!(kind.as_ref(), "chip" | "conum") && depth < 8 => {
+                    append(out, label, config, depth + 1);
+                }
+                Inline::Footnote(_) | Inline::Object(..) => (),
+                Inline::Reference(_) => out.push_str(span.attrs.get("text").map_or("", String::as_str)),
+                Inline::Math(tex) => {
+                    out.push('$');
+                    out.push_str(tex);
+                    out.push('$');
+                }
+                _ => out.push_str(words),
+            }
+        }
+    }
+    let mut text = String::new();
+    append(&mut text, raw, config, 0);
+    let mut name = String::with_capacity(text.len());
+    let mut space = false;
+    for c in text.chars() {
+        if matches!(c, '\u{e000}'..='\u{f8ff}' | '\u{fffc}' | '\u{2063}' | '\u{2064}') {
+            continue;
+        }
+        if c != '\u{3000}' && c.is_whitespace() {
+            space = !name.is_empty();
+            continue;
+        }
+        if std::mem::take(&mut space) {
+            name.push(' ');
+        }
+        name.push(c);
+    }
+    name.trim().into()
+}
+
 /// Position a resource in a design box without reading or decoding its payload.
 /// `upright` maps the box to the sheet where the picture stands when the text
 /// around it runs vertically: the box takes the picture's proportions turned.
@@ -34,6 +75,12 @@ pub(in crate::layout) fn image(
     let mut img = objects::image(id, &spec, 1., 1., styles, None, objects::ImageSlot::Container).0;
     if img.file.is_none() && img.svg.is_none() {
         return None;
+    }
+    if !img.decorative && v["decorative"] != true && img.alt.trim().is_empty() {
+        let own = objects::text(&spec["caption"]).trim();
+        if !own.is_empty() {
+            img.alt = caption(own, doc.config());
+        }
     }
     if let Some(local) = objects::crop_rect(&v["crop"]) {
         img.crop = Some(crop(img.crop, local));

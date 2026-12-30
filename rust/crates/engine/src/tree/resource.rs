@@ -461,7 +461,17 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &serde_json::Value) ->
         out.set("lines", own.collect::<Vec<_>>());
         out.some("image", c.image.as_deref().map(|i| picture(sheet, i)));
         let fill = &source["background"];
-        out.some("background", if fill.is_object() { Some(hex(c.fill)) } else { fill.as_str().map(str::to_owned) });
+        // Preserve fractional CSS opacity in the exchange tree. For a
+        // swatch (or any transformed colour) use the resolved paint key.
+        let css = fill["hex"].as_str().filter(|s| !s.starts_with('#') && crate::Color::css(s) == Some(c.fill));
+        out.some(
+            "background",
+            if fill.is_object() {
+                Some(css.map_or_else(|| hex(c.fill), str::to_owned))
+            } else {
+                fill.as_str().map(str::to_owned)
+            },
+        );
         let body = c.row.checked_sub(t.entire().header_rows).filter(|_| !c.header);
         out.flag("alternate", zebra && body.is_some_and(|n| n % 2 == 1));
         Value::from(out)
@@ -508,6 +518,7 @@ fn picture(sheet: Sheet<'_>, i: &Image) -> Value {
     out.set("resourceId", i.id.as_ref()).set("fileId", i.file.as_deref().unwrap_or_default());
     out.set("kind", if spec.is_some_and(|s| s["kind"] == "bitmap") { "bitmap" } else { "svg" });
     out.some("format", spec.and_then(|s| s["bitmap"]["format"].as_str()));
+    out.some("pdfFileId", spec.and_then(|s| s["svg"]["pdfFileId"].as_str()));
     if !i.alt.is_empty() {
         out.set("altText", i.alt.as_ref());
         // A table cell can display a caption as its picture label. Keep

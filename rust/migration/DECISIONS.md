@@ -14044,3 +14044,39 @@ native and other session profiles unchanged. The [measurements](BENCHMARKS.md#li
 compare output digests, host memory, composition and download sizes on
 the same books. Repeat them when changing toolchains. Host flags, source
 annotations across the layout engine and a second binary are unnecessary.
+
+## 503. Resolve press separations before linking swatches
+
+The exchange tree and a number of output consumers identify an ink by
+its preview colour. Two spot inks with the same preview can otherwise
+reach one plate. Overprinting a colour and knocking it out can also
+become indistinguishable.
+
+Reserve authored preview colours first. When a collision needs a unique
+key, give the paint the closest unused single-channel neighbour in a
+fixed order. Reuse that key for repeated occurrences. Keep the ink
+specification, name and overprint setting. A linked colour takes its
+key from its palette entry. Ordinary process collisions retain their
+existing first-match interpretation. Copy the settings only when
+a collision requires it.
+
+An explicit transparent fill overrides an inherited one. Keep the
+opacity of individual gradient stops through the tree and preserve
+the CSS alpha of cell fills when available. Check both the Rust print
+policy and the resulting PDF separations and masks (#2448).
+
+## 504. Preserve source and placement details for output consumers
+
+Keep an authored heading break as a UTF-16 position in its plain
+title. Do not introduce a word space between adjacent ideographs.
+Use the same boundary for bookmarks and the running title. In the
+running text keep the measured orientation of upright groups and
+combined digits.
+
+Pass the PDF master of a drawing, its accessible label and any
+caption fallback along with its placement. Keep decorative content
+out of the fallback. Preserve rule geometry, small-cap size changes
+and the bottom of full-width floats in the exchange tree. A writer
+can consume these directly without parsing markup again or estimating
+where the next columns start. Test the tree in Rust and exercise the
+actual output through the PDF package (#2444, #2448).

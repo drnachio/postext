@@ -21,18 +21,24 @@ use std::sync::Arc;
 pub(crate) struct Fill {
     pub color: Color,
     graded: Option<Arc<Value>>,
+    explicit_clear: bool,
 }
 
 impl Fill {
-    const CLEAR: Self = Self { color: Color::CLEAR, graded: None };
+    const CLEAR: Self = Self { color: Color::CLEAR, graded: None, explicit_clear: false };
 
     pub fn read(v: &Value, fallback: Color) -> Self {
         if !is_gradient(v) {
-            return Self { color: Color::read(v, fallback), graded: None };
+            let raw = v.as_str().or_else(|| v["hex"].as_str()).and_then(Color::css);
+            return Self {
+                color: raw.unwrap_or(fallback),
+                graded: None,
+                explicit_clear: raw.is_some_and(|c| c.a == 0),
+            };
         }
         let color = Color::read(&v["stops"][0]["color"], fallback);
         let some = v["stops"].as_array().is_some_and(|s| !s.is_empty());
-        Self { color, graded: some.then(|| Arc::new(v.clone())) }
+        Self { color, explicit_clear: false, graded: some.then(|| Arc::new(v.clone())) }
     }
     /// The gradient on a box, if the background is one.
     pub fn gradient(&self, bounds: Rect) -> Option<Gradient> {
@@ -114,7 +120,15 @@ impl Look {
         let mut paint = BoxPaint::even(map.bounds(area), self.fill.color, line, most(&self.radii));
         paint.even = alike;
         let (radii, borders) = turned(self.radii, self.borders, map);
-        let mut form = Form { fill: self.fill.color, radii, borders, grounds: 0, joined: tab.is_some(), clip: None };
+        let mut form = Form {
+            fill: self.fill.color,
+            explicit_clear: self.fill.explicit_clear,
+            radii,
+            borders,
+            grounds: 0,
+            joined: tab.is_some(),
+            clip: None,
+        };
         if alike && self.fill.graded.is_none() {
             paint.form = Some(Arc::new(form));
             return paint;
@@ -165,7 +179,15 @@ impl Look {
                 let own = map.bounds(r);
                 let clip = map.bounds(area).translate(Point::new(-own.x, -own.y));
                 let (radii, borders) = turned(corners, [None; 4], map);
-                let form = Form { fill: color, radii, borders, grounds: 1, joined: false, clip: Some(clip) };
+                let form = Form {
+                    fill: color,
+                    explicit_clear: false,
+                    radii,
+                    borders,
+                    grounds: 1,
+                    joined: false,
+                    clip: Some(clip),
+                };
                 paint.form = Some(Arc::new(form));
             }
         }

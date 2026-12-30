@@ -1098,11 +1098,17 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
     if numeral(book, f.block, level) {
         return whole.units();
     }
-    if let Some(title) =
-        book.block(f.block).map(|b| &b.text).filter(|t| style(book, f).uppercase && !t.value.is_empty())
-        && !title.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_)))
-    {
-        out.set("sourceTitle", title.value.as_ref());
+    if let Some(title) = book.block(f.block).map(|b| &b.text).filter(|t| !t.value.is_empty()) {
+        // Indices belong to the parsed title. Numbering and book-title
+        // brackets are inserted later, and a wrap may hide a separator.
+        if title.value.contains('\u{2028}') {
+            let at = title.value.encode_utf16().enumerate().filter_map(|(i, u)| (u == 0x2028).then_some(i));
+            out.set("titleBreaks", at.collect::<Vec<_>>()).set("titleLength", title.units());
+        }
+        if style(book, f).uppercase && !title.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_))) {
+            let brackets = crate::paragraph::titled(title, &book.styles().body);
+            out.set("sourceTitle", crate::markup::part::plain(&title.with(&brackets)).as_ref());
+        }
     }
     // What stands before the words of the title is its number. A reference
     // prints words of its own: up to the first one, both texts agree.

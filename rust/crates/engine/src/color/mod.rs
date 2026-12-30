@@ -5,8 +5,8 @@ mod catalog;
 mod icc;
 mod inks;
 mod plates;
-pub(crate) use inks::key as ink_key;
 pub use inks::{PrintPolicy, Separation, Spot, ink_name_problem, printable_ink_name};
+pub(crate) use inks::{key as ink_key, separate::separate};
 pub use plates::{Mix, Plate, Plates};
 mod lookup;
 #[cfg(all(feature = "pdf", feature = "raster"))]

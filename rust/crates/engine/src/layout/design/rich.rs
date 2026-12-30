@@ -17,6 +17,9 @@ impl Face {
         let script = match &s.role {
             Inline::Mark(name) if name.as_ref() == "sup" => Some("sup"),
             Inline::Mark(name) if name.as_ref() == "sub" => Some("sub"),
+            Inline::Mark(name) if name.as_ref() == "tcy" => Some("tcy"),
+            Inline::Mark(name) if name.as_ref() == "upright" => Some("upright"),
+            Inline::Mark(name) if name.as_ref() == "sideways" => Some("sideways"),
             _ => None,
         };
         let chip = matches!(&s.role, Inline::Object(name, _) if name.as_ref() == "chip")
@@ -45,7 +48,7 @@ impl Label {
     }
 
     pub(in crate::layout) fn rich(&mut self) {
-        if !self.text.contains(['*', '_', '~', '^', '\\']) {
+        if !self.text.contains(['*', '_', '~', '^', '\\', ':']) {
             return;
         }
         let text = crate::markup::design_text(&self.text);

@@ -1049,3 +1049,74 @@ fn the_number_of_a_code_line_comes_first_on_a_mirrored_page() {
     assert_eq!(line["segments"].as_array().unwrap().len(), 4, "{line}");
     assert_eq!(line["order"], json!([3, 2, 1, 0]));
 }
+
+#[test]
+fn heading_breaks_count_utf16_units_before_design_brackets_and_numbering() {
+    let c = json!({"locale":"zh-Hans","headings":{"levels":[{"level":1,"numberingTemplate":"I","textTransform":"uppercase"}]}});
+    let tree = compose(r"# A𠀀 \\ 2026年:book[红楼梦] \\ Annual meeting", c, json!([])).document_tree();
+    let b = &tree["pages"][0]["columns"][0]["blocks"][0];
+    assert_eq!(b["titleBreaks"], json!([3, 12]));
+    assert_eq!(b["titleLength"], "A𠀀 2026年红楼梦 Annual meeting".encode_utf16().count());
+    assert_eq!(b["sourceTitle"], "A𠀀2026年《红楼梦》Annual meeting");
+}
+
+#[test]
+fn print_masters_travel_with_design_and_table_images() {
+    let picture = json!({"id":"fig","kind":"svg","typeId":"figure",
+        "caption":"A *dream* of :chip[red]     figures :ref{id=f text=\"above\"} $x$.",
+        "svg":{"fileId":"fig.svg","width":120,"height":80,"pdfFileId":"fig.pdf"}});
+    let table = json!({"id":"t","kind":"table","typeId":"table","table":{"model":{"rows":[
+        [{"content":"Cell","image":{"resourceId":"fig"}}]]}},"placement":{"position":"here"}});
+    let c = json!({"header":{"elements":[{"kind":"image","id":"logo","resourceId":"fig","placement":{
+        "anchor":{"to":"container","edge":"top-left"},"size":{"width":{"value":40,"unit":"pt"}}}}]}});
+    let tree = compose("Text.\n\n::resource{id=\"t\"}", c, json!([picture, table])).document_tree();
+    let page = &tree["pages"][0];
+    let design = page["header"]["blocks"].as_array().unwrap().iter().find(|b| b["kind"] == "image").unwrap();
+    let cell = page["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|c| c["blocks"].as_array().unwrap())
+        .chain(page["floats"].as_array().into_iter().flatten())
+        .find_map(|b| b["resourceBlock"]["table"]["cells"][0].get("image"))
+        .unwrap();
+    assert_eq!(design.get("altText"), None, "A repeated running head remains a pagination artifact");
+    assert_eq!(design.get("altIsLabel"), None);
+    for image in [cell, design] {
+        assert_eq!(image["fileId"], "fig.svg");
+        assert_eq!(image["pdfFileId"], "fig.pdf");
+    }
+}
+
+#[test]
+fn small_caps_reference_keeps_its_label_runs_and_their_target() {
+    let source = "See :smallcaps[the :ref{id=f1}] now.\n\n::resource{id=\"f1\"}";
+    let figure = json!({"id":"f1","typeId":"figure","kind":"bitmap", "caption":"A square.",
+        "altText":"A red square on white", "bitmap":{"fileId":"f1.png","width":400,"height":300,"format":"png"}});
+    let book = compose(source, json!({"locale":"en-us"}), json!([figure]));
+    let tree = book.document_tree();
+    let mut runs = Vec::new();
+    for segment in tree["pages"][0]["columns"][0]["blocks"][0]["lines"][0]["segments"].as_array().unwrap() {
+        if segment["refResourceId"] == "f1" {
+            runs.push(&segment["text"]);
+        }
+    }
+    assert_eq!(json!(runs), json!(["F", "IG", ".\u{a0}1"]));
+}
+
+#[test]
+fn chip_rules_use_the_baseline_of_their_own_label() {
+    let source = "A :chip[~~Service fee~~] and :chip[the ~~tax~~]";
+    let tree = compose(source, json!({}), json!([])).document_tree();
+    let parts = tree["pages"][0]["columns"][0]["blocks"][0]["lines"][0]["segments"].as_array().unwrap();
+    let rules = parts.iter().filter_map(|s| s.get("chip").map(|c| &c["strikes"][0])).collect::<Vec<_>>();
+    assert_eq!(rules.len(), 2);
+    for rule in &rules {
+        assert!(rule["thickness"].as_f64().is_some_and(|n| n > 0.), "{rule}");
+        assert!(rule["length"].as_f64().unwrap() > 0.);
+    }
+    assert!(rules[0]["y"].as_f64().unwrap() < 0.);
+    assert_eq!(rules[1]["y"], rules[0]["y"]);
+    assert_eq!(rules[0]["x"], 0.);
+    assert!(rules[1]["x"].as_f64().unwrap() > 0.);
+}

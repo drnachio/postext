@@ -137,3 +137,44 @@ fn catalog_metadata_does_not_depend_on_file_access() {
         assert_eq!(p.load().unwrap().info().color_space, ColorSpace::Cmyk);
     }
 }
+
+#[test]
+fn different_inks_with_one_screen_colour_reach_their_own_plates() {
+    use postext_engine::{Color, Styles};
+    use serde_json::json;
+    let spot = |name: &str| {
+        json!({"model":"spot", "hex":"#1F3F9980", "spot":{
+        "name":name, "cmyk":{"c":95,"m":70,"y":0,"k":5}}})
+    };
+    let config = json!({
+        "colorPalette":[{"id":"a","value":spot("A")},{"id":"b","value":spot("B")}],
+        "bodyText":{"color":{"model":"hex","hex":"#1f3f99","paletteId":"b"}},
+        "headings":{"color":spot("B")},
+        "page":{"backgroundColor":{"model":"hex","hex":"#1f3f9a"}}
+    });
+    let styles = Styles::resolve(&config, "es").unwrap();
+    // The following channel is already in use. Repeated and linked colours
+    // must find the same alternate, with the original transparency.
+    assert_eq!(config["colorPalette"][1]["value"]["hex"], "#1F3F9980");
+    assert_eq!(styles.settings["colorPalette"][1]["value"]["hex"], "#1f3f9880");
+    assert_eq!(styles.settings["headings"]["color"]["hex"], "#1f3f9880");
+    assert_eq!(styles.body.text.color, Color::from_hex("#1f3f9880").unwrap());
+    for policy in [styles.print(), &PrintPolicy::resolve(&config, 72.)] {
+        for (hex, name) in [("#1f3f99", "A"), ("#1f3f98", "B")] {
+            let Some(Separation::Spot(ink)) = policy.authored(Color::from_hex(hex).unwrap()) else { panic!("{name}") };
+            assert_eq!(ink.name, name);
+        }
+    }
+}
+
+#[test]
+fn a_screen_colour_keeps_knocking_out_next_to_an_overprinting_copy() {
+    use postext_engine::{Color, Styles};
+    let config = serde_json::json!({"bodyText":{
+        "color":{"model":"hex","hex":"#ffffff","overprint":true},
+        "boldColor":{"model":"hex","hex":"#ffffff"}}});
+    let styles = Styles::resolve(&config, "en").unwrap();
+    assert_eq!(styles.body.text.color.hex(), "#fffffe");
+    assert!(styles.print().overprints(styles.body.text.color));
+    assert!(!styles.print().overprints(Color::from_hex("#fff").unwrap()));
+}

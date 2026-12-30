@@ -908,8 +908,13 @@ fn noted(
     if count < 2 {
         return None;
     }
-    // The words of a label that can be divided are pieces of their own.
-    if refers && runs[..count].iter().any(|r| r.space || placed.line.text[r.text.clone()].contains(' ')) {
+    // Keep breakable labels and changes in cap height as individual
+    // segments. They share a destination, but have different advances.
+    if refers
+        && runs[..count]
+            .iter()
+            .any(|r| r.small_caps != first.small_caps || r.space || placed.line.text[r.text.clone()].contains(' '))
+    {
         return None;
     }
     let mut out = Record::default();

@@ -1,4 +1,5 @@
 use super::{Record, Sheet, block::face, hex, ink, line, rect, segment, styled};
+use crate::paragraph::Cell;
 use crate::tree::value::{Value, json};
 use crate::utf16::Utf16 as _;
 use crate::{
@@ -156,6 +157,7 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
         // not read aloud.
         if slot != "decoration" {
             out.0.shift_remove("altText");
+            out.0.shift_remove("altIsLabel");
         }
         let id = e.source.element().map(AsRef::as_ref);
         let letter = out.0.shift_remove("dropCap").is_some();
@@ -244,11 +246,16 @@ fn image(sheet: Sheet<'_>, i: &Image, bounds: Rect) -> Record {
     let mut out = Record::default();
     out.set("kind", "image").set("bbox", rect(bounds));
     out.set("fileId", i.file.as_deref().unwrap_or_default());
-    let vector = sheet.book.document().resource(&i.id).map(|r| r.metadata()["kind"] == "svg");
+    let spec = sheet.book.document().resource(&i.id).map(|r| r.metadata());
+    out.some("pdfFileId", spec.and_then(|s| s["svg"]["pdfFileId"].as_str()));
+    let vector = spec.map(|s| s["kind"] == "svg");
     let vector = vector.unwrap_or_else(|| i.file.as_deref().is_some_and(|f| f.ends_with(".svg")));
     out.set("imageKind", if vector { "svg" } else { "bitmap" });
-    if !i.decorative && !i.alt.is_empty() {
-        out.set("altText", i.alt.as_ref());
+    if !i.decorative && !i.alt.trim().is_empty() {
+        out.set("altText", i.alt.trim());
+        let named = spec
+            .is_some_and(|s| ["altText", "alt"].iter().any(|k| s[*k].as_str().is_some_and(|s| !s.trim().is_empty())));
+        out.flag("altIsLabel", !named);
     }
     // Slices bring the part of the picture that each one shows.
     out.some("crop", i.crop.filter(|_| i.slices.is_none()).map(rect));
@@ -281,6 +288,7 @@ impl Piece<'_> {
     fn follows(&self, run: &crate::GlyphRun, font: &str, color: &str, shift: Option<f64>) -> bool {
         self.text.end == run.text.start
             && self.run.level == run.level
+            && (self.run.cell.marks ^ run.cell.marks) & (Cell::UPRIGHT | Cell::SIDEWAYS) == 0
             && self.run.chip.is_none()
             && run.chip.is_none()
             && self.font == font
@@ -387,10 +395,12 @@ fn text_as(
                     || p.run.rtl()
                     || p.run.chip.is_some()
                     || p.run.cell.has(
-                        crate::paragraph::Cell::PLACED
-                            | crate::paragraph::Cell::STRETCHED
-                            | crate::paragraph::Cell::COMBINED
-                            | crate::paragraph::Cell::SHIFTED,
+                        Cell::PLACED
+                            | Cell::STRETCHED
+                            | Cell::COMBINED
+                            | Cell::SHIFTED
+                            | Cell::UPRIGHT
+                            | Cell::SIDEWAYS,
                     )
                     || (&p.font, &p.color) != (&look.0, &look.1)
             })
@@ -404,6 +414,9 @@ fn text_as(
                     out.set("chip", super::chip::label(sheet, chip, Some(p.run.color)));
                 } else {
                     super::cell::ink(&mut out, p.run);
+                    if p.run.cell.has(Cell::UPRIGHT | Cell::SIDEWAYS) {
+                        out.set("orientation", if p.run.cell.has(Cell::UPRIGHT) { "upright" } else { "sideways" });
+                    }
                 }
                 Value::from(out)
             };

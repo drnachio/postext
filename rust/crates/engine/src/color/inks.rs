@@ -1,5 +1,6 @@
 //! Press policy is shared by preflight, proofing and output. A swatch is
 //! identified by its display RGB, independent of transparency.
+pub(crate) mod separate;
 use super::{Cmyk, Intent, OutputTransform, PressProfile, TransformOptions};
 use crate::{Color, Document, Result};
 use serde_json::Value;
@@ -184,6 +185,9 @@ impl PrintPolicy {
     /// Resolve the print section and collect the authored colorants. No
     /// profile is loaded until a transform is explicitly requested.
     pub fn resolve(settings: &Value, dpi: f64) -> Self {
+        Self::resolved(&separate::separate(settings), dpi)
+    }
+    pub(crate) fn resolved(settings: &Value, dpi: f64) -> Self {
         let p = &settings["print"];
         let b = &p["black"];
         let profile = p["outputProfile"].as_str().unwrap_or("fogra39");
