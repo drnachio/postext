@@ -13829,3 +13829,22 @@ within a composition. The editorial resource ID stays in
 
 Exercise this relation with two objects and a split paragraph in
 `document_tree.rs` and with the existing reflowable EPUB tests (#2448).
+
+## 492. Keep the requested CSS family available to the painter
+
+A CSS host can supply a file to a PDF font provider after composition.
+If an inherited family was absent during layout, putting the proof's
+substitute in every segment overrode the family's four block faces. A
+provider then got no request for the intended italic or bold face.
+
+For CSS matching, inherit the block face when the requested cut, size,
+slant and figures agree and the family is missing. Preserve explicit
+named styles, declared substitutes and fallbacks used for missing glyphs.
+The actual glyphs, metrics, substitution warnings and native face selection
+stay as measured. Supplying the files *before* composition remains necessary
+for accurate breaks. This is how the Arabic and Hebrew tests provide the
+same cuts to the native shaper and the PDF writer.
+
+The default SDK matching policy keeps its physical face even on a proof
+with missing families. Check both policies in `document_tree.rs` and
+request and rejection of the late faces in `fontFaces.test.ts` (#2448).

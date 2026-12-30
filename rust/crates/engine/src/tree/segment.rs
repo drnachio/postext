@@ -1178,7 +1178,13 @@ pub(super) fn look(
     let shown = asked.as_ref().unwrap_or(run);
     let heavy = bold || italic && style.emphasis == crate::Emphasis::Bold;
     let weight = if heavy { base.bold_weight } else { base.weight };
-    if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other)) {
+    let inherits = || {
+        span.is_none_or(|s| {
+            !matches!(s.role, Inline::Code | Inline::Object(..) | Inline::Math(_))
+                && style.character(s).is_none_or(|c| c.family.is_none())
+        })
+    };
+    if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other), inherits) {
         out.set("fontString", face(sheet.book, shown));
     }
     let lowered = span.is_some_and(|s| s.script() == Some("sub"));

@@ -1449,9 +1449,29 @@ fn family<'a>(book: &'a Snapshot, run: &GlyphRun) -> &'a str {
 }
 
 /// Whether [face] is the font of a text in this weight and slant.
-pub(super) fn faced(book: &Snapshot, run: &GlyphRun, text: &TextStyle, weight: u16, italic: bool) -> bool {
-    (run.weight, run.italic, run.size, run.figures) == (weight, italic, text.size, figures::mask(&text.features))
-        && family(book, run) == &*text.family
+pub(super) fn faced(
+    book: &Snapshot,
+    run: &GlyphRun,
+    text: &TextStyle,
+    weight: u16,
+    italic: bool,
+    inherits: impl FnOnce() -> bool,
+) -> bool {
+    if (run.weight, run.italic, run.size, run.figures) != (weight, italic, text.size, figures::mask(&text.features)) {
+        return false;
+    }
+    if family(book, run) == &*text.family {
+        return true;
+    }
+    // A CSS host can supply a missing family at paint time. Do not mask
+    // the block's chosen face with the one used to estimate its metrics.
+    // Keep an explicit cut for a named style or actual glyph fallback.
+    let fonts = book.fonts();
+    fonts.matching() == crate::FontMatching::Css
+        && run.font == run.asked
+        && inherits()
+        && fonts.select(&text.family, weight, italic).is_none()
+        && !text.fallback.iter().any(|name| fonts.select(name, weight, italic).is_some())
 }
 
 fn faces(out: &mut Record, book: &Snapshot, style: &ParagraphStyle, inks: bool) {

@@ -7,6 +7,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream, type PDFFont } from 'pdf-lib';
 import { buildDocument, resolveParagraph } from 'postext';
 import type { PostextConfig, VDTDocument, VDTLineSegment } from 'postext';
+import { layoutFaces } from './layoutFaces.js';
 import { renderToPdf } from '../pdf-backend/index.js';
 import { parseFontString } from '../fontString.js';
 import { loadComplexShaper, shapeRun } from '../complexShaping.js';
@@ -24,6 +25,7 @@ const fixture = (name: string) => new Uint8Array(fs.readFileSync(new URL(`./fixt
 const AMIRI = fixture('amiri-subset.ttf');
 const LATIN_SLICE = fixture('amiri-latin-slice.ttf');
 const ARABIC_SLICE = fixture('amiri-arabic-slice.ttf');
+layoutFaces({ Amiri: AMIRI });
 const fontProvider = async () => AMIRI;
 
 /** Measures as a browser does once HarfBuzz is loaded: the text shaped in

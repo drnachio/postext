@@ -7,6 +7,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { buildDocument, resolveParagraph } from 'postext';
 import type { PostextConfig, Resource, TableCell, VDTDocument } from 'postext';
+import { layoutFaces } from './layoutFaces.js';
 import { renderToPdf } from '../pdf-backend/index.js';
 import { parseFontString } from '../fontString.js';
 import { loadComplexShaper, shapeRun } from '../complexShaping.js';
@@ -39,6 +40,7 @@ const FAMILIES: Record<string, Uint8Array[]> = {
   Amiri: [AMIRI, PLEX_HEBREW],
   'IBM Plex Sans Arabic': [PLEX_ARABIC, PLEX_HEBREW],
 };
+layoutFaces(FAMILIES, 'U+0590-05FF, U+FB1D-FB4F');
 const fontProvider = async (family: string) => FAMILIES[family] ?? FAMILIES.Amiri!;
 
 const faces = new Map<Uint8Array, { hasGlyphForCodePoint(cp: number): boolean }>();

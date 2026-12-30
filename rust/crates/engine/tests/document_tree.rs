@@ -257,6 +257,43 @@ fn the_parts_of_a_book_are_in_its_tree() {
     assert!(words.contains("The sea"), "{words}");
 }
 
+#[test]
+fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
+    let mut engine = engine();
+    let make = |engine: &Engine, extra: Value| {
+        let config = json!({"bodyText":{"fontFamily":"Late Family","fallbackFonts":extra}});
+        let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":[]});
+        let chapter = Chapter::new("a.md", "A", "Some *slant* and **bold**.");
+        let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
+        engine.compose(&doc).unwrap().document_tree()
+    };
+    let segment = |doc: &Value, word: &str| {
+        doc["pages"][0]["columns"][0]["blocks"][0]["lines"][0]["segments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["text"] == word)
+            .unwrap()
+            .clone()
+    };
+    let standard = make(&engine, json!([]));
+    assert!(segment(&standard, "Some")["fontString"].as_str().unwrap().contains("EB Garamond"));
+    engine.set_font_matching(postext_engine::FontMatching::Css);
+    let late = make(&engine, json!([]));
+    let block = &late["pages"][0]["columns"][0]["blocks"][0];
+    for key in ["fontString", "italicFontString", "boldFontString"] {
+        assert!(block[key].as_str().unwrap().contains("Late Family"));
+    }
+    for word in ["Some", "slant", "bold"] {
+        assert!(segment(&late, word).get("fontString").is_none());
+    }
+    assert_eq!(segment(&late, "slant")["italic"], true);
+    assert_eq!(segment(&late, "bold")["bold"], true);
+    let declared = make(&engine, json!(["Open Sans"]));
+    assert!(segment(&declared, "Some")["fontString"].as_str().unwrap().contains("Open Sans"));
+}
+
 /// A page small enough for a paragraph to cross to the next one.
 fn small() -> Value {
     json!({"locale":"en","page":{"sizePreset":"custom","width":{"value":8,"unit":"cm"},"height":{"value":6,"unit":"cm"}},
