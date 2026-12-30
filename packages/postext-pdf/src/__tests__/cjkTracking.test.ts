@@ -1,3 +1,4 @@
+import { layoutTestFace } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
@@ -10,6 +11,7 @@ import { renderToPdf } from '../pdf-backend/index.js';
 // at the x the layout gave it, and resets the spacing after it.
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
+layoutTestFace('Lora', 'TestCells');
 const fontProvider = async () => new Uint8Array(fontBytes);
 
 // CJK characters 16 px, anything else 8 px.

@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,6 +25,7 @@ const fixture = (name: string) => new Uint8Array(fs.readFileSync(new URL(`./fixt
 const AMIRI = fixture('amiri-subset.ttf');
 const AMIRI_BOLD = fixture('amiri-bold-subset.ttf');
 const LATIN_SLICE = fixture('amiri-latin-slice.ttf');
+layoutFaces({ Amiri: AMIRI });
 const ARABIC_SLICE = fixture('amiri-arabic-slice.ttf');
 const fontProvider = async (_family: string, weight: number) => (weight >= 600 ? AMIRI_BOLD : AMIRI);
 

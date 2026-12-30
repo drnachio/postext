@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,6 +17,7 @@ import { complexShaperReady, shapeRun } from '../complexShaping.js';
 // reads back in logical order.
 
 const AMIRI = new Uint8Array(fs.readFileSync(new URL('./fixtures/arabic/amiri-subset.ttf', import.meta.url)));
+layoutFaces({ Amiri: AMIRI });
 const fontProvider = async () => AMIRI;
 
 const face = fontkit.create(Buffer.from(AMIRI));

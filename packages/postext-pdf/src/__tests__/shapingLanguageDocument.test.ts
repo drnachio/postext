@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,7 @@ const FACES: Record<string, Uint8Array> = {
   Song: fixture('cjk/noto-serif-sc-language.ttf'),
   Alegreya: fixture('latin/alegreya-language.ttf'),
 };
+layoutFaces(FACES);
 const fontProvider = async (family: string) => FACES[family] ?? FACES.Song!;
 
 /** The languages the engine set on the measuring contexts. */

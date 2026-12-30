@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef } from 'pdf-lib';
@@ -17,6 +18,7 @@ import { parseFontString } from '../fontString.js';
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
 const fontProvider = async () => new Uint8Array(fontBytes);
+layoutFaces({ 'EB Garamond': fontBytes });
 const face = fontkit.create(fontBytes);
 
 class StubCtx {

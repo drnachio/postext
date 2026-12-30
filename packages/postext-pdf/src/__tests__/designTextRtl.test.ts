@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,6 +17,7 @@ import { resolveParagraph } from 'postext';
 // Arabic runs shaped right to left by HarfBuzz.
 
 const AMIRI = new Uint8Array(fs.readFileSync(new URL('./fixtures/arabic/amiri-subset.ttf', import.meta.url)));
+layoutFaces({ Amiri: AMIRI });
 const fontProvider = async () => AMIRI;
 
 /** Measures with HarfBuzz once it is loaded, a rough em before. */

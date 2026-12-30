@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import {
@@ -72,6 +73,7 @@ const config: PostextConfig = {
   header: { elements: [] },
   footer: { elements: [] },
 };
+layoutFaces({ Lora: LORA });
 const fontProvider = async () => new Uint8Array(LORA);
 
 interface Glyph { cid: number; x: number }

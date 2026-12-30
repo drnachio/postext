@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,6 +34,7 @@ const FACES: Record<string, Uint8Array[]> = {
 };
 /** The families the measurer sets at the size a browser does. */
 const CUT_SIZES = /Cut$/;
+layoutFaces(FACES, 'U+0600-08FF');
 const fontProvider = async (family: string) => FACES[family] ?? FACES.Amiri!;
 
 /** The file the browser takes a character from: the `arabic` one for the

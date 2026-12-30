@@ -1,3 +1,4 @@
+import { layoutTestFace } from './layoutFaces.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
@@ -12,6 +13,7 @@ import { fontPx } from './fontPx.js';
 // and the line reads as its base text.
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
+layoutTestFace('Lora', 'TestCells');
 const fontProvider = async () => new Uint8Array(fontBytes);
 
 // CJK characters 1 em, Latin ½ em, a space ¼ em, at the size the font names.

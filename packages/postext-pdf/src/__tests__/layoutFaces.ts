@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll } from 'vitest';
 import { noteMeasuredFace, forgetMeasuredFaces } from 'postext/shaping';
 import { packagedLayoutId } from 'postext/worker';
@@ -16,4 +17,12 @@ export function layoutFaces(faces: Record<string, Uint8Array | Uint8Array[]>, ra
     }
   });
   afterAll(() => forgetMeasuredFaces(Object.keys(faces)));
+}
+
+/** Supply the exact advances and ink boxes of the artificial Canvas
+ *  used by these tests. Only the PDF writer uses the real font file. */
+export function layoutTestFace(family: string, name: 'TestCells' | 'TestWidths'): void {
+  if (!packagedLayoutId) return;
+  const file = new URL(`../../../postext/src/__tests__/fixtures/measurement/${name}.ttf`, import.meta.url);
+  layoutFaces({ [family]: readFileSync(file) });
 }

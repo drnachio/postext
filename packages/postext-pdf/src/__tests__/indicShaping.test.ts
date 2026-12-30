@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,6 +16,7 @@ import { codePointNeedsComplexShaping, hasIndicText, isIndicCodePoint, loadCompl
 // run, and copies back as the text it was written in.
 
 const NOTO = new Uint8Array(fs.readFileSync(new URL('./fixtures/indic/noto-serif-devanagari-subset.ttf', import.meta.url)));
+layoutFaces({ 'Noto Serif Devanagari': NOTO });
 const fontProvider = async () => NOTO;
 
 /** Measures like Chrome: HarfBuzz, left to right. */

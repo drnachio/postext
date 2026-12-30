@@ -1,3 +1,4 @@
+import { layoutFaces } from './layoutFaces.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,6 +24,7 @@ import { textAdvancePx } from '../pdf-backend/primitives.js';
 //   the Chinese mark, set as Han text (`'Hani'`).
 
 const SONG = new Uint8Array(fs.readFileSync(new URL('./fixtures/cjk/noto-serif-sc-vertical.ttf', import.meta.url)));
+layoutFaces({ Song: SONG });
 const fontProvider = async () => SONG;
 const ELLIPSIS = '\u2026';
 const EM_DASH = '\u2014';
