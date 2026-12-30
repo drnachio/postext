@@ -135,6 +135,10 @@ export class NativeLayout {
   readonly #defaults: boolean;
   #faces: readonly FontFaceLike[] = [];
   #session: NativeSession;
+  #reflow: NativeBuild['reflow'];
+
+  /** Extent of the last successful document read on this session. */
+  get reflow(): NativeBuild['reflow'] { return this.#reflow; }
   #held: { content: PostextContent; config: PostextConfig | undefined; start: string | undefined; book: string | undefined } | undefined;
 
   /** The revision of the last reading of the tree with its changes. */
@@ -222,9 +226,10 @@ export class NativeLayout {
   document(content: PostextContent, config?: PostextConfig): VDTDocument {
     const shown = this.#shown;
     if (!shown) this.reread();
-    const { tree, config: resolved, partial, faces } = this.build(content, config, { changes: true });
-    const doc = shown && partial ? documentOfChanges(tree, shown, resolved, faces) : documentOfTree(tree, resolved, faces);
+    const { tree, config: resolved, partial, faces, reflow } = this.build(content, config, { changes: true });
+    const doc = shown && partial ? documentOfChanges(tree, shown, resolved, faces, true) : documentOfTree(tree, resolved, faces);
     this.#shown = doc;
+    this.#reflow = reflow;
     return doc;
   }
 

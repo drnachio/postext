@@ -63,7 +63,9 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         let Some(crate::layout::SheetPlan::Isolated(plan)) = old.sheets.get(&sheet.first) else { return Ok(None) };
         return Ok(plan.repeat(old, page, id, measured, job)?.and_then(|new| labelled(page, new)));
     }
-    let [column] = page.columns.as_ref() else { return Ok(None) };
+    if page.columns.len() != 1 {
+        return Ok(None);
+    }
     let Some(chapter) = old.chapter(id.chapter) else { return Ok(None) };
     let hard =
         |n| chapter.block(n).is_some_and(|b| matches!(&b.kind, BlockKind::Directive(name) if &**name=="pagebreak"));
@@ -112,6 +114,13 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
             },
         });
     }
+    one_column(old, page, &items, job)
+}
+
+/// Repeat the ordinary solver on a column bounded by hard breaks. A split
+/// can change the number of fragments as well as their depths.
+pub(super) fn one_column(old: &Snapshot, page: &Page, items: &[Item], job: &Job<'_>) -> Result<Option<Page>> {
+    let [column] = page.columns.as_ref() else { return Ok(None) };
     let plan = Geometry {
         start: 0,
         chapters: &[],
@@ -123,7 +132,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         joint: super::Joint::WHOLE,
         left: None,
     };
-    let placement = placement(&plan, &items, job)?;
+    let placement = placement(&plan, items, job)?;
     if placement.slices.len() != items.len() {
         return Ok(None);
     }
@@ -143,7 +152,11 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         fragments.push(fragment(&plan, &items[index], &placed, column.bounds));
     }
     let mut page = page.clone();
-    Arc::make_mut(&mut page.columns)[0].used = position.used(depth);
+    let column = &mut Arc::make_mut(&mut page.columns)[0];
+    column.used = position.used(depth);
+    if column.fragments.len() != fragments.len() {
+        column.fragments = (0..fragments.len()).collect();
+    }
     page.fragments = fragments.into();
     Ok(Some(page))
 }

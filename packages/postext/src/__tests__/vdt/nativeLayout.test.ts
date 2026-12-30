@@ -123,6 +123,20 @@ describe('the changes of a native tree', () => {
   const bytes = (value: object) => encodeCompactVdt(value as VDTDocument);
   const config = resolveAllConfig({});
 
+  it('keeps a simultaneous reading intact and shares the ink on a shifted page', () => {
+    const base = documentOfTree(bytes({ metadata: {}, pages: [page(0, block('a', 0)), page(1, block('b', 10))] }), config);
+    const before = JSON.stringify(base);
+    const more = documentOfChanges(bytes({ metadata: {}, pages: [0, 1], moves: [{ at: 9, delta: 3 }] }), base, config, [], true);
+    expect(JSON.stringify(base)).toBe(before);
+    expect(more.pages[0]).toBe(base.pages[0]);
+    expect(more.pages[1]).not.toBe(base.pages[1]);
+    expect(more.blocks[1]!.sourceMap).toEqual([13, 14]);
+    expect(more.blocks[1]!.lines[0]!.segments).toBe(base.blocks[1]!.lines[0]!.segments);
+    const less = documentOfChanges(bytes({ metadata: {}, pages: [0, 1], moves: [{ at: 9, delta: -3 }] }), more, config, [], true);
+    expect(less).toEqual(base);
+    expect(more.blocks[1]!.sourceStart).toBe(13);
+  });
+
   it('keeps the pages that did not change, and moves their places in the source', () => {
     const base = documentOfTree(bytes({ metadata: {}, pages: [page(0, block('a', 0)), page(1, block('b', 10)), page(2, block('c', 20))] }), config);
     const [first, , last] = base.pages;

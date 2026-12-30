@@ -206,6 +206,11 @@ impl Session {
             read == doc.context().and_then(|c| c.outline.as_ref()).map(Arc::as_ptr)
         };
         if let Some(previous) = old.filter(settled).filter(|_| super::glossary::margin::settings(doc).is_none()) {
+            if doc.editing()
+                && let Some(update) = super::flow::returns::attempt(previous, doc, edit, self, job)?
+            {
+                return Ok(update);
+            }
             change = local::prepare(self, edit, previous, doc, job.cancel)?;
             job.cancel.check()?;
             if let Some(candidate) = &change {

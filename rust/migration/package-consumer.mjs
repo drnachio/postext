@@ -24,7 +24,7 @@ if (!isMainThread) {
   };
   await import('postext/worker/entry');
 } else {
-  const { buildDocument, buildDocumentAsync, createLayoutTapes, BuildCancelledError } = await import('postext');
+  const { buildDocument, buildDocumentAsync, createLayoutTapes, createLayoutAhead, BuildCancelledError } = await import('postext');
   const content = { markdown: '# In process\n\nA sentence with *emphasis* and 日本語.\n\nA second paragraph.' };
   const doc = buildDocument(content);
   assert.equal(doc.pages.length, 1);
@@ -36,6 +36,30 @@ if (!isMainThread) {
   assert.equal(page.blocks[0].lines[0].hangingSpaces.count, 2);
   assert.deepEqual(Array.from(page.blocks[0].sourceMap), [0, 1, 2, 3, 4, 5, 6]);
   assert.ok(!buildDocument({ markdown: writing.markdown }).blocks[0].lines[0].hangingSpaces);
+  // The forecast must never apply a source shift to a document still
+  // being painted. Check both shifted and newly rendered pages.
+  const prose = 'Café and honey from the hives. '.repeat(5);
+  for (const n of [3, 60]) {
+    const markdown = Array.from({ length: n }, () => prose.trim()).join('\n\n');
+    const config = { layout: { layoutType: 'single' } };
+    const source = { markdown, editing: true };
+    const before = buildDocument(source, config);
+    const original = JSON.stringify(before);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: 1e6 });
+    const start = markdown.indexOf('honey');
+    const edit = text => ahead.edit(before, markdown, { start, end: start, text });
+    assert.equal(edit('').document, before);
+    for (const key of ['s', '\n\n', '\\\n']) {
+      const prediction = edit(key);
+      assert.equal(prediction.refused, undefined);
+      if (n === 3 && key.includes('\n')) assert.ok(!prediction.whole);
+      const next = markdown.slice(0, start) + key + markdown.slice(start);
+      assert.equal(prediction.markdown, next);
+      assert.deepEqual(prediction.document, buildDocument({ ...source, markdown: next }, config));
+      assert.equal(JSON.stringify(before), original);
+    }
+    assert.equal(edit('\r').refused, 'edit');
+  }
   const passes = [];
   const asyncDoc = await buildDocumentAsync(content, undefined, undefined, { onPass: p => passes.push(p) });
   assert.deepEqual(lines(asyncDoc), lines(doc));

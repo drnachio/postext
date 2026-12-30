@@ -153,3 +153,76 @@ fn the_editing_view_distinguishes_forced_returns_from_soft_wraps_and_spaces_in_s
         assert_eq!(found, lines, "{source:?}");
     }
 }
+
+#[test]
+fn enter_and_join_reuse_measurements_in_an_ordinary_column() {
+    use postext_engine::Reflow;
+    let long = "The keeper walked the hives at dawn, lifting each lid with care and reading the frames for brood, honey and the queen before the flow.";
+    let mut source = ["One", long, long, long, "Two"].join("\n\n");
+    let at = source.find(long).unwrap() + 40;
+    let config = json!({"layout":{"layoutType":"single"},"bodyText":{"hyphenation":{"enabled":false}}});
+    let doc = |s: &str| {
+        Document::book("Test", "en", vec![Chapter::new("x.md", "Chapter", s)], config.clone())
+            .unwrap()
+            .into_editing(true)
+    };
+    let mut session = engine().session(doc(&source)).unwrap();
+    let mut before = session.compose().unwrap();
+    for (n, replace) in [(0, "\n\n"), (2, "\\\n"), (2, ""), (0, "\n\n"), (2, "")] {
+        let immutable = before.document_tree();
+        let change = session.edit(Edit::new(&before, 0, at..at + n, replace)).unwrap();
+        source.replace_range(at..at + n, replace);
+        let full = engine().compose(&doc(&source)).unwrap();
+        assert_eq!(change.snapshot.document_tree(), full.document_tree());
+        assert_eq!(before.document_tree(), immutable);
+        assert!(change.snapshot.statistics().reused_paragraphs >= 4);
+        assert_ne!(change.reflow, Reflow::Publication);
+        before = change.snapshot;
+    }
+}
+
+#[test]
+fn return_at_each_character_and_across_delimiters_matches_a_fresh_view() {
+    let source = "First.\n\nLa palabra café lleva *acento* y dos  espacios.\n\nThird.";
+    let engine = engine();
+    let open = |s: &str| Document::markdown(s).into_editing(true);
+    let at = source.find("La palabra").unwrap();
+    let last = source.find("\n\nThird").unwrap();
+    let mut session = engine.session(open(source)).unwrap();
+    let mut before = session.compose().unwrap();
+    let tree = before.document_tree();
+    for (n, (pos, _)) in source[at..last].char_indices().enumerate() {
+        let start = at + pos;
+        let insert = match n % 3 {
+            0 => "\n\n",
+            1 => "\\\n",
+            _ => "\r\n\r\n",
+        };
+        let mut next = source.to_owned();
+        next.insert_str(start, insert);
+        let after = session.edit(Edit::new(&before, 0, start..start, insert)).unwrap().snapshot;
+        let fresh = engine.compose(&open(&next)).unwrap();
+        assert_eq!(after.document_tree(), fresh.document_tree(), "split at {pos}");
+        before = session.edit(Edit::new(&after, 0, start..start + insert.len(), "")).unwrap().snapshot;
+        assert_eq!(before.document_tree(), tree, "join at {pos}");
+    }
+}
+
+#[test]
+fn a_new_heading_list_or_second_page_needs_the_publication() {
+    use postext_engine::Reflow;
+    let source = "First.\n\nSecond paragraph.\n\nLast paragraph.";
+    let engine = engine();
+    let open = |s: &str| Document::markdown(s).into_editing(true);
+    let at = source.find("paragraph").unwrap();
+    for extra in ["\n\n# ", "\n\n- ", &"\n\nMany more words on a page.".repeat(80)] {
+        let mut session = engine.session(open(source)).unwrap();
+        let before = session.compose().unwrap();
+        let change = session.edit(Edit::new(&before, 0, at..at, extra)).unwrap();
+        assert_eq!(change.reflow, Reflow::Publication);
+        let mut next = source.to_owned();
+        next.insert_str(at, extra);
+        let fresh = engine.compose(&open(&next)).unwrap();
+        assert_eq!(change.snapshot.document_tree(), fresh.document_tree());
+    }
+}

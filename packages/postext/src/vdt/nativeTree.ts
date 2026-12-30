@@ -80,34 +80,47 @@ export function documentOfTree(bytes: Uint8Array, config: ResolvedConfig, faces:
  *  label. */
 const PLACES: ReadonlySet<string> = new Set([...SOURCE_KEYS, 'headingSource', 'atSource']);
 
-/** Put the places in the source of `value` where `moves` leave them. No
- *  two members of a native tree are one object. */
-function movePlaces(value: unknown, moves: readonly { at: number; delta: number }[], place: boolean): void {
-  if (typeof value !== 'object' || value === null) return;
+type Shift = { at: number; delta: number };
+
+/** Shift source coordinates without touching the shaped segments. The
+ *  worker can consume its previous reading. A synchronous caller may
+ *  still be painting it, so copy just the paths to shifted fields. */
+function movePlaces(value: object, moves: readonly Shift[], place: boolean, preserve: boolean): object {
   const object = value as Record<string, unknown>;
+  let output = object;
   for (const key in object) {
     const member = object[key];
     const here = place || PLACES.has(key);
+    let next = member;
     if (typeof member === 'number') {
-      if (here) object[key] = placeAfter(member, moves);
-    } else if (here || key !== 'segments') movePlaces(member, moves, here);
+      if (here) next = placeAfter(member, moves);
+    } else if (member && typeof member === 'object' && (here || key !== 'segments')) {
+      next = movePlaces(member, moves, here, preserve);
+    }
+    if (member === next) continue;
+    if (preserve && output === object) {
+      output = Array.isArray(object) ? object.slice() as unknown as typeof object : { ...object };
+    }
+    output[key] = next;
   }
+  return output;
 }
 
 /**
- * The document of the bytes of `treeChanges()`, from `base`, the document
- * of the reading before. `base` is used up: the pages that did not change
- * are now of the new document, their places in the source moved.
+ * Read `treeChanges()` against the previous document. By default the
+ * worker transfers ownership of retained pages. Set `preserve` to keep
+ * simultaneous views of both revisions with their own source positions.
  */
-export function documentOfChanges(bytes: Uint8Array, base: VDTDocument, config: ResolvedConfig, faces: readonly FontFaceLike[] = []): VDTDocument {
+export function documentOfChanges(
+  bytes: Uint8Array, base: VDTDocument, config: ResolvedConfig, faces: readonly FontFaceLike[] = [], preserve = false,
+): VDTDocument {
   const { moves, ...tree } = decodeCompactValue(bytes) as Omit<Tree, 'pages'> & { pages: (number | VDTPage)[]; moves?: { at: number; delta: number }[] };
   const shifts = (moves ?? []).filter((move) => move.delta !== 0);
   const pages = tree.pages.map((page) => {
     if (typeof page !== 'number') return page;
     const kept = base.pages[page];
     if (!kept) throw new TypeError('treeChanges() names a page that the document does not have');
-    if (shifts.length > 0) movePlaces(kept, shifts, false);
-    return kept;
+    return shifts.length > 0 ? movePlaces(kept, shifts, false, preserve) as VDTPage : kept;
   });
   return tellMadeFaces({ ...tree, pages, config, blocks: documentBlocks(pages) }, faces);
 }

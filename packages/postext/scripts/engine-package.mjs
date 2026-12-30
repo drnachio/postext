@@ -24,11 +24,12 @@ if (values.reference && (values.native || values.verify)) throw new Error('a ref
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
   ['pipeline/build', 'native'],
+  ['ahead/layoutAhead', 'native'],
   ['knuthPlass/breakpoints', 'native'],
   ['knuthPlass/wasm/source', 'web'],
 ];
 const engine = 'knuthPlass/wasm/postext.wasm';
-const reference = /^(?:pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
+const reference = /^(?:ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
 const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
 
 function files(folder) {

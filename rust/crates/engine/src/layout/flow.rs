@@ -34,6 +34,7 @@ mod pull;
 mod region;
 mod rejoin;
 mod resume;
+pub(super) mod returns;
 pub(super) mod revision;
 mod stretch;
 mod tables;

@@ -13736,3 +13736,26 @@ search would select the wrong answer for two identical labels. Bank words
 are relative to the exercise, which may span several bank directives.
 Only authored words get a character map. Answer copies lead back to the
 question.
+
+## 488. Forecast keystrokes with the same Rust layout as the worker
+
+Status: accepted (2026-12-30), #2805 and #2451.
+
+Keep the synchronous editing session separate from the authoritative worker.
+A no-op edit warms the chapter and compares its pages against the worker.
+A refused prediction leaves the visible document alone. Retain the timing
+budget for larger reflows. For an edit too expensive to forecast as a
+chapter, ask the session whether the paragraph preserves the flow.
+
+For an ordinary column bounded by the start and end of the document, a split
+or a join can reuse the measurements on both sides. Read the bounded source
+again to detect structural changes and use the normal column solver. Rebuild
+the location index because the split can change every subsequent block ID.
+If the solver needs another page, the regular publication pass takes over.
+
+The worker client consumes its previous compact reading. Synchronous reads
+may coexist during a repaint. Copy only the paths to shifted source offsets
+in these reads and reuse unchanged pages and shaped segments. Test the
+installed tarball against fresh readings after letters and both kinds of
+line break. Keep the 1.x slice compositor and its balancing code in the
+checkout only.
