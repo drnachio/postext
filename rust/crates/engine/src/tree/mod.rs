@@ -127,6 +127,7 @@ impl<'a> Sheet<'a> {
     }
 }
 
+pub use block::ExchangeBlock;
 pub use held::HeldTree;
 
 impl Snapshot {

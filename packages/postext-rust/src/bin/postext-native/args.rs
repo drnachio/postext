@@ -156,7 +156,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
             | "description" | "date" | "rights" | "die-line" | "formula-mathml",
         ) => Some(Value),
-        ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
+        ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative" | "validate") => Some(Flag),
         ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
         ("pdf" | "html", "review-conditions") => Some(Flag),
         ("docx", "embed-fonts" | "include-source") => Some(Flag),

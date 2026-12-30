@@ -93,7 +93,7 @@ pub fn platform_file_for(os: &str, arch: &str, musl: bool) -> Result<&'static st
     match FILES.iter().find(|f| **f == name) {
         Some(f) if arch_name.is_some() => Ok(f),
         _ => Err(Error::BinaryNotFound(format!(
-            "No postext executable is published for {os} {arch}{}. Build one (packages/postext-cli: bun run build:bin) and point {ENV_BIN} at it.",
+            "No postext executable is published for {os} {arch}{}. Build one (packages/postext-cli: node scripts/build-bin.mjs) and point {ENV_BIN} at it.",
             if musl { " (musl)" } else { "" }
         ))),
     }

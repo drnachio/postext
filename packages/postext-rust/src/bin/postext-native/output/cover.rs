@@ -69,7 +69,11 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         pdf::configure(&mut options, args)?;
         let out = sheet.export_with(Format::Pdf, &options, &cancel, |_| {})?;
         report.diagnostics(&out.diagnostics);
-        return file(args, report, path, "pdf", &out.bytes, Some(1));
+        file(args, report, path, "pdf", &out.bytes, Some(1))?;
+        if args.flag("validate") {
+            super::validate::pdf(&out.bytes, &options.pdf.resolved_conformance(&sheet)?, report)?;
+        }
+        return Ok(());
     }
     let format = match args.get("format").unwrap_or(&extension).to_ascii_lowercase().as_str() {
         "png" => Format::Png,

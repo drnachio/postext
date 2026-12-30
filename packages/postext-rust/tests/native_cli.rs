@@ -49,6 +49,24 @@ fn client(dir: &Path) -> Postext {
 }
 
 #[test]
+fn check_hashes_the_interchange_lines_and_numbered_contents_rows() {
+    // Recorded with the released 1.149.1 command and its bundled fonts.
+    // The first generated entry is a list item. Its label points past
+    // the blank verso, and the paragraph is split over several lines.
+    let tmp = tempdir().unwrap();
+    let text = b":::toc\n\n# One\n\nThis paragraph contains enough words to reach the next line. \
+        It should keep the space at a line break in its exchange tree and the printed table of contents.\n\n\
+        ## Two\n\nA final sentence.\n";
+    fs::write(tmp.path().join("sample.md"), text).unwrap();
+    let check = json(run(tmp.path(), &["check", "sample.md", "--offline", "--json"], b""), 0);
+    let layout = &check["layout"];
+    assert_eq!(layout["pages"], 3);
+    assert_eq!(layout["lines"], "0a056e37257a5874");
+    assert_eq!(layout["places"], "3eda809790137222");
+    assert_eq!(layout["pageDigests"][0]["places"], "6a7ed3ab5e1c4418");
+}
+
+#[test]
 fn offline_variant_evidence_is_separate_from_css_matching() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();
@@ -464,6 +482,17 @@ fn scholarly_commands_reject_bad_inputs_before_publishing() {
     assert!(xml.contains("dtd-version=\"2.1\""));
     assert!(xml.contains("<book-title>Test</book-title>"));
     assert!(xml.ends_with("</book>\n"));
+}
+
+#[test]
+fn optional_pdf_validation_keeps_the_pdf_without_a_target_or_a_validator() {
+    let tmp = tempdir().unwrap();
+    for (flag, expected) in [("none", "verapdf.noTarget"), ("2u", "verapdf.unavailable")] {
+        let args = ["pdf", "-", "--offline", "--pdfa", flag, "--validate", "-o", "book.pdf", "--json"];
+        let report = json(run(tmp.path(), &args, b"A whole book."), 0);
+        assert!(report["warnings"].as_array().unwrap().iter().any(|w| w["kind"] == expected), "{report}");
+        assert!(fs::read(tmp.path().join("book.pdf")).unwrap().starts_with(b"%PDF-"));
+    }
 }
 
 #[test]

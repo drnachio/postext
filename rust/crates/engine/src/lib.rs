@@ -91,7 +91,7 @@ pub use style::{
     PageStyle, ParagraphStyle, StartCounter, StartNumber, StartPart, Styles, TabAlign, TabLength, TabPosition,
     TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
-pub use tree::HeldTree;
+pub use tree::{ExchangeBlock, HeldTree};
 pub use vdt::{
     Column, Comic, ComicReading, ComicText, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole,
     DieCut, DieHole, FitChange, FitStep, Fragment, FrameText, HeadingSection, Location, Page, Paper, Part,

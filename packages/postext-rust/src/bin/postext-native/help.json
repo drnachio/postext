@@ -203,6 +203,11 @@
      "help": "Where a PDF/UA-2 file carries the formulas' MathML: an attached file, structure elements, or the alternate text only"
     },
     {
+     "name": "validate",
+     "flag": true,
+     "help": "Check the PDF with veraPDF (a local `verapdf`) against its PDF/A and PDF/UA targets"
+    },
+    {
      "name": "profile",
      "arg": "NAME|FILE",
      "help": "Output ICC profile: fogra39, fogra51, swop5, gracol2006… or an .icc file"
@@ -263,6 +268,7 @@
     "postext pdf book.postext -o book.pdf",
     "postext pdf chapters/*.md --name \"My book\" -o book.pdf",
     "postext pdf book.postext --pdfx x4 --profile fogra51",
+    "postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate",
     "postext pdf book.postext --all-variants -o out/book.pdf --jobs 2",
     "postext pdf book.postext --review-conditions -o review.pdf"
    ]
@@ -515,6 +521,11 @@
      "name": "formula-mathml",
      "arg": "auto|associated|structure|none",
      "help": "Where a PDF/UA-2 file carries the formulas' MathML: an attached file, structure elements, or the alternate text only"
+    },
+    {
+     "name": "validate",
+     "flag": true,
+     "help": "Check the PDF with veraPDF (a local `verapdf`) against its PDF/A and PDF/UA targets"
     },
     {
      "name": "profile",
@@ -1865,6 +1876,11 @@
      "name": "formula-mathml",
      "arg": "auto|associated|structure|none",
      "help": "Where a PDF/UA-2 file carries the formulas' MathML: an attached file, structure elements, or the alternate text only"
+    },
+    {
+     "name": "validate",
+     "flag": true,
+     "help": "Check the PDF with veraPDF (a local `verapdf`) against its PDF/A and PDF/UA targets"
     },
     {
      "name": "profile",

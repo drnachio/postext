@@ -5,9 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { BOOK_COMMANDS, BOOK_OPTIONS, COMMANDS, GLOBAL_OPTIONS } from '../../packages/postext-cli/src/commands';
 import type { OptionSpec } from '../../packages/postext-cli/src/args';
 
-// External validators are no part of a program that runs no other one.
-const absent = new Set(['validate']);
-const options = (list: readonly OptionSpec[]) => list.filter((o) => !absent.has(o.name)).map((o) => ({
+const options = (list: readonly OptionSpec[]) => list.map((o) => ({
   name: o.name,
   ...(o.kind === 'boolean' ? { flag: true } : {}),
   ...(o.short ? { short: o.short } : {}),
@@ -24,7 +22,7 @@ const data = {
     ...(c.description ? { description: c.description } : {}),
     ...(BOOK_COMMANDS.has(c.name) ? { book: true } : {}),
     options: options(c.options),
-    examples: c.examples.filter((e) => ![...absent].some((name) => e.includes(`--${name}`))),
+    examples: c.examples,
   })),
 };
 writeFileSync(process.argv[2]!, `${JSON.stringify(data, null, 1)}\n`);

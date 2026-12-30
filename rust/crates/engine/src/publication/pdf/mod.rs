@@ -80,6 +80,27 @@ pub struct Options {
     pub output_profile: Option<Arc<[u8]>>,
 }
 
+impl Options {
+    /// The PDF/A and PDF/UA targets this export will declare, after
+    /// resolving conflicts with the PDF version and print standard.
+    /// Returns the same identifiers accepted by [supports_target].
+    pub fn resolved_conformance(&self, view: &Snapshot) -> Result<Vec<String>> {
+        let target = Target::resolve(view.document().config(), self, view.styles().print(), &mut Vec::new())?;
+        let mut ids = Vec::new();
+        if target.part > 0 {
+            let mut id = format!("pdfa-{}", target.part);
+            if let Some(level) = target.level {
+                id.push(level.to_ascii_lowercase());
+            }
+            ids.push(id);
+        }
+        if target.ua > 0 {
+            ids.push(format!("pdfua-{}", target.ua));
+        }
+        Ok(ids)
+    }
+}
+
 struct Output<'a> {
     book: Book<'a>,
     options: &'a ExportOptions,

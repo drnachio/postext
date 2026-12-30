@@ -1,9 +1,9 @@
 """Finding the postext executable, and downloading it on first use.
 
 Every release of postext attaches one self-contained executable per system
-to its GitHub Release, with their checksums in ``SHA256SUMS``. They are too
-large for a wheel (185 to 230 MB), so the package fetches the one of this
-system the first time it is needed, checks it and keeps it in the cache:
+to its GitHub Release, with their checksums in ``SHA256SUMS``. The
+platform-independent wheel fetches just the one for this system on first
+use, checks it and keeps it in the cache:
 
     <cache>/bin/<version>/postext[.exe]
 
@@ -99,7 +99,7 @@ def platform_file(
     if arch is None or name not in FILES:
         raise BinaryNotFound(
             f"No postext executable is published for {system} {machine}{' (musl)' if musl else ''}. "
-            f"Build one (packages/postext-cli: bun run build:bin) and point {ENV_BIN} at it."
+            f"Build one (packages/postext-cli: node scripts/build-bin.mjs) and point {ENV_BIN} at it."
         )
     return name
 
@@ -137,7 +137,9 @@ class _Stream:
             return data
         assert self._process is not None and self._process.stdout is not None
         chunk = self._process.stdout.read(n) if n >= 0 else self._process.stdout.read()
-        if not chunk:
+        # A read without a size consumed the whole response. Check curl
+        # even if it returned some bytes before the error.
+        if n < 0 or (n > 0 and not chunk):
             code = self._process.wait()
             if code != 0:
                 err = self._process.stderr.read().decode("utf-8", "replace").strip() if self._process.stderr else ""
@@ -185,7 +187,9 @@ def _fetch(url: str) -> _Stream:
     curl = shutil.which("curl")
     if curl:
         process = subprocess.Popen(
-            [curl, "-fsSL", "--retry", "2", "-A", headers["User-Agent"], url],
+            # A pipe cannot be rewound for a retry. Keep each download
+            # to a single response and propagate the HTTP failure.
+            [curl, "-fsSL", "-A", headers["User-Agent"], url],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )

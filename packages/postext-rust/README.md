@@ -98,7 +98,7 @@ same as in 1.x. The last column says what is missing or was not checked.
 | Marks, plates, special inks, ICC and preflight | Yes | Yes | Plates of one book separated with Ghostscript, stored ICC samples | |
 | Print masters (a PDF in the place of a picture) | Yes | Yes | Tests | A master that is encrypted or cannot be read prints its preview, with a warning |
 | PDF forms with calculations | Yes | Yes | Forms of 1.x | No scripts in PDF/A |
-| `--validate` in the command | Yes | No | | Unknown option, exit status 2. Run veraPDF on the file |
+| `--validate` in the command | Yes | Yes | Tests | Requires a local veraPDF installation for validation |
 | Print covers, jackets and endpapers | Yes | Yes | Stored covers of 1.x | |
 | Pages as PNG, JPEG and WebP | Yes | Yes | Tests, and 3,144 pages compared as pictures with 1.x | WebP is lossless, without a quality setting |
 | Pages as SVG, from the command | No, only diagrams | Yes | Tests | |
@@ -221,10 +221,11 @@ The commands are `info`, `check`, `config`, `design`, `build`, `diff`,
 `idml`, `import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The 24 commands of
-1.x are here, and `scorm` and `pef` besides. The option `--validate` is not here, because it starts
-veraPDF and this program starts no other one. The command rejects unknown options with
-exit status 2. A
-failed operation returns 1. A problem selected by `--strict` or
+1.x are here, and `scorm` and `pef` besides. Passing `--validate` explicitly asks the CLI to check the
+finished PDF with a local veraPDF installation. The CLI reports a missing
+validator or a missing conformance target and keeps the file. The library
+and ordinary CLI exports never need the validator. The command rejects
+unknown options with exit status 2. A failed operation returns 1. A problem selected by `--strict` or
 `--fail-on` returns 3 and retains the output. For machine use, `--json`
 prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when

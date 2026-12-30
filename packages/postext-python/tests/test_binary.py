@@ -2,6 +2,7 @@
 
 import hashlib
 import http.server
+import io
 import os
 import shutil
 import ssl
@@ -9,6 +10,7 @@ import sys
 import threading
 import urllib.error
 import urllib.request
+from unittest.mock import Mock
 
 import pytest
 
@@ -107,6 +109,13 @@ def test_postext_bin(monkeypatch, tmp_path):
     monkeypatch.setenv("POSTEXT_BIN", str(tmp_path / "nothing"))
     with pytest.raises(postext.BinaryNotFound, match="POSTEXT_BIN"):
         postext.find_binary()
+
+
+def test_incomplete_curl_body_is_not_a_valid_manifest():
+    process = Mock(stdout=io.BytesIO(b"partial manifest"), stderr=io.BytesIO(b"transfer closed"))
+    process.wait.return_value = 18
+    with pytest.raises(postext.BinaryNotFound, match="curl exit code 18 transfer closed"):
+        _binary._Stream("https://example.invalid/SHA256SUMS", process=process).read()
 
 
 @pytest.mark.skipif(shutil.which("curl") is None, reason="no curl")

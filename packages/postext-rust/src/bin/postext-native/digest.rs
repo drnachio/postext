@@ -2,7 +2,7 @@
 //! interchange format. Hash the existing geometry. Never remeasure text.
 use crate::{Result, selection};
 use postext::engine::{
-    Snapshot,
+    BlockKind, Location, Snapshot,
     vdt::{LineRole, Role},
 };
 use serde_json::{Value, json};
@@ -42,8 +42,20 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
         lines.update(format!("doc {z} {n}\n").as_bytes());
         let mut ordinal = 0;
         let mut continuation = 0;
+        // A figure placed in a float band is absent from doc.blocks but
+        // reserves its id at the source, not where the float was painted.
+        // A table that crosses pages still has only one source block.
+        let floats = pages[first..first + n]
+            .iter()
+            .flat_map(|p| view.page(p.position - 1).unwrap().fragments.iter())
+            .filter(|f| f.floating && f.parent.is_none() && f.object.is_some())
+            .filter(|f| view.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))))
+            .map(|f| f.block.index)
+            .collect::<std::collections::BTreeSet<_>>();
+        let mut floats = floats.into_iter().peekable();
         for (page_index, reference) in pages[first..first + n].iter().enumerate() {
             let page = view.page(reference.position - 1).unwrap();
+            let axes = page.flow_axes(&view.styles().page);
             let mut text = Sha256::new();
             let mut physical = Sha256::new();
             // The 1.x interchange stream lists inline resources as one
@@ -58,9 +70,14 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
                     let id = format!("{parent}-c{child}");
                     *child += 1;
                     id
-                } else if let Role::Note(note) = &f.role {
+                } else if let Role::Note(note) = &f.role
+                    && f.floating
+                {
                     format!("fn-{note}")
                 } else if f.first_line == 0 || f.callout.is_some() {
+                    while floats.next_if(|i| *i < f.block.index).is_some() {
+                        ordinal += 1;
+                    }
                     continuation = 0;
                     ordinal += 1;
                     format!("block-{}", ordinal - 1)
@@ -71,9 +88,16 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
                 if f.callout.is_some() {
                     frames.insert(index, (id.clone(), 0));
                 }
-                let kind = view.interchange_kind(f);
-                let b = f.bounds;
-                let entry = format!("{} {},{},{},{}\n", f.column, r2(b.x), r2(b.y), r2(b.width), r2(b.height));
+                let block = view.exchange_block(Location { page: reference.position - 1, fragment: index }).unwrap();
+                let (kind, b, column) = (block.kind, block.bounds, block.column);
+                let entry = format!("{column} {},{},{},{}\n", r2(b.x), r2(b.y), r2(b.width), r2(b.height));
+                let id = if block.spanning {
+                    add(&format!("{id} callout {page_index}/{entry}"))?;
+                    physical.update(format!("callout {entry}").as_bytes());
+                    format!("{id}-c0")
+                } else {
+                    id
+                };
                 add(&format!("{id} {kind} {page_index}/{entry}"))?;
                 physical.update(format!("{kind} {entry}").as_bytes());
                 if kind == "resource" {
@@ -84,21 +108,24 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
                     physical.update(entry.as_bytes());
                     continue;
                 }
-                for line in f.lines.iter().filter(|l| l.role != LineRole::Marker) {
-                    let value = line.text();
+                for line in block.lines.iter().filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated)) {
+                    let value = view.exchange_line_text(f, line);
                     let hyphen = u8::from(line.line.hyphenated);
                     lines.update(format!("{page_index} {hyphen} {value}\n").as_bytes());
                     text.update(format!("{value}|{hyphen}\n").as_bytes());
-                    let b = line.bounds;
-                    let entry =
-                        format!(" {value}|{},{},{}|{}|{hyphen}\n", r2(b.x), r2(b.y), r2(b.width), r2(line.baseline()));
+                    let b = line.exchange_bounds(axes);
+                    let baseline = b.y + line.exchange_baseline(view.fonts());
+                    let entry = format!(" {value}|{},{},{}|{}|{hyphen}\n", r2(b.x), r2(b.y), r2(b.width), r2(baseline));
                     add(&entry)?;
                     physical.update(entry.as_bytes());
                 }
             }
-            page_digests
-                .push(json!({"position":reference.position,"chapter":reference.chapter,"label":reference.label,
-                "text":digest(text),"places":digest(physical)}));
+            let mut item = json!({"position":reference.position,"chapter":reference.chapter,"label":reference.label,
+                "text":digest(text),"places":digest(physical)});
+            if let Some(id) = page.stable_id() {
+                item["id"] = id.into();
+            }
+            page_digests.push(item);
         }
         first += n;
     }

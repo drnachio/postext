@@ -163,10 +163,7 @@ impl Names {
                 out.boxes.insert((page.index, at), named);
             }
             for (at, f) in page.fragments.iter().enumerate() {
-                let spanning = page.columns.get(f.column).is_some_and(|c| c.spanning);
-                // In a page of one column a strip has no box.
-                let boxed = spanning || f.comic().is_none();
-                if boxed && within(page, at) && out.story(f.block).is_none() && comic::spans(book, f) {
+                if spans(book, page, at, f) && out.story(f.block).is_none() {
                     out.spans.insert((page.index, at), out.spans.len());
                 }
             }
@@ -391,6 +388,102 @@ pub(super) fn align(a: Alignment) -> &'static str {
     }
 }
 
+fn spans(book: &Snapshot, page: &Page, at: usize, f: &Fragment) -> bool {
+    let spanning = page.columns.get(f.column).is_some_and(|c| c.spanning);
+    // In a page of one column a strip has no box.
+    (spanning || f.comic().is_none()) && within(page, at) && comic::spans(book, f)
+}
+
+/// A fragment as it appears in the 1.x interchange stream. The ordinary
+/// lines of a heading may differ from those painted by its design.
+#[derive(Clone, Copy, Debug)]
+pub struct ExchangeBlock<'a> {
+    /// Block type, including generated list items and exercise boxes.
+    pub kind: &'static str,
+    /// Extent on the flow axes, excluding the gap below a resource.
+    pub bounds: Rect,
+    /// Column in the enclosing page or frame.
+    pub column: usize,
+    /// Whether this inline object also needs a surrounding span box.
+    pub spanning: bool,
+    /// Candidate text lines. Use the body and generated roles for text.
+    pub lines: &'a [PlacedLine],
+}
+
+fn ordinary<'a>(page: &'a Page, at: usize, f: &'a Fragment) -> &'a [PlacedLine] {
+    if f.hidden { &f.title_lines } else { page.heading_band(at).map_or(&f.lines, |band| &band.ordinary) }
+}
+
+impl Snapshot {
+    /// Read one block on the page axes, without constructing the JSON tree.
+    /// For text in a named frame, apply the frame's exchange transform.
+    pub fn exchange_block(&self, location: Location) -> Option<ExchangeBlock<'_>> {
+        let page = self.page(location.page)?;
+        let at = location.fragment;
+        let f = page.fragments.get(at)?;
+        let axes = page.flow_axes(&self.styles().page);
+        let sheet = Sheet { book: self, page, axes, frame: None, looks: &[] };
+        let kind = kind(sheet, f);
+        let (_, bounds) = geometry(sheet, at, f, kind, false);
+        Some(ExchangeBlock {
+            kind,
+            bounds,
+            column: if page.composed.is_some() { 0 } else { f.column },
+            spanning: spans(self, page, at, f),
+            lines: ordinary(page, at, f),
+        })
+    }
+}
+
+fn geometry(sheet: Sheet<'_>, at: usize, f: &Fragment, kind: &str, framed: bool) -> (Rect, Rect) {
+    let Sheet { book, page, .. } = sheet;
+    // A picture narrower than the lines of its frame has the room of a line,
+    // but for one that stands upright on a vertical page.
+    let lone = framed && kind == "resource" && f.parent.is_none();
+    let column = (lone && !resource::upright(sheet, f)).then(|| {
+        if page.composed.is_none() && f.floating { comic::room(page, at) } else { page.fragment_flow_box(at) }
+    });
+    let column = column.flatten();
+    let mut outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
+        x: c.x,
+        width: c.width,
+        ..f.bounds
+    });
+    // In the text it ends with its words. The room up to the grid is not
+    // its own.
+    let level = f.transform == Transform::IDENTITY && page.writing == crate::WritingMode::Horizontal;
+    if kind == "resource"
+        && !f.floating
+        && !framed
+        && level
+        && let Some(foot) = resource::foot(f)
+    {
+        outer.height = outer.height.min(foot - outer.y);
+    }
+    let mut bounds = sheet.place(f.transform.bounds(outer));
+    if !framed
+        && f.floating
+        && f.parent.is_none()
+        && kind == "resource"
+        && resource::upright(sheet, f)
+        && let Some(column) = page.columns.get(f.column)
+    {
+        // The band of an object that stands upright is as long as the lines.
+        let line = sheet.place(column.flow_bounds);
+        let end = bounds.right().max(line.right());
+        bounds.x = bounds.x.min(line.x);
+        bounds.width = end - bounds.x;
+    }
+    if f.object.is_none()
+        && f.callout.is_none()
+        && let Some(end) = style(book, f).end_inset
+    {
+        // The box of a paragraph ends where its lines do.
+        bounds.width = (bounds.width - end).max(1.);
+    }
+    (outer, bounds)
+}
+
 pub(super) fn write(
     sheet: Sheet<'_>,
     at: usize,
@@ -411,54 +504,11 @@ pub(super) fn write(
         let centre = sheet.axes.apply(crate::Point::new(x / 2., y / 2.));
         out.set("turn", json!({"cx":centre.x,"cy":centre.y}));
     }
-    // A picture narrower than the lines of its frame has the room of a line,
-    // but for one that stands upright on a vertical page.
-    let lone = frame.is_some() && kind == "resource" && f.parent.is_none();
-    let column = (lone && !resource::upright(sheet, f)).then(|| {
-        if page.composed.is_none() && f.floating { comic::room(page, at) } else { page.fragment_flow_box(at) }
-    });
-    let column = column.flatten();
-    let mut outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
-        x: c.x,
-        width: c.width,
-        ..f.bounds
-    });
-    // In the text it ends with its words. The room up to the grid is not
-    // its own.
-    let level = f.transform == Transform::IDENTITY && page.writing == crate::WritingMode::Horizontal;
-    if kind == "resource"
-        && !f.floating
-        && frame.is_none()
-        && level
-        && let Some(foot) = resource::foot(f)
-    {
-        outer.height = outer.height.min(foot - outer.y);
-    }
-    let mut bounds = sheet.place(f.transform.bounds(outer));
-    if frame.is_none()
-        && f.floating
-        && f.parent.is_none()
-        && kind == "resource"
-        && resource::upright(sheet, f)
-        && let Some(column) = page.columns.get(f.column)
-    {
-        // The band of an object that stands upright is as long as the lines.
-        let line = sheet.place(column.flow_bounds);
-        let end = bounds.right().max(line.right());
-        bounds.x = bounds.x.min(line.x);
-        bounds.width = end - bounds.x;
-    }
-    if f.object.is_none()
-        && f.callout.is_none()
-        && let Some(end) = style(book, f).end_inset
-    {
-        // The box of a paragraph ends where its lines do.
-        bounds.width = (bounds.width - end).max(1.);
-    }
+    let (outer, bounds) = geometry(sheet, at, f, kind, frame.is_some());
     out.set("bbox", rect(bounds));
     let band = page.heading_band(at);
     // A hidden title keeps its words in lines without height.
-    let lines = if f.hidden { &f.title_lines } else { band.map_or(&f.lines, |band| &band.ordinary) };
+    let lines = ordinary(page, at, f);
     let style = style(book, f);
     let text = f.title.as_deref().or_else(|| book.line_text(f, LineRole::Body));
     let mut words = line::Words::new(text);

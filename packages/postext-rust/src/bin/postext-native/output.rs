@@ -1,6 +1,7 @@
 pub mod cover;
 pub mod pdf;
 pub mod scholarly;
+mod validate;
 pub mod word;
 use crate::{
     Args, Failure, Report, Result,
@@ -374,6 +375,9 @@ pub fn written(
         file(args, report, &dest, "asset", &sidecar.bytes, None)?;
     }
     file(args, report, path, &args.command, &publication.bytes, Some(view.page_count()))?;
+    if args.command == "pdf" && args.flag("validate") {
+        validate::pdf(&publication.bytes, &options.pdf.resolved_conformance(view)?, report)?;
+    }
     if let Some(weight) = &publication.weight {
         report.weight(weight);
     }

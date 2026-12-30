@@ -23,7 +23,7 @@ The command client drives the self-contained `postext` command line, the same
 executable as `brew install drnachio/postext/postext` or `npx postext-cli`:
 the layout is the Sandbox's, and the same book breaks into the same pages.
 The wheel is pure Python with no dependencies. The executable of your
-system (185 to 230 MB, too large for a wheel) is downloaded on first use
+system is downloaded on first use
 from the GitHub Release of the package's version, checked against the
 release's `SHA256SUMS` and kept in the cache:
 
