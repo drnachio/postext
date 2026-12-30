@@ -43,6 +43,33 @@ if (!isMainThread) {
     await import('postext-citeproc/register');
   }
   const { buildDocument, buildDocumentAsync, createLayoutTapes, createLayoutAhead, BuildCancelledError } = await import('postext');
+  {
+    const { registerCitationEngine, citationEngine } = await import('postext');
+    const original = citationEngine();
+    const paper = { markdown: '---\nreferences:\n  - id: smith\n    type: book\n    title: Book\n---\nSee [@smith].\n\n:::bibliography{title=""}\n' };
+    const settings = { citations: { style: 'ieee' } };
+    const words = () => buildDocument(paper, settings).blocks.flatMap(b => b.lines.map(l => l.text)).join(' ');
+    const initial = words();
+    assert.match(initial, /See \[1\]/);
+    for (const name of ['First', 'Second']) {
+      registerCitationEngine({
+        styles: () => [],
+        createProcessor: () => ({
+          kind: 'in-text', numeric: false,
+          cite: clusters => clusters.map(() => '(' + name + ')'),
+          citationNumbers: () => new Map(),
+          bibliography: () => ({
+            entries: [{ id: 'smith', html: '<i>' + name + '</i> edition' }],
+            labelColumn: false, hangingIndent: true, entrySpacing: 0,
+          }),
+        }),
+      });
+      const supplied = words();
+      assert.ok(supplied.includes('See (' + name + ').') && supplied.includes(name + ' edition'), supplied);
+    }
+    registerCitationEngine(original);
+    assert.equal(words(), initial);
+  }
   const content = { markdown: '# In process\n\nA sentence with *emphasis* and 日本語.\n\nA second paragraph.' };
   const doc = buildDocument(content);
   assert.equal(doc.pages.length, 1);

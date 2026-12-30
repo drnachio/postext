@@ -194,7 +194,7 @@ export class NativeLayout {
       reflow = this.#edit(held.content.markdown, content.markdown);
     }
     const start = content.continuation && JSON.stringify(content.continuation);
-    const book = bookContextOf(content);
+    const book = bookContextOf(content, config);
     if (reflow !== undefined && (held!.start !== start || held!.book !== book)) reflow = this.#place(content, book, reflow);
     if (reflow === undefined) {
       this.#open(content, config, book);

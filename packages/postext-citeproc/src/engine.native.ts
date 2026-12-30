@@ -13,6 +13,7 @@ export { pickLocale, type CslSources } from './sources.js';
  * under an existing style or locale name. */
 export function createCiteprocEngine({ styles, locales }: CslSources): CitationEngine {
   return {
+    nativeCatalog: styles === STYLES && locales === LOCALES,
     styles: () => STYLE_CATALOG.filter((s) => Object.hasOwn(styles, s.id)),
     parseBibtex: (source: string) => parseBibtex(source),
     createProcessor(options) {

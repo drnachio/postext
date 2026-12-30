@@ -13930,3 +13930,18 @@ The package check requires the Rust adapter and consumes its archive
 alongside the installed `postext`, with no copy of citeproc-js resolvable.
 Check `format_csl` in the session protocol suite, the four existing
 citation suites and `node rust/migration/package-check.mjs --all` (#2451).
+
+## 497. Keep the application citation hook
+
+When an application registers its own processor, send its formatted
+runs in the book context. Keep links, emphasis, numbers, chapter lists
+and narrative names. Rust still places each occurrence in the text,
+footnotes and captions, and owns the coordinates and the bibliography.
+Do not pass callbacks or arbitrary HTML to the layout engine. The
+bundled catalog needs no host formatting. An edited catalog, including
+a changed locale file, has the same privileges as a custom processor.
+
+Key the short formatting cache by the registered engine too. Switching
+processors on a previously composed book must invalidate the affected
+pages. Test this in `book_context`, in the isolated npm consumer and in
+the original EPUB citation tests (#2444, #2451).

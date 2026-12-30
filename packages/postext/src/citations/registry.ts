@@ -5,8 +5,9 @@ let engine: CitationEngine | undefined;
 /**
  * Register the citation engine the builds format citations with (the
  * `postext-citeproc` package registers itself: `import 'postext-citeproc/register'`).
- * Without one, citations print as written and the build warns
- * (`citationsUnavailable`).
+ * The native compositor formats the bundled catalog directly when no
+ * custom processor is registered. A checkout running the 1.x reference
+ * needs a registered engine and otherwise warns (`citationsUnavailable`).
  */
 export function registerCitationEngine(next: CitationEngine | undefined): void {
   engine = next;

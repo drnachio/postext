@@ -129,6 +129,33 @@ fn the_index_and_the_solutions_are_those_of_the_book() {
 
 #[cfg(feature = "csl")]
 #[test]
+fn a_registered_processor_supplies_the_words_but_the_chapter_still_places_the_reference() {
+    let own = json!({"citations":{"style":"ieee"}});
+    let source = "Read [@b].\n";
+    let mut book = json!({"citations":{
+        "items":[{"id":"a","type":"book","title":"First"},{"id":"b","type":"book","title":"Second"}],
+        "clusters":[{"items":[{"id":"a"}]}, {"items":[{"id":"b"}]}],
+        "local":[1],"placed":false,"last":true,
+        "supplied":{
+            "citations":[[{"text":"(away)"}],[{"text":"(see "},{"text":"here","italic":true},{"text":")"}]],
+            "entries":[{"id":"b","body":[{"text":"Selected bibliography"}]}]
+        }
+    }});
+    let mut document = session(source, own.clone(), book.clone());
+    let words = text(&document.compose().unwrap());
+    assert!(words.contains("Read (see here).") && words.contains("Selected bibliography"), "{words}");
+    assert!(!words.contains("away") && !words.contains("First"), "{words}");
+    book["citations"].as_object_mut().unwrap().remove("supplied");
+    let (fresh, changed) = document.place_in_book(None, Some(BookContext::from_value(book.clone()).unwrap())).unwrap();
+    assert!(changed);
+    assert_eq!(text(&fresh), text(&compose(source, own.clone(), book.clone())));
+    assert!(text(&fresh).contains("[2]"));
+    book["citations"]["supplied"] = json!({"citations":[[]]});
+    assert!(session(source, own, book).compose().is_err());
+}
+
+#[cfg(feature = "csl")]
+#[test]
 fn citations_have_the_numbers_of_the_book() {
     let book = |last: bool| {
         let cite = |id: &str, note: usize| json!({"items":[{"id":id}],"mode":"parenthetical","noteIndex":note});

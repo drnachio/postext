@@ -10,6 +10,7 @@ import { relinkToPalette } from '../defaults/shared.js';
 import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
 import { exerciseSettingsFor, withExerciseStyles } from '../exercises/build.js';
 import { exerciseBoxStyles } from '../exercises/styles.js';
+import { nativeCitations } from './nativeCitations.js';
 import { isMusicReady } from '../music/engine.js';
 import { contentHasScore } from '../music/types.js';
 import { packagedLayout } from '../knuthPlass/wasm/target.js';
@@ -26,8 +27,9 @@ import type { ResolvedConfig } from './document.js';
 
 /** `book.json` of a session: what the rest of the book gives to a chapter.
  *  Nothing for a document that is a book of its own. */
-export function bookContextOf(content: PostextContent): string | undefined {
-  const { outline, citations, continuation } = content;
+export function bookContextOf(content: PostextContent, config?: PostextConfig): string | undefined {
+  const { outline, continuation } = content;
+  const citations = nativeCitations(content, config);
   const glossary = continuation?.glossary;
   const laterPageIds = content.laterPageIds;
   // Source text is staged as separate files so the project reader can

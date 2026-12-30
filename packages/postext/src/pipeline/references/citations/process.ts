@@ -6,7 +6,7 @@ import type { Dimension, ResolvedParagraphStyleConfig } from '../../../types.js'
 import type { ResolvedConfig } from '../../../vdt.js';
 import type { CitationContext } from '../../../citations/context.js';
 import { citationEngine } from '../../../citations/registry.js';
-import type { CitationProcessor, BibliographyEntryOutput, CslItem } from '../../../citations/types.js';
+import type { CitationEngine, CitationProcessor, BibliographyEntryOutput, CslItem } from '../../../citations/types.js';
 import { htmlToSpans } from '../../../citations/html.js';
 import { stringsFor, languageOf } from '../../../hyphenation/locale.js';
 import { affixRichText } from '../../../parse/citations.js';
@@ -81,7 +81,7 @@ export interface ProcessedCitations {
   labelColumn: boolean;
 }
 
-const memo: { key: string; value: ProcessedCitations | null }[] = [];
+const memoByEngine = new WeakMap<CitationEngine, { key: string; value: ProcessedCitations | null }[]>();
 
 /**
  * Format every citation of a book and its bibliography (memoised by the
@@ -97,6 +97,8 @@ export function processCitations(ctx: CitationContext, resolved: ResolvedConfig,
   // numbered style numbers them from 1.
   const byChapter = cfg.numbering === 'chapter' && ctx.chapters !== undefined && ctx.chapters.length === ctx.clusters.length;
   const key = JSON.stringify([ctx.items, ctx.nocite, ctx.clusters, byChapter ? ctx.chapters : null, style, locale, cfg.marker, cfg.collapseRanges, cfg.notes, cfg.bibliography.doi, cfg.bibliography.includeUncited, cfg.bibliography.groupByLanguage]);
+  let memo = memoByEngine.get(engine);
+  if (!memo) memoByEngine.set(engine, memo = []);
   const hit = memo.find((m) => m.key === key);
   if (hit) return hit.value;
   let value: ProcessedCitations | null = null;

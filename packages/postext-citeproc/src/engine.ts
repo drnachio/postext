@@ -1,4 +1,6 @@
 import CSL from 'citeproc';
+import { STYLES } from './generated/styles.js';
+import { LOCALES } from './generated/locales.js';
 import type {
   BibliographyOutput,
   CitationClusterInput,
@@ -234,6 +236,7 @@ export function fullWidthCitation(html: string): string {
 /** A citation engine over citeproc-js and the given CSL sources. */
 export function createCiteprocEngine(sources: CslSources): CitationEngine {
   return {
+    nativeCatalog: sources.styles === STYLES && sources.locales === LOCALES,
     styles: (): readonly CitationStyleInfo[] => STYLE_CATALOG.filter((s) => Object.hasOwn(sources.styles, s.id)),
     parseBibtex: (source: string) => parseBibtex(source),
     createProcessor(options: CitationProcessorOptions): CitationProcessor {

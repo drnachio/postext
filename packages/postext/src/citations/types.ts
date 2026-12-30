@@ -146,6 +146,10 @@ export interface CitationProcessorOptions {
 
 /** A citation engine: CSL styles, locales and a BibTeX reader. */
 export interface CitationEngine {
+  /** The bundled style and locale catalog. The book can render this
+   *  provider directly in Rust, without a second formatting pass.
+   *  Leave unset for custom processors and modified catalogs. */
+  readonly nativeCatalog?: boolean;
   createProcessor(options: CitationProcessorOptions): CitationProcessor;
   /** The bundled styles. */
   styles(): readonly CitationStyleInfo[];

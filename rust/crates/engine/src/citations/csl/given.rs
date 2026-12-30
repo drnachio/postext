@@ -11,6 +11,8 @@ use std::{
 /// The works and the citations of a book, and those that one chapter prints.
 #[derive(Debug, Default)]
 pub(crate) struct Given {
+    /// Optional rich runs from a processor registered by the host.
+    pub supplied: Option<Value>,
     pub works: Arc<References>,
     pub clusters: Arc<[Cluster]>,
     /// The chapter of each citation, where the book says it.
@@ -73,6 +75,7 @@ impl Given {
         }
         let clusters: Arc<[Cluster]> = list("clusters").iter().map(Cluster::from_interchange).collect();
         Self {
+            supplied: v.get("supplied").filter(|v| v.is_object()).cloned(),
             works: works.into(),
             sections: v["chapters"].is_array().then(|| numbers(&v["chapters"])).filter(|c| c.len() == clusters.len()),
             clusters,

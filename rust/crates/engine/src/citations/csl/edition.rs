@@ -5,6 +5,7 @@ use crate::{BlockId, CancellationToken, Document, Error, ParsedChapter, Result, 
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+mod supplied;
 
 /// A document's citation markers, source addresses and bibliography.
 #[derive(Debug)]
@@ -56,7 +57,10 @@ impl Edition {
         let formatted = match &*kept {
             Some((settings, tag, formatted)) if settings == config && tag == language => formatted.clone(),
             _ => {
-                let formatted = Arc::new(Formatted::prepare(&ctx, config, language, cancel)?);
+                let formatted = Arc::new(match &book.supplied {
+                    Some(v) => Formatted::supplied(v, &ctx, config, language, cancel)?,
+                    None => Formatted::prepare(&ctx, config, language, cancel)?,
+                });
                 *kept = Some((config.clone(), language.to_owned(), formatted.clone()));
                 formatted
             }
@@ -195,17 +199,21 @@ impl Formatted {
                 narrative.insert(i, who);
             }
         }
+        Ok(Self::finish(output, processor.is_numeric(), processor.is_note(), narrative, sections, bib, language))
+    }
+
+    fn finish(
+        output: Output,
+        numbered: bool,
+        note: bool,
+        narrative: BTreeMap<usize, String>,
+        sections: BTreeMap<usize, Vec<Entry>>,
+        bib: &Value,
+        language: &str,
+    ) -> Self {
         let entry = output.bibliography.entries.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
         let title = bib["title"].as_str().unwrap_or_else(|| bibliography_title(language)).to_owned();
-        Ok(Self {
-            output,
-            numbered: processor.is_numeric(),
-            note: processor.is_note(),
-            narrative,
-            entry,
-            sections,
-            title,
-        })
+        Self { output, numbered, note, narrative, entry, sections, title }
     }
 }
 impl Edition {
