@@ -42,6 +42,46 @@ Layout digests alone do not measure writer fidelity. These observations
 describe one book and machine. They say nothing about browser startup,
 interactive editing or sustained throughput on other workloads.
 
+## Web build settings on 30 December 2026
+
+On the same M4, compare two builds at a time with the same Rust sources,
+features (`web,bundled-fonts`), stripped symbols and Node 24.22.1 host.
+Run the recorded [Sandbox workloads](sandbox/README.md) twice, alternating
+which module runs first by edition and by turn. The six editions were
+*Señales*, *OpenStax Física* (English), *Don Quijote*, *Kokoro*, Arabic
+*Pepper & Carrot* and the Spanish guide. Each row has twelve fresh Node
+processes and 624 builds. No build used a fallback. The uncompressed
+records from `compare.mjs` were byte-identical across all runs. This
+checks the recorded fields, not every pixel.
+
+| Pair | Cargo opt-level | Raw bytes | gzip 9 | Brotli | Median load ms | Total build ms | Peak host MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3 | 22,418,687 | 9,930,042 | 7,529,207 | 24.8 | 18,806.5 | 1,057 |
+| 1 | 2 | 21,643,329 | 9,685,150 | 7,371,374 | 24.1 | 18,247.3 | 978 |
+| 2 | 3 | 22,418,687 | 9,930,042 | 7,529,207 | 24.0 | 18,914.5 | 1,050 |
+| 2 | s | 19,164,535 | 8,623,394 | 6,670,234 | 22.2 | 20,678.1 | 858 |
+
+Use level 2 for the web module. In this sample it saved 775,358 raw
+bytes with no observed time penalty. Level s reduced transfer size
+further but cost 9.3% in build time. Peak RSS includes the Node host,
+its input data, fonts, worker, output records and compression. It is
+not the size of WASM linear memory. A second run without concurrent test
+suites took 19,235.0 ms at level 3 and 18,434.5 ms at level 2. With other
+tests running, the ranking reversed (24,863.2 and 25,589.9 ms). All records
+still matched. Treat small time differences as workload-dependent.
+Subsequent changes to frame metadata
+brought the level 2 module to 21,650,103 bytes (7,372,561 Brotli).
+
+To repeat, build variants with the indicated value of
+`CARGO_PROFILE_RELEASE_OPT_LEVEL` in `rust/scripts/session-wasm.mjs`
+for `--web`. Keep all other inputs fixed. From a reference checkout
+with the same Sandbox recordings run:
+
+```sh
+python3 rust/migration/sandbox/measure-wasm.py web-3.wasm web-2.wasm
+python3 rust/migration/sandbox/measure-wasm.py web-3.wasm web-s.wasm
+```
+
 ## Reproduce the reference
 
 Use the engine and packages at 658012a7a (1.149.1) with the harness in this directory.
