@@ -13811,3 +13811,21 @@ Check the Rust session transfer in `book_jumps.rs`. Run the existing
 test:packaged`. A tiny fixed-advance test font reproduces their stub
 measurement. The offline npm test also follows 900 words over multiple
 pages in the bundled font, checks a note and anchor and counts every word.
+
+## 491. Keep a placed object distinct from the paragraph that cites it
+
+A paragraph can refer to several objects and continue over several pages.
+Both its first piece and an illustration used to have the same interchange
+ID. A reflowable reader collecting pieces of the paragraph could discard
+the picture, video or table, even though its box was on the page.
+
+In the interchange tree the first piece keeps `block-{chapter}-{index}`.
+Later pieces append `-cont-{first_line}`. The single numeric suffix lets
+the existing readers recover the paragraph key. The first line is counted
+in the original paragraph. Each placed object has its own address
+`object-{chapter}-{index}-{page}-{at}`. An address names a placement
+within a composition. The editorial resource ID stays in
+`resourceBlock.resource.id` and the original source location is unchanged.
+
+Exercise this relation with two objects and a split paragraph in
+`document_tree.rs` and with the existing reflowable EPUB tests (#2448).

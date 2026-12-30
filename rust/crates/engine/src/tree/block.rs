@@ -259,8 +259,16 @@ impl Names {
         if f.generated.is_some() {
             return format!("made-{page}-{at}");
         }
+        // An illustration can share its source with the paragraph
+        // that cites it, or with several other illustrations. Each
+        // placement needs its own address in the interchange tree.
+        if f.object.is_some() {
+            return format!("object-{chapter}-{index}-{page}-{at}");
+        }
+        // Readers group a split paragraph by stripping a single numeric
+        // suffix. Its first row is unique within the shaped paragraph.
         if f.first_line > 0 {
-            return format!("block-{chapter}-{index}-cont-{page}-{at}");
+            return format!("block-{chapter}-{index}-cont-{}", f.first_line);
         }
         format!("block-{chapter}-{index}")
     }

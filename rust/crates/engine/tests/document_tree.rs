@@ -263,6 +263,44 @@ fn small() -> Value {
         "layout":{"layoutType":"single"}})
 }
 
+/// A figure placed from a citation shares its source block, but it
+/// cannot share the id by which a reader collects a split paragraph.
+#[test]
+fn float_addresses_do_not_absorb_the_words_at_their_call() {
+    let image = |id: &str| {
+        json!({"id":id,"name":id,"kind":"bitmap","typeId":"figure","createdAt":0,"updatedAt":0,
+        "bitmap":{"fileId":"sea.png","format":"png","width":1200,"height":800}})
+    };
+    let prose = "The river flows towards the sea. ".repeat(120);
+    let text = format!("See :ref{{id=sea}} and :ref{{id=land}}. {prose}\n");
+    let book = compose(&text, small(), json!([image("sea"), image("land")]));
+    let tree = book.document_tree();
+    let mut ids = std::collections::BTreeSet::new();
+    let mut heads = std::collections::BTreeSet::new();
+    let mut pictures = std::collections::BTreeSet::new();
+    let mut pieces = 0;
+    for page in tree["pages"].as_array().unwrap() {
+        let flow = page["columns"].as_array().unwrap().iter().flat_map(|c| c["blocks"].as_array().unwrap());
+        for b in flow.chain(page["floats"].as_array().into_iter().flatten()) {
+            let id = b["id"].as_str().unwrap();
+            assert!(ids.insert(id), "two different blocks are both {id}");
+            if b["type"] == "paragraph" {
+                let base = id.rsplit_once("-cont-").map_or(id, |(head, part)| {
+                    assert!(part.parse::<usize>().is_ok(), "non-numeric continuation {part}");
+                    head
+                });
+                heads.insert(base);
+                pieces += 1;
+            } else if b["type"] == "resource" {
+                pictures.insert(b["resourceBlock"]["resource"]["id"].as_str().unwrap());
+            }
+        }
+    }
+    assert_eq!(pictures.into_iter().collect::<Vec<_>>(), ["land", "sea"]);
+    assert!(pieces > 1);
+    assert_eq!(heads.len(), 1);
+}
+
 #[test]
 fn an_index_number_leads_to_the_page_of_its_own_mark() {
     let words = "the river goes down to the sea and the boats go with it ".repeat(12);
