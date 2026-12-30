@@ -167,6 +167,8 @@ impl Scope {
             frame: Frame {
                 end: id.index,
                 style: Arc::from(name),
+                span: if span { "page" } else { "column" },
+                placement: "here",
                 inner,
                 left: 0.,
                 top: 0.,

@@ -230,7 +230,10 @@ pub(super) fn filled(
     out.set("id", name.as_str()).set("type", "callout").set("bbox", drawn.clone()).set("lines", json!([]));
     out.set("pageIndex", page.index).set("columnIndex", 0).set("containerId", number);
     out.some("contentIndex", index);
-    out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or(FRAME)}));
+    let columns = page.columns.get(frame.columns.clone()).unwrap_or_default();
+    let body = columns.iter().map(|c| c.flow_bounds).reduce(crate::Rect::union).unwrap_or(frame.rect);
+    let inner = super::inner(sheet.place(frame.rect), sheet.place(body));
+    out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or(FRAME),"innerRect":inner}));
     out.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
     let mut blocks = vec![out.into()];
     // What goes back to the axes of the frame is at its own size already. The
@@ -278,6 +281,7 @@ fn facing(sheet: Sheet<'_>, frame: &ComposedFrame, drawn: Rect, names: &block::N
         b["id"] = format!("{}-facing", b["id"].as_str().unwrap_or_default()).into();
         b["pageIndex"] = page.index.into();
     }
+    super::page::link_boxes(&mut blocks);
     Some(blocks)
 }
 

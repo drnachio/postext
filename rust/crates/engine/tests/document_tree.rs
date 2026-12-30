@@ -744,6 +744,52 @@ fn a_tree_brought_up_to_date_has_only_the_pages_that_an_edit_reached() {
     assert_eq!(held.update(now), now.document_tree());
 }
 
+#[test]
+fn nested_boxes_link_only_their_own_printed_descendants() {
+    let text = "First.\n\n:::callout{type=\"note\"}\nA child.\n\n:::callout{type=\"note\"}\nA nested paragraph.\n:::\n\nFinal one.\n:::\n\nOther.";
+    let tree = compose(text, json!({}), json!([])).document_tree();
+    let blocks: Vec<_> = tree["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|p| p["columns"].as_array().unwrap())
+        .flat_map(|c| c["blocks"].as_array().unwrap())
+        .collect();
+    let order = blocks.iter().map(|b| (&b["type"], &b["sourceStart"])).collect::<Vec<_>>();
+    assert_eq!(order.len(), 7, "{order:?}");
+    for (at, descendants) in [(1, 2..6), (3, 4..5)] {
+        let frame = &blocks[at];
+        let box_data = &frame["callout"];
+        assert_eq!(box_data["span"], "column");
+        assert_eq!(box_data["placement"], "here");
+        let ids = blocks[descendants].iter().map(|b| &b["id"]).collect::<Vec<_>>();
+        assert_eq!(box_data["childIds"], json!(ids));
+        let inner = &box_data["innerRect"];
+        for axis in ["x", "y"] {
+            let origin = frame["bbox"][axis].as_f64().unwrap() + inner[axis].as_f64().unwrap();
+            assert!((origin - blocks[at + 1]["bbox"][axis].as_f64().unwrap()).abs() < 0.01);
+        }
+    }
+}
+
+#[test]
+fn a_split_callout_links_the_text_of_each_column_separately() {
+    let text = format!(":::callout{{type=\"note\"}}\n{}\n:::", "Inside.\n\n".repeat(90));
+    let tree = compose(&text, json!({}), json!([])).document_tree();
+    let mut parts = 0;
+    for page in tree["pages"].as_array().unwrap() {
+        for column in page["columns"].as_array().unwrap() {
+            let blocks = column["blocks"].as_array().unwrap();
+            if let Some((frame, content)) = blocks.split_first() {
+                let expected = content.iter().map(|b| &b["id"]).collect::<Vec<_>>();
+                assert_eq!(frame["callout"]["childIds"], json!(expected));
+                parts += 1;
+            }
+        }
+    }
+    assert!(parts > 1);
+}
+
 /// Both halves of a spread tell the text of a frame that crosses the fold.
 /// An edit further down that paragraph changes the two of them.
 #[test]
@@ -778,8 +824,12 @@ fn both_halves_of_a_spread_are_brought_up_to_date() {
     let (changes, whole) = (held.update(&now), now.document_tree());
     let mut halves = 0;
     for (new, page) in changes["pages"].as_array().unwrap().iter().zip(whole["pages"].as_array().unwrap()) {
-        if page["composed"]["frames"][0]["facingBlocks"].is_array() {
+        if let Some(blocks) = page["composed"]["frames"][0]["facingBlocks"].as_array() {
             halves += 1;
+            let (frame, children) = blocks.split_first().unwrap();
+            let ids = children.iter().map(|b| b["id"].as_str().unwrap()).collect::<Vec<_>>();
+            assert!(!ids.is_empty() && ids.iter().all(|id| id.ends_with("-facing")));
+            assert_eq!(frame["callout"]["childIds"], json!(ids));
             assert_eq!(new, page);
         }
     }

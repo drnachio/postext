@@ -711,6 +711,10 @@ pub(super) fn write(
         let framed = frame.is_some();
         let mut frame = Record::default();
         frame.set("styleId", c.style.as_ref());
+        let body = sheet.place(f.transform.bounds(c.body));
+        frame.set("span", c.span).set("placement", c.placement);
+        frame.set("innerRect", super::inner(bounds, body));
+        frame.flag("turned", straight.is_some());
         // The fragments of the box, without those of its opening line.
         let boxes = |l: &&Location| book.fragment(**l).is_some_and(|f| f.callout.is_some());
         let parts: Vec<_> = book.locations(f.block).iter().filter(boxes).collect();

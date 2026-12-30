@@ -651,6 +651,10 @@ pub struct Callout {
     pub groups: Arc<[super::ColumnGroup]>,
     /// Resolved style identifier.
     pub style: Arc<str>,
+    /// Span requested by the fence or its style, before fitting on this sheet.
+    pub span: &'static str,
+    /// Placement requested by the fence or its style, including automatic placement.
+    pub placement: &'static str,
     /// Inner body rectangle after padding and title furniture.
     pub body: Rect,
     /// All descendant fragments in paint order, excluding the frame itself.

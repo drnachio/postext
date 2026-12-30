@@ -7,6 +7,54 @@ use crate::{
 };
 use std::{collections::BTreeMap, sync::Arc};
 
+/// The editor looks up a block's enclosing boxes by their exported child IDs.
+/// Link after merging fragments, numbering blocks and making facing copies.
+/// A split frame owns only the descendants printed in this part.
+pub(super) fn link_boxes(blocks: &mut [Value]) {
+    let mut open: Vec<(u64, usize)> = Vec::new();
+    for at in 0..blocks.len() {
+        let (before, tail) = blocks.split_at_mut(at);
+        let block = &mut tail[0];
+        let root = block["containerId"].as_u64();
+        let frame = block["callout"].is_object();
+        if root.is_none() && !frame {
+            open.clear();
+            continue;
+        }
+        let path = block["calloutPath"].as_array().map(Vec::as_slice).unwrap_or_default();
+        // A box names itself last. A paragraph names only its ancestors.
+        let keys = root.into_iter().chain(path.iter().filter_map(Value::as_u64));
+        let parents = path.len() + usize::from(!frame);
+        let shared = open.iter().zip(keys).take(parents).take_while(|((outer, _), id)| outer == id).count();
+        open.truncate(shared);
+        for &(_, parent) in &open {
+            if let Some(ids) = before[parent]["callout"]["childIds"].as_array_mut() {
+                ids.push(block["id"].clone());
+            }
+        }
+        if frame {
+            if let Some(key) = path.last().and_then(Value::as_u64).or(root) {
+                open.push((key, at));
+            }
+            // Text panels, exercise fields and full-width embeds have no
+            // separate body unless the author supplied a frame design.
+            if block["callout"]["innerRect"].is_null() {
+                let area = &block["bbox"];
+                let body = json!({"x":0,"y":0,"width":&area["width"],"height":&area["height"]});
+                block["callout"]["innerRect"] = body;
+            }
+            let data = &mut block["callout"];
+            if data["span"].is_null() {
+                data["span"] = "column".into();
+            }
+            if data["placement"].is_null() {
+                data["placement"] = "here".into();
+            }
+            data["childIds"] = Value::Array(Vec::new());
+        }
+    }
+}
+
 pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value {
     let style = &book.styles().page;
     let looks = names.looks(book, page);
@@ -17,19 +65,21 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
     out.some("id", page.stable_id()).flag("explicitPageLabel", page.has_explicit_label());
     out.set("contentArea", rect(axes.bounds(page.content)));
     let composed = page.composed.as_deref().map(|c| composed::write(sheet, c, names));
-    let (floats, columns) = match composed {
+    let (mut floats, columns) = match composed {
         Some((record, blocks)) => {
             out.set("composed", record);
             (blocks, vec![])
         }
         None => block::flow(sheet, names),
     };
+    link_boxes(&mut floats);
     let bands = page.columns.iter().any(|c| c.band > 0 || c.spanning);
     let columns: Vec<_> = page
         .columns
         .iter()
         .zip(columns)
-        .map(|(c, blocks)| {
+        .map(|(c, mut blocks)| {
+            link_boxes(&mut blocks);
             let bounds = axes.bounds(c.flow_bounds);
             let mut out = Record::default();
             out.set("index", c.index).set("bbox", rect(bounds)).set("blocks", blocks);

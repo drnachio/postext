@@ -12,9 +12,9 @@ of the blocks, and where a word of one look is cut in pieces.
 """
 import collections, json, math, re, sys
 
-# What the composer of 1.x writes for itself. No reader of a tree uses it.
+# Internal composition details excluded from the visual comparison.
 COMPOSER = {'bandCapped', 'trailingCap', 'runtFix', 'balancing', 'snappedToGrid', 'dirty', 'iterationCount',
-            'gridRefused', 'headFloatFoot', 'forcedBreak', 'regainsGrid', 'headingNumber', 'innerRect', 'childIds', 'wordOverflow',
+            'gridRefused', 'headFloatFoot', 'forcedBreak', 'regainsGrid', 'headingNumber', 'wordOverflow',
             'statementEdges', 'unprinted', 'justifiedSpaceLimitRatio', 'layoutKey', 'exclusions', 'lineNumberMarks', 'lastLineNumber', 'lineNumberRestarted',
             'titleBreaks', 'titleLength', 'gridBalancing'}
 # Numbers that only say which parts belong together.
@@ -549,6 +549,9 @@ def settle(v):
         if k == 'lines' and v.get('hidden') and v.get('type') == 'heading' and not v['bbox']['height']:
             x = [' '.join(line['text'] for line in x)]  # Never painted: only its words are read.
         if k == 'callout':
+            # The editor also needs childIds and innerRect. Its references are
+            # local to each tree. Check them against the emitted blocks in
+            # postext-engine/tests/document_tree.rs and the Sandbox selection suite.
             x = {i: y for i, y in x.items() if i in ('styleId', 'part', 'continued')}
         if k == 'designOverlay':
             seen = [ruled(bordered(tinted(d))) for d in x['blocks'] if not unseen(d)]

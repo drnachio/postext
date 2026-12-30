@@ -133,6 +133,8 @@ pub(super) struct Frame {
     /// Last source block for a complete measured inset, including its closing fence.
     pub end: usize,
     pub style: Arc<str>,
+    span: &'static str,
+    placement: &'static str,
     pub inner: f64,
     pub snap_top: bool,
     /// Printed upside down about its centre.
@@ -286,7 +288,9 @@ impl Scope {
         style.before = px(&cfg["marginTop"]);
         style.after = px(&cfg["marginBottom"]);
         style.snap = cfg["snapToGrid"] != false;
-        let span = attr("span").unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column"));
+        let span = attr("span")
+            .filter(|s| matches!(*s, "page" | "column" | "side"))
+            .unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column"));
         style.span = span == "page" && !framed;
         let aside = beside && span == "side" && page.has_float_side();
         let known = |v: &&str| matches!(*v, "here" | "auto" | "top" | "bottom" | "fixed");
@@ -502,6 +506,18 @@ impl Scope {
             frame: Frame {
                 end: id.index,
                 style: cfg["id"].as_str().unwrap_or("note").into(),
+                span: match span {
+                    "page" => "page",
+                    "side" => "side",
+                    _ => "column",
+                },
+                placement: match placement {
+                    Some("auto") => "auto",
+                    Some("top") => "top",
+                    Some("bottom") => "bottom",
+                    Some("fixed") => "fixed",
+                    _ => "here",
+                },
                 inner,
                 left,
                 top,
@@ -1045,6 +1061,8 @@ impl Frame {
             title_origin: self.title_origin.clone().filter(|_| first),
             label: tab.map(|tab| tab.place(mode, b, &self.look, (self.mirror, map))),
             style: self.style.clone(),
+            span: self.span,
+            placement: self.placement,
             body,
             children: 0..0,
             title: self.title.clone(),

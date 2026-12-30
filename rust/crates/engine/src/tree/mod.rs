@@ -67,6 +67,11 @@ fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 
+/// The content rectangle is relative to the frame, on the same axes as its blocks.
+fn inner(frame: Rect, body: Rect) -> Value {
+    rect(Rect { x: body.x - frame.x, y: body.y - frame.y, ..body })
+}
+
 fn hex(c: Color) -> String {
     let mut out = format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
     if c.a != 255 {

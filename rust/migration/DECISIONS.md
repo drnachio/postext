@@ -13697,3 +13697,20 @@ library or a WASM session. No document setting can request execution.
 Reuse the writer's resolved conformance targets. Document missing tools
 and missing targets as informational notices and report failed checks to
 the existing warning policy. Do not download or bundle a validator.
+
+## 486. Resolve the child IDs of a frame after assigning the final block IDs
+
+Status: accepted (2026-12-30), #2805 and #2451.
+
+The screen editor climbs from a selected block to the enclosing frames using
+`callout.childIds`. The visual comparison groups frames by their style and
+split state, so drawing the right text at the right coordinates did not catch
+a missing relationship. Keep the compact fragment ranges in Rust. When
+exposing a tree, record each frame's inner rectangle, span and placement,
+then resolve the IDs after merging lines and naming each facing copy. Link
+all descendants in their reading order within that column or floating layer.
+A continuation owns only the children printed on its own part of the frame.
+
+Check the names against the actual blocks in the tree. Include nested boxes,
+splits and the other half of a spread after an edit. Run the existing
+Sandbox selection tests against the installed engine as a separate check.
