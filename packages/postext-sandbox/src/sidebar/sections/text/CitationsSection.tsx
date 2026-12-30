@@ -20,6 +20,8 @@ import {
   type ResolvedConfig,
 } from 'postext';
 import { LOCALE_TAGS, STYLE_CATALOG } from 'postext-citeproc/catalog';
+import { packagedLayoutId } from 'postext/worker';
+import { citationAttribution } from './citationAttribution.js';
 import { CollapsibleSection, DimensionInput, FieldGroup, NestedGroup, SelectInput, TextInput, ToggleSwitch } from '../../../controls/index.js';
 
 // The preview formats on the main thread: the engine is loaded the first
@@ -523,7 +525,7 @@ export const CitationsSection = memo(function CitationsSection() {
           />
         )}
       </FieldGroup>
-      <p className="mt-2 text-[11px] leading-snug text-slate">{labels.citationsAttribution}</p>
+      <p className="mt-2 text-[11px] leading-snug text-slate">{citationAttribution(labels.citationsAttribution, !!packagedLayoutId)}</p>
     </CollapsibleSection>
   );
 });
