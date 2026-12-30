@@ -121,6 +121,8 @@ export interface Capabilities {
   printedExerciseStyles?: boolean;
   /** Boundary offsets within Thai, Lao, Khmer and Myanmar words. */
   wordListBreaks?: boolean;
+  /** Standalone dictionary queries, independent of any open document. */
+  hyphenate?: boolean;
   /** Story hand-off between independently composed chapters. */
   storyJumps?: boolean;
   bundledFonts: boolean;

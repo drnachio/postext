@@ -15,15 +15,7 @@ import or from './or.js';
 import pa from './pa.js';
 import ta from './ta.js';
 import te from './te.js';
-import type { HyphenationLocale } from '../../../types.js';
-
-type IndicLocale = Extract<HyphenationLocale, 'hi' | 'mr' | 'bn' | 'as' | 'pa' | 'gu' | 'or' | 'ta' | 'te' | 'kn' | 'ml'>;
+import type { IndicLocale } from '../../indic.js';
 
 /** The patterns by dictionary. */
 export const INDIC_PATTERNS: Record<IndicLocale, HyphenationLanguage> = { hi, mr, bn, as, pa, gu, or, ta, te, kn, ml };
-
-/** The script each Indic dictionary reads (ISO 15924): Punjabi in
- *  Shahmukhi (`pa-Arab`) has no patterns. */
-export const INDIC_SCRIPTS: Readonly<Record<IndicLocale, string>> = {
-  hi: 'Deva', mr: 'Deva', bn: 'Beng', as: 'Beng', pa: 'Guru', gu: 'Gujr', or: 'Orya', ta: 'Taml', te: 'Telu', kn: 'Knda', ml: 'Mlym',
-};

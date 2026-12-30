@@ -7,7 +7,9 @@ import { INDIC_PATTERNS } from './patterns/indic/index.js';
 import type { HyphenationLocale, LocaleTag, HyphenationLimits } from '../types.js';
 import { hyphenationLocaleFor, isCyrillicLocale } from './locale.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
-import { normalizeHyphenationExceptions, normalizeExceptionsByLanguage } from './hyphenationExceptions.js';
+import { SOFT_HYPHEN, isSpace, keepingCompounds } from './boundaries.js';
+import { normalizedRules, type HyphenationRules } from './ruleOptions.js';
+export type { HyphenationRules } from './ruleOptions.js';
 import { activeLimits, onLimitsEvicted } from './limits.js';
 import { dictionaryInForce } from './dictionary.js';
 
@@ -44,7 +46,7 @@ export function activeWasmHyphenDict(text: string): { dictPtr: number; leftMin: 
 function getHyphenator(locale: HyphenationLocale): Hyphenator {
   const { hyphenators, limits } = activeLimits();
   let h = hyphenators.get(locale);
-  if (!h) {
+  if (!h || typeof h === 'function') {
     const base = PATTERNS[locale];
     h = new LiangHyphenator({ ...base, leftmin: limits.leftMin ?? base.leftmin, rightmin: limits.rightMin ?? base.rightmin });
     hyphenators.set(locale, h);
@@ -172,29 +174,6 @@ function eachToken(text: string, divide: (word: string) => string): string {
 // The document's rules (#699)
 // ---------------------------------------------------------------------------
 
-/** What a document asks of its dictionary beyond the patterns
- *  (`bodyText.hyphenation.exceptions` and `capitalized`,
- *  `citations.hyphenateNames`). */
-export interface HyphenationRules {
-  /** Words the dictionary never divides (`'Alice'`) or divides only at the
-   *  hyphens of the entry (`'You-Tube'`), as resolved
-   *  (`normalizeHyphenationExceptions`). An entry in lower case matches the
-   *  word in any case; one with an initial capital matches the occurrences
-   *  that start with a capital. */
-  exceptions?: readonly string[];
-  /** Lists of one language each, keyed by its tag or its dictionary
-   *  (`HyphenationLocale`), read as `exceptions` and applied only when that
-   *  dictionary divides; an entry wins over the same word in
-   *  `exceptions`. */
-  exceptionsByLanguage?: Readonly<Record<string, readonly string[]>>;
-  /** `false`: no break inside a word that starts with a capital. */
-  capitalized?: boolean;
-  /** Names never divided where they start with a capital (the authors a
-   *  document cites, `citations.hyphenateNames: false`). Each is read run
-   *  of letters by run of letters. */
-  names?: readonly string[];
-}
-
 interface CompiledList {
   /** Break offsets by lower-cased word, for an entry in lower case. */
   anyCase: Map<string, readonly number[]>;
@@ -281,15 +260,8 @@ onLimitsEvicted((id) => {
  * locale ({@link setHyphenationLocale}).
  */
 export function setHyphenationRules(rules?: HyphenationRules): void {
-  const exceptions = normalizeHyphenationExceptions(rules?.exceptions);
-  // Keyed by dictionary, as the build passes them; a host may pass tags.
-  const byLanguage = normalizeExceptionsByLanguage(rules?.exceptionsByLanguage);
-  const names = rules?.names && rules.names.length > 0 ? [...new Set(rules.names)].sort() : undefined;
-  const keepCapitalised = rules?.capitalized === false;
-  const next = exceptions || byLanguage || names || keepCapitalised
-    ? internRules({ ...(exceptions ? { exceptions } : {}), ...(byLanguage ? { exceptionsByLanguage: byLanguage } : {}), ...(names ? { names } : {}), ...(keepCapitalised ? { capitalized: false } : {}) })
-    : undefined;
-  activeRules = next;
+  const values = normalizedRules(rules);
+  activeRules = values ? internRules(values) : undefined;
 }
 
 function internRules(rules: HyphenationRules): CompiledRules {
@@ -484,112 +456,8 @@ function hyphenateCatalan(hyphenator: Hyphenator, word: string, minWordLength: n
   });
 }
 
-const SOFT_HYPHEN = '­';
+export { softHyphenBreaks, withoutEdgeSoftHyphens, withoutSlashJoints } from './boundaries.js';
 
-// Alternation, not a class: V8 in Node 26 fails `/[\p{L}…]$/u` on an
-// astral letter at the end of the string (`𝒜`, CJK extension Han), where
-// `/\p{L}$/u` matches (#1438).
-const WORD_CHARACTER_END_RE = /(?:\p{L}|\p{M}|\p{N})$/u;
-const WORD_CHARACTER_START_RE = /^[\p{L}\p{M}\p{N}]/u;
-
-/**
- * Whether the soft hyphen typed at `at` in `text` is a break opportunity
- * (#700): only between two letters, combining marks or digits. One typed at
- * the edge of a word, after an opening bracket or quotation mark, or before
- * closing punctuation (`­Alice`, `(­Alice)`, `Alice­,`) breaks nothing and
- * prints no hyphen: the line would end on a hyphen after a whole word, or on
- * one its bracket carries. The word it stands in still gets no dictionary
- * point, so a soft hyphen before the first letter keeps that occurrence of
- * the word whole. Of soft hyphens typed in a row, the first counts.
- */
-export function softHyphenBreaks(text: string, at: number): boolean {
-  if (at <= 0 || text[at - 1] === SOFT_HYPHEN) return false;
-  let next = at + 1;
-  while (text[next] === SOFT_HYPHEN) next++;
-  return WORD_CHARACTER_END_RE.test(text.slice(Math.max(0, at - 2), at)) && WORD_CHARACTER_START_RE.test(text.slice(next, next + 2));
-}
-
-/**
- * `hyphenated` — `source` as written, or with the dictionary's soft hyphens
- * and slash joints added — without the soft hyphens of `source` that are no
- * break ({@link softHyphenBreaks}), for a breaker that takes every soft
- * hyphen it is given (pretext, the design text's word cutter). The
- * dictionary's own points stay.
- */
-export function withoutEdgeSoftHyphens(source: string, hyphenated: string = source): string {
-  if (!source.includes(SOFT_HYPHEN)) return hyphenated;
-  let out = '';
-  let j = 0;
-  for (let i = 0; i < hyphenated.length; i++) {
-    const ch = hyphenated[i]!;
-    if (j < source.length && ch === source[j]) {
-      if (ch !== SOFT_HYPHEN || softHyphenBreaks(source, j)) out += ch;
-      j++;
-    } else {
-      out += ch;
-    }
-  }
-  return out;
-}
-
-/** A hyphen between two letters: the word is a compound. */
-const COMPOUND_RE = /\p{L}-\p{L}/u;
-
-/**
- * {@link hyphenateText} with the active dictionary, leaving every compound
- * whole: a whitespace-delimited word with a hyphen between two letters
- * ("after-dinner") gets no soft hyphen, so it breaks only after its own
- * hyphen (`HyphenationConfig.compounds: false`). The soft hyphens the text
- * carries stay.
- */
 export function hyphenateTextKeepingCompounds(text: string): string {
-  if (!text.includes('-')) return hyphenateText(text);
-  let out = '';
-  let i = 0;
-  const n = text.length;
-  while (i < n) {
-    let j = i;
-    const space = isSpace(text.charCodeAt(j));
-    while (j < n && isSpace(text.charCodeAt(j)) === space) j++;
-    const piece = text.slice(i, j);
-    out += space || COMPOUND_RE.test(piece) ? piece : hyphenateText(piece);
-    i = j;
-  }
-  return out;
-}
-
-const ZWSP = '\u200B';
-
-/**
- * `hyphenated` — {@link hyphenateText} of `word` — without the zero-width
- * spaces the dictionary puts after a slash (`entrada/` U+200B `salida`). The
- * plain breaker takes them as break opportunities; text laid out word by
- * word (the rich breaker, design text) breaks only at the soft hyphens, and
- * the character must not ride along into its line text. A zero-width space
- * the word itself carries stays.
- */
-export function withoutSlashJoints(word: string, hyphenated: string): string {
-  if (!hyphenated.includes(ZWSP)) return hyphenated;
-  let out = '';
-  let j = 0;
-  for (let i = 0; i < hyphenated.length; i++) {
-    const ch = hyphenated[i]!;
-    if (j < word.length && ch === word[j]) {
-      out += ch;
-      j++;
-    } else if (ch !== ZWSP) {
-      out += ch;
-    }
-  }
-  return out;
-}
-
-function isSpace(code: number): boolean {
-  // The whitespace `\s` matches. A no-break space is one too: it is no
-  // break opportunity (the breakers keep it inside the word it glues), but
-  // the dictionary hyphenates the words on either side of it on their own.
-  // The ideographic space U+3000 is a character of CJK text, not a space.
-  return code === 0x20 || (code >= 0x09 && code <= 0x0d) || code === 0xa0 || code === 0x1680
-    || (code >= 0x2000 && code <= 0x200a) || code === 0x2028 || code === 0x2029 || code === 0x202f
-    || code === 0x205f || code === 0xfeff;
+  return keepingCompounds(text, hyphenateText);
 }

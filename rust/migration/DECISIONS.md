@@ -13870,3 +13870,30 @@ Exercise source shifts, a new insertion, an independent side frame,
 font aliases and a colour change in the engine tests. The original canvas
 tests cover three pages, the scale, finish and form options, and clearing
 the bitmap (#2474, #2805).
+
+## 494. Share the language tables of a WASM instance
+
+The public word boundaries and hyphenation calls use the dictionaries of
+the Rust paragraph composer. Compile the built-in tries lazily. Several
+sessions on a single WASM instance can refer to them through `Arc`. A weak
+reference to each pool lets the last session release it. Font choices,
+exceptions and names remain private to a session. The standalone
+language API uses a separate handle so that changing an exception cannot
+change a book that is already open.
+
+Keep the per-language minimum lengths available before browser startup.
+Generate the nine exceptions to the 2/2 default from the same data as
+the Rust dictionaries. The JS package also includes the attribution
+text. It excludes the packed word lists, Liang patterns and the former
+dictionary implementations. During asynchronous startup, a synchronous
+`wordListBreaks` can still use the host's `Intl.Segmenter` provisionally.
+Call `loadWordLists` for final breaks. Synchronous hyphenation in a browser
+requires a ready engine, as does synchronous layout.
+
+Run `python3 rust/migration/language-data.py` and
+`pnpm --filter postext run test:packaged`. The comparison disables the
+old WASM accelerator and checks the public entry against the checkout for
+every supported dictionary, three limit sets, exception precedence and
+1,100 mixed-script strings. The isolated package test additionally checks
+that matching exercises do not need a browser to reconstruct their styles
+from a completed layout (#2444, #2451, #2805).

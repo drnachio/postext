@@ -7,13 +7,19 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: [{
+      find: /^(?:\.\.\/)+hyphenation\/hyphenate\.js$/,
+      replacement: fileURLToPath(new URL('./src/hyphenation/hyphenate.native.ts', import.meta.url)),
+    }, {
+      find: '../session/language.js',
+      replacement: fileURLToPath(new URL('./scripts/packaged-language.mjs', import.meta.url)),
+    }, {
       find: /^(?:\.\.\/){3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
     }],
   },
   test: {
     environment: 'node',
-    include: ['src/__tests__/composed/reflow/crossChapter*.test.ts', 'scripts/packaged-word-lists.test.ts'],
+    include: ['src/__tests__/composed/reflow/crossChapter*.test.ts', 'scripts/packaged-*.test.ts', 'src/__tests__/hyphenation/*.test.ts'],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,
   },

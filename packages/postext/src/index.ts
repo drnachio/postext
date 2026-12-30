@@ -788,9 +788,8 @@ export type { MathRender, MathPath, MathText, MathViewBox } from './math/types.j
 export { initMathEngine, isMathReady, onMathReady, renderMath, placeholderRender, clearMathCache, texToMathML, mathMLOf, clearMathMLCache, expandMathMacros, mathMLToTex, applyMathMLInput, hasMathMLInput, type MathMLToTexResult, type MathMLInputIssue, type MathMLInputResult, initMathSpeech, isMathSpeechReady, mathSpeech, mathSpeechError, mathBraille, mathSpeechLocale, MATH_SPEECH_LOCALES, mathAccessOf, mathAltText, mathMarkup, prepareMathAccess, HIDDEN_MATH_STYLE, type MathMLResult, type MathMacros, type MathSpeechStyle, type MathBrailleCode, type MathAccess } from './math/index.js'; export { renderDiagram, clearDiagramCache, parseMermaid, parseDiagram, DIAGRAM_FORMATS, DIAGRAM_FORMAT_NAMES, describeDiagram, markdownHasDiagram, DIAGRAM_LANGUAGES, BUILTIN_THEME_IDS as DIAGRAM_THEME_IDS, MERMAID_THEME_NAMES, MERMAID_TYPES, MERMAID_OTHER_TYPES, diagramBookOf, diagramLookOf, renderDiagramFor, diagramSizeProblems, diagramSlotsOf, diagramFencesOf, standaloneInputOfAttrs, standaloneInputOfResource, type DiagramFenceFound, type DiagramProblem, type DiagramWidthContext, type DiagramProblemReport, type StandaloneDiagram, type StandaloneDiagramInput, type StandaloneDiagramOptions, readNudgeAttr, writeNudgeAttr, type DiagramNodeBox, type DiagramNudge, type DiagramFormat, type DiagramRenderOptions, type DiagramBook, type DiagramRender, type DiagramWarning, type DiagramPaintStyle } from './diagrams/index.js';
 export type { ScoreFormat, ScoreItem, ScoreRender, ScoreRenderOptions, ScoreSystem } from './music/types.js';
 export { initMusicEngine, isMusicReady, onMusicReady, renderScore, clearMusicCache, markdownHasScore, contentHasScore, scoreFormatOfFile, SCORE_LANGUAGES, SCORE_FILE_FORMATS } from './music/index.js';
-// The Rust line breaker compiled to WebAssembly (#779): the same breaks as
-// the TypeScript one, faster; started on its own, `initLineBreaker` starts
-// it early.
+// Start the WASM engine before the first synchronous browser layout or
+// language query. The 2.x distribution shares it across these APIs.
 export { activeEngineKind, initLineBreaker, setNativeThreads, useWasmLineBreaker, type EngineKind } from './knuthPlass/index.js';
 export { applySingleInkToSvg } from './svg/singleInk.js';
 // The document's fonts inside SVG pictures (#630).

@@ -94,7 +94,7 @@ impl Hyphenation {
     }
 
     /// The lengths alone, without the words of the document.
-    pub(crate) fn limits(&self) -> Self {
+    pub fn limits(&self) -> Self {
         Self { minimum: self.minimum, left: self.left, right: self.right, ..Self::default() }
     }
 

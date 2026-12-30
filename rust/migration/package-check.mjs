@@ -35,6 +35,8 @@ try {
     ['pipeline/build/pass.js', 'reference engine'],
     ['measure/wordLists/lists.js', 'reference engine'],
     ['measure/wordLists/segment.js', 'reference engine'],
+    ['hyphenation/liang.js', 'reference engine'],
+    ['hyphenation/patterns/core/ca.js', 'reference engine'],
     ['pipeline/build/passTape.js', 'reference layout helper'],
     ['pipeline/resources/resourceLayout/tableLayout.js', 'reference layout helper'],
     ['pipeline/blocks/measureContentBlock/kept.js', 'reference layout helper'],

@@ -27,6 +27,7 @@ node rust/scripts/session-wasm.mjs rust/target/web.wasm --web
 export POSTEXT_WEB_WASM="$PWD/rust/target/web.wasm"
 export POSTEXT_WEB_SHA256="$(shasum -a 256 "$POSTEXT_WEB_WASM" | cut -d' ' -f1)"
 pnpm turbo run build --filter='!web'
+pnpm --filter postext run test:packaged
 node rust/migration/package-check.mjs --all
 node .github/scripts/jsr-publish.mjs --dry-run
 ```

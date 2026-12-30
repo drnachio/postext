@@ -126,6 +126,14 @@ export class NativeSession {
   wordListBreaks(text: string, scripts?: readonly string[]) {
     return this.request<number[]>('wordListBreaks', { scripts }, encoder.encode(text));
   }
+  /** Set standalone hyphenation rules without changing a composed book. */
+  setHyphenationRules(settings: import('../hyphenation/ruleOptions.js').HyphenationRules & { limits?: import('../types.js').HyphenationLimits }) {
+    this.request('setHyphenationRules', { settings });
+  }
+  /** Insert discretionary breaks using the engine's bundled dictionary. */
+  hyphenate(text: string, locale: string, dictionaryOnly = false) {
+    return this.request<string>('hyphenate', { locale, dictionaryOnly }, encoder.encode(text));
+  }
   /** Validate and retain a PVDT v1 archive independently of the current composition. */
   openCompact(bytes: Uint8Array) { return this.request<CompactInfo>('openCompact', {}, bytes); }
   compactInfo(archive: number) { return this.request<CompactInfo>('compactInfo', { archive }); }

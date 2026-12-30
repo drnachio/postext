@@ -12,8 +12,9 @@ export interface LimitSet {
    *  languages' own. The measurement cache key carries it. */
   readonly id: number;
   readonly limits: Readonly<HyphenationLimits>;
-  /** The patterns of each language, built with these limits. */
-  readonly hyphenators: Map<HyphenationLocale, Hyphenator>;
+  /** The reader for each language under these limits. The packaged
+   *  reader holds a query and its word cache. Its patterns stay in Rust. */
+  readonly hyphenators: Map<HyphenationLocale, Hyphenator | ((text: string, dictionaryOnly: boolean) => string)>;
   /** The dictionary's division of each token, per language. */
   readonly memo: Map<HyphenationLocale, Map<string, string>>;
 }

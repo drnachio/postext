@@ -27,11 +27,12 @@ const selected = [
   ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
   ['measure/wordLists/index', 'native'],
+  ['hyphenation/hyphenate', 'native'],
   ['knuthPlass/breakpoints', 'native'],
   ['knuthPlass/wasm/source', 'web'],
 ];
 const engine = 'knuthPlass/wasm/postext.wasm';
-const reference = /^(?:measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
+const reference = /^(?:hyphenation\/(?:patterns\/.*|liang|letterRuns|cyrillic)\.js|measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
 const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
 
 function files(folder) {
@@ -81,6 +82,7 @@ async function inventory() {
       if (!list.includes(target.replace(/^\.\/dist\//, ''))) throw new Error(`missing export: ${target}`);
     }
   }
+  if (!list.includes('LANGUAGE_NOTICES.txt')) throw new Error('missing language data notices');
   engineHash();
   const bytes = readFileSync(join(dir, engine));
   const module = new WebAssembly.Module(bytes);
@@ -93,7 +95,7 @@ async function inventory() {
     const capabilities = session.capabilities();
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
-    if (!capabilities.wordListBreaks) throw new Error('missing word lists');
+    if (!capabilities.wordListBreaks || !capabilities.hyphenate) throw new Error('missing language queries');
     session.bundledFonts();
     session.open('# In process\n\nOne paragraph.');
     if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');
@@ -122,6 +124,7 @@ if (!values.verify) {
     const id = engineHash().slice(0, 16);
     writeFileSync(join(dir, 'knuthPlass/wasm/target.js'),
       `export const packagedLayoutId = ${JSON.stringify(id)};\nexport const packagedLayout = true;\n`);
+    copyFileSync(join(root, 'rust/crates/engine/data/LANGUAGE_NOTICES.txt'), join(dir, 'LANGUAGE_NOTICES.txt'));
     for (const face of ['EBGaramond', 'OpenSans']) {
       const file = `OFL-${face}.txt`;
       copyFileSync(join(root, 'packages/postext-cli/fonts', file), join(dir, file));

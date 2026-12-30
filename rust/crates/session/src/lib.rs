@@ -110,6 +110,9 @@ impl Reply {
 #[derive(Default)]
 pub struct Host {
     engine: Engine,
+    /// Rules of the standalone language queries. The active document
+    /// always reads its own styles, never these caller preferences.
+    word_rules: postext_engine::Hyphenation,
     active: Option<Session>,
     /// What the last document measured, for the next one.
     last: Option<Workbench>,

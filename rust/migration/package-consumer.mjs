@@ -36,6 +36,23 @@ if (!isMainThread) {
     assert.deepEqual(wordListBreaks('📖ทุกๆคน។ພາສາລາວ'), [6, 9, 13]);
     assert.deepEqual(Object.keys(wordListNotices()).sort(), ['khmer', 'lao', 'myanmar', 'thai']);
   }
+  {
+    const { HYPHENATION_LOCALES, hyphenateText, hyphenateByDictionary, setHyphenationRules, hyphenationLanguageLimits } = await import('postext');
+    assert.match(readFileSync(join(root, 'dist/LANGUAGE_NOTICES.txt'), 'utf8'), /hyphenation patterns and word lists/);
+    const passage = '📖 extraordinary internacionalización Ελληνικά programación';
+    assert.ok(HYPHENATION_LOCALES.length >= 54);
+    for (const locale of HYPHENATION_LOCALES) {
+      assert.ok(hyphenationLanguageLimits(locale).leftMin > 0);
+      assert.equal(hyphenateByDictionary(passage, locale).replaceAll('\u00ad', ''), passage);
+    }
+    const original = hyphenateByDictionary('extraordinary', 'en-us');
+    assert.ok(original.includes('\u00ad'));
+    setHyphenationRules({ exceptions: ['extraordinary'] });
+    assert.equal(hyphenateText('extraordinary', 'en-us'), 'extraordinary');
+    assert.equal(hyphenateByDictionary('extraordinary', 'en-us'), original);
+    setHyphenationRules();
+    assert.equal(hyphenateText('extraordinary', 'en-us'), original);
+  }
   // The host has neither a DOM nor a canvas. Read styles from the
   // composition. Rebuilding the matching grid here used to require both.
   {

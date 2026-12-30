@@ -1,5 +1,5 @@
 import type { CjkRegion, DigitSystem, HyphenationLocale, LocaleTag, NumeralsSetting } from '../types.js';
-import { INDIC_SCRIPTS } from './patterns/indic/index.js';
+import { INDIC_SCRIPTS } from './indic.js';
 
 /** The languages whose hyphenation patterns ship with the engine. */
 export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([

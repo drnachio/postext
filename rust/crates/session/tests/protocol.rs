@@ -22,6 +22,36 @@ fn err(reply: Reply, code: &str) {
 }
 
 #[test]
+fn standalone_hyphenation_honours_overrides_and_does_not_change_other_queries_or_pages() {
+    let mut h = Host::default();
+    let mut other = Host::default();
+    let query = json!({"op":"hyphenate","locale":"en-us"});
+    let input = b"An extraordinary undertaking.";
+    let original = json(&mut h, query.clone(), input);
+    assert!(original.as_str().unwrap().contains('\u{ad}'));
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["hyphenate"], true);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open"}), input);
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = call(&mut h, json!({"op":"pageTree","page":0}), &[]).bytes;
+    let settings =
+        json!({"exceptions":["extra-ordinary","undertaking"],"exceptionsByLanguage":{"en-us":["extraord-inary"]}});
+    json(&mut h, json!({"op":"setHyphenationRules","settings":settings}), &[]);
+    assert_eq!(json(&mut h, query.clone(), input), "An extraord\u{ad}inary undertaking.");
+    assert_eq!(json(&mut other, query.clone(), input), original);
+    assert_eq!(json(&mut h, json!({"op":"hyphenate","locale":"en-us","dictionaryOnly":true}), input), original);
+    let config = json!({"limits":{"minWordLength":40}});
+    json(&mut h, json!({"op":"setHyphenationRules","settings":config}), &[]);
+    assert_eq!(json(&mut h, query.clone(), input), std::str::from_utf8(input).unwrap());
+    err(call(&mut h, json!({"op":"setHyphenationRules","settings":{"names":[12]}}), &[]), "configuration");
+    assert_eq!(json(&mut h, query.clone(), input), std::str::from_utf8(input).unwrap());
+    json(&mut h, json!({"op":"setHyphenationRules","settings":{}}), &[]);
+    assert_eq!(json(&mut h, query.clone(), input), original);
+    err(call(&mut h, query, &[0xff]), "configuration");
+    assert_eq!(call(&mut h, json!({"op":"pageTree","page":0}), &[]).bytes, page);
+}
+
+#[test]
 fn language_queries_accept_the_original_utf8_and_return_utf16_breaks_without_opening_a_document() {
     let mut h = Host::default();
     let breaks = json!({"op":"wordListBreaks"});

@@ -376,25 +376,29 @@ pub struct ParagraphStyle {
     pub kashida: Option<(u32, u32, f64)>,
 }
 
-fn read_rules(v: &Value) -> Hyphenation {
-    let mut rules = Hyphenation::default();
-    let limits = if v["limits"].is_object() { &v["limits"] } else { v };
-    let limit = |k: &str| limits[k].as_u64().and_then(|n| n.try_into().ok());
-    rules.minimum = limit("minWordLength");
-    rules.left = limit("leftMin");
-    rules.right = limit("rightMin");
-    rules.protect_capitals = v["capitalized"] == false;
-    for entry in array(&v["exceptions"]).iter().filter_map(Value::as_str) {
-        rules.exception(None, entry)
-    }
-    if let Some(entries) = v["exceptionsByLanguage"].as_object() {
-        for (lang, list) in entries {
-            for entry in array(list).iter().filter_map(Value::as_str) {
-                rules.exception(Some(lang), entry)
+impl Hyphenation {
+    /// Read the direct limits or nested `limits`, capital handling and
+    /// exception lists of a `bodyText.hyphenation` settings object.
+    pub fn from_settings(v: &Value) -> Self {
+        let mut rules = Hyphenation::default();
+        let limits = if v["limits"].is_object() { &v["limits"] } else { v };
+        let limit = |k: &str| limits[k].as_u64().and_then(|n| n.try_into().ok());
+        rules.minimum = limit("minWordLength");
+        rules.left = limit("leftMin");
+        rules.right = limit("rightMin");
+        rules.protect_capitals = v["capitalized"] == false;
+        for entry in array(&v["exceptions"]).iter().filter_map(Value::as_str) {
+            rules.exception(None, entry)
+        }
+        if let Some(entries) = v["exceptionsByLanguage"].as_object() {
+            for (lang, list) in entries {
+                for entry in array(list).iter().filter_map(Value::as_str) {
+                    rules.exception(Some(lang), entry)
+                }
             }
         }
+        rules
     }
-    rules
 }
 
 // A named style and a box inherit the publication's permission to
@@ -632,7 +636,7 @@ impl ParagraphStyle {
             dictionary: string(&hyp["locale"], locale).into(),
             hyphenate: breaks.hyphenate,
             compounds: flag(&hyp["compounds"], true),
-            rules: Arc::new(read_rules(hyp)),
+            rules: Arc::new(Hyphenation::from_settings(hyp)),
             hard_hyphen: flag(&v["breakAfterHyphens"], true),
             repeat_hyphen: v["repeatHyphen"] == true,
             dashes: flag(&v["breakAfterDashes"], true),

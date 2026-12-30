@@ -76,6 +76,7 @@ const FEATURES: &[&str] = &[
     "diagramPreview",
     "printedExerciseStyles",
     "wordListBreaks",
+    "hyphenate",
     "documentTree",
     "closeDocument",
     "treeChanges",
@@ -271,7 +272,15 @@ impl Host {
         if !payload.is_empty()
             && !matches!(
                 op,
-                "font" | "file" | "open" | "edit" | "preview" | "diagramPreview" | "placeInBook" | "wordListBreaks"
+                "font"
+                    | "file"
+                    | "open"
+                    | "edit"
+                    | "preview"
+                    | "diagramPreview"
+                    | "placeInBook"
+                    | "wordListBreaks"
+                    | "hyphenate"
             )
         {
             return Err(bad("unexpected binary data"));
@@ -319,6 +328,33 @@ impl Host {
                 all[name] = true.into();
             }
             return Ok(Reply::json(all));
+        }
+        if op == "setHyphenationRules" {
+            let settings = &command["settings"];
+            if !settings.is_object() {
+                return Err(bad("hyphenation settings"));
+            }
+            let mut rules = postext_engine::Hyphenation::from_settings(settings);
+            if let Some(names) = settings.get("names") {
+                for name in names.as_array().ok_or_else(|| bad("names"))? {
+                    rules.protect_name(name.as_str().ok_or_else(|| bad("name"))?);
+                }
+            }
+            self.word_rules = rules;
+            return Ok(Reply::json(Value::Null));
+        }
+        if op == "hyphenate" {
+            let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 hyphenation text"))?;
+            let locale = text(command, "locale")?;
+            let limits;
+            let rules = if command["dictionaryOnly"] == true {
+                limits = self.word_rules.limits();
+                &limits
+            } else {
+                &self.word_rules
+            };
+            let divided = self.engine.languages().hyphenate(input, locale, rules)?;
+            return Ok(Reply::json(Value::String(divided)));
         }
         if op == "wordListBreaks" {
             let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 word list text"))?;

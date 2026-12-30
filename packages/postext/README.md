@@ -154,6 +154,20 @@ pages as a `Uint8Array`. Set `{ idml: { images: 'link' } }` to collect
 pictures separately. Read their relative names with `session.companions()`
 and retrieve the bytes with `session.companion(index)`.
 
+## Starting the 2.x web engine
+
+On a browser main thread, await `initLineBreaker()` once before using
+`buildDocument`, `hyphenateText` or `hyphenateByDictionary` synchronously.
+The returned boolean indicates whether the engine started. Keep the
+packaged `postext.wasm` asset available beside its loader. The asynchronous
+`buildDocumentAsync` starts the engine on demand.
+
+`loadWordLists()` prepares Thai, Lao, Khmer and Myanmar segmentation.
+Await it before calling `wordListBreaks` for final results. During browser
+startup that function may return provisional `Intl.Segmenter` boundaries.
+The returned positions are UTF-16 offsets. Dictionary overrides on the
+standalone API do not affect a retained document session.
+
 ## Quick Example
 
 ```ts
