@@ -88,8 +88,8 @@ pub(crate) fn printable(text: &Text) -> Cow<'_, Text> {
     Cow::Owned(out)
 }
 
-/// The words of a title without its chips, which a design cannot draw. The
-/// spaces around one become a single space.
+/// The words of a title in a plain field, running title or reference.
+/// The spaces around an omitted chip become a single space.
 pub(crate) fn without_chips(text: &Text) -> Cow<'_, Text> {
     const CHIP: char = '\u{e1a0}';
     if !text.value.contains(CHIP) {

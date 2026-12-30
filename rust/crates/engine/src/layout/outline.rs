@@ -1175,7 +1175,8 @@ impl Outline {
     }
 
     fn name_chapter(&mut self, id: BlockId, b: &Block, styles: &Styles, labels: &Labels) {
-        let title = plain_title(&self.written(self.title(id, b), Some(labels)), styles);
+        let heading = self.resolved_heading(self.title(id, b), Some(labels));
+        let title = plain_title(&crate::markup::part::without_chips(&heading), styles);
         if let Some(chapter) = self.chapters.get_mut(&id) {
             chapter.title = title_as_set(&title, b, styles);
         }
@@ -1196,14 +1197,13 @@ impl Outline {
         }
     }
 
-    /// The words of a title as a design prints them: its references and the
-    /// citations that nothing resolved written out, and no chips.
-    pub(super) fn written<'a>(&self, title: &'a Text, labels: Option<&Labels>) -> Cow<'a, Text> {
+    /// Resolve a title's citations and references before deciding which
+    /// inline objects its destination can display.
+    pub(super) fn resolved_heading<'a>(&self, title: &'a Text, labels: Option<&Labels>) -> Cow<'a, Text> {
         if !title.spans.iter().any(cites) {
-            return crate::markup::part::without_chips(title);
+            return Cow::Borrowed(title);
         }
-        let title = self.described(title.clone(), labels.unwrap_or(&Labels::new()));
-        Cow::Owned(crate::markup::part::without_chips(&title).into_owned())
+        Cow::Owned(self.described(title.clone(), labels.unwrap_or(&Labels::new())))
     }
 
     /// Only the author's words and the title of a destination divide at

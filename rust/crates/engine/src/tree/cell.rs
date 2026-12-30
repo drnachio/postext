@@ -13,19 +13,25 @@ use postext_measure::cjk::classes::upright_digit_candidates;
 
 /// The room of the characters of a run and the place of their glyphs.
 pub(super) fn write(out: &mut Record, run: &GlyphRun) {
+    ink(out, run);
     let cell = run.cell;
-    // The call of a note has a cell of its own, but it is no digit of the text.
-    out.flag("tcy", cell.has(Cell::COMBINED) && !run.script_size);
     if cell.tracking != 0. {
         let own = out.0.get("tracking").and_then(Value::as_f64).unwrap_or_default();
         out.set("tracking", own + f64::from(cell.tracking));
     }
+    out.flag("hangs", cell.has(Cell::HANGS));
+}
+
+/// Positioned ink is shared by body text and design text.
+pub(super) fn ink(out: &mut Record, run: &GlyphRun) {
+    let cell = run.cell;
+    // The call of a note has a cell of its own, but it is no digit of the text.
+    out.flag("tcy", cell.has(Cell::COMBINED) && !run.script_size);
     out.some("inkOffset", cell.has(Cell::PLACED).then_some(cell.ink));
     out.some("inkScale", cell.has(Cell::STRETCHED).then_some(run.scale.x));
     if cell.has(Cell::SHIFTED) {
         out.set("baselineShift", cell.shift);
     }
-    out.flag("hangs", cell.has(Cell::HANGS));
 }
 
 /// How the author turned characters. Only a vertical line shows it.

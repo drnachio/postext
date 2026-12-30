@@ -13,13 +13,18 @@ export default defineConfig({
       find: '../session/language.js',
       replacement: fileURLToPath(new URL('./scripts/packaged-language.mjs', import.meta.url)),
     }, {
-      find: /^(?:\.\.\/){3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)\.js$/,
+      find: /^(?:\.\.\/){2,3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
     }],
   },
   test: {
     environment: 'node',
-    include: ['src/__tests__/composed/reflow/crossChapter*.test.ts', 'scripts/packaged-*.test.ts', 'src/__tests__/hyphenation/*.test.ts'],
+    include: [
+      'src/__tests__/composed/reflow/crossChapter*.test.ts',
+      'src/__tests__/bundle/parallelBundle.test.ts',
+      'scripts/packaged-*.test.ts',
+      'src/__tests__/hyphenation/*.test.ts',
+    ],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,
   },

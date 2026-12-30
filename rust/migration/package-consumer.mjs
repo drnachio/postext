@@ -219,6 +219,14 @@ if (!isMainThread) {
   assert.deepEqual(lines(edited), lines(buildDocument(after)));
   assert.notDeepEqual(lines(edited), lines(doc));
 
+  const edition = buildDocument(after, undefined, undefined, { tapes, editionLocale: '  ko  ', warnings: false });
+  assert.equal(edition.editionLocale, 'ko');
+  assert.deepEqual(edition.contentWarnings, []);
+  const loose = buildDocument(after, undefined, undefined, { tapes });
+  assert.ok(!('editionLocale' in loose));
+  assert.equal(edition.editionLocale, 'ko');
+  assert.deepEqual(loose.config, edition.config);
+
   const { createLayoutWorker, packagedLayoutModule, packagedLayoutId } = await import('postext/worker');
   assert.match(packagedLayoutId, /^[0-9a-f]{16}$/);
   const sessionWasm = await packagedLayoutModule();

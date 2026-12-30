@@ -237,8 +237,16 @@ impl Composer {
         let cells = measure == Measure::Design
             && rows.is_none()
             && super::cjk::route(raw, style, true) == super::cjk::Route::Cells;
+        // Inline chips need the paragraph shaper for their label, frame
+        // and margins. The design fits the resulting row as a whole.
+        let chips = measure == Measure::Design && raw.contains('\u{e1a0}');
         let width = if cells { width.max((raw.len() + 1) as f64 * style.text.size * 3.) } else { width };
-        if cells || style.writing.vertical() || raw.contains(['\n', '\u{2028}', '\u{2029}']) || style.small_caps {
+        if chips
+            || cells
+            || style.writing.vertical()
+            || raw.contains(['\n', '\u{2028}', '\u{2029}'])
+            || style.small_caps
+        {
             let plain;
             let style = if measure == Measure::Word && style.writing.vertical() {
                 plain = uncompressed(style);

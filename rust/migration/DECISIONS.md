@@ -13982,3 +13982,21 @@ overwide word still keeps intact words as one measured box.
 Check both trees against one another for soft hyphens, a hard
 compound, a ligature and a kerned pair. Keep the existing narrow
 three-column list fixture and the Catalan PDF placement tests.
+
+## 500. Preserve positioned runs in designs and the language of an edition
+
+The public tree carries design text in logical order. To draw it, a
+reader needs the order on the page, the direction of each run, and the
+offsets and scales of positioned ink. Use the same visual ordering and
+ink data as a body line, including on a mirrored page. Only join words
+of one look and embedding level. A formatted heading can also carry a
+chip through a `{titleText}` field. Keep its span through fitting and
+pass the measured box to the reader. A plain field and a cross-reference
+continue to omit the chip.
+
+The edition chosen by a caller belongs on the resulting document.
+Attach it outside the retained layout and resolved settings, as in the
+reference API. A subsequent call can reuse those pages while publishing
+a different language. Test this in the parallel bundle, the isolated
+package and the PDF catalog and XMP, with independent choices for the
+shaping language and the hyphenation dictionary.

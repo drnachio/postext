@@ -267,7 +267,8 @@ fn image(sheet: Sheet<'_>, i: &Image, bounds: Rect) -> Record {
 }
 
 /// Words of one look in a line of a design.
-struct Piece {
+struct Piece<'a> {
+    run: &'a crate::GlyphRun,
     text: std::ops::Range<usize>,
     font: String,
     color: String,
@@ -276,9 +277,15 @@ struct Piece {
     width: f64,
 }
 
-impl Piece {
-    fn follows(&self, at: usize, font: &str, color: &str, shift: Option<f64>) -> bool {
-        self.text.end == at && self.font == font && self.color == color && self.shift == shift
+impl Piece<'_> {
+    fn follows(&self, run: &crate::GlyphRun, font: &str, color: &str, shift: Option<f64>) -> bool {
+        self.text.end == run.text.start
+            && self.run.level == run.level
+            && self.run.chip.is_none()
+            && run.chip.is_none()
+            && self.font == font
+            && self.color == color
+            && self.shift == shift
     }
 }
 
@@ -349,33 +356,55 @@ fn text_as(
         let offset = inset + line.alignment;
         let offset = if axes.0[0] < 0. && !line.writing.vertical() { whole.width - offset - width } else { offset };
         row.set("text", l.text()).set("xOffset", offset).set("baselineY", baseline).set("width", width);
-        // Words of one look are one text, unless their spaces are stretched
-        // or they are read in two directions.
+        // Words of one look and embedding level share a run. Keep
+        // stretched spaces, positioned cells and chips separate.
         let stretched = line.space_ratio.is_some();
         let turned = line.rtl || line.runs.iter().any(|r| r.rtl());
         let mut runs: Vec<_> = line.runs.iter().collect();
         runs.sort_by_key(|r| r.text.start);
-        let mut pieces: Vec<Piece> = vec![];
+        let mut pieces: Vec<Piece<'_>> = vec![];
         for r in runs {
             let (font, color) = (font_of(r), hex(r.color));
             let shift = segment::shifted(line, r, false);
             match pieces.last_mut() {
-                Some(p) if !stretched && !turned && p.follows(r.text.start, &font, &color, shift) => {
+                Some(p) if !stretched && !line.cells && p.follows(r, &font, &color, shift) => {
                     p.text.end = r.text.end;
                     p.width += r.advance;
                 }
-                _ => pieces.push(Piece { text: r.text.clone(), font, color, shift, width: r.advance }),
+                _ => pieces.push(Piece { run: r, text: r.text.clone(), font, color, shift, width: r.advance }),
             }
         }
         let spaces = line.text.trim_end().chars().filter(|c| matches!(c, ' ' | '\u{a0}')).count();
         if stretched && spaces > 0 {
             row.set("wordSpacingPx", (line.advance - line.natural) / spaces as f64);
         }
-        if pieces.len() > 1 || pieces.iter().any(|p| p.shift.is_some() || (&p.font, &p.color) != (&look.0, &look.1)) {
-            let piece = |p: Piece| {
+        if turned {
+            row.some("order", segment::paint_order(pieces.len(), axes.0[0] < 0., |i| pieces[i].run.start));
+        }
+        if pieces.len() > 1
+            || pieces.iter().any(|p| {
+                p.shift.is_some()
+                    || p.run.rtl()
+                    || p.run.chip.is_some()
+                    || p.run.cell.has(
+                        crate::paragraph::Cell::PLACED
+                            | crate::paragraph::Cell::STRETCHED
+                            | crate::paragraph::Cell::COMBINED
+                            | crate::paragraph::Cell::SHIFTED,
+                    )
+                    || (&p.font, &p.color) != (&look.0, &look.1)
+            })
+        {
+            let piece = |p: Piece<'_>| {
                 let mut out = Record::default();
                 out.set("text", &line.text[p.text]).set("fontString", p.font).set("width", p.width);
                 out.some("color", Some(p.color).filter(|c| *c != look.1)).some("baselineShift", p.shift);
+                out.flag("rtl", p.run.rtl());
+                if let Some(chip) = &p.run.chip {
+                    out.set("chip", super::chip::label(sheet, chip, Some(p.run.color)));
+                } else {
+                    super::cell::ink(&mut out, p.run);
+                }
                 Value::from(out)
             };
             row.set("runs", pieces.into_iter().map(piece).collect::<Vec<_>>());

@@ -792,15 +792,25 @@ pub(super) fn write(
     callouts(&mut out, sheet, f, line);
     // The number of a code line comes after its text, piece by piece.
     pens.extend((pens.len()..out.len()).map(|n| 1e9 + n as f64));
-    let mut order: Vec<_> = (0..out.len()).collect();
-    if line.runs.iter().any(|r| r.level > 0) || sheet.axes.0[0] < 0. {
-        // A mirrored page paints its lines from their start. A space that has
-        // no room left stays after its word.
-        let mirrored = sheet.axes.0[0] < 0.;
-        order.sort_by(|&a, &b| if mirrored { pens[b].total_cmp(&pens[a]) } else { pens[a].total_cmp(&pens[b]) });
+    let mirrored = sheet.axes.0[0] < 0.;
+    let order = if mirrored || line.runs.iter().any(|r| r.level > 0) {
+        paint_order(pens.len(), mirrored, |i| pens[i])
+    } else {
+        None
+    };
+    (out.into_iter().map(Value::from).collect(), order)
+}
+
+/// Indices in visual order. A zero-width space stays with the word
+/// before it, including on a page painted from the opposite edge.
+pub(super) fn paint_order(n: usize, mirrored: bool, at: impl Fn(usize) -> f64) -> Option<Vec<usize>> {
+    let cmp = |a, b| if mirrored { at(b).total_cmp(&at(a)) } else { at(a).total_cmp(&at(b)) };
+    if (1..n).all(|i| !cmp(i - 1, i).is_gt()) {
+        return None;
     }
-    let same = order.iter().enumerate().all(|(i, &n)| i == n);
-    (out.into_iter().map(Value::from).collect(), (!same).then_some(order))
+    let mut order: Vec<_> = (0..n).collect();
+    order.sort_by(|&a, &b| cmp(a, b));
+    Some(order)
 }
 
 /// The widths and the left edges of the room before the rule of a tab, of the

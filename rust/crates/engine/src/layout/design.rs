@@ -126,7 +126,7 @@ impl Label {
             };
             offsets.extend(units.iter().map(|&i| self.offsets[i]));
             if !self.faces.is_empty() {
-                faces.extend(units.iter().map(|&i| self.faces.get(i).copied().unwrap_or_default()));
+                faces.extend(units.iter().map(|&i| self.faces.get(i).cloned().unwrap_or_default()));
             }
             at += c.len_utf16();
         }
@@ -378,8 +378,13 @@ impl Label {
     ) -> Result<Arc<Line>> {
         // Vertical labels go through the ordinary vertical paragraph
         // shaper. Give the unbroken measure room for the entire candidate.
-        let width =
-            if style.writing.vertical() { width.max((text.len() + 1) as f64 * style.text.size * 3.) } else { width };
+        let width = if text.contains('\u{e1a0}') {
+            OPEN
+        } else if style.writing.vertical() {
+            width.max((text.len() + 1) as f64 * style.text.size * 3.)
+        } else {
+            width
+        };
         if let Some(line) = worker.design_mark(&self.styled(text, at), style, width, rows)? {
             return Ok(line);
         }

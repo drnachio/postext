@@ -4,11 +4,12 @@
 use super::{GENERATED, Label};
 use crate::markup::{Inline, Marks, Span, Text};
 
-#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Debug, Clone, PartialEq, Eq)]
 pub(super) struct Face {
     bold: bool,
     italic: bool,
     script: Option<&'static str>,
+    chip: Option<std::sync::Arc<Span>>,
 }
 
 impl Face {
@@ -18,7 +19,9 @@ impl Face {
             Inline::Mark(name) if name.as_ref() == "sub" => Some("sub"),
             _ => None,
         };
-        Self { bold: s.marks.bold, italic: s.marks.italic, script }
+        let chip = matches!(&s.role, Inline::Object(name, _) if name.as_ref() == "chip")
+            .then(|| std::sync::Arc::new(s.clone()));
+        Self { bold: s.marks.bold, italic: s.marks.italic, script, chip }
     }
 }
 
@@ -34,6 +37,9 @@ impl Label {
                 value.bold |= face.bold;
                 value.italic |= face.italic;
                 value.script = face.script.or(value.script);
+                if face.chip.is_some() {
+                    value.chip.clone_from(&face.chip);
+                }
             }
         }
     }
@@ -52,7 +58,7 @@ impl Label {
             let at = text.original(n).unwrap_or(usize::MAX);
             offsets.push(self.offsets.get(at).copied().unwrap_or(GENERATED));
             if !self.faces.is_empty() {
-                faces.push(self.faces.get(at).copied().unwrap_or_default());
+                faces.push(self.faces.get(at).cloned().unwrap_or_default());
             }
         }
         self.faces = faces;
@@ -71,15 +77,15 @@ impl Label {
         let mut spans = Vec::new();
         let mut start = 0;
         while start < text.units() {
-            let face = self.faces.get(at + start).copied().unwrap_or_default();
+            let face = self.faces.get(at + start).cloned().unwrap_or_default();
             let mut end = start + 1;
-            while end < text.units() && self.faces.get(at + end).copied().unwrap_or_default() == face {
+            while end < text.units() && self.faces.get(at + end).cloned().unwrap_or_default() == face {
                 end += 1;
             }
-            let mut span = text.spans[0].clone();
+            let mut span = face.chip.as_deref().unwrap_or(&text.spans[0]).clone();
             span.range = start..end;
             span.marks = Marks { bold: face.bold, italic: face.italic, ..Default::default() };
-            if let Some(script) = face.script {
+            if let Some(script) = face.script.filter(|_| face.chip.is_none()) {
                 span.role = Inline::Mark(script.into());
             }
             spans.push(span);

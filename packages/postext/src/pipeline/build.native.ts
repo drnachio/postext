@@ -4,6 +4,7 @@ import type { PostextContent, PostextConfig } from '../types.js';
 import type { MeasurementCache } from '../measure/index.js';
 import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
 import { compose } from './nativeDesk.js';
+import { presentTag } from '../hyphenation/locale.js';
 import type { VDTDocument } from '../vdt.js';
 import { type BuildDocumentOptions, BuildCancelledError } from './build/passTypes.js';
 import { yieldToEventLoop } from './build/schedule.js';
@@ -34,7 +35,15 @@ export function buildDocument(
   options?.onPass?.({ pass: 1, tocRound: 0, ms: performance.now() - start, pages });
   options?.onProgress?.({ pass: 1, blocks, totalBlocks: blocks, pages });
   cancel(options);
-  return options?.warnings === false ? { ...doc, contentWarnings: [] } : doc;
+  // Publication metadata belongs to the caller. A retained session
+  // can serve another edition with the same layout settings.
+  const editionLocale = presentTag(options?.editionLocale);
+  if (!editionLocale && options?.warnings !== false) return doc;
+  return {
+    ...doc,
+    ...(editionLocale ? { editionLocale } : {}),
+    ...(options?.warnings === false ? { contentWarnings: [] } : {}),
+  };
 }
 
 export function* buildDocumentGen(

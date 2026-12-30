@@ -600,6 +600,54 @@ fn the_marks_of_a_line_keep_their_form() {
     assert_eq!(line(6)["marks"][0]["open"], true);
 }
 
+#[test]
+fn the_opener_preserves_inline_chips_only_in_rich_title_fields() {
+    for rich in [true, false] {
+        let config = json!({"layout":{"layoutType":"single"},
+            "headings":{"balancing":{"enabled":false},"levels":[{"level":1,"span":"page",
+                "breakBefore":{"enabled":true,"parity":"any"},
+                "advancedDesign":{"enabled":true,"slot":{"elements":[{
+                    "kind":"text","id":"title","content":"{titleText}","fontSize":{"unit":"pt","value":20},
+                    "inlineMarks":rich,"placement":{"anchor":{"to":"container","edge":"top-left"},
+                        "size":{"width":"fill","height":"auto"}}}]}}}]},
+             "chipStyles":[{"id":"mark","background":{"model":"hex","hex":"#cc3300"},"borderWidth":{"value":0,"unit":"pt"}}]});
+        let doc = compose("# :chip[///]{style=mark} Title\n\nText.", config, json!([]));
+        let tree = doc.document_tree();
+        let head = &tree["pages"][0]["openerBand"]["blocks"][0];
+        let row = &head["lines"][0];
+        if rich {
+            let chip = &row["runs"][0]["chip"];
+            assert_eq!(chip["background"], "#cc3300", "{head}");
+            assert_eq!(chip["runs"][0]["text"], "///");
+            assert!(row["text"].as_str().unwrap().ends_with(" Title"));
+        } else {
+            assert_eq!(row["text"], "Title");
+            assert!(row.get("runs").is_none());
+        }
+    }
+}
+
+#[test]
+fn the_running_head_preserves_both_logical_and_visual_order() {
+    let title = "السلام عليكم Latin";
+    let config = json!({"locale":"ar","direction":"rtl","layout":{"layoutType":"single"},
+        "bodyText":{"fontFamily":"Amiri"},
+        "header":{"elements":[{"kind":"text","id":"rh","content":"{chapterTitle}","fontFamily":"Amiri",
+           "placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"width":"fill"}}}]}});
+    let tree = compose(&format!("# {title}\n\nنص."), config, json!([])).document_tree();
+    let head = &tree["pages"][0]["header"]["blocks"][0];
+    assert_eq!(head["direction"], "rtl", "{head}");
+    let line = &head["lines"][0];
+    assert_eq!(line["text"], title);
+    let runs = line["runs"].as_array().unwrap();
+    assert_eq!(runs.len(), 2, "{line}");
+    assert_eq!(runs[0]["text"], "السلام عليكم ");
+    assert_eq!(runs[0]["rtl"], true);
+    assert_eq!(runs[1]["text"], "Latin");
+    assert!(runs[1].get("rtl").is_none());
+    assert_eq!(line["order"], json!([1, 0]));
+}
+
 /// The first heading of a level that opens in a box also heads its page.
 #[test]
 fn a_chapter_that_starts_in_a_box_gives_the_running_title() {

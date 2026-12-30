@@ -97,7 +97,7 @@ impl<'a> Fields<'a> {
         }
         .trim();
         // A design repeats the title as the heading prints it.
-        let mut heading = plan.outline.written(heading, plan.labels);
+        let mut heading = plan.outline.resolved_heading(heading, plan.labels);
         if head.property("textTransform") == "uppercase" {
             heading = std::borrow::Cow::Owned(heading.in_capitals());
         }
@@ -189,8 +189,13 @@ impl Source for Fields<'_> {
                     label.literal(scope.variable(&field[4..]).unwrap_or_default());
                 }
                 "titleText" => {
-                    label.mapped(&crate::markup::part::printable(&self.heading), rich);
-                    source = title_source(&self.heading);
+                    let own = if rich {
+                        std::borrow::Cow::Borrowed(self.heading.as_ref())
+                    } else {
+                        crate::markup::part::without_chips(&self.heading)
+                    };
+                    label.mapped(&crate::markup::part::printable(&own), rich);
+                    source = title_source(&own);
                     title = true;
                 }
                 field if field.starts_with("attr.") => {
