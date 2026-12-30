@@ -167,6 +167,38 @@ fn exported_fonts_require_redistribution_rights() {
     }
 }
 #[test]
+fn linked_images_use_the_print_master_only_when_requested() {
+    let press = include_bytes!("../../../../packages/postext/src/__tests__/bundle/fixtures/tiff-300-le.tif");
+    for mut image in [
+        json!({"file":"page.png","printFile":"press.tif","width":20,"height":10}),
+        json!({"bitmap":{"fileId":"page.png","printFileId":"press.tif","width":20,"height":10,"format":"png"}}),
+    ] {
+        image["id"] = "p".into();
+        image["typeId"] = "figure".into();
+        image["kind"] = "bitmap".into();
+        let preset = json!({"id":"art","version":2,"name":"Art","locale":"en-us",
+            "configVersion":postext_engine::CONFIG_VERSION,"config":{},
+            "chapters":[{"file":"art.md","title":"Art"}],"resources":[image]});
+        let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+        files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+        files.insert("art.md".into(), b"::resource{id=\"p\"}".as_slice().into());
+        files.insert("page.png".into(), PNG.into());
+        files.insert("press.tif".into(), press.as_slice().into());
+        let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+        let v = engine().compose(&doc).unwrap();
+        let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+        options.idml.link_images = true;
+        for (originals, name, bytes) in [(true, "Links/press.tif", press.as_slice()), (false, "Links/page.png", PNG)] {
+            options.idml.originals = originals;
+            let p = write(&v, &options);
+            assert_eq!(p.files.len(), 1);
+            assert_eq!(p.files[0].name, name);
+            assert_eq!(p.files[0].bytes, bytes);
+        }
+    }
+}
+
+#[test]
 fn linked_and_embedded_images_are_deduplicated_and_keep_their_crop() {
     let mut files = BTreeMap::<String, Arc<[u8]>>::new();
     let preset = json!({"id":"art","version":2,"name":"Art","locale":"en-us",

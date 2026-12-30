@@ -115,10 +115,15 @@ impl Scene<'_> {
             let svg = crate::publication::media::identify(&self.assets[&id]) == Some("image/svg+xml");
             picture.image_kind = if svg { "svg" } else { "bitmap" }.into();
         }
-        let resources = self.view.document().resources();
-        let of =
-            resources.iter().map(|r| r.metadata()).find(|m| m["svg"]["fileId"] == *id || m["bitmap"]["fileId"] == *id);
-        let Some(of) = of else { return Ok(()) };
+        // A manifest names files directly. The live editor supplies nested
+        // entries. Prefer the actual resource when two share a screen preview.
+        let doc = self.view.document();
+        let resource = drawn
+            .and_then(|image| doc.resource(&image.id))
+            .filter(|r| r.file() == Some(id.as_str()))
+            .or_else(|| doc.resources().iter().find(|r| r.file() == Some(id.as_str())));
+        let Some(resource) = resource else { return Ok(()) };
+        let of = resource.editorial(doc);
         let companion = |v: &serde_json::Value| v.as_str().map(str::to_owned);
         let (pdf, original) = (companion(&of["svg"]["pdfFileId"]), companion(&of["bitmap"]["printFileId"]));
         picture.pdf_file_id = pdf.filter(|id| self.file(id));
