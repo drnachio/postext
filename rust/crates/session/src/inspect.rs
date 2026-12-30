@@ -233,12 +233,17 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
             let placed = view.fragment(loc)?;
             Some(json!({"page":loc.page,"fragment":loc.fragment,"block":block(placed.block)}))
         });
+        // A row of a longer book has only its page there.
+        let target = entry.book.is_none().then(|| block(entry.target));
         item["contents"] = json!({
-            "target":block(entry.target),"source":view.source(entry.target).map(source),
+            "target":target,"source":view.source(entry.target).map(source),
             "destination":destination,"level":entry.level,"numbered":entry.numbered,
             "title":&*entry.title,"number":&*entry.number,"subtitle":entry.subtitle.as_deref(),
             "label":entry.label.as_deref(),"leader":entry.leader.as_deref(),
         });
+        if let Some(row) = &entry.book {
+            item["contents"]["bookPage"] = json!(row.page);
+        }
     }
     match &f.role {
         Role::Heading(n) | Role::ListItem(n) => item["level"] = json!(n),

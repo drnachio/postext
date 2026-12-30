@@ -10,7 +10,7 @@ use super::{
 };
 use crate::{
     BlockId, BlockKind, Composer, Diagnostic, Document, Paragraph, ParagraphStyle, ParsedChapter, Parser, Result,
-    Styles,
+    SourceRange, Styles,
     language::{collate::Collator, tag::normalized},
     markup::{
         Marks, Runs, Text,
@@ -149,6 +149,19 @@ impl Glossary {
         let mut entries: Vec<Entry> = vec![];
         let mut named = HashMap::new();
         let mut wanted = vec![];
+        let mut add = |id: String, v: &Value, at: Option<SourceRange>| {
+            if named.contains_key(&id) {
+                return;
+            }
+            let also = if v["seeAlso"].is_null() { &v["see-also"] } else { &v["seeAlso"] };
+            wanted.push((names(&v["see"]), names(also), at));
+            entries.push(Entry::read(&id, v, &doc.config()["glossary"]["margin"]));
+            named.insert(id, entries.len() - 1);
+        };
+        // Those of the longer book go first.
+        for (id, v) in doc.context().and_then(|c| c.glossary.as_deref()).into_iter().flat_map(|c| &c.entries) {
+            add(id.clone(), v, None);
+        }
         for chapter in chapters {
             for (index, b) in chapter.blocks().enumerate() {
                 let (BlockKind::Directive(name), Some(model)) = (&b.kind, &b.model) else { continue };
@@ -156,13 +169,7 @@ impl Glossary {
                     continue;
                 }
                 for (id, v) in defined(model) {
-                    if named.contains_key(&id) {
-                        continue;
-                    }
-                    let also = if v["seeAlso"].is_null() { &v["see-also"] } else { &v["seeAlso"] };
-                    wanted.push((names(&v["see"]), names(also), chapter.range(index)));
-                    entries.push(Entry::read(&id, v, &doc.config()["glossary"]["margin"]));
-                    named.insert(id, entries.len() - 1);
+                    add(id, v, chapter.range(index));
                 }
             }
         }
@@ -236,7 +243,7 @@ impl Glossary {
             .flat_map(move |(&id, list)| list.iter().map(move |&n| (id, &*self.entries[n].id, &*self.entries[n].head)))
     }
 
-    fn text(&self, doc: &Document, outline: &Outline, places: &Folios, e: &Entry) -> Text {
+    fn text(&self, doc: &Document, (marks, places): (&[Mark], &Folios), e: &Entry) -> Text {
         let config = doc.config();
         let cfg = &config["glossary"];
         let index = &config["index"];
@@ -292,7 +299,10 @@ impl Glossary {
                     runs.push(&self.words.between, &plain);
                 }
                 let label = l.label(&self.words.range, index["rangeFormat"] == "chicago");
-                runs.linked(&label, &plain, Some(&outline.marks[l.mark].target()));
+                let mark = &marks[l.mark];
+                // The pages of a longer book are only words here.
+                let target = (mark.block != BlockId::ELSEWHERE).then(|| mark.target());
+                runs.linked(&label, &plain, target.as_deref());
             }
             runs.push(stop, &plain);
         }
@@ -318,7 +328,7 @@ impl Glossary {
     #[cfg(feature = "publication")]
     pub(super) fn rows(&self, doc: &Document, outline: &Outline, at: BlockId) -> Vec<Text> {
         let chosen = self.lists.get(&at).into_iter().flatten();
-        chosen.map(|&n| self.text(doc, outline, &[], &self.entries[n])).collect()
+        chosen.map(|&n| self.text(doc, (&outline.marks, &[]), &self.entries[n])).collect()
     }
 
     /// The container its entries stand in: the style named for them, or the
@@ -367,7 +377,7 @@ impl Glossary {
             if i == 0 && room.flush && style.indent == 0. {
                 style.first_indent = 0.;
             }
-            let text = self.text(plan.doc, plan.outline, &plan.places.marks, e);
+            let text = self.text(plan.doc, plan.outline.located(plan.places), e);
             let mut paragraph = worker.short(&text, &style, room.width)?;
             address(&mut paragraph, end);
             let generated = Generated {

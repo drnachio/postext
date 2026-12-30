@@ -2,6 +2,7 @@
 //! A generated entry is a flow item, so it travels through the same page
 //! and column machinery as an authored paragraph.
 mod format;
+mod given;
 mod groups;
 mod line;
 #[cfg(feature = "publication")]
@@ -103,6 +104,7 @@ impl Target {
             leader: None,
             resource: None,
             continued: false,
+            book: None,
         };
         Ok((entry, title))
     }
@@ -139,8 +141,9 @@ pub(super) struct Layout<'a, 'p, 'q> {
     pub flowing: bool,
 }
 
-struct Row<'a> {
-    target: &'a Target,
+struct Row {
+    entry: ContentsEntry,
+    title: Text,
     marker: Option<Arc<Line>>,
 }
 
@@ -178,20 +181,27 @@ impl Layout<'_, '_, '_> {
         let include = selection(b, &format);
         let mut styles: [Option<Level>; 7] = Default::default();
         let mut rows = Vec::new();
+        let entries: Vec<_> = match self.plan.outline.given.as_deref() {
+            Some(book) => {
+                let heads = book.heads.iter().enumerate().filter(|(_, h)| h.listed && include(h.level));
+                heads.map(|(at, h)| h.row(at, &format)).collect()
+            }
+            None => {
+                let targets = self.plan.outline.contents.iter().filter(|t| t.listed && include(t.level));
+                targets.map(|t| t.place(self.plan, &format)).collect::<Result<_>>()?
+            }
+        };
         // Shape each included counter once. No title moves over its
         // neighbour when a wide ordinal appears late in the book.
-        for target in &self.plan.outline.contents {
+        for (entry, title) in entries {
             self.job.cancel.check()?;
-            if !target.listed || !include(target.level) {
-                continue;
-            }
-            let marker = if target.level > 0 && target.numbered && !target.number.is_empty() {
-                let slot = &mut styles[usize::from(target.level)];
+            let marker = if entry.level > 0 && entry.numbered && !entry.number.is_empty() {
+                let slot = &mut styles[usize::from(entry.level)];
                 let level = match slot {
                     Some(v) => v,
-                    None => slot.insert(format.entry(target.level, true)?),
+                    None => slot.insert(format.entry(entry.level, true)?),
                 };
-                let line = self.worker.mark(&target.number, &level.marker, self.plan.styles.page.width)?;
+                let line = self.worker.mark(&entry.number, &level.marker, self.plan.styles.page.width)?;
                 if let Some(line) = &line {
                     level.width = level.width.max(line.natural)
                 }
@@ -199,25 +209,24 @@ impl Layout<'_, '_, '_> {
             } else {
                 None
             };
-            rows.push(Row { target, marker });
+            rows.push(Row { entry, title, marker });
         }
         let mut ready = Vec::with_capacity(rows.len());
-        for row in &rows {
+        for Row { entry, title, marker } in rows {
             self.job.cancel.check()?;
-            let n = row.target.level;
-            let (entry, title) = row.target.place(self.plan, &format)?;
+            let n = entry.level;
             let (style, marker) = if n == 0 {
                 (format.part()?, None)
             } else {
                 let local;
                 let level = match &styles[usize::from(n)] {
-                    Some(v) if row.target.numbered => v,
+                    Some(v) if entry.numbered => v,
                     _ => {
-                        local = format.entry(n, row.target.numbered)?;
+                        local = format.entry(n, entry.numbered)?;
                         &local
                     }
                 };
-                level.beside(row.marker.as_ref())
+                level.beside(marker.as_ref())
             };
             ready.push(Ready { entry, title, style, marker });
         }
@@ -482,7 +491,7 @@ pub(super) fn remeasure(
     let format = Format::new(settings, plan.main, &item.style)?;
     let mut entry = (**entry).clone();
     let target = entry.target;
-    let title = if entry.resource.is_some() || entry.continued {
+    let title = if entry.resource.is_some() || entry.continued || entry.book.is_some() {
         generated.text.head(entry.title.utf16_len().max(1))
     } else {
         let heading = plan.chapters[target.chapter].block(target.index).ok_or(Error::InvalidPosition)?;

@@ -1217,13 +1217,18 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
                 Some(_) => book.contents_destination(f),
                 None => entry.destination.or(Some(entry.target)).and_then(|id| book.locations(id).first().copied()),
             };
+            let given = entry.book.as_deref();
+            let page = given.map_or_else(|| place.map(|l| l.page), |row| row.page);
             if entry.level == 0 {
                 // The words of a part are the ones of its design.
                 row.flag("continued", entry.continued).set("number", entry.number.as_ref());
                 row.set("title", entry.title.as_ref()).set("pageLabel", entry.label.as_deref().unwrap_or_default());
                 let colors = book.block(entry.target).and_then(|b| b.attrs.get("palette"));
-                let colors = colors.and_then(|p| super::marks::palette(&crate::layout::part_palette(p)));
-                row.some("palette", colors).some("pageIndex", place.map(|l| l.page));
+                let colors = match given {
+                    Some(row) => super::marks::palette(&row.palette),
+                    None => colors.and_then(|p| super::marks::palette(&crate::layout::part_palette(p))),
+                };
+                row.some("palette", colors).some("pageIndex", page);
                 out.set("tocPart", row).set("sourceMap", json!([]));
                 let start = out.0.get("sourceStart").cloned();
                 if let Some(at) = start {
@@ -1235,9 +1240,11 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
                 out.some("designOverlay", slot::contents(sheet, f));
                 return;
             }
-            row.some("pageIndex", place.map(|l| l.page)).flag("continued", entry.continued);
+            row.some("pageIndex", page).flag("continued", entry.continued);
             row.some("resourceId", entry.resource.as_deref());
-            if entry.resource.is_none() {
+            if let Some(row_of) = given {
+                row.some("headingSource", row_of.head.and_then(|at| book.document().context()?.source(at)));
+            } else if entry.resource.is_none() {
                 // From the start of the text, after the front matter.
                 let text = book.chapter(entry.target.chapter).map_or(0, |c| c.front.body.utf16);
                 row.some("headingSource", book.source(entry.target).map(|s| s.start.utf16 - text));
@@ -1268,6 +1275,9 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
 /// The type of the resource that a row of a list stands for. A title has
 /// the type of the row under it.
 fn listed(book: &Snapshot, f: &Fragment) -> Option<String> {
+    if let Some(row) = f.contents_entry().and_then(|e| e.book.as_ref()) {
+        return row.list.as_deref().map(str::to_owned);
+    }
     let rows = book.locations(f.block).iter().filter_map(|l| book.fragment(*l)).chain([f]);
     let mut rows = rows.skip_while(|r| !std::ptr::eq(*r, f)).filter_map(|r| r.contents_entry());
     let (target, key) = rows.find_map(|e| Some((e.target, e.resource.as_deref()?)))?;

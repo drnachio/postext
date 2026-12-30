@@ -232,16 +232,31 @@ fn about(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
 pub(crate) struct BookGlossary {
     entries: Entries,
     first: BTreeMap<String, usize>,
+    /// Those that a longer book introduced before all of this document.
+    before: BTreeSet<String>,
 }
 
 impl BookGlossary {
     /// Whether an earlier chapter introduced an entry.
     pub(crate) fn introduced(&self, id: &str, chapter: usize) -> bool {
-        self.first.get(id).is_some_and(|n| *n < chapter)
+        self.before.contains(id) || self.first.get(id).is_some_and(|n| *n < chapter)
+    }
+
+    /// Whether other chapters than its own can define or introduce an entry.
+    pub(crate) fn applies(doc: &crate::Document) -> bool {
+        doc.chapter_count() > 1 || doc.context().is_some_and(|c| c.glossary.is_some())
     }
 
     pub(crate) fn collect(doc: &crate::Document) -> Self {
         let mut book = Self::default();
+        let settings = &doc.config()["glossary"];
+        let through = settings["firstUse"]["scope"].as_str().unwrap_or("book") == "book";
+        if let Some(carried) = doc.context().and_then(|c| c.glossary.as_deref()) {
+            book.entries.extend(carried.entries.iter().cloned());
+            if through {
+                book.before.clone_from(&carried.used);
+            }
+        }
         for chapter in doc.chapters() {
             let raw = chapter.source.text();
             if raw.contains(":::terms") {
@@ -250,8 +265,7 @@ impl BookGlossary {
                 }
             }
         }
-        let settings = &doc.config()["glossary"];
-        if !book.entries.is_empty() && settings["firstUse"]["scope"].as_str().unwrap_or("book") == "book" {
+        if !book.entries.is_empty() && through && doc.chapter_count() > 1 {
             for (i, c) in doc.chapters().enumerate() {
                 let raw = c.source.text();
                 if !has_uses(&raw) {
@@ -259,7 +273,7 @@ impl BookGlossary {
                 }
                 let fm = front::read(i, &raw, &mut vec![]);
                 let mut p = super::conditions(&raw[fm.body.utf8..], doc.config());
-                for id in expand_from(&mut p, settings, &book.entries, None, None) {
+                for id in expand_from(&mut p, settings, &book.entries, &|_| false, None) {
                     book.first.entry(id).or_insert(i);
                 }
             }
@@ -277,19 +291,19 @@ pub(super) fn expand(
     footnoted: &Footnoted,
 ) {
     let notes = context.filter(|_| !footnoted.is_empty()).map(|(_, chapter)| (footnoted, chapter));
-    if let Some((doc, chapter)) = context.filter(|(doc, _)| doc.chapter_count() > 1) {
+    if let Some((doc, chapter)) = context.filter(|(doc, _)| BookGlossary::applies(doc)) {
         let book = doc.glossary.get_or_init(|| BookGlossary::collect(doc));
-        expand_from(p, settings, &book.entries, Some((&book.first, chapter)), notes);
+        expand_from(p, settings, &book.entries, &|id| book.introduced(id, chapter), notes);
     } else {
         let own = entries(&p.text);
-        expand_from(p, settings, &own, None, notes);
+        expand_from(p, settings, &own, &|_| false, notes);
     }
 }
 fn expand_from(
     p: &mut Projection<'_>,
     settings: &Value,
     entries: &Entries,
-    before: Option<(&BTreeMap<String, usize>, usize)>,
+    introduced: &dyn Fn(&str) -> bool,
     footnoted: Option<(&Footnoted, usize)>,
 ) -> BTreeSet<String> {
     let mut undefined = vec![];
@@ -355,7 +369,7 @@ fn expand_from(
                 let first = !heading
                     && u.own.is_none()
                     && settings["firstUse"]["scope"] != "none"
-                    && !before.is_some_and(|(first, c)| first.get(u.id).is_some_and(|n| *n < c))
+                    && !introduced(u.id)
                     && seen.insert(u.id.to_owned());
                 let words = wording(&u, entry, first, settings);
                 let link = u.link.unwrap_or_else(|| match settings["link"].as_str() {

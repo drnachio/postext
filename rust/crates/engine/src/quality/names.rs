@@ -327,7 +327,7 @@ impl<'a> Review<'a> {
                         self.push(NameProblem::HereNotEmbedded, r.id(), source, page);
                     }
                 }
-                None if self.book.reference_target(key).is_none() => {
+                None if self.book.reference_target(key).is_none() && self.book.given_name(key).is_none() => {
                     self.push(NameProblem::UnknownReference, raw, source, page);
                 }
                 None => (),
@@ -383,6 +383,7 @@ impl<'a> Review<'a> {
             for span in text.spans.iter() {
                 if let Inline::Reference(key) = &span.role
                     && self.book.reference_target(key).is_none()
+                    && self.book.given_name(key).is_none()
                     && doc.resource(key.trim_start_matches('#')).is_none()
                     && reference::unprefixed(key.trim_start_matches('#')).and_then(|key| doc.resource(key)).is_none()
                 {

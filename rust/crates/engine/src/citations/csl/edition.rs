@@ -1,24 +1,31 @@
 //! The document's own citation settings, applied once to a sequence of
 //! parsed chapters. Output paths borrow this representation.
-use super::{Cluster, Context, Entry, Options, Output, Processor, Rich, Vertical, list, names, present, s};
+use super::{Cluster, Context, Entry, Given, Options, Output, Processor, Rich, Vertical, list, names, present, s};
 use crate::{BlockId, CancellationToken, Document, Error, ParsedChapter, Result, citations::east};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// A document's citation markers, source addresses and bibliography.
 #[derive(Debug)]
 pub struct Edition {
     context: Context,
+    formatted: Arc<Formatted>,
+    address: BTreeMap<(BlockId, usize), usize>,
+    /// By resource, field and span, for each chapter that prints the words.
+    captions: BTreeMap<(String, String, usize), Vec<(usize, usize)>>,
+}
+
+/// All that a style prints of the citations of a book, wherever they are.
+#[derive(Debug)]
+pub(crate) struct Formatted {
     output: Output,
     numbered: bool,
     note: bool,
     narrative: BTreeMap<usize, String>,
-    address: BTreeMap<(BlockId, usize), usize>,
     entry: BTreeMap<String, usize>,
     sections: BTreeMap<usize, Vec<Entry>>,
-    /// By resource, field and span, for each chapter that prints the words.
-    captions: BTreeMap<(String, String, usize), Vec<(usize, usize)>>,
-    pub(crate) title: String,
+    title: String,
 }
 impl Edition {
     /// Resolve configuration, footnote ordering and references from the
@@ -33,8 +40,53 @@ impl Edition {
         let language = crate::style::text_locale(doc.config(), doc.locale());
         Self::prepare(ctx, &doc.config()["citations"], language, cancel)
     }
+    /// The citations of chapters of a longer book, as all of it cites. The
+    /// book is formatted once for each of its settings.
+    pub(crate) fn of_book<'a>(
+        doc: &Document,
+        chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+        book: &Given,
+        cancel: &CancellationToken,
+    ) -> Result<Self> {
+        cancel.check()?;
+        let ctx = Context::of_book(doc, chapters, book)?;
+        let config = &doc.config()["citations"];
+        let language = crate::style::text_locale(doc.config(), doc.locale());
+        let mut kept = book.formatted.lock().unwrap_or_else(|e| e.into_inner());
+        let formatted = match &*kept {
+            Some((settings, tag, formatted)) if settings == config && tag == language => formatted.clone(),
+            _ => {
+                let formatted = Arc::new(Formatted::prepare(&ctx, config, language, cancel)?);
+                *kept = Some((config.clone(), language.to_owned(), formatted.clone()));
+                formatted
+            }
+        };
+        Ok(Self::placed(ctx, formatted))
+    }
     /// Format a collected context with the project's citations object.
     pub fn prepare(ctx: Context, config: &Value, language: &str, cancel: &CancellationToken) -> Result<Self> {
+        let formatted = Formatted::prepare(&ctx, config, language, cancel)?;
+        Ok(Self::placed(ctx, formatted.into()))
+    }
+    fn placed(context: Context, formatted: Arc<Formatted>) -> Self {
+        let mut address = BTreeMap::new();
+        let mut captions = BTreeMap::<_, Vec<_>>::new();
+        for (i, occurrence) in context.occurrences().iter().enumerate() {
+            if occurrence.block == BlockId::ELSEWHERE {
+                continue;
+            }
+            if let Some((id, part)) = &occurrence.caption {
+                let words = captions.entry((id.to_string(), part.to_string(), occurrence.span)).or_default();
+                words.push((occurrence.block.chapter, i));
+            } else {
+                address.insert((occurrence.block, occurrence.span), i);
+            }
+        }
+        Self { context, formatted, address, captions }
+    }
+}
+impl Formatted {
+    fn prepare(ctx: &Context, config: &Value, language: &str, cancel: &CancellationToken) -> Result<Self> {
         cancel.check()?;
         let bib = &config["bibliography"];
         let style = match s(&config["style"]) {
@@ -96,7 +148,7 @@ impl Edition {
         };
         shape(&mut output.bibliography.entries);
         let mut sections = BTreeMap::new();
-        if config["numbering"] == "chapter" {
+        if config["numbering"] == "chapter" && ctx.divided {
             let mut grouped = BTreeMap::<usize, Vec<usize>>::new();
             for (i, addr) in ctx.occurrences().iter().enumerate() {
                 grouped.entry(addr.section).or_default().push(i);
@@ -109,7 +161,7 @@ impl Edition {
                 let mut local = processor.process_with(items, &group, None, cancel)?;
                 for (&index, rendered) in indices.iter().zip(local.citations) {
                     output.citations[index] = if override_marker {
-                        numeric(&processor, &ctx.clusters()[index], &ctx, &local.numbers, marker)
+                        numeric(&processor, &ctx.clusters()[index], ctx, &local.numbers, marker)
                     } else {
                         rendered
                     };
@@ -126,7 +178,7 @@ impl Edition {
             output.bibliography.entries = all;
         } else if override_marker {
             for (cluster, value) in ctx.clusters().iter().zip(&mut output.citations) {
-                *value = numeric(&processor, cluster, &ctx, &output.numbers, marker);
+                *value = numeric(&processor, cluster, ctx, &output.numbers, marker);
             }
         }
         let mut narrative = BTreeMap::new();
@@ -143,34 +195,23 @@ impl Edition {
                 narrative.insert(i, who);
             }
         }
-        let mut address = BTreeMap::new();
-        let mut captions = BTreeMap::<_, Vec<_>>::new();
-        for (i, occurrence) in ctx.occurrences().iter().enumerate() {
-            if let Some((id, part)) = &occurrence.caption {
-                let words = captions.entry((id.to_string(), part.to_string(), occurrence.span)).or_default();
-                words.push((occurrence.block.chapter, i));
-            } else {
-                address.insert((occurrence.block, occurrence.span), i);
-            }
-        }
         let entry = output.bibliography.entries.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
         let title = bib["title"].as_str().unwrap_or_else(|| bibliography_title(language)).to_owned();
         Ok(Self {
-            context: ctx,
             output,
             numbered: processor.is_numeric(),
             note: processor.is_note(),
             narrative,
-            address,
             entry,
             sections,
-            captions,
             title,
         })
     }
+}
+impl Edition {
     /// Authors that precede an automatic note call in a narrative citation.
     pub fn narrative(&self, ordinal: usize) -> &str {
-        self.narrative.get(&ordinal).map_or("", String::as_str)
+        self.formatted.narrative.get(&ordinal).map_or("", String::as_str)
     }
     /// Collected works and input positions.
     pub fn context(&self) -> &Context {
@@ -178,19 +219,19 @@ impl Edition {
     }
     /// Borrow the complete result in reading order.
     pub fn output(&self) -> &Output {
-        &self.output
+        &self.formatted.output
     }
     /// Whether this edition uses numbered citations.
     pub fn numeric(&self) -> bool {
-        self.numbered
+        self.formatted.numbered
     }
     /// Whether a citation in body text creates a note.
     pub fn notes(&self) -> bool {
-        self.note
+        self.formatted.note
     }
     /// Localized, possibly customized bibliography heading.
     pub fn title(&self) -> &str {
-        &self.title
+        &self.formatted.title
     }
     /// Look up the edition-local ordinal of a citation.
     pub fn index(&self, block: BlockId, span: usize) -> Option<usize> {
@@ -198,18 +239,18 @@ impl Edition {
     }
     /// Bibliography entry for a known, listed work.
     pub fn entry(&self, id: &str) -> Option<&Entry> {
-        self.output.bibliography.entries.get(*self.entry.get(id)?)
+        self.formatted.output.bibliography.entries.get(*self.formatted.entry.get(id)?)
     }
     /// Entries numbered separately in a citation chapter, if enabled.
     pub fn section(&self, number: usize) -> Option<&[Entry]> {
-        self.sections.get(&number).map(Vec::as_slice)
+        self.formatted.sections.get(&number).map(Vec::as_slice)
     }
     /// The formatted text of a citation. It is empty where the style says
     /// nothing, such as MLA of a work without its author and with no page.
     /// None if no work is known, so that the author's spelling stays.
     pub(crate) fn printed(&self, index: usize) -> Option<&Rich> {
         let known = |c: &Cluster| c.items.iter().any(|cite| self.context.references().get(&cite.id).is_some());
-        self.output.citations.get(index).filter(|_| self.context.clusters().get(index).is_some_and(known))
+        self.formatted.output.citations.get(index).filter(|_| self.context.clusters().get(index).is_some_and(known))
     }
     /// Look up the formatted text in the source block. Unresolved citations
     /// return None so the consumer can keep the author's spelling.

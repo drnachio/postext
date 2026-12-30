@@ -1,7 +1,7 @@
 //! Lists of figures, of tables or of any other resource type. Each row
 //! has the number and the caption of a resource and the page it stands
 //! on, which is rarely the page that cites it.
-use super::{Format, Layout, Level, Ready, group_rank};
+use super::{Format, Layout, Level, Ready, given, group_rank};
 use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, CancellationToken, Document, Inline, Result,
@@ -23,7 +23,7 @@ pub(super) fn types(value: &str) -> Option<Vec<&str>> {
 
 /// End of the first sentence, in bytes. A full stop is left out, and one
 /// before a no-break space belongs to an abbreviation.
-fn sentence(text: &str) -> Option<usize> {
+pub(super) fn sentence(text: &str) -> Option<usize> {
     let end = text.char_indices().find_map(|(i, c)| {
         let next = text[i + c.len_utf8()..].chars().next();
         let spaced = next.is_some_and(|c| c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{202f}'));
@@ -66,7 +66,8 @@ fn runs(source: HeadingSource<'_>, raw: &str) -> Runs {
 }
 
 pub(super) struct Row<'a> {
-    head: Option<&'a super::Target>,
+    /// The title it opens under, where the list prints titles.
+    pub head: Option<(ContentsEntry, Text)>,
     pub entry: ContentsEntry,
     pub text: Text,
     pub group: &'a str,
@@ -89,6 +90,30 @@ fn setting<'a>(b: &'a Block, own: &'a Value, key: &str, choices: [&str; 2]) -> &
 
 fn prefix<'a>(doc: &'a Document, group: &str) -> &'a str {
     doc.type_for_resource(group).and_then(|t| t["captionPrefix"].as_str()).unwrap_or_default().trim()
+}
+
+/// Whether the numbers of a list have the word of their type before them.
+pub(super) fn prefixed(b: &Block, own: &Value) -> bool {
+    setting(b, own, "label", ["number", "prefixed"]) == "prefixed"
+}
+
+/// Whether a list prints only the first sentence of each caption.
+pub(super) fn shortened(b: &Block, own: &Value) -> bool {
+    setting(b, own, "caption", ["full", "sentence"]) == "sentence"
+}
+
+pub(super) fn numbered(prefix: Option<&str>, number: &str) -> Arc<str> {
+    match prefix.filter(|p| !p.is_empty()) {
+        Some(prefix) if number.is_empty() => prefix.into(),
+        Some(prefix) => format!("{prefix}\u{a0}{number}").into(),
+        None => number.into(),
+    }
+}
+
+/// The words of a row. A space holds the line of the leader and of the folio
+/// where there are none.
+pub(super) fn held(text: Text) -> Text {
+    if text.value.is_empty() { Text::plain("\u{a0}", 0) } else { text }
 }
 
 /// The rows of a list in the order of the book, without their pages.
@@ -119,32 +144,18 @@ pub(super) fn rows<'a>(
         let group = spec["typeId"].as_str().unwrap_or("figure");
         let Some(&group) = types.iter().find(|t| **t == group) else { continue };
         let own = &format.settings["lists"][group];
-        let number: Arc<str> = if setting(b, own, "label", ["number", "prefixed"]) == "prefixed" {
-            let prefix = prefix(source.doc, group);
-            match (prefix.is_empty(), label.number.is_empty()) {
-                (false, false) => format!("{prefix}\u{a0}{}", label.number).into(),
-                (false, true) => prefix.into(),
-                _ => label.number.as_str().into(),
-            }
-        } else {
-            label.number.as_str().into()
-        };
+        let number = numbered(prefixed(b, own).then(|| prefix(source.doc, group)), &label.number);
         let caption = |raw: &str| runs(source, raw).folded();
         let short = spec.get("listCaption").map(crate::layout::objects::text).map(caption);
-        let mut text = short.unwrap_or_else(|| {
+        let text = short.unwrap_or_else(|| {
             let full = caption(crate::layout::objects::text(&spec["caption"]));
             match sentence(&full.value) {
-                Some(end) if setting(b, own, "caption", ["full", "sentence"]) == "sentence" => {
-                    full.head(full.value[..end].trim_end().utf16_len())
-                }
+                Some(end) if shortened(b, own) => full.head(full.value[..end].trim_end().utf16_len()),
                 _ => full,
             }
         });
         let title = text.value.clone();
-        if title.is_empty() {
-            // It holds the line of the leader and of the folio.
-            text = Text::plain("\u{a0}", 0);
-        }
+        let text = held(text);
         let entry = ContentsEntry {
             target: *at,
             level: 1,
@@ -157,13 +168,16 @@ pub(super) fn rows<'a>(
             destination: None,
             continued: false,
             resource: Some(key.clone()),
+            book: None,
         };
-        rows.push(Row { head: pending.take(), entry, text, group });
+        let head = pending.take().map(|target: &super::Target| target.resolve(source, format)).transpose()?;
+        let head = head.map(|(entry, title)| (ContentsEntry { subtitle: None, ..entry }, title));
+        rows.push(Row { head, entry, text, group });
     }
     Ok(rows)
 }
 
-fn head(b: &Block) -> Option<u8> {
+pub(super) fn head(b: &Block) -> Option<u8> {
     b.attrs.get("keep").and_then(|v| group_rank(&v.trim().to_ascii_lowercase())).filter(|&n| n > 0)
 }
 
@@ -179,10 +193,16 @@ impl Layout<'_, '_, '_> {
     ) -> Result<()> {
         let plan = self.plan;
         let head = head(b);
-        let mut rows = rows(plan.headings(), b, format, types, self.job.cancel)?;
+        let given = plan.outline.given.as_deref();
+        let mut rows = match given {
+            Some(book) => given::figures(book, b, format, types, self.job.cancel)?,
+            None => rows(plan.headings(), b, format, types, self.job.cancel)?,
+        };
         let mut levels = BTreeMap::<&str, Level>::new();
         for row in &mut rows {
-            if let Some((block, folio)) = row.entry.resource.as_ref().and_then(|key| plan.places.resources.get(key)) {
+            if row.entry.book.is_none()
+                && let Some((block, folio)) = row.entry.resource.as_ref().and_then(|key| plan.places.resources.get(key))
+            {
                 row.entry.destination = Some(*block);
                 row.entry.label = Some(folio.label.clone());
             }
@@ -208,8 +228,13 @@ impl Layout<'_, '_, '_> {
             && rows.iter().any(|row| row.head.is_some())
         {
             let mut level = format.entry(n, true)?;
-            for target in plan.outline.contents.iter().filter(|t| t.level == n && t.numbered && !t.number.is_empty()) {
-                if let Some(line) = self.worker.mark(&target.number, &level.marker, page)? {
+            let of = |(l, numbered, number): (u8, bool, &'_ Arc<str>)| (l == n && numbered).then(|| number.clone());
+            let numbers: Vec<_> = match given {
+                Some(book) => book.heads.iter().filter_map(|h| of((h.level, h.numbered, &h.number))).collect(),
+                None => plan.outline.contents.iter().filter_map(|t| of((t.level, t.numbered, &t.number))).collect(),
+            };
+            for number in numbers.iter().filter(|n| !n.is_empty()) {
+                if let Some(line) = self.worker.mark(number, &level.marker, page)? {
                     level.width = level.width.max(line.natural);
                 }
             }
@@ -217,13 +242,11 @@ impl Layout<'_, '_, '_> {
         }
         let mut ready = Vec::with_capacity(rows.len());
         for (row, mark) in rows.into_iter().zip(marks) {
-            if let Some(target) = row.head
+            if let Some((entry, title)) = row.head
                 && let Some((numbered, plain)) = &heads
             {
-                let (mut entry, title) = target.resolve(plan.headings(), format)?;
-                entry.subtitle = None;
-                let level = if target.numbered { numbered } else { plain };
-                let mark = if target.numbered { self.worker.mark(&target.number, &level.marker, page)? } else { None };
+                let level = if entry.numbered { numbered } else { plain };
+                let mark = if entry.numbered { self.worker.mark(&entry.number, &level.marker, page)? } else { None };
                 let (style, marker) = level.beside(mark.as_ref());
                 ready.push(Ready { entry, title, style, marker });
             }

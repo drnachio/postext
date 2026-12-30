@@ -114,9 +114,13 @@ impl Exercises {
             if matches!(&b.kind, BlockKind::Begin(name) if matches!(&**name, "solution" | "hint")) {
                 self.outside.push(BlockId { chapter: c.number, index: i });
             }
-            if matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="solutions")
-                || matches!(b.kind, BlockKind::Heading(1)) && pending.iter().any(|p: &Deferred| p.on_heading)
-            {
+            let solved = matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="solutions");
+            if solved && b.attrs.get("scope").is_some_and(|v| v == "book") {
+                // The list and its lines are two boxes, with no slot in them.
+                pending.clear();
+                area += 2;
+            }
+            if solved || matches!(b.kind, BlockKind::Heading(1)) && pending.iter().any(|p: &Deferred| p.on_heading) {
                 flush(&mut self.values, &mut pending, &mut area);
             }
             if let BlockKind::Heading(n @ (1 | 2)) = b.kind {

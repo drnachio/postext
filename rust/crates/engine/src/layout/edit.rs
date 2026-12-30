@@ -1,6 +1,7 @@
 //! Transactional inline editing. Positions always belong to the supplied
 //! revision. The normal document pass is the correctness fallback.
 mod local;
+mod place;
 pub(super) use local::{Change, independent};
 
 use super::{Revision, compose_reusing};
@@ -198,7 +199,13 @@ impl Session {
         job.send(Stage::Parse, 0, None)?;
         let mut change = None;
         // The definitions beside the text are set on whole layouts.
-        if let Some(previous) = old.filter(|_| super::glossary::margin::settings(doc).is_none()) {
+        let settled = |old: &&Snapshot| {
+            // Another place in the book, which changed nothing here, can
+            // still change what new words refer to.
+            let read = old.book.as_ref().and_then(|b| b.outline.given.as_ref()).map(Arc::as_ptr);
+            read == doc.context().and_then(|c| c.outline.as_ref()).map(Arc::as_ptr)
+        };
+        if let Some(previous) = old.filter(settled).filter(|_| super::glossary::margin::settings(doc).is_none()) {
             change = local::prepare(self, edit, previous, doc, job.cancel)?;
             job.cancel.check()?;
             if let Some(candidate) = &change {

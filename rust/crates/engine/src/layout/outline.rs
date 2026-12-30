@@ -7,6 +7,7 @@ use crate::utf16::Utf16 as _;
 pub(crate) use pictures::BodyBlock;
 pub(super) use reads::{Changes, lists as lists_book};
 
+use crate::book_context::{Listed, Named};
 use crate::math::numbering::{self, Numbering};
 use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
 use crate::{
@@ -158,6 +159,9 @@ struct Reader<'a> {
     next_note: usize,
 }
 
+/// The marks of a longer book, with the page of each.
+type GivenMarks = (Vec<super::book_index::Mark>, Vec<Option<super::places::Folio>>);
+
 pub(crate) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
@@ -205,10 +209,17 @@ pub(crate) struct Outline {
     pub(super) marks: Vec<super::book_index::Mark>,
     pub(super) indexes: BTreeMap<Arc<str>, super::book_index::Index>,
     pub(super) glossary: Option<Box<super::glossary::Glossary>>,
+    /// What the longer book lists and names, for a part of it that is printed.
+    pub(super) given: Option<Arc<Listed>>,
+    /// The marks of that book, where an index or a glossary prints them.
+    given_marks: Option<Box<GivenMarks>>,
     pub dependent: bool,
     pub diagnostics: Vec<Diagnostic>,
     #[cfg(feature = "csl")]
     pub(crate) citations: std::sync::OnceLock<Arc<crate::citations::csl::Edition>>,
+    /// The citations of the longer book, for a part of it that is printed.
+    #[cfg(feature = "csl")]
+    pub(super) cited: Option<Arc<crate::citations::csl::Given>>,
     #[cfg(feature = "csl")]
     pub(super) citation_pages: Option<Box<super::cited::Citations>>,
     #[cfg(feature = "csl")]
@@ -256,7 +267,11 @@ impl Outline {
         if let Some(edition) = self.citations.get() {
             return Ok(edition);
         }
-        let edition = crate::citations::csl::Edition::from_chapters(doc, chapters.iter().map(AsRef::as_ref), cancel)?;
+        let own = chapters.iter().map(AsRef::as_ref);
+        let edition = match &self.cited {
+            Some(book) => crate::citations::csl::Edition::of_book(doc, own, book, cancel)?,
+            None => crate::citations::csl::Edition::from_chapters(doc, own, cancel)?,
+        };
         cancel.check()?;
         Ok(self.citations.get_or_init(|| Arc::new(edition)))
     }
@@ -298,6 +313,14 @@ impl Outline {
             counts: start.resources.iter().map(|(k, c)| (k.to_string(), (c.value, c.headings))).collect(),
         };
         out.inherit(doc, styles);
+        #[cfg(feature = "csl")]
+        if printed {
+            out.cited = doc.context().and_then(|c| c.cited());
+        }
+        if let Some(book) = doc.context().filter(|_| printed).and_then(|c| c.outline.clone()) {
+            out.numbering.elsewhere = book.counted().collect();
+            out.given = Some(book);
+        }
         let mut citing = vec![];
         let mut indexes = BTreeMap::<Arc<str>, BlockId>::new();
         let mut glossaries = vec![];
@@ -581,6 +604,9 @@ impl Outline {
         }
         let beside = super::glossary::margin::settings(doc).is_some();
         if out.needs.marks || beside {
+            if let Some(book) = out.given.as_deref().filter(|_| out.needs.marks) {
+                out.given_marks = Some(Box::new(super::book_index::given(&book.marks)));
+            }
             out.read_marks(doc, chapters, indexes);
             if !glossaries.is_empty() || beside {
                 out.read_glossary(doc, chapters, &glossaries);
@@ -621,6 +647,12 @@ impl Outline {
         out.diagnostics.append(&mut out.fences.warnings);
         // Forward references can name numbered statements or inline tables.
         // Wait for their kinds to be known before scheduling a feedback pass.
+        if out.given.is_some() {
+            // The book has the folio of all that it lists and names.
+            out.needs = Default::default();
+            out.dependent = false;
+            return out;
+        }
         out.dependent = out.dependent
             || refs.into_iter().any(|(key, attrs)| {
                 reference::find(&out.targets, key).is_some_and(|dest| dest.needs_folio(attrs, &out.defaults))
@@ -747,7 +779,7 @@ impl Outline {
         }
         for (name, at) in indexes {
             let index =
-                Index::build(&self.marks, &name, &doc.config()["index"], text_locale(doc.config(), doc.locale()));
+                Index::build(self.book_marks(), &name, &doc.config()["index"], text_locale(doc.config(), doc.locale()));
             // They are told where the index is printed.
             let range = chapters[at.chapter].range(at.index);
             self.diagnostics.extend(index.warnings.iter().cloned().map(|d| match range {
@@ -760,11 +792,32 @@ impl Outline {
 
     fn read_glossary(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], lists: &[BlockId]) {
         use super::glossary::{Glossary, anchor};
-        let glossary = Glossary::build(doc, chapters, &self.marks, lists, &mut self.diagnostics);
+        let mut warnings = vec![];
+        let glossary = Glossary::build(doc, chapters, self.book_marks(), lists, &mut warnings);
+        self.diagnostics.append(&mut warnings);
         for (block, id, head) in glossary.printed() {
             self.insert_anchor(&anchor(id), block, head);
         }
         self.glossary = Some(Box::new(glossary));
+    }
+
+    /// The marks that the indexes and the glossaries print.
+    fn book_marks(&self) -> &[super::book_index::Mark] {
+        self.given_marks.as_ref().map_or(&self.marks, |given| &given.0)
+    }
+
+    /// The same with their folios, which are those of `places` where the
+    /// document is the whole book.
+    pub(super) fn located<'a>(
+        &'a self,
+        places: &'a super::places::Places,
+    ) -> (&'a [super::book_index::Mark], &'a super::book_index::Folios) {
+        self.given_marks.as_ref().map_or((&self.marks, &places.marks), |given| (&given.0, &given.1))
+    }
+
+    /// Whether anything in the contents of the book is a part.
+    pub(super) fn parted(&self) -> bool {
+        self.given.as_ref().map_or(!self.parts.is_empty(), |book| book.parted())
     }
 
     fn insert_anchor(&mut self, key: &str, block: BlockId, title: &str) {
@@ -1039,15 +1092,35 @@ impl Outline {
         &self.defaults
     }
 
+    /// What the longer book says of a name. A resource that these chapters
+    /// number goes first, and so do the words before a colon.
+    pub(super) fn given_name(&self, key: &str) -> Option<&Named> {
+        let book = self.given.as_deref()?;
+        let exact = self.resources.contains_key(key.trim_start_matches('#'));
+        if exact { None } else { book.named(key).map(|(_, named)| named) }
+    }
+
+    /// Whether a name leads to no place of the book.
+    fn nowhere(&self, key: &str) -> bool {
+        match &self.given {
+            Some(_) => self.given_name(key).is_none() && self.resource_key(key).is_none(),
+            None => reference::find(&self.targets, key).is_none(),
+        }
+    }
+
     pub(crate) fn reference_text<'a>(
         &self,
         key: &str,
         attrs: &crate::markup::Attributes,
         folio: impl FnOnce(BlockId) -> Option<&'a str>,
     ) -> Option<String> {
-        let Some((key, dest)) = reference::find_entry(&self.targets, key) else {
+        if let Some(named) = self.given_name(key) {
+            return Some(named.target.render(attrs, &self.defaults, named.place.label.as_deref()));
+        }
+        if self.nowhere(key) {
             return reference::find(&self.uncounted, key).map(|label| label.reference(attrs));
-        };
+        }
+        let (key, dest) = reference::find_entry(&self.targets, key)?;
         if matches!(dest.kind, ReferenceKind::Resource(_))
             && let Some(s) = self.resources.get(key)
         {
@@ -1122,7 +1195,9 @@ impl Outline {
         text.keep_labels(|key, attrs, label| {
             let own = || attrs.get("text").is_some_and(|s| !s.is_empty());
             let title = || {
-                reference::find(&self.targets, key)
+                self.given_name(key)
+                    .map(|named| &named.target)
+                    .or_else(|| reference::find(&self.targets, key))
                     .is_some_and(|d| !matches!(d.kind, ReferenceKind::Resource(_)) && d.title.as_ref() == label)
             };
             divides && (own() || title())
@@ -1210,7 +1285,7 @@ impl Outline {
             match &span.role {
                 Inline::Reference(key) => {
                     let label = self.reference_text(key, &span.attrs, |id| labels.get(&id).map(AsRef::as_ref));
-                    if label.is_some() && reference::find(&self.targets, key).is_none() {
+                    if label.is_some() && self.nowhere(key) {
                         let told = format!("only a note names {key}, which is not placed");
                         diagnostics.push(Diagnostic::warning("unresolved-reference", told));
                     }

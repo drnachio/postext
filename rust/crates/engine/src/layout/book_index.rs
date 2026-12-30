@@ -144,8 +144,42 @@ impl Mark {
 
     /// Name of the anchor its page number leads to.
     pub fn target(&self) -> String {
+        if self.block == BlockId::ELSEWHERE {
+            // The longer book has only its page.
+            return format!("index-mark-page-{}", self.number);
+        }
         target(self.block, self.number)
     }
+}
+
+/// The marks of a longer book with their folios. Those whose page is not
+/// known yet have none.
+pub(super) fn given(marks: &[crate::book_context::Mark]) -> (Vec<Mark>, Vec<Option<Folio>>) {
+    let read = |m: &crate::book_context::Mark| {
+        let folio = m.place.page.map(|page| Folio {
+            page,
+            label: m.place.label.clone().unwrap_or_default(),
+            format: m.place.format.clone(),
+        });
+        let mark = Mark {
+            block: BlockId::ELSEWHERE,
+            number: m.place.page.unwrap_or(0),
+            anchor: 0,
+            start: 0,
+            follows: false,
+            index: m.index.clone(),
+            path: m.path.clone(),
+            sort: m.sort.clone(),
+            reading: m.reading.clone(),
+            ruby: m.ruby.clone(),
+            see: m.see.clone(),
+            also: m.also.clone(),
+            main: m.main,
+            end: m.opens.map(|opens| if opens { End::Start } else { End::Close }),
+        };
+        (mark, folio)
+    };
+    marks.iter().map(read).unzip()
 }
 
 /// Name of the anchor of a mark, by its place among those of its block. A

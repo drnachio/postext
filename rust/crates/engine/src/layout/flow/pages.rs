@@ -107,9 +107,7 @@ impl Pages {
         }
         let mut page = self.sheet(leaf);
         crate::layout::sections::apply(plan, &mut page);
-        if !plan.outline.parts.is_empty()
-            && page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0))
-        {
+        if plan.outline.parted() && page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0)) {
             return Ok(());
         }
         let role = plan.design_role(&page);

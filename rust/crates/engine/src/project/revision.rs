@@ -102,6 +102,40 @@ impl Document {
             glossary: self.glossary.clone(),
         }
     }
+    /// What the longer book gives, if this document is a part of one.
+    pub fn context(&self) -> Option<&std::sync::Arc<crate::BookContext>> {
+        self.project.context.as_ref()
+    }
+
+    /// Build a revision with what a longer book gives to this part of it. As
+    /// with [Document::with_start], a save leaves it out.
+    pub fn with_context(&self, context: Option<crate::BookContext>) -> Self {
+        let mut project = (*self.project).clone();
+        let context = context.filter(|c| !c.is_empty());
+        project.context = context.map(|new| match self.context() {
+            Some(old) => new.sharing(old).into(),
+            None => new.into(),
+        });
+        Self {
+            project: project.into(),
+            chapters: self.chapters.clone(),
+            revision: self.revision + 1,
+            glossary: Default::default(),
+        }
+    }
+    /// Both of them in one revision, or this one if they are what it has.
+    pub(crate) fn placed(&self, start: Option<&crate::BookStart>, context: Option<crate::BookContext>) -> Self {
+        let same = match (self.context(), &context) {
+            (Some(old), Some(new)) => new.same(old),
+            (old, new) => old.is_none() && new.as_ref().is_none_or(|c| c.is_empty()),
+        };
+        let mut out = self.with_start(start);
+        if !same {
+            out = out.with_context(context);
+        }
+        out.revision = out.revision.min(self.revision + 1);
+        out
+    }
     /// Drawings supplied for the music scores.
     pub fn engravings(&self) -> &[crate::Engraving] {
         &self.project.engravings

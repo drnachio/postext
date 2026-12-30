@@ -5,7 +5,7 @@ use super::{Content, Item, Outline, Plan, outline::note_label};
 use crate::{
     Alignment, BlockId, BlockKind, CancellationToken, Composer, Diagnostic, Document, Error, Inline, Offset,
     ParagraphStyle, ParsedChapter, Result, Styles,
-    citations::csl::{Edition, Entry},
+    citations::csl::{Edition, Entry, Given},
     markup::{Block, Marks, Span, Text},
     style::dim,
     vdt::{Generated, GeneratedKind, LineRole, ReferenceKind, ReferenceTarget, Role},
@@ -201,7 +201,14 @@ pub(crate) fn entries(styles: &Styles, label: usize) -> Result<ParagraphStyle> {
 /// A last chapter without text gets a block where the works are listed: it
 /// opens a page of its own, and the list stands on it. A block of an earlier
 /// revision goes when the list has another place.
-pub(crate) fn place_works(doc: &Document, chapters: &mut [Arc<ParsedChapter>], settings: &serde_json::Value) {
+///
+/// Only the last chapter of `book` lists its works.
+pub(crate) fn place_works(
+    doc: &Document,
+    chapters: &mut [Arc<ParsedChapter>],
+    settings: &serde_json::Value,
+    book: Option<&Given>,
+) {
     let listed = |b: &Block| matches!(&b.kind, BlockKind::Directive(name) if name.as_ref() == "bibliography");
     let Some((last, before)) = chapters.split_last_mut() else { return };
     let ours = last.len() == 1 && last.block(0).is_some_and(|b| listed(b) && b.length == Offset::ZERO);
@@ -213,11 +220,16 @@ pub(crate) fn place_works(doc: &Document, chapters: &mut [Arc<ParsedChapter>], s
     let cites = |b: &Block| b.own_spans().any(|s| matches!(s.role, Inline::Citation(_)));
     let wanted = bib["auto"] != false
         && bib["scope"] != "chapter"
-        && !before.iter().flat_map(|c| c.blocks()).any(listed)
-        && (given(last)
-            || before.iter().any(|c| given(c) || c.blocks().any(cites))
-            || bib["includeUncited"] == true
-            || doc.resources().iter().any(cited_words));
+        && match book {
+            Some(book) => !book.placed && book.last && book.lists(bib["includeUncited"] == true),
+            None => {
+                !before.iter().flat_map(|c| c.blocks()).any(listed)
+                    && (given(last)
+                        || before.iter().any(|c| given(c) || c.blocks().any(cites))
+                        || bib["includeUncited"] == true
+                        || doc.resources().iter().any(cited_words))
+            }
+        };
     if wanted != ours {
         let block = Block::new(BlockKind::Directive("bibliography".into()), Offset::ZERO);
         let items = wanted.then(|| (Arc::new(block), Offset::ZERO));
@@ -233,7 +245,10 @@ impl Outline {
     pub(super) fn may_cite(&self, doc: &Document, chapters: &[Arc<ParsedChapter>]) -> bool {
         let given =
             |c: &Arc<ParsedChapter>| !c.front.metadata["nocite"].is_null() || !c.front.metadata["references"].is_null();
-        self.needs_citations || chapters.iter().any(given) || doc.resources().iter().any(cited_words)
+        self.needs_citations
+            || self.cited.as_ref().is_some_and(|book| book.last && !book.placed)
+            || chapters.iter().any(given)
+            || doc.resources().iter().any(cited_words)
     }
 
     pub(super) fn prepare_citations(
@@ -243,7 +258,9 @@ impl Outline {
         styles: &Styles,
         cancel: &CancellationToken,
     ) -> Result<()> {
-        if !self.may_cite(doc, chapters) {
+        // The names of the book are never divided, whoever cites them.
+        let named = self.cited.is_some() && styles.settings["citations"]["hyphenateNames"] == false;
+        if !named && !self.may_cite(doc, chapters) {
             return Ok(());
         }
         let edition = self.citations(doc, chapters, cancel)?.clone();
@@ -261,8 +278,11 @@ impl Outline {
         let warichu = data.notes() && cfg["notes"] == "warichu";
         let mut index = BTreeMap::<BlockId, Vec<usize>>::new();
         let mut output = Citations::default();
-        self.diagnostics.extend_from_slice(ctx.references().diagnostics());
+        self.diagnostics.extend_from_slice(ctx.issues());
         for (i, occurrence) in ctx.occurrences().iter().enumerate() {
+            if occurrence.block == BlockId::ELSEWHERE {
+                continue;
+            }
             index.entry(occurrence.block).or_default().push(i);
             let block = occurrence.block;
             for key in &ctx.clusters()[i].items {
@@ -417,7 +437,7 @@ impl Outline {
             let tail = if chapter_lists {
                 !active.listed && !active.here.is_empty()
             } else {
-                !ctx.placed() && chapter + 1 == chapters.len()
+                ctx.closes() && chapter + 1 == chapters.len()
             };
             if automatic
                 && tail

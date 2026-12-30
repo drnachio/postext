@@ -49,6 +49,16 @@ impl Snapshot {
     pub fn reference_target(&self, key: &str) -> Option<&ReferenceTarget> {
         find(&self.targets, key)
     }
+    /// The name of a destination in the longer book of this document, and what
+    /// the book says of it. A resource that the document numbers goes first.
+    pub(crate) fn given_name(&self, key: &str) -> Option<(&str, &crate::book_context::Named)> {
+        let book = self.document().context()?.outline.as_deref()?;
+        let own = self.targets.get(key.trim_start_matches('#'));
+        if own.is_some_and(|t| matches!(t.kind, ReferenceKind::Resource(_))) {
+            return None;
+        }
+        book.named(key).map(|(key, named)| (key.as_ref(), named))
+    }
     /// The registered name of a destination.
     pub(crate) fn reference_key(&self, key: &str) -> Option<&str> {
         find_entry(&self.targets, key).map(|(key, _)| key.as_ref())
@@ -206,7 +216,7 @@ impl ReferenceTarget {
         if style == "page" {
             return page_label();
         }
-        if self.kind == ReferenceKind::Anchor && !self.number.is_empty() {
+        if self.kind == ReferenceKind::Anchor && !self.number.is_empty() && !self.label.is_empty() {
             return match style {
                 "number" => self.number.to_string(),
                 "title" if !self.title.is_empty() => self.title.to_string(),

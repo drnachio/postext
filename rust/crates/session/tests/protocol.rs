@@ -1111,6 +1111,8 @@ mod columns;
 mod content;
 #[path = "protocol/divisions.rs"]
 mod divisions;
+#[path = "protocol/places.rs"]
+mod places;
 #[path = "protocol/predictions.rs"]
 mod predictions;
 #[path = "protocol/scores.rs"]

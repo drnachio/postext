@@ -56,7 +56,7 @@ fn chosen(
 ) -> Vec<Use> {
     let which = cfg["use"].as_str().unwrap_or("first");
     let scope = doc.config()["glossary"]["firstUse"]["scope"].as_str().unwrap_or("book");
-    let book = (which == "first" && scope == "book" && chapters.len() > 1)
+    let book = (which == "first" && scope == "book" && BookGlossary::applies(doc))
         .then(|| doc.glossary.get_or_init(|| BookGlossary::collect(doc)));
     let mut out = vec![];
     let mut count = vec![0; glossary.entries.len()];

@@ -208,9 +208,23 @@ impl Exercises {
         locale: &'a str,
         looks: Arc<Looks>,
     ) -> Sheet<'a> {
+        let mut sheet = self.unread(ex, style, chapter, styles, locale, looks);
+        sheet.read();
+        sheet
+    }
+    /// The same for what a style alone prints, whatever the exercise holds.
+    pub(crate) fn unread<'a>(
+        &'a self,
+        ex: &'a Exercise,
+        style: &str,
+        chapter: &'a ParsedChapter,
+        styles: &'a Styles,
+        locale: &'a str,
+        looks: Arc<Looks>,
+    ) -> Sheet<'a> {
         let start = chapter.block(ex.start.index).unwrap();
         let style = self.digital.style(Some(&style.to_owned()));
-        let mut sheet = Sheet {
+        Sheet {
             ex,
             chapter,
             set: self.settings(style, styles, locale, 0.),
@@ -225,9 +239,12 @@ impl Exercises {
             bank: ex.kind == Kind::Sort || start.attrs.get("bank").is_some_and(|v| v != "false"),
             example: start.attrs.get("example").is_some_and(|v| v != "false"),
             flat: false,
-        };
-        sheet.read();
-        sheet
+        }
+    }
+    /// Title of a list of solutions, for a style or for none.
+    pub(crate) fn heading(&self, style: Option<&String>, settings: &Value, locale: &str) -> String {
+        let style = style.map_or(&Value::Null, |id| self.digital.style(Some(id)));
+        titled(chosen(style, settings, "heading"), locale)
     }
     /// Where the solution of an exercise goes.
     pub(crate) fn placement<'a>(&'a self, ex: &Exercise, styles: &'a Styles) -> &'a str {
@@ -1347,8 +1364,7 @@ impl<'a> Sheet<'a> {
     }
     /// Title of a list of solutions.
     pub fn heading(&self) -> String {
-        let own = self.solution_setting("heading").as_str();
-        own.or_else(|| words(self.set.locale)["solutions"].as_str()).unwrap_or("Solutions").to_owned()
+        titled(self.solution_setting("heading"), self.set.locale)
     }
     /// Open the box that lists the solutions of several exercises.
     pub fn list(&self, out: &mut Vec<Part>, at: BlockId, title: &str) -> Part {
@@ -1357,9 +1373,16 @@ impl<'a> Sheet<'a> {
         self.open(out, at, self.solution_setting("box"), "solution-list", more)
     }
 
-    /// The lines of the exercise in the solutions of the whole book: its
+    /// The lines of an exercise in the solutions of the whole book: its
     /// number, its key and its worked solution as plain text.
-    pub fn summary(&self, at: BlockId, title: Option<&str>, ordinals: &mut usize, out: &mut Vec<Printed>) {
+    pub fn summary(
+        &self,
+        at: BlockId,
+        title: Option<&str>,
+        (number, key, solution): (&str, &String, &[String]),
+        ordinals: &mut usize,
+        out: &mut Vec<Printed>,
+    ) {
         let mut add = |line: Strip| {
             out.push(Printed {
                 id: at,
@@ -1376,12 +1399,12 @@ impl<'a> Sheet<'a> {
             line.say(title, 0, true);
             add(line);
         }
-        let worked = if self.solution_setting("layout") == "compact" { &[][..] } else { &self.ex.solution };
-        let lines = std::iter::once(&self.ex.key).chain(worked).filter(|s| !s.is_empty());
+        let worked = if self.solution_setting("layout") == "compact" { &[][..] } else { solution };
+        let lines = std::iter::once(key).chain(worked).filter(|s| !s.is_empty());
         for (i, text) in lines.enumerate() {
             let mut line = Strip::detached();
             if i == 0 {
-                line.say(&format!("{}{}", self.ex.number, self.suffix()), 0, self.number_bold());
+                line.say(&format!("{number}{}", self.suffix()), 0, self.number_bold());
             }
             line.tab(0);
             line.say(text, 0, false);
@@ -1503,6 +1526,9 @@ impl<'a> Sheet<'a> {
 fn chosen<'a>(style: &'a Value, config: &'a Value, name: &str) -> &'a Value {
     let own = &style["solutions"][name];
     if own.is_null() { &config["exercises"]["solutions"][name] } else { own }
+}
+fn titled(own: &Value, locale: &str) -> String {
+    own.as_str().or_else(|| words(locale)["solutions"].as_str()).unwrap_or("Solutions").to_owned()
 }
 fn next(ordinals: &mut usize) -> usize {
     *ordinals += 1;

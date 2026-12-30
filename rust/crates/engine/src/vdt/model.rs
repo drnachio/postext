@@ -721,6 +721,23 @@ pub struct ContentsEntry {
     pub continued: bool,
     /// Figure or table a row of a list of resources names.
     pub resource: Option<Arc<str>>,
+    /// Its place in a longer book that gives the rows of the list. The
+    /// target is then no block of this document.
+    pub book: Option<Arc<BookRow>>,
+}
+
+/// A row that a [BookContext](crate::BookContext) gives.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct BookRow {
+    /// Page of the longer book, counted from zero.
+    pub page: Option<usize>,
+    /// Colours of a part, by their name in the palette.
+    pub palette: std::collections::BTreeMap<Arc<str>, Arc<str>>,
+    /// Resource type of the list. Only a list of resources has one.
+    pub list: Option<Arc<str>>,
+    /// Place of a title or a part among those of the longer book.
+    pub(crate) head: Option<usize>,
 }
 
 /// Purpose of one paragraph synthesized from authored content.

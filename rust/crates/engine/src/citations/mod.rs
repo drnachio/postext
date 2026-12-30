@@ -173,7 +173,7 @@ pub fn keys(text: &str) -> impl Iterator<Item = &str> {
 pub struct References {
     items: Vec<Value>,
     index: BTreeMap<String, usize>,
-    nocite: Vec<String>,
+    pub(crate) nocite: Vec<String>,
     diagnostics: Vec<Diagnostic>,
 }
 impl References {
@@ -232,7 +232,7 @@ impl References {
         }
         Ok(result)
     }
-    fn add(&mut self, item: Value) {
+    pub(crate) fn add(&mut self, item: Value) {
         if let Some(key) = item["id"].as_str()
             && !self.index.contains_key(key)
         {

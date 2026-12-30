@@ -75,6 +75,8 @@ pub struct Numbering {
     headings: [u32; 6],
     counters: BTreeMap<String, Series>,
     targets: BTreeMap<String, Target>,
+    /// Those of the longer book that these chapters are a part of.
+    pub(crate) elsewhere: BTreeMap<String, Target>,
     equations: BTreeMap<BlockId, String>,
     statements: BTreeMap<BlockId, CountedStatement>,
     pub(crate) run_ins: BTreeMap<BlockId, BlockId>,
@@ -100,7 +102,16 @@ impl Numbering {
         }
         // The counters and the targets show in what they number.
         let Self {
-            headings: _, counters: _, targets: _, equations, statements, run_ins, end_marks, closing_rows, ..
+            headings: _,
+            counters: _,
+            targets: _,
+            elsewhere: _,
+            equations,
+            statements,
+            run_ins,
+            end_marks,
+            closing_rows,
+            ..
         } = self;
         same(equations, &other.equations, chapter)
             && same(statements, &other.statements, chapter)

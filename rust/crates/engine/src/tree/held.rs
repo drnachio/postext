@@ -5,7 +5,7 @@ use crate::tree::value::{Value, json};
 use crate::{
     Block, BlockId, BlockKind, Inline, Offset, Page, Result, Snapshot, SourceRange, Update,
     markup::Span,
-    vdt::{Fragment, GeneratedKind, LineRole, Object},
+    vdt::{Fragment, LineRole, Object},
 };
 use std::sync::Arc;
 
@@ -121,7 +121,10 @@ fn same_kinds(a: &Snapshot, b: &Snapshot) -> bool {
 /// Whether a link or a reference leads to another page than it did. It tells
 /// that page, although it can print nothing of it.
 fn leads_away(old: &Snapshot, now: &Snapshot) -> bool {
-    let page = |book: &Snapshot, key: &str| book.reference_location(key).map(|l| l.page);
+    let page = |book: &Snapshot, key: &str| match book.given_name(key) {
+        Some((_, named)) => named.place.page,
+        None => book.reference_location(key).map(|l| l.page),
+    };
     let keys = now.reference_targets().map(|(key, _)| key);
     let moved: Vec<&str> = keys.filter(|key| page(old, key) != page(now, key)).collect();
     if moved.is_empty() {
@@ -155,14 +158,19 @@ fn reads_other(old: &Snapshot, now: &Snapshot, f: &Fragment) -> bool {
         || other(old.line_text(f, LineRole::Body), now.line_text(f, LineRole::Body))
 }
 
-/// The page that a row of a list of contents leads to.
-fn listed(book: &Snapshot, f: &Fragment) -> Option<usize> {
-    let GeneratedKind::Contents(entry) = &f.generated.as_ref()?.kind else { return None };
+/// The page that a row of a list of contents leads to, and where its title
+/// is written in another chapter.
+fn listed(book: &Snapshot, f: &Fragment) -> Option<(usize, Option<i64>)> {
+    let entry = f.contents_entry()?;
+    if let Some(row) = &entry.book {
+        let source = row.head.and_then(|at| book.document().context()?.source(at));
+        return Some((row.page.unwrap_or(usize::MAX), source));
+    }
     let place = match entry.resource {
         Some(_) => book.contents_destination(f),
         None => book.locations(entry.destination.unwrap_or(entry.target)).first().copied(),
     };
-    place.map(|l| l.page)
+    place.map(|l| (l.page, None))
 }
 
 /// The edits kept between two readings. After more of them the reader has
@@ -194,6 +202,16 @@ impl HeldTree {
             }
         }
         self.last = update.snapshot.clone();
+    }
+
+    /// Take note of another place of the document in its book. `composed` tells
+    /// that its pages are others, so the reader has to take all of them.
+    pub fn replaced(&mut self, now: &Snapshot, composed: bool) {
+        if composed {
+            self.wide = true;
+            self.edits.clear();
+        }
+        self.last = now.clone();
     }
 
     /// [Snapshot::document_tree] of a later snapshot, where each page that
@@ -236,8 +254,7 @@ impl HeldTree {
         }
         // The rows of the contents count from the end of the front matter.
         let front = now.chapter(0).is_some_and(|c| c.front.body.utf16 > 0);
-        let counted =
-            |f: &Fragment| front && f.generated.as_ref().is_some_and(|g| matches!(g.kind, GeneratedKind::Contents(_)));
+        let counted = |f: &Fragment| front && f.contents_entry().is_some_and(|e| e.book.is_none());
         let alone = |page: &Arc<Page>| {
             let reached = |range: SourceRange| {
                 touched.iter().any(|t| range.start.utf8 <= t.end.utf8 && t.start.utf8 <= range.end.utf8)

@@ -1,6 +1,6 @@
 //! Position-aware edition input. A reference inside a footnote is ordered
 //! at its first call, even when the definition is at the end of the source.
-use super::{Cluster, Output, Processor, Result};
+use super::{Cluster, Given, Output, Processor, Result};
 use crate::{BlockId, BlockKind, CancellationToken, Inline, ParsedChapter, citations::References};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -26,10 +26,16 @@ pub struct Occurrence {
 /// Ordered citation inputs, available without composing or paginating a page.
 #[derive(Debug, Default)]
 pub struct Context {
-    data: References,
-    clusters: Vec<Cluster>,
+    data: Arc<References>,
+    clusters: Arc<[Cluster]>,
     addresses: Vec<Occurrence>,
     placed: bool,
+    /// The chapters are the last ones of their book.
+    pub(super) last: bool,
+    /// The chapter of every citation is known.
+    pub(super) divided: bool,
+    /// What is wrong in the works that these chapters write.
+    issues: Vec<crate::Diagnostic>,
 }
 impl Context {
     /// Extract references and put citations into reading order, in one edition.
@@ -51,7 +57,9 @@ impl Context {
         let mut anchored = BTreeSet::new();
         let chapters = chapters.into_iter().collect::<Vec<_>>();
         let data = References::from_chapters(chapters.iter().copied())?;
-        let mut out = Self { data, ..Self::default() };
+        let issues = data.diagnostics().to_vec();
+        let mut out = Self { data: data.into(), last: true, divided: true, issues, ..Self::default() };
+        let mut clusters = vec![];
         let mut note = 0;
         let mut section = 0;
         let mut occupied = false;
@@ -161,10 +169,67 @@ impl Context {
             entries.sort_by_key(|(_, cluster)| cluster.note_index);
             for (addr, cluster) in entries {
                 out.addresses.push(addr);
-                out.clusters.push(cluster);
+                clusters.push(cluster);
             }
         }
+        out.clusters = clusters.into();
         Ok(out)
+    }
+    /// The citations of a longer book that these chapters are a part of. Only
+    /// their own have an address.
+    pub(crate) fn of_book<'a>(
+        doc: &crate::Document,
+        chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+        book: &Given,
+    ) -> Result<Self> {
+        let own = Self::collect(Some(doc), chapters)?;
+        let away = |section| Occurrence {
+            block: BlockId::ELSEWHERE,
+            span: 0,
+            section,
+            raw: "".into(),
+            in_note: false,
+            caption: None,
+        };
+        let section = |i: usize| book.sections.as_ref().map_or(0, |all| all[i]);
+        let mut addresses: Vec<_> = (0..book.clusters.len()).map(|i| away(section(i))).collect();
+        let mut place = |index: Option<&usize>, at: Occurrence| {
+            // One that the book does not know yet prints as it is written.
+            if let Some(slot) = index.and_then(|&i| addresses.get_mut(i)) {
+                *slot = Occurrence { section: slot.section, ..at };
+            }
+        };
+        let (worded, mut text): (Vec<_>, Vec<_>) = own.addresses.into_iter().partition(|at| at.caption.is_some());
+        text.sort_by_key(|at| (at.block, at.span));
+        for (at, index) in text.into_iter().zip(book.local.iter().map(Some).chain(std::iter::repeat(None))) {
+            place(index, at);
+        }
+        let mut read = BTreeMap::<(String, &'static str), usize>::new();
+        for at in worded {
+            let Some((id, part)) = &at.caption else { continue };
+            let key = (id.to_string(), *part);
+            let index = read.entry(key.clone()).or_default();
+            place(book.captions.get(&key).and_then(|all| all.get(*index)), at);
+            *index += 1;
+        }
+        Ok(Self {
+            data: book.works.clone(),
+            clusters: book.clusters.clone(),
+            addresses,
+            placed: book.placed || own.placed,
+            last: book.last,
+            divided: book.sections.is_some(),
+            issues: own.issues,
+        })
+    }
+    /// What is wrong in the works that these chapters write.
+    pub(crate) fn issues(&self) -> &[crate::Diagnostic] {
+        &self.issues
+    }
+    /// Whether the list of the works goes after these chapters, when nothing
+    /// says where it goes.
+    pub(crate) fn closes(&self) -> bool {
+        self.last && !self.placed
     }
     /// The original works in source order, including uncited ones.
     pub fn references(&self) -> &References {

@@ -229,7 +229,7 @@ impl Writer<'_> {
             if whole {
                 let title = (chapter != Some(ex.start.chapter)).then(|| title(source, ex.start.index));
                 chapter = Some(ex.start.chapter);
-                sheet.summary(id, title.flatten(), &mut lines, &mut rows);
+                sheet.summary(id, title.flatten(), (&ex.number, &ex.key, &ex.solution), &mut lines, &mut rows);
             } else {
                 sheet.solution(&mut ctx, &mut lines, Some(id), &mut parts)?;
             }

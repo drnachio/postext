@@ -516,15 +516,25 @@ pub(in crate::layout) fn design_rows(
     total: usize,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Result<()> {
-    if plan.outline.parts.is_empty() || !page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0))
-    {
+    if !plan.outline.parted() || !page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0)) {
         return Ok(());
     }
     let authored = plan.doc.config()["toc"]["parts"]["design"]["elements"].as_array();
     for index in 0..page.fragments.len() {
         let f = &page.fragments[index];
         let Some(entry) = f.contents_entry().filter(|e| e.level == 0) else { continue };
-        let mut part = super::read(plan, entry.target, None)?;
+        let mut part = match &entry.book {
+            Some(row) => Arc::new(Part {
+                block: entry.target,
+                opening: None,
+                title: entry.title.clone(),
+                title_range: 0..0,
+                number: entry.number.clone(),
+                palette: row.palette.clone(),
+                style: None,
+            }),
+            None => super::read(plan, entry.target, None)?,
+        };
         if let Some(active) = page.part.as_ref() {
             for (key, color) in &active.palette {
                 Arc::make_mut(&mut part).palette.entry(key.clone()).or_insert_with(|| color.clone());

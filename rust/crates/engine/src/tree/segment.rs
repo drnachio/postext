@@ -966,6 +966,8 @@ fn spacious(c: char) -> bool {
 
 /// Links from the index to a page.
 const PAGE: &str = "#index-mark-";
+/// The same to a page of the longer book of the document.
+const BOOK_PAGE: &str = "#index-mark-page-";
 
 /// The links whose area ends inside a word, where their own words do.
 #[derive(Clone, Copy, PartialEq)]
@@ -1033,7 +1035,11 @@ fn owned(
     let to_page = |v: &Value| v.as_str().is_some_and(|l| l.starts_with(PAGE));
     if out.0.get("href").is_some_and(to_page) {
         out.0.shift_remove("href");
-        out.some("pageLink", span.hyperlink().and_then(|l| sheet.book.reference_location(&l[1..])).map(|l| l.page));
+        let page = |l: &str| match l.strip_prefix(BOOK_PAGE) {
+            Some(page) => page.parse().ok(),
+            None => sheet.book.reference_location(&l[1..]).map(|l| l.page),
+        };
+        out.some("pageLink", span.hyperlink().and_then(page));
     }
     let named = style.character(span);
     if let Some(words) = named.filter(|n| n.uppercase).and_then(|_| text.value.get(units(&text.value, range)?))
@@ -1174,6 +1180,9 @@ pub(super) fn look(
 
 fn named(out: &mut Record, book: &Snapshot, span: &Span) {
     match &span.role {
+        Inline::Reference(key) if let Some((key, named)) = book.given_name(key) => {
+            out.set("refResourceId", key).set("refAnchor", true).some("refPageIndex", named.place.page);
+        }
         Inline::Reference(key) => {
             let key = book.reference_key(key).unwrap_or(key);
             out.set("refResourceId", key);

@@ -320,6 +320,61 @@ A library reporting `closeDocument: true` can open one document after
 another. `session.closeDocument()` keeps the registered fonts. The
 `metadata` of `open` has the fields that the front matter leaves out.
 
+### A chapter of a longer book
+
+A host that lays out a book one chapter at a time opens each chapter as a
+project. The manifest has its `start`, and the file `book.json` has what
+the rest of the book gives to it. A library reporting `bookContext: true`
+reads this file from the staged files of a `project`. The name is reserved:
+the file is not a part of the project, and `bundle` leaves it out. A
+document opened without it takes all of this from its own chapters.
+
+```json
+{
+  "outline": [
+    {"kind": "heading", "level": 1, "title": "Bees", "number": "1", "numbered": true,
+     "listed": true, "anchorId": "bees", "headingSource": 0,
+     "pageIndex": 6, "pageLabel": "3", "pageFormat": "decimal"}
+  ],
+  "citations": {
+    "items": [{"id": "ada", "type": "book", "title": "On clocks"}],
+    "nocite": [], "issues": [],
+    "clusters": [{"items": [{"id": "ada"}], "mode": "parenthetical", "noteIndex": 1}],
+    "local": [0], "placed": false, "last": true
+  },
+  "glossary": {"entries": [{"id": "pdf", "term": "PDF"}], "used": ["pdf"]}
+}
+```
+
+Each member has the form that `postext` gives to a chapter, and a member that
+is absent is read from the document. Unknown fields are ignored.
+
+| Member | Type of `postext` | What it gives |
+| --- | --- | --- |
+| `outline` | `OutlineEntry[]`, all the chapters in order | The rows of `:::toc`, of lists of figures and of `:::index`, `:::solutions{scope=book}` and the names of references. An entry has `kind`: `heading`, `part`, `resource`, `anchor`, `indexMark` or `exercise`. `pageIndex` is the page of the book, from zero, and is absent when it is not known yet |
+| `citations` | `CitationContext` | The works and the citations of the whole book in their order. `local` and `captions` say which are of this document. The list of works goes after it when it is `last` and no chapter has placed it |
+| `glossary` | `GlossaryCarry` | The entries of the book, and in `used` those that an earlier chapter introduced. `marginFootnotes` is not read |
+
+The contents of a longer book point at pages that the document does not have.
+Those rows have a null `target` in `contents`, and `bookPage`. EPUB, Word and
+the other manuscript formats take the outline and the citations of the document
+itself, and the glossary of the book.
+
+`placeInBook` changes the start and the context of an open document, with a
+library reporting `placeInBook: true`. It takes the current `revision` and
+an optional `start` as the manifest has it, and its payload is a new
+`book.json`. An absent `start` or an empty payload removes the one before. The
+reply is a summary with `composed`. When nothing that the chapter prints is
+another, as after an edit that only moves the titles of other chapters
+in their text, `composed` is false and all the pages are the same. The revision
+is one more, or the same if the document already had that place. A failure
+leaves the document as it was. Ask for `treeChanges` after it as after an
+edit.
+
+```ts
+session.request({ op: 'placeInBook', revision, start }, new TextEncoder().encode(JSON.stringify(book)));
+```
+
 ### Requests
 
 All indexes start at zero. End positions are exclusive. A `position` contains
@@ -334,7 +389,7 @@ source geometry, including visual reordering.
 
 | Operation | Inputs and result |
 | --- | --- |
-| `capabilities` | Version, compiled formats, limits, font and profile features |
+| `capabilities` | Version, compiled formats, limits, font and profile features. `build` names the sources and the features that the library was compiled from, in 16 hexadecimal digits: two libraries with the same `build` lay out the same |
 | `font`, `bundledFonts` | Register a font payload and optional family, style, face index, axes and `unicodeRange`: files of one weight and slant that are split by a CSS range are one face, and a character takes the last file given that has it (capability `fontRanges`). Load bundled faces first if enabled |
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
@@ -363,6 +418,7 @@ source geometry, including visual reordering.
 | `offset`, `caret`, `carets`, `move` | Convert a position, get a caret with optional `affinity`, list a line's stops or navigate with `motion` and an optional goal |
 | `select`, `annotation` | Supply up to 4,096 `selections` with `anchor` and `focus`, or `chapter`, `block` and `annotation`. Use `fromPage` and `toPage` to restrict visible geometry |
 | `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. Select [positioned glyphs](#preview-positioned-glyphs) with `glyphs: true`. An edit returns a new summary, affected rectangles, removed pages and source changes |
+| `placeInBook` | With the matching capability, supply `revision`, an optional `start` and the payload of a `book.json` to put the document in [another place of its book](#a-chapter-of-a-longer-book). Returns a new summary with `composed` |
 | `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
 | `diagnostic` | Read one finding by zero-based `index`, optionally checking `revision`. Requires `wordDivisions` |
 | `caretAt` | Read a text insertion point at `page`, `x`, `y`, optionally checking `revision`. Requires `caretAt` |

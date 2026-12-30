@@ -257,6 +257,35 @@ pub struct Exercise {
     keys: Vec<String>,
     pub(crate) issues: Vec<(BlockId, Issue)>,
 }
+impl Exercise {
+    /// One that asks nothing, for what a style prints without any.
+    pub(crate) fn blank(start: BlockId) -> Self {
+        Self {
+            start,
+            end: start.index + 1,
+            id: 0,
+            ordinal: 0,
+            number: String::new(),
+            kind: Kind::Open,
+            style: String::new(),
+            slots: vec![],
+            key: String::new(),
+            solution: vec![],
+            hints: vec![],
+            anchor: None,
+            anchor_text: None,
+            title: None,
+            mark: None,
+            categories: vec![],
+            grids: vec![],
+            truth: Default::default(),
+            legacy_areas: vec![],
+            overlay: None,
+            keys: vec![],
+            issues: vec![],
+        }
+    }
+}
 /// What the author has to look at in an exercise.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Issue {

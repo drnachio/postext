@@ -227,10 +227,13 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
     ) -> Result<()> {
         let attr = |name: &str| line.and_then(|b| b.attrs.get(name)).map(String::as_str);
         let at = BlockId { chapter: self.chapter.number, index };
-        let whole = attr("scope") == Some("book");
+        let book = plan.outline.given.as_deref();
+        let whole = attr("scope") == Some("book") && book.is_none_or(|b| !b.solved.is_empty());
         let waiting = std::mem::take(&mut self.pending);
+        let first = waiting.first().map(|ex| &ex.style);
         let all: Vec<&'a Exercise> = if whole { plan.exercises.all().iter().collect() } else { waiting };
-        if all.is_empty() {
+        let book = book.filter(|_| whole);
+        if all.is_empty() && book.is_none() {
             return Ok(());
         }
         let general = plan.exercises.digital.style(None)["id"].as_str().unwrap_or("exercise");
@@ -238,8 +241,21 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
         let mut parts = vec![];
         let mut lines = vec![];
         let mut close = None;
+        if let Some(book) = book {
+            let looks = self.looks(story, general)?;
+            let blank = Exercise::blank(at);
+            let sheet = plan.exercises.unread(&blank, general, self.chapter, story.main, locale, looks);
+            let own = plan.exercises.heading(first, &story.main.settings, locale);
+            close = Some(sheet.list(&mut parts, at, attr("title").unwrap_or(&own)));
+            let mut chapter = None;
+            for ex in &book.solved {
+                let title = ex.chapter.as_deref().filter(|_| ex.chapter != chapter);
+                chapter.clone_from(&ex.chapter);
+                sheet.summary(at, title, (&ex.number, &ex.key, &ex.solution), &mut self.ordinals, &mut lines);
+            }
+        }
         let mut chapter = None;
-        for ex in &all {
+        for ex in all.iter().filter(|_| book.is_none()) {
             let source = &plan.chapters[ex.start.chapter];
             let style = if whole { general } else { &ex.style };
             let looks = self.looks(story, style)?;
@@ -251,7 +267,7 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             if whole {
                 let title = (chapter != Some(ex.start.chapter)).then(|| title(source, ex.start.index));
                 chapter = Some(ex.start.chapter);
-                sheet.summary(at, title.flatten(), &mut self.ordinals, &mut lines);
+                sheet.summary(at, title.flatten(), (&ex.number, &ex.key, &ex.solution), &mut self.ordinals, &mut lines);
             } else {
                 let mut press = Press { plan: story, worker, diagnostics, seen: &mut self.seen };
                 sheet.solution(&mut press, &mut self.ordinals, Some(at), &mut parts)?;

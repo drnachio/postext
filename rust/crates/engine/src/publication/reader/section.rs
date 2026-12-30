@@ -60,7 +60,9 @@ impl Reader<'_> {
     }
     /// Where a row of the contents finds the title of such a part.
     pub(super) fn part_link(&self, i: usize) -> Option<String> {
-        let target = self.book.items[i].read.first.contents_entry().filter(|e| e.level == 0)?.target;
+        let row = self.book.items[i].read.first.contents_entry();
+        // A part of the longer book has no place in this one.
+        let target = row.filter(|e| e.level == 0 && e.book.is_none())?.target;
         let key = format!("part-{}-{}", target.chapter + 1, target.index + 1);
         let all = || {
             let parts = (0..self.book.chapters.len()).flat_map(|c| self.part_titles(c).into_values().flatten());

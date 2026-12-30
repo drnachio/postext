@@ -609,7 +609,10 @@ fn compose_pages(
         chapters.push(chapter);
     }
     #[cfg(feature = "csl")]
-    cited::place_works(doc, &mut chapters, &session.styles.settings);
+    {
+        let book = doc.context().and_then(|c| c.cited());
+        cited::place_works(doc, &mut chapters, &session.styles.settings, book.as_deref());
+    }
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;
     let front = chapters.first().map_or(&serde_json::Value::Null, |c| &c.front.metadata);
     let previous = revision.as_ref().map(|r| r.previous);
@@ -667,7 +670,16 @@ fn compose_pages(
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
     let mut parts = None;
-    if scopes.uniform() && exercises.all().is_empty() && previous.is_some_and(|p| p.exercises.all().is_empty()) {
+    // In another place of its book, all of its pages can be others.
+    let stays = |old: &&Snapshot| {
+        let of = |d: &Document| d.context().map(Arc::as_ptr);
+        of(old.document()) == of(doc) && old.styles.start == session.styles.start
+    };
+    if previous.as_ref().is_some_and(stays)
+        && scopes.uniform()
+        && exercises.all().is_empty()
+        && previous.is_some_and(|p| p.exercises.all().is_empty())
+    {
         let plan = Plan {
             doc,
             chapters: &chapters,

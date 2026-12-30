@@ -1,7 +1,9 @@
 //! Decode the small control object. Source, fonts and files are the
 //! unmodified bytes after that object. Never interpret a host path.
 use super::{Host, Reply, VERSION, inspect, interaction, output};
-use postext_engine::{Chapter, Document, Error, FontDescriptor, Limits, OpenOptions, Result, Session};
+use postext_engine::{
+    BookContext, BookStart, Chapter, Document, Error, FontDescriptor, Limits, OpenOptions, Result, Session,
+};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -72,7 +74,12 @@ const FEATURES: &[&str] = &[
     "documentTree",
     "closeDocument",
     "treeChanges",
+    "bookContext",
+    "placeInBook",
 ];
+
+/// The staged file with what a longer book gives to the project.
+const BOOK: &str = "book.json";
 
 impl Host {
     fn font(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
@@ -161,7 +168,12 @@ impl Host {
         }
         let document = match kind {
             "bundle" => options.open(data.into())?,
-            "project" if data.is_empty() => options.from_provider(Arc::new(self.files.clone()))?,
+            "project" if data.is_empty() => {
+                let mut files = self.files.clone();
+                let context = files.remove(BOOK).map(|bytes| BookContext::read(&bytes)).transpose()?;
+                let document = options.from_provider(Arc::new(files))?;
+                if context.is_some() { document.with_context(context) } else { document }
+            }
             "markdown" => Document::book(
                 command["name"].as_str().unwrap_or("Untitled"),
                 options.locale.as_deref().unwrap_or("en"),
@@ -232,7 +244,7 @@ impl Host {
         if op == "openCompact" {
             return self.archive.open(payload);
         }
-        if !payload.is_empty() && !matches!(op, "font" | "file" | "open" | "edit" | "preview") {
+        if !payload.is_empty() && !matches!(op, "font" | "file" | "open" | "edit" | "preview" | "placeInBook") {
             return Err(bad("unexpected binary data"));
         }
         if matches!(
@@ -265,7 +277,7 @@ impl Host {
             return Ok(unknown_keys(&postext_engine::config::unknown_keys(config)));
         }
         if op == "capabilities" {
-            let mut all = json!({"version":VERSION,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
+            let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
                 "formats":output::formats(),"manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER});
@@ -318,6 +330,26 @@ impl Host {
                     self.companions.clear();
                     self.export_diagnostics.clear()
                 }
+                Ok(Reply::json(reply))
+            }
+            "placeInBook" => {
+                if command.get("revision").is_none() {
+                    return Err(bad("revision"));
+                }
+                let start = match &command["start"] {
+                    Value::Null => None,
+                    v if v.is_object() => BookStart::read(v),
+                    _ => return Err(bad("start")),
+                };
+                let context = if payload.is_empty() { None } else { Some(BookContext::read(payload)?) };
+                let (view, composed) = session.place_in_book(start.as_ref(), context)?;
+                if let Some(held) = &mut self.held {
+                    held.replaced(&view, composed);
+                }
+                self.companions.clear();
+                self.export_diagnostics.clear();
+                let mut reply = inspect::summary(&view);
+                reply["composed"] = composed.into();
                 Ok(Reply::json(reply))
             }
             "source" => {

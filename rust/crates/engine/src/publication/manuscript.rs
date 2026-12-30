@@ -42,7 +42,7 @@ impl Document {
             job.send(Stage::Parse, c + 1, Some(count))?;
         }
         let styles = self.resolved_styles()?;
-        crate::layout::place_works(self, &mut chapters, &styles.settings);
+        crate::layout::place_works(self, &mut chapters, &styles.settings, None);
         let outline = Outline::build(self, &chapters, styles.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(Manuscript { document: self, chapters, outline, fonts: None, exercises: None, sketch: false })

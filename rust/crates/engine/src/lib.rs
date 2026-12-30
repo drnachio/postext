@@ -6,6 +6,7 @@
 #![cfg_attr(not(feature = "publication"), allow(dead_code, unused_imports))]
 
 mod article;
+mod book_context;
 pub mod citations;
 mod utf16;
 pub use postext_parse::code;
@@ -49,6 +50,7 @@ mod tree;
 pub mod vdt;
 mod xml;
 
+pub use book_context::BookContext;
 pub use engraving::{EngravedSystem, Engraving, ScoreRequest};
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontFallback, FontId, FontLibrary, FontMatching, FontMetrics};

@@ -1,7 +1,7 @@
 //! The rows of an index: each entry a paragraph of its own, under the head
 //! of its group and the terms that only stand above a subentry.
 use super::{
-    Folios,
+    Folios, Mark,
     entries::{Entry, Index},
     levels,
     pages::locators,
@@ -9,7 +9,7 @@ use super::{
 use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, Color, Composer, Document, Error, Line, Paragraph, ParagraphStyle, Parser, Result, Styles,
-    layout::{Content, Item, Outline, Plan, contents},
+    layout::{Content, Item, Plan, contents},
     markup::{Marks, Runs, Text},
     style::{Rows, dim, pixels},
     vdt::{Generated, GeneratedKind, IndexEntry, IndexTerm, LineRole, Role},
@@ -89,13 +89,12 @@ impl Format {
 
 impl Index {
     /// The term, its pages and where else to look.
-    fn text(&self, doc: &Document, outline: &Outline, places: &Folios, e: &Entry) -> (Text, bool) {
+    fn text(&self, doc: &Document, (marks, places): (&[Mark], &Folios), e: &Entry) -> (Text, bool) {
         let cfg = &doc.config()["index"];
         let plain = Marks::default();
         let words = &self.words;
         let mut runs = Runs::default();
         runs.extend(&Parser::term(&e.term, doc.config()));
-        let marks = &outline.marks;
         let list = locators(&e.uses, places, cfg["mergeRanges"] != false);
         let main =
             Marks { bold: cfg["main"]["bold"] != false, italic: cfg["main"]["italic"] == true, ..Marks::default() };
@@ -127,12 +126,12 @@ impl Index {
 
     /// The entries without their pages, for a format that counts its own.
     #[cfg(feature = "publication")]
-    pub(in crate::layout) fn rows(&self, doc: &Document, outline: &Outline) -> Vec<IndexRow> {
+    pub(in crate::layout) fn rows(&self, doc: &Document, outline: &crate::layout::Outline) -> Vec<IndexRow> {
         let row = |e: &Entry| IndexRow {
             level: e.level,
             opens: e.opens,
             head: e.head.clone(),
-            text: self.text(doc, outline, &[], e).0,
+            text: self.text(doc, (&outline.marks, &[]), e).0,
         };
         self.entries.iter().map(row).collect()
     }
@@ -153,6 +152,7 @@ impl Index {
         at: &ParagraphStyle,
     ) -> Result<usize> {
         let format = Format::new(&plan.doc.config()["index"], plan.main, at)?;
+        let marks = plan.outline.located(plan.places);
         let mut terms: Vec<(usize, Text)> = vec![];
         let mut opening = None;
         let mut count = 0;
@@ -160,7 +160,7 @@ impl Index {
             if e.level == 0 {
                 opening = Some((e.head.clone(), e.opens && e.group > 0));
             }
-            let (text, printed) = self.text(plan.doc, plan.outline, &plan.places.marks, e);
+            let (text, printed) = self.text(plan.doc, marks, e);
             terms.push((e.level, text));
             // A term without a page is set with the first one under it.
             if !printed && self.entries.get(i + 1).is_some_and(|next| next.level > e.level) {

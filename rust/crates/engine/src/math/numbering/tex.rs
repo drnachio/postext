@@ -151,6 +151,7 @@ impl Numbering {
             let key = after[..n].trim();
             let text = self
                 .get(key)
+                .or_else(|| self.elsewhere.get(key))
                 .map_or(if eq { "(?)" } else { "?" }, |t| if eq { t.label.as_str() } else { t.number.as_str() });
             out += &tex[end..i];
             out += "\\text{";
