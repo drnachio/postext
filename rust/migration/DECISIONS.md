@@ -14175,3 +14175,23 @@ Validate the resulting frame normally. Invalid page defaults, unreadable
 dimensions and impossible column or gutter settings remain errors.
 Test both axes, restoration on a larger page, errors and the actual
 design and book combinations in the Sandbox (#2451).
+
+## 509. Preserve the cut above a spanning box during final column balancing
+
+A column can make room between blocks to reach a cut that already fits
+its lines. Counting that space again when balancing the closing band
+can add another grid line above the next full-width box and move text
+back from the second column. In the reduced example in `span_cuts.rs`
+the gap is worth 24 px and moves one line.
+
+Carry the accepted depth of each band that ends at a spanning box into
+the closing search. Identify the start by item, piece and visit, even
+if it has moved to a different page. Reject a depth that no longer
+fits. The search for each new closing band still has its own budget.
+
+Keep the per-band retry in Rust. In the Spanish `senales` paged HTML
+fixture, the third spanning box needs two lines above it to respect
+widows. The global pass limit in 1.149.1 discards the one-line attempt
+before it can grow. In a disposable copy, changing only
+`MAX_BAND_PASSES` from four to five recovers the two-line cut and
+the five-page result (#2807). Keep the original six-page recording.

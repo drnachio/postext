@@ -276,33 +276,37 @@ impl Flow {
             live: self.live.mark(seats),
             out: out.mark(key.0),
         }));
-        if let Some(caps) = &plan.levers.caps {
+        let opens = self.cutting.opens();
+        let given = if let Some(caps) = &plan.levers.caps {
             // A balancing round keeps the cuts of the layout it improves.
             self.cutting.settled = true;
-            let opens = self.cutting.opens();
             let own = |cut: &&Cut| !cut.after_layout && cut.opens.is_some() && cut.opens == opens;
             // The text can open the band of another page now.
             let given = caps.get(&key).filter(|c| c.after_layout || c.opens.is_none() || own(c));
-            let base = self.cutting.start.as_ref().map_or(f64::INFINITY, |s| s.base);
-            let given = given.or_else(|| caps.values().find(own)).filter(|c| c.after_layout || c.depth <= base + 0.5);
-            if let Some(&cut) = given {
-                self.cutting.cut = (!cut.after_layout).then_some(cut.depth);
-                self.cutting.search = Some(Search {
-                    from: cut.depth,
-                    pitch: 0.,
-                    lines: 0,
-                    left: 0,
-                    lowered: false,
-                    floor: f64::INFINITY,
-                    natural: cut.natural,
-                    homes: vec![],
-                    span: false,
-                    held: None,
-                    sure: true,
-                    given: Some(cut),
-                    exit: cut.exit,
-                });
-            }
+            given.or_else(|| caps.values().find(own))
+        } else {
+            // The final search can start this band on a different page.
+            opens.and_then(|start| plan.levers.spans.get(&start))
+        };
+        let base = self.cutting.start.as_ref().map_or(f64::INFINITY, |s| s.base);
+        if let Some(&cut) = given.filter(|c| c.after_layout || c.depth <= base + 0.5) {
+            self.cutting.settled = true;
+            self.cutting.cut = (!cut.after_layout).then_some(cut.depth);
+            self.cutting.search = Some(Search {
+                from: cut.depth,
+                pitch: 0.,
+                lines: 0,
+                left: 0,
+                lowered: false,
+                floor: f64::INFINITY,
+                natural: cut.natural,
+                homes: vec![],
+                span: false,
+                held: None,
+                sure: true,
+                given: Some(cut),
+                exit: cut.exit,
+            });
         }
     }
 

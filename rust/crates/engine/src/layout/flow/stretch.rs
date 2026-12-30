@@ -40,6 +40,8 @@ pub(super) struct Levers {
     longer: BTreeMap<usize, f64>,
     /// Cuts to reuse. Without them each closing band looks for its own.
     pub caps: Option<BTreeMap<(usize, usize), Cut>>,
+    /// The accepted cut above each full-width box, keyed by what opens its band.
+    pub spans: BTreeMap<super::cuts::Opens, Cut>,
     /// The first cut of each closing band of a chapter, by the item after it.
     pub asked: BTreeMap<usize, super::cuts::Asked>,
     /// Leave the bands that end a section uncut.
@@ -59,6 +61,7 @@ impl Levers {
             formulas: BTreeSet::new(),
             longer: BTreeMap::new(),
             caps: None,
+            spans: BTreeMap::new(),
             asked: BTreeMap::new(),
             open: false,
             pads: BTreeMap::new(),
@@ -356,6 +359,10 @@ impl Driver<'_, '_, '_, '_, '_> {
         }
         self.levers.open = false;
         self.levers.caps = None;
+        // Search again for closing cuts only. A gap just stretched to fill
+        // a column would count as extra text above the next wide box.
+        self.levers.spans =
+            placed.caps.values().filter(|cut| cut.for_box).filter_map(|cut| Some((cut.opens?, *cut))).collect();
         self.kept.forget();
         let idle = self.applied.lines.is_empty() && self.applied.loose.is_empty();
         match given.filter(|_| idle && !self.stale) {

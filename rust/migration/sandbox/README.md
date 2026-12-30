@@ -111,6 +111,21 @@ that document to 1.x.
 
 ## Where it stands
 
+### Closing columns above wide boxes (30 December 2026, #2807)
+
+With the change after `3ab01e5633`, all 67 installed-package edit checks passed.
+Of 3,765 native builds, 1,882 matched exactly, 1,567 had only listed differences
+and 316 had other differences. Two moved into the listed group and none regressed.
+The same page count was found in 3,763 builds, lines in 3,673, appearance in 3,605,
+tree in 3,463, warnings in 3,647, configuration in 3,765 and blocks in 3,731.
+
+Both differences in page count are the same Spanish `senales` band (decision 509).
+For `9/html-paged` the 134 flow lines occur in the same order on five pages
+instead of six. In `book/html-paged` the 1,656 flow lines on 53 pages have just
+three text changes from the 54-page reference. The contents correctly move the
+three subsequent destinations from 46, 51 and 53 to 45, 50 and 52. The counts
+of flow blocks (39 and 453) and floats (one and nine) are unchanged.
+
 ### Installed packages on 2026-12-30
 
 The follow-up to `8a9ecf8ac6` passed 2,960 Sandbox tests with the installed engine. Running the
