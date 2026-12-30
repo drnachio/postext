@@ -554,6 +554,7 @@ pub(super) fn set(
     let kunten = super::ruby::Marks::measured(marks, input, p);
     let labels = labels::prepare(input, &mut spans, &params.composition);
     let mut divisions = division::Divisions::default();
+    let latin_cells = !vertical && p.script_context && !p.text.host_shaping && !p.rtl;
     let count = loop {
         let n = cjk.compose_with_labels(
             &mut worker.registry,
@@ -574,6 +575,7 @@ pub(super) fn set(
                 notes: &input.notes,
                 note_min: p.annotations.as_ref().map_or(2, |a| a.least),
                 kunten: &kunten,
+                latin_cells,
             },
             &labels.edges,
         );
@@ -634,13 +636,15 @@ pub(super) fn set(
                 .map_or(slot, |s| usize::from(s.font_slot));
             let mut piece = Piece::new(at..end, slot, 0, flags & CJK_SEG_FLAG_IS_SPACE != 0, f[0]);
             piece.combined = flags & CJK_SEG_FLAG_TCY != 0;
-            // Each isolated numeric segment is an eight-bit shaping
+            // Each isolated Latin-1 segment is an eight-bit shaping
             // request even when its neighbours stand in Han cells.
-            if p.script_context
+            let latin = latin_cells && input.units[at..end].iter().all(|&u| u <= 0xff);
+            let digits = vertical
+                && p.script_context
                 && !p.text.host_shaping
                 && !p.rtl
-                && input.units[at..end].iter().all(|u| (0x30..=0x39).contains(u))
-            {
+                && input.units[at..end].iter().all(|u| (0x30..=0x39).contains(u));
+            if latin || digits {
                 piece.context_script = u32::from_be_bytes(*b"Latn");
             }
             if vertical {

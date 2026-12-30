@@ -66,12 +66,6 @@ pub(super) fn set(
     // breaks of Unicode, also where no line of the paragraph can end.
     let plain =
         if p.optimal { super::unstyled(ctx.text, p) } else { p.stacks.is_none() && super::plain_greedy(ctx.text, p) };
-    let mut parts = if p.text.host_shaping && plain { super::dash::parts(&input.units, &input.breaks) } else { vec![] };
-    if !input.halves.is_empty() {
-        parts.extend(&input.halves);
-        parts.sort_unstable();
-        parts.dedup();
-    }
     // Its lines give way by a hair.
     let ease = if p.text.host_shaping && plain && !p.optimal { super::fit::EPSILON } else { 0. };
     let mut sizes = std::borrow::Cow::from(&widths.sizes[..]);
@@ -156,6 +150,22 @@ pub(super) fn set(
     let isolates = super::direction::isolates(ctx);
     let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
     let stacks = p.stacks.map(|stacks| super::stacks::Paragraph { stacks, input });
+    // Script-sensitive words take the formatted path, even without marks.
+    let mut parts = if p.text.host_shaping && plain && !contextual {
+        super::dash::parts(&input.units, &input.breaks, ragged && p.optimal)
+    } else {
+        vec![]
+    };
+    // Greedy tokens have no internal segments. Use the plain Unicode
+    // walker where it must expose both sides of a closed dash.
+    if !p.optimal && parts.iter().any(|&at| super::dash::protected(&input.units, at as usize)) {
+        return Ok(None);
+    }
+    if !input.halves.is_empty() {
+        parts.extend(&input.halves);
+        parts.sort_unstable();
+        parts.dedup();
+    }
     let mut points = std::borrow::Cow::from(&input.breaks);
     if !parts.is_empty() {
         let points = points.to_mut();

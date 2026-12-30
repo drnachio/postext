@@ -255,6 +255,21 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         }
         unit += g.utf16_len();
     }
+    // A word's file boundaries do not reset its script. A leading
+    // guillemet may live in the Latin slice of an Arabic font.
+    if result.len() > 1
+        && worker.fonts.sliced()
+        && !text.contains(char::is_whitespace)
+        && let Some(mut before) = result.iter().map(|p| p.script).find(|s| *s != 0)
+    {
+        for part in &mut result {
+            if part.script == 0 {
+                part.script = before;
+            } else {
+                before = part.script;
+            }
+        }
+    }
     result
 }
 

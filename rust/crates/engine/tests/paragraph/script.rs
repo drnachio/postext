@@ -243,3 +243,48 @@ fn optimal_breaks_keep_the_context_of_an_unbroken_box_and_remeasure_a_real_tail(
     }
     Ok(())
 }
+
+fn line_width(faces: FontLibrary, locale: &str, word: &str) -> Result<f64> {
+    let mut composer = Composer::new(faces);
+    let s = Styles::resolve(
+        &json!({"bodyText":{
+            "fontFamily":"Book","textAlign":"left","fontSize":{"unit":"px","value":20},
+            "firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false}
+        }}),
+        locale,
+    )?;
+    let paragraph = composer.plain(word, &s.body, 660.)?;
+    assert_eq!(paragraph.lines.len(), 1);
+    let line = &paragraph.lines[0];
+    Ok(line.natural)
+}
+
+#[test]
+fn punctuation_in_a_sliced_arabic_word_keeps_the_script_of_its_letters() -> Result<()> {
+    use postext_engine::FontDescriptor;
+    const LATIN: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/fontsource/markazi-text-latin.ttf");
+    const ARABIC: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/fontsource/markazi-text-arabic.ttf");
+    let mut fonts = FontLibrary::new();
+    fonts.register("Book", LATIN)?;
+    fonts.register(FontDescriptor::new("Book").unicode_range("U+0600-08FF"), ARABIC)?;
+    let text = "«أنا";
+    let ar = line_width(fonts.clone(), "ar", text)?;
+    let fa = line_width(fonts, "fa", text)?;
+    assert!((ar - 18.7890625).abs() < 1e-8, "Arabic {ar}");
+    assert!((fa - 20.869140625).abs() < 1e-8, "Persian {fa}");
+    Ok(())
+}
+
+#[test]
+fn an_isolated_latin_quote_between_ideographs_takes_the_latin_advance() -> Result<()> {
+    const HAN: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf");
+    let mut fonts = FontLibrary::new();
+    fonts.register("Book", HAN)?;
+    let text = "月\"好\"一";
+    let width = line_width(fonts, "zh-Hans", text)?;
+    assert!((width - (60. + 2. * 7.84)).abs() < 1e-8, "quoted Han {width}");
+    Ok(())
+}

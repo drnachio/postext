@@ -1,4 +1,5 @@
 import { layoutFaces } from './layoutFaces.js';
+import { packagedLayoutId } from 'postext/worker';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -161,7 +162,9 @@ describe('a Chinese document, measured and printed in Chinese (#764)', () => {
   it('the layout measures in the document\u2019s language: the Chinese digits, quotes and dash of the face', () => {
     languagesSet.clear();
     const widths = widthsOf(firstLine(buildDocument({ markdown: NOTE }, config('zh-Hans', 'Song'))));
-    expect([...languagesSet]).toContain('zh-Hans');
+    // The installed engine shapes from files without changing a host context.
+    if (packagedLayoutId) expect([...languagesSet]).toEqual([]);
+    else expect([...languagesSet]).toContain('zh-Hans');
     // Chrome's widths, in Chinese: 2026 is 223.1 px at 100 px (220 in
     // English), "n" 39.2 + 66.1 + 39.2 (37.6 for each quote in English,
     // kerned against the letter), 10.1006/ 385 (397.9), 2001 beside a

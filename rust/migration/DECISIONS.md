@@ -14100,3 +14100,26 @@ Exercise the compact stack, long cascades, the session open protocol,
 the no-file proof and the PDF's visible positions and embedded faces.
 Keep multiple styles in one grapheme in the exchange tree. The base
 and a styled vowel sign share a shaped cluster and one advance (#2448).
+
+## 506. Resolve the script of punctuation before dividing a font into files
+
+An Arabic quotation can begin with a guillemet from a Latin subset.
+Use the word's script before selecting glyphs from the individual files.
+Apply the same rule to the cached measurement and to the final run.
+Keep the legacy staged run convention for callers using its wire format.
+
+Measure isolated Latin-1 cells inside horizontal CJK text with the
+script of a standalone Latin run. Include that choice in the width cache
+so that measuring the same character with a different context stays
+independent. Keep a closed dash with its prefix in optimal ragged text
+and allow the script-aware breaker to measure the formatted word. In
+plain justified and greedy text keep the measurement seams on both sides
+of the mark, independently of whether a line can end there. This affects
+kerning as well as the segments in the exchange tree.
+
+Check Arabic and Persian widths with the same subset files, a quotation
+between ideographs and a dated reference in Chinese. Exercise both the
+requested size and a browser's cut size at the PDF writer. When the
+composer runs without Canvas, create the latter input by measuring at
+the cut size and giving the writer the original CSS request. Keep the
+word, glyph and placement assertions for both engines (#2444, #2448).

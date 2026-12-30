@@ -59,7 +59,9 @@ pub(super) fn host_numeric(text: &[u16], at: usize) -> bool {
 
 /// The breaks of Unicode inside the words of `text` that are not in `breaks`.
 /// 1.x asks for them only next to a character that is not of Latin-1.
-pub(super) fn parts(text: &[u16], breaks: &[Opportunity]) -> Vec<u32> {
+/// Optimal ragged text keeps a closed dash with its prefix. Justified
+/// and greedy text measure the two sides even when no line ends there.
+pub(super) fn parts(text: &[u16], breaks: &[Opportunity], keep_prefix: bool) -> Vec<u32> {
     if text.iter().all(|&u| u < 0x100) {
         return vec![];
     }
@@ -71,7 +73,10 @@ pub(super) fn parts(text: &[u16], breaks: &[Opportunity]) -> Vec<u32> {
         bytes = to;
         let inside =
             at < text.len() && !is_breaking_space_u16(text[at - 1]) && (text[at - 1] > 0xff || text[at] > 0xff);
-        if inside && breaks.binary_search_by_key(&(at as u32), |b| b.at).is_err() {
+        if inside
+            && !(keep_prefix && protected(text, at))
+            && breaks.binary_search_by_key(&(at as u32), |b| b.at).is_err()
+        {
             parts.push(at as u32);
         }
     }

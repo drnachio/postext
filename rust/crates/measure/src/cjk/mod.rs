@@ -86,6 +86,9 @@ pub struct Prepared<'a> {
     pub note_min: usize,
     /// Kanbun marks, in text order.
     pub kunten: &'a [kunten::Kunten],
+    /// Select the Latin script for standalone Latin-1 punctuation and
+    /// digits in horizontal text, as for an isolated eight-bit string.
+    pub latin_cells: bool,
 }
 
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.

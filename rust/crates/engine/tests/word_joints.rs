@@ -471,3 +471,44 @@ fn a_repeated_hyphen_belongs_to_the_link_of_the_continued_word() {
     }
     assert!(seen > 0);
 }
+
+#[test]
+fn the_optimal_ragged_measurement_keeps_a_closed_dash_with_its_prefix() {
+    let mut e = Engine::new();
+    let song: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf");
+    e.register_font("Song", song).unwrap();
+    let mut config = cfg(660);
+    config["bodyText"] = json!({"fontFamily":"Song","textAlign":"left","fontSize":{"unit":"px","value":20},
+        "lineHeight":{"unit":"px","value":36},"firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false},
+        "shapingLanguage":"host"});
+    let doc =
+        Document::book("Numbers", "zh-Hans", vec![Chapter::new("one.md", "", "a—2001 n")], config.clone()).unwrap();
+    let v = e.compose(&doc).unwrap();
+    let line = &v.document_tree()["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+    assert_eq!(line["segments"][0]["text"], "a—");
+    assert_eq!(line["segments"][1]["text"], "2001");
+    assert!((line["segments"][0]["width"].as_f64().unwrap() - 28.78).abs() < 1e-8);
+
+    config["bodyText"]["textAlign"] = json!("justify");
+    let doc = Document::book("Numbers", "en", vec![Chapter::new("one.md", "", "a—2001 n")], config.clone()).unwrap();
+    let v = e.compose(&doc).unwrap();
+    let line = &v.document_tree()["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+    assert_eq!(line["segments"][0]["text"], "a—");
+    assert_eq!(line["segments"][1]["text"], "2001");
+
+    // This face does not adapt the figures to their neighbours.
+    let e = engine();
+    config["bodyText"]["fontFamily"] = json!("EB Garamond");
+    for (align, optimal) in [("justify", true), ("left", false), ("justify", false)] {
+        config["bodyText"]["textAlign"] = json!(align);
+        config["bodyText"]["optimalLineBreaking"] = json!(optimal);
+        let doc =
+            Document::book("Numbers", "en", vec![Chapter::new("one.md", "", "a—2001 n")], config.clone()).unwrap();
+        let v = e.compose(&doc).unwrap();
+        let line = &v.document_tree()["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+        assert_eq!(line["segments"][0]["text"], "a", "{align} {optimal}");
+        assert_eq!(line["segments"][1]["text"], "—");
+        assert_eq!(line["segments"][2]["text"], "2001");
+    }
+}

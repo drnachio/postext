@@ -576,7 +576,7 @@ pub(super) fn build_with_objects(
                 (stats.width + tw, stats.cell_start, stats.cell_end)
             } else {
                 let adv = if slice.len() == 1 {
-                    match word_cache.measure_single_bmp(reg, font, slice[0]) {
+                    match word_cache.measure_cell(reg, font, slice[0], prepared.latin_cells) {
                         Some(a) => a,
                         None => return false,
                     }

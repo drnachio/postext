@@ -1,4 +1,5 @@
 import { layoutFaces } from './layoutFaces.js';
+import { packagedLayoutId } from 'postext/worker';
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -234,9 +235,13 @@ const fromStart = { textAlign: 'left' } as const;
 describe('an Arabic paragraph with quotations, brackets and full stops (#764)', () => {
   it('Markazi Text: the layout measures the guillemets and the stops of Arabic text in Arabic', () => {
     measured.clear();
-    const widths = widthsOf(buildDocument({ markdown: ARABIC }, config('ar', 'Markazi Text', fromStart)));
+    const ar = buildDocument({ markdown: ARABIC }, config('ar', 'Markazi Text', fromStart));
+    const widths = widthsOf(ar);
     // Each word as a right-to-left run, as it is painted.
-    expect([...measured]).toContain('rtl \u00AB\u0623\u0646\u0627');
+    if (packagedLayoutId) {
+      expect([...measured]).toEqual([]);
+      expect(firstBlock(ar).lines[0]!.segments!.find(s => s.text === '«أنا')?.rtl).toBe(true);
+    } else expect([...measured]).toContain('rtl \u00AB\u0623\u0646\u0627');
     // Chrome's widths of these words in Arabic.
     expect(widths).toMatchObject({ '\u00AB\u0623\u0646\u0627': 939.5, '\u062E\u0627\u0644\u0629.\u00BB': 1892.1, '\u0643\u062A\u0627\u0628.': 1708 });
     // In Persian the face has no forms of its own, and the word is still
@@ -244,8 +249,12 @@ describe('an Arabic paragraph with quotations, brackets and full stops (#764)', 
     // stop is kerned to the guillemet there (0.582 em; 0.587 when the two
     // were measured as a left-to-right run of their own, up to 1.29.2).
     measured.clear();
-    const persian = widthsOf(buildDocument({ markdown: ARABIC }, config('fa', 'Markazi Text', fromStart)));
-    expect([...measured]).toContain('rtl \u00AB\u0623\u0646\u0627');
+    const fa = buildDocument({ markdown: ARABIC }, config('fa', 'Markazi Text', fromStart));
+    const persian = widthsOf(fa);
+    if (packagedLayoutId) {
+      expect([...measured]).toEqual([]);
+      expect(firstBlock(fa).lines[0]!.segments!.find(s => s.text === '«أنا')?.rtl).toBe(true);
+    } else expect([...measured]).toContain('rtl \u00AB\u0623\u0646\u0627');
     expect([...measured]).not.toContain('ltr \u00AB\u0623\u0646\u0627');
     expect(persian).toMatchObject({ '\u00AB\u0623\u0646\u0627': 1043.5, '\u062E\u0627\u0644\u0629.\u00BB': 1988.3, '\u0643\u062A\u0627\u0628.': 1714.8 });
   });
@@ -439,8 +448,21 @@ describe('the size a browser sets a face at (#770)', () => {
   const SIZE_PX = 11.4583;
   const UNIT = SIZE_PX / 1000;
   const laidOut = (markdown: string, fontFamily: string, bodyText: Partial<PostextConfig['bodyText']> = {}, width = PAGE): VDTDocument => {
-    const base = config('ca', fontFamily, { fontSize: pt(SIZE_PX), lineHeight: pt(20), ...bodyText });
-    return buildDocument({ markdown }, { ...base, page: { ...base.page, width: pt(width) } });
+    // A browser VDT carries the requested CSS size with the advances of the
+    // cut size. The native engine has no Canvas. Exercise the same writer
+    // input by composing at the cut size and restoring the CSS request.
+    const cut = packagedLayoutId && CUT_SIZES.test(fontFamily);
+    const size = cut ? browserSizePx(SIZE_PX) : SIZE_PX;
+    const base = config('ca', fontFamily, { fontSize: pt(size), lineHeight: pt(20), ...bodyText });
+    const doc = buildDocument({ markdown }, { ...base, page: { ...base.page, width: pt(width) } });
+    if (cut) {
+      const block = firstBlock(doc);
+      for (const key of ['fontString', 'boldFontString', 'italicFontString', 'boldItalicFontString'] as const) {
+        const font = block[key];
+        if (font) block[key] = font.replace(`${size}px`, `${SIZE_PX}px`);
+      }
+    }
+    return doc;
   };
   /** The glyphs of the first line, by what they read as. */
   const firstLine = async (doc: VDTDocument) => {

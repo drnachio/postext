@@ -527,11 +527,25 @@ impl WordMeasureCache {
     /// for single-character CJK cells, punctuation, and symbols in horizontal CJK
     /// composition). Shares the exact same `table` + `pool` cache as `measure`.
     pub fn measure_single_bmp(&mut self, reg: &mut ShaperRegistry, font: &FontSpec, c: u16) -> Option<f64> {
+        self.measure_cell(reg, font, c, false)
+    }
+
+    pub(crate) fn measure_cell(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        font: &FontSpec,
+        c: u16,
+        latin_cells: bool,
+    ) -> Option<f64> {
         if !font.is_valid() || c < 0x20 || (0xD800..=0xDFFF).contains(&c) || is_invisible_bmp(c) {
             return None;
         }
+        let latin = latin_cells && c <= 0xff;
+        // A composed cell can ask for a different script than the
+        // standalone word with the same code unit, font and language.
+        let font_hash = if latin { FontSpec::mix(font.key_hash, u64::from(TAG_LATN)) } else { font.key_hash };
         let text = [c];
-        let hash = Self::hash_key(font.key_hash, false, &text);
+        let hash = Self::hash_key(font_hash, false, &text);
         if !self.table.is_empty() {
             let mask = self.table.len() - 1;
             let mut slot = (hash as usize) & mask;
@@ -540,7 +554,7 @@ impl WordMeasureCache {
                 if (e.flags & FLAG_OCCUPIED) == 0 {
                     break;
                 }
-                if e.hash == hash && e.font_hash == font.key_hash && (e.flags & FLAG_RTL) == 0 && e.text_len == 1 {
+                if e.hash == hash && e.font_hash == font_hash && (e.flags & FLAG_RTL) == 0 && e.text_len == 1 {
                     let off = e.text_off as usize;
                     if self.pool[off] == c {
                         return Some(e.advance);
@@ -550,7 +564,7 @@ impl WordMeasureCache {
             }
         }
 
-        let (script_tag, is_rtl) = classify_single_bmp(c)?;
+        let (script_tag, is_rtl) = if latin { (TAG_LATN, false) } else { classify_single_bmp(c)? };
         let face_idx = face_for(reg, font, u32::from(c));
         let face = font.stack()[face_idx];
         let dir = if is_rtl { Direction::RightToLeft } else { Direction::LeftToRight };
@@ -581,7 +595,7 @@ impl WordMeasureCache {
         self.pool.push(c);
         self.table[slot] = CacheEntry {
             hash,
-            font_hash: font.key_hash,
+            font_hash,
             text_off,
             text_len: 1,
             flags: FLAG_OCCUPIED,
@@ -1236,7 +1250,13 @@ fn build_verified_runs(
         let new_script = s != 0 && s != script_tag;
         let new_face = f != face && face >= 0;
         let new_dir = d != dir && dir >= 0;
-        if new_script && script_tag == 0 && !new_face && !new_dir {
+        if new_script && script_tag == 0 && !new_dir && (!new_face || font.clusters) {
+            // In a native stack a word can span several files of one
+            // family. Resolve its leading punctuation before the file cut.
+            if new_face {
+                close(runs, from, i, s, dir, face);
+                from = i;
+            }
             let s_opt = script_from_tag(s);
             for r in runs.iter_mut() {
                 if r.script.is_none() && r.level == d as u8 {
