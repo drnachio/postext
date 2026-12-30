@@ -465,10 +465,10 @@ for(const [group,items] of Object.entries(reference)){
   }
 }
 
-// Threads that measure ahead count their work twice, and a build with other
-// features has another name. The rest is equal.
-const uncounted=v=>v?.statistics?{...v,statistics:{...v.statistics,measured:null,reusedParagraphs:null}}
-  :v?.build?{...v,build:null}:v;
+// A build with other features has another name.
+const unnamed=v=>v?.build?{...v,build:null}:v;
+// Threads that measure ahead count their work twice. The rest is equal.
+const uncounted=v=>v?.statistics?{...v,statistics:{...v.statistics,measured:null,reusedParagraphs:null}}:v;
 function compare(name,candidate){
   let requests=0,total=0;
   const counts=[];
@@ -484,7 +484,7 @@ function compare(name,candidate){
         total+=a.length;
         assert.ok(a.equals(b),name+' '+group+' '+i+' raw response differs');
       }else {
-        if(isDeepStrictEqual(actual[i],value))continue;
+        if(isDeepStrictEqual(unnamed(actual[i]),unnamed(value)))continue;
         assert.deepEqual(uncounted(actual[i]),uncounted(value),name+' '+group+' '+i+' protocol difference');
         counts.push(group+' '+i);
       }
