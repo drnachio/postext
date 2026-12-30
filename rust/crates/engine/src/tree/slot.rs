@@ -83,6 +83,14 @@ pub(super) fn margin(sheet: Sheet<'_>, head: bool) -> Option<Value> {
 }
 
 fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxPaint>) -> Vec<Value> {
+    let path = match &e.owner {
+        RunningOwner::Document => format!("/{slot}/elements/{}", e.ordinal),
+        RunningOwner::Heading(i) => format!("/headingStyles/{i}/{slot}/elements/{}", e.ordinal),
+        RunningOwner::Template(path) if path.contains("/elements/") => path.to_string(),
+        RunningOwner::Template(path) => format!("{path}/elements/{}", e.ordinal),
+    };
+    let design = sheet.book.styles().settings.pointer(&path);
+    let family = design.and_then(|v| v["fontFamily"].as_str()).filter(|f| !f.is_empty());
     let items = &sheet.page.decorations[e.decorations.clone()];
     let mut list = vec![];
     match e.kind {
@@ -92,7 +100,7 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
             // The initial has a box of its own, after the text.
             let (letter, lines) = lines.split_at(usize::from(e.initial.is_some() && !lines.is_empty()));
             let mut out = Record::default();
-            text(&mut out, sheet, e.bounds, lines, e.clip, Transform::IDENTITY);
+            text_as(&mut out, sheet, e.bounds, lines, e.clip, Transform::IDENTITY, family);
             let panel = e.panel.as_deref().or(under);
             out.some("box", panel.map(|p| ink::frame(p, Transform::IDENTITY)));
             if slot != "decoration" {
@@ -101,7 +109,7 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
             list.push(out);
             if let Some(area) = e.initial {
                 let mut out = Record::default();
-                text(&mut out, sheet, area, letter, false, Transform::IDENTITY);
+                text_as(&mut out, sheet, area, letter, false, Transform::IDENTITY, family);
                 out.0.shift_remove("direction");
                 out.flag("dropCap", true);
                 list.push(out);
@@ -126,13 +134,6 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
             }
         }
     }
-    let path = match &e.owner {
-        RunningOwner::Document => format!("/{slot}/elements/{}", e.ordinal),
-        RunningOwner::Heading(i) => format!("/headingStyles/{i}/{slot}/elements/{}", e.ordinal),
-        RunningOwner::Template(path) if path.contains("/elements/") => path.to_string(),
-        RunningOwner::Template(path) => format!("{path}/elements/{}", e.ordinal),
-    };
-    let design = sheet.book.styles().settings.pointer(&path);
     let content = design.and_then(|v| v[if e.kind == RunningKind::Image { "resourceId" } else { "content" }].as_str());
     if let Some((text, out)) = content.zip(list.first_mut()) {
         match e.kind {
@@ -290,13 +291,45 @@ pub(super) fn text(
     clip: bool,
     axes: Transform,
 ) {
+    text_as(out, sheet, bounds, lines, clip, axes, None);
+}
+
+// Running text can request a face supplied later by the publication
+// host. Keep it on the slot and the runs that inherited that request.
+// The SDK and explicit glyph fallbacks keep the actual measured face.
+fn text_as(
+    out: &mut Record,
+    sheet: Sheet<'_>,
+    bounds: Rect,
+    lines: &[&PlacedLine],
+    clip: bool,
+    axes: Transform,
+    family: Option<&str>,
+) {
+    let font_of = |run: &crate::GlyphRun| {
+        let fonts = sheet.book.fonts();
+        if let Some(name) = family
+            && fonts.matching() == crate::FontMatching::Css
+            && run.font == run.asked
+            && fonts.select(name, run.weight, run.italic).is_none()
+        {
+            return super::font(
+                sheet.book,
+                &super::figures::tagged(name, run.figures),
+                run.weight,
+                run.italic,
+                run.size,
+            );
+        }
+        face(sheet.book, run)
+    };
     let whole = bounds;
     let bounds = axes.bounds(bounds);
     out.set("kind", "text").set("bbox", rect(bounds)).set("clip", clip);
     // The look of the element, or else that of its first word.
     let first = lines.iter().flat_map(|l| l.line.runs.iter()).min_by_key(|r| r.text.start);
     if let Some(run) = first.filter(|_| !out.0.contains_key("fontString")) {
-        out.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
+        out.set("fontString", font_of(run)).set("color", hex(run.color));
     }
     let own = |out: &Record, key: &str| out.0.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
     let look = (own(out, "fontString"), own(out, "color"));
@@ -336,7 +369,7 @@ pub(super) fn text(
         runs.sort_by_key(|r| r.text.start);
         let mut pieces: Vec<Piece> = vec![];
         for r in runs {
-            let (font, color) = (face(sheet.book, r), hex(r.color));
+            let (font, color) = (font_of(r), hex(r.color));
             let shift = segment::shifted(line, r, false);
             match pieces.last_mut() {
                 Some(p) if !stretched && !turned && p.follows(r.text.start, &font, &color, shift) => {
@@ -866,12 +899,9 @@ pub(super) fn boxed(sheet: Sheet<'_>, f: &Fragment, c: &Callout) -> Value {
         blocks.push(out.into());
     };
     let title: Vec<_> = c.header.iter().collect();
-    // The title of a listing is in the line of its fence, with no place of
-    // its own. With a tab the words are there.
-    let listing = sheet.book.block(f.block).is_some_and(|b| matches!(b.kind, crate::BlockKind::Code(_)));
-    let fenced = listing && c.label.is_none() && authored("title");
-    let continued = f.first_line > 0 || c.title_origin.is_none() && !fenced && !solutions;
-    words(&title, LineRole::CalloutTitle, (!continued).then_some(&*c.title));
+    // A style's first title is read even when the manuscript has no
+    // attribute for it. Only the repeated title is a running decoration.
+    words(&title, LineRole::CalloutTitle, (f.first_line == 0).then_some(&*c.title));
     let onward: Vec<_> = c.onward.iter().collect();
     words(&onward, LineRole::Generated, None);
     if let Some(tab) = &c.label {

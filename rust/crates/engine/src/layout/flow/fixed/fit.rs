@@ -1180,6 +1180,7 @@ impl SheetBuilder<'_> {
                     band: frames.len(),
                     spanning: false,
                     reserved_for_floats: false,
+                    exclusions: Default::default(),
                     index,
                     bounds,
                     flow_bounds: bounds,

@@ -98,5 +98,5 @@ pub use vdt::{
     DieCut, DieHole, FitChange, FitStep, Fragment, FrameText, HeadingSection, LineNumberMark, Location, Page, Paper,
     Part, PictureLabel, PictureLabels, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, ReflowChange,
     ReflowEvent, Relief, ReliefPlate, Snapshot, Statistics, StripLine, StripNumber, StripPlacement, TaskBox,
-    UndrawnLabel, VisualDocument,
+    TextContour, TextExclusion, UndrawnLabel, VisualDocument,
 };

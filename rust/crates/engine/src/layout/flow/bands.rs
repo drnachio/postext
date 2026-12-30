@@ -95,6 +95,7 @@ pub(super) struct Bands<'a> {
     // earlier floats need to revisit the fragment list of a closed group.
     closed: Vec<usize>,
     extra: std::collections::BTreeMap<usize, Vec<usize>>,
+    exclusions: std::collections::BTreeMap<usize, Vec<crate::TextExclusion>>,
 }
 
 impl<'a> Bands<'a> {
@@ -122,6 +123,7 @@ impl<'a> Bands<'a> {
             used: vec![Position::default(); n],
             closed: vec![],
             extra: Default::default(),
+            exclusions: Default::default(),
         }
     }
 
@@ -324,6 +326,7 @@ impl<'a> Bands<'a> {
                 band,
                 spanning: false,
                 reserved_for_floats: aside,
+                exclusions: Default::default(),
                 bounds,
                 flow_bounds,
                 used: {
@@ -420,6 +423,7 @@ impl<'a> Bands<'a> {
                 band: self.columns.last().map_or(0, |c| c.band),
                 spanning: true,
                 reserved_for_floats: false,
+                exclusions: Default::default(),
                 bounds,
                 flow_bounds: bounds,
                 fragments: ids.into(),
@@ -459,6 +463,11 @@ impl<'a> Bands<'a> {
                 current
             };
             piece.column = base + s.column;
+            if let Some(wrap) = item.wrap() {
+                let width = self.mode.measure(self.frames[s.column]);
+                let exclusion = wrap.exclusion(item, fragments.len(), width, geometry.styles.page.mirrored_flow);
+                self.exclusions.entry(piece.column).or_default().push(exclusion);
+            }
             let ids = if base == current {
                 &mut self.slots[s.column]
             } else {
@@ -499,6 +508,9 @@ impl<'a> Bands<'a> {
         }
         for (index, ids) in self.extra {
             self.columns[index].fragments = ids.into();
+        }
+        for (index, exclusions) in self.exclusions {
+            self.columns[index].exclusions = exclusions.into();
         }
         self.columns.into()
     }

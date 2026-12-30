@@ -731,6 +731,12 @@ pub(super) fn write(
         let framed = frame.is_some();
         let mut frame = Record::default();
         frame.set("styleId", c.style.as_ref());
+        if let Some(art) = &c.art
+            && let Some(icon) = art.elements.iter().find(|e| e.id.as_ref() == "icon")
+            && let crate::vdt::HeadingContent::Image(image) = &icon.content
+        {
+            frame.some("iconFileId", image.file.as_deref());
+        }
         let body = sheet.place(f.transform.bounds(c.body));
         frame.set("span", c.span).set("placement", c.placement);
         frame.set("innerRect", super::inner(bounds, body));

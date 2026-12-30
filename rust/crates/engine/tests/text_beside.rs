@@ -145,3 +145,72 @@ fn a_refused_picture_after_a_column_of_nothing_but_a_box_names_that_page() {
     let found: Vec<_> = (10..=38).step_by(4).map(pages).collect();
     assert!(found.iter().all(|page| *page == Some(0)), "{found:?}");
 }
+
+#[test]
+fn the_column_keeps_the_owner_and_gap_on_both_sides_of_the_text() {
+    for (direction, side) in [("ltr", "left"), ("rtl", "right")] {
+        let own = json!({"direction":direction});
+        let picture = picture(json!({"position":"here","wrap":side,"width":0.4,"wrapGap":px(12.)}));
+        let set = view(&format!("::resource{{id=\"hive\"}}\n\n{STORY}"), own, &[picture]);
+        let page = set.page(0).unwrap();
+        let col = &page.columns[0];
+        let [ex] = col.exclusions.as_ref() else { panic!("{:?}", col.exclusions) };
+        let owner = &page.fragments[ex.fragment];
+        assert!(owner.object.is_some());
+        assert_eq!(ex.end, side == "right");
+        assert!((ex.gap - 12.).abs() < 0.01);
+        assert!((ex.width - ex.gap - col.bounds.width * 0.4).abs() < 0.01);
+        assert!(ex.contour.is_none());
+        let tree = set.document_tree();
+        let p = &tree["pages"][0];
+        let col = &p["columns"][0];
+        let area = &col["exclusions"][0];
+        assert_eq!(area["side"], side);
+        assert_eq!(area["gap"], 12.);
+        let blocks = col["blocks"].as_array().unwrap().iter().chain(p["floats"].as_array().into_iter().flatten());
+        assert_eq!(blocks.filter(|b| b["id"] == area["ownerId"]).count(), 1);
+    }
+}
+
+#[test]
+fn a_box_and_an_image_keep_their_exclusions_but_a_refused_wrap_has_none() {
+    let source = format!(
+        ":::callout{{type=\"note\" wrap=\"left\" width=\"0.4\"}}\nA box of words, long enough for more than one line.\n:::\n\n{STORY}"
+    );
+    let tree = view(&source, json!({}), &[]).document_tree();
+    let page = &tree["pages"][0];
+    let area = &page["columns"][0]["exclusions"][0];
+    assert_eq!(area["side"], "left");
+    assert_eq!(area["ownerId"], page["floats"][0]["id"]);
+
+    let source = format!("::resource{{id=\"hive\"}}\n\n{STORY}");
+    let pic = picture(json!({"position":"here","wrap":"left","width":0.99}));
+    assert!(view(&source, json!({}), &[pic]).page(0).unwrap().columns[0].exclusions.is_empty());
+
+    let mut pic = picture(json!({"position":"here","wrap":"contour","align":"left","width":0.4}));
+    pic["contour"] = json!({"points":[{"x":0,"y":0},{"x":1,"y":0},{"x":0,"y":1}],"margin":px(3.)});
+    let set = view(&source, json!({}), &[pic]);
+    let tree = set.document_tree();
+    let outline = &tree["pages"][0]["columns"][0]["exclusions"][0]["contour"];
+    let rows = outline["spans"].as_array().unwrap();
+    // The triangle narrows all the way to its foot. The fixed caption
+    // under it has a rectangular band that spans the whole picture.
+    let (caption, triangle) = rows.split_last().unwrap();
+    let right = |row: &Value| row["right"].as_f64().unwrap();
+    assert!(triangle.len() > 1 && triangle.windows(2).all(|pair| right(&pair[0]) > right(&pair[1])));
+    assert_eq!(right(caption), right(&triangle[0]));
+    assert_eq!(outline["margin"], 3.);
+}
+
+#[test]
+fn a_figure_used_for_a_box_title_and_its_style_words_survive_interchange() {
+    let style = json!({"id":"key","title":"Read this","icon":{"kind":"resource","resourceId":"hive","size":px(20.)}});
+    let set = view(":::callout{type=\"key\"}\nRemember.\n:::", json!({"calloutStyles":[style]}), &[picture(json!({}))]);
+    let tree = set.document_tree();
+    let frame = &tree["pages"][0]["columns"][0]["blocks"][0];
+    assert_eq!(frame["callout"]["iconFileId"], "bee.svg");
+    let blocks = frame["designOverlay"]["blocks"].as_array().unwrap();
+    let title = blocks.iter().find(|b| b["kind"] == "text").unwrap();
+    assert_eq!(title["lines"][0]["text"], "Read this");
+    assert!(title["artifact"] != true && title["sourceStart"].is_null());
+}

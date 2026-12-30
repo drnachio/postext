@@ -60,7 +60,7 @@ pub use model::{
     DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, IndexEntry, IndexTerm, LineNumberMark,
     LineRole, Location, NoteArea, NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement,
     PartLeader, PlacedLine, Role, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TablePart,
-    TableRules, TaskBox,
+    TableRules, TaskBox, TextContour, TextExclusion,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;

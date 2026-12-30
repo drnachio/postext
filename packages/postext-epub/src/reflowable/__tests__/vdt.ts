@@ -1,11 +1,22 @@
-// Real laid-out documents for the reflowable tests, built in node: the
-// engine measures text through an OffscreenCanvas, stubbed here with a
-// fixed advance per character (half an em), so line breaks are stable
-// without a font file.
-
+// Real layouts with a fixed advance (half an em) for stable line breaks.
+// Source builds use the canvas below. Packaged builds measure the font.
 import { buildDocument, continuationAfter } from 'postext';
 import type { LayoutContinuation, PostextConfig, Resource, VDTDocument } from 'postext';
 import { fontPx } from '../../__tests__/fontPx.js';
+
+import { readFileSync } from 'node:fs';
+import { afterAll } from 'vitest';
+import { noteMeasuredFace, forgetMeasuredFaces } from 'postext/shaping';
+import { packagedLayoutId } from 'postext/worker';
+
+if (packagedLayoutId) {
+  const file = new URL('../../../../postext/src/__tests__/fixtures/measurement/Unit500.ttf', import.meta.url);
+  const bytes = readFileSync(file);
+  for (const weight of [400, 700]) {
+    if (!noteMeasuredFace('EB Garamond', weight, 'normal', bytes)) throw new Error('Invalid test font');
+  }
+  afterAll(() => forgetMeasuredFaces(['EB Garamond']));
+}
 
 class StubCtx {
   font = '';

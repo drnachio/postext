@@ -204,6 +204,18 @@ impl Wrap {
     /// The outline of the picture in `item`, whose top stands at `y`, as
     /// bands with the margin around them.
     pub(super) fn bands(&self, item: &Item, y: f64, column: f64, mirrored: bool) -> Option<Arc<[Rect]>> {
+        let (shape, margin) = self.outline(item, y, column, mirrored)?;
+        Some(shape.spans.iter().map(|s| s.expand(margin)).collect())
+    }
+
+    pub(super) fn exclusion(&self, item: &Item, fragment: usize, column: f64, mirrored: bool) -> crate::TextExclusion {
+        let contour = self.outline(item, 0., column, mirrored).map(|(shape, margin)| {
+            Box::new(crate::TextContour { spans: shape.spans.into(), margin, quantum: self.cell })
+        });
+        crate::TextExclusion { fragment, end: self.end, width: self.width, gap: self.gap, contour }
+    }
+
+    fn outline(&self, item: &Item, y: f64, column: f64, mirrored: bool) -> Option<(contour::Shape, f64)> {
         let (rows, margin) = self.shape.as_ref()?;
         let super::Content::Display(d) = &item.content else { return None };
         let Some(Object::Image(image)) = d.object.as_deref() else { return None };
@@ -215,7 +227,7 @@ impl Wrap {
         let mut shape = contour::Shape::default();
         let crop = image.crop.unwrap_or(Rect::new(0., 0., 1., 1.));
         shape.image(rows, image.bounds.translate(bounds.origin()), bounds, crop, mirrored);
-        Some(shape.spans.iter().map(|s| s.expand(*margin)).collect())
+        Some((shape, *margin))
     }
 
     /// Width that the lines from `top` to `bottom` lose beside those bands.

@@ -1015,6 +1015,33 @@ pub enum Decoration {
     Drawing(Arc<[crate::paint::Shape]>),
 }
 
+/// A rectangular or contoured region that shortens the lines beside it.
+/// Coordinates use reading order, including for mirrored pages.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextExclusion {
+    /// Index of the owner in the page's fragments.
+    pub fragment: usize,
+    /// True at the end of the line, false at the start.
+    pub end: bool,
+    /// Space taken across the column including the gap, in layout pixels.
+    pub width: f64,
+    /// Clearance between the object and the text beside it.
+    pub gap: f64,
+    /// The optional outline of the picture, before clearance.
+    pub contour: Option<Box<TextContour>>,
+}
+
+/// Outline for text wrapping around an image.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextContour {
+    /// Unexpanded bands relative to the column start and the object's top.
+    pub spans: Box<[Rect]>,
+    /// Additional margin on every side of each band.
+    pub margin: f64,
+    /// If set, round insets up to this multiple in layout pixels.
+    pub quantum: Option<f64>,
+}
+
 /// A principal text frame. Columns are listed in reading order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Column {
@@ -1025,6 +1052,8 @@ pub struct Column {
     /// This slot accepts side floats only. The principal text never
     /// advances into it. A side column with role `text` remains false.
     pub reserved_for_floats: bool,
+    /// Objects that take space from lines in this column.
+    pub exclusions: Box<[TextExclusion]>,
     /// Zero-based index within the page.
     pub index: usize,
     /// Maximum area on this page.

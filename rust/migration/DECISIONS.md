@@ -13945,3 +13945,25 @@ Key the short formatting cache by the registered engine too. Switching
 processors on a previously composed book must invalidate the affected
 pages. Test this in `book_context`, in the isolated npm consumer and in
 the original EPUB citation tests (#2444, #2451).
+
+## 498. Keep wrap ownership and box semantics in the public tree
+
+A column retains the objects that shorten its lines, including the
+clearance, the logical side and the optional bands of a cropped image.
+Record them when assigning the fragment to its final column, including
+an earlier band. The width includes the gap. A refused wrap has no
+exclusion. The Rust bands start at the column edge and the top of the
+owner. The exchange tree adds the offsets once. When constructing a
+`Column` from a Rust literal, initialize `exclusions` with
+`Default::default()` for an ordinary column.
+
+Retain a box icon's resource key, read the first title even if it came
+from the style and mark repetitions as artifacts. A browser can resolve
+a missing running face at paint time, just as for paragraph text.
+Preserve the accessible term and definition structure of glossaries that
+link to a printed page. The reflowable writer coalesces code of the same
+style across the shaper's space boundaries.
+
+Run `text_beside`, `document_tree`, `callouts` and the EPUB tests. Their
+fixed half-em fixture now supplies the font for native measurements as
+well as the original canvas for the checkout (#2448, #2451, #2805).

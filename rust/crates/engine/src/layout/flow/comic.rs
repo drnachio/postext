@@ -165,6 +165,7 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
         band: 0,
         spanning: false,
         reserved_for_floats: false,
+        exclusions: Default::default(),
         index: 0,
         bounds: area,
         flow_bounds: area,

@@ -84,6 +84,35 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
             let mut out = Record::default();
             out.set("index", c.index).set("bbox", rect(bounds)).set("blocks", blocks);
             out.set("availableHeight", bounds.height - c.used).set("baselineOffset", 0);
+            if !c.exclusions.is_empty() {
+                let exclusions = c
+                    .exclusions
+                    .iter()
+                    .map(|ex| {
+                        let owner = &page.fragments[ex.fragment];
+                        let placed = sheet.place(owner.transform.bounds(owner.bounds));
+                        let x = if ex.end { bounds.right() - ex.width } else { bounds.x };
+                        let mut area = Record::default();
+                        area.set("ownerId", block::Names::fragment(sheet, ex.fragment))
+                            .set("side", if ex.end { "right" } else { "left" })
+                            .set("gap", ex.gap)
+                            .set("x", x)
+                            .set("y", placed.y)
+                            .set("width", ex.width)
+                            .set("height", placed.height);
+                        if let Some(shape) = &ex.contour {
+                            let spans = shape.spans.iter().map(|r| json!({
+                            "y": placed.y+r.y,"height":r.height,"left":bounds.x+r.x,"right":bounds.x+r.right()
+                        })).collect::<Vec<_>>();
+                            let mut contour = Record::default();
+                            contour.set("spans", spans).set("margin", shape.margin).some("quantum", shape.quantum);
+                            area.set("contour", contour);
+                        }
+                        Value::from(area)
+                    })
+                    .collect::<Vec<_>>();
+                out.set("exclusions", exclusions);
+            }
             if c.reserved_for_floats || c.spanning {
                 out.set("kind", if c.spanning { "span" } else { "side" });
             }

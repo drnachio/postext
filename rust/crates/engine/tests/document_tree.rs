@@ -261,7 +261,8 @@ fn the_parts_of_a_book_are_in_its_tree() {
 fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
     let mut engine = engine();
     let make = |engine: &Engine, extra: Value| {
-        let config = json!({"bodyText":{"fontFamily":"Late Family","fallbackFonts":extra}});
+        let config = json!({"bodyText":{"fontFamily":"Late Family","fallbackFonts":extra},
+            "footer":{"elements":[{"kind":"text","id":"n","content":"Late {pageNumber}","fontFamily":"Press Serif"}]}});
         let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":"en","configVersion":CONFIG_VERSION,
             "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":[]});
         let chapter = Chapter::new("a.md", "A", "Some *slant* and **bold**.");
@@ -281,6 +282,9 @@ fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
     assert!(segment(&standard, "Some")["fontString"].as_str().unwrap().contains("EB Garamond"));
     engine.set_font_matching(postext_engine::FontMatching::Css);
     let late = make(&engine, json!([]));
+    let footer = |doc: &Value| doc["pages"][0]["footer"]["blocks"][0]["fontString"].as_str().unwrap().to_owned();
+    assert!(!footer(&standard).contains("Press Serif"));
+    assert!(footer(&late).contains("Press Serif"));
     let block = &late["pages"][0]["columns"][0]["blocks"][0];
     for key in ["fontString", "italicFontString", "boldFontString"] {
         assert!(block[key].as_str().unwrap().contains("Late Family"));

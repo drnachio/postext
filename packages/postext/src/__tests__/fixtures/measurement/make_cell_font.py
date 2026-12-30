@@ -11,7 +11,10 @@ def build(width, units=1000):
     font = FontBuilder(units, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
-    font.setupCharacterMap({n: "space" if n == 32 else "cell" for n in range(32, 256 if width == 160 else 127)})
+    characters = {n: "space" if n == 32 else "cell" for n in range(32, 256 if width in (160, 500) else 127)}
+    if width == 500:
+        characters.update({n: "cell" for n in range(0x600, 0x700)})
+    font.setupCharacterMap(characters)
     shape = TTGlyphPen(None)
     shape.moveTo((30, 0))
     shape.lineTo((30, 560))
@@ -38,3 +41,4 @@ if __name__ == "__main__":
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi
     build(1120, 1024)  # 6.4pt footnotes at 72dpi
+    build(500)  # half-em Latin and Arabic advances in reflowable EPUB tests

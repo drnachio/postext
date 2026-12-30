@@ -109,6 +109,9 @@ const isTocRow = (block: VDTBlock): boolean => block.tocEntry !== undefined || b
 const rangeKey = (block: VDTBlock): string => `${block.sourceStart ?? ''}:${block.sourceEnd ?? ''}`;
 
 /** Whether a block links page numbers: an entry of the index. */
+// A glossary can link to the page where the term was used. Keep the
+// explicit entry type when inferring an index from its page links.
+const mightBeIndex = (block: VDTBlock): boolean => block.glossEntry === undefined && block.bibEntry === undefined;
 const hasPageLink = (block: VDTBlock): boolean => block.lines.some((l) => l.segments?.some((g) => g.pageLink !== undefined));
 
 const lineKey = (page: number, x: number, y: number): string => `${page}|${x.toFixed(2)}|${y.toFixed(2)}`;
@@ -268,7 +271,7 @@ class DocWalker {
       for (const id of f.calloutPath ?? []) this.calloutIds.add(id);
     }
     for (const b of doc.blocks) {
-      if (b.sourceStart !== undefined && hasPageLink(b)) this.indexRanges.add(rangeKey(b));
+      if (mightBeIndex(b) && b.sourceStart !== undefined && hasPageLink(b)) this.indexRanges.add(rangeKey(b));
     }
     for (const page of doc.pages) {
       for (const m of page.lineNumberMarks ?? []) this.lineNumbers.set(`${m.blockId}\u0000${m.lineIndex}`, m.label);
@@ -884,7 +887,8 @@ class DocWalker {
 
   private paragraph(block: VDTBlock, root: Container, key: string): void {
     const state = this.enter(block, root);
-    if (block.indexLevel !== undefined || hasPageLink(block) || (block.sourceStart !== undefined && this.indexRanges.has(rangeKey(block)))) {
+    if (block.indexLevel !== undefined || (mightBeIndex(block)
+      && (hasPageLink(block) || (block.sourceStart !== undefined && this.indexRanges.has(rangeKey(block)))))) {
       this.indexEntries(block, state, key);
       return;
     }
@@ -1013,7 +1017,14 @@ class DocWalker {
         if (seg.leader || seg.inserted) continue;
         const text = seg.kind === 'space' && seg.labelTab ? '\t' : seg.text;
         if (!text) continue;
-        runs.push({ text, ...(seg.color ? { color: seg.color } : {}), ...(seg.bold ? { bold: true } : {}), ...(seg.italic ? { italic: true } : {}) });
+        // The text shaper can split a single token at a space or a
+        // change of face. Keep adjacent pieces of the same style together.
+        const last = runs.at(-1);
+        if (last && last.color === seg.color && !!last.bold === !!seg.bold && !!last.italic === !!seg.italic) {
+          last.text += text;
+        } else {
+          runs.push({ text, ...(seg.color ? { color: seg.color } : {}), ...(seg.bold ? { bold: true } : {}), ...(seg.italic ? { italic: true } : {}) });
+        }
       }
       const info = line.codeLine;
       if (info?.continued && lines.length > 0) {
