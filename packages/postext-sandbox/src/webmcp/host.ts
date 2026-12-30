@@ -147,19 +147,32 @@ export async function layOutChapter(host: SandboxToolHost, chapterId: string, si
   const settled = await whenSettled(host, { signal });
   const state = host.store.getSnapshot();
   const plan = host.store.getPlan(state);
+  const doc = await layOutChapterText(host, chapterId, { state, plan }, signal);
+  return { doc, state, plan, settled };
+}
+
+/** Preview an edit against the same book and pagination as the original.
+ *  The draft is in composed-book offsets, as are the viewer's edits.
+ *  No chapter or undo history is changed by a preview. */
+export async function layOutChapterText(
+  host: SandboxToolHost, chapterId: string, { state, plan }: Pick<ChapterLayoutResult, 'state' | 'plan'>,
+  signal?: AbortSignal, draft?: string,
+): Promise<VDTDocument> {
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   const chapterPlan = plan.byId[chapterId];
   if (!chapterPlan) throw new ToolError('That chapter is no longer in the book.');
   const config = layoutConfig(state);
   const book = composeBookMemo(state.chapters, chapterId);
+  const markdown = draft ?? book.markdown;
   const clientId = `webmcp:${++builds}`;
   const cancel = () => host.layout.cancel(clientId);
   signal?.addEventListener('abort', cancel, { once: true });
   try {
-    const doc = await host.layout.build({
+    return await host.layout.build({
       clientId,
       priority: 'preview',
       content: {
-        markdown: book.markdown,
+        markdown,
         metadata: book.metadata,
         resources: state.resources,
         continuation: chapterPlan.continuation,
@@ -167,7 +180,7 @@ export async function layOutChapter(host: SandboxToolHost, chapterId: string, si
       },
       config,
       cacheKey: layoutCacheKey({
-        markdown: book.markdown,
+        markdown,
         metadata: book.metadata,
         config,
         resources: state.resources,
@@ -176,7 +189,6 @@ export async function layOutChapter(host: SandboxToolHost, chapterId: string, si
         outlineKey: chapterPlan.outlineKey,
       }),
     });
-    return { doc, state, plan, settled };
   } finally {
     signal?.removeEventListener('abort', cancel);
   }

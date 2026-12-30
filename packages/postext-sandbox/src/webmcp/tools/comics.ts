@@ -11,6 +11,7 @@ import { balloonGroup, boxCentre, dragBalloon, pageToTailTarget, pinAfterMove, p
 import { formatRotate } from '../../viewport/comics/balloonSource.js';
 import { letterboxedPanels, movedPanels, nudgeSplitter, type SplitterPosition } from '../../viewport/comics/comicDrag.js';
 import {
+  type BalloonMove,
   balloonMoveChanges,
   balloonMoveOf,
   chapterEditOf,
@@ -27,7 +28,7 @@ import {
 } from '../../viewport/comics/comicEdits.js';
 import { canMergeNext, canSplitPanel } from '../../viewport/comics/comicSource.js';
 import { chapterComics, describeComic, lineAt, outlineComic, partOf, pointOfPage, scriptItemOf, splitterRange, toPercent, type ChapterComic, type ComicPart } from '../comicModel.js';
-import { chapterOf, dispatchAndWait, layOutChapter, pageIndexOf, type SandboxToolHost } from '../host.js';
+import { chapterOf, dispatchAndWait, layOutChapter, layOutChapterText, pageIndexOf, type SandboxToolHost } from '../host.js';
 import { ToolError, type WebMcpTool } from '../modelContext.js';
 import { layoutAnswer } from './book.js';
 import { screenPosition } from './view.js';
@@ -67,9 +68,9 @@ export function comicTools(host: SandboxToolHost): WebMcpTool[] {
    *  the comics found on them. */
   const laidOut = async (chapterRef: unknown, signal?: AbortSignal) => {
     const { chapter, index } = chapterOf(store.getSnapshot(), chapterRef ?? screenPosition(host).chapterIndex + 1);
-    const { doc, state, settled } = await layOutChapter(host, chapter.id, signal);
+    const { doc, state, plan, settled } = await layOutChapter(host, chapter.id, signal);
     const book = composeBookMemo(state.chapters, chapter.id);
-    return { chapter, index, doc, state, settled, book, comics: chapterComics(doc, book.markdown), lineOffset: segmentForChapter(book, chapter.id)?.lineStart ?? 0 };
+    return { chapter, index, doc, state, plan, settled, book, comics: chapterComics(doc, book.markdown), lineOffset: segmentForChapter(book, chapter.id)?.lineStart ?? 0 };
   };
 
   const noComics = (chapter: number): string =>
@@ -203,7 +204,7 @@ export function comicTools(host: SandboxToolHost): WebMcpTool[] {
       const numberOf = (b: VDTComicBalloon): number => whole.balloons.indexOf(b) + 1;
       const notScript = (n: number): string => `Balloon ${n} is text written outside a script line (no "key:" before it), so it has no attributes to write. Give it a key in the source (caption: …) with sandbox_edit_text first.`;
 
-      const outcome = ((): Outcome => {
+      const outcome = await (async (): Promise<Outcome> => {
         switch (action) {
           case 'move_splitter': {
             const s = pick(whole.splitters, 'splitter', 'splitter');
@@ -245,13 +246,33 @@ export function comicTools(host: SandboxToolHost): WebMcpTool[] {
             const grabbed = b === m.members[0] ? m.centre : boxCentre(b.bbox);
             const want = { x: m.centre.x + target.x - grabbed.x, y: m.centre.y + target.y - grabbed.y };
             const moved = { ...m, delta: dragBalloon(m.centre, m.centre, want, m.panel.bbox, { box: m.box }) };
-            const issues = moveDropIssues(moved, dpi / 96);
+            let changes = balloonMoveChanges(markdown, part.comic, moved);
+            let placed = moved;
+            let clamped = far({ x: m.centre.x + moved.delta.x, y: m.centre.y + moved.delta.y }, want);
+            if (changes?.length && b !== m.members[0]) {
+              // The pin belongs to the first member. Once pinned the
+              // lettering can choose a new arrangement and line breaks.
+              const result = await placeJoined(m, changes, markdown, async draft => {
+                const doc = await layOutChapterText(host, at.chapter.id, at, signal, draft);
+                const page = chapterComics(doc, draft)[comic.number - 1];
+                const balloon = page?.whole.balloons[n - 1];
+                if (!page || !balloon) throw new ToolError(notScript(n));
+                const sheet = partOf(page, balloon);
+                const group = balloonMoveOf(draft, at.state.resources, sheet.pageIndex, sheet.comic, balloon);
+                if (!group || page.whole.balloons.indexOf(group.members[0]!) + 1 !== numberOf(m.members[0]!)) {
+                  throw new ToolError('The group changed while previewing its pin. Nothing was written.');
+                }
+                return { group, centre: boxCentre(balloon.bbox), target: pointOf('at', sheet, group.panel) };
+              });
+              ({ changes, placed, clamped } = result);
+            }
+            const issues = moveDropIssues(placed, dpi / 96);
             return {
-              changes: balloonMoveChanges(markdown, part.comic, moved),
+              changes,
               answer: {
                 balloon: numberOf(m.members[0]!),
-                at: percentPoint(pinAfterMove(m.panel, m.centre, moved.delta)),
-                ...(far({ x: m.centre.x + moved.delta.x, y: m.centre.y + moved.delta.y }, want) ? { clamped: true } : {}),
+                at: percentPoint(pinAfterMove(placed.panel, placed.centre, placed.delta)),
+                ...(clamped ? { clamped: true } : {}),
                 ...(issues ? { issues: [...(issues.face ? ['It covers a face.'] : []), ...(issues.avoid ? ['It covers a part of the picture kept clear.'] : []), ...(issues.outside ? ['It runs out of the panel.'] : [])] } : {}),
               },
               unchanged: 'The balloon is already there.',
@@ -309,9 +330,11 @@ export function comicTools(host: SandboxToolHost): WebMcpTool[] {
       const edit = chapterEditOf(at.book, whole, outcome.changes);
       if (!edit) throw new ToolError('The edit reaches outside the chapter the comic is in, so nothing was written.');
       const stale = 'The chapter changed while its comic was being read, so nothing was written. Call again.';
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       const s = store.getSnapshot();
       const before = edit.chapterId === s.activeChapterId ? s.markdown : s.chapters.find((c) => c.id === edit.chapterId)?.markdown;
-      if (before === undefined || before.length !== edit.baseLength) throw new ToolError(stale);
+      const original = at.state.chapters.find((c) => c.id === edit.chapterId)?.markdown;
+      if (before === undefined || before !== original || before.length !== edit.baseLength) throw new ToolError(stale);
       // The edit goes the way the viewers send theirs, so the reader's undo
       // over the pages takes it back; `dispatchAndWait` only waits for it.
       const landed = dispatchAndWait(host, []);
@@ -324,6 +347,38 @@ export function comicTools(host: SandboxToolHost): WebMcpTool[] {
   };
 
   return [inspectComic, editComic];
+}
+
+/** Measure the selected member at the actual pin, then correct for any
+ *  change in its offset from the group leader. Keep the closest placement
+ *  tried if the solver alternates, or the boundary prevents the move. */
+async function placeJoined(
+  original: BalloonMove, initial: TextChange[], markdown: string,
+  preview: (text: string) => Promise<{ group: BalloonMove; centre: VDTPoint; target: VDTPoint }>,
+): Promise<{ changes: TextChange[]; placed: BalloonMove; clamped: boolean }> {
+  let changes: TextChange[] = initial;
+  let best: { changes: TextChange[]; placed: BalloonMove; distance: number } | undefined;
+  // One preview usually suffices. Allow two corrections if the lettering
+  // changes shape at the corrected pin too.
+  for (let trial = 0; trial < 3; trial++) {
+    const draft = applyTextChanges(markdown, changes);
+    const { group, centre, target } = await preview(draft);
+    const distance = Math.hypot(target.x - centre.x, target.y - centre.y);
+    // Pin coordinates in Markdown are rounded to tenths of one percent.
+    const { width, height } = group.panel.art?.box ?? group.panel.bbox;
+    if (distance <= 0.0005 * Math.hypot(width, height) + 1e-6) return { changes, placed: group, clamped: false };
+    if (!best || distance < best.distance) best = { changes, placed: group, distance };
+    if (trial === 2) break;
+    const delta = dragBalloon(group.centre, centre, target, group.panel.bbox, { box: group.box });
+    const pin = pinAfterMove(group.panel, group.centre, delta);
+    const aim = pinToPage(original.panel, pin);
+    const next = balloonMoveChanges(markdown, original.comic, {
+      ...original, delta: { x: aim.x - original.centre.x, y: aim.y - original.centre.y },
+    });
+    if (!next?.length || applyTextChanges(markdown, next) === draft) break;
+    changes = next;
+  }
+  return { changes: best!.changes, placed: best!.placed, clamped: true };
 }
 
 /** The lines of `text` (a chapter after `changes`) the changes wrote on,

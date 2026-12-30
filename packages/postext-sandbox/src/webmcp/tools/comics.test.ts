@@ -234,8 +234,9 @@ describe('the comic tools', () => {
     expect((await edit({ action: 'move_balloon', balloon: 2, at: { x: 30, y: 30 } })).issues).toBeUndefined();
   });
 
+  const joined = PAGE.replace('tomas: Just in time.', "tomas: Just in time. The radio's gone deaf,\ntomas: and there's a storm on the way.");
+
   it('move balloons joined in one outline together, and warn of a letterboxed picture', async () => {
-    const joined = PAGE.replace('tomas: Just in time.', "tomas: Just in time. The radio's gone deaf,\ntomas: and there's a storm on the way.");
     const safe: Resource = { ...room, safeArea: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 } };
     const { edit, inspect, line, host } = comics(joined);
     host.store.dispatch({ type: 'SET_RESOURCES', payload: [safe] });
@@ -248,7 +249,9 @@ describe('the comic tools', () => {
     expect(line(14)).toMatch(/^tomas\{at="[\d.]+% [\d.]+%"\}: Just in time\./);
     expect(line(15)).toBe("tomas: and there's a storm on the way.");
     const after = await inspect();
+    expect(after.balloons[3].centre.x).toBeCloseTo(50, 0);
     expect(after.balloons[3].centre.y).toBeCloseTo(60, 0);
+    expect(moved.clamped).toBeUndefined();
     expect(after.balloons[2].box.y).toBeGreaterThan(before.balloons[2].box.y);
     // Its tail is the group's, carried by the first balloon.
     expect(await edit({ action: 'move_tail', balloon: 4, to: { x: 10, y: 90 } })).toMatchObject({ changed: true, balloon: 3, to: { x: 10, y: 90 } });
@@ -258,6 +261,35 @@ describe('the comic tools', () => {
     // A tier too flat for the picture's safe area.
     expect(await edit({ action: 'move_splitter', splitter: 1, start: 8 })).toMatchObject({ changed: true, start: 8, letterboxed: [1] });
     expect((await edit({ action: 'move_splitter', splitter: 1, start: 40 })).letterboxed).toBeUndefined();
+  });
+
+  it('previewing the pin of a joined group makes a single undoable edit', async () => {
+    const { edit, get, host } = comics(joined);
+    const build = host.layout.build;
+    let calls = 0;
+    host.layout.build = async request => { calls++; return build(request); };
+    const moved = await edit({ action: 'move_balloon', balloon: 4, at: { x: 50, y: 60 } });
+    expect(moved.changed).toBe(true);
+    expect(calls).toBeGreaterThan(1);
+    expect(calls).toBeLessThanOrEqual(4);
+    expect(get().markdown.match(/tomas\{at=/g)).toHaveLength(1);
+    expect(undoViewerEdit()).toBe(true);
+    expect(get().markdown).toBe(joined);
+    expect(undoViewerEdit()).toBe(false);
+  });
+
+  it('a change of the same length during a pin preview survives', async () => {
+    const { edit, get, host } = comics(joined);
+    const changed = joined.replace('time', 'TIME');
+    const build = host.layout.build;
+    let calls = 0;
+    host.layout.build = async request => {
+      if (++calls === 2) host.store.dispatch({ type: 'SET_MARKDOWN', payload: changed });
+      return build(request);
+    };
+    const answer = await edit({ action: 'move_balloon', balloon: 4, at: { x: 50, y: 60 } });
+    expect(answer.error).toContain('The chapter changed');
+    expect(get().markdown).toBe(changed);
   });
 
   it('turn a sound effect, and nothing else', async () => {
