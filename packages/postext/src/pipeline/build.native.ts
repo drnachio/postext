@@ -7,6 +7,9 @@ import { setMeasureDpi } from '../shaping/fontFileMeasure.js';
 import { configureHyphenation } from '../hyphenation/configure.js';
 import { setHyphenationRules } from '../hyphenation/hyphenate.js';
 import { compose } from './nativeDesk.js';
+import { checkHostFaces } from './hostFonts.js';
+import { defaultFontSet } from '../fonts/faces.js';
+import { syncFontSet } from '../fonts/fontSet.js';
 import { presentTag } from '../hyphenation/locale.js';
 import type { VDTDocument } from '../vdt.js';
 import { type BuildDocumentOptions, BuildCancelledError } from './build/passTypes.js';
@@ -32,7 +35,10 @@ export function buildDocument(
 ): VDTDocument {
   cancel(options);
   const start = performance.now();
-  const { doc, names } = compose(content, config, options?.tapes, cache);
+  const fontSet = options?.fontSet === undefined ? defaultFontSet() : options.fontSet;
+  if (fontSet) syncFontSet(fontSet);
+  const { doc: laid, names } = compose(content, config, options?.tapes, cache);
+  const doc = options?.warnings === false ? laid : checkHostFaces(laid, config, fontSet);
   setMeasureDpi(doc.config.page.dpi);
   const rules = configureHyphenation(doc.config);
   if (names?.length) setHyphenationRules({ ...rules, names });

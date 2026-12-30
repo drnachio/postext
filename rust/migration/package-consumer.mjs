@@ -74,6 +74,47 @@ if (!isMainThread) {
   const doc = buildDocument(content);
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
+  // Coverage metadata can describe a font that the host draws without
+  // supplying its bytes to the engine. A separate bundled face still has
+  // its own diagnostics, including a stable link to the affected block.
+  {
+    const { registerFontCoverage, forgetFontCoverage } = await import('postext');
+    const config = {
+      header: { elements: [] }, footer: { elements: [] }, bodyText: { fontFamily: 'EB Garamond' },
+      headings: { fontFamily: 'Subset Sans' }, symbolFont: 'Simbolos',
+    };
+    const source = { markdown: '# Box A ∪ ℵ\n\nLead 🔅 here.' };
+    const read = options => buildDocument(source, config, undefined, options);
+    const warnings = d => (d.contentWarnings ?? []).filter(w =>
+      ['glyphFallback', 'glyphFallbackAt', 'fontFallback'].includes(w.kind));
+    const before = warnings(read());
+    const ascii = [[0x20, 0x7e]];
+    try {
+      assert.ok(registerFontCoverage('Other Face', 400, 'normal', ascii));
+      assert.deepEqual(warnings(read()), before);
+      assert.ok(registerFontCoverage('Subset Sans', 400, 'normal', ascii));
+      assert.ok(registerFontCoverage('Simbolos', 400, 'normal', [...ascii, [0x222a, 0x222a]]));
+      const doc = read();
+      const mixed = warnings(doc);
+      const places = mixed.filter(w => w.kind === 'glyphFallbackAt');
+      assert.deepEqual(places.map(w => [w.family, w.characters.join(''), w.supplier, w.blockId]), [
+        ['Subset Sans', '∪', 'Simbolos', doc.blocks[0].id],
+        ['Subset Sans', 'ℵ', undefined, doc.blocks[0].id],
+        ['EB Garamond', '🔅', undefined, doc.blocks[1].id],
+      ]);
+      assert.deepEqual(mixed.filter(w => w.kind === 'glyphFallback').map(w => w.characters), [['ℵ'], ['🔅']]);
+      assert.deepEqual(warnings(read({ fontSet: null })), mixed);
+      const missing = warnings(read({ fontSet: [] }));
+      assert.ok(missing.some(w => w.family === 'Subset Sans'));
+      assert.ok(missing.every(w => w.kind === 'fontFallback' && w.reason === 'missing'));
+      assert.deepEqual(warnings(read({ warnings: false })), []);
+      const quiet = { ...config, debug: { warnings: { missingFont: false } } };
+      assert.deepEqual(warnings(buildDocument(source, quiet, undefined, { fontSet: [] })), []);
+    } finally {
+      forgetFontCoverage(['Other Face', 'Subset Sans', 'Simbolos']);
+    }
+    assert.deepEqual(warnings(read()), before);
+  }
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
   {
     // Reuse measurements without sharing the caller's mutable pages.

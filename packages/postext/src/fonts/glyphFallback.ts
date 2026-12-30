@@ -117,6 +117,7 @@ interface CoverageEntry {
 }
 
 const coverage: CoverageEntry[] = [];
+export const coverageFamilies = (): Set<string> | undefined => coverage.length ? new Set(coverage.map(e => e.family)) : undefined;
 /** What the registered files cover for each face asked (`family|weight|
  *  style`, null: no file of the family), kept until the files change
  *  (#1635): the slices of a face were merged again for every document

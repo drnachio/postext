@@ -3,20 +3,20 @@
 import { dictionaryInForce } from '../hyphenation/dictionary.js';
 import { configureLanguage } from '../hyphenation/sessionRules.js';
 import type { InlineSpan } from '../parse/index.js';
-import { paragraphSession } from '../pipeline/nativeDesk.js';
+import { paragraphSession } from './nativeDesk.js';
 import type { ParagraphFace, ParagraphRequest } from '../session/paragraph.js';
-import { getSlashBreaks } from './breakRules.js';
-import { getMeasureLanguage } from './canvas/state.js';
-import { getCjkLineBreak } from './cjk/cjkClasses.js';
-import { getCjkComposition } from './cjk/cjkPunctuation/composition.js';
-import { canvasFont, withPxSize } from './fontString.js';
-import { getMeasureDirection } from './rtl/bidiLines.js';
-import { getMeasureScriptContext } from './script.js';
-import { getMeasureRegion, getMeasureUprightDigits, getMeasureWritingMode } from './vertical.js';
+import { getSlashBreaks } from '../measure/breakRules.js';
+import { getMeasureLanguage } from '../measure/canvas/state.js';
+import { getCjkLineBreak } from '../measure/cjk/cjkClasses.js';
+import { getCjkComposition } from '../measure/cjk/cjkPunctuation/composition.js';
+import { canvasFont, withPxSize } from '../measure/fontString.js';
+import { getMeasureDirection } from '../measure/rtl/bidiLines.js';
+import { getMeasureScriptContext } from '../measure/script.js';
+import { getMeasureRegion, getMeasureUprightDigits, getMeasureWritingMode } from '../measure/vertical.js';
 import {
   type MeasureBlockOptions, type MeasuredBlock, lineInsetsAt, lineMeasure, lineStartAt,
   markInsetLines, uniformMeasureFrom,
-} from './types.js';
+} from '../measure/types.js';
 
 // These are immutable CSS requests. Resolution to installed faces is
 // deliberately left to the current session, even on a shorthand cache hit.

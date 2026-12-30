@@ -73,7 +73,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'measure/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {

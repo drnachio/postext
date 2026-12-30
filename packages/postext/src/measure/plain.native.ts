@@ -1,6 +1,6 @@
 import type { MeasuredBlock, MeasureBlockOptions } from './types.js';
 import { isBlankBody } from './spaces.js';
-import { measure } from './nativeParagraph.js';
+import { measure } from '../pipeline/nativeParagraph.js';
 
 /** Measure literal text using the same Rust paragraph worker as the editor. */
 export function measureBlock(

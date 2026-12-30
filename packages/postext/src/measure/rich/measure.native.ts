@@ -1,7 +1,7 @@
 import type { InlineSpan } from '../../parse/index.js';
 import type { MeasuredBlock, MeasureBlockOptions } from '../types.js';
 import { isBlankBody, isBlankText } from '../spaces.js';
-import { measure } from '../nativeParagraph.js';
+import { measure } from '../../pipeline/nativeParagraph.js';
 
 /** Measure styled spans before they have a page or a source address. */
 export function measureRichBlock(
