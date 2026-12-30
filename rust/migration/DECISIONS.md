@@ -13633,3 +13633,67 @@ space for its notes. Only take that cut on the live page. In 174 variations
 of a box with a note, 25 had text over the note before the fix and none
 after it. The published chapter comparison ran all 630 chapters again,
 including the fourth cached partition when run with three workers.
+
+## 482. The editor loads composition separately from publication
+
+Status: implementation in progress (2026-12-30), #2451 and #2805.
+
+Opening a chapter needs the parser, font handling, citation styles, layout,
+the document tree, diagnostics and the editing operations. None of those
+needs the output writers. The editor can load a session built with
+`--no-default-features --features layout-ffi`. It uses the same protocol and
+engine as other sessions. It lists no export formats and rejects an export
+explicitly. A host that needs writers loads a publication build on demand.
+The usual session, Node adapter and C library keep their existing formats,
+including the smaller build with `--no-default-features --features ffi`.
+
+A separate file is useful only if it reduces the first transfer and keeps
+the same pages, font matching, warnings and edits. The worker comparison uses
+both builds on identical inputs. The interactive module must not be used as
+evidence that a publication was written by Rust.
+
+## 483. Ship the native command under the existing executable names
+
+Status: implementation in progress (2026-12-30), #2451.
+
+The six release binaries are built from the Cargo target `postext-native`.
+The GitHub release assets, package managers, npm launcher, container and
+Python and Rust command clients continue to look for the same file names
+and SHA256SUMS. A release must have a verified executable for each target,
+all with its version. No installer may silently substitute the 1.x command.
+The source of 1.x remains a comparison tool while the public contracts are
+being checked. A 1.x rollback uses the previous tagged artifacts.
+
+## 484. Keep the 1.x engine in a source checkout only
+
+Status: accepted (2026-12-30), #2451 and #2805.
+
+The first 2.x distribution must use Rust for composition. Keep the
+reference implementation available to developers who clone the repository.
+The reference has no place in an npm tarball, installed executable, SDK,
+container or production web chunk, even behind an environment variable or
+a lazy import. Retain the public JavaScript functions, types, host adapters
+and viewers. They call the Rust engine. A missing capability must be
+visible and must be fixed before switching a supported host. It cannot
+silently select 1.x.
+
+Check the artifacts as shipped. A passing test run from a checkout can
+still import files that are missing from the package, and inspecting the
+entry point alone misses unreferenced files copied into a tarball. Use
+isolated consumers and compare the files they install with the contents
+and import graph of the release build. Do not publish a 2.x package with
+an incomplete engine switch.
+
+## 485. Opt-in external PDF validation stays at the command boundary
+
+Status: accepted (2026-12-30), #2451. Updates the command exception in the
+earlier migration decisions.
+
+A normal composition or export must run entirely in process. The explicit
+1.x option `--validate` asks the command to run an independently installed
+veraPDF after writing the PDF. Keep this option for existing users and the
+container. Only the executable can invoke the validator, never the Rust
+library or a WASM session. No document setting can request execution.
+Reuse the writer's resolved conformance targets. Document missing tools
+and missing targets as informational notices and report failed checks to
+the existing warning policy. Do not download or bundle a validator.
