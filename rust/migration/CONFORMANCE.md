@@ -17152,9 +17152,42 @@ Acrobat or with a screen reader: the readers of #2417 had files of 1.x.
 
 `postext-native jats` on `packages/postext/src/jats/__fixtures__/article.md` in the tag sets publishing, archiving and authoring, and `bits` on the fixture book, are valid with `xmllint --noout --nonet --dtdvalid` against the JATS 1.4 (MathML 3) and BITS 2.2 DTDs that the CI job uses. The four files equal those of the 1.x command byte for byte.
 
-The repository has no copy of the PEF schema and none was downloaded. 40 native PEF files (one book of 15, 520 pages) are well formed, have the expected root, one `dc:format` and one `dc:identifier`, only braille cells, and no row or page longer than the volume states. That is not a schema validation.
-
 The Word file of `history-essay-chicago-notes` (en) was saved again by LibreOffice headless (1,127,660 to 24,021 bytes) and read with `import-docx FILE BOOK --dry-run`: 0 applied, 0 in conflict, 0 rejected. After one word was changed in the saved file, the import gave exactly that edit, in the right paragraph.
+
+In a separate offline check on 30 December (`1f0d60a990`), all 591
+public books passed JATS Archiving 1.4 and BITS 2.2. Eight also passed
+JATS Publishing 1.4. The other 583 failed its required `journal-meta`
+element. No journal was invented for those books. To include all three
+DTDs in the next check, set `DTDS` to the parent of the unpacked
+MathML 3 DTD folders in the native command below. Any DTD failure makes
+the command fail, even if a different tag set accepts the same book.
+
+### PEF schema and page limits
+
+On 30 December 2026 the native command on macOS arm64 (`1f0d60a990`,
+offline) wrote all 591 public books. All 591 passed RELAX NG and both
+size rules, including inherited dimensions and row gaps. The installed
+WebAssembly package passed RELAX NG on all 67 recorded editions and
+the direct PEF matched the PEF from their editable pages. The two
+downloads from the Spanish process handbook in the Sandbox had the
+same seven pages when the BRF was reconstructed from PEF. Both
+reported two omitted middle dots. Structural validation does not
+resolve [transcription review](https://github.com/drnachio/postext/issues/2773).
+
+Use the externally supplied [PEF 2008-1 validation files](https://github.com/braillespecs/pef/tree/589cf1f1cb9e4a56f2fe4ccf85c6a86fb0ceb0a6/src/validation).
+The schema stays outside the repository. Set `PEF` to the folder
+holding `pef-2008-1.rng` (SHA-256
+`42530b9834f5fc03968cf00ded306f6fa780b14732e9a135d8aca6b31072f6d0`).
+The native check also implements the two rules of `pef-2008-1.sch`
+in Python. Use an empty results directory and the native executable
+for the host. For the package comparison, first
+[record the Sandbox editions](sandbox/README.md).
+
+```sh
+export PEF=/path/to/validation
+OFFLINE=1 JOBS=2 python3 rust/migration/native-schemas.py /tmp/check-pef postext-native
+node rust/migration/package-check.mjs --all --braille-report
+```
 
 ### What is checked of PDF/X
 

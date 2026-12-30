@@ -13,9 +13,9 @@ keeps those that fail. The schemas are not in the repository:
                 https://public.nlm.nih.gov/projects/jats/. Publishing asks for
                 the data of a journal, which a book without one cannot have.
                 Archiving takes the same article without them
-  PEF=folder    pef-2008-1.rng, from
-                https://braillespecs.github.io/pef/validation/, which states no
-                licence. xmllint cannot read the XPath 2.0 of the two rules in
+  PEF=folder    pef-2008-1.rng from braillespecs/pef, src/validation.
+                See the pinned revision and checksum in CONFORMANCE.md.
+                xmllint cannot read the XPath 2.0 of the two rules in
                 pef-2008-1.sch, so this script counts the rows of each page and
                 the signs of each row itself
 

@@ -74,6 +74,9 @@ installation. The second uses the local distribution and exits with an
 error on any difference. Both reject stale inputs, missing books, a
 non-native package and any difference between a direct PEF download and
 the PEF assembled from the same editable cells. No reference is written.
+Set `PEF` to the [external schema folder](../CONFORMANCE.md#pef-schema-and-page-limits)
+to validate every direct PEF with `xmllint --nonet`. Validation failures
+also fail the report-only run.
 
 On 30 December 2026 all 67 editions agreed on count, language, title and
 settings. All 67 direct PEF files matched their editable counterparts.

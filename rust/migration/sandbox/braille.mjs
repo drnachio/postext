@@ -2,6 +2,7 @@
 // collector never writes fixtures. --report prints all differences without
 // accepting a missing edition or a different result from the direct writer.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -49,6 +50,16 @@ for (const name of names) {
     pef: trial.brailleToPef(now, meta), pageCount: now.pages.length,
     title: now.title, lang: now.lang, settings: now.settings, warnings: now.warnings,
   }, `${name}: direct PEF disagrees with the editable cells`);
+  if (process.env.PEF) {
+    const rng = resolve(process.env.PEF, 'pef-2008-1.rng');
+    try {
+      execFileSync('xmllint', ['--noout', '--nonet', '--relaxng', rng, '-'], {
+        input: direct.pef, stdio: 'pipe',
+      });
+    } catch (cause) {
+      throw new Error(`${name}: invalid PEF or unavailable schema: ${cause.stderr || cause.message}`, { cause });
+    }
+  }
   const expected = { ...old, pef: reference.brailleToPef(old, meta), count: old.pages.length };
   const actual = { ...now, pef: direct.pef, count: direct.pageCount };
   const diff = [];
@@ -63,4 +74,5 @@ for (const name of names) {
   }
 }
 console.log(`${names.length} editions, ${different} with differences. Equal fields: ${JSON.stringify(same)}`);
+if (process.env.PEF) console.log(`${names.length} PEF files validated with RELAX NG`);
 if (different && !values.report) process.exitCode = 1;
