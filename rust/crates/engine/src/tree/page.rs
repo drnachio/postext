@@ -147,6 +147,9 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
     out.some("paper", page.paper.as_deref().map(paper));
     out.some("partInfo", page.part_opener().map(|p| part(book, page.index, p)));
     out.some("lineNumbers", marks::line_numbers(sheet)).some("dieCut", marks::die(page));
+    if !page.line_number_marks.is_empty() {
+        out.set("lineNumberMarks", marks::line_number_marks(sheet));
+    }
     out.some("plates", marks::plates(page));
     out.some("header", slot::margin(sheet, true)).some("footer", slot::margin(sheet, false));
     let notes: Vec<_> = page

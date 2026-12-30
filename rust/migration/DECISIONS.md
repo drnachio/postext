@@ -13897,3 +13897,20 @@ every supported dictionary, three limit sets, exception precedence and
 1,100 mixed-script strings. The isolated package test additionally checks
 that matching exercises do not need a browser to reconstruct their styles
 from a completed layout (#2444, #2451, #2805).
+
+## 495. Give each printed line number an address
+
+Preserve the association made by the counter while it chooses lines to
+number. A `Page` owns its `line_number_marks`. Each mark holds the
+printed label, the counter value and the column, fragment and placed
+line indices on that page. Initialize the new field to an empty slice
+when constructing an unnumbered page from a Rust struct literal.
+
+HTML and EPUB can follow the same association across column breaks and
+continuations. In the exchange tree, `lineNumberMarks` addresses a row
+of the block by its exported ID and zero-based line index. Skip list
+markers and other non-body rows when translating these indices. Keep
+the existing margin decorations for painting and fixed layout.
+
+Exercise a poem spanning several pages in `line_numbers` and `reader`,
+and check both kinds of EPUB with the installed engine (#2448, #2805).

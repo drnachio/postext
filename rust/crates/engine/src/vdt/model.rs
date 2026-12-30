@@ -1340,6 +1340,22 @@ pub enum PartContent {
     Image(Arc<Image>),
 }
 
+/// One printed marginal number and the exact row it labels. All indexes
+/// are zero based, including `line` after a page or column break.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LineNumberMark {
+    /// Value in the sequence, before formatting.
+    pub number: i64,
+    /// The text printed in the margin.
+    pub label: Arc<str>,
+    /// Index into `Page::columns`.
+    pub column: usize,
+    /// Index into `Page::fragments`.
+    pub fragment: usize,
+    /// Index into the fragment's `lines`, including any marker rows.
+    pub line: usize,
+}
+
 /// An immutable page. Page and fragment coordinates use the physical
 /// document DPI and are independent of zoom, raster backend or viewport.
 #[derive(Clone, Debug, PartialEq)]
@@ -1403,6 +1419,8 @@ pub struct Page {
     pub decorations: Arc<[Decoration]>,
     /// One source for every decoration, in the same order.
     pub decoration_sources: Arc<[DecorationSource]>,
+    /// The rows labelled by the line-number decorations, in paint order.
+    pub line_number_marks: Arc<[LineNumberMark]>,
     /// Visible header and footer elements grouped in design order.
     pub running: Arc<[RunningElement]>,
     /// Font changes or missing glyphs in the running heads and folios.

@@ -392,6 +392,35 @@ pub(super) fn index(book: &Snapshot, transferred: &BTreeSet<BlockId>) -> Vec<Val
     out
 }
 
+/// Attach each number to a row of the interchanged block. Markers and
+/// titles live outside its `lines`. Numbers arrive in reading order, so
+/// advance once through a long fragment even when every row is numbered.
+pub(super) fn line_number_marks(sheet: super::Sheet<'_>) -> Vec<Value> {
+    let page = sheet.page;
+    let (mut fragment, mut from, mut row) = (usize::MAX, 0, 0);
+    page.line_number_marks
+        .iter()
+        .map(|mark| {
+            if fragment != mark.fragment || from > mark.line {
+                (fragment, from, row) = (mark.fragment, 0, 0);
+            }
+            let lines = &page.fragments[fragment].lines;
+            row += lines[from..mark.line]
+                .iter()
+                .filter(|l| matches!(l.role, crate::vdt::LineRole::Body | crate::vdt::LineRole::Generated))
+                .count();
+            from = mark.line;
+            json!({
+                "number": mark.number,
+                "label": mark.label.as_ref(),
+                "columnIndex": page.columns[mark.column].index,
+                "blockId": super::block::Names::fragment(sheet, fragment),
+                "lineIndex": row
+            })
+        })
+        .collect()
+}
+
 /// The numbers of the lines in the margin of a page.
 pub(super) fn line_numbers(sheet: super::Sheet<'_>) -> Option<Value> {
     let page = sheet.page;

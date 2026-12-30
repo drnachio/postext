@@ -183,6 +183,7 @@ impl Pages {
             note_areas: Arc::default(),
             decorations: Arc::default(),
             decoration_sources: Arc::default(),
+            line_number_marks: Arc::default(),
             running: Arc::default(),
             running_font_issues: Arc::default(),
         }
@@ -201,6 +202,7 @@ impl Pages {
             },
             decorations: Arc::default(),
             decoration_sources: Arc::default(),
+            line_number_marks: Arc::default(),
             running: Arc::default(),
             running_font_issues: Arc::default(),
             ..page

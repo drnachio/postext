@@ -42,6 +42,42 @@ fn a_line_of_verse_counts_once_however_it_turns() {
 }
 
 #[test]
+fn printed_numbers_point_to_their_own_rows_across_columns_and_pages() {
+    let source = (1..=64).map(|i| format!("Row {i}")).collect::<Vec<_>>().join("\n");
+    let mut own = settings(json!({"interval":2,"numberFirst":true}));
+    own["layout"] = json!({"layoutType":"double"});
+    let book = view(&format!(":::verse{{align=start}}\n{source}\n:::"), own, &[]);
+    let mut seen = Vec::new();
+    let mut columns = std::collections::BTreeSet::new();
+    for page in book.pages() {
+        let wire = book.page_tree(page.index).unwrap();
+        let marks = wire["lineNumberMarks"].as_array().map(Vec::as_slice).unwrap_or_default();
+        assert_eq!(marks.len(), page.line_number_marks.len());
+        assert_eq!(marks.len(), numbers(page).len());
+        for (m, line) in marks.iter().zip(page.line_number_marks.iter()) {
+            assert_eq!(m["number"], line.number);
+            assert_eq!(m["label"], line.label.as_ref());
+            assert_eq!(m["columnIndex"], page.columns[line.column].index);
+            let block = wire["columns"][line.column]["blocks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|b| b["id"] == m["blockId"])
+                .unwrap();
+            let text = &block["lines"][m["lineIndex"].as_u64().unwrap() as usize]["text"];
+            assert_eq!(text, &format!("Row {}", line.number));
+            assert_eq!(text, page.fragments[line.fragment].lines[line.line].text());
+            columns.insert((page.index, line.column));
+            seen.push(line.number);
+        }
+    }
+    assert!(columns.iter().any(|&(p, _)| p > 0));
+    assert!(columns.iter().any(|&(_, c)| c == 1));
+    assert_eq!(seen, std::iter::once(1).chain((2..=64).step_by(2)).collect::<Vec<_>>());
+    assert!(view(STORY, json!({}), &[]).page_tree(0).unwrap().get("lineNumberMarks").is_none());
+}
+
+#[test]
 fn the_count_starts_again_where_it_is_told_to() {
     let text = format!("# One\n\n{STORY}\n\n:::numbering{{lines=20}}\n\n{STORY}\n\n# Two\n\n{STORY}");
     let all = |restart: &str| {

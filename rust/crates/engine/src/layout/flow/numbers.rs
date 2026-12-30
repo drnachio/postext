@@ -42,6 +42,8 @@ struct Poem {
 struct Pending {
     value: i64,
     column: usize,
+    fragment: usize,
+    line: usize,
     baseline: f64,
     source: Option<SourceRange>,
 }
@@ -201,18 +203,19 @@ impl Numbers {
         styles: &Styles,
         chapter: impl Fn(usize) -> Option<&'c ParsedChapter> + Copy,
         page: &Page,
-        mut show: impl FnMut(i64, usize, &Fragment, &PlacedLine),
+        mut show: impl FnMut(i64, usize, usize, usize),
     ) {
         if &*self.restart == "page" {
             self.begin(self.start);
         }
         for (column, c) in page.columns.iter().enumerate().filter(|(_, c)| !c.reserved_for_floats) {
-            for f in c.fragments.iter().map(|&i| &page.fragments[i]) {
+            for &fragment in c.fragments.iter() {
+                let f = &page.fragments[fragment];
                 self.advance(chapter, f.block);
                 let own = chapter(f.block.chapter);
                 let Some(verse) = self.counts(styles, own, f) else { continue };
                 let interval = self.poem.interval.filter(|_| verse).unwrap_or(self.interval);
-                for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
+                for (line, l) in f.lines.iter().enumerate().filter(|(_, l)| l.role == LineRole::Body) {
                     // A turned over line and the second half of a pair
                     // belong to the line of verse above them. A step is a
                     // line of its own.
@@ -228,7 +231,7 @@ impl Numbers {
                     self.value = self.value.saturating_add(1);
                     let first = std::mem::take(&mut self.fresh) && self.first;
                     if self.value % interval == 0 || first {
-                        show(self.value, column, f, l);
+                        show(self.value, column, fragment, line);
                     }
                 }
             }
@@ -244,7 +247,9 @@ impl Numbers {
     ) -> Result<()> {
         let mut pending = Vec::new();
         let chapter = |n: usize| plan.chapters.get(n).map(AsRef::as_ref);
-        self.count(plan.styles, chapter, page, |value, column, f, l| {
+        self.count(plan.styles, chapter, page, |value, column, fragment, line| {
+            let f = &page.fragments[fragment];
+            let l = &f.lines[line];
             let whole = plan.chapters[f.block.chapter].range(f.block.index);
             let source = whole.and_then(|whole| {
                 let text = &plan.doc.chapter(f.block.chapter)?.source;
@@ -252,7 +257,7 @@ impl Numbers {
                 let (start, end) = (at(l.line.source.start)?, at(l.line.source.end)?);
                 Some(SourceRange { start, end, ..whole })
             });
-            pending.push(Pending { value, column, baseline: l.baseline(), source });
+            pending.push(Pending { value, column, fragment, line, baseline: l.baseline(), source });
         });
         if pending.is_empty() {
             return Ok(());
@@ -318,6 +323,7 @@ impl Numbers {
         let widest = lines.iter().flatten().map(|l| l.natural).fold(0., f64::max);
         let mut out = page.decorations.to_vec();
         let mut sources = page.decoration_sources.to_vec();
+        let mut marks = Vec::with_capacity(pending.len());
         for (p, line) in pending.iter().zip(lines) {
             let Some(mut line) = line else { continue };
             let w = line.natural;
@@ -350,11 +356,19 @@ impl Numbers {
                 d.page = Some(page.index);
                 findings.push(d);
             }
+            marks.push(crate::LineNumberMark {
+                number: p.value,
+                label: l.text.clone(),
+                column: p.column,
+                fragment: p.fragment,
+                line: p.line,
+            });
             out.push(Decoration::Text(PlacedLine::new(bounds, line, LineRole::Generated)));
             sources.push(DecorationSource::LineNumber);
         }
         page.decorations = out.into();
         page.decoration_sources = sources.into();
+        page.line_number_marks = marks.into();
         Ok(())
     }
 }

@@ -57,10 +57,10 @@ mod reading;
 pub(crate) mod reference;
 pub use model::{
     BlankReason, BookRow, Callout, CalloutOrigin, CalloutTab, Cell, Column, ContentsDesign, ContentsEntry, Decoration,
-    DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, IndexEntry, IndexTerm, LineRole,
-    Location, NoteArea, NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement, PartLeader,
-    PlacedLine, Role, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TablePart, TableRules,
-    TaskBox,
+    DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, IndexEntry, IndexTerm, LineNumberMark,
+    LineRole, Location, NoteArea, NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement,
+    PartLeader, PlacedLine, Role, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TablePart,
+    TableRules, TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;

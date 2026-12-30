@@ -439,6 +439,35 @@ fn reading_flow(source: &str) -> Snapshot {
 }
 
 #[test]
+fn reflow_binds_verse_numbers_to_the_author_line_across_parallel_columns() {
+    let source = (1..=64).map(|i| format!("Verse {i}.")).collect::<Vec<_>>().join("\n");
+    let book = compose(
+        &[&format!(":::verse{{align=start}}\n{source}\n:::")],
+        json!({"page":{"dpi":72,"width":340,"height":248,
+                     "margins":{"top":32,"bottom":32,"left":32,"right":32}},
+               "layout":{"layoutType":"double"},
+               "lineNumbers":{"enabled":true,"interval":2,"position":"left"},
+               "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"}}}),
+    );
+    assert!(book.page_count() > 1);
+    let epub = archive(&book, Format::Epub);
+    let chapter = std::str::from_utf8(&epub["OEBPS/text/chapter-001.xhtml"]).unwrap();
+    let web = String::from_utf8(book.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    for content in [chapter, web.as_str()] {
+        let lines: Vec<_> = content.split("class=\"pt-verse-line\"").skip(1).collect();
+        assert_eq!(lines.len(), 64);
+        for (index, line) in lines.into_iter().enumerate() {
+            let n = index + 1;
+            assert!(line.contains(&format!("Verse {n}.")), "{line}");
+            assert_eq!(line.contains("class=\"pt-line-number\""), n % 2 == 0);
+            if n % 2 == 0 {
+                assert!(line.contains(&format!(r#"class="pt-line-number" aria-hidden="true">{n}</span>"#)), "{line}");
+            }
+        }
+    }
+}
+
+#[test]
 fn reflow_uses_the_author_break_and_keeps_all_paper_anchors() {
     let lines = ["Sea."; 32].join("\\\n");
     let s = reading_flow(&format!(

@@ -9,7 +9,7 @@ use crate::{
     paragraph::verse::VerseSettings,
     publication::book::Book,
     utf16::Utf16 as _,
-    vdt::{Decoration, DecorationSource, Role},
+    vdt::Role,
 };
 use std::{collections::BTreeMap, fmt::Write, ops::Range, sync::Arc};
 
@@ -22,28 +22,11 @@ impl Numbers {
     pub fn new(book: &Book<'_>) -> Self {
         let mut out = BTreeMap::new();
         for page in book.view.pages() {
-            let marks = page.decorations.iter().zip(page.decoration_sources.iter());
-            for (mark, _) in marks.filter(|(_, s)| **s == DecorationSource::LineNumber) {
-                let Decoration::Text(mark) = mark else { continue };
-                let baseline = mark.bounds.y + mark.line.baseline;
-                // Two columns can have lines at one height.
-                let mut near: Option<(f64, usize, usize)> = None;
-                for (fragment, f) in page.fragments.iter().enumerate() {
-                    let location = crate::vdt::Location { page: page.index, fragment };
-                    let Some(i) = book.locate(f, location).filter(|&i| book.items[i].read.block.verse) else {
-                        continue;
-                    };
-                    for line in f.lines.iter() {
-                        let r = f.transform.bounds(line.bounds);
-                        let own = r.y + line.exchange_baseline(book.view.fonts());
-                        let gap = (r.x - mark.bounds.right()).max(mark.bounds.x - r.right()).max(0.);
-                        if (own - baseline).abs() < 1. && near.is_none_or(|n| gap < n.0) {
-                            near = Some((gap, i, line.line.plain.start));
-                        }
-                    }
-                }
-                if let Some((_, i, at)) = near {
-                    out.insert((i, at), mark.line.text.clone());
+            for mark in page.line_number_marks.iter() {
+                let f = &page.fragments[mark.fragment];
+                let location = crate::vdt::Location { page: page.index, fragment: mark.fragment };
+                if let Some(i) = book.locate(f, location).filter(|&i| book.items[i].read.block.verse) {
+                    out.insert((i, f.lines[mark.line].line.plain.start), mark.label.clone());
                 }
             }
         }
