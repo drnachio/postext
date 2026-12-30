@@ -45,7 +45,7 @@ import { buildFontString } from '../measure/index.js';
 import { flowTextWidth, fontFamilyOf, measureCentralBaseline, withMeasureWritingMode } from '../measure/vertical.js';
 import { dimensionToPx } from '../units.js';
 import { resolveColorValue, tintPaperOf } from '../defaults/shared.js';
-import { layoutLabelLines } from '../pipeline/resources/resourceLayout.js';
+import { layoutLabelLines } from '../pipeline/resources/resourceLayout/captions.js';
 import { uppercasePreservingLength } from '../pipeline/blocks/buildBlockKind.js';
 import { firstStrongDirection } from '../design/bidiText.js';
 import { withIconAlts } from './labelText.js';
@@ -53,7 +53,7 @@ import { BREAK_PLACEHOLDER, SWATCH_PLACEHOLDER } from '../parse/inlineFormatting
 import { flowRectToPage, flowToPage } from '../vdt.js';
 import { capEnd, DEFAULT_CAP_SIZE_PER_WIDTH, DEFAULT_CONNECTOR_WIDTH, opacityOf, polylineCommands, type Pt as LinePt } from '../design/connector.js';
 import { colorWithOpacity, pathInkBox } from '../design/pathBlock.js';
-import { passSideTable } from '../pipeline/build/passTape.js';
+import { passSideTable } from '../pipeline/sideTables.js';
 import { standsAsMade } from '../pipeline/build/passMade.js';
 
 /** `[a, b, c, d, e, f]`, canvas `transform` order (y down). */

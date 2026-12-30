@@ -13,7 +13,7 @@ import type { GalleyItem } from '../../columns/columnsGroup.js';
 import type { CalloutLineWidth, GroupPos } from '../../columns/cutTypes.js';
 import type { BoxExclusion } from './geometry.js';
 import type { BreakTrace, LineInsetStep } from '../../../measure/types.js';
-import { passSideTable } from '../../build/passTape.js';
+import { passSideTable } from '../../sideTables.js';
 
 // ---------------------------------------------------------------------------
 // Layout

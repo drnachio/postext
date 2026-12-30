@@ -2,7 +2,7 @@
 // each panel.
 import type { VDTComicPage, ContentWarning } from '../../vdt.js';
 import type { ComicPanelSource } from '../types.js';
-import { passSideTable } from '../../pipeline/build/passTape.js';
+import { passSideTable } from '../../pipeline/sideTables.js';
 
 /** Layout warnings of the comic pages laid out, keyed by the page they
  *  belong to (each build pass lays its pages out afresh; only the last

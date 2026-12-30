@@ -2,9 +2,9 @@
 // monorepo. The installed engine must work with no network or other code.
 //   node rust/migration/package-check.mjs [--all]
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,26 @@ const pnpm = process.env.npm_execpath;
 const entry = pnpm && /pnpm[.cmjs]*$/.test(pnpm) ? [process.execPath, pnpm] : ['pnpm'];
 const work = mkdtempSync(join(tmpdir(), 'postext-consumer-'));
 try {
+  // Exercise the guard on forged graphs. A later receipt mismatch or
+  // missing WASM must not be what rejects the legacy implementation.
+  const fake = join(work, 'tampered');
+  const cache = join(fake, '.postext-build');
+  mkdirSync(join(fake, 'dist'), { recursive: true });
+  mkdirSync(cache);
+  copyFileSync(join(root, 'packages/postext/package.json'), join(fake, 'package.json'));
+  writeFileSync(join(cache, 'distribution.json'), '{}');
+  const check = join(root, 'packages/postext/scripts/engine-package.mjs');
+  for (const [file, reason] of [
+    ['pipeline/build/pass.js', 'reference engine'],
+    ['pipeline/build/passTape.js', 'reference layout helper'],
+    ['pipeline/resources/resourceLayout/tableLayout.js', 'reference layout helper'],
+    ['pipeline/blocks/measureContentBlock/kept.js', 'reference layout helper'],
+  ]) {
+    writeFileSync(join(cache, 'modules.json'), JSON.stringify({ chunks: { 'index.js': [file] }, rendered: [file] }));
+    const attempt = spawnSync(process.execPath, [check, '--verify', '--dir', join(fake, 'dist')], { encoding: 'utf8' });
+    assert.equal(attempt.status, 1);
+    assert.ok(attempt.stderr.includes(`${reason} in distribution: ${file}`), attempt.stderr);
+  }
   for (const name of packages) {
     const cwd = join(root, 'packages', name);
     const target = join(work, 'node_modules', name);

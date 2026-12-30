@@ -19,7 +19,7 @@ import {
 } from '../../vdt.js';
 import type { BlockStyle } from '../styles.js';
 import { renderMath, isMathReady, noteMathWithoutEngine } from '../../math/index.js';
-import { passSideTable } from '../build/passTape.js';
+import { passSideTable } from '../sideTables.js';
 
 // ---------------------------------------------------------------------------
 // Page geometry

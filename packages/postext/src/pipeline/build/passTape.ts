@@ -14,24 +14,11 @@
 // setup (content blocks, planned floats and boxes, resources, styles,
 // named with `atoms`), frozen objects, functions, and objects of a class.
 //
-// This file imports nothing of the engine but `passMade.ts`, which
-// imports nothing: the modules that keep side tables import it.
+// The only mutable registry shared with other modules lives in sideTables.ts.
 
 import { SOURCE_KEYS, noteFrozenMade } from './passMade.js';
 import type { Renumbering } from './passRenumber.js';
-
-/** A table another module keeps by an object of the document. */
-type SideTable = WeakMap<object, unknown> | WeakSet<object>;
-
-const sideTables: { name: string; table: SideTable }[] = [];
-
-/** Name a side table kept by objects of the document being built: a
- *  checkpoint copies the entries of the objects it copies. Returns the
- *  table. */
-export function passSideTable<T extends SideTable>(name: string, table: T): T {
-  sideTables.push({ name, table });
-  return table;
-}
+import { sideTables, type SideTable } from '../sideTables.js';
 
 /** A loose variable of a factory, read and written through its closure. */
 interface TapeVariable {

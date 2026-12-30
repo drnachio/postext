@@ -7,3 +7,9 @@ export { buildDocumentPass } from './build/pass.js';
 export { buildDocument, yieldToEventLoop, buildDocumentAsync, buildDocumentGen } from './build/drivers.js';
 export { resolveJumpMarks } from './build/pageMarks.js';
 export { createLayoutTapes, type LayoutTapes, type LayoutTapesOptions, type LayoutTapeStats } from './build/passReuse.js';
+
+// The checkout's book and worker can release or query their checkpoints.
+// Native requests keep their state inside the Rust session.
+import { clearKeptMeasures } from './blocks/measureContentBlock/kept.js';
+import { tapesRest } from './build/passTapes.js';
+export const referenceCheckpoints = { clearKeptMeasures, tapesRest };

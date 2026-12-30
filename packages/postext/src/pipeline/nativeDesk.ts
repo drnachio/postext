@@ -31,7 +31,14 @@ interface Held {
 
 let held: Held | undefined;
 
-function open(instance: WebAssembly.Instance): NativeLayout {
+function layoutInstance(): WebAssembly.Instance {
+  const instance = readyLayoutEngine();
+  if (!instance) throw new Error('postext: await initLineBreaker() or use buildDocumentAsync() before synchronous layout in a browser');
+  return instance;
+}
+
+/** A short-lived layout with the caller's registered faces. */
+export function openLayout(instance: WebAssembly.Instance = layoutInstance()): NativeLayout {
   const layout = new NativeLayout(new SessionLibrary(instance.exports), { bundledFonts: true });
   try {
     for (const { family, weight: [lo, hi], style, bytes, unicodeRange } of measuredFiles()) {
@@ -59,8 +66,7 @@ export function compose(
 ): { doc: VDTDocument; reflow: NativeBuild['reflow'] } {
   const reason = nativeObstacle(content, config);
   if (reason) throw new Error(`postext: native layout unavailable (${reason})`);
-  const instance = readyLayoutEngine();
-  if (!instance) throw new Error('postext: await initLineBreaker() or use buildDocumentAsync() before synchronous layout in a browser');
+  const instance = layoutInstance();
   const history = tapes instanceof History ? tapes : undefined;
   const retain = tapes && !history?.resting;
   const generation = measuredFaceRevision();
@@ -69,7 +75,7 @@ export function compose(
     held = undefined;
   }
   const before = retain ? held?.doc : undefined;
-  const layout = (retain && held?.layout) || open(instance);
+  const layout = (retain && held?.layout) || openLayout(instance);
   if (retain) held = undefined;
   let kept = false;
   try {

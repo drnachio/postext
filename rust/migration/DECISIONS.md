@@ -13759,3 +13759,24 @@ in these reads and reuse unchanged pages and shaped segments. Test the
 installed tarball against fresh readings after letters and both kinds of
 line break. Keep the 1.x slice compositor and its balancing code in the
 checkout only.
+
+## 489. Keep reference placement out of installed diagram previews and edits
+
+A standalone diagram used the reference figure builder to determine its
+scale. That kept table layout and caption placement alive in the installed
+module. The session now draws a diagram on one sheet with the host's fonts,
+using the same Rust function as `Engine::draw_diagram`. The reader receives
+the score representation used for a page. An explicit host measurement
+callback can supply the drawing while the publication retains its own scale.
+
+The checkout owns its placement checkpoints. The installed worker and book
+runner have no checkpoint implementation to call. Keep helpers used for
+source offsets and page renumbering in view updates, as well as the public
+measurement, parsing and output APIs.
+
+Record both the assigned modules and those with a nonzero rendered length.
+A re-export can appear in the former with no executable bytes. Reject
+reference drivers even in the assigned list and reject emitted reference
+figure, table, block, composed-page and checkpoint implementations.
+Declaration files for shared public types are allowed. Exercise the guards
+on deliberately contaminated graphs before testing the packed artifacts.

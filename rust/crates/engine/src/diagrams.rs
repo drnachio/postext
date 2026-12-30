@@ -258,7 +258,64 @@ fn asked(width: &Value, room: f64, dpi: f64) -> f64 {
     if share > 0. && share < 1. { room * share.max(0.01) } else { room }
 }
 
+fn diagram_image(view: &Snapshot) -> Option<&crate::vdt::Image> {
+    view.pages().flat_map(|p| p.reading_fragments()).find_map(|(_, f)| match f.object.as_deref() {
+        Some(Object::Image(image)) if image.diagram.is_some() => Some(image),
+        _ => None,
+    })
+}
+
+impl crate::Session {
+    /// Set a diagram resource in a slot of `width` layout pixels. The
+    /// drawing is the score record of the document tree. Changes neither
+    /// the active document nor its revision, selection or composed pages.
+    /// The caller can inspect the problems of the drawing separately
+    /// from those of the book, including a failure to parse the source.
+    pub fn preview_diagram(&self, mut resource: Value, width: f64, fit: bool) -> Result<Value> {
+        if !width.is_finite() || width <= 0. {
+            return Err(Error::Configuration("expected a positive diagram width".into()));
+        }
+        let model = &resource["diagram"];
+        if !model["source"].is_string() || model["format"].as_str().and_then(Format::parse).is_none() {
+            return Err(Error::Configuration("expected a diagram format and source".into()));
+        }
+        resource["id"] = "diagram".into();
+        resource["kind"] = "diagram".into();
+        resource["placement"] = json!({"position":"here", "align":"left"});
+        let mut engine = Engine::with_fonts(self.fonts().clone());
+        *engine.options_mut() = self.options.clone();
+        let height = self.styles.page.content_area(0).height;
+        let view = engine.set_diagram(self.document(), resource, width, height, Some(fit))?;
+        let score = diagram_image(&view)
+            .and_then(|image| crate::tree::diagram_score(image, view.styles()))
+            .ok_or_else(|| Error::Layout("the diagram preview was not placed".into()))?;
+        let mut score = Value::from(score);
+        let mut warnings = Vec::new();
+        for d in view.diagnostics().iter().filter(|d| d.code == "diagram") {
+            if let Some(details) = d.details.as_deref() {
+                let mut warning = details.clone();
+                warning
+                    .retain(|key, _| matches!(key.as_str(), "problem" | "line" | "text" | "name" | "scale" | "sizePt"));
+                warnings.push(Value::Object(warning));
+            }
+        }
+        score["diagram"]["warnings"] = Value::Array(warnings);
+        Ok(score)
+    }
+}
+
 impl Engine {
+    fn set_diagram(
+        &self,
+        document: &Document,
+        spec: Value,
+        width: f64,
+        height: f64,
+        fit: Option<bool>,
+    ) -> Result<Snapshot> {
+        let sheet = Sheet { width, height, margin: 0., ground: None, fit };
+        self.compose(&document.single_picture(sheet, spec))
+    }
     /// Draw one diagram as the pages of `document` would have it: in its
     /// faces, colours and themes, and reduced to its room.
     pub fn draw_diagram(
@@ -303,13 +360,9 @@ impl Engine {
         let theme: Arc<str> = theme.filter(|name| !name.is_empty()).unwrap_or("book").into();
         let nudge = model["nudge"].as_object().into_iter().flatten();
         let nudge = nudge.filter_map(|(id, at)| Some((id.clone(), (at["x"].as_f64()?, at["y"].as_f64()?)))).collect();
-        let sheet = Sheet { width: room, height: content.height, margin: 0., ground: None, fit: options.fit };
-        let view = self.compose(&document.single_picture(sheet, spec))?;
-        let image = view.pages().flat_map(|p| p.reading_fragments()).find_map(|(_, f)| match f.object.as_deref() {
-            Some(Object::Image(image)) if image.diagram.is_some() => Some(image.clone()),
-            _ => None,
-        });
-        let image = image.ok_or_else(|| Error::Layout(format!("the diagram {:?} was not placed", source.id)))?;
+        let view = self.set_diagram(document, spec, room, content.height, options.fit)?;
+        let image =
+            diagram_image(&view).ok_or_else(|| Error::Layout(format!("the diagram {:?} was not placed", source.id)))?;
         let info = image.diagram.clone().expect("a diagram");
         let failed = info.width <= 0.;
         let scale = if failed { 1. } else { image.bounds.width / info.width };

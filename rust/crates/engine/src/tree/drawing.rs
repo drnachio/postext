@@ -2,7 +2,6 @@
 use super::{Record, Sheet, font, hex, rect};
 use crate::tree::value::{Value, json};
 use crate::{
-    Color,
     engraving::ScoreStyle,
     vdt::{Fragment, Image, Location, Object},
 };
@@ -143,7 +142,10 @@ fn notes(svg: &str, family: &str) -> Vec<Value> {
 }
 
 /// A diagram at the size of its own drawing. The page scales it to its place.
-pub(super) fn diagram(image: &Image, family: &str, ink: Color) -> Option<Value> {
+pub(crate) fn diagram(image: &Image, styles: &crate::Styles) -> Option<Value> {
+    let body = &styles.body.text;
+    let family = styles.settings["diagrams"]["font"]["family"].as_str().unwrap_or(&body.family);
+    let ink = body.color;
     let info = image.diagram.as_deref()?;
     let mut out = Record::default();
     out.set("color", hex(ink)).set("systems", json!([]));

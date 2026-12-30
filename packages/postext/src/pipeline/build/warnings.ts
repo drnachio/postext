@@ -1,7 +1,7 @@
 // Warnings a placement pass raises, kept per document until the build reads
 // them with the content warnings (#1276: split out of build.ts).
 import type { VDTDocument, ContentWarning, VDTBlock } from '../../vdt.js';
-import { passSideTable } from './passTape.js';
+import { passSideTable } from '../sideTables.js';
 
 /** Warnings the last pass's `:::index` raised, per document (read with
  *  the content warnings once the build is done). */

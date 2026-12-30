@@ -73,6 +73,7 @@ const FEATURES: &[&str] = &[
     "fontRanges",
     "caretAt",
     "musicScores",
+    "diagramPreview",
     "documentTree",
     "closeDocument",
     "treeChanges",
@@ -264,7 +265,9 @@ impl Host {
         if op == "openCompact" {
             return self.archive.open(payload);
         }
-        if !payload.is_empty() && !matches!(op, "font" | "file" | "open" | "edit" | "preview" | "placeInBook") {
+        if !payload.is_empty()
+            && !matches!(op, "font" | "file" | "open" | "edit" | "preview" | "diagramPreview" | "placeInBook")
+        {
             return Err(bad("unexpected binary data"));
         }
         if matches!(
@@ -343,6 +346,14 @@ impl Host {
         }
         match op {
             "unknownConfigKeys" => Ok(unknown_keys(session.document().unknown_config_keys())),
+            "diagramPreview" => {
+                let resource = serde_json::from_slice(payload).map_err(|_| bad("diagram resource"))?;
+                Ok(Reply::json(session.preview_diagram(
+                    resource,
+                    number(command, "width")?,
+                    flag(command, "fit", true)?,
+                )?))
+            }
             "engrave" => {
                 session.engrave(super::scores::read(command)?);
                 Ok(Reply::json(json!({"revision":session.document().revision()})))

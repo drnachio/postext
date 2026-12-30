@@ -152,6 +152,12 @@ export class NativeSession {
     return this.request<DocumentInfo>('open', options, typeof input === 'string' ? utf8(input) : input);
   }
 
+  /** Place a diagram in a slot of `width` pixels without replacing the open document. */
+  diagramPreview(resource: object, width: number, fit = true) {
+    return this.request<import('../vdt.js').VDTResourceScore>('diagramPreview',
+      { width, fit, revision: this.#revision }, utf8(JSON.stringify(resource)));
+  }
+
   /** Inspect a delivery without opening its stories or changing the active document. */
   idmlMembers(input: Uint8Array) { return this.request<IdmlMembers>('idmlMembers', {}, input); }
 

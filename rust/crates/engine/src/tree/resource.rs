@@ -107,12 +107,9 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
             out.some("href", link.and_then(crate::layout::destination).as_deref());
             out.some("video", image.video.as_deref().map(crate::vdt::Video::exchange));
             let styles = sheet.styles(f);
-            let body = &styles.body.text;
             let on = if upright(outer, f) { outer } else { sheet };
             out.some("labels", super::label::write(on, f, image));
-            // The words of a diagram are in its own font, or in the one of the body.
-            let family = styles.settings["diagrams"]["font"]["family"].as_str().unwrap_or(&body.family);
-            out.some("score", super::drawing::diagram(image, family, body.color));
+            out.some("score", super::drawing::diagram(image, styles));
             if spec["kind"] == "score" {
                 out.set("score", super::drawing::music(sheet, f, image, spec));
             }

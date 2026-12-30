@@ -20,8 +20,7 @@ import { parseMarkdownMemo } from '../../parse/index.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { readNudgeAttr, readWidthAttr } from '../../parse/diagramFence.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
-import { layoutResourceBlock } from './resourceLayout/resourceBlock.js';
-import { effectiveResourceTypes } from '../../defaults/resources/resourceTypes.js';
+import { previewDiagram } from './diagramPreview.js';
 import { UNNUMBERED_RESOURCE_TYPE_ID } from '../../defaults/resources/resourceTypes.js';
 
 /** The slot a diagram is drawn for: one text column, the text block
@@ -151,7 +150,22 @@ export function renderDiagramFor(
   }
   const theme = opts.theme ?? input.theme;
   const nudge = opts.nudge || input.nudge ? { ...(input.nudge ?? {}), ...(opts.nudge ?? {}) } : undefined;
-  const render = renderDiagram(input.source, input.format, {
+  const fit = opts.fit ?? diagrams.fit;
+  const caption = input.caption?.trim();
+  const typeId = caption ? diagramsOf(resolved).resourceType : UNNUMBERED_RESOURCE_TYPE_ID;
+  const resource = {
+    id: 'diagram',
+    kind: 'diagram',
+    typeId,
+    ...(caption ? { caption } : {}),
+    ...(input.altText ? { altText: input.altText } : {}),
+    placement: { position: 'here' },
+    diagram: { format: input.format, source: input.source, ...(theme ? { theme } : {}), ...(nudge && Object.keys(nudge).length > 0 ? { nudge: { ...nudge } } : {}) },
+  } as Resource;
+  const preview = previewDiagram(resource, config, fit === diagrams.fit ? resolved : { ...resolved, diagrams: { ...diagrams, fit } }, slotPx);
+  // A host can supply a custom drawing measure. The book still chooses
+  // the scale with its own fonts, as it does for every other figure.
+  const render = (!opts.measure && preview?.render) || renderDiagram(input.source, input.format, {
     diagrams,
     book: diagramBookOf(resolved),
     ...(theme ? { theme } : {}),
@@ -169,12 +183,11 @@ export function renderDiagramFor(
   const natural = render.drawing.widthPx;
   const naturalH = render.drawing.heightPx;
   const failed = !!render.failed || !(natural > 0) || !(naturalH > 0);
-  const fit = opts.fit ?? diagrams.fit;
   // Set as the book sets a figure: scaled to its slot, then, fitted to its
   // column, to the height of the page with its caption.
   const set = failed
     ? { scale: 1, widthPx: 0, heightPx: 0, minStrokePx: 0, minTextPx: 0 }
-    : setAsFigure(input, config, fit === diagrams.fit ? resolved : { ...resolved, diagrams: { ...diagrams, fit } }, slotPx, theme, nudge)
+    : preview?.set
       ?? { scale: fit === 'column' && natural > slotPx ? slotPx / natural : 1, widthPx: 0, heightPx: 0, minStrokePx: 0, minTextPx: 0 };
   if (!failed && set.widthPx === 0) {
     set.widthPx = natural * set.scale;
@@ -182,7 +195,7 @@ export function renderDiagramFor(
     set.minStrokePx = render.minStroke * set.scale;
     set.minTextPx = render.minText * set.scale;
   }
-  if (!failed) problems.push(...diagramSizeProblems(set, { ...diagrams, fit }, dpi));
+  if (!failed && (opts.measure || !preview?.problems)) problems.push(...diagramSizeProblems(set, { ...diagrams, fit }, dpi));
   return {
     render,
     context,
@@ -200,53 +213,11 @@ export function renderDiagramFor(
     alt: input.altText?.trim() || render.alt,
     theme: theme ?? diagrams.theme,
     ...(nudge && Object.keys(nudge).length > 0 ? { nudge } : {}),
-    problems,
+    problems: opts.measure ? problems : preview?.problems ?? problems,
     failed,
   };
 }
 
-
-/** The diagram laid out as the book lays out a figure in a slot
- *  `slotPx` wide: its scale, its size as set and its thinnest stroke and
- *  smallest word. Undefined when the figure cannot be laid out here. */
-function setAsFigure(
-  input: StandaloneDiagramInput,
-  config: PostextConfig | undefined,
-  resolved: ResolvedConfig,
-  slotPx: number,
-  theme: string | undefined,
-  nudge: Readonly<Record<string, DiagramNudge>> | undefined,
-): { scale: number; widthPx: number; heightPx: number; minStrokePx: number; minTextPx: number } | undefined {
-  const caption = input.caption?.trim();
-  const typeId = caption ? diagramsOf(resolved).resourceType : UNNUMBERED_RESOURCE_TYPE_ID;
-  const resource = {
-    id: 'diagram',
-    kind: 'diagram',
-    typeId,
-    ...(caption ? { caption } : {}),
-    ...(input.altText ? { altText: input.altText } : {}),
-    placement: { position: 'here' },
-    diagram: { format: input.format, source: input.source, ...(theme ? { theme } : {}), ...(nudge && Object.keys(nudge).length > 0 ? { nudge: { ...nudge } } : {}) },
-  } as Resource;
-  try {
-    const types = effectiveResourceTypes(config, [resource]);
-    const laid = layoutResourceBlock({
-      resource,
-      resourceType: types.find((t) => t.id === typeId),
-      number: caption ? '1' : '',
-      resolved,
-      columnWidth: slotPx,
-      resourceNumbering: {},
-      resourceTypes: types,
-      resources: [resource],
-    });
-    const d = laid.block.score?.diagram;
-    if (!d || d.failed) return undefined;
-    return { scale: d.scale, widthPx: laid.block.bodyRect.width, heightPx: laid.block.bodyRect.height, minStrokePx: d.minStrokePx, minTextPx: d.minTextPx };
-  } catch {
-    return undefined;
-  }
-}
 
 /** A diagram fence of a Markdown text, as `postext diagram` finds it. */
 export interface DiagramFenceFound extends StandaloneDiagramInput {

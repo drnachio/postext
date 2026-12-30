@@ -115,6 +115,8 @@ export interface Capabilities {
   maxInput: number;
   /** Apply bundled fonts only to families absent from the host. */
   bundledFallbacks?: boolean;
+  /** Inspect a diagram at book scale without changing the open document. */
+  diagramPreview?: boolean;
   bundledFonts: boolean;
   pressProfiles: boolean;
 }

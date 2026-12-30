@@ -316,7 +316,17 @@ if (graph) {
     i.moduleIds.map(id => toPosix(relative(distDir, id))).sort(),
   ]);
   for (const rel of keptFinal.keys()) chunks.push([rel, [rel]]);
-  await writeFile(graph, JSON.stringify(Object.fromEntries(chunks), null, 2));
+  // A re-export can put a file in moduleIds even when the file
+  // contributes zero code. Retain the complete graph as well as a list
+  // of modules that actually contributed code to the generated chunks.
+  const rendered = new Set(keptFinal.keys());
+  for (const chunk of output) {
+    if (chunk.type !== 'chunk') continue;
+    for (const [id, mod] of Object.entries(chunk.modules)) {
+      if (mod.renderedLength !== 0) rendered.add(toPosix(relative(distDir, id)));
+    }
+  }
+  await writeFile(graph, JSON.stringify({ chunks: Object.fromEntries(chunks), rendered: [...rendered].sort() }, null, 2));
 }
 
 let afterBytes = 0;

@@ -13,6 +13,7 @@ mod comic;
 mod composed;
 mod decor;
 mod drawing;
+pub(crate) use drawing::diagram as diagram_score;
 mod frame;
 mod held;
 mod ink;

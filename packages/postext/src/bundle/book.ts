@@ -27,7 +27,7 @@ import { beginLayoutBuild, createBundleLayoutCache, jsonKey } from './layoutCach
 import type { BundleLayoutCache, ChapterRecord } from './layoutCache.js';
 import { perfLap, perfTimed } from '../util/perfTap.js';
 import { holdParseMemo, prewarmChaptersParseMemo } from '../parse/blockParser.js';
-import { clearKeptMeasures } from '../pipeline/blocks/measureContentBlock/kept.js';
+import { referenceCheckpoints } from '../pipeline/build.js';
 
 /** Options of `buildBundle`: those of a build, plus a design override, caches
  *  and per-chapter progress. */
@@ -178,7 +178,7 @@ export function layOutChapter(job: ChapterLayoutJob, context: ChapterLayoutConte
     job.editionLocale ? { ...context.options, editionLocale: job.editionLocale } : context.options,
   );
   // Release chapter-local kept block measures before the next chapter runs (#2342).
-  clearKeptMeasures(context.cache);
+  referenceCheckpoints?.clearKeptMeasures(context.cache);
   const last = doc.pages[doc.pages.length - 1];
   const firstContent = firstContentPage(doc);
   return {

@@ -9,7 +9,7 @@
  */
 
 import { buildDocumentAsync, BuildCancelledError, createLayoutTapes, type LayoutTapes } from '../pipeline/index.js';
-import type { BuildPassInfo } from '../pipeline/build.js';
+import { referenceCheckpoints, type BuildPassInfo } from '../pipeline/build.js';
 import { initMathEngine, initMathSpeech, isMathReady } from '../math/index.js';
 import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
@@ -26,7 +26,6 @@ import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
-import { tapesRest } from '../pipeline/build/passTapes.js';
 import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
 import { nextTask } from '../pipeline/build/schedule.js';
@@ -411,7 +410,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     if (packagedLayout && !nativeEngineOn()) await setNativeEngine(undefined);
     const engineReason = nativeEngineOn() ? await buildNative(msg, cacheKey) : undefined;
     if (engineReason === null) return;
-    if (packagedLayout) throw new Error(`postext: native layout unavailable (${engineReason})`);
+    if (packagedLayout || !referenceCheckpoints) throw new Error(`postext: native layout unavailable (${engineReason})`);
     await glyphProbe;
     // Bring MathJax up before the build path calls renderMath — otherwise
     // the VDT receives placeholder MathRenders and inline formulas paint as
@@ -459,7 +458,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     const startedAt = performance.now();
     const tapes = msg.tapesKey !== undefined && msg.wantDoc !== false ? tapesOf(msg.tapesKey) : undefined;
     // A short chapter is laid out whole (#1650): every page a new object.
-    const rested = tapes !== undefined && tapesRest(tapes);
+    const rested = tapes !== undefined && referenceCheckpoints.tapesRest(tapes);
     const doc = await buildDocumentAsync(content, msg.config, measurementCache, {
       ...(tapes ? { tapes } : {}),
       shouldCancel: () => cancelRequestedFor === msg.id,

@@ -32,7 +32,7 @@ import { parseLengthText } from '../../defaults/text/tabStops.js';
 import { contourInsetSteps } from '../../contour/index.js';
 import { captionInsideShare } from '../resources/captionInside.js';
 import { isWidthLength, placementWidthOf } from './placementLength.js';
-import { passSideTable } from '../build/passTape.js';
+import { passSideTable } from '../sideTables.js';
 
 /** A `wrap` value as a side of the flow: `'start'` is `'left'`, `'end'` is
  *  `'right'`; `'none'` and anything else are no wrap. */

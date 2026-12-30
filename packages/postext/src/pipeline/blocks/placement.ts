@@ -6,7 +6,7 @@ import { contentAreaForPage, flowPageMirrored, type PageMetrics, pageMirrored, m
 import { dimensionToPx } from '../../units.js';
 import { measuringVertically } from '../../measure/vertical.js';
 import { shiftLineX } from '../../measure/rtl/bidiLines.js';
-import { passSideTable } from '../build/passTape.js';
+import { passSideTable } from '../sideTables.js';
 
 export { bandColumns, sideColumnOf, sideColumns, sideUsedBottom, currentBand, isBandLevel, bandUsedBottom, closeBandAndInsertSpan, closeBandAt } from './placement/bands.js';
 

@@ -7,7 +7,7 @@
 
 import type { BoundingBox, VDTBlock, VDTComicArt, VDTComicBalloon, VDTComicPage, VDTComicPanel, VDTComicSplitter, VDTDesignTextBlock, VDTFrame, VDTPage, VDTPoint } from '../vdt.js';
 import { flowRectToPage } from '../vdt.js';
-import { passSideTable } from '../pipeline/build/passTape.js';
+import { passSideTable } from '../pipeline/sideTables.js';
 
 /** Numbers a command of an SVG path takes, and which of them are x (`x`) or
  *  y (`y`) coordinates. */

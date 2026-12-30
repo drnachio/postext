@@ -24,6 +24,7 @@ if (values.reference && (values.native || values.verify)) throw new Error('a ref
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
   ['pipeline/build', 'native'],
+  ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
   ['knuthPlass/breakpoints', 'native'],
   ['knuthPlass/wasm/source', 'web'],
@@ -52,13 +53,20 @@ function engineHash() {
 }
 async function inventory() {
   const list = files(dir).sort();
-  const chunks = JSON.parse(readFileSync(graph, 'utf8'));
+  const { chunks, rendered } = JSON.parse(readFileSync(graph, 'utf8'));
   const modules = new Set(Object.values(chunks).flat());
   for (const file of [...modules, ...list]) {
     if (reference.test(file)) throw new Error(`reference engine in distribution: ${file}`);
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'knuthPlass/wasm/source.js']) {
-    if (!modules.has(module)) throw new Error(`native build missing ${module}`);
+  for (const file of [...rendered, ...list]) {
+    // A public type may refer to a declaration in one of these folders.
+    // Only implementation modules contribute executable layout code.
+    if (file.endsWith('.js') && /^pipeline\/(?:build\/passTapes?|resources\/resourceLayout\/(?:resourceBlock|tableLayout)|blocks\/measureContentBlock|composedPages\/composedLayout)(?:\.js|\/)/.test(file)) {
+      throw new Error(`reference layout helper in distribution: ${file}`);
+    }
+  }
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+    if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {
     if (file.endsWith('.js') && !Object.hasOwn(chunks, file)) throw new Error(`untracked script: ${file}`);
@@ -81,7 +89,9 @@ async function inventory() {
   const { SessionLibrary } = await import(pathToFileURL(join(dir, 'session/index.js')).href);
   const session = new SessionLibrary(api).session();
   try {
-    if (!session.capabilities().bundledFonts) throw new Error('missing default fonts');
+    const capabilities = session.capabilities();
+    if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
+    if (!capabilities.diagramPreview || !capabilities.editingLayout) throw new Error('missing editor capabilities');
     session.bundledFonts();
     session.open('# In process\n\nOne paragraph.');
     if (session.compose().pages !== 1) throw new Error('failed to compose with the packaged module');

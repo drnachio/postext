@@ -30,6 +30,36 @@ if (!isMainThread) {
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
+  // A single diagram and the figure in a book must come from the same
+  // drawing and font metrics, even when a stale nudge or a size check fires.
+  const { renderDiagramFor, diagramFencesOf } = await import('postext');
+  for (const [format, source] of [
+    ['mermaid', 'flowchart LR\nA[First] --> B[Second]\n B --> C[Third]\n C --> D[More]\n D --> E[Even more of the drawing]'],
+    ['dot', 'digraph { a -> b }'], ['d2', 'first -> second'],
+    ['plantuml', '@startuml\nAlice -> Bob: Hello\n@enduml'],
+    ['mermaid', 'not a chart'],
+  ]) {
+    const markdown = 'Before.\n\n```' + format + ' {#fig:login caption="Sign in" nudge="Gone:1,1"}\n' + source + '\n```\n\nAfter.';
+    const config = { layout: { layoutType: 'double' } };
+    const book = buildDocument({ markdown }, config);
+    const figure = book.pages.flatMap(p => [...p.columns.flatMap(c => c.blocks), ...p.floats ?? []])
+      .find(b => b.resourceBlock?.kind === 'diagram').resourceBlock;
+    const input = diagramFencesOf(markdown, config)[0];
+    const preview = renderDiagramFor(input, config);
+    const problems = book.contentWarnings.filter(w => w.kind === 'diagram').map(w => w.problem).sort();
+    assert.deepEqual(preview.problems.map(w => w.problem).sort(), problems);
+    assert.equal(preview.failed, source === 'not a chart');
+    if (preview.failed) {
+      assert.equal(preview.render.warnings[0].kind, 'diagramSyntaxError');
+    } else {
+      assert.equal(preview.scale, figure.score.diagram.scale);
+      assert.ok(Math.abs(preview.widthPx - figure.bodyRect.width) < 1e-6);
+      assert.ok(Math.abs(preview.heightPx - figure.bodyRect.height) < 1e-6);
+      assert.deepEqual(preview.render.drawing, figure.score.systems[0].system);
+      assert.deepEqual(preview.render.nodes, figure.score.diagram.nodes);
+      assert.equal(renderDiagramFor(input, config, { fit: 'natural' }).scale, 1);
+    }
+  }
   const writing = { markdown: 'Hi 👋  ', editing: true };
   const page = buildDocument(writing);
   assert.equal(page.editing, true);

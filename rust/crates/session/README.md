@@ -420,6 +420,7 @@ source geometry, including visual reordering.
 | `bundledFallbacks` on open | When the capability of the same name is true, fill missing families with the embedded fonts for this document. Registered families take precedence regardless of case. Closing it retains only the host's registrations. |
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
+| `diagramPreview` | With the matching capability, pass a diagram resource as a UTF-8 JSON payload, a positive `width` in layout pixels, optional `fit` (default true) and optional `revision`. Returns the figure's score and warnings without editing or replacing the current snapshot. |
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |

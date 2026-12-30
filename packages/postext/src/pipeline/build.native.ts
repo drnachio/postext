@@ -13,6 +13,10 @@ export { BuildCancelledError, yieldToEventLoop };
 export type { BuildDocumentOptions, BuildPassInfo, BuildProgress, PassHints, CitingPageSlot, PassResult, CitingPageRefusal } from './build/passTypes.js';
 export { resolveJumpMarks } from './build/pageMarks.js';
 export { createLayoutTapes } from './nativeDesk.js';
+export const referenceCheckpoints: {
+  clearKeptMeasures(cache: MeasurementCache): void;
+  tapesRest(tapes: import('./build/tapeTypes.js').LayoutTapes): boolean;
+} | undefined = undefined;
 export type { LayoutTapes, LayoutTapesOptions, LayoutTapeStats } from './build/tapeTypes.js';
 
 function cancel(options?: BuildDocumentOptions): void {
