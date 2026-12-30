@@ -113,6 +113,18 @@ that document to 1.x.
 
 ### Installed packages on 2026-12-30
 
+At `7a169c94a8` a fresh recording, tarball install and replay returned the same counts as `925c564b9d`
+below, including all 67 worker edit checks. There were no gains or losses in the comparison. The ten builds,
+the six sibling suites, the PDF suite with veraPDF and the 299 tests with the packaged module passed. The
+Sandbox itself had 2,931 passes, 589 skips and the same 27 failures. Four added tests check citation credits.
+
+The installed plain and styled paragraph APIs and the design CJK breaker now call the book engine. The
+[paragraph measurements](../BENCHMARKS.md#native-standalone-paragraphs-30-december-2026-2444-2448)
+describe the 1,704 isolated comparisons, the increase in per-call latency and the archive sizes. A separate
+exploratory substitution of the packaged functions in 61 checkout test files still failed 238 of 991
+assertions during development. Those files include mocked Canvas widths, JS call spies and additional layout
+settings. They need separate verification with reproducible fonts and the distributed entry points.
+
 At `925c564b9d` the npm tarballs installed outside the checkout took all 3,765 builds through Rust. The input
 and the 1.x reference were the same recordings as in the earlier runs. Of those builds, 1,882 were equal, 1,565
 differed only as listed in `known.json` and 318 had at least one other difference. The per-field counts overlap.
