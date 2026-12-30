@@ -90,7 +90,8 @@ no reference entry point. Its worker uses the same engine as the direct API.
 | Case on 30 December | Installed engine |
 | --- | --- |
 | Outline, citations, numbering, glossary and whole books with chapter styles | Composed in Rust. See [the chapter checks](sandbox/README.md). |
-| Editing layout (`editing`) or stories passed between separately composed chapters | The request is refused. These are release blockers. |
+| Editing layout (`editing`) | Rust keeps typed spaces, blank lines, forced breaks and the source of shuffled exercise answers. The editing and print views use separate document revisions. |
+| Stories passed between separately composed chapters | The request is refused. This remains a release blocker. |
 | Scores | The worker starts the music engine. Initialise it with `initMusicEngine()` before using `NativeLayout`. |
 | Family without a font file | May substitute a bundled font. Provide the original file to reproduce the book. |
 | Unrecoverable session failure | The build rejects with the reason. |

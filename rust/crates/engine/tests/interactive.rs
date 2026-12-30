@@ -530,3 +530,6 @@ fn editing_a_rule_preserves_each_caret_and_the_previewed_ink() {
         }
     }
 }
+
+#[path = "interactive/editing.rs"]
+mod editing;

@@ -41,16 +41,27 @@ export interface NativeBuild {
 
 export { nativeObstacle } from './nativeContext.js';
 
-/** What a module needs to lay chapters out as this package asks, and this
- *  one lacks: it was built from older sources. */
-export function missingAbilities(library: SessionLibrary): string[] {
-  const session = library.session();
+const checked = new WeakMap<SessionLibrary, ReturnType<NativeSession['capabilities']>>();
+
+/** Capabilities belong to the module and stay the same between documents. */
+export function layoutAbilities(library: SessionLibrary, open?: NativeSession) {
+  const known = checked.get(library);
+  if (known) return known;
+  const session = open ?? library.session();
   try {
     const has = session.capabilities();
-    return (['treeChanges', 'closeDocument', 'fontMatching', 'fontRanges', 'bookContext', 'placeInBook'] as const).filter((ability) => !has[ability]);
+    checked.set(library, has);
+    return has;
   } finally {
-    session.close();
+    if (!open) session.close();
   }
+}
+
+/** What a module needs to lay chapters out as this package asks, and this
+ *  one lacks when it was built from older sources. */
+export function missingAbilities(library: SessionLibrary): string[] {
+  const has = layoutAbilities(library);
+  return (['treeChanges', 'closeDocument', 'fontMatching', 'fontRanges', 'bookContext', 'placeInBook'] as const).filter((ability) => !has[ability]);
 }
 
 /** What `after` puts in the place of a part of `before`. The ends lie
@@ -167,7 +178,8 @@ export class NativeLayout {
     // Of a build that does not end nothing is held.
     this.#held = undefined;
     let reflow: NativeBuild['reflow'];
-    if (held && same(held.config, config) && same(held.content.resources, content.resources) && same(held.content.metadata, content.metadata)) {
+    if (held && !!held.content.editing === !!content.editing && same(held.config, config)
+      && same(held.content.resources, content.resources) && same(held.content.metadata, content.metadata)) {
       reflow = this.#edit(held.content.markdown, content.markdown);
     }
     const start = content.continuation && JSON.stringify(content.continuation);
@@ -291,6 +303,9 @@ export class NativeLayout {
   }
 
   #open(content: PostextContent, config: PostextConfig | undefined, book: string | undefined): void {
+    if (content.editing && !layoutAbilities(this.#library, this.#session).editingLayout) {
+      throw new Error('the module does not support the editing layout');
+    }
     // A failed build may have left a document that nothing holds.
     this.#leave();
     this.#session.openProject(
@@ -299,7 +314,8 @@ export class NativeLayout {
         [CHAPTER, encoder.encode(content.markdown)],
         ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
       ],
-      { fontMatching: 'css', ...(content.metadata ? { metadata: content.metadata } : {}) },
+      { fontMatching: 'css', ...(content.editing ? { editing: true } : {}),
+        ...(content.metadata ? { metadata: content.metadata } : {}) },
     );
   }
 }

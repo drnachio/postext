@@ -17,6 +17,7 @@ pub(crate) use rewrite::{faults, review, versions};
 mod customs;
 mod decode;
 pub(crate) mod edges;
+mod editing;
 mod extended;
 pub(crate) use extended::{properties as line_attributes, tokens as attribute_tokens};
 mod figure;
@@ -263,6 +264,15 @@ impl Parser {
     pub fn read(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
         self.read_with_book(chapter, source, Options::new(config), None)
     }
+    /// An isolated paragraph uses its document's view but takes no
+    /// metadata or references from the beginning of the chapter.
+    pub(crate) fn isolated(&mut self, chapter: usize, source: &Source, doc: &Document) -> Result<ParsedChapter> {
+        let mut options = Options::new(doc.config());
+        if doc.editing() {
+            options.flags |= OPT_EDITING;
+        }
+        self.read_with_book(chapter, source, options, None)
+    }
     /// Read a standalone Markdown fragment, including any leading
     /// thematic breaks. Like the unconfigured host parser, this keeps
     /// front matter in the block stream and disables GFM extensions.
@@ -310,6 +320,7 @@ impl Parser {
         book: Option<&Document>,
     ) -> Result<ParsedChapter> {
         let config = options.config;
+        let editing = book.is_some_and(Document::editing) || options.has(OPT_EDITING);
         if source.len().utf8 > u32::MAX as usize / 2 {
             return Err(Error::Limit("chapter size"));
         }
@@ -400,6 +411,15 @@ impl Parser {
             for (at, _) in &mut blocks {
                 *at = front.body + *at;
             }
+        }
+        if editing {
+            editing::restore(
+                &text,
+                front.body,
+                &mut blocks,
+                &mut comics,
+                config["bodyText"]["hardLineBreaks"] != false,
+            );
         }
         let figures =
             if input.contains(":::figure") { figure::bind(&mut blocks, chapter, source, &mut issues)? } else { None };

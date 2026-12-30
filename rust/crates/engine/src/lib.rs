@@ -70,9 +70,10 @@ pub use paint::{
     Winding,
 };
 pub use paragraph::{
-    Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Kunten,
-    Line, LineMark, LineMarkKind, LinkUnderline, ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading,
-    ReadingRun, RubyPosition, TabLeader, TabLeaderKind, TabPlacement, TaskMark, WordDivision,
+    Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, HangingSpaces, Initial, InitialNotice,
+    InlineBoxKind, Kunten, Line, LineMark, LineMarkKind, LinkUnderline, ListingLine, MeasuredSegment, Measures,
+    Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader, TabLeaderKind, TabPlacement, TaskMark,
+    WordDivision,
 };
 pub use parallel::set_worker_limit;
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};

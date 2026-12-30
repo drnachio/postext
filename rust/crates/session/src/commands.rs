@@ -78,6 +78,7 @@ const FEATURES: &[&str] = &[
     "treeChanges",
     "bookContext",
     "placeInBook",
+    "editingLayout",
 ];
 
 /// The staged file with what a longer book gives to the project.
@@ -219,6 +220,7 @@ impl Host {
                 _ => return Err(bad("fontFallback")),
             });
         }
+        let document = document.into_editing(flag(command, "editing", false)?);
         let session = engine.session_after(document, self.last.take())?;
         let book = session.document();
         let mut info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),

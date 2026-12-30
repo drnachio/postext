@@ -18,6 +18,8 @@ use serde_json::Value;
 use std::{ops::Range, sync::Arc};
 use unicode_segmentation::UnicodeSegmentation;
 
+mod bank;
+
 /// Slot of a printed label, for the fields of a digital edition.
 pub(crate) const SLOT: &str = "postext-slot";
 /// Least width between the paddings, in pixels.
@@ -70,6 +72,8 @@ pub(crate) struct Printed {
     pub last: bool,
     /// Ordinal and owner of text without a block of its own.
     pub generated: Option<(usize, BlockId)>,
+    // A generated word bank quotes several items of the same exercise.
+    bank_length: Option<crate::Offset>,
 }
 
 impl Part {
@@ -86,6 +90,9 @@ impl Printed {
     /// The paragraph as a block, in the place of the one it prints.
     pub fn block(self, source: &Block) -> Block {
         let mut b = Block::new(BlockKind::Paragraph, Default::default());
+        if let Some(length) = self.bank_length {
+            b.length = length;
+        }
         if self.generated.is_none() {
             b.length = source.length;
             if let Some(id) = source.attrs.get("id").filter(|_| !matches!(source.kind, BlockKind::Begin(_))) {
@@ -156,6 +163,9 @@ fn level(b: &Block) -> Option<u8> {
     if let BlockKind::ListItem(_, n, _) = b.kind { Some(n) } else { None }
 }
 fn trimmed(text: &Text) -> Range<usize> {
+    if text.editing {
+        return 0..text.units();
+    }
     let units = |s: &str| s.utf16_len();
     let start = units(&text.value) - units(text.value.trim_start());
     start..units(text.value.trim_end()).max(start)
@@ -626,6 +636,7 @@ impl<'a> Sheet<'a> {
         out.extend(texts.into_iter().enumerate().map(|(i, (index, text, generated))| {
             Part::Text(Box::new(Printed {
                 id: self.id(index),
+                bank_length: None,
                 text,
                 looks: self.looks.clone(),
                 name,
@@ -1306,55 +1317,6 @@ impl<'a> Sheet<'a> {
         Ok(())
     }
 
-    fn word_bank(&self, out: &mut Vec<Part>, ordinals: &mut usize) {
-        let mut words: Vec<String> = if self.ex.kind == Kind::Sort {
-            self.body
-                .iter()
-                .filter(|&&i| level(self.block(i)).is_some())
-                .filter_map(|&i| {
-                    let text = visible_text(self.block(i));
-                    let (_, items) = text.split_once([':', '：'])?;
-                    let list = items.split([',', ';', '、', '，', '；', '،', '؛']);
-                    Some(list.map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect::<Vec<_>>())
-                })
-                .flatten()
-                .collect()
-        } else {
-            self.gaps
-                .iter()
-                .enumerate()
-                .filter(|(n, g)| !g.choice && !(self.example && *n == 0))
-                .map(|(_, g)| plain(&g.values[g.right[0] - 1]))
-                .filter(|w| !w.is_empty())
-                .collect()
-        };
-        for &i in &self.banks {
-            let text = &self.block(i).text.value;
-            words.extend(text.split('|').map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned));
-        }
-        if words.is_empty() {
-            return;
-        }
-        let bank = &self.set.style["bank"];
-        let order: Vec<_> = match bank["order"].as_str() {
-            Some("written") => (0..words.len()).collect(),
-            Some("alpha") => alphabetical(&words, self.set.locale),
-            _ => Random::new(self.set.seed, self.ex.ordinal, "bank", None).order(words.len(), true),
-        };
-        let mut line = Strip::detached();
-        for (position, &k) in order.iter().enumerate() {
-            if position > 0 {
-                line.say(bank["separator"].as_str().unwrap_or("\u{2003}"), 0, false);
-            }
-            let slot = (self.ex.kind == Kind::Sort).then(|| format!("s{}", position + 1));
-            line.chip(&words[k], &self.chip("word", slot), &Marks::default(), 0..0);
-        }
-        let at = self.banks.first().or(self.lead.last()).copied().unwrap_or(self.ex.start.index);
-        let close = self.open(out, self.id(at), &bank["box"], "bank", &[]);
-        self.paragraphs(out, "text", vec![(at, line.finish(), Some(next(ordinals)))]);
-        out.push(close);
-    }
-
     /// Where the solution goes, and whether it prints the worked steps.
     pub fn placement(&self) -> &'a str {
         self.solution_setting("placement").as_str().unwrap_or("none")
@@ -1386,6 +1348,7 @@ impl<'a> Sheet<'a> {
         let mut add = |line: Strip| {
             out.push(Printed {
                 id: at,
+                bank_length: None,
                 text: line.finish(),
                 looks: self.looks.clone(),
                 name: "key",

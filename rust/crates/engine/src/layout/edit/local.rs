@@ -177,7 +177,7 @@ pub(super) fn prepare(
     }
     let mut alone = |raw: &str| -> Result<Option<Block>> {
         let part = Source::new(raw);
-        let parsed = session.parser.read(id.chapter, &part, doc.config())?;
+        let parsed = session.parser.isolated(id.chapter, &part, doc)?;
         if parsed.len() != 1 || !parsed.diagnostics.is_empty() || parsed.leading != Offset::ZERO {
             return Ok(None);
         }

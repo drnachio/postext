@@ -171,6 +171,7 @@ impl Snapshot {
         let own = own.and_then(|_| names.chapter(0));
         out.set("baselineGrid", own.unwrap_or(book).body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
+        out.flag("editing", self.document().editing());
         // What the book goes on from.
         out.some("pageIndexOffset", start.pages.filter(|n| *n > 0));
         out.some("chapterOrdinalOffset", start.headings.map(|h| h[0]).filter(|n| *n > 0));

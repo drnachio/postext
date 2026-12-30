@@ -513,6 +513,18 @@ pub(super) fn write(
     let text = f.title.as_deref().or_else(|| book.line_text(f, LineRole::Body));
     let mut words = line::Words::new(text);
     words.made = f.generated.as_ref().zip(book.source(f.block)).map(|(g, span)| made(book, f, g, &span));
+    // In the editing interchange, generated exercise paragraphs point to
+    // the exercise itself. The maps of their authored words remain exact.
+    if book.document().editing()
+        && kind == "paragraph"
+        && f.generated.is_none()
+        && text.is_some_and(|t| t.units() != 0)
+        && let Some(name) = style.name.as_deref().filter(|n| n.starts_with("__postext-ex-"))
+        && let Some(at) = activity::made_at(book, f.block)
+    {
+        let marker = if name.ends_with("-instruction") { line::Made::Instruction(at) } else { line::Made::Part(at) };
+        words.made = Some((at..at, marker));
+    }
     if let Role::Note(name) = &f.role
         && name.starts_with("gls-margin-")
         && let Some(end) = book.source(f.block).map(|s| s.end.utf16)

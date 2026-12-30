@@ -23,6 +23,29 @@ describe('NativeLayout', () => {
     expect(doc.blocks).toEqual([]);
   });
 
+  it('opens a new revision when entering and leaving the editing view', () => {
+    const { library, calls, ops } = recorder((op) => op === 'capabilities' ? { editingLayout: true } : answers(op));
+    const layout = new NativeLayout(library);
+    const markdown = 'A word ';
+    layout.build({ markdown });
+    layout.build({ markdown, editing: true });
+    layout.build({ markdown: markdown + ' ', editing: true });
+    layout.build({ markdown });
+    const opens = calls.filter((c) => c.op === 'open');
+    expect(opens.map((c) => c.editing)).toEqual([undefined, true, undefined]);
+    expect(ops().filter((o) => o === 'edit')).toHaveLength(1);
+    expect(ops().filter((o) => o === 'capabilities')).toHaveLength(1);
+    layout.close();
+  });
+
+  it('does not silently compose a print view with an older module', () => {
+    const { library, ops } = recorder((op) => op === 'capabilities' ? {} : answers(op));
+    const layout = new NativeLayout(library);
+    expect(() => layout.build({ markdown: 'A word ', editing: true })).toThrow(/editing layout/);
+    expect(ops()).not.toContain('compose');
+    layout.close();
+  });
+
   it('sends a new state of the text as an edit, and opens again for other settings', () => {
     const { library, calls, ops } = recorder(answers);
     const layout = new NativeLayout(library);
@@ -189,5 +212,6 @@ describe('nativeObstacle', () => {
     expect(nativeObstacle({ markdown: 'x', resources: [] })).toBeUndefined();
     expect(nativeObstacle({ markdown: 'x', outline: [], continuation: { pageIndexOffset: 4 } })).toBeUndefined();
     expect(nativeObstacle({ markdown: 'x', editing: true })).toBe('the editing layout');
+    expect(nativeObstacle({ markdown: 'x', editing: true }, undefined, { editingLayout: true })).toBeUndefined();
   });
 });

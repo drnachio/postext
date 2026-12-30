@@ -175,6 +175,7 @@ impl Builder {
             expansions: Default::default(),
             label: 0,
             given: None,
+            editing: false,
             spans: self.spans.into(),
         }
     }
@@ -239,6 +240,7 @@ impl Text {
     }
 
     pub(super) fn carry_boundaries(&mut self, from: &Self) {
+        self.editing = from.editing;
         if !from.jumps.iter().any(|j| j.escaped || j.reading) {
             return;
         }
@@ -278,6 +280,7 @@ impl Text {
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text.label = self.label;
+        text.editing = self.editing;
         text.given.clone_from(&self.given);
         text
     }
@@ -373,6 +376,7 @@ impl Text {
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text.label = self.label;
+        text.editing = self.editing;
         text.given.clone_from(&self.given);
         text
     }
@@ -591,6 +595,7 @@ impl Text {
         text.set_map(projection.into_iter());
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
+        text.editing = self.editing;
         text.given.clone_from(&self.given);
         text
     }
@@ -625,6 +630,7 @@ impl Text {
                 jumps,
                 expansions: self.expansions.clone(),
                 label: self.label.saturating_sub(start),
+                editing: self.editing,
                 given: self.given_from(start).map(Into::into),
                 spans,
             },
@@ -675,6 +681,7 @@ impl Text {
                 expansions: self.expansions.clone(),
                 label: self.label.saturating_sub(start).min(units),
                 given: None,
+                editing: self.editing,
                 spans,
             };
             out.push(Fragment { text, start, spans: span });
@@ -875,6 +882,7 @@ impl Text {
                 expansions: self.expansions.clone(),
                 label: 0,
                 // 1.x counts the places from the letter after the initial.
+                editing: self.editing,
                 given: self.given.clone(),
             },
             indices,

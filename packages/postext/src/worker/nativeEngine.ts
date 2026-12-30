@@ -11,7 +11,7 @@ import { packagedLayout, packagedLayoutId } from '../knuthPlass/wasm/target.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
-import { missingAbilities, NativeLayout, nativeObstacle, type NativeBuild } from '../vdt/nativeLayout.js';
+import { layoutAbilities, missingAbilities, NativeLayout, nativeObstacle, type NativeBuild } from '../vdt/nativeLayout.js';
 import { keptFaces } from './fontFiles.js';
 import type { FontPayload, NativeDocumentMessage, SessionWasmSource } from './protocol.js';
 
@@ -194,7 +194,8 @@ export type NativeResult = NativeBuild | { doc: VDTDocument };
  *  that changed since that document, when it is the last one sent. */
 export async function nativeBuild(name: string, content: PostextContent, config: PostextConfig | undefined, edited?: { seq: number; have: number | undefined }): Promise<NativeResult | { reason: string }> {
   if (!module) return { reason: 'off' };
-  const reason = ended ?? nativeObstacle(content, config) ?? refusalOf(name, content, config)?.reason;
+  const reason = ended ?? nativeObstacle(content, config, library && layoutAbilities(library))
+    ?? refusalOf(name, content, config)?.reason;
   if (reason) return { reason };
   for (let again = false; ; again = true) {
     const fresh = !(edited ? editing : other);

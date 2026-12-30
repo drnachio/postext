@@ -187,6 +187,9 @@ pub struct Grid {
     pub(crate) arcs: Vec<[f64; 3]>,
     // First row, first column, end row and end column of each operation.
     pub(crate) operations: Vec<[usize; 4]>,
+    // Original items of the two independently ordered matching columns.
+    // The printed labels need not be unique.
+    pub(crate) pairs: Vec<[Option<BlockId>; 2]>,
 }
 impl Grid {
     /// The operation that a cell belongs to. A page can have several side by

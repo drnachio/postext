@@ -251,6 +251,7 @@ impl OpenOptions {
             },
             engravings: Arc::default(),
             context: None,
+            editing: false,
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
@@ -360,6 +361,8 @@ struct Project {
     bundle_media: bool,
     engravings: Arc<[crate::Engraving]>,
     context: Option<Arc<crate::BookContext>>,
+    // A view option. Never persisted in the project or its editions.
+    editing: bool,
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
@@ -511,6 +514,7 @@ impl Document {
             originals: None,
             engravings: Arc::default(),
             context: None,
+            editing: false,
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
@@ -556,6 +560,23 @@ impl Document {
     /// and unrecognized fields. [Document::file] retains the original bytes.
     pub fn manifest(&self) -> &Value {
         self.project.manifest.get()
+    }
+
+    /// Keep typed spaces and empty paragraphs for selection and caret placement.
+    /// This mode belongs to the view. Saving the project preserves the manuscript
+    /// and opening it again defaults to print layout.
+    pub fn into_editing(mut self, editing: bool) -> Self {
+        if self.project.editing != editing {
+            Arc::make_mut(&mut self.project).editing = editing;
+            self.glossary = Arc::default();
+            self.revision += 1;
+        }
+        self
+    }
+
+    /// Whether this view keeps whitespace typed by the author.
+    pub fn editing(&self) -> bool {
+        self.project.editing
     }
     /// Resolved settings including historical pins for the selected content.
     pub fn config(&self) -> &Value {

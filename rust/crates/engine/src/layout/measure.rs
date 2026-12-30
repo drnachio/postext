@@ -1418,7 +1418,8 @@ fn walk(
                         .at(c.range(index).unwrap()),
                 );
             }
-            let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
+            // A word bank in an editing view maps to the entire exercise.
+            let length = if kind == LineRole::Body || text.editing { b.length.utf16 } else { text.units() };
             let generated = ordinal.map(|(ordinal, owner)| {
                 Arc::new(Generated {
                     ordinal,

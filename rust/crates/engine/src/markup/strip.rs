@@ -22,6 +22,7 @@ pub(crate) struct Strip {
     out: Builder,
     map: Vec<usize>,
     detached: bool,
+    editing: bool,
 }
 
 impl Strip {
@@ -60,6 +61,7 @@ impl Strip {
         bold: bool,
         mut replace: impl FnMut(&mut Self, &super::Span, &str, Range<usize>) -> bool,
     ) {
+        self.editing |= text.editing && !self.detached;
         for (span, value) in text.runs() {
             let (from, to) = (span.range.start.max(range.start), span.range.end.min(range.end));
             if from >= to {
@@ -93,6 +95,7 @@ impl Strip {
     pub fn finish(self) -> Text {
         let mut text = self.out.finish();
         text.set_map(self.map.into_iter());
+        text.editing = self.editing;
         text
     }
 }

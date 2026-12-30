@@ -27,6 +27,8 @@ pub(super) enum Made {
     Whole(usize),
     /// Those that are not in the manuscript.
     Part(usize),
+    /// A number and title preceding the exercise's own instruction.
+    Instruction(usize),
     /// The number of a note, of this length, and then its words.
     Note { start: usize, label: usize, words: usize },
 }
@@ -62,6 +64,7 @@ impl<'a> Words<'a> {
         let Some(text) = self.text else { return vec![] };
         let at = |i: usize| match (made, text.original_range(i..i + 1)) {
             (Some(Made::Whole(place)), _) | (Some(Made::Part(place)), None) => place,
+            (Some(Made::Instruction(place)), Some(source)) if source.is_empty() => place,
             (Some(Made::Note { start, label, words }), _) => {
                 if i < label {
                     start
@@ -76,7 +79,7 @@ impl<'a> Words<'a> {
         let mut i = prefix;
         while i < text.units() {
             while folds.next_if(|f| f.end <= i).is_some() {}
-            let direct = text.direct(i).filter(|_| matches!(made, None | Some(Made::Part(_))));
+            let direct = text.direct(i).filter(|_| matches!(made, None | Some(Made::Part(_) | Made::Instruction(_))));
             if let Some((from, count)) = direct {
                 let end = folds.peek().map_or(i + count, |f| f.start.min(i + count));
                 if end > i {
@@ -165,6 +168,9 @@ pub(super) fn write(
         out.set("letterSpacing", line.tracking);
     }
     out.set("plainStart", words.plain(line.plain.start)).set("plainEnd", words.plain(line.plain.end));
+    if let Some(spaces) = line.hanging_spaces.as_deref() {
+        out.set("hangingSpaces", json!({"count":spaces.source.len(),"advance":spaces.advance}));
+    }
     out.flag("tabbed", !line.tabs().is_empty());
     if let Some((span, made)) = &words.made {
         // The lines that only leave room for a code follow the words.

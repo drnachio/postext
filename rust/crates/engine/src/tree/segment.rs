@@ -488,7 +488,8 @@ pub(super) fn write(
                 if let Some((label, (slot, e))) = segment.0.get_mut("chip").zip(place) {
                     label["exercise"] = json!({"ex":((f.block.chapter as u64) << 24) + e.id as u64,"slot":slot});
                 }
-                let own = f.generated.is_none() && placed.role == LineRole::Body;
+                let own = (f.generated.is_none() && placed.role == LineRole::Body)
+                    || (matches!(made, Some(GeneratedKind::Exercise(_))) && text.is_some_and(|t| t.editing));
                 let letters = text.zip(span).filter(|_| own).and_then(|from| letters(sheet.book, f, from, chip));
                 if let (Some(letters), Some(chip)) = (letters, segment.0.get_mut("chip")) {
                     chip["sourceOffsets"] = letters.into();
@@ -823,7 +824,15 @@ fn closed(line: &Line, text: Option<&Text>) -> bool {
 fn letters(book: &Snapshot, f: &Fragment, (text, span): (&Text, &Span), chip: &Chip) -> Option<Vec<usize>> {
     const OPEN: &str = ":chip[";
     let Inline::Object(_, label) = &span.role else { return None };
-    let own = book.source_units(f.block, text.original_range(span.range.clone())?)?;
+    let mut range = book.source(f.block)?;
+    if text.editing && f.generated.as_ref().is_some_and(|g| matches!(g.kind, GeneratedKind::Exercise(_))) {
+        let ex = book.exercises().at(f.block)?;
+        range.end = book.chapter(f.block.chapter)?.range(ex.end.saturating_sub(1))?.end;
+        if label.is_empty() {
+            return Some(vec![]);
+        }
+    }
+    let own = range.units(book.document(), text.original_range(span.range.clone())?)?;
     let source = book.document().chapter(own.chapter)?.source.slice(own.bytes()).ok()?;
     // A word to mark in an exercise is a label without a mark of its own.
     let start = match source.strip_prefix(OPEN) {

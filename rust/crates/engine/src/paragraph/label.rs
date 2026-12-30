@@ -58,6 +58,13 @@ impl Input {
     /// A space that divides nothing is a character of its word.
     pub(super) fn keep_label_spaces(&mut self, text: &Text) {
         self.kept.clear();
+        if text.editing {
+            // Leading spaces are typed characters on the first or forced
+            // line. Use the same shaped-space path as reference labels.
+            let count = self.units.iter().take_while(|&&u| u == 32).count();
+            self.kept.extend(0..count);
+            self.units[..count].fill(0xa0);
+        }
         let (Some(&first), Some(&end)) = (self.map.first(), self.map.last()) else { return };
         let from = text.spans.partition_point(|s| s.range.end <= first as usize);
         for span in text.spans[from..].iter().take_while(|s| s.range.start < end as usize) {

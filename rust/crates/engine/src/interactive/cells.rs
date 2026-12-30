@@ -157,6 +157,20 @@ pub(super) fn cells(line: &Line) -> Vec<Cell> {
         let at = previous.last().at;
         out.push(Cell { source: span.clone(), text: 0..0, left: at, right: at, rtl: previous.rtl });
     }
+    if let Some(spaces) = &line.hanging_spaces {
+        // Continue from the logical end. In mixed directions this need
+        // not be the last glyph in paint order.
+        let edge = out.iter().max_by_key(|c| c.source.end).map(Cell::last);
+        let rtl = edge.map_or(line.rtl, |e| e.rtl);
+        let mut at = edge.map_or(0., |e| e.at);
+        let end = line.text.len();
+        let step = if rtl { -spaces.advance } else { spaces.advance };
+        for unit in spaces.source.clone() {
+            let next = at + step;
+            out.push(Cell { source: unit..unit + 1, text: end..end, left: at.min(next), right: at.max(next), rtl });
+            at = next;
+        }
+    }
     out
 }
 

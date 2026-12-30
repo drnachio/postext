@@ -30,6 +30,12 @@ if (!isMainThread) {
   assert.equal(doc.pages.length, 1);
   assert.equal(doc.blocks[0].lines[0].text, 'In process');
   const lines = doc => doc.blocks.flatMap(b => b.lines.map(l => [l.text, l.bbox, l.baseline]));
+  const writing = { markdown: 'Hi 👋  ', editing: true };
+  const page = buildDocument(writing);
+  assert.equal(page.editing, true);
+  assert.equal(page.blocks[0].lines[0].hangingSpaces.count, 2);
+  assert.deepEqual(Array.from(page.blocks[0].sourceMap), [0, 1, 2, 3, 4, 5, 6]);
+  assert.ok(!buildDocument({ markdown: writing.markdown }).blocks[0].lines[0].hangingSpaces);
   const passes = [];
   const asyncDoc = await buildDocumentAsync(content, undefined, undefined, { onPass: p => passes.push(p) });
   assert.deepEqual(lines(asyncDoc), lines(doc));
@@ -63,6 +69,12 @@ if (!isMainThread) {
     assert.deepEqual(lines(await api.build(content, undefined, { tapesKey: 'chapter', ...options })), lines(doc));
     assert.deepEqual(lines(await api.build(after, undefined, { tapesKey: 'chapter', ...options })), lines(edited));
     assert.ok(stats[1].reflow);
+    const typed = await api.build(writing, undefined, { tapesKey: 'chapter', ...options });
+    assert.equal(typed.editing, true);
+    assert.deepEqual(typed.blocks[0].lines[0].hangingSpaces, page.blocks[0].lines[0].hangingSpaces);
+    const more = await api.build({ ...writing, markdown: writing.markdown + ' ' }, undefined, { tapesKey: 'chapter', ...options });
+    assert.equal(more.blocks[0].lines[0].hangingSpaces.count, 3);
+    assert.ok(stats.at(-1).reflow);
     const ref = await api.useEngine('typescript');
     assert.equal(ref.engine, 'native');
     assert.match(ref.reason, /checkout/);

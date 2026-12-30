@@ -271,6 +271,7 @@ impl Line {
             alignment: 0.,
             measure: width,
             hanging_advance: 0.,
+            hanging_spaces: None,
             natural: width,
             advance: width,
             height,
@@ -308,6 +309,15 @@ pub enum WordDivision {
     Syllable,
     /// The breaker had to use a grapheme boundary.
     Character,
+}
+
+/// Unprinted spaces with individually selectable positions in an editing view.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HangingSpaces {
+    /// UTF-16 offsets relative to the owning block.
+    pub source: Range<usize>,
+    /// The advance of one space along the writing axis in document pixels.
+    pub advance: f64,
 }
 
 /// Visible content of a line. Each retained line can be placed again in
@@ -360,6 +370,9 @@ pub struct Line {
     /// Extra advance allowed past the column for the final ideographic
     /// space. Included in [Self::advance], excluded from [Self::natural].
     pub hanging_advance: f64,
+    /// Unprinted editable spaces after the last glyph and their individual
+    /// advance. An empty line has a caret stop even when the count is zero.
+    pub hanging_spaces: Option<Arc<HangingSpaces>>,
     /// Measured advance before distributing extra word space. A fixed
     /// gap before a proof mark contributes to this measure.
     pub natural: f64,
@@ -446,6 +459,7 @@ impl Line {
             invisible: Arc::new([]),
             alignment: 0.,
             hanging_advance: 0.,
+            hanging_spaces: None,
             natural: 0.,
             advance: 0.,
             space_ratio: None,

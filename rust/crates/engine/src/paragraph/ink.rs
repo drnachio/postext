@@ -1134,6 +1134,7 @@ impl Ink {
             alignment,
             measure: spec.width,
             hanging_advance: 0.,
+            hanging_spaces: None,
             natural: spec.natural + gap,
             advance: pen,
             height,

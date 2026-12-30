@@ -76,10 +76,38 @@ use input::Input;
 use kept::Kind;
 pub(crate) use model::Cell;
 pub use model::{
-    Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark, WordDivision,
+    Glyph, GlyphRun, HangingSpaces, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark,
+    WordDivision,
 };
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
+
+/// A wrapped separator opens the following line. All other unprinted
+/// spaces at the end of the line belong to this line's caret positions.
+/// Keep them outside the printed measure and the justification ratio.
+fn typed_spaces(lines: &mut [Arc<Line>], text: &Text, length: usize, advance: f64) {
+    let units: Vec<_> = text.value.encode_utf16().collect();
+    for i in 0..lines.len() {
+        let line = &lines[i];
+        let end = line.plain.end;
+        let next = lines.get(i + 1).map(|l| l.plain.start);
+        let limit = next.unwrap_or(units.len()).min(units.len());
+        let available = units.get(end..limit).unwrap_or_default();
+        let spaces = available.iter().take_while(|&&u| u == 32).count();
+        let wraps = next == Some(end + spaces);
+        let count = spaces.saturating_sub(usize::from(wraps));
+        if count == 0 && !line.plain.is_empty() {
+            continue;
+        }
+        let line = Arc::make_mut(&mut lines[i]);
+        let start = text.original(end).unwrap_or(length).min(length);
+        let source = start..(start + count).min(length);
+        line.hanging_spaces = Some(Arc::new(HangingSpaces { source, advance }));
+        let after = end + count;
+        let at = if after == units.len() { length } else { text.original(after).unwrap_or(length) };
+        line.source.end = at.clamp(line.source.start, length.max(line.source.start));
+    }
+}
 
 // The 1.x plain greedy path keeps the consumed word separator
 // in the exchange string. Formatted and bidirectional runs take
@@ -666,6 +694,24 @@ impl Composer {
                 let split_words = split_words && own.is_none();
                 let shifted;
                 let mut widths = Widths::new(style, measures, start)?;
+                if text.editing && raw.bytes().all(|c| c == b' ') {
+                    let height = style.text.leading;
+                    let baseline = height * if style.writing.vertical() { 0.5 } else { 0.8 };
+                    let mut blank = Line::spacer(style, 0., height, baseline);
+                    blank.measure = widths.sizes[0];
+                    blank.offset = widths.indents[0] + style.inset;
+                    blank.plain = offset..offset;
+                    let at = if offset == 0 {
+                        0
+                    } else if offset == text.units() {
+                        length
+                    } else {
+                        text.original(offset).unwrap_or_default()
+                    };
+                    blank.source = at..at;
+                    lines.push(Arc::new(blank));
+                    return Ok((false, false));
+                }
                 let whole;
                 let mut line = None;
                 let style = if let Some(hyphen) = given {
@@ -807,6 +853,9 @@ impl Composer {
             })?
         };
         let Some(forced::Outcome { mut lines, runt, emergency }) = set else { return Ok(None) };
+        if text.editing {
+            typed_spaces(&mut lines, text, length, faces.cell_space);
+        }
         if aligned {
             self.leaders(&mut lines, style)?;
         }

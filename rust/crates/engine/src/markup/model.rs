@@ -239,6 +239,8 @@ pub struct Text {
     pub(crate) label: usize,
     /// Where the paragraph says that its lines end.
     pub(crate) given: Option<Arc<super::given::Given>>,
+    /// A line can have editable space beyond its last printed glyph.
+    pub(crate) editing: bool,
 }
 
 impl Text {
@@ -376,6 +378,7 @@ impl Text {
             expansions: Arc::default(),
             label: 0,
             given: None,
+            editing: false,
         }
     }
 }

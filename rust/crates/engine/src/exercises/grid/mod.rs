@@ -42,6 +42,7 @@ impl Grid {
             rules: vec![],
             arcs: vec![],
             operations: vec![],
+            pairs: vec![],
         })
     }
 }
@@ -152,6 +153,7 @@ fn matching(
     for (j, &k) in order.iter().enumerate() {
         let id = pairs[j].0;
         let right = &pairs[k].2;
+        grid.pairs.push([left.get(j).map(|(_, (id, ..))| *id), Some(pairs[k].0)]);
         let mut text = String::new();
         if let Some(&(i, (_, a, b))) = left.get(j) {
             let mut slot = Slot::new(SlotKind::Pair, format!("p{}", j + 1));

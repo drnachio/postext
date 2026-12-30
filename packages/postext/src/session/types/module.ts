@@ -29,6 +29,8 @@ export interface CompactInfo {
 export interface Capabilities {
   /** Select CSS weight order or the nearest static cut when opening a document. */
   fontMatching?: boolean;
+  /** The session accepts the editing view on open. */
+  editingLayout?: boolean;
   /** Supports independent, retained PVDT queries when present. */
   compactVdt?: 1;
   /** `documentTree` and `pageTree` are available. */

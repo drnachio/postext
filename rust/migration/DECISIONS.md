@@ -13714,3 +13714,25 @@ A continuation owns only the children printed on its own part of the frame.
 Check the names against the actual blocks in the tree. Include nested boxes,
 splits and the other half of a spread after an edit. Run the existing
 Sandbox selection tests against the installed engine as a separate check.
+
+## 487. Keep editable whitespace on the original source axes
+
+Status: accepted (2026-12-30), #2805 and #2451.
+
+Publication layout can omit whitespace that an editor needs for a selection,
+a caret or the next keystroke. A view flag on the Rust document enables
+this distinction in the same parser and composer. The session advertises
+`editingLayout`. Switching the flag opens a new document revision. The view
+does not change project files, the author's line endings or print layout.
+
+Recover omitted characters at the parser's source boundaries. Keep blank
+paragraphs, explicit empty lines and their indentation, while excluding
+Markdown delimiters. Record unprinted trailing spaces separately on a line.
+The drawing width stays fixed. Hit testing and the tree use the same source
+range and space advance in either writing direction.
+
+Keep the identities of the two items in a shuffled matching row. A label
+search would select the wrong answer for two identical labels. Bank words
+are relative to the exercise, which may span several bank directives.
+Only authored words get a character map. Answer copies lead back to the
+question.

@@ -19,6 +19,8 @@ export interface OpenOptions {
   locale?: string;
   config?: object;
   strictFonts?: boolean;
+  /** Preserve typed spaces and empty paragraphs in an editing view. */
+  editing?: boolean;
   /** Prefer the requested slant, then use the nearest weight (default) or CSS weight order. */
   fontMatching?: 'nearest' | 'css';
   /** Registered faces are eligible by default. Declared limits fallback to the style's families. */

@@ -94,6 +94,21 @@ pub(super) fn records(book: &Snapshot) -> Vec<Value> {
     out
 }
 
+// A cell is drawn in a separate frame, but edited on the original
+// manuscript axes, including a space typed at the end of the answer.
+fn pair_source(out: &mut Record, book: &Snapshot, id: BlockId, column: usize) -> Option<()> {
+    let text = &book.block(id)?.text;
+    let side = Printed::sides(text)?.into_iter().nth(column)?;
+    let base = book.source(id)?.start.utf16;
+    let range = book.source_units(id, text.original_range(side.clone())?)?;
+    let map = side.clone().map(|n| Some(base + text.original(n)?)).collect::<Option<_>>()?;
+    out.set("sourceStart", range.start.utf16)
+        .set("sourceEnd", range.end.utf16)
+        .set("sourceText", text.part(side).value.as_ref())
+        .set("sourceMap", Value::places(map));
+    Some(())
+}
+
 pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table) {
     let Some(answer) = t.answer.as_deref() else { return };
     let axes = sheet.axes;
@@ -129,6 +144,8 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
     let cells = exercise.map(|e| e.read(answer.id, &t.cells).into_iter().map(|c| c.1).collect());
     let cells: Vec<_> = cells.unwrap_or_else(|| t.cells.iter().collect());
     let last = cells.iter().map(|c| c.column).max().unwrap_or(0);
+    let pairs =
+        exercise.filter(|_| sheet.book.document().editing()).and_then(|e| e.grids.iter().find(|g| g.area == answer.id));
     for (n, cell) in cells.into_iter().enumerate() {
         let lines = f.lines[cell.lines.clone()].iter().filter(|l| l.role == LineRole::Cell(cell.row, cell.column));
         let lines: Vec<_> = lines.collect();
@@ -139,7 +156,11 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
         slot::text(&mut out, sheet, cell.bounds, &lines, false, axes);
         out.set("elementId", format!("cell-{n}"));
         // Where the author finds a word that did not fit.
-        if lines.iter().any(|l| l.line.word_divided.is_some())
+        let edited = pairs
+            .and_then(|grid| grid.pairs.get(cell.row)?.get(cell.column).copied().flatten())
+            .and_then(|id| pair_source(&mut out, sheet.book, id, cell.column));
+        if edited.is_none()
+            && lines.iter().any(|l| l.line.word_divided.is_some())
             && let Some(source) = item(sheet.book, f.block, cell.content.trim(), cell.column * 2 > last)
         {
             out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);

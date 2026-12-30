@@ -10,6 +10,7 @@ import { relinkToPalette } from '../defaults/shared.js';
 import { expandDocumentExercises, needsExerciseExpansion, withExerciseStyles } from '../exercises/build.js';
 import { isMusicReady } from '../music/engine.js';
 import { contentHasScore } from '../music/types.js';
+import { packagedLayout } from '../knuthPlass/wasm/target.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdownMemo, type ContentBlock } from '../parse/index.js';
 import { computePageMetrics } from '../pipeline/blocks/buildHelpers.js';
@@ -60,8 +61,8 @@ function sendsStories(content: PostextContent, config: PostextConfig | undefined
 
 /** Why the native engine does not lay the document out, in words for a
  *  reader. Nothing for a document that it takes. */
-export function nativeObstacle(content: PostextContent, config?: PostextConfig): string | undefined {
-  if (content.editing) return 'the editing layout';
+export function nativeObstacle(content: PostextContent, config?: PostextConfig, abilities?: { editingLayout?: boolean }): string | undefined {
+  if (content.editing && !(abilities?.editingLayout ?? packagedLayout)) return 'the editing layout';
   if (content.continuation?.jumps?.length) return 'a story that comes from an earlier chapter';
   if (sendsStories(content, config)) return 'a story that may go on in a later chapter';
   // The session asks for the notes, which `initMusicEngine` draws.

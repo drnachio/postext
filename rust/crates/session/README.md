@@ -332,6 +332,20 @@ A library reporting `closeDocument: true` can open one document after
 another. `session.closeDocument()` keeps the registered fonts. The
 `metadata` of `open` has the fields that the front matter leaves out.
 
+### Editing a page
+
+When `capabilities().editingLayout` is true, pass `editing: true` to `open`
+or `openProject`. In Rust, use `Document::into_editing(true)` before composing.
+This is a view of the same manuscript. It retains typed spaces and blank
+lines without adding them to the printed measure. Each line's optional
+`hangingSpaces` gives the number of unprinted spaces and their advance.
+The line's source map includes those spaces. Shuffled exercise answers
+keep their original positions in the chapter.
+
+Open the document again to switch views. The option belongs to the session
+and is never written to the project. Omitting it selects normal publication
+layout. A caller using an older module can check the capability first.
+
 ### A chapter of a longer book
 
 A host that lays out a book one chapter at a time opens each chapter as a
