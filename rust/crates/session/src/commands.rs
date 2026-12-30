@@ -75,6 +75,7 @@ const FEATURES: &[&str] = &[
     "musicScores",
     "diagramPreview",
     "printedExerciseStyles",
+    "formatCsl",
     "wordListBreaks",
     "hyphenate",
     "documentTree",
@@ -342,6 +343,9 @@ impl Host {
             }
             self.word_rules = rules;
             return Ok(Reply::json(Value::Null));
+        }
+        if op == "formatCsl" {
+            return crate::citation::format(command);
         }
         if op == "hyphenate" {
             let input = std::str::from_utf8(payload).map_err(|_| bad("UTF-8 hyphenation text"))?;

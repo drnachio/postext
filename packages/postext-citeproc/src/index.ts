@@ -1,6 +1,6 @@
 /**
  * postext-citeproc: citation formatting for Postext. Registers a CSL
- * engine (citeproc-js) with the bundled styles and locales:
+ * engine (Postext Rust/WASM) with the bundled styles and locales:
  *
  * ```ts
  * import 'postext-citeproc/register';

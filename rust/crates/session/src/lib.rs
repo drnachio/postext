@@ -4,6 +4,7 @@
 #![deny(unsafe_code, missing_docs)]
 
 mod archive;
+mod citation;
 mod commands;
 #[cfg(feature = "layout-ffi")]
 pub mod ffi;

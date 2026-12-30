@@ -254,9 +254,12 @@ impl Locale {
         }
         out
     }
+    pub(super) fn from_xml(xml: &str) -> Result<Arc<Self>> {
+        Ok(Arc::new(Self::from_tree(Node::parse(xml, "locale")?)))
+    }
     pub fn load(tag: &str) -> Result<Arc<Self>> {
         let item = catalog().locales.get(pick_locale(tag)).ok_or_else(|| invalid("locale"))?;
-        item.locale.get_or_init(|| Ok(Arc::new(Self::from_tree(Node::parse(&item.source()?, "locale")?)))).clone()
+        item.locale.get_or_init(|| Self::from_xml(&item.source()?)).clone()
     }
     pub fn term(&self, name: &str, form: &str, plural: bool) -> Option<&str> {
         self.terms.get(name)?.get(form).map(|v| v[usize::from(plural)].as_str())

@@ -151,13 +151,20 @@ pub struct Processor {
 impl Processor {
     /// Compile a catalog identifier or a complete independent CSL XML style.
     pub fn new(style: &str, locale: &str) -> Result<Self> {
+        Self::with_locale(style, locale, None)
+    }
+    /// Use a caller's CSL locale XML for the selected language. Styles
+    /// may still override terms and select other catalog languages.
+    pub fn with_locale(style: &str, locale: &str, xml: Option<&str>) -> Result<Self> {
         let style = Style::load(style)?;
-        let mut out = Self::with_style(style.clone(), pick_locale(locale))?;
+        let tag = pick_locale(locale);
+        let mut out = Self::with_style(style.clone(), tag, xml)?;
         let areas = ["citation", "bibliography"].into_iter().filter_map(|area| style.root.child(area));
         let mut layouts = BTreeMap::new();
         for tag in areas.flat_map(|area| area.elements("layout")).flat_map(|n| n.get("locale").split_whitespace()) {
             if !layouts.contains_key(tag) {
-                let mut layout = Self::with_style(style.clone(), if tag == "en" { "en-US" } else { pick_locale(tag) })?;
+                let lang = if tag == "en" { "en-US" } else { pick_locale(tag) };
+                let mut layout = Self::with_style(style.clone(), lang, xml.filter(|_| lang == out.tag))?;
                 layout.read = out.marks.clone();
                 layouts.insert(tag.to_owned(), layout);
             }
@@ -165,10 +172,13 @@ impl Processor {
         out.layouts = Arc::new(layouts);
         Ok(out)
     }
-    fn with_style(style: Arc<Style>, tag: &'static str) -> Result<Self> {
+    fn with_style(style: Arc<Style>, tag: &'static str, xml: Option<&str>) -> Result<Self> {
         let mut out = Self {
             style,
-            locale: Locale::load(tag)?,
+            locale: match xml {
+                Some(xml) => Locale::from_xml(xml)?,
+                None => Locale::load(tag)?,
+            },
             base: match tag {
                 "pt-BR" => Some(Locale::load("pt-PT")?),
                 "zh-TW" => Some(Locale::load("zh-CN")?),

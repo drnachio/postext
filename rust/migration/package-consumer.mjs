@@ -24,6 +24,24 @@ if (!isMainThread) {
   };
   await import('postext/worker/entry');
 } else {
+  if (process.argv.includes('--all')) {
+    assert.throws(() => import.meta.resolve('citeproc'), { code: 'ERR_MODULE_NOT_FOUND' });
+    const { STYLES, LOCALES, createCiteprocEngine } = await import('postext-citeproc');
+    const engine = createCiteprocEngine({ styles: STYLES, locales: LOCALES });
+    const items = ['two', 'one'].map(id => ({ id, type: 'book', title: 'Book ' + id }));
+    const clusters = items.map(({ id }) => ({ items: [{ id }] }));
+    const p = engine.createProcessor({ style: 'ieee', locale: 'en-US', items });
+    assert.deepEqual(p.cite(clusters), ['[1]', '[2]']);
+    assert.deepEqual([...p.citationNumbers()], [['two', 1], ['one', 2]]);
+    assert.deepEqual(p.bibliography(['one']).entries.map(e => e.id), ['one']);
+    const xml = createCiteprocEngine({ styles: { paper: STYLES.ieee }, locales: {
+      'en-US': '<locale xml:lang="en-US"><terms><term name="and">plus</term></terms></locale>',
+    } });
+    const adapted = xml.createProcessor({ style: 'paper', locale: 'en', items });
+    assert.equal(adapted.terms.and, 'plus');
+    assert.deepEqual(adapted.cite(clusters), ['[1]', '[2]']);
+    await import('postext-citeproc/register');
+  }
   const { buildDocument, buildDocumentAsync, createLayoutTapes, createLayoutAhead, BuildCancelledError } = await import('postext');
   const content = { markdown: '# In process\n\nA sentence with *emphasis* and 日本語.\n\nA second paragraph.' };
   const doc = buildDocument(content);

@@ -63,6 +63,15 @@ try {
     assert.equal(pkg.name, name);
     assert.equal(pkg.version, receipt.version);
     if (name !== 'postext') assert.equal(pkg.peerDependencies?.postext, '~' + receipt.version);
+    if (name === 'postext-citeproc') {
+      for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+        assert.equal(pkg[field]?.citeproc, undefined, 'reference citation engine in package');
+      }
+      const codec = realpathSync(join(cwd, 'node_modules/fflate'));
+      assert.ok(pkg.dependencies.fflate);
+      assert.equal(read(join(codec, 'package.json')).name, 'fflate');
+      cpSync(codec, join(work, 'node_modules/fflate'), { recursive: true, errorOnExist: true, force: false });
+    }
     const expected = new Map(name === 'postext' ? receipt.files : []);
     for (const file of shipped) {
       const installed = join(target, file);
@@ -82,7 +91,7 @@ try {
   }
   const consumer = join(work, 'package-consumer.mjs');
   copyFileSync(fileURLToPath(new URL('./package-consumer.mjs', import.meta.url)), consumer);
-  execFileSync(process.execPath, [consumer, join(root, 'packages/postext-cli/fonts/OpenSans-400.ttf')], {
+  execFileSync(process.execPath, [consumer, join(root, 'packages/postext-cli/fonts/OpenSans-400.ttf'), ...(packages.includes('postext-citeproc') ? ['--all'] : [])], {
     cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
   });
   const books = process.argv.indexOf('--books');

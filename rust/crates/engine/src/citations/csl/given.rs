@@ -33,22 +33,27 @@ fn numbers(v: &Value) -> Vec<usize> {
     v.as_array().into_iter().flatten().map(number).collect()
 }
 
-fn cluster(v: &Value) -> Cluster {
-    let cite = |v: &Value| {
-        let get = |key: &str| v[key].as_str().unwrap_or_default().to_owned();
-        Cite {
-            id: get("id"),
-            locator: get("locator"),
-            label: get("label"),
-            prefix: get("prefix"),
-            suffix: get("suffix"),
-            suppress_author: v["suppressAuthor"] == true,
+impl Cluster {
+    /// Read a citation cluster from the book context interchange format.
+    /// Optional affixes, locators, suppression and note indices have the
+    /// same defaults as in a standalone document.
+    pub fn from_interchange(v: &Value) -> Self {
+        let cite = |v: &Value| {
+            let get = |key: &str| v[key].as_str().unwrap_or_default().to_owned();
+            Cite {
+                id: get("id"),
+                locator: get("locator"),
+                label: get("label"),
+                prefix: get("prefix"),
+                suffix: get("suffix"),
+                suppress_author: v["suppressAuthor"] == true,
+            }
+        };
+        Cluster {
+            items: v["items"].as_array().into_iter().flatten().map(cite).collect(),
+            narrative: v["mode"] == "narrative",
+            note_index: v["noteIndex"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or(0),
         }
-    };
-    Cluster {
-        items: v["items"].as_array().into_iter().flatten().map(cite).collect(),
-        narrative: v["mode"] == "narrative",
-        note_index: v["noteIndex"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or(0),
     }
 }
 
@@ -66,7 +71,7 @@ impl Given {
                 captions.insert((id.clone(), part), numbers(&parts[part]));
             }
         }
-        let clusters: Arc<[Cluster]> = list("clusters").iter().map(cluster).collect();
+        let clusters: Arc<[Cluster]> = list("clusters").iter().map(Cluster::from_interchange).collect();
         Self {
             works: works.into(),
             sections: v["chapters"].is_array().then(|| numbers(&v["chapters"])).filter(|c| c.len() == clusters.len()),

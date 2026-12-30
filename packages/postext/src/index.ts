@@ -834,6 +834,7 @@ export type { PostextBundle, OpenBundleOptions, CreateBundleInput, DesignBundleI
 // processor (`postext-citeproc`) implements.
 export { registerCitationEngine, citationEngine, setCitationEngineLoader, ensureCitationEngine, mayNeedCitations } from './citations/registry.js';
 export { bookCitationContexts, citationSourceOf, citationContextKey, needsCitationContext, type CitationContext, type CitationSource } from './citations/context.js';
+export { createCslProcessor } from './citations/csl.js';
 export { parseLocator } from './parse/citations.js';
 export { parseBibtex, latexToText, type BibtexIssue } from './citations/bibtex.js';
 export { processCitations, citationLocale, defaultBibliographyTitle, type ProcessedCitations } from './pipeline/references/citations.js';

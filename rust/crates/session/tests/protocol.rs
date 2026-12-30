@@ -52,6 +52,38 @@ fn standalone_hyphenation_honours_overrides_and_does_not_change_other_queries_or
 }
 
 #[test]
+fn format_csl_uses_the_book_processor_before_and_after_a_document() {
+    let mut h = Host::default();
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["formatCsl"], true);
+    let mut q = json!({"op":"formatCsl", "style":"ieee", "locale":"en-US"});
+    let info = json(&mut h, q.clone(), &[]);
+    assert_eq!(info["kind"], "in-text");
+    assert_eq!(info["numeric"], true);
+    assert_eq!(info["terms"]["and"], "and");
+    q["localeXml"] = json!(r#"<locale xml:lang="en-US"><terms><term name="and">plus</term></terms></locale>"#);
+    assert_eq!(json(&mut h, q.clone(), &[])["terms"]["and"], "plus");
+    q.as_object_mut().unwrap().remove("localeXml");
+    q["items"] = json!([{"id":"a","type":"book","title":"Alpha"},{"id":"b","type":"book","title":"Beta"}]);
+    q["clusters"] = json!([{"items":[{"id":"b"}]},{"items":[{"id":"a"}]}]);
+    q["ids"] = json!(["a"]);
+    let out = json(&mut h, q.clone(), &[]);
+    assert_eq!(out["numbers"]["b"], 1);
+    assert_eq!(out["citations"], json!(["[1]", "[2]"]));
+    let bib = out["bibliography"]["entries"].as_array().unwrap();
+    assert_eq!(bib.len(), 1);
+    assert!(bib[0]["html"].as_str().unwrap().contains("Alpha"));
+    json(&mut h, json!({"op":"font", "family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open"}), b"A book");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = call(&mut h, json!({"op":"pageTree","page":0}), &[]);
+    assert_eq!(page.status, BINARY);
+    assert_eq!(json(&mut h, q.clone(), &[]), out);
+    q["clusters"] = json!([{"items":[false]}]);
+    err(call(&mut h, q, &[]), "configuration");
+    assert_eq!(call(&mut h, json!({"op":"pageTree","page":0}), &[]).bytes, page.bytes);
+}
+
+#[test]
 fn language_queries_accept_the_original_utf8_and_return_utf16_breaks_without_opening_a_document() {
     let mut h = Host::default();
     let breaks = json!({"op":"wordListBreaks"});

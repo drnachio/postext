@@ -1,6 +1,6 @@
 /**
  * `postext-citeproc/register`: import it for its side effect. It registers the
- * citeproc engine, with every bundled style and locale, as the engine Postext
+ * CSL engine, with every bundled style and locale, as the engine Postext
  * builds format citations with.
  *
  * @module

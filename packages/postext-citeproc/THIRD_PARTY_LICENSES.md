@@ -1,14 +1,14 @@
 # Third-party licences
 
-## citeproc-js
+## citeproc-js (development only)
 
-postext-citeproc depends on citeproc-js (npm package `citeproc`), a dependency installed alongside it, not copied into this package.
+Only the checkout's reference build uses citeproc-js (npm package `citeproc`).
 
 - Copyright © 2009–2024 Frank Bennett and contributors.
 - Licence: Common Public Attribution License 1.0 (CPAL-1.0), at the licensee's choice of CPAL-1.0 or AGPL-1.0. This package uses it under CPAL-1.0.
 - Source: https://github.com/Juris-M/citeproc-js
 
-Attribution (CPAL Exhibit B): "Citations are formatted with citeproc-js (Frank Bennett, CPAL 1.0)". Hosts that show citation settings should display this line, as the Postext Sandbox does in its Citations section.
+Attribution (CPAL Exhibit B): "Citations are formatted with citeproc-js (Frank Bennett, CPAL 1.0)". This applies when running the reference build.
 
 ## Citation Style Language styles and locales
 
@@ -26,4 +26,4 @@ Each style file names its authors and contributors in its `<info>` block. They a
 - `nature.csl`: an article without volume or pages (online first) prints its DOI once, as the link the style sets before the year, without the "doi:" after it.
 - `iso690-author-date-es.csl`: a citation labels its locator ("cap. 2", "p. 33") instead of always writing "p.", and a chapter without pages ends its publisher with a full stop.
 
-At run time `postext-citeproc` also adds `collapse="citation-number"` to a numbered style's citation when ranges are to be joined, and, for notes without numbers, turns off the branches that point back to an earlier note.
+The reference build also adds `collapse="citation-number"` to a numbered style's citation when ranges are to be joined, and, for notes without numbers, turns off the branches that point back to an earlier note.

@@ -16,6 +16,6 @@ export function languageSession(instance: WebAssembly.Instance): NativeSession {
 
 export function readyLanguageSession(): NativeSession {
   const instance = readyLayoutEngine();
-  if (!instance) throw new Error('postext: await initLineBreaker() before synchronous hyphenation in a browser');
+  if (!instance) throw new Error('postext: await initLineBreaker() before synchronous language queries in a browser');
   return languageSession(instance);
 }

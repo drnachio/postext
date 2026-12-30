@@ -1,6 +1,13 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  resolve: {
+    alias: existsSync(new URL('../postext/.postext-build/distribution.json', import.meta.url))
+      ? [{ find: /^\.\/engine\.js$/, replacement: fileURLToPath(new URL('./src/engine.native.ts', import.meta.url)) }]
+      : [],
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

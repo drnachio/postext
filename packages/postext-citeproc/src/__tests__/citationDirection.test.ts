@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { afterAll, describe, expect, it } from 'vitest';
+import { noteMeasuredFace, forgetMeasuredFaces } from 'postext/shaping';
+import { packagedLayoutId } from 'postext/worker';
 import { buildDocument, type PostextConfig, type VDTBlock, type VDTDocument, type VDTLine } from 'postext';
 import '../register.js';
 
@@ -8,6 +11,14 @@ import '../register.js';
 // Nº 107 (#660): the notes of an Arabic article printed
 // `./W3C, "…", https://www.w3.org/TR/alreq`, the URL's last solidus and the
 // full stop at the far left of the line.
+
+// The WASM composer measures 6.4pt notes at 72dpi from a font. Give
+// the Latin letters the same seven-pixel advance as the canvas below.
+if (packagedLayoutId) {
+  const path = new URL('../../../postext/src/__tests__/fixtures/measurement/Unit1120.ttf', import.meta.url);
+  if (!noteMeasuredFace('EB Garamond', 400, 'normal', readFileSync(path))) throw new Error('Invalid test font');
+  afterAll(() => forgetMeasuredFaces(['EB Garamond']));
+}
 
 class StubCtx {
   font = '';

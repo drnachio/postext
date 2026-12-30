@@ -4,7 +4,9 @@ Citation formatting for [Postext](https://postext.dev): the citations a Postext 
 
 ```ts
 import 'postext-citeproc/register';
-import { buildDocument } from 'postext';
+import { buildDocument, initLineBreaker } from 'postext';
+
+await initLineBreaker(); // Once before synchronous calls in a browser.
 
 const doc = buildDocument({ markdown }, { citations: { style: 'ieee' } });
 ```
@@ -24,4 +26,6 @@ setCitationEngineLoader(() => import('postext-citeproc/register'));
 
 ## Licences
 
-This package is MIT. It depends on [citeproc-js](https://github.com/Juris-M/citeproc-js), © Frank Bennett, used under the Common Public Attribution License 1.0 (it is dual-licensed CPAL 1.0 / AGPL 1.0). The bundled styles and locales are from the [Citation Style Language](https://citationstyles.org/) project, CC BY-SA 3.0. See `THIRD_PARTY_LICENSES.md`.
+This package is MIT. Its processor uses the Rust engine in the `postext` peer.
+The checkout can run the old formatter for comparison. Published packages
+do not install `citeproc-js` or a separate copy of the WASM engine. The bundled styles and locales are from the [Citation Style Language](https://citationstyles.org/) project, CC BY-SA 3.0. See `THIRD_PARTY_LICENSES.md`.

@@ -6,9 +6,9 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 
-def build(width):
+def build(width, units=1000):
     name = f"Unit{width}"
-    font = FontBuilder(1000, isTTF=True)
+    font = FontBuilder(units, isTTF=True)
     order = [".notdef", "space", "cell"]
     font.setupGlyphOrder(order)
     font.setupCharacterMap({n: "space" if n == 32 else "cell" for n in range(32, 256 if width == 160 else 127)})
@@ -37,3 +37,4 @@ if __name__ == "__main__":
     build(160)  # 10.5pt at 300dpi
     build(350)  # 20pt at 72dpi
     build(210)  # 8pt at 300dpi
+    build(1120, 1024)  # 6.4pt footnotes at 72dpi

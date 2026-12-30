@@ -378,9 +378,6 @@ importers:
 
   packages/postext-citeproc:
     dependencies:
-      citeproc:
-        specifier: ^2.5.0
-        version: 2.5.0
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -391,6 +388,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      citeproc:
+        specifier: ^2.5.0
+        version: 2.5.0
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)

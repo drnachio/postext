@@ -13914,3 +13914,19 @@ the existing margin decorations for painting and fixed layout.
 
 Exercise a poem spanning several pages in `line_numbers` and `reader`,
 and check both kinds of EPUB with the installed engine (#2448, #2805).
+
+## 496. Use the book's CSL processor for the citation package
+
+Expose the Rust processor through `formatCsl`. An application can describe
+a style, render all the clusters together and request its choice of works
+for a bibliography without opening a dummy document. A catalog request
+passes only identifiers. Independent CSL styles and locale overrides can
+supply their own XML. Keep access to the XML records for callers that
+read them synchronously, including before a browser has started WASM.
+
+Build `postext-citeproc` against its peer. The checkout can still run the
+reference suite with citeproc-js installed as a development dependency.
+The package check requires the Rust adapter and consumes its archive
+alongside the installed `postext`, with no copy of citeproc-js resolvable.
+Check `format_csl` in the session protocol suite, the four existing
+citation suites and `node rust/migration/package-check.mjs --all` (#2451).

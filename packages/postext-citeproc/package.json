@@ -1,7 +1,7 @@
 {
   "name": "postext-citeproc",
   "version": "1.149.1",
-  "description": "Citation formatting for Postext: CSL styles (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) through citeproc-js, CSL locales and a BibTeX reader.",
+  "description": "Citation formatting for Postext: CSL styles (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) through the Rust engine, CSL locales and a BibTeX reader.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -93,24 +93,25 @@
   ],
   "scripts": {
     "embed": "node scripts/embed-csl.mjs",
-    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json && node ../../scripts/minify-dist.mjs dist",
+    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json && node scripts/engine-package.mjs && node ../../scripts/minify-dist.mjs dist",
     "dev": "node scripts/embed-csl.mjs && tsc --watch",
     "check-types": "node scripts/embed-csl.mjs && tsc --noEmit",
     "lint": "eslint .",
     "pretest": "node scripts/embed-csl.mjs",
     "test": "vitest run",
-    "prepublishOnly": "pnpm build"
+    "prepack": "node scripts/engine-package.mjs --verify",
+    "prepublishOnly": "node scripts/engine-package.mjs --verify"
   },
   "peerDependencies": {
     "postext": "workspace:~"
   },
   "dependencies": {
-    "citeproc": "^2.5.0",
     "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
     "@types/node": "^26.6.12",
+    "citeproc": "^2.5.0",
     "eslint": "^10.17.0",
     "postext": "workspace:*",
     "typescript": "^6.0.3",
