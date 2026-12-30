@@ -122,12 +122,13 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
         perChapter.push({ chapter: target.index + 1, title: target.chapter.title, warnings: own });
       }
 
-      // Include JATS checks (#2006) from the JATS checks slot and/or live store warnings.
+      // Include JATS checks (#2006) from the JATS checks slot and/or live store warnings,
+      // and what the native engine did not lay out (#2805).
       const finalState = store.getSnapshot();
       const targetIndices = new Set(targets.map((t) => t.index));
       const jatsWarnings = [
         ...jatsCheckWarnings(jatsSlot('checks').result, finalState.chapters),
-        ...store.getWarnings(finalState).filter((w) => warningCategory(w.payload.kind) === 'jats'),
+        ...store.getWarnings(finalState).filter((w) => warningCategory(w.payload.kind) === 'jats' || w.payload.kind === 'engineFallback'),
       ];
       for (const warning of jatsWarnings) {
         if (warning.chapterIndex !== undefined && !whole && !targetIndices.has(warning.chapterIndex)) continue;

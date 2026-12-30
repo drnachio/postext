@@ -10,3 +10,8 @@ export type ComposedExtraWarningPayload =
   | { kind: 'overlayRegionOverlap'; page: number }
   | { kind: 'decorationPairOverlap'; template: string; fenceIndex: number; element: string; withElement: string; overlapMm2: number; displacementMm: number; displacementPt: number; direction: 'up' | 'down' | 'left' | 'right'; page: number; locale?: string }
   | { kind: 'imageSliceClamped'; element: string; resourceId: string; axis: 'x' | 'y' | 'both'; insetsMm: number; availableMm: number; page: number; template?: string; fenceIndex?: number };
+
+/** What the TypeScript engine laid out while the native one was asked for
+ *  (#2805): the whole session, a chapter, the book as one document, a cover
+ *  or the edition in `locale`. `reason` in the words of the engine. */
+export type EngineWarningPayload = { kind: 'engineFallback'; part: 'session' | 'chapter' | 'book' | 'cover' | 'edition'; reason: string; locale?: string };

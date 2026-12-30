@@ -10,6 +10,8 @@ import type { EpubCover } from 'postext-epub';
 import { buildCover, type BuiltCover, type CoverSheetKind } from 'postext/production';
 import { ensureResourceImages, type SvgRaster } from '../controls/media/resourceImages.js';
 import { coverPictureOptions } from '../epub/cover.js';
+import { COVER_CLIENT } from '../book/engineNotices.js';
+import { engineFallbackOf, noteEngineFallback } from '../worker/engineFallback.js';
 import { coverBuildInput, pickVersion, type CoverBook } from './coverInput.js';
 import { registerCoverFiles } from './coverFiles.js';
 import { canvasJpeg, paintCoverZone, type CoverCanvas } from './paintCover.js';
@@ -47,6 +49,7 @@ export async function layOutPrintedCover(
   const { content } = built;
   await host.fonts?.(built.config, content.markdown);
   const doc = await host.build(content, built.config);
+  noteEngineFallback(COVER_CLIENT, `${built.sheets.version}/${which.sheet ?? 'cover'}`, engineFallbackOf(doc));
   const page = doc.pages[0];
   if (!page) return null;
   await host.fonts?.(built.config, content.markdown, doc);

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { configureLayoutEngine, type LayoutEngineOptions } from './layoutEngine.js';
 import { createLayoutService, type LayoutService } from './LayoutService.js';
 
 const LayoutServiceContext = createContext<LayoutService | null>(null);
@@ -9,9 +10,11 @@ const LayoutServiceContext = createContext<LayoutService | null>(null);
  *  yet (strict mode calls the initialiser twice and keeps one result). */
 const unadopted = new Set<LayoutService>();
 
-/** Owns the sandbox's one layout worker for as long as it is mounted. */
-export function LayoutServiceProvider({ children }: { children: ReactNode }) {
+/** Owns the sandbox's one layout worker for as long as it is mounted. The
+ *  engine is read when it mounts, before any stored layout is (#2805). */
+export function LayoutServiceProvider({ engine, sessionWasmUrl, children }: Pick<LayoutEngineOptions, 'engine' | 'sessionWasmUrl'> & { children: ReactNode }) {
   const [service, setService] = useState<LayoutService>(() => {
+    configureLayoutEngine({ engine, sessionWasmUrl });
     const created = createLayoutService();
     unadopted.add(created);
     return created;

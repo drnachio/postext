@@ -43,6 +43,16 @@ export interface PostextSandboxProps {
   /** Where the print output profiles are fetched from (`<base>/<id>.icc`,
    *  the files of postext's `icc/` folder). Defaults to the npm CDN copy. */
   outputProfileBaseUrl?: string;
+  /** Experimental (#2805): the engine that lays the book out. `'native'`
+   *  is the Rust engine; it needs `sessionWasmUrl`. What it does not take,
+   *  or the whole book when its module does not load, is laid out by the
+   *  TypeScript engine, and the Checks panel says so. `'typescript'` when
+   *  left out. Read once, when the Sandbox mounts. */
+  engine?: 'typescript' | 'native';
+  /** Where the host serves the module of the native engine
+   *  (`postext_session.wasm`). It is only fetched with
+   *  `engine: 'native'`. Another origin must allow CORS. */
+  sessionWasmUrl?: string;
   /** Design files the Designs gallery ships with (#1523): same-origin
    *  URLs of `.postext` design bundles, e.g. `['/designs/novel.postext']`,
    *  read the same way as a design file the reader imports. */

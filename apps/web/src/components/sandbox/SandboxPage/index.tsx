@@ -8,6 +8,7 @@ import { CompactLanguageSwitcher } from "@/components/sandbox/CompactLanguageSwi
 import { LogoMark } from "@/components/brand/Logo";
 import { htmlLang, siteLocale } from "@/i18n/locales";
 import { recipeBundleCandidates, recipeBundleEditions } from "@/lib/cookbook/sandboxBundles";
+import { sandboxEngine } from "@/lib/sandboxEngine";
 import { buildSandboxLabels } from "./labels";
 
 // Private preset bundles are served by /api/private-presets only in local dev
@@ -50,6 +51,7 @@ export function SandboxPage() {
       locale={locale}
       presetSources={PRESET_SOURCES}
       outputProfileBaseUrl="/icc/"
+      {...sandboxEngine(typeof window === "undefined" ? "" : window.location.search)}
       designUrls={SHIPPED_DESIGNS}
       hashBundles={HASH_BUNDLES}
       hashBundleEditions={HASH_BUNDLE_EDITIONS}

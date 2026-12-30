@@ -8,6 +8,8 @@ import { saveViewport, saveEpubLayout, saveScormLayout, saveScormVersion, savePa
 import type { SandboxState, SandboxAction } from './state.js';
 import type { SandboxHistory } from '../../history/sandboxHistory.js';
 import type { SandboxProviderLate } from './providerState.js';
+import { layoutEngineKey } from '../../book/layoutKeys.js';
+import { nativeEngineAsked, settledLayoutEngine } from '../../worker/layoutEngine.js';
 
 /** What useLayoutsSave takes from the sandbox provider. */
 export interface UseLayoutsSaveDeps {
@@ -22,6 +24,15 @@ export function useLayoutsSave(deps: UseLayoutsSaveDeps) {
   const {
     state, undoHistory, dispatch, hydratedRef, late
   } = deps;
+  // The native engine (#2805) settles after the first render: the plan is
+  // made again then, with the records of that engine.
+  useEffect(() => {
+    if (!nativeEngineAsked()) return;
+    let live = true;
+    void settledLayoutEngine().then(() => { if (live) dispatch({ type: 'SET_LAYOUT_ENGINE', payload: layoutEngineKey() }); });
+    return () => { live = false; };
+  }, [dispatch]);
+
   // Chapter layouts persist with the book (the 'layouts' store, by chapter
   // id): the records of chapters that have none in memory are read once
   // per chapter id — on mount, after a project switch, a preset, an import

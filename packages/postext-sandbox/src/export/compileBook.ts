@@ -44,10 +44,13 @@ import { getProject } from '../storage/projects.js';
 import { createPdfFontProvider } from '../viewport/pdf/pdfFontProvider.js';
 import { pdfWarnings, pdfWriterSettings } from '../viewport/pdf/pdfWriterOptions.js';
 import { pdfArchiveSources } from '../viewport/pdf/archiveSources.js';
+import { adoptLayoutEngine, type LayoutEngineInEffect } from '../worker/layoutEngine.js';
 import { createLayoutService } from '../worker/LayoutService.js';
 import type { LayoutService } from '../worker/LayoutService.js';
 import { compiledBookCover, declareFaces } from './compileCover.js';
 import { printedFrontCover } from '../cover/printedCover.js';
+import type { EngineNotice } from '../book/engineNotices.js';
+import { engineNoticesOf } from './compileEngine.js';
 import { compiledEdition } from './edition.js';
 import { compileHtmlPage, htmlVersionOrder, type HtmlCompileVersion } from './compileHtml.js';
 import type { JatsWarning } from 'postext/jats';
@@ -74,6 +77,8 @@ export interface CompileRequest {
   epubLayout: EpubLayout;
   /** Where catalogue output profiles are fetched from (absolute). */
   profileBaseUrl: string;
+  /** The engine the page settled (#2805); TypeScript when left out. */
+  engine?: LayoutEngineInEffect;
   /** What a `jats` compilation writes. */
   jats?: JatsCompileOptions;
   /** What a `bits` compilation writes. */
@@ -109,6 +114,9 @@ export interface CompiledBook {
   /** A JATS or BITS file's warnings: the writer's and its checks' (#1964,
    *  #2005). */
   jatsWarnings?: JatsWarning[];
+  /** What the TypeScript engine laid out while the native one was asked
+   *  for (#2805). */
+  engineFallbacks?: EngineNotice[];
 }
 
 /** What the compilation asks of the page. */
@@ -129,6 +137,7 @@ export const compiledBaseName = (title: string): string => title.replace(/[^\p{L
 
 /** Lay the book out and write it as `request.format`. */
 export async function compileBook(request: CompileRequest, host: CompileHost): Promise<CompiledBook> {
+  if (request.engine) adoptLayoutEngine(request.engine);
   const record = await getProject(request.projectId);
   if (!record) throw new Error('Project not found');
   const edition = compiledEdition(record, request.locale, request.uiLocale);
@@ -141,15 +150,17 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     // Written from the Markdown; laid out only for the PMC package's PDF.
     const jats = request.jats ?? { settings: {}, output: 'xml' as const };
     const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+    let pdf: CompiledBook | undefined;
     const out = await compileJats({
       chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: jats,
       baseName: compiledBaseName(title), rasterizeSvg: host.rasterizeSvg,
-      pdf: async () => (await compileBook({ ...request, format: 'pdf' }, host)).bytes,
+      pdf: async () => (pdf = await compileBook({ ...request, format: 'pdf' }, host)).bytes,
       onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
     });
     return {
       bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale,
       warnings: [], jatsWarnings: out.result.warnings,
+      ...(pdf?.engineFallbacks ? { engineFallbacks: pdf.engineFallbacks } : {}),
     };
   }
   if (request.format === 'bits') {
@@ -195,10 +206,12 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     // own (the stored records are the version on screen's), the one the
     // book is set to first.
     const variantNames = request.format === 'html' && request.htmlVersions ? Object.keys(effective.conditions?.variants ?? {}) : [];
+    const engine = engineNoticesOf(chapters);
     const versions: HtmlCompileVersion[] = [];
     for (const name of htmlVersionOrder(variantNames, effective.conditions?.active)) {
       const as = (c: PostextConfig): PostextConfig => ({ ...c, conditions: { ...c.conditions, active: name } });
       versions.push({ name, label: htmlVersionLabel(effective.conditions, name), docs: await layOutAs(as(config), as(effective), {}) });
+      engine.gather();
     }
     const docs = versions[0]?.docs ?? await layOutAs(config, effective, stored);
     if (docs.length === 0) throw new Error('No chapters to compile');
@@ -229,7 +242,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       const warnings = fontChecks.map((w) => (w.kind === 'missingImage'
         ? `picture ${w.resourceId ?? w.fileId} could not be read or embedded: the PDF shows a placeholder in its place`
         : w.message.replace(/^postext-pdf: /, '')));
-      return { ...base, bytes, fileName: `${compiledBaseName(title)}.pdf`, mime: 'application/pdf', warnings, fontChecks };
+      return { ...base, bytes, fileName: `${compiledBaseName(title)}.pdf`, mime: 'application/pdf', warnings, fontChecks, ...engine.result() };
     }
 
     if (request.format === 'epub') {
@@ -254,7 +267,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
         note,
       });
       const bytes = await renderToEpub(docs, { ...options, onProgress: (p) => host.onProgress({ phase: p.phase, done: p.done, total: p.total }) });
-      return { ...base, bytes, fileName: epubFileName(meta.title), mime: 'application/epub+zip', warnings: [], epubNotices: notices };
+      return { ...base, bytes, fileName: epubFileName(meta.title), mime: 'application/epub+zip', warnings: [], epubNotices: notices, ...engine.result() };
     }
 
     // HTML: one self-contained page, the pictures and fonts inside.
@@ -264,7 +277,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       config: effective, markdowns: chapters.map((c) => c.markdown), resources, title: edition.name, lang: effective.locale ?? edition.locale,
     });
     const bytes = new TextEncoder().encode(page.html);
-    return { ...base, bytes, fileName: `${compiledBaseName(title)}.html`, mime: 'text/html;charset=utf-8', warnings: page.warnings };
+    return { ...base, bytes, fileName: `${compiledBaseName(title)}.html`, mime: 'text/html;charset=utf-8', warnings: page.warnings, ...engine.result() };
   } finally {
     service.dispose();
   }

@@ -22,6 +22,7 @@ import { SANDBOX_VERSION } from '../../../version.js';
 import { chapterOf, dispatchAndWait, whenSettled, type SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
 import { compileFromLibrary, compilesFromLibrary, HTML_EXPORT_PARAMS, JATS_EXPORT_PARAMS } from '../compiledBook.js';
+import { engineFallbacksOnScreen } from '../engineFallbacks.js';
 import { controlsOf } from '../view.js';
 import { IDML_EXPORT_PARAMS, exportIdmlFile } from './idml.js';
 import { EMBED_FONTS_PARAM, VARIANT_PARAM, exportWordFile } from './wordEdits.js';
@@ -379,6 +380,7 @@ export function exportBookTool(host: SandboxToolHost, bookName: () => string): W
           if (format === 'pdf' && args.scope !== undefined && args.scope !== s.pdfScope) await dispatchAndWait(host, { type: 'SET_PDF_SCOPE', payload: args.scope as 'chapter' | 'book' });
           if (format === 'epub' && args.epubLayout !== undefined && args.epubLayout !== s.epubLayout) await dispatchAndWait(host, { type: 'SET_EPUB_LAYOUT', payload: args.epubLayout as 'fixed' | 'reflowable' });
           file = await generated(format as 'pdf' | 'epub', signal);
+          about = engineFallbacksOnScreen(host);
         }
         const answer = { format, file: file.name, bytes: file.bytes.byteLength, mimeType: file.mime, ...about };
         if (deliver === 'data') {
@@ -432,13 +434,13 @@ export function exportBookTool(host: SandboxToolHost, bookName: () => string): W
           };
         }
         case 'scorm':
-          return exportScormFile(host, args, deliver, MAX_DATA_BYTES, signal);
+          return { ...(await exportScormFile(host, args, deliver, MAX_DATA_BYTES, signal)), ...engineFallbacksOnScreen(host) };
         case 'ci':
           return exportCiFile(host, args, bookName(), deliver, MAX_DATA_BYTES);
         case 'docx':
-          return exportWordFile(host, args, bookName(), MAX_DATA_BYTES, signal);
+          return { ...(await exportWordFile(host, args, bookName(), MAX_DATA_BYTES, signal)), ...engineFallbacksOnScreen(host) };
         case 'idml':
-          return exportIdmlFile(host, args, bookName(), MAX_DATA_BYTES, signal);
+          return { ...(await exportIdmlFile(host, args, bookName(), MAX_DATA_BYTES, signal)), ...engineFallbacksOnScreen(host) };
         case 'markdown': {
           const { chapter } = chapterOf(s, args.chapter);
           const file = `${slugify(chapter.title) || 'document'}.md`;

@@ -26,6 +26,8 @@ import { openBundleZip } from '../presets/zip.js';
 import { putFontFile } from '../storage/fontStorage.js';
 import { projectFileId, projectFontFileId } from '../storage/projectFiles.js';
 import { generateChapterId, generateProjectId } from '../storage/projects.js';
+import { engineFallbackOf } from '../worker/engineFallback.js';
+import { configureLayoutEngine, settledLayoutEngine, type LayoutEngine } from '../worker/layoutEngine.js';
 import { createLayoutService } from '../worker/LayoutService.js';
 
 export interface LayOutBundleOptions {
@@ -42,6 +44,9 @@ export interface LayOutBundleOptions {
   measure?: MeasureMode;
   /** Where the worker loads HarfBuzz from with `measure: 'harfbuzz'`. */
   harfbuzzWasm?: string | URL | ArrayBuffer;
+  /** The engine (#2805), as the Sandbox's `engine` and `sessionWasmUrl`. */
+  engine?: LayoutEngine;
+  sessionWasmUrl?: string;
   /** What identifies a chapter's layout, by the host's own measure. */
   layoutHash?: (doc: VDTDocument) => string;
   /** What identifies a chapter's lines whatever their boxes measure: the
@@ -58,6 +63,8 @@ export interface LaidOutChapter {
   hash?: string;
   lines?: string;
   warnings: string[];
+  /** Why the native engine, when asked for, did not lay it out. */
+  engineFallback?: string;
 }
 
 /** The faces of one family: those the page's font set holds and those the
@@ -74,6 +81,9 @@ export interface LaidOutBundle {
   chapters: LaidOutChapter[];
   /** False when the plan did not settle (a chapter kept being asked for). */
   settled: boolean;
+  /** Why the whole bundle was laid out by the TypeScript engine although
+   *  the native one was asked for (#2805). */
+  engineReason?: string;
   /** How many builds the layout service ran. */
   builds: number;
   fonts: Record<string, FamilyFaces>;
@@ -133,6 +143,7 @@ const step = (name: string): void => { stepNow = { step: name, at: Date.now() };
 
 export async function layOutBundle(bytes: Uint8Array, options: LayOutBundleOptions): Promise<LaidOutBundle> {
   const { locale } = options;
+  configureLayoutEngine({ engine: options.engine, sessionWasmUrl: options.sessionWasmUrl, measure: options.measure });
   step('opening the bundle');
   // What the worker is told and what it says, counted.
   if (options.worker) {
@@ -229,8 +240,10 @@ export async function layOutBundle(bytes: Uint8Array, options: LayOutBundleOptio
     ...(doc.warnings ?? []).map((w) => w.kind),
     ...(doc.configWarnings ?? []).map((w) => w.kind),
   ];
+  const { reason: engineReason } = await settledLayoutEngine();
   return {
     locale: loaded.locale,
+    ...(engineReason !== undefined ? { engineReason } : {}),
     settled: laidOut.settled && chapters.every((c) => docs.has(c.id)),
     unanswered: unansweredFontRequests(),
     builds,
@@ -243,6 +256,7 @@ export async function layOutBundle(bytes: Uint8Array, options: LayOutBundleOptio
         ...(options.layoutHash ? { hash: options.layoutHash(doc) } : {}),
         ...(options.linesHash ? { lines: options.linesHash(doc) } : {}),
         warnings: options.warningsOf ? options.warningsOf(doc) : kinds(doc),
+        ...(engineFallbackOf(doc) !== undefined ? { engineFallback: engineFallbackOf(doc) } : {}),
       };
     }),
   };

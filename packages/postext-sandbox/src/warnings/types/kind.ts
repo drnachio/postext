@@ -142,6 +142,7 @@ export type WarningKind =
   | 'svgFontUnavailable'
   | 'svgFontsTooLarge'
   | 'storageUnavailable'
+  | 'engineFallback'
   | 'chapterFrontmatterIgnored'
   | 'fontFamilyStack'
   | 'unknownNumberFormat'

@@ -414,6 +414,8 @@ function SandboxWithLabels({
   presetSources,
   guideBundleUrl,
   outputProfileBaseUrl,
+  engine,
+  sessionWasmUrl,
   designUrls,
   hashBundles,
   hashBundleEditions,
@@ -438,7 +440,7 @@ function SandboxWithLabels({
     <LargeTargetsProvider>
     <SandboxRoot className={className} direction={direction}>
       <SandboxGlobalStyles />
-      <LayoutServiceProvider>
+      <LayoutServiceProvider engine={engine} sessionWasmUrl={sessionWasmUrl}>
       <SandboxProvider
         initialMarkdown={initialMarkdown}
         initialConfig={initialConfig}

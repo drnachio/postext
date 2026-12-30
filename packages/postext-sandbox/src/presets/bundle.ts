@@ -8,7 +8,7 @@
 import type { PostextConfig, Resource } from 'postext';
 import { isBundleManifest, pickBundleMeta, pickBundleView, pickLocaleOverrides, planBundle as planCoreBundle, readBundle, resolveBundleConfigLocale, resolveBundleFiles } from 'postext/bundle';
 import type { BundleByteSources as CoreByteSources, BundleFileReader, BundleIdScheme, PlannedFile } from 'postext/bundle';
-import { ENGINE_KEY, pagesConfigKeyOf, resourcesKeyOf } from '../book/layoutKeys.js';
+import { layoutEngineKey, pagesConfigKeyOf, resourcesKeyOf, takesRecordsOf } from '../book/layoutKeys.js';
 import { createDefaultConfig } from '../context/defaultConfig.js';
 import { svgIntrinsicSize } from '../panels/resources/svg/svgIntrinsic.js';
 import { deriveChapterTitle, newChapter } from '../book/chapterOps.js';
@@ -112,12 +112,12 @@ export async function parseBundle(
       const parsed = JSON.parse(new TextDecoder().decode(layoutsBytes)) as BundleLayoutsFile;
       const configKey = pagesConfigKeyOf(config);
       const resourcesKey = resourcesKeyOf(resources);
-      if (parsed.version === 1 && parsed.engine === ENGINE_KEY && parsed.configKey === configKey && parsed.resourcesKey === resourcesKey) {
+      if (parsed.version === 1 && parsed.configKey === configKey && parsed.resourcesKey === resourcesKey && await takesRecordsOf(parsed.engine)) {
         layouts = {};
         read.chapters.forEach((spec, i) => {
           const rest = parsed.chapters[spec.file];
           const chapter = chapters[i];
-          if (rest && chapter) layouts![chapter.id] = { ...rest, chapterId: chapter.id, markdown: chapter.markdown, configKey, resourcesKey, engine: ENGINE_KEY };
+          if (rest && chapter) layouts![chapter.id] = { ...rest, chapterId: chapter.id, markdown: chapter.markdown, configKey, resourcesKey, engine: parsed.engine };
         });
       }
     } catch (err) {
@@ -301,7 +301,7 @@ function layoutsFileOf(
     const path = paths[i];
     const layout = layouts[c.id];
     // Not a layout made without a face it asked for (#757).
-    if (path && layout && !layout.withoutFaces && layout.markdown === c.markdown && layout.engine === ENGINE_KEY
+    if (path && layout && !layout.withoutFaces && layout.markdown === c.markdown && layout.engine === layoutEngineKey()
       && layout.configKey === configKey && layout.resourcesKey === resourcesKey) {
       layoutChapters[path] = {
         continuationKey: layout.continuationKey,
@@ -316,11 +316,12 @@ function layoutsFileOf(
         outlineKey: layout.outlineKey,
         // The stories the chapter sends to a page of a later one (#943).
         ...(layout.jumps ? { jumps: layout.jumps, jumpsKey: layout.jumpsKey } : {}),
+        ...(layout.engineFallback !== undefined ? { engineFallback: layout.engineFallback } : {}),
       };
     }
   });
   return Object.keys(layoutChapters).length > 0
-    ? { version: 1, engine: ENGINE_KEY, configKey, resourcesKey, chapters: layoutChapters }
+    ? { version: 1, engine: layoutEngineKey(), configKey, resourcesKey, chapters: layoutChapters }
     : undefined;
 }
 

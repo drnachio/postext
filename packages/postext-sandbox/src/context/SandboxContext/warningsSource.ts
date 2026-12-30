@@ -14,11 +14,20 @@ import { computeWarnings } from '../../warnings/compute.js';
 import { hasIndexedDB } from '../../storage/blobStore.js';
 import { unavailableResourceImages, svgFontIssues, onUnavailableResourceImagesChange, onSvgFontReportsChange } from '../../controls/media/resourceImages.js';
 import { onSvgPicturesChange, svgPictureSurveys } from '../../controls/media/svgPictures.js';
+import { layoutEngineKey } from '../../book/layoutKeys.js';
 import { createBookPlanner } from '../../book/pagination.js';
 import { planContent } from '../../book/jumps.js';
 import { WARNINGS_DEBOUNCE_MS } from './timings.js';
 import { jatsSlot, jatsVersion, onJatsChange } from '../../viewport/jats/jatsStore.js';
 import { jatsCheckWarnings } from '../../viewport/jats/checksWarnings.js';
+import { engineNotices, isEditionClient } from '../../book/engineNotices.js';
+import { engineFallbacksVersion, forgetEngineFallbacks, onEngineFallbacksChange } from '../../worker/engineFallback.js';
+import { nativeEngineAsked } from '../../worker/layoutEngine.js';
+import { engineWarnings } from '../../warnings/compute/engine.js';
+
+/** The records, whose reasons the warnings read (#2805), with the native
+ *  engine only: without it no warning depends on them. */
+const engineLayouts = (s: SandboxState) => (nativeEngineAsked() ? s.chapterLayouts : null);
 
 /** What useWarningsSource takes from the sandbox provider. */
 export interface UseWarningsSourceDeps {
@@ -39,7 +48,7 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
    *  its font warnings: part of the warnings key. */
   const imageStatusRef = useRef(0);
   const getWarnings = (s: SandboxState): Warning[] => {
-    const key = [s.chapters, s.activeChapterId, s.config, s.resources, s.docVersion, s.canvasScope, s.activeViewport, imageStatusRef.current, pdfFontChecks(), s.bookVersion, s.pdfScope, preflightInputsVersion(), jatsVersion()];
+    const key = [s.chapters, s.activeChapterId, s.config, s.resources, s.docVersion, s.canvasScope, s.activeViewport, imageStatusRef.current, pdfFontChecks(), s.bookVersion, s.pdfScope, preflightInputsVersion(), jatsVersion(), engineFallbacksVersion(), s.layoutEngine, engineLayouts(s)];
     const cached = warningsCacheRef.current;
     if (cached && cached.key.every((k, i) => k === key[i])) return cached.value;
     const chapterBook = composeBookMemo(s.chapters, s.activeChapterId);
@@ -59,7 +68,8 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
     const doc = stitched ? chapterDocsRef.current.get(s.activeChapterId)?.doc ?? null : docRef.current;
     const fontChecks = pdfFontChecksFor(s);
     const preflight = preflightInputs(s.config.print, s.resources);
-    const chapterPlan = getPlanRef.current(s).byId[s.activeChapterId];
+    const plan = getPlanRef.current(s);
+    const chapterPlan = plan.byId[s.activeChapterId];
     // The colour fields show their contrast against every page laid out
     // so far, not the active chapter's alone (#748).
     const laidOut = new Set<VDTDocument>([...(doc ? [doc] : []), ...[...chapterDocsRef.current.values()].map((c) => c.doc)]);
@@ -86,7 +96,9 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
     const listed = whole ? all.filter((w) => w.chapterId === undefined || w.chapterId === s.activeChapterId) : all;
     // The article's JATS checks (#2006), the whole book's.
     const jats = jatsCheckWarnings(jatsSlot('checks').result, s.chapters);
-    const value = jats.length ? [...listed, ...jats] : listed;
+    // What the native engine did not lay out (#2805), the whole book's too.
+    const engine = engineWarnings(engineNotices(s.chapters, plan));
+    const value = jats.length || engine.length ? [...listed, ...jats, ...engine] : listed;
     warningsCacheRef.current = { key, value };
     return value;
   };
@@ -95,7 +107,7 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
   const plannerRef = useRef(createBookPlanner());
   const planCacheRef = useRef<{ key: unknown[]; value: BookPlan } | null>(null);
   const getPlan = (s: SandboxState): BookPlan => {
-    const key = [s.chapters, s.config, s.resources, s.chapterLayouts, s.bookStart];
+    const key = [s.chapters, s.config, s.resources, s.chapterLayouts, s.bookStart, layoutEngineKey()];
     const cached = planCacheRef.current;
     if (cached && cached.key.every((k, i) => k === key[i])) return cached.value;
     const value = plannerRef.current.plan(s.chapters, s.config, s.resources, s.chapterLayouts, s.bookStart);
@@ -121,14 +133,15 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
   // Warnings parse the active chapter and walk the built document: not
   // on every keystroke, but once the inputs have settled.
   const warningsRef = useRef<Warning[]>([]);
-  const { chapters: warnChapters, activeChapterId: warnChapterId, config: warnConfig, resources: warnResources, docVersion: warnDocVersion, bookVersion: warnBookVersion, pdfScope: warnPdfScope } = state;
+  const { chapters: warnChapters, activeChapterId: warnChapterId, config: warnConfig, resources: warnResources, docVersion: warnDocVersion, bookVersion: warnBookVersion, pdfScope: warnPdfScope, layoutEngine: warnEngine } = state;
+  const warnLayouts = engineLayouts(state);
   useEffect(() => {
     const timer = setTimeout(() => {
       warningsRef.current = getWarningsRef.current(stateRef.current);
       for (const cb of listenersRef.current) cb();
     }, WARNINGS_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [warnChapters, warnChapterId, warnConfig, warnResources, warnDocVersion, warnBookVersion, warnPdfScope]);
+  }, [warnChapters, warnChapterId, warnConfig, warnResources, warnDocVersion, warnBookVersion, warnPdfScope, warnEngine, warnLayouts]);
 
   // An image payload found missing or undecodable (or readable again) after
   // the previews decoded it: list the change without waiting for an edit.
@@ -150,8 +163,10 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
     const offPdf = onPdfFontChecksChange(refresh);
     const offPreflight = onPreflightInputsChange(refresh);
     const offJats = onJatsChange(refresh);
+    const offEngine = onEngineFallbacksChange(refresh);
     return () => {
       offJats();
+      offEngine();
       offImages();
       offSvgFonts();
       offSvgPictures();
@@ -160,6 +175,9 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
       clearTimeout(timer);
     };
   }, []);
+  // What an export or a cover left out of the native engine was said of the
+  // settings it was built with. Editions are noted anew by their own store.
+  useEffect(() => forgetEngineFallbacks((client) => !isEditionClient(client)), [warnConfig, warnResources]);
   return {
     editorStatesRef, docRef, docSourceRef, chapterDocsRef, getWarningsRef, getPlan, getPlanRef,
     stateRef, listenersRef, warningsRef

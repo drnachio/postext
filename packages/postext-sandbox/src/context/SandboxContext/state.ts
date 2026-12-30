@@ -95,6 +95,9 @@ export interface SandboxState {
   /** The book's cover Markdown (`BookContent.coverMarkdown`, #1669),
    *  edited in the Cover panel, kept and exported with the book. */
   coverMarkdown?: string;
+  /** `layoutEngineKey` once the native engine is settled (#2805): the
+   *  plan reads the records of that engine. Absent without the option. */
+  layoutEngine?: string;
   /** The EPUB 3 rendition the EPUB tab builds: the printed pages as a
    *  fixed layout, or a reflowable book (the EPUB default, and the
    *  Sandbox's). The tab always takes the whole book, so it has no scope;
@@ -267,6 +270,7 @@ export type SandboxAction =
   /** Stored records (storage, a bundle) for chapters that have none in memory yet. */
   | { type: 'SET_CHAPTER_LAYOUTS'; payload: Record<string, ChapterLayout> }
   | { type: 'DROP_CHAPTER_LAYOUTS_WITHOUT_FACES' }
+  | { type: 'SET_LAYOUT_ENGINE'; payload: string }
   | { type: 'HIDE_PRESET'; payload: string }
   | { type: 'UNHIDE_PRESET'; payload: string }
   | { type: 'SET_ACTIVE_RESOURCE'; payload: string | null }

@@ -1,23 +1,39 @@
 'use client';
 
 import type { WarningPayload } from '../../warnings/types.js';
-import type { ComposedExtraWarningPayload } from '../../warnings/types/extra.js';
+import type { EngineNotice } from '../../book/engineNotices.js';
+import type { ComposedExtraWarningPayload, EngineWarningPayload } from '../../warnings/types/extra.js';
 import type { SandboxLabels } from '../../types/index.js';
 
-export type ExtraDetailPayload = ComposedExtraWarningPayload | Extract<WarningPayload, { kind: 'folioMissing' }>;
+export type ExtraDetailPayload = ComposedExtraWarningPayload | EngineWarningPayload | Extract<WarningPayload, { kind: 'folioMissing' }>;
 
 const EXTRA_KINDS = new Set<string>([
   'duplicatePageId', 'duplicatePageLabel', 'pageLabelOutOfSequence',
   'overlayOutsideComposedPage', 'overlayFrameUnknown', 'overlayRegionMissing',
-  'overlayRegionOutOfBounds', 'overlayRegionOverlap', 'decorationPairOverlap', 'imageSliceClamped', 'folioMissing',
+  'overlayRegionOutOfBounds', 'overlayRegionOverlap', 'decorationPairOverlap', 'imageSliceClamped', 'folioMissing', 'engineFallback',
 ]);
 
 export function isExtraDetailPayload(payload: WarningPayload): payload is ExtraDetailPayload {
   return EXTRA_KINDS.has(payload.kind);
 }
 
+function engineDetail(payload: Omit<EngineWarningPayload, 'kind'>, labels: SandboxLabels): string {
+  const text = {
+    session: labels.warningsEngineUnavailableDetail,
+    chapter: labels.warningsEngineFallbackChapterDetail,
+    book: labels.warningsEngineFallbackBookDetail,
+    cover: labels.warningsEngineFallbackCoverDetail,
+    edition: labels.warningsEngineFallbackEditionDetail,
+  }[payload.part];
+  return text.replace('__locale__', () => payload.locale ?? '').replace('__reason__', () => payload.reason);
+}
+
+/** A notice of the layout engine (#2805) for a list outside the panel. */
+export const engineNoticeText = (notice: EngineNotice, labels: SandboxLabels): string =>
+  `${notice.title ? `${notice.title}: ` : ''}${engineDetail(notice, labels)}`;
+
 /** Detail text for composed-page identity (#2287), overlay exercises (#2291),
- *  and missing-folio warnings. */
+ *  missing-folio and layout engine (#2805) warnings. */
 export function composedExtraDetail(payload: ExtraDetailPayload, labels: SandboxLabels): string {
   switch (payload.kind) {
     case 'duplicatePageId':
@@ -52,6 +68,8 @@ export function composedExtraDetail(payload: ExtraDetailPayload, labels: Sandbox
         .replace('__insets__', String(payload.insetsMm))
         .replace('__available__', String(payload.availableMm))
         .replace('__page__', String(payload.page));
+    case 'engineFallback':
+      return engineDetail(payload, labels);
     case 'folioMissing':
       return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail
         .replace('__page__', String(payload.page)).replace('__template__', payload.template)

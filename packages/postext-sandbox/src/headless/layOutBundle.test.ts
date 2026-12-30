@@ -182,4 +182,11 @@ describe('layOutBundle (#736)', () => {
     const { handle } = engineHandle();
     await expect(layOutBundle(new Uint8Array([1, 2, 3]), { locale: 'en', handle })).rejects.toThrow();
   });
+
+  it('says when the native engine was asked for and could not be used (#2805)', async () => {
+    const { handle } = engineHandle();
+    const out = await layOutBundle(await bundle(), { locale: 'en', handle, engine: 'native' });
+    expect(out.engineReason).toMatch(/sessionWasmUrl/);
+    expect((await layOutBundle(await bundle(), { locale: 'en', handle })).engineReason).toBeUndefined();
+  });
 });

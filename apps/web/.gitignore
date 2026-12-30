@@ -20,6 +20,9 @@
 # production
 /build
 
+# a local build of the native layout engine (NEXT_PUBLIC_SESSION_WASM_URL)
+/public/*.wasm
+
 # misc
 .DS_Store
 *.pem

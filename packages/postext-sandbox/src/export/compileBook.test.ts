@@ -140,6 +140,26 @@ describe('compileBook (#1526)', () => {
     expect(new TextDecoder().decode(plain.bytes)).toContain('<title>');
   });
 
+  it('says what the engine the page sent did not lay out, of every version (#2805)', async () => {
+    const { layOutBookPrint } = await import('../book/printChain.js');
+    const { noteEngineFallback } = await import('../worker/engineFallback.js');
+    const { adoptLayoutEngine } = await import('../worker/layoutEngine.js');
+    const request = { projectId: 'p1', uiLocale: 'es', epubLayout: 'fixed' as const, profileBaseUrl: '' };
+    const { host: h } = host();
+    expect(await compileBook({ ...request, format: 'html' }, h)).not.toHaveProperty('engineFallbacks');
+    const out = await compileBook({ ...request, format: 'html', engine: { engine: 'typescript', reason: 'HTTP 404' } }, h);
+    expect(out.engineFallbacks).toEqual([{ part: 'session', reason: 'HTTP 404' }]);
+    // The first version falls back, the second does not.
+    const conditions = { axes: { audience: { values: ['student', 'teacher'] } }, variants: { student: { audience: 'student' }, teacher: { audience: 'teacher' } }, active: 'teacher' };
+    record.current = { ...book(), editions: undefined, config: { locale: 'es', conditions } };
+    vi.mocked(layOutBookPrint)
+      .mockImplementationOnce(async () => { noteEngineFallback('compile', '# Uno', 'a jump'); return [doc]; })
+      .mockImplementationOnce(async () => { noteEngineFallback('compile', '# Uno', undefined); return [doc]; });
+    const both = await compileBook({ ...request, format: 'html', htmlVersions: true, engine: { engine: 'native', id: 'x' } }, h);
+    expect(both.engineFallbacks).toMatchObject([{ part: 'chapter', chapterId: 'es-1', reason: 'a jump' }]);
+    adoptLayoutEngine();
+  });
+
   it('fails on a book that is gone or an edition it lacks, its layout service ended', async () => {
     const { host: h, service } = host();
     await expect(compileBook({ projectId: 'p1', format: 'pdf', locale: 'de', uiLocale: 'fr', epubLayout: 'fixed', profileBaseUrl: '' }, h)).rejects.toThrow(/no edition in "de"/);

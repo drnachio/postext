@@ -16,6 +16,7 @@
 import { loadPresetGeneral } from '../storage/persistence.js';
 import { presetSharedConfig, rebaseEdition } from './configLayers.js';
 import type { LayoutService } from '../worker/LayoutService.js';
+import { forgetEngineFallbacks } from '../worker/engineFallback.js';
 import { declareEditionFonts, ensureConfigFontsLoaded } from '../controls/fonts/fontLoader.js';
 import { ensureResourceImages } from '../controls/media/resourceImages.js';
 import { getBlob, putBlobsAt } from '../storage/blobStore.js';
@@ -125,6 +126,8 @@ export function ensureEdition(opts: EnsureEditionOptions): void {
   entries.set(key, { locale: opts.locale, status: 'loading', layout: entry?.layout ?? null, identity: opts.identity, chapters });
   emit();
   const clientId = `edition:${key}`;
+  // Noted anew as it is laid out (#2805).
+  forgetEngineFallbacks((client) => client === clientId);
   void (async () => {
     const loaded = await opts.load();
     if (controller.signal.aborted) return;
@@ -170,6 +173,7 @@ export async function layOutLoadedEdition(
 
 /** Stop the layouts of a book (it left the screen). */
 export function cancelEditions(bookKey: string, service?: LayoutService): void {
+  forgetEngineFallbacks((client) => client.startsWith(`edition:${bookKey}|`));
   for (const [key, controller] of running) {
     if (!key.startsWith(`${bookKey}|`)) continue;
     controller.abort();

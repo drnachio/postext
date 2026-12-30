@@ -13,6 +13,8 @@ import { ensureConfigFontsLoaded } from '../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { ensureResourceImages } from '../controls/media/resourceImages.js';
 import { useLayoutWorker } from '../worker/useLayoutWorker.js';
+import { COVER_CLIENT } from '../book/engineNotices.js';
+import { engineFallbackOf, noteEngineFallback } from '../worker/engineFallback.js';
 import { coverBuildInput, pickVersion } from './coverInput.js';
 import { registerCoverFiles } from './coverFiles.js';
 
@@ -87,6 +89,7 @@ export function useCover(versionId: string | null, sheet: CoverSheetKind = 'cove
           const doc = await build(content, built.config);
           if (!live) return;
           const versionId = built.sheets.version;
+          noteEngineFallback(COVER_CLIENT, `${versionId}/${sheet}`, engineFallbackOf(doc));
           setState((s) => ({ status: 'ready', versionId, built, doc, issues: built.issues, paintKey: s.paintKey + 1 }));
         } catch (err) {
           if (!live) return;
@@ -98,7 +101,7 @@ export function useCover(versionId: string | null, sheet: CoverSheetKind = 'cove
       live = false;
       clearTimeout(timer);
     };
-  }, [built, resources, build]);
+  }, [built, resources, build, sheet]);
 
   return state;
 }

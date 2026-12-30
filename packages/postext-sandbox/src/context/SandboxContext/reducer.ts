@@ -307,6 +307,8 @@ export function sandboxReducer(state: SandboxState, action: SandboxAction): Sand
       ) return state;
       return { ...state, resourceSelection: next };
     }
+    case 'SET_LAYOUT_ENGINE':
+      return state.layoutEngine === action.payload ? state : { ...state, layoutEngine: action.payload };
     case 'BUMP_DOC_VERSION':
       return { ...state, docVersion: state.docVersion + 1 };
     case 'SET_STORE_READY':

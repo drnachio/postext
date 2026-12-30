@@ -816,6 +816,13 @@ export interface SandboxLabels {
   warningsPdfFontStale: string;
   warningsStorageUnavailableTitle: string;
   warningsStorageUnavailableDetail: string;
+  warningsEngineUnavailableTitle: string;
+  warningsEngineUnavailableDetail: string;
+  warningsEngineFallbackTitle: string;
+  warningsEngineFallbackChapterDetail: string;
+  warningsEngineFallbackBookDetail: string;
+  warningsEngineFallbackCoverDetail: string;
+  warningsEngineFallbackEditionDetail: string;
   headingSpan: string;
   headingSpanTooltip: string;
   headingSpanColumn: string;

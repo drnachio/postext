@@ -3,7 +3,7 @@
 // recorded layout still applies (#1276: split out of pagination.ts).
 import { type PostextConfig, type NumeralStyle, type OutlineEntry, formatNumeral, type LayoutContinuation, type Resource } from 'postext';
 import type { ChapterPageNumber, CarriedOutlinePage, OutlinePage, ChapterPages, BookStart, ChapterLayout, Chapter, ChapterPlan } from '../types.js';
-import { ENGINE_KEY, pagesConfigKeyOf, resourcesKeyOf } from '../layoutKeys.js';
+import { layoutEngineKey, pagesConfigKeyOf, resourcesKeyOf } from '../layoutKeys.js';
 
 /** The page number `n` resolves to when the chapter's first page is
  *  numbered `start`. */
@@ -133,7 +133,7 @@ export function chapterLayoutIsCurrent(
 ): layout is ChapterLayout {
   return !!layout
     && layout.markdown === chapter.markdown
-    && layout.engine === ENGINE_KEY
+    && layout.engine === layoutEngineKey()
     && layout.configKey === pagesConfigKeyOf(config)
     && layout.resourcesKey === resourcesKeyOf(resources)
     && layout.continuationKey === continuationKey;
@@ -187,6 +187,7 @@ export function sameChapterLayout(a: ChapterLayout | undefined, b: ChapterLayout
     && a.outlineKey === b.outlineKey
     && (a.jumpsKey ?? '') === (b.jumpsKey ?? '')
     && !!a.withoutFaces === !!b.withoutFaces
+    && a.engineFallback === b.engineFallback
     && sameOutlinePages(a.outlinePages, b.outlinePages)
     && sameCarriedOutline(a.carriedOutline, b.carriedOutline);
 }

@@ -170,6 +170,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'folioMissing':
       return 'typesetting';
     case 'storageUnavailable':
+    case 'engineFallback':
       return 'system';
     case 'math':
     case 'condition':

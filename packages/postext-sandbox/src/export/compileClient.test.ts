@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CustomFontFamily } from 'postext';
+import { configureLayoutEngine } from '../worker/layoutEngine.js';
 import type { CompiledBook } from './compileBook.js';
 import type { CompileReply, CompileRequestMessage } from './compileProtocol.js';
 
@@ -122,5 +123,18 @@ describe('the compile store', () => {
     store.setCompileRunner(runner);
     await store.startCompile(request, 'B');
     expect((runner.mock.calls[0] as unknown as [{ profileBaseUrl: string }])[0].profileBaseUrl).toMatch(/^[a-z]+:\/\//);
+  });
+
+  it('sends the engine settled here only when the native one was asked for (#2805)', async () => {
+    const runner = vi.fn(async () => book);
+    store.setCompileRunner(runner);
+    const sent = async () => {
+      await store.startCompile(request, 'B');
+      return (runner.mock.lastCall as unknown as [{ engine?: unknown }])[0].engine;
+    };
+    expect(await sent()).toBeUndefined();
+    configureLayoutEngine({ engine: 'native' });
+    expect(await sent()).toMatchObject({ engine: 'typescript', reason: expect.stringMatching(/sessionWasmUrl/) });
+    configureLayoutEngine();
   });
 });

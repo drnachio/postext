@@ -26,6 +26,7 @@ import { pdfArchiveSources } from '../../viewport/pdf/archiveSources.js';
 import { createPdfFontProvider } from '../../viewport/pdf/pdfFontProvider.js';
 import { pdfWarnings, pdfWriterSettings } from '../../viewport/pdf/pdfWriterOptions.js';
 import { whenSettled, type SandboxToolHost } from '../host.js';
+import { engineFallbackAnswer, engineFallbacksOnScreen } from './engineFallbacks.js';
 import { ToolError } from '../modelContext.js';
 
 /** Whether `sandbox_export` compiles from the Books panel: an html, a
@@ -173,7 +174,7 @@ async function compileOpenSample(
       });
       return {
         file: { name: out.fileName, bytes: out.bytes, mime: out.mime },
-        about: { book, jatsWarnings: out.result.warnings },
+        about: { book, jatsWarnings: out.result.warnings, ...(jats.output === 'pmc' ? engineFallbacksOnScreen(host) : {}) },
       };
     }
 
@@ -251,7 +252,7 @@ async function compileOpenSample(
     const bytes = new TextEncoder().encode(page.html);
     return {
       file: { name: `${baseName}.html`, bytes, mime: 'text/html;charset=utf-8' },
-      about: { book, pages, ...(page.warnings.length > 0 ? { warnings: page.warnings } : {}) },
+      about: { book, pages, ...engineFallbacksOnScreen(host), ...(page.warnings.length > 0 ? { warnings: page.warnings } : {}) },
     };
   } catch (err) {
     if (err instanceof ToolError || (err instanceof DOMException && err.name === 'AbortError')) throw err;
@@ -302,6 +303,7 @@ export async function compileFromLibrary(
         ...(book.warnings.length > 0 ? { warnings: book.warnings } : {}),
         ...(book.epubNotices && book.epubNotices.length > 0 ? { epubWarnings: book.epubNotices } : {}),
         ...(book.jatsWarnings ? { jatsWarnings: book.jatsWarnings } : {}),
+        ...engineFallbackAnswer(book.engineFallbacks),
       },
     };
   } catch (err) {

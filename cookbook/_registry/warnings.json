@@ -3906,6 +3906,51 @@
       }
     }
   },
+  "engineFallback": {
+    "source": "sandbox",
+    "label": {
+      "en": "Laid out by the TypeScript engine",
+      "es": "Compuesto con el motor de TypeScript",
+      "ca": "Compost amb el motor de TypeScript",
+      "zh": "由TypeScript引擎排版",
+      "ar": "نُسِّق بمحرّك TypeScript",
+      "ja": "TypeScriptエンジンで組版",
+      "pt": "Diagramado pelo motor TypeScript",
+      "fr": "Mis en page par le moteur TypeScript",
+      "de": "Von der TypeScript-Engine gesetzt",
+      "it": "Impaginato dal motore TypeScript",
+      "el": "Σελιδοποιήθηκε από τη μηχανή TypeScript",
+      "ru": "Свёрстано движком TypeScript"
+    },
+    "cause": {
+      "en": "The Sandbox was asked for the experimental native engine, but its module did not load, or it did not take a chapter, a cover or an edition. The detail gives the reason.",
+      "es": "Se pidió al Sandbox el motor nativo experimental, pero su módulo no se cargó, o no aceptó un capítulo, una cubierta o una edición. El detalle dice el motivo.",
+      "ca": "S’ha demanat al Sandbox el motor natiu experimental, però el seu mòdul no s’ha carregat, o no ha acceptat un capítol, una coberta o una edició. El detall en diu el motiu.",
+      "zh": "沙盒被要求使用实验性的原生引擎，但其模块未能加载，或它未能处理某一章、封面或某个语言版本。详情中给出原因。",
+      "ar": "طُلب من Sandbox المحرّك الأصلي التجريبي، لكن وحدته لم تُحمَّل، أو لم يقبل فصلًا أو غلافًا أو طبعة. تذكر التفاصيل السبب.",
+      "ja": "Sandboxで試験的なネイティブエンジンが指定されましたが、そのモジュールを読み込めなかったか、章、表紙、または言語版を処理できませんでした。理由は詳細に示されます。",
+      "pt": "O Sandbox recebeu o pedido do motor nativo experimental, mas o módulo dele não carregou, ou ele não aceitou um capítulo, uma capa ou uma edição. O detalhe diz o motivo.",
+      "fr": "Le moteur natif expérimental a été demandé au Sandbox, mais son module ne s’est pas chargé, ou il n’a pas accepté un chapitre, une couverture ou une édition. Le détail en donne la raison.",
+      "de": "Für die Sandbox wurde die experimentelle native Engine angefordert, aber ihr Modul wurde nicht geladen, oder sie hat ein Kapitel, einen Umschlag oder eine Ausgabe nicht angenommen. Das Detail nennt den Grund.",
+      "it": "Alla Sandbox è stato chiesto il motore nativo sperimentale, ma il suo modulo non si è caricato, oppure non ha accettato un capitolo, una copertina o un’edizione. Il dettaglio dice il motivo.",
+      "el": "Ζητήθηκε από το Sandbox η πειραματική εγγενής μηχανή, αλλά η μονάδα της δεν φορτώθηκε ή δεν δέχτηκε ένα κεφάλαιο, ένα εξώφυλλο ή μια έκδοση. Οι λεπτομέρειες δίνουν τον λόγο.",
+      "ru": "У Sandbox запрошен экспериментальный нативный движок, но его модуль не загрузился или он не принял главу, обложку или издание. Причина указана в подробностях."
+    },
+    "fix": {
+      "en": "The pages are correct as they are. To use the native engine, change what the reason names, or check the address of its module.",
+      "es": "Las páginas son correctas tal como están. Para usar el motor nativo, cambia lo que indica el motivo o comprueba la dirección de su módulo.",
+      "ca": "Les pàgines són correctes tal com estan. Per fer servir el motor natiu, canvia el que indica el motiu o comprova l’adreça del seu mòdul.",
+      "zh": "页面本身没有问题。若要使用原生引擎，请修改原因所指的内容，或检查其模块的地址。",
+      "ar": "الصفحات صحيحة كما هي. لاستخدام المحرّك الأصلي، غيّر ما يذكره السبب أو تحقّق من عنوان وحدته.",
+      "ja": "ページはこのままで正しいものです。ネイティブエンジンを使うには、理由に示された箇所を変更するか、モジュールのアドレスを確認してください。",
+      "pt": "As páginas estão corretas como estão. Para usar o motor nativo, mude o que o motivo indica ou confira o endereço do módulo dele.",
+      "fr": "Les pages sont correctes telles quelles. Pour utiliser le moteur natif, modifiez ce que la raison indique, ou vérifiez l’adresse de son module.",
+      "de": "Die Seiten sind so korrekt. Um die native Engine zu nutzen, ändern Sie, was der Grund nennt, oder prüfen Sie die Adresse ihres Moduls.",
+      "it": "Le pagine sono corrette così come sono. Per usare il motore nativo, modifica ciò che il motivo indica o controlla l’indirizzo del suo modulo.",
+      "el": "Οι σελίδες είναι σωστές όπως είναι. Για να χρησιμοποιήσετε την εγγενή μηχανή, αλλάξτε ό,τι αναφέρει ο λόγος ή ελέγξτε τη διεύθυνση της μονάδας της.",
+      "ru": "Страницы верны и в таком виде. Чтобы использовать нативный движок, измените то, на что указывает причина, или проверьте адрес его модуля."
+    }
+  },
   "chapterFrontmatterIgnored": {
     "source": "sandbox",
     "label": {

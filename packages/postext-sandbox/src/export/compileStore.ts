@@ -5,6 +5,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { outputProfileBaseUrl } from '../print/printSetup.js';
+import { nativeEngineAsked, settledLayoutEngine } from '../worker/layoutEngine.js';
 import type { CompiledBook, CompiledFormat, CompileProgress, CompileRequest } from './compileBook.js';
 import { compileCancelled, compileOnWorker } from './compileClient.js';
 
@@ -70,7 +71,7 @@ export function setCompileRunner(next: Runner | null): void {
  * `failure` for the panel).
  */
 export async function startCompile(
-  request: Omit<CompileRequest, 'profileBaseUrl'>,
+  request: Omit<CompileRequest, 'profileBaseUrl' | 'engine'>,
   name: string,
 ): Promise<CompiledBook> {
   if (state.job) throw new Error(`"${state.job.name}" is being compiled`);
@@ -81,7 +82,10 @@ export async function startCompile(
     // The worker has no host settings: the base it fetches catalogue
     // profiles from goes with the request, absolute.
     const profileBaseUrl = new URL(outputProfileBaseUrl(), globalThis.location?.href ?? 'http://localhost/').href;
-    return await runner({ ...request, profileBaseUrl }, {
+    // The engine in effect here goes with it too (#2805).
+    const engine = nativeEngineAsked() ? { engine: await settledLayoutEngine() } : {};
+    own.signal.throwIfAborted();
+    return await runner({ ...request, profileBaseUrl, ...engine }, {
       signal: own.signal,
       onProgress: (progress) => { if (controller === own && state.job) set({ job: { ...state.job, progress } }); },
     });

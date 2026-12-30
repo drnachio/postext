@@ -5,6 +5,8 @@ import { resourcesKeyOf } from '../book/layoutKeys.js';
 import { markBuiltWithoutFaces } from '../book/withoutFaces.js';
 import { perfSpan, perfSizeKb } from '../perf/marks.js';
 import { FONT_WAIT_CEILING_MS, unsettle, LATE_RELAYOUT_GRACE_MS, lateFontsListeners, FONT_RETRIES, settledWithin, documentCharacters, FONT_ROUNDS, fontsPending } from './LayoutService/fonts.js';
+import { serviceEngine } from './LayoutService/engine.js';
+import { markEngineFallback, noteEngineFallback } from './engineFallback.js';
 import { type LayoutService, type Entry, RANK } from './LayoutService/types.js';
 import { startSandboxWorker } from './cdnWorker.js';
 import { layoutMeasure } from './measureMode.js';
@@ -80,6 +82,9 @@ export function createLayoutService(options?: {
   };
   const register = (payloads: Parameters<LayoutWorkerHandle['registerFonts']>[0]): Promise<void> =>
     exclusive(() => askWorker(`registerFonts (${payloads.length} files)`, () => worker().registerFonts(payloads)));
+
+  const engine = serviceEngine((module) => exclusive(() => askWorker('useEngine', async () =>
+    (await worker().useEngine?.('native', { sessionWasm: module })) ?? { engine: 'typescript' as const })));
 
   // --- fonts: registered lazily, for the worker's lifetime
   // The custom families sent, each with every file it has.
@@ -385,7 +390,13 @@ export function createLayoutService(options?: {
       // Waited for while its requests are answered (#757): a request the
       // loader gives up, or the ceiling, lets the chapter go without.
       at('the files of its faces');
+      // The native engine, when asked for, loads side by side with them.
+      const engineReady = engine.ready();
       let waited = await hold(ensureFonts(request.config, request.content), () => []);
+      if (engineReady) {
+        at('the layout engine');
+        await engineReady;
+      }
       if (controller.signal.aborted) throw abortError();
       const buildOptions = {
         signal: controller.signal,
@@ -448,6 +459,10 @@ export function createLayoutService(options?: {
         // nobody takes its pages for the chapter's.
         const asked = new Set([...configFontUses(request.config, request.content.markdown).keys(), ...documentFontFaces(doc).map((face) => face.family)]);
         if (!waited || [...asked].some((family) => shortFamilies.has(family))) markBuiltWithoutFaces(doc);
+        // Laid out by the TypeScript engine in the native one's place (#2805).
+        const reason = engine.reason(built, request.content.markdown);
+        markEngineFallback(doc, reason);
+        noteEngineFallback(request.clientId, request.content.markdown, reason);
       }
       entry.resolve(doc as VDTDocument);
     } catch (err) {

@@ -39,6 +39,7 @@ import { createPdfFontProvider } from '../../../viewport/pdf/pdfFontProvider.js'
 import { readFileInput, type FileInput } from '../../fileInput.js';
 import { dispatchAndWait, type SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
+import { engineFallbacksOnScreen } from '../engineFallbacks.js';
 import { MAX_DATA_BYTES, toBase64 } from '../library.js';
 import { detailFor, titleFor } from '../../../sidebar/WarningsPanel.js';
 
@@ -242,7 +243,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
         if (!bytes) throw new ToolError('The picture could not be painted.');
         file = { name: `${coverFileName(`${version.id}-${zone === 'sheet' ? sheet : zone}`)}.${ext}`, bytes, mime };
       }
-      const answer = { format, version: version.id, sheet, file: file.name, bytes: file.bytes.byteLength, mimeType: file.mime, ...about };
+      const answer = { format, version: version.id, sheet, file: file.name, bytes: file.bytes.byteLength, mimeType: file.mime, ...about, ...engineFallbacksOnScreen(host) };
       if (args.deliver === 'data') {
         if (file.bytes.byteLength > MAX_DATA_BYTES) throw new ToolError(`The ${format} is ${Math.round(file.bytes.byteLength / 1048576)} MB, too large to hand back in a result; ask for it as a download.`);
         return { ...answer, base64: toBase64(file.bytes) };

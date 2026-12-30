@@ -195,6 +195,7 @@ export function iconFor(kind: WarningPayload['kind']) {
       return Image;
     case 'storageUnavailable':
       return Database;
+    case 'engineFallback':
     case 'gfmConverted':
       return Info;
     case 'chapterFrontmatterIgnored':

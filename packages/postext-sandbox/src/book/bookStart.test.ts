@@ -3,7 +3,7 @@ import type { LayoutContinuation, PostextConfig, VDTDocument } from 'postext';
 import { createBundle } from 'postext/bundle';
 import { layOutBookChain } from './chain.js';
 import { addChapter, cloneBook, newChapter, renameChapter } from './chapterOps.js';
-import { ENGINE_KEY, pagesConfigKeyOf, resourcesKeyOf } from './layoutKeys.js';
+import { layoutEngineKey, pagesConfigKeyOf, resourcesKeyOf } from './layoutKeys.js';
 import { createBookPlanner } from './pagination.js';
 import { stitchDocuments } from './stitch.js';
 import type { BookContent, BookStart, Chapter, ChapterLayout, ChapterPlan } from './types.js';
@@ -86,7 +86,7 @@ function layoutFor(plan: ChapterPlan, pageCount: number): ChapterLayout {
     markdown: chapters.find((c) => c.id === plan.chapterId)!.markdown,
     configKey: pagesConfigKeyOf(config),
     resourcesKey: resourcesKeyOf([]),
-    engine: ENGINE_KEY,
+    engine: layoutEngineKey(),
     continuationKey: plan.continuationKey,
     pageCount,
     leadingBlankPages: 0,

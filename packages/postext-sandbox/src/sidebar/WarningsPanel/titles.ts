@@ -311,6 +311,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsSvgFontsTooLargeTitle;
     case 'storageUnavailable':
       return labels.warningsStorageUnavailableTitle;
+    case 'engineFallback':
+      return payload.part === 'session' ? labels.warningsEngineUnavailableTitle : labels.warningsEngineFallbackTitle;
     case 'chapterFrontmatterIgnored':
       return labels.warningsChapterFrontmatterIgnoredTitle;
     case 'fontFamilyStack':

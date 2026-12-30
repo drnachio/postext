@@ -136,8 +136,8 @@ export interface CarriedOutlinePage {
 export interface ChapterLayout {
   chapterId: string;
   markdown: string;
-  /** `pagesConfigKeyOf` / `resourcesKeyOf` of the inputs, `ENGINE_KEY` of the
-   *  engine that laid the chapter out. */
+  /** `pagesConfigKeyOf` / `resourcesKeyOf` of the inputs, `layoutEngineKey` of
+   *  the session that laid the chapter out. */
   configKey: string;
   resourcesKey: string;
   engine: string;
@@ -166,6 +166,9 @@ export interface ChapterLayout {
    *  the session so the chapters after it can be numbered meanwhile, never
    *  stored nor put in a bundle, and dropped when the faces arrive. */
   withoutFaces?: true;
+  /** Why the TypeScript engine laid the chapter out in a session of the
+   *  native one (#2805): kept, so that the notice survives a reload. */
+  engineFallback?: string;
   /** The stories of the chapter that jump into a page of a later chapter
    *  (#943, `VDTDocument.pendingJumps`), and a fingerprint of them: the
    *  chapter that has the page is laid out with them, and goes stale when

@@ -5,6 +5,7 @@ import { useSandboxDispatch, useSandboxLabels, useSandboxProjects, useSandboxSta
 import { pdfFontChecksSource, setPdfFontChecks } from '../controls/fonts/pdfFontWarnings.js';
 import { sameLocaleTag } from '../presets/locale.js';
 import { downloadBytes } from '../storage/persistence.js';
+import { engineNoticeText } from '../sidebar/WarningsPanel/detailsExtra.js';
 import { announce } from '../ui/announcer.js';
 import { noticeText } from '../viewport/epub/EpubToolbar.js';
 import type { CompiledFormat } from './compileBook.js';
@@ -40,7 +41,7 @@ export function useCompileBook(): (projectId: string, format: CompiledFormat, lo
       return;
     }
     downloadBytes(book.bytes, book.fileName, book.mime);
-    const notes = [...book.warnings, ...(book.epubNotices ?? []).map((n) => noticeText(n, labels))];
+    const notes = [...book.warnings, ...(book.epubNotices ?? []).map((n) => noticeText(n, labels)), ...(book.engineFallbacks ?? []).map((n) => engineNoticeText(n, labels))];
     const message = notes.length > 0
       ? labels.projectCompiledNotes.replace('__file__', book.fileName).replace('__count__', String(notes.length)).replace('__list__', () => notes.join('; '))
       : labels.projectCompiled.replace('__file__', book.fileName);

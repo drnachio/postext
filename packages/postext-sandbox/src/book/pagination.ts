@@ -5,10 +5,11 @@
 // preceding chapter, recorded as a `ChapterLayout`). Page numbers thus run
 // on across chapters without ever laying out the whole book in a preview.
 
+import { engineFallbackOf } from '../worker/engineFallback.js';
 import { builtWithoutFaces } from './withoutFaces.js';
 import { type PostextConfig, type Resource, type LayoutContinuation, type OutlineEntry, parseMarkdown, extractFrontmatter, DEFAULT_PARTS_CONFIG, resolveHeadingsConfig, configUsesPlaceholder, type CitationSource, mayNeedCitations, citationSourceOf, continuationAfter, bookGlossarySeed, contentOutline, resolvePageConfig, type StoryJump, formatNumeral, type CarriedPlace, mergeCarriedOutline, tocOutline, indexOutline, anchorOutline, resourceOutline, outlineKey, partPageAttr, needsCitationContext, bookCitationContexts, citationContextKey, type VDTDocument, outlineFromDoc } from 'postext';
 import type { Chapter, ChapterLayout, BookStart, BookPlan, ChapterPart, ChapterPlan, BookPages, ChapterPageNumber, OutlinePage, CarriedOutlinePage } from './types.js';
-import { pagesConfigKeyOf, resourcesKeyOf, ENGINE_KEY } from './layoutKeys.js';
+import { pagesConfigKeyOf, resourcesKeyOf, layoutEngineKey } from './layoutKeys.js';
 import { createPageIdsCache, laterIdsOfBook, jumpsKeyOf, keyOf, routeJumps } from './jumps.js';
 import { countersKey, type PageStart, firstContinuationKey, chapterLayoutIsCurrent, lineCountBase, resolvePageNumber, placeOutline } from './pagination/compare.js';
 
@@ -526,6 +527,7 @@ export function chapterLayoutFromDoc(
   // Where each outline entry landed, relative to the chapter's own pages
   // (the document's offset taken back out) and numbered like its pages.
   const offset = doc.pageIndexOffset ?? 0;
+  const engineFallback = engineFallbackOf(doc);
   // With the resources, as the counter chain reads it: the figures' entries
   // (#1949) find their pages too.
   const text = contentOutline({ markdown: inputs.markdown, resources: inputs.resources }, inputs.config, plan.continuation).outline;
@@ -545,7 +547,7 @@ export function chapterLayoutFromDoc(
     markdown: inputs.markdown,
     configKey: pagesConfigKeyOf(inputs.config),
     resourcesKey: resourcesKeyOf(inputs.resources),
-    engine: ENGINE_KEY,
+    engine: layoutEngineKey(),
     continuationKey: plan.continuationKey,
     pageCount,
     leadingBlankPages,
@@ -565,5 +567,6 @@ export function chapterLayoutFromDoc(
     ...(doc.pendingJumps && doc.pendingJumps.length > 0 ? { jumps: doc.pendingJumps, jumpsKey: jumpsKeyOf(doc.pendingJumps) } : {}),
     // Laid out without a face it asked for (#757): not the chapter's pages.
     ...(builtWithoutFaces(doc) ? { withoutFaces: true as const } : {}),
+    ...(engineFallback !== undefined ? { engineFallback } : {}),
   };
 }

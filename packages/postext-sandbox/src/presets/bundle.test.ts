@@ -5,7 +5,7 @@ import { buildBundleFiles, parseBundle, planBundle } from './bundle.js';
 import { fontsToCustomFonts } from './manifest.js';
 import { newChapter } from '../book/chapterOps.js';
 import type { Chapter, ChapterLayout } from '../book/types.js';
-import { ENGINE_KEY, pagesConfigKeyOf, resourcesKeyOf } from '../book/layoutKeys.js';
+import { layoutEngineKey, pagesConfigKeyOf, resourcesKeyOf } from '../book/layoutKeys.js';
 import { openBundleZip, zipBundle } from './zip.js';
 import type { PresetManifestV1, PresetSummary } from './types.js';
 
@@ -568,7 +568,7 @@ describe('layouts.json round trip', () => {
     markdown: chapter.markdown,
     configKey: pagesConfigKeyOf(config),
     resourcesKey: resourcesKeyOf(resources),
-    engine: ENGINE_KEY,
+    engine: layoutEngineKey(),
     continuationKey: 'first',
     pageCount: 3,
     leadingBlankPages: 0,
@@ -658,7 +658,7 @@ describe('layouts.json round trip', () => {
     const layouts = { c1: layoutOf(chapters[0]!, config, resources), c2: layoutOf(chapters[1]!, config, resources) };
     const built = await buildBundleFiles(meta, { chapters, config, resources, layouts }, sources);
     const text = dec.decode(built.files['layouts.json']!);
-    const files = { ...built.files, 'layouts.json': enc.encode(text.replace(ENGINE_KEY, '0.0.0')) };
+    const files = { ...built.files, 'layouts.json': enc.encode(text.replace(layoutEngineKey(), '0.0.0')) };
     const opened = openBundleZip(zipBundle(files));
     const loaded = await parseBundle(opened.manifest, opened.readFile, { locale: 'en', summary });
     expect(loaded.layouts).toBeUndefined();
@@ -667,7 +667,7 @@ describe('layouts.json round trip', () => {
   it('prefers the pagination of the language it opens', async () => {
     const layouts = { c1: layoutOf(chapters[0]!, config, resources), c2: layoutOf(chapters[1]!, config, resources) };
     const built = await buildBundleFiles(meta, { chapters, config, resources, layouts }, sources);
-    const stale = enc.encode(dec.decode(built.files['layouts.json']!).replace(ENGINE_KEY, '0.0.0'));
+    const stale = enc.encode(dec.decode(built.files['layouts.json']!).replace(layoutEngineKey(), '0.0.0'));
     const open = async (files: Record<string, Uint8Array>) => {
       const opened = openBundleZip(zipBundle(files));
       return parseBundle(opened.manifest, opened.readFile, { locale: 'en', summary });

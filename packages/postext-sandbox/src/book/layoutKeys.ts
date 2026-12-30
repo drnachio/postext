@@ -5,6 +5,7 @@
 
 import { POSTEXT_VERSION, hashString, hashStringWide, stableStringify as engineStableStringify, stripConfigDefaults } from 'postext';
 import type { LayoutContinuation, PostextConfig, Resource } from 'postext';
+import { layoutEngine, settledLayoutEngine } from '../worker/layoutEngine.js';
 import { layoutMeasure } from '../worker/measureMode.js';
 
 /** Bumped by hand when the record shape or the layout semantics change
@@ -12,11 +13,31 @@ import { layoutMeasure } from '../worker/measureMode.js';
  *  measured from the font files with HarfBuzz (#1945). */
 const RECORD_FORMAT = 4;
 
+const TYPESCRIPT_KEY = `${POSTEXT_VERSION}/${RECORD_FORMAT}${layoutMeasure() === 'canvas' ? '/canvas' : ''}`;
+const NATIVE = '/native-';
+
 /** The layout engine a record was built with (the `postext` version and
  *  the record format), and `/canvas` for one measured with the browser's
- *  canvas (`?measure=canvas`), whose lines differ. A record from another
- *  is recomputed. */
-export const ENGINE_KEY = `${POSTEXT_VERSION}/${RECORD_FORMAT}${layoutMeasure() === 'canvas' ? '/canvas' : ''}`;
+ *  canvas (`?measure=canvas`), whose lines differ. In a session of the
+ *  native engine (#2805), also the build of its module; while that loads,
+ *  a key that no record has. A record from another is recomputed. */
+export function layoutEngineKey(): string {
+  const engine = layoutEngine();
+  if (!engine) return `${TYPESCRIPT_KEY}/loading`;
+  return engine.engine === 'native' ? `${TYPESCRIPT_KEY}${NATIVE}${engine.id}` : TYPESCRIPT_KEY;
+}
+
+/** Whether a record's engine is the native one, whatever its build. */
+export const isNativeEngineKey = (engine: string): boolean => engine.includes(NATIVE);
+
+/** Whether records of `engine` are this session's. Waits for the native
+ *  module, but not for a record of the other engine: in the rare session
+ *  whose module fails, it is made again. */
+export async function takesRecordsOf(engine: string): Promise<boolean> {
+  if (!layoutEngine() && !isNativeEngineKey(engine)) return false;
+  await settledLayoutEngine();
+  return engine === layoutEngineKey();
+}
 
 /** Storage-local fields that do not shape a layout: the ids of stored files
  *  (remapped when a bundle is imported), timestamps, and the custom font
