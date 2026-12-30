@@ -262,10 +262,11 @@ fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
     let mut engine = engine();
     let make = |engine: &Engine, extra: Value| {
         let config = json!({"bodyText":{"fontFamily":"Late Family","fallbackFonts":extra},
+            "characterStyles":[{"id":"key","fontFamily":"Georgia","fontSize":{"value":14,"unit":"pt"}}],
             "footer":{"elements":[{"kind":"text","id":"n","content":"Late {pageNumber}","fontFamily":"Press Serif"}]}});
         let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":"en","configVersion":CONFIG_VERSION,
             "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":[]});
-        let chapter = Chapter::new("a.md", "A", "Some *slant* and **bold**.");
+        let chapter = Chapter::new("a.md", "A", "Some *slant* and **bold** :span[Alfama]{style=\"key\"}.");
         let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
         engine.compose(&doc).unwrap().document_tree()
     };
@@ -294,8 +295,11 @@ fn css_hosts_can_resolve_a_missing_face_late_and_keep_declared_fallbacks() {
     }
     assert_eq!(segment(&late, "slant")["italic"], true);
     assert_eq!(segment(&late, "bold")["bold"], true);
+    assert!(segment(&late, "Alfama")["fontString"].as_str().unwrap().contains("Georgia"));
+    assert!(!segment(&standard, "Alfama")["fontString"].as_str().unwrap().contains("Georgia"));
     let declared = make(&engine, json!(["Open Sans"]));
     assert!(segment(&declared, "Some")["fontString"].as_str().unwrap().contains("Open Sans"));
+    assert!(segment(&declared, "Alfama")["fontString"].as_str().unwrap().contains("Open Sans"));
 }
 
 #[test]
@@ -763,6 +767,40 @@ fn a_line_of_two_scripts_keeps_the_room_between_them() {
         }
     }
     assert!(seen > 10, "{seen}");
+}
+
+#[test]
+fn picture_descriptions_in_table_cells_belong_to_the_resource_even_when_the_file_is_shared() {
+    let image = |id: &str| {
+        json!({"id":id,"kind":"bitmap","typeId":"figure",
+            "bitmap":{"fileId":"coast.png","format":"png","width":120,"height":80}})
+    };
+    let mut label = image("one");
+    label["caption"] = json!("Coast");
+    let mut described = image("two");
+    described["altText"] = json!("Dawn over the bay");
+    let mut decorative = image("three");
+    decorative["altText"] = json!("Repeated");
+    decorative["decorative"] = json!(true);
+    let cell = |id: &str| json!({"content":"","image":{"resourceId":id}});
+    let table = json!({"id":"t","kind":"table","typeId":"table","table":{"model":{"rows":[
+        [{"content":"A","isHeader":true},{"content":"B","isHeader":true},{"content":"C","isHeader":true}],
+        [cell("one"),cell("two"),cell("three")]]}}});
+    let tree = compose("::resource{id=\"t\"}", json!({}), json!([table, label, described, decorative])).document_tree();
+    let blocks = tree["pages"].as_array().unwrap().iter().flat_map(|p| {
+        let columns = p["columns"].as_array().unwrap().iter().flat_map(|c| c["blocks"].as_array().unwrap());
+        columns.chain(p["floats"].as_array().into_iter().flatten())
+    });
+    let photos: Vec<_> = blocks
+        .flat_map(|b| b["resourceBlock"]["table"]["cells"].as_array().into_iter().flatten())
+        .filter_map(|cell| cell.get("image"))
+        .collect();
+    assert_eq!(photos.len(), 3);
+    assert_eq!(photos[0]["altText"], "Coast");
+    assert_eq!(photos[0]["altIsLabel"], true);
+    assert_eq!(photos[1]["altText"], "Dawn over the bay");
+    assert!(photos[1].get("altIsLabel").is_none());
+    assert!(photos[2].get("altText").is_none() || photos[2]["altIsLabel"] == true);
 }
 
 /// Its end passes the other edge, as in 1.x.

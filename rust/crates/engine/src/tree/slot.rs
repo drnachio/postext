@@ -307,21 +307,9 @@ fn text_as(
     family: Option<&str>,
 ) {
     let font_of = |run: &crate::GlyphRun| {
-        let fonts = sheet.book.fonts();
-        if let Some(name) = family
-            && fonts.matching() == crate::FontMatching::Css
-            && run.font == run.asked
-            && fonts.select(name, run.weight, run.italic).is_none()
-        {
-            return super::font(
-                sheet.book,
-                &super::figures::tagged(name, run.figures),
-                run.weight,
-                run.italic,
-                run.size,
-            );
-        }
-        face(sheet.book, run)
+        family
+            .and_then(|name| super::block::requested_face(sheet.book, run, name))
+            .unwrap_or_else(|| face(sheet.book, run))
     };
     let whole = bounds;
     let bounds = axes.bounds(bounds);

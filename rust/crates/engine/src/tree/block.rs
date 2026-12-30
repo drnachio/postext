@@ -1446,6 +1446,21 @@ pub(super) fn face(book: &Snapshot, run: &GlyphRun) -> String {
     font(book, &figures::tagged(family(book, run), run.figures), run.weight, run.italic, run.size)
 }
 
+/// A CSS consumer can load an explicitly named face after layout. Keep
+/// the requested family while its metrics are estimated, but never mask
+/// an actual glyph fallback or an explicitly selected alternative.
+pub(super) fn requested_face(book: &Snapshot, run: &GlyphRun, name: &str) -> Option<String> {
+    let fonts = book.fonts();
+    if fonts.matching() != crate::FontMatching::Css || run.font != run.asked {
+        return None;
+    }
+    let (name, _) = figures::split(name);
+    if fonts.select(&name, run.weight, run.italic).is_some() {
+        return None;
+    }
+    Some(font(book, &figures::tagged(&name, run.figures), run.weight, run.italic, run.size))
+}
+
 fn family<'a>(book: &'a Snapshot, run: &GlyphRun) -> &'a str {
     let fonts = book.fonts();
     let family = |id| fonts.get(id).map_or("", |f| &*f.descriptor().family);

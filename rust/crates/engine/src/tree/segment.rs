@@ -1184,7 +1184,20 @@ pub(super) fn look(
                 && style.character(s).is_none_or(|c| c.family.is_none())
         })
     };
-    if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other), inherits) {
+    let named_face = span
+        .and_then(|s| style.character(s))
+        .and_then(|c| c.family.as_deref())
+        .filter(|_| {
+            base.fallback.is_empty()
+                || !base
+                    .fallback
+                    .iter()
+                    .any(|name| sheet.book.fonts().select(name, shown.weight, shown.italic).is_some())
+        })
+        .and_then(|name| super::block::requested_face(sheet.book, shown, name));
+    if let Some(font) = named_face {
+        out.set("fontString", font);
+    } else if !faced(sheet.book, shown, base, weight, base.italic != (italic && !other), inherits) {
         out.set("fontString", face(sheet.book, shown));
     }
     let lowered = span.is_some_and(|s| s.script() == Some("sub"));

@@ -55,7 +55,7 @@ fn chosen(v: &Value) -> Option<Vec<Feature>> {
 
 /// A family name of the settings and the figures written after it. The axes
 /// and the instance of a variable font (`Flex@onum+wdth=75`) stay in the name.
-fn split(name: &str) -> (Cow<'_, str>, Vec<Feature>) {
+pub(crate) fn split(name: &str) -> (Cow<'_, str>, Vec<Feature>) {
     let name = first(name);
     let Some((family, tags)) = name.rsplit_once('@') else { return (whole(name.into()), vec![]) };
     let known = |t: &str| FORMS.iter().any(|(_, tag)| *tag == t);

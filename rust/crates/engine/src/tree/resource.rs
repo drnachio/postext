@@ -510,6 +510,9 @@ fn picture(sheet: Sheet<'_>, i: &Image) -> Value {
     out.some("format", spec.and_then(|s| s["bitmap"]["format"].as_str()));
     if !i.alt.is_empty() {
         out.set("altText", i.alt.as_ref());
+        // A table cell can display a caption as its picture label. Keep
+        // the name without inventing an authored alternative for it.
+        out.flag("altIsLabel", i.decorative || spec.is_some_and(|s| s["altText"].is_null() || s["decorative"] == true));
     }
     out.some("crop", i.crop.map(rect));
     out.set("rect", rect(sheet.axes.bounds(i.bounds)));

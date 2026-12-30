@@ -4,6 +4,31 @@
 import { buildDocument } from 'postext';
 import type { PostextConfig, Resource, VDTDocument } from 'postext';
 
+// Match the canvas advances at 72 dpi. The flow fixtures set eight
+// point body text. The composed frame fixtures set it at ten points.
+import { readFileSync } from 'node:fs';
+import { afterAll } from 'vitest';
+import { noteMeasuredFace, forgetMeasuredFaces } from 'postext/shaping';
+import { packagedLayoutId } from 'postext/worker';
+
+let previous: number | undefined;
+function measureAt(size: number): void {
+  if (!packagedLayoutId || previous === size) return;
+  if (previous !== undefined) forgetMeasuredFaces(['EB Garamond']);
+  previous = size;
+  for (const [weight, width] of [[400, 7], [700, 8]] as const) {
+    const advance = width * 1000 / size;
+    const file = new URL(`../../../postext/src/__tests__/fixtures/measurement/Unit${advance}.ttf`, import.meta.url);
+    const bytes = readFileSync(file);
+    for (const slant of ['normal', 'italic'] as const) {
+      if (!noteMeasuredFace('EB Garamond', weight, slant, bytes)) throw new Error('Invalid test font');
+    }
+  }
+}
+afterAll(() => {
+  if (previous !== undefined) forgetMeasuredFaces(['EB Garamond']);
+});
+
 // Deterministic stub: every character is 7 px wide, bold ones 8 px.
 class StubCtx {
   font = '';
@@ -34,5 +59,6 @@ export function config(over: Partial<PostextConfig> = {}): PostextConfig {
 }
 
 export function build(markdown: string, cfg: PostextConfig, resources?: Resource[]): VDTDocument {
+  measureAt(cfg.pageTemplates?.length ? 10 : 8);
   return buildDocument({ markdown, ...(resources ? { resources } : {}) }, cfg);
 }
