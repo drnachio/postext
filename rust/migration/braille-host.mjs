@@ -74,6 +74,11 @@ const samples={};
 for(const {key,options} of documents){
   const a=await b.renderToBrf(options);
   const xml=b.brailleToPef(a,pef);
+  if(b.renderToPef){
+    const direct=await b.renderToPef(options,pef);
+    assert.deepEqual(direct,{pef:xml,pageCount:a.pages.length,settings:a.settings,
+      warnings:a.warnings,title:a.title,lang:a.lang},key);
+  }
   record({test:'book',key,options:key==='book'?{path,braille:options.braille}:options,pef,
     result:{settings:a.settings,brf:a.brf,pef:xml,warnings:a.warnings,title:a.title,lang:a.lang}});
 }

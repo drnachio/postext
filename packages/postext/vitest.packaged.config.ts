@@ -7,6 +7,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: [{
+      find: /^\.\.\/\.\.\/citations\/registry\.js$/,
+      replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
+    }, {
+      find: /^(?:\.\.\/)+braille\/index\.js$/,
+      replacement: fileURLToPath(new URL('./dist/braille/index.js', import.meta.url)),
+    }, {
       find: /^(?:\.\.\/)+hyphenation\/hyphenate\.js$/,
       replacement: fileURLToPath(new URL('./src/hyphenation/hyphenate.native.ts', import.meta.url)),
     }, {
@@ -26,6 +32,7 @@ export default defineConfig({
       'src/__tests__/bundle/parallelBundle.test.ts',
       'scripts/packaged-*.test.ts',
       'src/__tests__/hyphenation/*.test.ts',
+      'src/__tests__/braille/*.test.ts',
     ],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,

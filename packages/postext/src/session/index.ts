@@ -2,8 +2,10 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, LineNotice, NameNotice, WrittenNotice, ContentsNotice, SettingNotice, Video,
-  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
+  BraillePageOptions, Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
+import type { BrailleResult, BraillePefResult } from '../braille/types.js';
+import type { PefOptions } from '../braille/pef.js';
 export type * from './types.js';
 
 export type { ParagraphFace, ParagraphRequest } from './paragraph.js';
@@ -383,6 +385,12 @@ export class NativeSession {
   /** Sidecars belong to the last successful export and expire on edit. */
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
+  /** Translate the open manuscript. Requesting PEF returns XML and the page count instead of rows and BRF. */
+  braillePages(options: BraillePageOptions & { pef: PefOptions }): BraillePefResult;
+  braillePages(options?: BraillePageOptions & { pef?: undefined }): BrailleResult;
+  braillePages(options: BraillePageOptions & { pef?: PefOptions } = {}) {
+    return this.request<BrailleResult | BraillePefResult>('braillePages', options);
+  }
   export(format: Format, options: ExportOptions = {}) {
     return this.request<Uint8Array>('export', { ...options, format });
   }

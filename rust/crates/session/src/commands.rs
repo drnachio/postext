@@ -328,6 +328,7 @@ impl Host {
             #[cfg(not(feature = "publication"))]
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
+                "braillePages":cfg!(any(feature = "web", feature = "publication")),
                 "formats":formats.0,"manuscriptFormats":formats.1,
                 "bundledFallbacks":cfg!(feature="bundled-fonts"),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
@@ -481,6 +482,8 @@ impl Host {
                 Ok(Reply::binary(c.source.slice(start..end)?.into_owned().into_bytes()))
             }
             "bundle" => Ok(Reply::binary(session.document().to_bundle()?)),
+            #[cfg(any(feature = "web", feature = "publication"))]
+            "braillePages" => crate::braille::pages(session, command),
             #[cfg(feature = "publication")]
             "export" => {
                 let publication = output::export(session, command)?;

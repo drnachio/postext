@@ -2,6 +2,8 @@
 // set on braille pages of the configured size and written as a BRF file.
 // Runs where the engine runs: no Node built-ins.
 
+import { brailleToPef, type PefOptions } from './pef.js';
+import type { BraillePefResult } from './types.js';
 import { resolveBrailleConfig } from '../defaults/output/braille.js';
 import { extractFrontmatter, metadataText } from '../parse/frontmatter.js';
 import { formNumberStyle } from '../parse/formFields.js';
@@ -183,4 +185,11 @@ export async function renderToBrf(options: BrailleDocumentOptions): Promise<Brai
   if (accents.size) warn('accentDropped', `Accented letters the ${settings.code} code has no cell for were written without the accent: ${accents.text()}`);
   const pages = pager.finish();
   return { brf: brfOf(pages), pages, settings, warnings, title: title || options.chapters[0]?.id || 'book', lang };
+}
+
+/** PEF directly from the book, without requiring the caller to handle cells. */
+export async function renderToPef(options: BrailleDocumentOptions, pef: PefOptions = {}): Promise<BraillePefResult> {
+  const result = await renderToBrf(options);
+  const { warnings, settings, title, lang } = result;
+  return { pef: brailleToPef(result, pef), pageCount: result.pages.length, warnings, settings, title, lang };
 }

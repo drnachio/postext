@@ -18,7 +18,7 @@ pdf-variations = ["pdf", "postext-engine/pdf-variations"]
 # Worker ABI without the writers. The existing ffi selection includes them.
 layout-ffi = []
 # Ship one module for the JS layout API and the existing low-level bindings.
-web = ["layout-ffi", "dep:postext-wasm"]
+web = ["layout-ffi", "dep:postext-wasm", "postext-engine/publication"]
 ffi = ["layout-ffi", "publication"]
 idml-import = ["publication"]
 bundled-fonts = ["postext-engine/bundled-fonts"]

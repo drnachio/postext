@@ -474,6 +474,7 @@ source geometry, including visual reordering.
 | `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
+| `braillePages` | Read the logical Braille edition. Requires `capabilities.braillePages`. Supply `pef` for XML, omit it for editable rows and BRF |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
 
 An `edit` reply names the changed physical pages in `damage` and gives
@@ -491,6 +492,17 @@ The corresponding TypeScript and Python queries are
 `exportDiagnostics()` and `export_diagnostics()`. Always surface warnings
 about unavailable grades, unsupported symbols and formulas that require
 transcription. The BRF and PEF encoders receive explicit dates only.
+
+The web module also accepts `{"op":"braillePages","lang":"es","braille":{"grade":1}}`
+on an open document, with no fonts or print composition. Use the same
+command with `"pef":{"identifier":"volume-1","date":"2026-03-01","duplex":true}`
+for embosser XML. Both return `title`, `lang`, `settings` and `warnings`.
+The first returns `pages` (arrays of Unicode Braille rows) and `brf`.
+The second returns `pef` and `pageCount`. Supply `sourceId` to identify an
+untitled chapter independently of its temporary file name. Hosts that have
+prepared a book-wide citation context in `book.json` can opt into it with
+`suppliedCitations: true`. Missing context then produces a configuration
+error. Neither variant replaces the sidecars of a prior `export`.
 
 IDML consumes the most recent composition. Use
 `{"op":"export","format":"idml","idml":{"lineBreaks":"keep","text":"thread"}}`.

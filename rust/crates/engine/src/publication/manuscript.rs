@@ -84,6 +84,25 @@ impl<'a> Manuscript<'a> {
         self.fonts = Some(fonts);
         self
     }
+    /// Use the formatted runs supplied by the application's processor for
+    /// this manuscript. Explicit opt-in keeps ordinary chapter exports
+    /// independent of the citations of a longer book.
+    pub fn with_supplied_citations(mut self) -> Result<Self> {
+        let given = self
+            .document
+            .context()
+            .and_then(|c| c.cited())
+            .filter(|c| c.supplied.is_some())
+            .ok_or_else(|| Error::Configuration("missing formatted citations for this manuscript".into()))?;
+        let edition = crate::citations::csl::Edition::of_book(
+            self.document,
+            self.chapters.iter().map(AsRef::as_ref),
+            &given,
+            &CancellationToken::new(),
+        )?;
+        self.outline.citations = std::sync::OnceLock::from(Arc::new(edition));
+        Ok(self)
+    }
 
     /// The diagrams of the edition: the fences in reading order, then those
     /// of the catalog. An editable export draws them when it has the faces

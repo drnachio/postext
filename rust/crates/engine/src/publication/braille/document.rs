@@ -46,7 +46,16 @@ impl Manuscript<'_> {
     pub fn braille(&self, options: &ExportOptions) -> Result<Edition> {
         self.braille_with(options, &mut Job { cancel: &CancellationToken::new(), report: &mut |_| {}, pass: 1 })
     }
+    /// As [Self::braille], using the host's chapter ID for the metadata
+    /// of an untitled book. Never print the ID on a title page.
+    pub fn braille_with_source_id(&self, options: &ExportOptions, id: &str) -> Result<Edition> {
+        let cancel = CancellationToken::new();
+        self.translate(options, Some(id), &mut Job { cancel: &cancel, report: &mut |_| {}, pass: 1 })
+    }
     pub(in crate::publication) fn braille_with(&self, options: &ExportOptions, job: &mut Job<'_>) -> Result<Edition> {
+        self.translate(options, None, job)
+    }
+    fn translate(&self, options: &ExportOptions, id: Option<&str>, job: &mut Job<'_>) -> Result<Edition> {
         let meta = &options.metadata;
         let document = self.document;
         let cfg = document.config();
@@ -153,7 +162,10 @@ impl Manuscript<'_> {
         job.send(Stage::Export, count, Some(count))?;
         writer.translator.report(&mut writer.diagnostics);
         let title = if title.is_empty() {
-            document.chapter(0).map(|c| c.file.to_string()).unwrap_or_else(|| "book".into())
+            id.filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .or_else(|| document.chapter(0).map(|c| c.file.to_string()))
+                .unwrap_or_else(|| "book".into())
         } else {
             title
         };

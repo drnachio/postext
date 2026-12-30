@@ -8,6 +8,7 @@ import {
   brailleAscii,
   brailleToPef,
   renderToBrf,
+  renderToPef,
   resolveBrailleConfig,
   translatePieces,
   translateText,
@@ -15,6 +16,7 @@ import {
 } from '../../braille/index.js';
 import { stripBrailleDefaults } from '../../defaults/output/braille.js';
 import { stripConfigDefaults } from '../../defaults/index.js';
+import { initMathEngine } from '../../math/engine.js';
 import { mathBraille } from '../../math/speech.js';
 
 const ueb = (text: string, grade: 1 | 2 = 1) => brailleAscii(translateText(text, { table: BRAILLE_TABLES.ueb, grade }));
@@ -81,6 +83,26 @@ describe('Spanish and French', () => {
 });
 
 describe('pages', () => {
+  it('writes PEF from the manuscript with the same metadata and warnings as the editable cells', async () => {
+    const pef = { identifier: 'A & B', date: '2026-12-30', duplex: true };
+    for (const [markdown, title] of [
+      ['---\ntitle: chapter-0.md\n---\n\nTexto.', 'chapter-0.md'],
+      ['Una línea.', 'First <part> & second'],
+    ] as const) {
+      const options = {
+        chapters: [{ id: 'First <part> & second', markdown }, { id: 'b', markdown: 'Segundo capítulo.' }],
+        lang: 'es', braille: { grade: 2 as const, cellsPerLine: 24, linesPerPage: 6 },
+      };
+      const cells = await renderToBrf(options);
+      expect(cells.title).toBe(title);
+      expect(cells.warnings.map(w => w.code)).toContain('gradeUnavailable');
+      expect(await renderToPef(options, pef)).toEqual({
+        pef: brailleToPef(cells, pef), pageCount: cells.pages.length, title,
+        lang: cells.lang, warnings: cells.warnings, settings: cells.settings,
+      });
+    }
+  });
+
   it('wraps words at the line width, dividing one longer than a line', () => {
     const lines = wrapCells(translateText('a few words and a verylongwordthatrunsover', { table: BRAILLE_TABLES.ueb, grade: 1 }), 12, 3, 1, '⠤');
     expect(lines.every((l) => l.length <= 12)).toBe(true);
@@ -124,6 +146,8 @@ The formula $x^2+1$ ends the chapter.
 
   it('writes the formula in Nemeth, between the switch indicators, as the speech engine writes it', async () => {
     const r = await renderToBrf({ chapters: [{ id: 'c1', markdown: 'Take $x^2+1$ here.' }] });
+    // Initialise the independent speech oracle even when the writer uses Rust.
+    await initMathEngine();
     const nemeth = await mathBraille('x^2+1', false, 'nemeth');
     expect(nemeth).toBeTruthy();
     const text = r.pages[0]!.join('');

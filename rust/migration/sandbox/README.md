@@ -59,6 +59,46 @@ To rerun one edition against an existing installation use
 The source run with `--wasm` also instruments composition calls inside the
 worker. That instrumentation is unavailable through the public package.
 
+## Braille downloads from installed packages
+
+After recording the cases and building the native package, compare BRF,
+PEF, editable rows, warnings, language, title, settings and page count.
+
+```sh
+node rust/migration/package-check.mjs --all --braille-report
+node rust/migration/sandbox/braille.mjs 'made-*'
+```
+
+The first command reports the differences for all books in an isolated
+installation. The second uses the local distribution and exits with an
+error on any difference. Both reject stale inputs, missing books, a
+non-native package and any difference between a direct PEF download and
+the PEF assembled from the same editable cells. No reference is written.
+
+On 30 December 2026 all 67 editions agreed on count, language, title and
+settings. All 67 direct PEF files matched their editable counterparts.
+Against 1.x, 47 matched all rows, BRF and PEF bytes and 61 had identical
+warnings. Two Spanish textbooks differed in warnings alone. Twenty
+editions differed in their rows:
+
+- Twelve guides and the English biochemistry and physics textbooks
+  include mathematical transcription differences. Decision 431 explains
+  the Nemeth changes. The guide also contains resolved references.
+- The six constructed books cover article figure numbering, terms in a
+  later chapter and heading references. See #2808 and the assertions in
+  `package-consumer.mjs`. Print gives the article figures 1 and 2, the
+  same numbers Rust uses in Braille.
+- Four guides differ in warnings as well. Keep the report for the first
+  changed page. A match with 1.x does not establish that a transcriber
+  would accept the file. Omitted symbols and unsupported text codes
+  still need review (#2773).
+
+The Sandbox PEF download uses `renderToPef`. Its BRF download uses
+`renderToBrf`. Both read the logical book through the Rust session.
+The underlying 125 document cases in `braille-host.mjs` matched the
+reference fields and direct PEF byte for byte. The 3,240 piece checks
+exercise the separate public synchronous API.
+
 ## What is recorded
 
 1.x is recorded at run time in `rust/target/sandbox-engine` (`POSTEXT_SANDBOX_WORK` names another folder) and nothing of

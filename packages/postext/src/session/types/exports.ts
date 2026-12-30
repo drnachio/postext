@@ -85,6 +85,16 @@ export interface ExportOptions {
   embedFonts?: boolean;
 }
 
+/** Read the open manuscript as Braille before or after print layout. */
+export interface BraillePageOptions {
+  lang?: string;
+  braille?: Omit<NonNullable<ExportOptions['braille']>, 'duplex'>;
+  /** Fallback title when the source has an ID distinct from its filename. */
+  sourceId?: string;
+  /** Use the host's formatted citations in book.json, including their locations. */
+  suppliedCitations?: boolean;
+}
+
 export interface Companion {
   name: string;
   mime: string;

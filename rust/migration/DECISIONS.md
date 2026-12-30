@@ -14195,3 +14195,31 @@ widows. The global pass limit in 1.149.1 discards the one-line attempt
 before it can grow. In a disposable copy, changing only
 `MAX_BAND_PASSES` from four to five recovers the two-line cut and
 the five-page result (#2807). Keep the original six-page recording.
+
+## 510. Read the logical Braille edition directly from the session
+
+An embosser uses its own line widths and page breaks. The 2.x package
+opens the manuscript in Rust and calls `braillePages` without print
+fonts, a canvas or print pagination. The book-wide context supplies
+heading targets, article numbering and glossary entries (#2808). Preserve
+an explicit title even when it happens to be the name of the file used
+to open the chapter. Use its source ID as the fallback.
+
+In `postext/braille`, keep `renderToBrf(options)` for editable rows and
+BRF. Add `renderToPef(options, metadata)` when the caller only wants a
+PEF download. The second call returns XML and the page count without
+making a BRF or copying all the Unicode rows into JavaScript. Both
+report the resolved settings, warnings, language and title. The Sandbox
+uses this path for PEF and supplies the date at download time.
+
+A host may register its own citation processor. For that case alone
+the adapter supplies its formatted runs and positions for the whole
+manuscript, including captions, and asks Rust to use them. An explicit
+request without a supplied context fails. Ordinary sessions still
+distinguish a chapter in a publication from an independent manuscript.
+
+Keep the synchronous APIs for a transcriber's own cells, pieces and
+custom code tables, including `brfOf` and `brailleToPef`. An edit to the
+returned cells must reach either file. Exclude the old chapter walker,
+inline translator, placement and citation passes from distribution.
+Check both rendered modules and files and try a forged build graph.

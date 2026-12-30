@@ -23,6 +23,7 @@ const receipt = join(cache, 'distribution.json');
 if (values.reference && (values.native || values.verify)) throw new Error('a reference build cannot be distributed');
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
+  ['braille/document', 'native'],
   ['pipeline/build', 'native'],
   ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
@@ -66,6 +67,9 @@ async function inventory() {
   for (const file of [...rendered, ...list]) {
     // A public type may refer to a declaration in one of these folders.
     // Only implementation modules contribute executable layout code.
+    if (/^braille\/(?:citations|context|inline|math|parts|placed|walk)\.js$/.test(file)) {
+      throw new Error(`reference Braille writer in distribution: ${file}`);
+    }
     if (/^measure\/(?:plain\/.*|rich\/(?:measureWasm|tokenize|wordBreaks|wordRest|wordSplit|greedyRules)|cjk\/cjkCompose(?:Wasm|\/.*)?)\.js$/.test(file)) {
       throw new Error(`reference paragraph composer in distribution: ${file}`);
     }
@@ -73,7 +77,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'braille/document.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {
@@ -99,6 +103,7 @@ async function inventory() {
   const session = new SessionLibrary(api).session();
   try {
     const capabilities = session.capabilities();
+    if (!capabilities.braillePages) throw new Error('missing Braille writer');
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
     if (!capabilities.measureParagraph || !capabilities.usesCjkCells || !capabilities.wordListBreaks || !capabilities.hyphenate || !capabilities.citedNames) throw new Error('missing language queries');

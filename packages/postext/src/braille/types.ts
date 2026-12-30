@@ -52,3 +52,9 @@ export interface BrailleResult {
   title: string;
   lang: string;
 }
+
+/** A finished PEF publication. The XML already holds the Unicode rows. */
+export interface BraillePefResult extends Omit<BrailleResult, 'pages' | 'brf'> {
+  pef: string;
+  pageCount: number;
+}

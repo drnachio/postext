@@ -1348,6 +1348,9 @@ fn pronunciations_have_separate_source_and_glyph_coordinates() {
     }
 }
 
+#[cfg(any(feature = "web", feature = "publication"))]
+#[path = "protocol/braille.rs"]
+mod braille;
 #[path = "protocol/columns.rs"]
 mod columns;
 #[path = "protocol/content.rs"]

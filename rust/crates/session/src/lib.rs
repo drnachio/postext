@@ -4,6 +4,8 @@
 #![deny(unsafe_code, missing_docs)]
 
 mod archive;
+#[cfg(any(feature = "web", feature = "publication"))]
+mod braille;
 mod citation;
 mod commands;
 #[cfg(feature = "layout-ffi")]

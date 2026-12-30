@@ -1,6 +1,6 @@
 // Pack the built libraries, then consume the actual files outside the
 // monorepo. The installed engine must work with no network or other code.
-//   node rust/migration/package-check.mjs [--all] [--edits] [--books ...sandbox comparison options]
+//   node rust/migration/package-check.mjs [--all] [--edits] [--braille-report] [--books ...sandbox comparison options]
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -37,6 +37,7 @@ try {
     ['measure/wordLists/segment.js', 'reference engine'],
     ['hyphenation/liang.js', 'reference engine'],
     ['hyphenation/patterns/core/ca.js', 'reference engine'],
+    ['braille/walk.js', 'reference Braille writer'],
     ['measure/plain/layout.js', 'reference paragraph composer'],
     ['measure/plain/prepare.js', 'reference paragraph composer'],
     ['measure/rich/measureWasm.js', 'reference paragraph composer'],
@@ -101,6 +102,11 @@ try {
   });
   const books = process.argv.indexOf('--books');
   const edits = process.argv.includes('--edits');
+  const replay = (script, args = []) => execFileSync(process.execPath, [join(root, 'rust/migration/sandbox', script),
+    ...args, '--installed', join(work, 'node_modules/postext')], {
+    cwd: root, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
+  });
+  if (process.argv.includes('--braille-report')) replay('braille.mjs', ['--report']);
   if (edits || books >= 0) {
     // The basic consumer above is deliberately peer-free. The score
     // fixture also requires the optional engraver. Stage its installed
@@ -110,10 +116,6 @@ try {
     const peer = realpathSync(join(root, 'packages/postext/node_modules/verovio'));
     assert.equal(read(join(peer, 'package.json')).name, 'verovio');
     cpSync(peer, join(work, 'node_modules/verovio'), { recursive: true, errorOnExist: true, force: false });
-    const replay = (script, args = []) => execFileSync(process.execPath, [join(root, 'rust/migration/sandbox', script),
-      ...args, '--installed', join(work, 'node_modules/postext')], {
-      cwd: root, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
-    });
     if (edits) replay('edits.mjs');
     if (books >= 0) replay('run.mjs', process.argv.slice(books + 1));
   }

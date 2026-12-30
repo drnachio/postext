@@ -18,6 +18,23 @@ describe('compileBraille (#1977)', () => {
   it('writes a PEF when asked', async () => {
     const out = await compileBraille({ chapters, config: {}, resources: [], locale: 'en', title: 'Book', format: 'pef', baseName: 'book' });
     expect(out.fileName).toBe('book.pef');
-    expect(new TextDecoder().decode(out.bytes)).toContain('<pef ');
+    expect(out.mime).toBe('application/x-pef+xml');
+    const xml = new TextDecoder().decode(out.bytes);
+    expect(xml).toContain('<pef ');
+    expect(xml).toMatch(/<dc:date>\d{4}-\d\d-\d\d<\/dc:date>/);
+    expect(out.pages).toBeGreaterThan(0);
+    expect(xml.match(/<page>/g)).toHaveLength(out.pages);
+    expect(out.warnings).toEqual([]);
+  });
+  it('keeps the warnings of the requested edition for both downloads', async () => {
+    const input = {
+      chapters, config: { braille: { grade: 2 as const } }, resources: [],
+      locale: 'es', title: 'Libro', baseName: 'book',
+    };
+    const brf = await compileBraille({ ...input, format: 'brf' });
+    const pef = await compileBraille({ ...input, format: 'pef' });
+    expect(pef.warnings.length).toBeGreaterThan(0);
+    expect(pef.warnings).toEqual(brf.warnings);
+    expect(pef.pages).toBe(brf.pages);
   });
 });

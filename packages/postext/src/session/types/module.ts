@@ -110,6 +110,8 @@ export interface Capabilities {
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
+  /** Read embosser pages or PEF without composing for print. */
+  braillePages?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

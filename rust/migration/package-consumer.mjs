@@ -45,6 +45,7 @@ if (!isMainThread) {
   const { buildDocument, buildDocumentAsync, createLayoutTapes, createLayoutAhead, BuildCancelledError } = await import('postext');
   {
     const { registerCitationEngine, citationEngine } = await import('postext');
+    const { renderToBrf, renderToPef, brailleToPef, brfOf } = await import('postext/braille');
     const original = citationEngine();
     const paper = { markdown: '---\nreferences:\n  - id: smith\n    type: book\n    title: Book\n---\nSee [@smith].\n\n:::bibliography{title=""}\n' };
     const settings = { citations: { style: 'ieee' } };
@@ -66,9 +67,66 @@ if (!isMainThread) {
       });
       const supplied = words();
       assert.ok(supplied.includes('See (' + name + ').') && supplied.includes(name + ' edition'), supplied);
+      const options = {
+        chapters: [{ id: 'A & B', markdown: paper.markdown }, { id: 'two', markdown: 'Again [@smith].' }],
+        config: settings, braille: { grade: 1, cellsPerLine: 30, linesPerPage: 10 },
+      };
+      const cells = await renderToBrf(options);
+      const upper = name.toUpperCase();
+      assert.equal(cells.title, 'A & B');
+      assert.ok(cells.brf.includes(upper + ' EDITION') && cells.brf.includes('AGAIN'), cells.brf);
+      assert.ok(cells.brf.split(upper).length >= 4, cells.brf);
+      assert.equal(brfOf(cells.pages), cells.brf);
+      const pef = { identifier: 'Book & 2', date: '2026-12-30', duplex: true };
+      const direct = await renderToPef(options, pef);
+      assert.deepEqual(direct, {
+        pef: brailleToPef(cells, pef), pageCount: cells.pages.length, title: cells.title,
+        lang: cells.lang, warnings: cells.warnings, settings: cells.settings,
+      });
+      assert.match(direct.pef, /Book &amp; 2/);
     }
     registerCitationEngine(original);
     assert.equal(words(), initial);
+  }
+  // The transcriber must see resolved names, glossary forms and article
+  // numbers across the whole book, even without print pagination (#2808).
+  {
+    const { renderToBrf, renderToPef, brailleToPef } = await import('postext/braille');
+    async function book(parts, extra) {
+      const options = {
+        chapters: parts.map((markdown, i) => ({ id: String(i), markdown })),
+        braille: { grade: 1 }, lang: 'en', ...extra,
+      };
+      const cells = await renderToBrf(options);
+      assert.equal((await renderToPef(options)).pef, brailleToPef(cells));
+      return cells.brf;
+    }
+    const headings = await book(['# Alone\n\n## Lamp {#s0}\n\nSee :ref{id="s1"}.\n\n## Wick {#s1}\n\nSee :ref{id="s0"}.']);
+    assert.ok(headings.includes(',SEE ,WICK4') && headings.includes(',SEE ,LAMP4'), headings);
+    const jump = await book(['# One\n\nSee :ref{id="rest" style=page}.', '# The rest {#rest}\n\nDone.']);
+    assert.ok(jump.includes(',SEE ,THE REST4'), jump);
+    const glossary = await book([
+      '# Files\n\n:::terms\npdfua:\n  short: PDF/UA\n  long: PDF for Universal Accessibility\n  description: Tagged files.\n:::\n\nCheck :gls{pdfua}.',
+      '# Letters\n\nHere :gls{pdfua} returns.',
+    ]);
+    assert.ok(glossary.includes(',HERE ,,PDF_/UA RETURNS4'), glossary);
+    const article = await book([
+      '---\narticle:\n  type: research-article\n---\n\n# Methods\n\nSee :ref{id="fig-a"}.\n\n::resource{id="fig-a"}',
+      '# Results\n\nSee :ref{id="fig-b"}.\n\n::resource{id="fig-b"}',
+    ], {
+      config: { resourceTypes: [{
+        id: 'figure', name: 'Figure', namePlural: 'Figures', shortLabel: 'Fig.', captionPrefix: 'Figure',
+        numberingTemplate: '{h1}.{n}', resetOn: 'h1', counterFormat: 'decimal',
+      }] },
+      resources: ['a', 'b'].map(id => ({
+        id: 'fig-' + id, typeId: 'figure', kind: 'svg', caption: 'The lamp',
+        createdAt: 0, updatedAt: 0, svg: { fileId: 'art', width: 300, height: 120 },
+      })),
+    });
+    for (const n of ['A', 'B']) {
+      assert.ok(article.includes(',SEE ,FIG4 #' + n + '4\r\n'), article);
+      assert.ok(article.includes(',FIGURE #' + n + '3 '), article);
+    }
   }
   const content = { markdown: '# In process\n\nA sentence with *emphasis* and 日本語.\n\nA second paragraph.' };
   const doc = buildDocument(content);

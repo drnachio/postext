@@ -39,6 +39,22 @@ considering a release. On 30 December those suites caught regressions in
 editing, page selection and export that did not prevent previews from
 opening. A successful package check alone cannot clear the release.
 
+The [embosser comparison](sandbox/README.md#braille-downloads-from-installed-packages)
+also runs outside the checkout. The installed `postext/braille` uses the
+Rust manuscript for both downloads. For example, a consumer that needs
+only a PEF file can skip the editable rows.
+
+```ts
+import { renderToPef } from 'postext/braille';
+
+const edition = await renderToPef(
+  { chapters: [{ id: 'one', markdown: '# Lanterns\n\nThe first light.' }], lang: 'en' },
+  { identifier: 'lanterns-1', duplex: true },
+);
+console.log(edition.pageCount, edition.warnings);
+const file = new TextEncoder().encode(edition.pef);
+```
+
 A check below speaks for its inputs, versions and fields, and for no others.
 
 ## The criterion
