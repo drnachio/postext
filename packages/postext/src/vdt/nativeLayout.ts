@@ -141,9 +141,12 @@ export class NativeLayout {
   #faces: readonly FontFaceLike[] = [];
   #session: NativeSession;
   #reflow: NativeBuild['reflow'];
+  #changedBlock: number | undefined;
 
   /** Extent of the last successful document read on this session. */
   get reflow(): NativeBuild['reflow'] { return this.#reflow; }
+  /** Exact logical block when Rust replaced an isolated paragraph. */
+  get changedBlock(): number | undefined { return this.#reflow === 'paragraph' ? this.#changedBlock : undefined; }
   #held: { content: PostextContent; config: PostextConfig | undefined; start: string | undefined; book: string | undefined } | undefined;
 
   /** The revision of the last reading of the tree with its changes. */
@@ -293,7 +296,9 @@ export class NativeLayout {
     if (!edit) return 'unchanged';
     if (Math.max(edit.end - edit.start, edit.text.length) * 2 > before.length) return undefined;
     try {
-      return this.#session.edit({ chapter: 0, ...edit }).reflow;
+      const update = this.#session.edit({ chapter: 0, ...edit });
+      this.#changedBlock = update.damage[0]?.block?.[1];
+      return update.reflow;
     } catch (err) {
       if (err instanceof SessionError) return undefined;
       throw err;

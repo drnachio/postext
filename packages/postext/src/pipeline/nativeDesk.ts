@@ -83,11 +83,13 @@ export function compose(
     const doc = book?.doc ?? layout.document(content, config);
     const reflow = book ? undefined : layout.reflow;
     if (history) {
-      // Count only the pages whose objects the caller can reuse. Native
-      // placement doesn't expose 1.x pass checkpoints or lever hints.
+      // Report the exact paragraph Rust replaced when known. A region
+      // can start before its first damaged box, so use a conservative
+      // start there. Count only page objects the caller can reuse.
       const pages = before ? doc.pages.reduce((n, p, k) => n + Number(p === before.pages[k]), 0) : 0;
+      const start = reflow === 'paragraph' ? layout.changedBlock ?? 0 : 0;
       history.stats = {
-        passes: 1, startedAt: [], reasons: reflow ? [reflow] : [], placedAgain: 0,
+        passes: 1, startedAt: [start], reasons: reflow && !start ? [reflow] : [], placedAgain: 0,
         pagesKept: [pages], rejoinedAt: [], pagesTaken: [], apartAt: [], builtAgain: false,
       };
       history.resting = doc.pages.length < history.threshold;
