@@ -7,15 +7,7 @@ import { affiliationNumbers } from '../../article/text.js';
 import type { ArticleAffiliation, ArticleAuthor, ArticleMetadata, CreditRole } from '../../article/types.js';
 import type { JatsContext } from '../context.js';
 import { el, esc, textEl } from '../xml.js';
-
-/** CRediT terms as NISO lists them (https://credit.niso.org). */
-export const CREDIT_TERMS: Record<CreditRole, string> = {
-  conceptualization: 'Conceptualization', 'data-curation': 'Data curation', 'formal-analysis': 'Formal analysis',
-  'funding-acquisition': 'Funding acquisition', investigation: 'Investigation', methodology: 'Methodology',
-  'project-administration': 'Project administration', resources: 'Resources', software: 'Software',
-  supervision: 'Supervision', validation: 'Validation', visualization: 'Visualization',
-  'writing-original-draft': 'Writing – original draft', 'writing-review-editing': 'Writing – review & editing',
-};
+import { CREDIT_TERMS } from '../values.js';
 
 export function creditRole(role: CreditRole): string {
   return el('role', {

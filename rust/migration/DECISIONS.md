@@ -14249,3 +14249,30 @@ the layout-only target retain their independent feature selection.
 The 2.x package exposes this through `postext/session`. The choice of
 writer for each [Sandbox view](sandbox/README.md) is verified separately.
 The 1.x composer remains runnable in a checkout only.
+
+## 512. Build browser JATS and BITS records from the Rust manuscript
+
+Status: accepted (2026-12-30), #2448 and #2805.
+
+The public writers return a structured record. Editors inspect its
+metadata, warnings, abstract, bibliography and figures before deciding
+what to submit. A string of XML alone cannot satisfy that contract.
+Return these fields directly from `scholarly::Record` and leave large
+files in the session's companion slots. The caller can still change
+the record before building a deposit or an archive.
+
+A host may keep document resources in a database and offer a drawing
+callback. The file handles need not be strings or portable. Prepare
+the manuscript once. Request the referenced resources in first-use
+order, send the original file or validated RGBA bytes back by index,
+and consume the preparation on delivery. A host without resource
+callbacks can skip the exchange. Rust assigns paths and identifiers,
+encodes pictures and writes both vocabularies. Use the same adapter
+as Braille to pass a caller's citation runs, including caption citations.
+
+Exclude the previous article and book writers from both the runtime
+graph and the package. Keep DOM inspection, synchronous archive
+assembly and Crossref submission XML for caller-owned records in
+TypeScript. The session export API continues to offer Rust archives.
+[The browser and package checks](sandbox/README.md#scholarly-downloads-from-installed-packages)
+compare the entire record, including the bytes and order of media.

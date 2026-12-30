@@ -487,6 +487,9 @@ source geometry, including visual reordering.
 | `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
+| `scholarlyFigures` | Prepare the open manuscript and list referenced figure ids in first-use order |
+| `scholarlyFigure` | Supply original bytes or RGBA pixels for a zero-based `index` in the prepared list |
+| `scholarlyRecord` | Write `jats` or `bits` and return the structured record and companion media |
 | `braillePages` | Read the logical Braille edition. Requires `capabilities.braillePages`. Supply `pef` for XML, omit it for editable rows and BRF |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
 
@@ -516,6 +519,22 @@ untitled chapter independently of its temporary file name. Hosts that have
 prepared a book-wide citation context in `book.json` can opt into it with
 `suppliedCitations: true`. Missing context then produces a configuration
 error. Neither variant replaces the sidecars of a prior `export`.
+
+With the publication writers loaded, `{"op":"scholarlyRecord","format":"jats"}`
+returns `xml`, `metadata`, `abstractText`, `references`, `warnings` and
+`assetIds`. Read the corresponding files by companion index. Use
+`"format":"bits"` for books. Both work before composition. `lang`
+overrides the language and `omitImplicitTitle` suppresses the title
+inferred from a temporary project name. Use `scholarly` for export
+settings, as with `export`.
+
+To supply figures from host storage, first call `scholarlyFigures`.
+Use `suppliedCitations` on this call if supplying a citation context.
+For each available file send `{"op":"scholarlyFigure","index":0,"format":"svg"}`
+with the correct index, format and original bytes. For a host rasterization
+also set `width` and `height` and send four bytes per pixel in RGBA order.
+Finish with `"hostFigures":true` on `scholarlyRecord`. This consumes the
+prepared manuscript. Prepare again after editing or opening another book.
 
 IDML consumes the most recent composition. Use
 `{"op":"export","format":"idml","idml":{"lineBreaks":"keep","text":"thread"}}`.

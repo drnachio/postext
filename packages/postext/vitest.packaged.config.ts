@@ -5,6 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [{
+    name: 'packaged-jats', enforce: 'pre',
+    resolveId(source, importer) {
+      if (importer?.replaceAll('\\', '/').includes('/src/jats/__tests__/') &&
+          ['../document.js', '../bits/document.js', '../index.js'].includes(source))
+        return fileURLToPath(new URL('./dist/jats/index.js', import.meta.url));
+    },
+  }],
   resolve: {
     alias: [{
       find: /^\.\.\/\.\.\/citations\/registry\.js$/,
@@ -33,6 +41,7 @@ export default defineConfig({
       'scripts/packaged-*.test.ts',
       'src/__tests__/hyphenation/*.test.ts',
       'src/__tests__/braille/*.test.ts',
+      'src/jats/__tests__/*.test.ts',
     ],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,

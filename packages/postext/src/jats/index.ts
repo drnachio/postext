@@ -11,7 +11,7 @@ export { parseXml, pathOf, type XmlElement, type XmlNode } from './checks/dom.js
 export { jatsDoctype, type JatsDoctype } from './doctype.js';
 export { jatsPackage, type JatsPackageKind, type JatsPackageOptions } from './package/package.js';
 export { crossrefDeposit, type CrossrefDepositOptions, type CrossrefDepositArticle, type CrossrefIssueDepositOptions } from './crossref/deposit.js';
-export { CREDIT_TERMS } from './front/contribs.js';
+export { CREDIT_TERMS } from './values.js';
 export type {
   JatsAsset, JatsChapterInput, JatsDocumentOptions, JatsFigureFormat, JatsMathMode, JatsProfile, JatsRaster,
   JatsReferenceMode, JatsResult, JatsSettings, JatsTagSet, JatsVersion, JatsWarning, JatsWarningCode,

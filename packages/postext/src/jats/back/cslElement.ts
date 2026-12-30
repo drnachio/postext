@@ -3,7 +3,8 @@
 // `person-group`, the article and journal titles, year, volume, pages,
 // DOI and PMID as `pub-id`).
 
-import type { CslDate, CslItem, CslName } from '../../citations/types.js';
+import { dateParts, str } from '../values.js';
+import type { CslItem, CslName } from '../../citations/types.js';
 import { el, esc, textEl } from '../xml.js';
 
 /** JATS `@publication-type` of a CSL type. */
@@ -19,7 +20,6 @@ const TYPES: Record<string, string> = {
 
 export const publicationType = (item: CslItem): string => TYPES[item.type] ?? 'other';
 
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
 
 function nameXml(n: CslName): string {
   if (n.literal) return textEl('collab', String(n.literal));
@@ -32,18 +32,6 @@ function nameXml(n: CslName): string {
 function people(type: string, names: CslName[] | undefined): string {
   const inner = (names ?? []).map(nameXml).join('');
   return inner ? el('person-group', { 'person-group-type': type }, inner) : '';
-}
-
-/** The year, month and day of a CSL date. */
-export function dateParts(d: CslDate | undefined): { year?: string; month?: string; day?: string } {
-  const p = d?.['date-parts']?.[0];
-  if (p && p[0] !== undefined) {
-    const pad = (n: number | string | undefined) => (n === undefined ? undefined : String(n).padStart(2, '0'));
-    return { year: String(p[0]), ...(p[1] !== undefined ? { month: pad(p[1]) } : {}), ...(p[2] !== undefined ? { day: pad(p[2]) } : {}) };
-  }
-  const lit = str(d?.literal) ?? str(d?.raw);
-  const y = lit?.match(/\d{4}/)?.[0];
-  return y ? { year: y } : {};
 }
 
 /** `12–34` as first and last page; an article number when it is not a

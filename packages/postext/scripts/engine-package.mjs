@@ -24,6 +24,8 @@ if (values.reference && (values.native || values.verify)) throw new Error('a ref
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
   ['braille/document', 'native'],
+  ['jats/document', 'native'],
+  ['jats/bits/document', 'native'],
   ['pipeline/build', 'native'],
   ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
@@ -72,6 +74,9 @@ async function inventory() {
   for (const file of [...rendered, ...list]) {
     // A public type may refer to a declaration in one of these folders.
     // Only implementation modules contribute executable layout code.
+    if (/^jats\/(?:(?:back|body|front)\/.+|bits\/(?:lists|meta|structure)|context|prepare)\.js$/.test(file)) {
+      throw new Error(`reference scholarly writer in distribution: ${file}`);
+    }
     if (/^braille\/(?:citations|context|inline|math|parts|placed|walk)\.js$/.test(file)) {
       throw new Error(`reference Braille writer in distribution: ${file}`);
     }
@@ -82,7 +87,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'braille/document.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'braille/document.js', 'jats/record.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {

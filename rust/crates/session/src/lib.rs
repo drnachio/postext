@@ -129,6 +129,8 @@ pub struct Host {
     #[cfg(feature = "publication")]
     companions: Vec<Companion>,
     #[cfg(feature = "publication")]
+    scholarly: Option<Box<postext_engine::publication::scholarly::Prepared>>,
+    #[cfg(feature = "publication")]
     export_diagnostics: Vec<Diagnostic>,
     held: Option<HeldTree>,
 }

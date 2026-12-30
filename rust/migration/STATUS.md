@@ -41,6 +41,11 @@ considering a release. On 30 December those suites caught regressions in
 editing, page selection and export that did not prevent previews from
 opening. A successful package check alone cannot clear the release.
 
+The public `jatsDocument` and `bitsDocument` calls use the Rust
+manuscript in the installed package. The [scholarly comparison](sandbox/README.md#scholarly-downloads-from-installed-packages)
+checks XML, assets, warnings and metadata. The synchronous package and
+Crossref functions on edited records still run in TypeScript.
+
 The [embosser comparison](sandbox/README.md#braille-downloads-from-installed-packages)
 also runs outside the checkout. The installed `postext/braille` uses the
 Rust manuscript for both downloads. For example, a consumer that needs

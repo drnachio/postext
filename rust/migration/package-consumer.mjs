@@ -421,11 +421,21 @@ if (!isMainThread) {
       const tree = active.documentTree();
       assert.equal(edit.revision, active.revision);
       assert.throws(() => active.export('pdf'), error => error.code === 'unsupported');
+      assert.throws(() => active.request('scholarlyFigures'), error => error.code === 'unsupported');
+      assert.throws(() => active.request('scholarlyRecord', { format: 'bits' }), error => error.code === 'unsupported');
       await assert.rejects(active.loadWriters(new Uint8Array([0, 1, 2])), WebAssembly.CompileError);
       await assert.rejects(active.loadWriters(sessionWasm), error => error.code === 'version');
       assert.equal(active.capabilities().writersPending, true);
       assert.deepEqual(active.documentTree(), tree);
-      await Promise.all([active.loadWriters(), other.loadWriters(), active.loadWriters()]);
+      const { jatsDocument, bitsDocument } = await import('postext/jats');
+      const source = { config: {}, chapters: [{ id: 'key', markdown: '# Aurora\n\nNorthern lights.' }] };
+      const [article, book] = await Promise.all([
+        jatsDocument(source), bitsDocument({ ...source, title: 'Winter' }),
+        active.loadWriters(), other.loadWriters(), active.loadWriters(),
+      ]);
+      assert.match(article.xml, /<article-title>Aurora<\/article-title>/);
+      assert.match(book.xml, /<book-title>Winter<\/book-title>/);
+      assert.match(book.xml, /Northern lights/);
       const formats = active.capabilities().formats;
       assert.deepEqual(other.capabilities().formats, formats);
       assert.equal(detached.capabilities().writersPending, true);

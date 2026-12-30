@@ -10,7 +10,7 @@ import type { Node } from '../../word/semantic/blocks.js';
 import { langTitle } from '../back/references.js';
 import type { JatsContext } from '../context.js';
 import { el, esc } from '../xml.js';
-import { mediaTypeOf } from './assets.js';
+import { mediaTypeOf } from '../values.js';
 import { Flow } from './flow.js';
 
 type ContainerNode = Extract<Node, { container: ContentBlock }>;

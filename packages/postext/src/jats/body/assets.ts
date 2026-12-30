@@ -6,15 +6,10 @@
 import type { Resource } from '../../types.js';
 import type { JatsAsset, JatsDocumentOptions, JatsFigureFormat, JatsWarningCode } from '../types.js';
 import { encodePng, encodeTiff } from './encode.js';
-
-const MEDIA: Record<string, string> = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
-  svg: 'image/svg+xml', tif: 'image/tiff', tiff: 'image/tiff', psd: 'image/vnd.adobe.photoshop', avif: 'image/avif', bmp: 'image/bmp',
-};
+import { mediaTypeOf } from '../values.js';
 
 const EXT: Record<string, string> = { jpeg: 'jpg', tiff: 'tif', 'svg+xml': 'svg' };
 
-export const mediaTypeOf = (ext: string): string => MEDIA[ext.toLowerCase()] ?? 'application/octet-stream';
 const extOf = (format: string): string => EXT[format.toLowerCase()] ?? format.toLowerCase();
 
 /** The figures' files, by resource id. */

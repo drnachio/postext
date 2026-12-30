@@ -27,12 +27,15 @@ fn extension(bytes: &[u8], path: &str, spec: &Value) -> String {
     } else {
         mime.strip_prefix("image/").unwrap_or(mime)
     };
-    let v = ext.to_ascii_lowercase();
+    normalized_extension(ext)
+}
+fn normalized_extension(ext: &str) -> String {
+    let v = ext.strip_prefix("image/").unwrap_or(ext).to_ascii_lowercase();
     match v.as_str() {
         "jpeg" => "jpg".into(),
         "tiff" => "tif".into(),
         "svg+xml" => "svg".into(),
-        s if s.len() > 12 || !s.bytes().all(|c| c.is_ascii_alphanumeric()) => "bin".into(),
+        s if s.is_empty() || s.len() > 12 || !s.bytes().all(|c| c.is_ascii_alphanumeric()) => "bin".into(),
         _ => v,
     }
 }
@@ -43,13 +46,23 @@ impl Writer<'_> {
         raw: &[u8],
         svg: bool,
         dimensions: [Option<f64>; 2],
+        plane: Option<(u32, u32)>,
         want: &str,
     ) -> Result<Option<Vec<u8>>> {
         use crate::{Format, publication::raster::codec};
-        let image = match codec::illustration(raw, svg, dimensions, self.options.max_pixels) {
-            Ok(image) => image,
-            Err(e @ Error::Limit(_)) => return Err(e),
-            Err(_) => return Ok(None),
+        let image = if let Some((width, height)) = plane {
+            if raw.len() != codec::guard(width, height, self.options.max_pixels)? {
+                return Err(Error::Export("wrong RGBA length".into()));
+            }
+            crate::publication::raster::Bitmap { x: 0, y: 0, width, height, rgba: raw.to_vec() }
+        } else if self.pictures.is_some() {
+            return Ok(None);
+        } else {
+            match codec::illustration(raw, svg, dimensions, self.options.max_pixels) {
+                Ok(image) => image,
+                Err(e @ Error::Limit(_)) => return Err(e),
+                Err(_) => return Ok(None),
+            }
         };
         self.cancel.check()?;
         if want == "tif" {
@@ -67,8 +80,12 @@ impl Writer<'_> {
         _raw: &[u8],
         _svg: bool,
         _dimensions: [Option<f64>; 2],
+        plane: Option<(u32, u32)>,
         _want: &str,
     ) -> Result<Option<Vec<u8>>> {
+        if plane.is_some() {
+            return Err(Error::Export("host pixels require the raster feature".into()));
+        }
         Ok(None)
     }
 
@@ -79,13 +96,20 @@ impl Writer<'_> {
             .or_else(|| art["fileId"].as_str())
             .or_else(|| spec["svg"]["fileId"].as_str())
             .unwrap_or("");
-        let original = if self.settings.figure_format == FigureFormat::Tiff && art["printFormat"] == "tiff" {
-            art["printFileId"].as_str().and_then(|p| self.book.document.file(p).ok().inspect(|_| path = p))
+        let image = if let Some(pictures) = self.pictures {
+            pictures.get(key).map(|p| (p.data.clone(), normalized_extension(&p.format), p.pixels))
         } else {
-            None
+            let original = if self.settings.figure_format == FigureFormat::Tiff && art["printFormat"] == "tiff" {
+                art["printFileId"].as_str().and_then(|p| self.book.document.file(p).ok().inspect(|_| path = p))
+            } else {
+                None
+            };
+            original.or_else(|| (!path.is_empty()).then(|| self.book.document.file(path).ok()).flatten()).map(|raw| {
+                let ext = extension(&raw, path, spec);
+                (raw, ext, None)
+            })
         };
-        let Some(raw) = original.or_else(|| (!path.is_empty()).then(|| self.book.document.file(path).ok()).flatten())
-        else {
+        let Some((raw, ext, plane)) = image else {
             self.warn(
                 "figureMissing",
                 format!("The file of the picture \"{key}\" is not in the book: the figure has no graphic"),
@@ -94,18 +118,20 @@ impl Writer<'_> {
             self.warn("figureMissing", format!("The figure \"{key}\" has no file to name"), Some(key));
             return Ok(String::new());
         };
-        let ext = extension(&raw, path, spec);
         let wanted = match self.settings.figure_format {
             FigureFormat::Original => None,
             FigureFormat::Png => Some("png"),
             FigureFormat::Tiff => Some("tif"),
         };
+        if plane.is_some() && wanted.is_none() {
+            return Err(Error::Export("a host raster requires an output format".into()));
+        }
         let mut converted = None;
         let mut final_ext = ext.as_str();
-        if let Some(want) = wanted.filter(|w| *w != ext) {
+        if let Some(want) = wanted.filter(|w| plane.is_some() || *w != ext) {
             let dimensions = ["width", "height"]
                 .map(|k| art[k].as_f64().or_else(|| spec["svg"][k].as_f64()).or_else(|| spec[k].as_f64()));
-            converted = self.convert_graphic(&raw, ext == "svg", dimensions, want)?;
+            converted = self.convert_graphic(&raw, ext == "svg", dimensions, plane, want)?;
             if converted.is_some() {
                 final_ext = want;
             } else {

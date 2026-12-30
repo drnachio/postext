@@ -6,7 +6,7 @@
 import { strToU8, zipSync, type Zippable } from '../../util/compress.js';
 import type { JatsResult } from '../types.js';
 import { attr, el, esc } from '../xml.js';
-import { mediaTypeOf } from '../body/assets.js';
+import { mediaTypeOf } from '../values.js';
 
 export type JatsPackageKind = 'zip' | 'pmc' | 'meca';
 

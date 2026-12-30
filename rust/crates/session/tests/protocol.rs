@@ -1361,6 +1361,9 @@ mod divisions;
 mod places;
 #[path = "protocol/predictions.rs"]
 mod predictions;
+#[cfg(feature = "publication")]
+#[path = "protocol/scholarly.rs"]
+mod scholarly;
 #[path = "protocol/scores.rs"]
 mod scores;
 #[path = "protocol/trees.rs"]

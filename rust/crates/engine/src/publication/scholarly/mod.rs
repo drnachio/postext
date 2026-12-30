@@ -13,6 +13,8 @@ mod front;
 mod inline;
 mod metadata;
 mod package;
+mod prepared;
+pub use prepared::Prepared;
 mod references;
 mod settings;
 mod xml;
@@ -156,6 +158,10 @@ pub struct Options {
     /// Desired image encoding. Unsupported conversions retain the original
     /// and generate a diagnostic.
     pub figure_format: FigureFormat,
+    /// The project name is a temporary identifier, not a title supplied by the author.
+    pub omit_implicit_title: bool,
+    /// Language of the output XML, leaving the authored metadata intact.
+    pub language: Option<String>,
     /// Relative folder for companion files, empty for flat output.
     pub asset_dir: String,
 }

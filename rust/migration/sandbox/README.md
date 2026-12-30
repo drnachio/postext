@@ -59,6 +59,38 @@ To rerun one edition against an existing installation use
 The source run with `--wasm` also instruments composition calls inside the
 worker. That instrumentation is unavailable through the public package.
 
+## Scholarly downloads from installed packages
+
+After recording the cases and building the native package, run either
+the isolated npm check or a direct comparison using the current build.
+
+```sh
+node rust/migration/package-check.mjs --all --scholarly-report
+node rust/migration/sandbox/scholarly.mjs --report senales.es
+```
+
+Omit `--report` from the direct comparison to fail on any difference.
+Both commands check the public fields, including file names, media types,
+resource ids, order, byte counts and SHA-256 digests.
+
+On 30 December, the 67 editions produced 134 records. 80 matched
+1.149.1 in all fields. All 1,708 assets matched, along with metadata,
+references and abstracts. XML matched in 106 records. The 24 guide
+exports retain formatting and table content, two glossary articles
+retain the display forms of terms, and two conditional editions expand
+variables. 50 warning arrays changed. Rust also reports omitted comics
+and music and unresolved references. See [459](../DECISIONS.md#459-jats-and-bits-have-the-bytes-of-1x-unless-1x-loses-content)
+and #2808. The separate 242-case article and book comparison matched in
+full, including 12 ZIP, PMC or MECA archives and two Crossref deposits.
+
+In the browser the 56-page Spanish *Signals* loaded just the initial
+module. Opening JATS fetched the writers once for both the article and
+the BITS book. The XML and reading views shared the instance. The
+Spanish Archiving 1.4 file and the Spanish and English BITS 2.2 files
+downloaded from the diagram manual passed local DTD validation.
+A valid file can still have an unresolved reference. Check the warnings
+and links as well as the DTD.
+
 ## Braille downloads from installed packages
 
 After recording the cases and building the native package, compare BRF,
@@ -256,7 +288,7 @@ TypeScript. The native worker supplies composed pages where the mode needs them.
 | HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The HTML writer is still in TypeScript. |
 | EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | The fixed writer consumes pages. Reflowable output uses the 1.x content writer. |
 | SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | The TypeScript packager builds both versions. Archives were not tested in an LMS. |
-| JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | The TypeScript writer works from the source. |
+| JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | In this earlier source check the writer ran in TypeScript. The installed package now writes both records in Rust. Checks, ZIP assembly and Crossref for edited records still run in TypeScript. |
 | Comics | The Japanese *Pepper & Carrot* book had eight pages. Two chapter canvases matched after navigation. | Opening pixels differed for the book. Panel interaction still needs a check. |
 | Composed pages | The illustrated timeline showed two pages and 15 findings. Both editor modes worked. | Pixel comparisons differed. |
 | Diagrams | The process manual had six pages and navigation worked. | Pixel comparisons differed. Both runs reported nine unknown resources. |

@@ -4,19 +4,65 @@ use postext_engine::{
     CancellationToken, Companion, Error, ExportOptions, Format, Publication, Result, Session,
     publication::scholarly::{self, Deposit, Package},
 };
+use serde::Serialize;
 use serde_json::Value;
+
+#[derive(Serialize)]
+struct Warning<'a> {
+    code: &'a str,
+    message: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    path: Option<&'a str>,
+}
+
+// Binary companions remain on the host and are read by index, just as
+// for export. Serialize references and XML by borrowing the Rust record.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Structured<'a> {
+    xml: &'a str,
+    metadata: &'a Value,
+    references: &'a [Value],
+    abstract_text: &'a [String],
+    asset_ids: &'a [String],
+    warnings: Vec<Warning<'a>>,
+}
+
+fn record_bytes(record: &scholarly::Record) -> Result<Vec<u8>> {
+    let report = Structured {
+        xml: &record.xml,
+        metadata: &record.metadata,
+        references: &record.references,
+        abstract_text: &record.abstract_text,
+        asset_ids: &record.asset_ids,
+        warnings: record
+            .findings
+            .iter()
+            .map(|f| Warning { code: f.code, message: &f.message, path: f.path.as_deref() })
+            .collect(),
+    };
+    serde_json::to_vec(&report).map_err(|e| Error::Export(e.to_string()))
+}
 
 pub(super) fn export(
     session: &Session,
     format: Format,
     mut options: ExportOptions,
-    v: &Value,
+    command: &Value,
     token: &CancellationToken,
+    prepared: &mut Option<Box<scholarly::Prepared>>,
 ) -> Result<Publication> {
     if !matches!(format, Format::Jats | Format::Bits) {
         return Err(bad("scholarly format"));
     }
+    let structured = command["op"] == "scholarlyRecord";
+    let defaults = Value::Object(Default::default());
+    let v = command.get("scholarly").unwrap_or(&defaults);
     let s = &mut options.scholarly;
+    if structured {
+        s.language = command.get("lang").map(|_| text(command, "lang").map(str::to_owned)).transpose()?;
+        s.omit_implicit_title = crate::commands::flag(command, "omitImplicitTitle", false)?;
+    }
     let mut package: Option<Package> = None;
     let mut name = None;
     let mut crossref = None;
@@ -43,11 +89,25 @@ pub(super) fn export(
     if name.is_some() && package.is_none() {
         return Err(bad("packageName requires package"));
     }
-    let source = match session.snapshot() {
-        Some(view) => view.manuscript(),
-        None => session.document().manuscript()?,
+    if structured && (package.is_some() || with_pdf || crossref.is_some()) {
+        return Err(bad("scholarly delivery requires export"));
+    }
+    let record = if structured && crate::commands::flag(command, "hostFigures", false)? {
+        let plan = prepared.take().ok_or_else(|| bad("prepare figures first"))?;
+        plan.write(format, &options, token)?
+    } else {
+        let source = match session.snapshot() {
+            Some(view) => view.manuscript(),
+            None => session.document().manuscript()?,
+        };
+        let source = if structured && crate::commands::flag(command, "suppliedCitations", false)? {
+            source.with_supplied_citations()?
+        } else {
+            source
+        };
+        source.scholarly(format, &options)?
     };
-    let record = source.scholarly(format, &options)?;
+    let report = structured.then(|| record_bytes(&record)).transpose()?;
     let limit = options.max_bytes;
     let extra = if let Some(c) = crossref {
         let deposit = Deposit {
@@ -74,6 +134,9 @@ pub(super) fn export(
         None
     };
     let mut result = record.into_publication();
+    if let Some(bytes) = report {
+        result.bytes = bytes;
+    }
     if let Some(zip) = archive {
         result.bytes = zip;
         result.files.clear();

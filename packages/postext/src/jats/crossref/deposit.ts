@@ -6,7 +6,7 @@
 
 import type { ArticleMetadata } from '../../article/types.js';
 import type { CslItem } from '../../citations/types.js';
-import { dateParts } from '../back/cslElement.js';
+import { dateParts } from '../values.js';
 import { el, esc, textEl } from '../xml.js';
 
 export interface CrossrefDepositOptions {

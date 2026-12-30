@@ -134,7 +134,8 @@ fn rights(v: &Value, a: &Value) -> String {
 }
 impl Writer<'_> {
     pub(super) fn book_meta(&mut self, fm: &Value, article: &Value) -> (Value, String) {
-        let meta = imprint(fm, self.book.document.config(), &self.lang, self.book.document.name());
+        let title = if self.settings.omit_implicit_title { "" } else { self.book.document.name() };
+        let meta = imprint(fm, self.book.document.config(), &self.lang, title);
         let mut prefix = String::new();
         if let Some(c) = meta.get("collection") {
             prefix = node(

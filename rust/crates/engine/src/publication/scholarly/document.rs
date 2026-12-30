@@ -36,6 +36,7 @@ pub(super) struct Footnote {
 }
 pub(super) struct Writer<'a> {
     pub book: &'a Manuscript<'a>,
+    pub pictures: Option<&'a super::prepared::Pictures>,
     pub settings: &'a Options,
     #[cfg(feature = "raster")]
     pub options: &'a ExportOptions,
@@ -158,6 +159,7 @@ impl<'a> Writer<'a> {
         }
         Ok(Self {
             book,
+            pictures: None,
             settings,
             #[cfg(feature = "raster")]
             options,
@@ -365,6 +367,42 @@ fn abstract_paragraphs(inner: &str) -> Vec<String> {
         .collect()
 }
 impl Manuscript<'_> {
+    /// Figure files to request from a host, once per resource, in order
+    /// of first mention. A reference can precede the figure it names.
+    pub fn scholarly_figures(&self) -> Vec<String> {
+        let mut ids = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut add = |key: &str| {
+            let bare = crate::vdt::reference::unprefixed(key).unwrap_or(key);
+            if let Some(r) = self.document.resource(key).or_else(|| self.document.resource(bare))
+                && matches!(s(&r.metadata()["kind"]), "bitmap" | "svg")
+                && seen.insert(r.id().to_owned())
+            {
+                ids.push(r.id().to_owned());
+            }
+        };
+        for block in self.chapters.iter().flat_map(|ch| ch.blocks()) {
+            if let BlockKind::Resource(key) = &block.kind {
+                add(key);
+            }
+            for span in block.text.spans.iter() {
+                match &span.role {
+                    Inline::Reference(key) => add(key),
+                    Inline::Citation(raw) => {
+                        let mut keys = crate::citations::keys(raw);
+                        if let Some(key) = keys.next()
+                            && keys.next().is_none()
+                        {
+                            add(key);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        ids
+    }
+
     /// Generate JATS or BITS XML with its companion assets, scholarly
     /// metadata, structured references and profile-specific findings.
     pub fn scholarly(&self, format: Format, options: &ExportOptions) -> Result<Record> {
@@ -391,6 +429,15 @@ impl Manuscript<'_> {
         options: &ExportOptions,
         job: &mut Job<'_>,
     ) -> Result<Record> {
+        self.write_scholarly_with_pictures(format, options, job, None)
+    }
+    pub(super) fn write_scholarly_with_pictures(
+        &self,
+        format: Format,
+        options: &ExportOptions,
+        job: &mut Job<'_>,
+        pictures: Option<&super::prepared::Pictures>,
+    ) -> Result<Record> {
         job.cancel.check()?;
         let settings = &options.scholarly;
         let doctype = settings.doctype(format)?;
@@ -401,6 +448,7 @@ impl Manuscript<'_> {
             findings.retain(|d| d.code != "noArticleMetadata");
         }
         let lang = [
+            settings.language.as_deref().unwrap_or_default(),
             options.metadata.language.as_str(),
             s(&article["lang"]),
             s(&self.document.config()["locale"]),
@@ -412,6 +460,7 @@ impl Manuscript<'_> {
         .unwrap_or("en")
         .to_owned();
         let mut w = Writer::new(self, options, bits, lang, job.cancel, findings)?;
+        w.pictures = pictures;
         let items = body_items(self);
         w.plan(&items, &article)?;
         job.send(Stage::Export, 1, Some(3))?;

@@ -126,7 +126,11 @@ fn word_options(req: &Value) -> Result<postext_engine::publication::word::Option
 // This is the single gateway used by the package splitter. Keep the
 // guard in the caller, outside the functions loaded on demand.
 #[cfg_attr(all(feature = "deferred-writers", target_arch = "wasm32"), inline(never))]
-pub fn export(session: &Session, req: &Value) -> Result<Publication> {
+pub fn export(
+    session: &Session,
+    req: &Value,
+    prepared: &mut Option<Box<postext_engine::publication::scholarly::Prepared>>,
+) -> Result<Publication> {
     let name = text(req, "format")?;
     let (_, format) =
         FORMATS.iter().find(|f| f.0 == name).ok_or_else(|| Error::Unsupported(format!("export format {name}")))?;
@@ -179,8 +183,8 @@ pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     }
     options.max_bytes = integer(req, "maxBytes", options.max_bytes)?.min(super::MAX_OUTPUT);
     let token = CancellationToken::new();
-    if let Some(s) = req.get("scholarly") {
-        return scholarly::export(session, *format, options, s, &token);
+    if req.get("scholarly").is_some() || req["op"] == "scholarlyRecord" {
+        return scholarly::export(session, *format, options, req, &token, prepared);
     }
     if format.supports_manuscript() && session.snapshot().is_none() {
         return session.manuscript()?.export_with(*format, &options, &token, |_| {});
