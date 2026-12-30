@@ -27,6 +27,7 @@ import type {
 } from './model.js';
 import { MARGIN_GLOSS_PREFIX, marginGlossAnchor, recordMarginGlossAnchors, type MarginGlossIndex } from './glossaryList.js';
 import { figureLabelsOverlay } from './labels.js';
+import { indexEntriesOf } from './indexEntries.js';
 import { calloutHead } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, insertInitial, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
@@ -104,15 +105,6 @@ export interface WalkOptions {
 const fragmentKey = (block: VDTBlock): string => block.id.replace(/-cont-\d+$/, '');
 
 const isTocRow = (block: VDTBlock): boolean => block.tocEntry !== undefined || block.tocPart !== undefined;
-
-/** The source range of a block, as a key. */
-const rangeKey = (block: VDTBlock): string => `${block.sourceStart ?? ''}:${block.sourceEnd ?? ''}`;
-
-/** Whether a block links page numbers: an entry of the index. */
-// A glossary can link to the page where the term was used. Keep the
-// explicit entry type when inferring an index from its page links.
-const mightBeIndex = (block: VDTBlock): boolean => block.glossEntry === undefined && block.bibEntry === undefined;
-const hasPageLink = (block: VDTBlock): boolean => block.lines.some((l) => l.segments?.some((g) => g.pageLink !== undefined));
 
 const lineKey = (page: number, x: number, y: number): string => `${page}|${x.toFixed(2)}|${y.toFixed(2)}`;
 
@@ -201,10 +193,7 @@ class DocWalker {
   private readonly calloutIds = new Set<number>();
   /** Inline anchors by the line they sit on. */
   private readonly lineAnchors = new Map<string, string[]>();
-  /** Source ranges of the `:::index` directives: every entry block a
-   *  directive expands into carries its range, the entries with only a
-   *  cross-reference (`See …`) too, which have no page link. */
-  private readonly indexRanges = new Set<string>();
+  private readonly isIndexEntry: (block: VDTBlock) => boolean;
   private readonly partMarks: NonNullable<VDTDocument['partMarks']>;
   /** Whether the engine named the paragraph styles of the blocks
    *  (`VDTBlock.paragraphStyleId`, `VDTBlock.indexLevel`): an older
@@ -270,9 +259,7 @@ class DocWalker {
       if (f.containerId !== undefined) this.calloutIds.add(f.containerId);
       for (const id of f.calloutPath ?? []) this.calloutIds.add(id);
     }
-    for (const b of doc.blocks) {
-      if (mightBeIndex(b) && b.sourceStart !== undefined && hasPageLink(b)) this.indexRanges.add(rangeKey(b));
-    }
+    this.isIndexEntry = indexEntriesOf(doc.blocks);
     for (const page of doc.pages) {
       for (const m of page.lineNumberMarks ?? []) this.lineNumbers.set(`${m.blockId}\u0000${m.lineIndex}`, m.label);
       // What text wrapped round (#627), by the block that wraps it: its
@@ -887,8 +874,7 @@ class DocWalker {
 
   private paragraph(block: VDTBlock, root: Container, key: string): void {
     const state = this.enter(block, root);
-    if (block.indexLevel !== undefined || (mightBeIndex(block)
-      && (hasPageLink(block) || (block.sourceStart !== undefined && this.indexRanges.has(rangeKey(block)))))) {
+    if (this.isIndexEntry(block)) {
       this.indexEntries(block, state, key);
       return;
     }
