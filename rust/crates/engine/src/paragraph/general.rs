@@ -807,9 +807,11 @@ pub(super) fn set(
                     pieces.push(piece);
                 }
             }
-            // Unused opportunities inside a greedy formatted word are
-            // not separate measured boxes. Keep the shaping continuous.
-            if !ctx.input.boundaries.is_empty() {
+            // In the formatted fallback for an overwide dictionary
+            // word, each intact word on the line is a single measured
+            // box. Keep real divisions, but drop its unused joints.
+            let greedy_words = ctx.style.optimal && by_words && plan.is_none();
+            if greedy_words || !ctx.input.boundaries.is_empty() {
                 for part in &mut pieces {
                     if !ctx.input.inside_address(part.units.start) {
                         part.cuts.clear();

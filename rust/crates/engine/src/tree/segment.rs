@@ -555,16 +555,26 @@ pub(super) fn write(
         let ordered = glyphs.is_sorted_by_key(|g| g.cluster);
         let before = n.checked_sub(1).map_or(0, |n| runs[n].text.end);
         let mut turn = line.text.get(before..run.text.start).filter(|s| !s.is_empty() && s.chars().all(directs));
-        for piece in parts {
+        // A whole word can have several measured parts in a single glyph
+        // run. Respect narrower divisions made by the markup above.
+        let parts = parts.flat_map(|piece| {
+            let cuts = (piece.len() == words.len()).then(|| line.subdivision(run)).flatten();
+            let intact = cuts.is_none().then_some((piece, None));
+            intact.into_iter().chain(cuts.into_iter().flatten().map(|m| (m.text, Some((m.advance, m.start)))))
+        });
+        for (piece, measured) in parts {
             let end = at + piece.utf16_len();
-            let place = |unit: usize| glyphs.partition_point(|g| (g.cluster as usize) < unit);
-            let own = if ordered { &glyphs[place(at)..place(end)] } else { glyphs };
-            let own = own.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
-            let (mut width, mut pen) = (0., f64::INFINITY);
-            for g in own {
-                width += g.advance;
-                pen = pen.min(g.pen);
-            }
+            let (mut width, mut pen) = measured.unwrap_or_else(|| {
+                let place = |unit: usize| glyphs.partition_point(|g| (g.cluster as usize) < unit);
+                let own = if ordered { &glyphs[place(at)..place(end)] } else { glyphs };
+                let own = own.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
+                let (mut width, mut pen) = (0., f64::INFINITY);
+                for g in own {
+                    width += g.advance;
+                    pen = pen.min(g.pen);
+                }
+                (width, pen)
+            });
             let mut piece = piece;
             if pen.is_infinite() && style.rtl {
                 (width, pen) = (run.advance, run.start);

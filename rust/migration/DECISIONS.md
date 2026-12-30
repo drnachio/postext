@@ -13967,3 +13967,18 @@ style across the shaper's space boundaries.
 Run `text_beside`, `document_tree`, `callouts` and the EPUB tests. Their
 fixed half-em fixture now supplies the font for native measurements as
 well as the original canvas for the checkout (#2448, #2451, #2805).
+
+## 499. Pass measured joints through the exchange tree
+
+A letter can kern against the other side of a word joint. The joint
+can also lie inside a single ligature. The intervals in decision 158
+already record the advance before each joint. Reuse those intervals
+when writing the segments of an intact run. Counting the advances of
+the glyphs on each side disagrees with the breaker in both cases.
+Keep the narrower boundaries of links, readings and inline marks.
+A formatted paragraph that falls back to word-by-word layout for an
+overwide word still keeps intact words as one measured box.
+
+Check both trees against one another for soft hyphens, a hard
+compound, a ligature and a kerned pair. Keep the existing narrow
+three-column list fixture and the Catalan PDF placement tests.

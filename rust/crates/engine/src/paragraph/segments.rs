@@ -66,6 +66,20 @@ impl Line {
         self.segments_in(&self.runs)
     }
 
+    /// Reuse the breaker's intervals when a consumer would otherwise
+    /// derive a word's width from glyphs. A cut may cross a ligature.
+    pub(crate) fn subdivision<'a>(
+        &'a self,
+        run: &'a GlyphRun,
+    ) -> Option<impl Iterator<Item = MeasuredSegment<'a>> + 'a> {
+        let cuts = self.cuts.as_deref()?;
+        let first = cuts.partition_point(|cut| cut.byte <= run.text.start);
+        if run.continuation || cuts.get(first)?.byte >= run.text.end {
+            return None;
+        }
+        Some(self.segments_in(std::slice::from_ref(run)))
+    }
+
     /// Measured face intervals in one [Line::code_boxes] entry, in paint
     /// order. A script change can split shaping even when the face and
     /// direction stay the same. Inspect [MeasuredSegment::runs] for each

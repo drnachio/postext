@@ -23,6 +23,25 @@ fn cfg(width: usize) -> Value {
            "bodyText":{"textAlign":"justify","fontSize":pt(12),"lineHeight":pt(16),"firstLineIndent":pt(0),
                "snapToGrid":false,"hyphenation":{"enabled":false}}})
 }
+#[test]
+fn the_exchange_tree_keeps_measured_intervals_without_reshaping_the_glyphs() {
+    let e = engine();
+    for word in ["of\u{ad}fice", "A\u{ad}V", "porta-objectes", "in\u{ad}ter\u{ad}na\u{ad}tion"] {
+        let v = e.compose(&book(word, cfg(200))).unwrap();
+        let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+        let measured = l.line.segments().collect::<Vec<_>>();
+        let tree = v.document_tree();
+        let first = &tree["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+        let parts = first["segments"].as_array().unwrap();
+        assert!(measured.len() >= 2, "{word:?}");
+        assert_eq!(parts.len(), measured.len(), "{word:?}: {parts:?}");
+        for (s, m) in parts.iter().zip(measured) {
+            assert_eq!(s["text"], m.text);
+            assert!((s["width"].as_f64().unwrap() - m.advance).abs() < 1e-8, "{s} vs {}", m.advance);
+        }
+    }
+}
+
 fn book(s: &str, c: Value) -> Document {
     Document::book("Addresses", "en", vec![Chapter::new("one.md", "", s)], c).unwrap()
 }
