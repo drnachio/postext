@@ -23138,3 +23138,54 @@ composition and a copy of the file.
 A second export saves at most some 12 ms: what the session keeps for it is
 small beside the work of writing. The memory in this table is therefore the
 one of an export and not of a cache that grows.
+
+## Interactive calls to the packaged engine, 30 December 2026
+
+At `3f6dd2c990`, Apple M4 (10 cores, 32 GiB), macOS, arm64 Node
+24.22.1, Rust 1.99.0, release web module 21,862,037 bytes. Build the
+native npm package, then run `node rust/migration/measure-build-cache.mjs`.
+Each row starts a new process. Two original builds and ten alternating
+edits warm the engine. Alternate one word for 51 more calls, using
+the same book, settings and bundled font in the three runs. Measure the
+synchronous JS call including transfer and creation of the returned tree.
+Compare the warm results and the last result with a fresh build of each
+text. Timing excludes comparison, UI, syntax editor and painting. The
+machine was also running build and test jobs. These are exploratory
+values. With only 51 samples p99 is the slowest call.
+
+| Paragraphs | Pages | Retained state | p50 ms | p95 ms | p99 ms | Process peak MiB |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | 1 | None | 2.234 | 4.457 | 4.629 | 341.4 |
+| 1 | 1 | Measurement cache | 0.530 | 1.144 | 1.335 | 262.0 |
+| 1 | 1 | Editor tapes | 0.391 | 0.976 | 1.063 | 253.5 |
+| 8 | 1 | None | 5.722 | 9.774 | 10.448 | 382.1 |
+| 8 | 1 | Measurement cache | 1.009 | 2.086 | 2.130 | 306.6 |
+| 8 | 1 | Editor tapes | 1.595 | 2.706 | 2.963 | 305.4 |
+| 60 | 3 | None | 7.489 | 17.870 | 21.821 | 467.9 |
+| 60 | 3 | Measurement cache | 2.931 | 5.656 | 6.340 | 410.6 |
+| 60 | 3 | Editor tapes | 1.289 | 4.007 | 6.222 | 451.6 |
+
+The measurement cache keeps a Rust layout and returns independent
+pages. The editor can share unchanged pages. RSS includes Node and the
+memory used to compile WebAssembly. A trace with
+`node --expose-gc --trace-wasm-compilation-times rust/migration/measure-build-cache.mjs cache 60 51`
+shows the functions compiled by V8, including the cost of the temporary
+compiler allocations. Do not equate that peak with the module's linear
+memory.
+
+### Standalone paragraph baseline
+
+Set `POSTEXT_LETTER_DIST` to the checkout control described above. Run
+`node rust/migration/measure-paragraphs.mjs --reference --out /tmp/paragraph-control.json`
+once, then `node rust/migration/measure-paragraphs.mjs --before /tmp/paragraph-control.json`.
+The script refuses to overwrite a file. Compare the entire returned
+measurement, with 1e-6 absolute tolerance for numbers. The 192 inputs
+cover four texts, eight combinations of options, three widths, and the
+plain and rich APIs, using the four EB Garamond faces in the repository.
+
+Before changing these two APIs the installed module and the reference
+agreed on all 192 results. For 960 warm calls each, the reference plain
+and rich p50/p95/p99 in ms were 0.0171/0.0425/0.0775 and
+0.0195/0.0366/0.1196. The packaged figures were 0.0250/0.0616/0.1644
+and 0.0322/0.0610/0.1926. Both still used the checkout paragraph
+adapters. These timings do not establish native paragraph performance.
