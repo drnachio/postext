@@ -4,6 +4,7 @@
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {root,work} from './modules.mjs';
 export const load=(pkg,name)=>import(pathToFileURL(join(work,'js/node_modules',pkg,'dist',name+'.js')));
@@ -30,7 +31,23 @@ const shaping=await load('postext','shaping/index');
 /** Fonts without a file, which the canvas of Node measures. */
 export const unmeasured=new Set();
 await shaping.measureWithFontFiles({onUnmeasuredFont:f=>{unmeasured.add(f);}});
-globalThis.OffscreenCanvasRenderingContext2D=Object.getPrototypeOf(new OffscreenCanvas(1,1).getContext('2d')).constructor;
+const measuring=Object.getPrototypeOf(new OffscreenCanvas(1,1).getContext('2d'));
+globalThis.OffscreenCanvasRenderingContext2D=measuring.constructor;
+// A browser also paints: 1.x compares the ink of vowel marks pixel by pixel
+// (measureInkProfile), and takes the boxes of the words without a canvas.
+const {createCanvas,GlobalFonts}=createRequire(join(root,'packages/postext-cli/package.json'))('@napi-rs/canvas');
+const sheet=createCanvas(1,1).getContext('2d');
+Object.assign(measuring,{
+  setTransform(){},
+  clearRect(x,y,width,height){
+    if(sheet.canvas.width<width)sheet.canvas.width=width;
+    if(sheet.canvas.height<height)sheet.canvas.height=height;
+    sheet.clearRect(x,y,width,height);
+  },
+  fillText(text,x,y){for(const key of ['font','direction','fontKerning','letterSpacing','wordSpacing'])if(this[key]!==undefined)sheet[key]=this[key];
+    if(this.lang)sheet.lang=this.lang;sheet.fillStyle='#000';sheet.textAlign='left';sheet.textBaseline='alphabetic';sheet.fillText(text,x,y);},
+  getImageData(...area){return sheet.getImageData(...area);},
+});
 // The root of an SVG, whose size svgIntrinsic.ts reads.
 globalThis.DOMParser=class{parseFromString(text){
   const tag=/<svg\b([^>]*)>/i.exec(text.replace(/<!--[\s\S]*?-->/g,''));
@@ -59,3 +76,8 @@ const worker={
 };
 const {createLayoutWorker}=await load('postext','worker/client');
 export const handle=createLayoutWorker({worker,measure:'harfbuzz'});
+const register=handle.registerFonts;
+handle.registerFonts=list=>{
+  for(const {buffer,family,weight,style,unicodeRange} of list)GlobalFonts.register(Buffer.from(new Uint8Array(buffer)),family,{weight:String(weight??400),style:style??'normal',...unicodeRange?{unicodeRange}:{}});
+  return register.call(handle,list);
+};

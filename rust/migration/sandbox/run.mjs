@@ -3,9 +3,8 @@
 //   pnpm sandbox:engine [EDITION…] [options]
 //     EDITION           kokoro.ja, 'postext-guide.*', 'made-*': all of them if none is named
 //     --wasm FILE       the session module (or POSTEXT_SESSION_WASM)
-//     --mode start      give the engine the continuation, which the worker still refuses
 //     --rounds A,B      only the builds of these modes: paginate, book, unpaginated, pdf, epub, html, cover
-//     --out NAME        name of the report (WORK/out/NAME)
+//     --out NAME        name of the report (WORK/out/NAME, `last` without one)
 //     --before NAME     compare with that report, and fail only for what became worse
 //     --jobs N          books at the same time (2)
 //     --record          record 1.x again, also what is up to date
@@ -16,14 +15,16 @@ import {spawn} from 'node:child_process';
 import {existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,matchesGlob,resolve} from 'node:path';
 import {parseArgs} from 'node:util';
+import {coverage,select} from './coverage.mjs';
 import {here,stampOf,work,writeModules} from './modules.mjs';
 const flag={type:'boolean',default:false},text={type:'string'};
-const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,mode:{...text,default:'worker'},rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,keep:flag,check:flag}});
-if(!['worker','start'].includes(ask.mode))throw new Error(`no such mode: ${ask.mode}`);
+const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{wasm:text,rounds:text,out:text,before:text,jobs:{...text,default:'2'},record:flag,'only-record':flag,keep:flag,check:flag}});
+if(!Number.isSafeInteger(+ask.jobs)||+ask.jobs<1)throw new Error('--jobs must be a positive integer');
+if(ask.before&&resolve(work,'out',ask.before)===resolve(work,'out',ask.out??'last'))throw new Error('choose a different --out for the new report');
 const json=file=>JSON.parse(readFileSync(file));
-const run=(command,...args)=>new Promise(done=>{
+const run=(command,...args)=>new Promise((done,reject)=>{
   const child=spawn(command,args,{cwd:here,stdio:['ignore','pipe','pipe'],env:{...process.env,POSTEXT_SANDBOX_WORK:resolve(work)}});let out='',err='';
-  child.stdout.on('data',d=>{out+=d;});child.stderr.on('data',d=>{err+=d;});child.on('close',code=>done({code,out,err:err.trim().split('\n').slice(-4).join(' | ')}));});
+  child.stdout.on('data',d=>{out+=d;});child.stderr.on('data',d=>{err+=d;});child.on('error',reject);child.on('close',(code,signal)=>done({code:code??1,out,err:signal??err.trim().split('\n').slice(-4).join(' | ')}));});
 const node=(file,...args)=>run(process.execPath,'--max-old-space-size=8000',join(here,file),...args);
 const python=(...args)=>run('python3','-B',join(here,'diff.py'),...args);
 /** `job` for each item, a few at the same time. */
@@ -32,7 +33,7 @@ const each=async(items,job)=>{const left=[...items];await Promise.all(Array.from
 const stamp=stampOf();  // Before the copy: a source that changes meanwhile is recorded again.
 writeModules();
 const {editions}=await import('./books.mjs');
-const names=editions().filter(n=>!positionals.length||positionals.some(p=>matchesGlob(n,p)));
+const names=select(editions(),positionals);
 if(!names.length)throw new Error(`no such edition: ${positionals.join(' ')}`);
 const infoOf=n=>join(work,'cases',n,'info.json');
 const stale=names.filter(n=>ask.record||!existsSync(infoOf(n))||json(infoOf(n)).stamp!==stamp);
@@ -42,7 +43,10 @@ await each(stale,async n=>{
   if(code){failed++;console.log(`${n}: not recorded. ${err}`);return;}
   let info=json(infoOf(n));
   // 1.x has to give the same documents again, or they say nothing.
-  if(n.startsWith('made-')){await node('record.mjs',n,stamp);const again=json(infoOf(n));if(again.sha!==info.sha){failed++;console.log(`${n}: 1.x gives two results`);}info=again;}
+  if(n.startsWith('made-')){
+    const repeat=await node('record.mjs',n,stamp);
+    if(repeat.code){failed++;console.log(`${n}: repeat recording failed. ${repeat.err}`);return;}
+    const again=json(infoOf(n));if(again.sha!==info.sha){failed++;console.log(`${n}: 1.x gives two results`);}info=again;}
   console.log(`${n}: ${info.builds} builds recorded${before&&before.sha!==info.sha?', other than before':''}`);
 });
 if(failed)process.exit(1);
@@ -54,21 +58,25 @@ if(ask.check){
 
 const wasm=resolve(process.env.INIT_CWD??'.',ask.wasm??process.env.POSTEXT_SESSION_WASM??join(work,'session.wasm'));
 if(!existsSync(wasm))throw new Error(`no session module at ${wasm}: README.md says how to build it`);
-const folder=resolve(work,'out',ask.out??ask.mode);mkdirSync(folder,{recursive:true});
+const folder=resolve(work,'out',ask.out??'last');mkdirSync(folder,{recursive:true});
+rmSync(join(folder,'summary.json'),{force:true});
 const known=json(join(here,'known.json')),results=new Map();
 await each(names,async n=>{
   const file=join(folder,n+'.jsonl.gz'),report=join(folder,n+'.json');rmSync(report,{force:true});
-  const laid=await node('compare.mjs',n,file,wasm,ask.mode,...(ask.rounds?[ask.rounds]:[]));
+  const laid=await node('compare.mjs',n,file,wasm,...(ask.rounds?[ask.rounds]:[]));
   const seen=laid.code?laid:await python(resolve(work,'cases',n,'ref.jsonl.gz'),file,join(here,'known.json'),report);
   if(!ask.keep)rmSync(file,{force:true});
   if(seen.code){failed++;console.log(`${n}: STOPPED ${seen.err}`);return;}
   const rows=json(report),times=json(file.replace('.jsonl.gz','.times.json'));
+  coverage(rows,times.builds,n);
+  if(!ask.rounds&&rows.length!==json(infoOf(n)).builds)throw new Error(`${n}: expected ${json(infoOf(n)).builds} builds, got ${rows.length}`);
   results.set(n,{rows,times});
   const count=k=>rows.filter(r=>r.verdict===k).length;
   console.log(`${n}: ${rows.length} builds, ${['equal','listed','fallback','refused','stopped','different'].filter(count).map(k=>`${count(k)} ${k}`).join(', ')}`);
 });
 
 const rows=names.flatMap(n=>results.get(n)?.rows??[]),taken=rows.filter(r=>r.bad),good=['equal','listed','fallback'];
+if(!rows.length)throw new Error('no builds compared');
 const count=(list,key)=>{const by=new Map();for(const x of list)for(const k of key(x))by.set(k,(by.get(k)??0)+1);return [...by].sort((a,b)=>b[1]-a[1]);};
 const sum=k=>Math.round(names.flatMap(n=>results.get(n)?.times.builds??[]).filter(b=>!b.reason).reduce((s,b)=>s+b[k],0));
 console.log(`\n${rows.length} builds: ${count(rows,r=>[r.verdict]).map(([k,n])=>`${n} ${k}`).join(', ')}`);
@@ -85,15 +93,15 @@ if(!ask.rounds)for(const kind of ['differences','fallbacks'])known[kind].forEach
 let bad=rows.filter(r=>!good.includes(r.verdict)).length;
 if(ask.before){
   // Worse: it was good, or it had less aspects that differ.
-  const old=new Map(names.flatMap(n=>{const f=join(work,'out',ask.before,n+'.json');return existsSync(f)?json(f).map(r=>[r.key,r]):[];}));
+  const old=coverage(rows,names.flatMap(n=>json(join(work,'out',ask.before,n+'.json'))),ask.before,!!ask.rounds);
   const rank=r=>good.includes(r.verdict)?0:1,worse=[],better=[];
-  for(const r of rows){const o=old.get(r.key);if(!o)continue;
+  for(const r of rows){const o=old.get(r.key);
     const lost=o.bad&&r.bad?r.bad.filter(k=>!o.bad.includes(k)):[];
     if(rank(r)>rank(o)||!o.reason&&r.reason||lost.length)worse.push([r,lost]);else if(rank(r)<rank(o))better.push(r);}
   console.log(`\nAgainst ${ask.before}: ${better.length} became good, ${worse.length} became worse`);
   for(const [r,lost] of worse.slice(0,40))console.log(`  ${r.key}: ${r.reason??(lost.join(', ')||r.fields[0]?.[0])}`);
   bad=worse.length;
 }
-writeFileSync(join(folder,'summary.json'),JSON.stringify({mode:ask.mode,rounds:ask.rounds,verdicts:Object.fromEntries(count(rows,r=>[r.verdict])),taken:taken.length,bad:Object.fromEntries(count(taken,r=>r.bad)),fields:count(taken,r=>r.fields.map(f=>f[0]))},null,1));
+writeFileSync(join(folder,'summary.json'),JSON.stringify({rounds:ask.rounds,failed,verdicts:Object.fromEntries(count(rows,r=>[r.verdict])),taken:taken.length,bad:Object.fromEntries(count(taken,r=>r.bad)),fields:count(taken,r=>r.fields.map(f=>f[0]))},null,1));
 console.log(`The report of each build is in ${folder}`);
 process.exit(bad||failed?1:0);

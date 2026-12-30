@@ -33,14 +33,6 @@ export const pruneFontFiles=async()=>{};
 let n=0;export const generateFontFileId=()=>'font-'+(++n);
 export const formatFromFilename=name=>{const x=name.toLowerCase().split('.').pop();return ['ttf','otf','woff','woff2'].includes(x)?x:null;};
 `;
-// `--mode start` (compare.mjs): the continuation goes to the engine as the
-// `start` of a manifest, and only what it cannot say is an obstacle.
-const START=[
-  ['export function nativeObstacle(content) {',`export function nativeObstacle(content) {
-    if (globalThis.AS_START) return content.chapters ? 'chapters' : contentHasScore(content) && !isMusicReady() ? 'scores' : undefined;`],
-  ['resources: content.resources ?? [],','resources: content.resources ?? [], ...(globalThis.AS_START && content.continuation ? { start: content.continuation } : {}),'],
-  ['if (held && ','if (held && !(globalThis.AS_START && !same(held.content.continuation, content.continuation)) && '],
-];
 export function writeModules(){
   const out=join(work,'js'),mark=join(out,'state'),state=stateOf();
   if(existsSync(mark)&&readFileSync(mark,'utf8')===state)return;
@@ -67,10 +59,6 @@ export function writeModules(){
   }
   for(const d of readdirSync(join(root,'packages')))if(/^postext-/.test(d)&&!PACKAGES.includes(d))symlinkSync(join(root,'packages',d),join(modules,d));
   writeFileSync(join(modules,'postext-sandbox/dist/storage/fontStorage.js'),FONTS);  // Node has no IndexedDB.
-  const file=join(modules,'postext/dist/vdt/nativeLayout.js');
-  const text=readFileSync(file,'utf8');
-  // The switches do nothing in the mode `worker`. Without them `start` cannot run.
-  if(START.every(([from])=>text.includes(from)))writeFileSync(file,START.reduce((t,[from,to])=>t.replace(from,to),text)+'\nexport const canStart = true;\n');
   writeFileSync(join(part,'state'),state);
   rmSync(out,{recursive:true,force:true});renameSync(part,out);
 }

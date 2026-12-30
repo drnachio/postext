@@ -52,6 +52,15 @@ def warnings(a, b):
             yield f'{name}.{v["kind"]}', 'extra', None, v
 
 
+def notes_last(row):
+    """`blocks` with the footnotes at the end. 1.x puts them there, or after
+    their page when the page comes from the pass before."""
+    names = {f'{p} float {b["type"]} {((b.get("lines") or [{}])[0].get("text") or "").strip()}'
+             for p, page in enumerate(row['tree']['pages']) for b in page.get('floats') or () if 'footnoteNote' in b}
+    note = lambda place: place.removesuffix(', not as in the page') in names
+    return sorted(row['blocks'], key=note)
+
+
 def verdict(a, b, configs, known):
     """`a` and `b` are rows of the two files. `configs`: the settings of each, by name."""
     row = {'key': a['key'], 'pages': [len(a['tree']['pages']), None]}
@@ -60,6 +69,7 @@ def verdict(a, b, configs, known):
         kind = 'stopped' if b['reason'].startswith('stopped') else 'fallback' if listed else 'refused'
         return {**row, 'verdict': kind, 'reason': b['reason'], 'used': [f'fallbacks/{i}' for i in listed]}
     x, y = a['tree'], b['tree']
+    a, b = {**a, 'blocks': notes_last(a)}, {**b, 'blocks': notes_last(b)}
     row['pages'][1] = len(y['pages'])
     found = [('config' + p, *rest) for p, *rest in walk(configs[0][a['config']], configs[1][b['config']], '')] if a['config'] != b['config'] else []
     found += [('record' + p, *rest) for p, *rest in walk(a['record'], b['record'], '')]

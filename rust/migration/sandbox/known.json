@@ -1,8 +1,10 @@
 {
   "differences": [
-    {"builds": "*", "fields": ["iterationCount"], "why": "How many passes 1.x took. The native engine says 1, and no reader shows it."}
+    {"builds": "*", "fields": ["iterationCount"], "why": "How many passes 1.x took. The native engine says 1, and no reader shows it."},
+    {"builds": "postext-guide.*", "fields": [".pages[].columns[].blocks[].designOverlay.blocks[].bbox.x", ".pages[].columns[].blocks[].designOverlay.blocks[].bbox.y", ".pages[].columns[].blocks[].designOverlay.blocks[].bbox.width", ".pages[].columns[].blocks[].designOverlay.blocks[].bbox.height"], "why": "The dots of an exercise that joins them. 1.x writes them in hundredths of a point, and their box comes from the rounded path."}
   ],
   "fallbacks": [
-    {"builds": "made-no-file.en/*", "reason": "^fonts: ", "why": "Only the canvas can measure a family without a file."}
+    {"builds": "made-no-file.en/*", "reason": "^fonts without a file: ", "why": "Only the canvas can measure a family without a file."},
+    {"builds": "made-jump.en/*", "reason": "^a story that ", "why": "A story that goes on in a page of a later chapter is laid out by 1.x, in both chapters."}
   ]
 }

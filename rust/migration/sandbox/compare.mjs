@@ -1,17 +1,13 @@
 // The recorded builds of a book, laid out by the native engine through the
 // layout worker of the Sandbox.
-//   node compare.mjs EDITION OUT.jsonl.gz WASM MODE [ROUND,…]     (run.mjs calls it)
+//   node compare.mjs EDITION OUT.jsonl.gz WASM [ROUND,…]     (run.mjs calls it)
 import {createWriteStream,readFileSync,writeFileSync} from 'node:fs';
 import {createGzip,gunzipSync} from 'node:zlib';
 import {join} from 'node:path';
-import {handle,load} from './host.mjs';
+import {handle} from './host.mjs';
 import {linesOf} from './document.mjs';
 import {work} from './modules.mjs';
-const [,,edition,out,wasm,mode,rounds]=process.argv;
-if(mode==='start'){
-  if(!(await load('postext','vdt/nativeLayout')).canStart)throw new Error('nativeLayout.ts has changed: --mode start has no place for its switches (modules.mjs)');
-  globalThis.AS_START=true;
-}
+const [,,edition,out,wasm,rounds]=process.argv;
 const c=JSON.parse(gunzipSync(readFileSync(join(work,'cases',edition,'cases.json.gz')))),wanted=rounds?.split(',');
 const buffer=file=>{const b=readFileSync(file);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);};
 const began=performance.now(),set=await handle.useEngine('native',{sessionWasm:buffer(wasm)});

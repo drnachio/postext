@@ -5,13 +5,14 @@ runs the layout worker, its client and the layout service of the Sandbox in Node
 
 ```sh
 pnpm install && pnpm build                                  # once: dist/ has files that src/ does not
-node rust/scripts/session-wasm.mjs FILE.wasm                # the module, several minutes
+node rust/scripts/session-wasm.mjs FILE.wasm --layout       # worker ABI without export backends
 
 # from the root
 pnpm sandbox:engine --wasm FILE.wasm                        # every edition
 pnpm sandbox:engine kokoro.ja 'made-*' --out mine           # some of them
-pnpm sandbox:engine --mode start --out new --before old     # fails only for what became worse than in the report `old`
+pnpm sandbox:engine --out new --before old                  # fails only for what became worse than in the report `old`
 pnpm sandbox:engine 'made-*' --check                        # alters recorded documents: each change has to be found
+node rust/migration/sandbox/edits.mjs --wasm FILE.wasm      # edits of the recorded chapters, once they are recorded
 ```
 
 The comment at the head of `run.mjs` has the other options. A run exits with 1 when a build falls back, stops or
@@ -38,13 +39,17 @@ A build is named `EDITION/CHAPTER/MODE`, with the chapter from 0 or `book` for o
 | `html-paged`, `html-scroll` | The HTML viewer in a window of 1280 by 900: each chapter, and the whole book as one document |
 | `cover-VERSION-SHEET` | The cover, jacket and endpapers of each printed version |
 
-Not here: a browser, the exported files, edits, and text measured by the canvas (`?measure=canvas`).
+Not here: a browser, the exported files, and text measured by the canvas (`?measure=canvas`).
+
+The host paints the words with vowel marks on the canvas of `@napi-rs/canvas`, because 1.x compares their pixels. A
+browser draws other edges, and so can tell a few more or a few less of them.
 
 ## What is compared
 
 The pages, with the rules of `../tree/compare.py` and `../random/run.py`, and then what those rules leave out: the
 settings of the document, `blocks`, the three lists of warnings, what the paginator would keep, and the members that
-`diff.py` names. Each build of a report (`out/NAME/EDITION.json`) has a verdict, the aspects that differ (`bad`) and each
+`diff.py` names. The footnotes come last in `blocks` for the comparison: 1.x puts them there or after their page, as its
+earlier passes were. Each build of a report (`out/NAME/EDITION.json`) has a verdict, the aspects that differ (`bad`) and each
 field with its first case.
 
 - `equal`, or `listed` when all its differences are in `known.json`.
@@ -55,23 +60,56 @@ field with its first case.
 same pages and the same lines. It takes no page, line, setting, warning or record. An entry that nothing needs fails
 the run, so the list only gets shorter.
 
-`--mode start` is for the work on the engine before the worker gives it everything. It passes the continuation as the
-`start` of a manifest and refuses only a whole book in one document. The outline, citations and pages of later chapters
-are not passed, so those builds differ.
+## Edits
+
+`edits.mjs` edits the longest recorded chapter of each edition in the way that the editor does: letters, sentences,
+paragraphs, a heading, a caption, the size of the text, another language, and other pages and chapters before it. After
+each edit the chapter has to be the one that a new engine lays out. It also looks at a chapter laid out in the background
+between two edits, at builds that others take the place of, and at an engine that stops. It prints the times of both
+engines. An engine of today that stops lays the next build out again, and one that stops with its first document leaves
+that document to 1.x.
 
 ## Where it stands
 
-The first run, on 30 December 2026 with the module of 17d8a0e727 (the default features): 3,765 builds of 67 editions,
-391 of them in the 25 made books. `lines` are the same words in the same places, `record`
-is what the paginator keeps.
+### Source comparison on 2026-12-30
 
-| Mode of the command | Builds | Taken | Same pages | Same lines | Same look | Same record | Good |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `worker` | 3,765 | 289 | 288 | 275 | 264 | 288 | 204 |
-| `start` | 3,765 | 3,628 | 3,467 | 2,868 | 2,504 | 3,484 | 1,812 |
+The release-optimised layout module took 3,747 of 3,765 builds. Of these, 1,886 were equal, 1,603 differed only as
+listed in `known.json` and 258 had at least one other difference. The comparison found the same page counts in
+3,745 builds, the same lines in 3,650, the same appearance in 3,583 and the same warnings in 3,638. All 30 public
+and 12 guide editions ran in Rust. Both page count differences were paged HTML of the Spanish *Señales*, chapter 9
+(zero based) and the whole book. The two builds are related. Compared with the earlier development module, 10
+builds improved and 14 lost a match, all losses in the guide's whole-book HTML. These results are an investigation
+baseline. They do not waive a difference or authorise a release.
 
-In the worker, 3,317 builds are refused for `continuation`, 128 for `chapters`, 13 for `outline`, 12 for `citations`, 3
-for `laterPageIds` and 3 for a family without a file. Of the 881 of `paginate` and `book` in the public books it takes 42.
+The two synthetic editions for a story carried across chapters and a font without a file accounted for nine
+fallbacks each. The edit test took 65 of 67 editions through edits, background work, cancellation and restart,
+with zero failures and the same two explicit skips. It loads a newly requested face from the edition when an edit
+changes language. Use `--require-native` to fail on a skipped edition as well. A fallback is permitted only for
+comparison in a checkout. An installed 2.x package cannot run the reference engine.
 
-A recording of everything takes about six minutes and 900 MB, and a comparison about four with `worker` and nine with
-`start`, two books at a time on a busy computer. `alf-layla.ar` needs 8 GB of memory.
+### Browser checks in the checkout
+
+The same local Sandbox was opened twice with `?engine=typescript` and `?engine=native`, HarfBuzz measurement,
+and a 1,600 × 960 window. The host set `NEXT_PUBLIC_SESSION_WASM_URL` to the URL of the layout module. Only
+the native tab requested it. The build script sets the toolchain library search path on macOS, where rust-lld
+can otherwise fail to load libLLVM. Direct cargo builds there can use
+`export DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}"` from `rust/`.
+These checks predate the final change to the individual note boxes. The viewer, UI and 1.x writers here are
+TypeScript. The native worker supplies composed pages where the mode needs them.
+
+| Mode | Observed with both engines | Remaining checks or differences |
+| --- | --- | --- |
+| Canvas | *Señales* had 56 pages. Its contents chapter matched in Design and Content, after a text edit and after undo. The Spanish guide had 114 pages. Double-page navigation and print proof worked. | Whole-book opening pixels differed in *Señales*. Two of three guide canvases matched in the sample. |
+| Folio | The contents chapter matched. Turning a spread went from pages 2–3 to 4–5. The 2D surfaces matched and the WebGL canvas was visible. | No automated WebGL pixel comparison. |
+| PDF | Chapter and book previews loaded complete PDF files with the 1.x writer. | Different file sizes in both samples. No claim of identical PDFs. |
+| HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The HTML writer is still in TypeScript. |
+| EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | The fixed writer consumes pages. Reflowable output uses the 1.x content writer. |
+| SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | The TypeScript packager builds both versions. Archives were not tested in an LMS. |
+| JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | The TypeScript writer works from the source. |
+| Comics | The Japanese *Pepper & Carrot* book had eight pages. Two chapter canvases matched after navigation. | Opening pixels differed for the book. Panel interaction still needs a check. |
+| Composed pages | The illustrated timeline showed two pages and 15 findings. Both editor modes worked. | Pixel comparisons differed. |
+| Diagrams | The process manual had six pages and navigation worked. | Pixel comparisons differed. Both runs reported nine unknown resources. |
+| Versions | Student, teacher, default and custom-audience canvases matched after a clean load. The all-versions review showed three pages each and two contrast findings. | Review pixels differed. Changing projects without a reload needs a cache check. |
+
+These observations cover the named controls and samples only. They are separate from the 1,280 × 900 recorded builds,
+and do not certify every export or every combination of controls.
