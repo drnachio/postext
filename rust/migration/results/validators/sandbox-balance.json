@@ -1,0 +1,80 @@
+{
+  "comparison": {
+    "builds": [
+      "kokoro.ja/0/html-paged",
+      "kokoro.ja/0/paginate",
+      "kokoro.ja/book/html-paged",
+      "postext-guide.ar/6/paginate",
+      "postext-guide.ar/6/unpaginated",
+      "postext-guide.de/6/html-paged",
+      "postext-guide.de/book/html-paged",
+      "postext-guide.fr/9/paginate",
+      "postext-guide.fr/9/unpaginated",
+      "postext-guide.ru/6/html-paged",
+      "postext-guide.ru/book/html-paged",
+      "postext-guide.zh-Hans/7/html-paged",
+      "postext-guide.zh-Hans/book/html-paged",
+      "senales.en/3/html-paged",
+      "senales.en/3/paginate",
+      "senales.en/3/unpaginated",
+      "senales.en/4/html-paged",
+      "senales.en/4/paginate",
+      "senales.en/4/unpaginated",
+      "senales.en/8/html-paged",
+      "senales.en/9/html-paged",
+      "senales.en/9/paginate",
+      "senales.en/9/unpaginated",
+      "senales.en/book/html-paged",
+      "senales.es/3/html-paged",
+      "senales.es/3/paginate",
+      "senales.es/3/unpaginated",
+      "senales.es/4/html-paged",
+      "senales.es/5/html-paged",
+      "senales.es/book/html-paged"
+    ],
+    "checks": {
+      "falseCutsRemoved": 10,
+      "guideColumns": 24,
+      "literal": 26,
+      "movedBreaks": 4,
+      "neighbourColumns": 2,
+      "oneMoreLine": 16,
+      "separatorsMovedIn": 28
+    }
+  },
+  "currentSHA256": "731ff6015551347ebb0e92251f59b69709517c77f1496d5a7435c0d074776f86",
+  "excludingVersion": {
+    "different": 385,
+    "equal": 1851,
+    "listed": 1529
+  },
+  "previousSHA256": "e4be51070c7d29316fdb0b32623479305392092f687c5ae4aa887a618d68e867",
+  "raw": {
+    "different": 2080,
+    "equal": 1160,
+    "listed": 525
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 337,
+      "pages": 9,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 301,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 367,
+      "pages": 2
+    }
+  }
+}

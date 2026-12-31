@@ -20,6 +20,9 @@ spec.loader.exec_module(frames)
 spec = spec_from_file_location("sandbox_review_examples", Path(__file__).with_name("review_examples.py"))
 examples = module_from_spec(spec)
 spec.loader.exec_module(examples)
+spec = spec_from_file_location("sandbox_review_balance", Path(__file__).with_name("review_balance.py"))
+balance = module_from_spec(spec)
+spec.loader.exec_module(balance)
 
 
 def recorded(version, **changes):
@@ -252,6 +255,35 @@ class FloatChecks(unittest.TestCase):
                 examples.overflows(row, 1)
         with patch.dict(row["tree"], dict(warnings=[])), self.assertRaises(ValueError):
             examples.overflows(row, 1)
+
+
+class BalanceReview(unittest.TestCase):
+    def test_a_page_cut_cannot_hide_a_lost_word_or_a_new_line_break(self):
+        def text(*pages):
+            return {"pages": [{"columns": [{"lines": [{"text": s} for s in lines]}]} for lines in pages]}
+        key = "postext-guide.fr/9/paginate"
+        old = text(["First."], ["Second.", "Third."])
+        new = text(["First.", "Second."], ["Third."])
+        balance.text(key, old, new)
+        for changed in (text(["First.Second."], ["Third."]), text(["First."], ["Third."]),
+                        text(["Second.", "First."], ["Third."])):
+            with self.assertRaises(ValueError):
+                balance.text(key, old, changed)
+        with self.assertRaises(ValueError):
+            balance.text("postext-guide.ar/6/paginate", old, new)
+
+    def test_the_rule_must_clear_the_column_and_the_preceding_text(self):
+        def page(y, end=98):
+            blocks = [dict(bbox=dict(y=10, height=20)),
+                      dict(footnoteNote=True, bbox=dict(y=y + 8, height=end - y - 8))]
+            return dict(columns=[dict(index=0, bbox=dict(y=10, height=90), blocks=blocks)],
+                        footnoteAreas=[dict(columnIndex=0, bbox=dict(y=y, height=end - y),
+                                            rule=dict(y=y + .5, lineWidthPx=1), noteIds=["n"])])
+        old = page(8)
+        balance.notes("sample", old, page(31), balance.Counter())
+        for wrong in (page(9), page(28), page(31, 101)):
+            with self.assertRaises(ValueError):
+                balance.notes("sample", old, wrong, balance.Counter())
 
 
 if __name__ == "__main__":

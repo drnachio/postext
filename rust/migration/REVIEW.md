@@ -322,6 +322,44 @@ The comparison retains the engine version even when more than 40 other
 fields differ more often. This prevents a truncated report from being
 mistaken for a missing cache label.
 
+### Column balance, note separators and title boxes
+
+Compare the retained build of [the preceding review](results/validators/sandbox-examples.json)
+with the candidate in [the balance supplement](results/validators/sandbox-balance.json).
+The same 67 recordings give 3,765 builds. Of these 3,735 have unchanged
+native rows. The other 30 have the same number of pages, the same body
+lines in order and identical text of objects and running material on
+each page. Four of them move lines between pages.
+
+- In 17 *Señales* builds the new space above a separator puts 28 rules
+  back in their columns. The print rule previously began 17.58 px above
+  the column, the HTML rule 8.44 px above. The two neighbouring columns
+  keep the rule in place as one more line of the note fits there. The
+  check includes the earlier body in a mixed column, every note id, the
+  full rule thickness and the foot of the last block. Sixteen HTML columns
+  gain one 26.4 px baseline interval in balancing.
+- In ten guide builds a list, formula or callout gives back an unused
+  allowance. The German HTML chapter and book move four lines of items
+  50 and 51 to the preceding page. In the two French pagination builds
+  the last five lines of paragraph 40 move to the preceding page and the
+  paragraph stays whole. The old first column on the following page was
+  65 px too deep. Arabic, Russian and Simplified Chinese change positions
+  within a page. All blocks in the 24 changed guide columns now fit the
+  column depth.
+- The other three builds are *Kokoro*. Ten false clipping warnings for
+  the cover and title page disappear across those builds, with identical
+  geometry and text. The old recording must **still** report the two
+  clipped elements in its contents template. The live preset gives the
+  leader and folio separate room (decision 572). Only page 9 of 344
+  changed in the live preset check.
+
+The raw comparison with 1.x now has **1,160 equal, 525 listed and 2,080
+different**. Separating the version gives **1,851 equal, 1,529 listed
+and 385 different**. The 22 additional differences comprise 15 note
+builds, five guide builds and two *Kokoro* builds. The earlier checks
+on code, figures and boxes still apply. The supplementary audit does
+not change any 1.x input or verdict.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -338,8 +376,17 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_examples.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-examples.json
+python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-balance.json
+```
+
+To check each of the 30 changed builds against the preceding native
+recording, retain that replay as `examples` and its `review.py` output
+as `examples.json`.
+
+```sh
+python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before examples examples.json --against rust/migration/results/validators/sandbox-balance.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.
