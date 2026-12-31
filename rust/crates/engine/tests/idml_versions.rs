@@ -248,3 +248,29 @@ fn an_import_gets_the_versions_back() {
         assert!(words.contains("\nEveryone reads this line."), "{words}");
     }
 }
+
+#[test]
+fn the_background_disappears_only_if_the_whole_box_is_conditional() {
+    let mut c = config();
+    c["calloutStyles"] = json!([{"id":"note","backgroundEnabled":true,
+        "background":{"hex":"#ffeecc","model":"hex"}}]);
+    assert!(every_version(&mut c));
+    let input = "Opening.\n\n::::when{audience=teacher}\n:::callout{type=note}\nPrivate note.\n:::\n::::\n\nMiddle.\n\n:::callout{type=note}\nRead :when[this]{audience=teacher} part.\n:::\n\nEnd.";
+    let view = pages::view(input, c, &[]);
+    for mode in [LineBreaks::Keep, LineBreaks::Reflow] {
+        let f = files(&export(&view, TextMode::Thread, mode).0);
+        let mut boxes = Vec::new();
+        for story in &f.stories {
+            let d = roxmltree::Document::parse(story).unwrap();
+            for frame in d.descendants().filter(|n| n.has_tag_name("TextFrame")) {
+                let range = frame.parent().unwrap();
+                assert!(range.has_tag_name("CharacterStyleRange"));
+                boxes.push((
+                    range.attribute("AppliedConditions").unwrap_or_default().to_owned(),
+                    range.ancestors().any(|n| n.has_tag_name("HiddenText")),
+                ));
+            }
+        }
+        assert_eq!(boxes, [("Condition/Audience:%20Teacher".into(), true), ("".into(), false)]);
+    }
+}

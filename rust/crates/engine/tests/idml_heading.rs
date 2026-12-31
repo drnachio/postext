@@ -106,3 +106,39 @@ fn plate_rule_and_panel_can_point_to_other_pages_or_urls() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn the_fill_of_a_label_does_not_cover_its_words_on_a_band() -> Result<()> {
+    let mut f = input::fixture();
+    let elements = f["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"].as_array_mut().unwrap();
+    elements[2]["box"] = json!({"backgroundColor":"#ccddee", "borderRadius":{"value":3,"unit":"pt"}});
+    elements.insert(
+        0,
+        json!({"id":"band","kind":"box","style":{"backgroundColor":"#effffe"},
+        "placement":{"anchor":{"to":"container","edge":"top-left"},
+        "size":{"width":"fill","height":{"value":60,"unit":"pt"}}}}),
+    );
+    let (engine, doc) = input::book("column", &f)?;
+    let view = engine.compose(&doc)?;
+    let mut opts = input::options(&f, "book.idml");
+    opts.idml.text = TextMode::Thread;
+    opts.idml.line_breaks = LineBreaks::Keep;
+    let file = Layout::from_snapshot(&view)?.export(&opts, &CancellationToken::new(), |_| {})?;
+    let package = idml::Package::open(&file.bytes).unwrap();
+    let mut labels = 0;
+    for name in package.names().filter(|n| n.starts_with("Stories/")) {
+        let xml = package.text(name).unwrap().unwrap();
+        let data = roxmltree::Document::parse(&xml).unwrap();
+        for frame in data
+            .descendants()
+            .filter(|n| n.has_tag_name("TextFrame") && n.attribute("FillColor") == Some("Color/R=204 G=221 B=238"))
+        {
+            let id = frame.attribute("ParentStory").unwrap();
+            let own = package.text(&format!("Stories/Story_{id}.xml")).unwrap().unwrap();
+            assert!(own.contains("<Content>Navigation</Content>"), "{own}");
+            labels += 1;
+        }
+    }
+    assert_eq!(labels, 1);
+    Ok(())
+}

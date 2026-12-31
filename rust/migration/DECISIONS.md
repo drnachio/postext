@@ -15036,3 +15036,53 @@ standalone answers. Discard the extra copy when the full data fits again.
 The player runs in an exported package and ships from a single maintained
 source. Regenerate the asset embedded in the Rust writer. The book layout
 and package writer remain in Rust.
+
+## 548. Read the host story before the text of its anchored frames
+
+Status: accepted (2026-12-31), #2826 and #2774.
+
+InDesign 21.6.1.79 discarded the stories of four anchored boxes in the
+Spanish teacher and student example. Both the original and the reopened
+document reported 26 stories, no overset and 2,792 characters. Their
+empty boxes had the right dimensions. Moving just the host reference
+in the design map ahead of its children restored 577 characters. The
+title and the teacher notes returned to the proof. Counting the input
+XML stories or comparing the two vectors missed this loss.
+
+List a threaded story before its anchored children. Its frames must
+exist when InDesign reads the text assigned to them. Leave unrelated
+stories in order. Use the four unit values of the InDesign list for
+different frame insets. The application returned four zeros for the
+old space-separated attribute, even for a 99.2126 pt top inset.
+
+For a box and its host in the same column, keep the measured offsets
+from the baseline when the lines are fixed. In reflow, keep the box
+above its paragraph. A label with its own background on the box needs
+its own anchored text frame, or the background on the spread obscures
+the words. Leave the painted width unchanged. Carry a condition on an
+anchor only when the whole box shares it, including its side rule.
+
+Check both with a native fixture and a desktop proof. Keep the 1.x
+controls intact. A byte change that restores missing text or the
+specified position needs a separate record from an unexplained layout
+difference.
+
+## 549. Keep an initial on the baseline of its source line in IDML
+
+Status: accepted (2026-12-31), #2825 and #2774.
+
+The magazine uses an initial three lines deep in a pair of linked
+frames. The first entry in its story is the capital. The next entry
+starts higher up. InDesign cannot set a negative leading between those
+entries. With the seven document faces present, starting the story at
+the bottom of the initial pushed the body into a quotation and into
+the next frame, where the explicit frame break left most of the second
+column in overset.
+
+For an initial and its body at the start of the same horizontal frame,
+use the earlier baseline for the story with room for InDesign's minimum
+0.1 pt leading. Lower the glyphs of the initial with a character shift.
+Use the top of the frame to measure the offset if the top of the em
+box extends above the frame. Keep the original reading
+order, the links between frames and the editable text. Test the first
+and last words of each column and review the proof after reopening.

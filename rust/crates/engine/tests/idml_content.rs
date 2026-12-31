@@ -145,3 +145,82 @@ fn a_finished_task_is_struck_through() {
     assert_eq!(lines("- [x] A task", json!({})), plain + 1);
     assert_eq!(lines("- [x] A task", json!({"unorderedLists":{"taskCompletedStrikethrough":false}})), plain);
 }
+
+#[test]
+fn the_host_story_is_listed_before_each_anchored_box() {
+    let view = compose(
+        "Before.\n\n:::callout{type=note}\nA red box.\n:::\n\nMiddle.\n\n:::callout{type=note}\nA second box.\n:::\n\nAfter.",
+        "en",
+        json!({"calloutStyles":[{"id":"note","backgroundEnabled":true,
+            "background":{"hex":"#ffeecc","model":"hex"}}]}),
+    );
+    let xml = parts(&view, "Stories/");
+    assert_eq!(xml.matches("AnchoredPosition=\"Anchored\"").count(), 2);
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    options.idml.line_breaks = idml::LineBreaks::Reflow;
+    let file = view.export_with(Format::Idml, &options, &CancellationToken::new(), |_| {}).unwrap();
+    let pkg = idml::Package::open(&file.bytes).unwrap();
+    let above = pkg
+        .names()
+        .filter(|n| n.starts_with("Stories/"))
+        .map(|n| pkg.text(n).unwrap().unwrap().matches("AnchoredPosition=\"AboveLine\"").count())
+        .sum::<usize>();
+    assert_eq!(above, 2);
+    let map = parts(&view, "designmap.xml");
+    let mut anchors = 0;
+    for story in xml.split("<Story Self=\"").skip(1) {
+        let host = story.split_once('"').unwrap().0;
+        for frame in story.split("<TextFrame ").skip(1) {
+            let child = frame.split_once("ParentStory=\"").unwrap().1.split_once('"').unwrap().0;
+            let position = |id| map.find(&format!("src=\"Stories/Story_{id}.xml\"")).unwrap();
+            assert!(position(host) < position(child), "{host} must precede {child}");
+            anchors += 1;
+        }
+    }
+    assert_eq!(anchors, 2);
+}
+
+#[test]
+fn the_frame_insets_are_four_indesign_units() {
+    let view = compose("# Opening\n\nThe river flows.", "en", json!({"bodyText":{"textAlign":"left"}}));
+    let xml = parts(&view, "Spreads/");
+    let props = xml.split_once("<InsetSpacing type=\"list\">").unwrap().1.split_once("</InsetSpacing>").unwrap().0;
+    let values: Vec<_> = props
+        .split("<ListItem type=\"unit\">")
+        .skip(1)
+        .map(|s| s.split_once('<').unwrap().0.parse::<f64>().unwrap())
+        .collect();
+    assert_eq!(values.len(), 4);
+    assert!(values.iter().any(|n| *n > 0.));
+}
+
+#[test]
+fn the_initial_of_a_designed_frame_keeps_its_drop_without_lowering_the_body() {
+    let frame = |name: &str, x: u32| {
+        json!({"name":name,"width":{"value":50,"unit":"mm"},"height":{"value":45,"unit":"mm"},
+            "placement":{"anchor":{"to":"container","edge":"top-left"},
+                "offset":{"x":{"value":x,"unit":"mm"},"y":{"value":10,"unit":"mm"}}}})
+    };
+    let mut first = frame("left", 10);
+    first["next"] = "right".into();
+    let config = json!({"paragraphStyles":[{"id":"start","dropCap":{"lines":3}}],
+        "pageTemplates":[{"id":"p","area":"trim","frames":[first,frame("right",80)]}]});
+    let words = "The road passes the old school and crosses the river near the market. ".repeat(6);
+    let view = compose(
+        &format!(
+            "::::page{{template=p}}\n:::frame{{slot=left}}\n:::paragraphs{{style=start}}\n{words}\n:::\n:::\n::::"
+        ),
+        "en",
+        config,
+    );
+    let story = parts(&view, "Stories/");
+    let initial = story.split_once("<Content>T</Content>").expect("separate initial").0;
+    let applied = initial.rsplit_once("AppliedParagraphStyle=\"").unwrap().1.split_once('"').unwrap().0;
+    let styles = parts(&view, "Resources/Styles");
+    let paragraph = styles.split_once(&format!("Self=\"{applied}\"")).unwrap().1.split_once('>').unwrap().0;
+    assert!(paragraph.contains("BaselineShift=\"-"), "{paragraph}");
+    let spread = parts(&view, "Spreads/");
+    let anchor = spread.split_once(" Name=\"left\"").unwrap().1.split_once("MinimumFirstBaselineOffset=\"").unwrap().1;
+    let offset = anchor.split_once('"').unwrap().0.parse::<f64>().unwrap();
+    assert!(offset > 0. && offset < 18., "{offset}");
+}

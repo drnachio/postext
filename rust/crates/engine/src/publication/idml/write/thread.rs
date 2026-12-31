@@ -2,6 +2,7 @@
 //! are addressed by index even in books with thousands of pages.
 use super::{
     Ids, Writer,
+    conditions::Mark,
     frame::{LABEL_SLOT, Placement},
     geometry::inside,
     input::{Item, Rectangle, Sheet, Text},
@@ -10,7 +11,7 @@ use super::{
     story::{Entry, label, story},
 };
 use crate::Rect;
-use std::{collections::HashMap, ops::Range};
+use std::{collections::HashMap, fmt::Write, ops::Range};
 
 pub(super) fn callouts(page: &Sheet) -> HashMap<String, String> {
     let blocks = page.columns.iter().flat_map(|c| &c.blocks).chain(&page.floats);
@@ -51,9 +52,34 @@ struct Column {
 struct Anchor<'a> {
     rect: Rect,
     background: Option<&'a Rectangle>,
-    column: Rect,
+    column: usize,
     items: Vec<&'a Text>,
     host: usize,
+    /// The condition of every word in this frame, if there is one.
+    condition: Option<&'a Mark>,
+}
+impl<'a> Anchor<'a> {
+    fn common(items: &[&'a Text]) -> Option<&'a Mark> {
+        let mut runs = items.iter().flat_map(|t| &t.lines).flat_map(|l| &l.runs).filter(|r| !r.text.trim().is_empty());
+        let mark = runs.clone().next()?.cuts.first()?.mark.as_deref()?;
+        runs.all(|r| !r.cuts.is_empty() && r.cuts.iter().all(|c| c.mark.as_deref() == Some(mark))).then_some(mark)
+    }
+    fn append(&self, out: &mut String, xml: &str) {
+        let hidden = self.condition.is_some_and(|c| c.hidden);
+        if hidden {
+            out.push_str("<HiddenText>");
+        }
+        write!(out, r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#).expect("String writer");
+        if let Some(c) = self.condition {
+            c.attr(out);
+        }
+        out.push('>');
+        out.push_str(xml);
+        out.push_str("</CharacterStyleRange>");
+        if hidden {
+            out.push_str("</HiddenText>");
+        }
+    }
 }
 #[derive(Default)]
 pub(super) struct Route<'a> {
@@ -68,13 +94,14 @@ pub(super) struct Thread<'a> {
     entries: Vec<Entry<'a>>,
     story: Option<String>,
     first: usize,
+    first_anchor: Option<usize>,
 }
 fn eligible(t: &Text) -> bool {
     t.frame.is_none() && t.rotate == 0. && t.halo.is_none() && !t.lines.is_empty()
 }
 
 impl<'a> Thread<'a> {
-    pub fn plan(pages: &'a [Sheet], ids: &mut Ids, enabled: bool) -> Self {
+    pub fn plan(pages: &'a [Sheet], ids: &mut Ids, enabled: bool, keep: bool) -> Self {
         let mut frames = Vec::<Column>::new();
         let mut entries = Vec::<Entry>::new();
         let mut routes = Vec::with_capacity(pages.len());
@@ -129,10 +156,10 @@ impl<'a> Thread<'a> {
             routes.push(route);
         }
         let story = (!frames.is_empty()).then(|| ids.next());
-        let mut out = Self { routes, frames, entries, story, first };
+        let mut out = Self { routes, frames, entries, story, first, first_anchor: None };
         for (page, r) in pages.iter().zip(&mut out.routes) {
             if !r.columns.is_empty() {
-                r.find_anchors(page, &out.frames, &out.entries)
+                r.find_anchors(page, &out.frames, &out.entries, keep)
             }
         }
         out
@@ -160,19 +187,35 @@ impl<'a> Thread<'a> {
         }
         for a in &r.anchors {
             let host = &mut self.entries[a.host];
-            let (mode, x, y, paint) = if let Some(rect) = a.background {
+            // With measured lines the distance to this paragraph already
+            // includes any intervening figures and boxes. An AboveLine
+            // object would move below the entire gap. Leave reflow and a
+            // box attached across a column boundary to the composer.
+            let col = &self.frames[a.column];
+            let above = a.background.is_some() && !(w.keep() && col.items.contains(&a.host));
+            let paint = a.background.map(|rect| w.rect_paint(rect).0);
+            let (mode, x, y) = if above {
                 host.anchor_height += a.rect.height;
-                ("AboveLine", a.rect.x - a.column.x, 0., Some(w.rect_paint(rect).0))
+                ("AboveLine", a.rect.x - col.rect.x, 0.)
             } else {
-                ("Anchored", a.rect.x - a.column.center().x, a.rect.y - host.text.lines[0].baseline, None)
+                ("Anchored", a.rect.x - col.rect.center().x, a.rect.y - host.text.lines[0].baseline)
             };
-            let above = a.background.is_some();
             let align = if above { "LeftAlign" } else { "CenterAlign" };
             let anchor = format!(
                 r#"<AnchoredObjectSetting AnchoredPosition="{mode}" SpineRelative="false" LockPosition="false" PinPosition="{above}" AnchorPoint="TopLeftAnchor" HorizontalAlignment="{align}" HorizontalReferencePoint="ColumnEdge" VerticalAlignment="TopAlign" VerticalReferencePoint="LineBaseline" AnchorXoffset="{}" AnchorYoffset="{}" AnchorSpaceAbove="0"/>"#,
                 N(x * w.k),
                 N(y * w.k)
             );
+            if a.items.is_empty()
+                && let Some(rect) = a.background
+            {
+                let mut xml = w.rectangle(rect, None);
+                if let Some(end) = xml.strip_suffix("</Rectangle>") {
+                    xml.insert_str(end.len(), &anchor);
+                    a.append(&mut host.anchors, &xml);
+                }
+                continue;
+            }
             let entries = a
                 .items
                 .iter()
@@ -189,10 +232,9 @@ impl<'a> Thread<'a> {
                 anchor: Some(&anchor),
                 ..Default::default()
             };
+            self.first_anchor.get_or_insert(w.book.stories.len());
             let xml = w.frame(&entries, spec);
-            host.anchors.push_str(&format!(
-                r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}">{xml}</CharacterStyleRange>"#
-            ));
+            a.append(&mut host.anchors, &xml);
         }
     }
     pub fn finish(self, w: &mut Writer<'_>) {
@@ -201,7 +243,10 @@ impl<'a> Thread<'a> {
         let paragraphs = w.paragraphs(&self.entries, false);
         let codes = w.joins.take().unwrap_or_default();
         if w.styles.ready {
-            w.book.stories.push(story(&id, &paragraphs, false, false));
+            // InDesign loads the parts in design map order. Until the host
+            // creates its anchored frames, it discards their stories (#2826).
+            let at = self.first_anchor.unwrap_or(w.book.stories.len());
+            w.book.stories.insert(at, story(&id, &paragraphs, false, false));
             // The first frame can share a page with several MiB of
             // embedded art. Only the deferred story label changes.
             let items = &mut w.book.pages[self.first].items;
@@ -225,10 +270,53 @@ impl<'a> Route<'a> {
         }
         texts
     }
-    fn find_anchors(&mut self, page: &'a Sheet, frames: &[Column], entries: &[Entry<'_>]) {
+    /// The fill of a label drawn on another panel must travel behind
+    /// its own words. Left on the spread it covers the anchored text.
+    fn nested(&mut self, n: usize, r: &'a Rectangle, i: usize, frames: &[Column]) {
+        let parent = &mut self.anchors[n];
+        let (column, host) = (parent.column, parent.host);
+        if !frames[column].items.contains(&host)
+            || r.link.is_some()
+            || r.frame.is_some()
+            || r.rect.x < parent.rect.x - 0.5
+            || r.rect.right() > parent.rect.right() + 0.5
+            || r.rect.y < parent.rect.y - 0.5
+            || r.rect.bottom() > parent.rect.bottom() + 0.5
+        {
+            return;
+        }
+        let belongs = |t: &&Text| inside(r.rect, t.bbox.center());
+        let items: Vec<_> = parent.items.iter().copied().filter(belongs).collect();
+        let condition = if items.is_empty() {
+            // Keep the side rule of a conditional box with that box.
+            if parent.condition.is_none() || r.fill.is_none() || r.rect.width >= parent.rect.width * 0.1 {
+                return;
+            }
+            parent.condition
+        } else {
+            if r.paint.is_none() || items.len() == parent.items.len() {
+                return;
+            }
+            parent.items.retain(|t| !belongs(t));
+            parent.condition = Anchor::common(&parent.items);
+            Anchor::common(&items)
+        };
+        self.taken[i] = true;
+        self.anchors.push(Anchor { rect: r.rect, background: Some(r), column, host, items, condition });
+    }
+    fn find_anchors(&mut self, page: &'a Sheet, frames: &[Column], entries: &[Entry<'_>], keep: bool) {
         for (i, it) in page.items.iter().enumerate() {
             let Item::Rect(r) = it else { continue };
-            if r.paint.is_none() || r.rotate != 0. || self.anchors.iter().any(|a| inside(a.rect, r.rect.center())) {
+            if r.rotate != 0. {
+                continue;
+            }
+            if let Some(n) = self.anchors.iter().rposition(|a| inside(a.rect, r.rect.center())) {
+                if keep {
+                    self.nested(n, r, i, frames);
+                }
+                continue;
+            }
+            if r.paint.is_none() {
                 continue;
             }
             let Some(frame) = self
@@ -245,9 +333,13 @@ impl<'a> Route<'a> {
                 .find(|&n| entries[n].text.bbox.y >= r.rect.bottom() - 1.)
                 .or_else(|| frames.get(frame + 1).map(|f| f.items.start));
             if let Some(host) = host {
-                self.taken[i] = true;
                 let items = self.collect(page, r.rect);
-                self.anchors.push(Anchor { rect: r.rect, background: Some(r), column: f.rect, items, host });
+                if items.is_empty() {
+                    continue;
+                }
+                let condition = Anchor::common(&items);
+                self.taken[i] = true;
+                self.anchors.push(Anchor { rect: r.rect, background: Some(r), column: frame, items, host, condition });
             }
         }
         for b in &page.floats {
@@ -285,7 +377,14 @@ impl<'a> Route<'a> {
             };
             let items = self.collect(page, b.bbox);
             if !items.is_empty() {
-                self.anchors.push(Anchor { rect: b.bbox, background: None, column: frames[i].rect, items, host })
+                self.anchors.push(Anchor {
+                    rect: b.bbox,
+                    background: None,
+                    column: i,
+                    condition: Anchor::common(&items),
+                    items,
+                    host,
+                })
             }
         }
     }

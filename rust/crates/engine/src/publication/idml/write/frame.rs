@@ -3,10 +3,11 @@
 use super::{
     Writer,
     input::{Frame, Text},
-    markup::{Attr, N, attr, numbers},
+    markup::{Attr, N, attr},
     story::Entry,
 };
 use crate::{Point, Rect};
+use std::fmt::Write;
 
 pub(super) const LABEL_SLOT: &str = "\0thread-label\0";
 const CLEAR: &str = r#" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0""#;
@@ -193,7 +194,8 @@ impl Writer<'_> {
         let mut b = spec.rect.unwrap_or(text);
         let angle = spec.rotate.unwrap_or(first.rotate);
         let mut lines = entries.iter().flat_map(|e| &e.text.lines);
-        if self.keep() && angle == 0. && !first.lines.is_empty() {
+        // The safety margin for text must not enlarge the painted surface.
+        if self.keep() && spec.paint.is_none() && angle == 0. && !first.lines.is_empty() {
             if let Some(last) = lines.clone().next_back() {
                 let mut need = last.baseline + last.line_height * 0.75;
                 if spec.thread {
@@ -247,7 +249,13 @@ impl Writer<'_> {
             out.push_str(anchor)
         }
         let inset = if vertical { [left, 0., right, top] } else { [top, left, 0., right] };
-        out.push_str(&format!(r#"<TextFramePreference TextColumnCount="1" FirstBaselineOffset="FixedHeight" MinimumFirstBaselineOffset="{}" VerticalJustification="TopAlign" InsetSpacing="{}" AutoSizingType="Off" IgnoreWrap="false"/></TextFrame>"#,N(offset),numbers(inset)));
+        write!(out, r#"<TextFramePreference TextColumnCount="1" FirstBaselineOffset="FixedHeight" MinimumFirstBaselineOffset="{}" VerticalJustification="TopAlign" AutoSizingType="Off" IgnoreWrap="false">"#, N(offset)).expect("String writer");
+        // InDesign silently resets a space-separated attribute to zero.
+        out.push_str(r#"<Properties><InsetSpacing type="list">"#);
+        for v in inset {
+            write!(out, r#"<ListItem type="unit">{}</ListItem>"#, N(v)).expect("String writer");
+        }
+        out.push_str("</InsetSpacing></Properties></TextFramePreference></TextFrame>");
         out
     }
 }

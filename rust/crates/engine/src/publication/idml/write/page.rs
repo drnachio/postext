@@ -54,6 +54,39 @@ fn frame_box<'a>(page: &Sheet, f: &'a Frame, entries: &[Entry<'_>]) -> Placement
     Placement { name: Some(frame_name(&f.name)), rect: Some(b), rotate: Some(rotate), vertical, ..Default::default() }
 }
 
+/// A capital in a designed frame precedes the lines it spans. InDesign
+/// cannot step back up to their first baseline. Start the story on that
+/// line, allowing the minimum leading of 0.1 pt before the following
+/// paragraph, and lower just the glyphs of the initial.
+fn place_initial(entries: &mut [Entry<'_>], frame: &Frame, k: f64) {
+    let [initial, body, ..] = entries else { return };
+    let t = &initial.text;
+    if t.role != "dropCap"
+        || t.key().is_none()
+        || t.key() != body.text.key()
+        || t.rotate != 0.
+        || t.vertical()
+        || t.lines.len() != 1
+    {
+        return;
+    }
+    let Some(first) = body.text.lines.first() else { return };
+    let start = first.baseline - 0.1 / k;
+    let drop = t.lines[0].baseline - start;
+    if drop <= 0. || start < frame.rect.y {
+        return;
+    }
+    let t = initial.text.to_mut();
+    let line = &mut t.lines[0];
+    line.baseline = start;
+    for run in &mut line.runs {
+        run.baseline_shift -= drop;
+    }
+    // A tall typeface's em box can start above the frame. The first
+    // baseline offset is measured from the inset, never from that box.
+    t.bbox.y = t.bbox.y.max(frame.rect.y);
+}
+
 impl Writer<'_> {
     pub(super) fn item_id(&mut self, target: Option<&super::sections::Target>) -> String {
         let frame = self.ids.next();
@@ -88,6 +121,9 @@ impl Writer<'_> {
                     && entries.last().is_some_and(|p| p.text.key() == t.key());
                 self.chips(out, &e.text, false);
                 entries.push(e);
+            }
+            if self.keep() && !page.vertical {
+                place_initial(&mut entries[from..], f, self.k);
             }
             ranges.push(from..entries.len());
         }
@@ -232,7 +268,7 @@ impl Writer<'_> {
         Ok((out, under))
     }
     pub(super) fn pages(&mut self, pages: &[Sheet], job: &mut Job<'_>) -> Result<()> {
-        let mut thread = Thread::plan(pages, &mut self.ids, !self.options.frames());
+        let mut thread = Thread::plan(pages, &mut self.ids, !self.options.frames(), self.options.keep());
         let mut furniture = Vec::with_capacity(pages.len());
         for page in pages {
             self.cancel.check()?;
