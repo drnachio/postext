@@ -9,7 +9,7 @@ use super::{
     Annotation, Attributes, Block, BlockKind, Inline, Marks, Options, edges, extended::attrs, gfm, text::Builder,
 };
 use crate::style::annotations;
-use postext_parse::arena::OPT_PLUS_UNDERLINE;
+use postext_parse::arena::{OPT_FENCES, OPT_PLUS_UNDERLINE};
 use postext_parse::edges::{is_ruby_base_char, trim_line};
 use postext_parse::utf16::utf16_len;
 use std::ops::Range;
@@ -756,11 +756,23 @@ impl Reader<'_, '_> {
                         self.object("\t", at..at + n, Inline::Tabs(count), f, Attributes::new());
                         size = Some(n);
                     }
+                    // A project saved before block listings can explicitly
+                    // pin 1.22 fence handling. Each triple prints a single
+                    // backtick and the enclosed lines remain Markdown.
+                    '\x60' if self.opts.flags & OPT_FENCES == 0 && tail.starts_with("\x60\x60\x60") => {
+                        let triples = tail.bytes().take_while(|&b| b == b'\x60').count() / 3;
+                        self.emit(&tail[..triples], at, f);
+                        size = Some(3 * triples);
+                    }
                     '\x60' => {
                         let (width, bytes) = super::code::ticks(tail, &mut self.fuel);
                         size = Some(bytes);
                         if width == bytes {
-                            self.emit(&tail[..width], at, f);
+                            // A fence after non-ASCII indentation can end up
+                            // here without its closing line. Retain the 1.x
+                            // punctuation for unmatched triples only.
+                            let shown = width / 3 + width % 3;
+                            self.emit(&tail[..shown], at, f);
                         } else {
                             let content = &tail[width..bytes - width];
                             // A space at each end lets the author quote

@@ -15399,6 +15399,9 @@ length. A longer run belongs to the code. For multi-tick delimiters
 or embedded ticks, remove one padding space at both ends when the
 content includes a non-space character. Ordinary single-tick spans
 retain their spaces and source mapping, including after a line break.
+An unmatched triple still prints one tick. With `codeStyle.blocks`
+explicitly off, a triple leaves its enclosed lines open to Markdown
+as in 1.22. Single and double runs inside them still delimit code.
 Advance source positions by the width of the actual delimiters and
 padding. Bound the search on unpaired delimiters. Use the same
 matcher to protect code during inline and annotation processing.

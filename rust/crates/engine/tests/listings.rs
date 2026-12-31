@@ -151,6 +151,12 @@ fn disabled_fences_are_parsed_as_inline_punctuation() {
     let i = v.reading_order().next().unwrap();
     assert_eq!(i.first.role, Role::Paragraph);
     assert_eq!(i.text.unwrap().value.as_ref(), "`text print(1) `");
+
+    let source = "```text\n**strong** and `` a`b ``\n```";
+    let v = engine().compose(&book(source, json!({"codeStyle":{"blocks":false}}))).unwrap();
+    let t = v.reading_order().next().unwrap().text.unwrap();
+    assert_eq!(t.value.as_ref(), "`text strong and a`b `");
+    assert!(t.spans.iter().any(|span| span.marks.bold && span.range == (6..12)));
 }
 
 #[cfg(feature = "publication")]
