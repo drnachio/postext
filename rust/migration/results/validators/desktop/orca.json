@@ -1,0 +1,217 @@
+{
+  "system": "Debian 13 arm64",
+  "reader": "Orca 48.1",
+  "viewer": "Evince 48.1",
+  "poppler": "25.03.0",
+  "atSpi": "2.56.2",
+  "speechDispatcher": "0.12.0",
+  "capture": "Orca speech output before synthesis, format controls removed and edges trimmed",
+  "proofs": [
+    {
+      "name": "ua1.pdf",
+      "sha256": "51d7c4390ca6c7ef7a9d5d2b49f8240ea4f9026dece9d379bb5d88b6b187c9bb",
+      "atSpi": {
+        "document frame": 1,
+        "page": 2,
+        "table": 0,
+        "table cell": 0,
+        "heading": 0,
+        "amountInPageText": true
+      },
+      "byLine": [
+        "page Release proof",
+        "Page 1",
+        "A cliff runs along the shore. This paragraph contains the",
+        "proofword and ends here.",
+        "Inventory",
+        "Item",
+        "Count",
+        "Épreuves42",
+        "Abricot18",
+        "• The first item",
+        "• The second item",
+        "Second paragraph on the coast. Café, naïve, piñata and",
+        "1",
+        "page Release proof",
+        "Page 2",
+        "Final checks",
+        "The tide goes out.",
+        "2"
+      ],
+      "byWordFromLineEnd": "24 €."
+    },
+    {
+      "name": "a4-ua2.pdf",
+      "sha256": "cd032c64df1422ab8d0547f4e57cd0eec021a4cc685e09934f507703aa5f5aac",
+      "atSpi": {
+        "document frame": 1,
+        "page": 2,
+        "table": 0,
+        "table cell": 0,
+        "heading": 0,
+        "amountInPageText": true
+      },
+      "byLine": [
+        "page Release proof",
+        "Page 1",
+        "A cliff runs along the shore. This paragraph contains the",
+        "proofword and ends here.",
+        "Inventory",
+        "Item",
+        "Count",
+        "Épreuves42",
+        "Abricot18",
+        "• The first item",
+        "• The second item",
+        "Second paragraph on the coast. Café, naïve, piñata and",
+        "1",
+        "page Release proof",
+        "Page 2",
+        "Final checks",
+        "The tide goes out.",
+        "2"
+      ],
+      "byWordFromLineEnd": "24 €."
+    }
+  ],
+  "mixed": [
+    {
+      "name": "Amiri-ar.pdf",
+      "taggedTextMatchesSource": [
+        true,
+        true
+      ],
+      "missingWordsPoppler": [
+        [],
+        []
+      ],
+      "differences": [
+        "tree",
+        "unicode"
+      ],
+      "sameSpeechEvents": true,
+      "sameDistinctUtterances": true,
+      "runs": [
+        {
+          "version": "1.149.1",
+          "sha256": "02d38c5334ab0627d86f5195b8ce26a73263e82ea4535806083b8f50e7805c45",
+          "speechEvents": 19,
+          "firstLine": "page orderreading in stay both ;world hello means עולם .",
+          "nextLine": "نٱلْي مَ ِي ِن ِإلَى ٱل ْي ََسارِ، و َيَبْقَى 15.1 Unicode ف ِيه َا َكَما ه ُو َ.",
+          "vocalisedArabicSample": "تُكْتَبُ ٱلْع َر َب َِّية ُ ِم َ"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "c191f26f22cfffa8318c3d05dfa3f00ef556b0c75a028d2503bb5c4834b0e19e",
+          "speechEvents": 19,
+          "firstLine": "page orderreading in stay both ;world hello means עולם .",
+          "nextLine": "نٱلْي مَ ِي ِن ِإلَى ٱل ْي ََسارِ، و َيَبْقَى 15.1 Unicode ف ِيه َا َكَما ه ُو َ.",
+          "vocalisedArabicSample": "تُكْتَبُ ٱلْع َر َب َِّية ُ ِم َ"
+        }
+      ]
+    },
+    {
+      "name": "Amiri-en.pdf",
+      "taggedTextMatchesSource": [
+        true,
+        true
+      ],
+      "missingWordsPoppler": [
+        [],
+        []
+      ],
+      "differences": [
+        "tree",
+        "unicode"
+      ],
+      "sameSpeechEvents": true,
+      "sameDistinctUtterances": true,
+      "runs": [
+        {
+          "version": "1.149.1",
+          "sha256": "710c158a455b79200b36e4b16fb4fb64cb4aa6ea999831387335c9fbe1a7bc01",
+          "speechEvents": 20,
+          "firstLine": "page שלוםand you, upon be peace means السلام عليكم greeting The",
+          "nextLine": "order.reading in stay both ;world hello means עולם",
+          "vocalisedArabicSample": "نٱلْي مَ ِي ِن ِإلَى ٱل ْي ََسارِ، و َيَبْقَى 15.1 Unicode ف ِيه َا َكَما ه ُو َ."
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "ef5bdbb28a7331bb7c188777f3a3b9845cc605933473d459f314ff0e4dea8f2d",
+          "speechEvents": 20,
+          "firstLine": "page שלוםand you, upon be peace means السلام عليكم greeting The",
+          "nextLine": "order.reading in stay both ;world hello means עולם",
+          "vocalisedArabicSample": "نٱلْي مَ ِي ِن ِإلَى ٱل ْي ََسارِ، و َيَبْقَى 15.1 Unicode ف ِيه َا َكَما ه ُو َ."
+        }
+      ]
+    },
+    {
+      "name": "IBMPlexSansArabic-ar.pdf",
+      "taggedTextMatchesSource": [
+        true,
+        true
+      ],
+      "missingWordsPoppler": [
+        [],
+        []
+      ],
+      "differences": [
+        "tree"
+      ],
+      "sameSpeechEvents": true,
+      "sameDistinctUtterances": true,
+      "runs": [
+        {
+          "version": "1.149.1",
+          "sha256": "12958a320b3e04d12cbd25452f5ee94c9270da5cf522338b89bbb75e4f83e290",
+          "speechEvents": 17,
+          "firstLine": "page orderreading in stay both ;world hello means שלום עולם .",
+          "nextLine": "ُتْك َت ُب ٱ ْل َع َ رِب َّي ُة ِم َن ٱ ْل َي ِم ِني ِإ ىَل ٱ ْل َي َسا ، َو َي ْب َقى 15.1 Unicode ِفي َها َك َما",
+          "vocalisedArabicSample": "ِر"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "f1f0b17a00ad715b27d5c65d4633c6df9aabff39dcb9c6e8e84ff569efa5d867",
+          "speechEvents": 17,
+          "firstLine": "page orderreading in stay both ;world hello means שלום עולם .",
+          "nextLine": "ُتْك َت ُب ٱ ْل َع َ رِب َّي ُة ِم َن ٱ ْل َي ِم ِني ِإ ىَل ٱ ْل َي َسا ، َو َي ْب َقى 15.1 Unicode ِفي َها َك َما",
+          "vocalisedArabicSample": "ِر"
+        }
+      ]
+    },
+    {
+      "name": "IBMPlexSansArabic-en.pdf",
+      "taggedTextMatchesSource": [
+        true,
+        true
+      ],
+      "missingWordsPoppler": [
+        [],
+        []
+      ],
+      "differences": [
+        "tree"
+      ],
+      "sameSpeechEvents": false,
+      "sameDistinctUtterances": true,
+      "runs": [
+        {
+          "version": "1.149.1",
+          "sha256": "672e3852d6b035ecc0558a56a288fbb51b365adb51fcd0f12c455f4c725057f7",
+          "speechEvents": 14,
+          "firstLine": "page andyou, upon be peace means السلام عليكم greeting The",
+          "nextLine": "order.reading in stay both ;world hello means שלום עולם",
+          "vocalisedArabicSample": "ُتْك َت ُب ٱ ْل َع َ رِب َّي ُة ِم َن ٱ ْل َي ِم ِني ِإ ىَل ٱ ْل َي َسا ، َو َي ْب َقى 15.1 Unicode ِفي َها َك َما"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "fb6ebc0207073975148b874e17e271687c5b52ea0fc11f449a4160caf14545d3",
+          "speechEvents": 13,
+          "firstLine": "page andyou, upon be peace means السلام عليكم greeting The",
+          "nextLine": "order.reading in stay both ;world hello means שלום עולם",
+          "vocalisedArabicSample": "ُتْك َت ُب ٱ ْل َع َ رِب َّي ُة ِم َن ٱ ْل َي ِم ِني ِإ ىَل ٱ ْل َي َسا ، َو َي ْب َقى 15.1 Unicode ِفي َها َك َما"
+        }
+      ]
+    }
+  ]
+}

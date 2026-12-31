@@ -17224,6 +17224,12 @@ These readers extract text. The [separate Acrobat run](desktop/README.md#adobe-a
 opened four native PDF files and checked syntax, PDF/X-4 and PDF/A-4.
 It did not test Arabic speech. The readers of #2417 had files of 1.x.
 
+On 31 December 2026 [Orca with Evince](desktop/README.md#orca-with-evince-on-linux)
+announced parts of the English in reverse order and split vocalised
+Arabic on both sets of files. The [speech samples](results/validators/desktop/orca.json)
+include both faces and locales, with separate results for two accessible
+proofs and the roles their viewer exposed. See [#2832](https://github.com/drnachio/postext/issues/2832).
+
 ### JATS, BITS, PEF and Word
 
 `postext-native jats` on `packages/postext/src/jats/__fixtures__/article.md` in the tag sets publishing, archiving and authoring, and `bits` on the fixture book, are valid with `xmllint --noout --nonet --dtdvalid` against the JATS 1.4 (MathML 3) and BITS 2.2 DTDs that the CI job uses. The four files equal those of the 1.x command byte for byte.

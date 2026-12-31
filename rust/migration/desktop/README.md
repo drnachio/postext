@@ -124,3 +124,45 @@ Two qualifications matter for the classroom book.
   two-page student file omits teacher notes and answer markings. An
   all-conditions file is an editable master that contains teacher
   material. See [#2831](https://github.com/drnachio/postext/issues/2831).
+
+### Orca with Evince on Linux
+
+The [reader record](../results/validators/desktop/orca.json) covers ten
+files in a disposable Debian 13 ARM64 guest on 31 December 2026. It
+contains input SHA-256 digests, selected utterances and counts. We
+recorded what Orca 48.1 sent to speech synthesis while navigating
+Evince 48.1. Speech Dispatcher used a null audio sink. There was no
+listening panel or test of pronunciation.
+
+1. Recreate `ua1.pdf` and `a4-ua2.pdf` above. Generate the
+   [mixed-direction examples](../CONFORMANCE.md#mixed-directions-in-the-native-pdf-2417)
+   in both 1.149.1 and 2.0.0. Check the tagged text and the words
+   Poppler extracts separately from the reader.
+2. Start a clean X11 display and D-Bus session for each file. Enable
+   the GTK accessibility bridge and turn off the Evince caret prompt
+   in that test account. Start `orca --debug-file events.out -e speech`,
+   open the file in Evince and activate its window. Use only disposable
+   accounts and test documents as the debug file can contain screen text.
+3. Press F7, Home, Ctrl+Home, Right and Left. Step down 19 times,
+   press Ctrl+End and step up eight times. Allow about a quarter second
+   per step. Inspect `SPEECH OUTPUT` in the debug file. Ignore timestamps,
+   voice attributes and directional formatting controls when comparing
+   the strings. Key echo and repeated output can vary with timing.
+4. In a separate pass on each two-page proof inspect the page text and
+   roles through AT-SPI. Navigate to the line ending in the amount on
+   the first page, press End and step left by word.
+
+Both two-page proofs announced the title, opening paragraph, individual
+header names, two list items, the second page and its closing sentence.
+Evince exposed one document frame, two pages and no heading, table or
+cell roles. Orca joined each amount to its row name in the table. On
+the last body line on page one it stopped at “and”. The AT-SPI page
+text included “24 €.” and Ctrl+Left from the line end announced it.
+
+The four paired specimens retained the source text in both tagged trees.
+Orca spoke some English words in reverse order when English shared a
+line with Hebrew and Arabic. Vocalised Arabic broke up. This affected
+both writers. Three pairs had identical event sequences. The fourth
+had an extra key echo on 1.x. This is a reader interoperability
+limitation tracked in [#2832](https://github.com/drnachio/postext/issues/2832).
+The result applies to this combination of reader and viewer.
