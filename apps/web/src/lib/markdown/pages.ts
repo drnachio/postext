@@ -9,7 +9,7 @@ import { localizedUrl, SITE_URL } from '@/lib/seo';
 import { FEATURE_KEYS, featureDocPath } from '@/lib/featureDocs';
 import { getProfilesCopy } from '@/lib/profilesCopy';
 import { getAgentFlowCopy } from '@/lib/agentFlowCopy';
-import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundlePath';
+import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundle/path';
 import { type TranscriptVideo, TRANSCRIPTS } from '@/components/landing/transcripts';
 import { COOKBOOK_PATH } from './cookbook';
 import { buildDocExamples } from '@/lib/cookbook/docExamples';

@@ -1,9 +1,9 @@
 import fs from "fs";
 import path from "path";
 import { openBundleZip } from "postext/bundle";
-import { GUIDE_BUNDLE_PATH } from "./guideBundlePath";
+import { GUIDE_BUNDLE_PATH } from "./path";
 
-export { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from "./guideBundlePath";
+export { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from "./path";
 
 export interface GuideBundleStats {
   /** Size of the file, in KB. */

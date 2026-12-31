@@ -9,7 +9,7 @@ import { routing } from '@/i18n/routing';
 import { getAllDocs } from '@/lib/docs';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import { FEATURE_KEYS, featureDocPath } from '@/lib/featureDocs';
-import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundlePath';
+import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundle/path';
 import { getVisibleRecipes, recipeHref, getAllRecipes, writeupFor } from '@/lib/cookbook/recipes';
 import { cookbookMarkdown, recipeMarkdown, COOKBOOK_PATH, cookbookLocale, recipeMarkdownUrl } from './markdown/cookbook';
 import { youtubeChannelUrl } from '@/i18n/locales';
