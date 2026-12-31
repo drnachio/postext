@@ -84,8 +84,8 @@ describe('versions from the command line', () => {
     const stories = (f: Record<string, Uint8Array>) => Object.keys(f).filter((p) => p.startsWith('Stories/')).map((p) => strFromU8(f[p]!)).join('');
     expect(cli(['idml', 'notes.md', '--config', 'config.json', '-o', 'all.idml', '--offline', '-q']).exitCode).toBe(0);
     const all = unzip('all.idml');
-    expect(stories(all)).toContain('AppliedConditions="Condition/audience:%20teacher"');
-    expect(stories(all)).toContain('AppliedConditions="Condition/region:%20eu"');
+    expect(stories(all)).toContain('AppliedConditions="Condition/audience%253a%20teacher"');
+    expect(stories(all)).toContain('AppliedConditions="Condition/region%253a%20eu"');
     expect(stories(all)).toContain('Name="product" ResultText="Lantern"');
     expect(strFromU8(all['designmap.xml']!)).toContain('<ConditionSet Self="ConditionSet/teacher-us"');
     expect(cli(['idml', 'notes.md', '--config', 'config.json', '-o', 'active.idml', '--conditions', 'active', '--offline', '-q']).exitCode).toBe(0);

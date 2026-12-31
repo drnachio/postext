@@ -96,7 +96,8 @@ describe('the Sandbox IDML export (#1491)', () => {
     const laid = await idmlExportConfig(config, 'all');
     expect(laid.conditions?.review).toBe('plain');
     const all = unzipSync((await buildIdmlExport({ docs: [buildDocument({ markdown }, laid)], resources: [], config, sources: [markdown] })).bytes);
-    expect(story('Stories/', all)).toContain('AppliedConditions="Condition/audience:%20teacher"');
+    expect(strFromU8(all['designmap.xml']!)).toContain('Self="Condition/audience%3a teacher"');
+    expect(story('Stories/', all)).toContain('AppliedConditions="Condition/audience%253a%20teacher"');
     expect(story('Stories/', all)).toContain('ResultText="Lantern"');
     const active = await idmlExportConfig(config, 'active');
     const one = unzipSync((await buildIdmlExport({ docs: [buildDocument({ markdown }, active)], resources: [], config, sources: [markdown] })).bytes);
