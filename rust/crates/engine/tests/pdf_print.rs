@@ -225,7 +225,7 @@ fn gray_and_separated_files_keep_their_values() {
     };
     assert_eq!(gain(json!("profile")), ("/DeviceGray".into(), vec![0, 115, 255]));
     assert_eq!(gain(json!(15)).1, [0, 84, 255]);
-    assert_eq!(gain(json!("none")).0, "/DeviceCMYK");
+    assert_eq!(gain(json!("none")), ("/DeviceGray".into(), vec![0, 128, 255]));
 
     // Ink for another press, which only the printer can convert.
     let other = color::PressProfile::find("gracol2006").unwrap().load().unwrap();
@@ -350,4 +350,39 @@ fn white_and_varnish_are_laid_under_and_over_the_page() {
         screen.contains(&format!("{r} {g} {b} rg"))
     };
     assert!(fill(0xfdfdfd) && !fill(0xf4f4ee));
+}
+
+#[test]
+fn gray_pngs_print_their_source_values_only_on_black_without_compensation() {
+    for standard in ["pdfx1a", "pdfx4"] {
+        for gain in [json!({}), json!({"grayDotGain":"none"})] {
+            let config = json!({"standard":standard,"imageColor":gain});
+            let (space, bytes) = Job::picture(config.clone(), png(0, &[0, 128, 255], None));
+            assert_eq!(space, "/DeviceGray");
+            assert_eq!(bytes, [0, 128, 255]);
+            // RGB stays RGB for separation, even if the pixels are neutral.
+            let (space, _) = Job::picture(config, png(2, &[0, 0, 0, 128, 128, 128, 255, 255, 255], None));
+            assert_eq!(space, "/DeviceCMYK");
+        }
+    }
+    let print = json!({"standard":"pdfx4"});
+    let file = Job::new(print).with("pic.png", png(4, &[0, 255, 128, 192, 255, 32], None)).run();
+    let (space, pixels) = file.picture();
+    assert!(space.starts_with("/DeviceGray") && file.bytes.windows(7).any(|s| s == b"/SMask "));
+    assert_eq!(pixels, [0, 128, 255]);
+}
+
+#[test]
+fn a_large_dot_gain_preserves_solid_black_and_paper() {
+    let source = (0..=255).collect::<Vec<_>>();
+    for gain in [0., 15., 25., 25.5, 30., 40., 49.9, 50.] {
+        let config = json!({"standard":"pdfx4","imageColor":{"grayDotGain":gain}});
+        let (space, values) = Job::picture(config, png(0, &source, None));
+        assert_eq!(space, "/DeviceGray");
+        assert_eq!((values[0], values[255]), (0, 255), "{gain}");
+        assert!(values.windows(2).all(|p| p[0] <= p[1]), "{gain}");
+        if gain == 30. {
+            assert_eq!(values[128], 127);
+        }
+    }
 }

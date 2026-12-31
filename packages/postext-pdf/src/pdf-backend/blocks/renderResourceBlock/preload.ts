@@ -231,7 +231,7 @@ export async function preloadResourceImages(
         try {
           const raster = decodePrintRaster(bytes);
           const image = printMode
-            ? embedPrintDecoded(pdfDoc, raster, modeOf(fileId)!)
+            ? await embedPrintDecoded(pdfDoc, raster, modeOf(fileId)!)
             : embedDeviceDecoded(pdfDoc, raster, deviceSpace === 'grayscale' || deviceSpace === 'cmyk' ? deviceSpace : 'rgb');
           out.set(fileId, { kind: 'image', image });
           return;

@@ -322,6 +322,10 @@ impl NativeEngine {
     // 3D Color LUT (cl_*, Rayon-accelerated for large pixel buffers)
     // -----------------------------------------------------------------------
 
+    pub fn cl_gray_dot_value(&self, y: f64, solid: f64, gain: f64) -> u32 {
+        u32::from(postext_colorlut::gray_dot_value(y, solid, gain))
+    }
+
     pub fn cl_lut_buf(&mut self, len: usize) -> u32 {
         self.colorlut.lut.ensure(&mut self.heap, len * 4)
     }

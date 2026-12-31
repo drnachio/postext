@@ -343,6 +343,7 @@ define_callbacks! {
     bidi_order_ptr() -> u32;
 
     // Color LUT
+    cl_gray_dot_value(0: f64, 1: f64, 2: f64) -> u32;
     cl_lut_buf(0: usize) -> u32;
     cl_set_lut(0: usize, 1: usize) -> u32;
     cl_rgba_buf(0: usize) -> u32;

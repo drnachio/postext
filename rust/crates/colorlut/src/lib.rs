@@ -3,6 +3,39 @@
 //! (`sampleRgbLut`), `softProof.ts` (`proofPixels`), and
 //! `packages/postext-pdf/src/print/images.ts` (`separatePixels`) bit-for-bit.
 
+/// Black coverage for the requested printed area. A gain of g is
+/// measured at 50% coverage. Invert k + 4g k(1-k) where it is
+/// monotone. Above 25% gain the parabola turns before solid ink.
+/// Join its light half at k = 1/2 to a power curve with the same
+/// slope (1) there, ending at solid black. At g = 1/4 this is the
+/// very same quadratic. At g = 1/2 the halftone already prints solid.
+fn coverage(area: f64, g: f64) -> f64 {
+    if area >= 1. {
+        return 1.;
+    }
+    if g > 0.25 && area > 0.5 + g {
+        return 1. - 0.5 * ((1. - area) / (0.5 - g)).powf(1. - 2. * g);
+    }
+    let b = 1. + 4. * g;
+    // Rationalise the smaller root to keep near-zero gains accurate.
+    2. * area / (b + (b * b - 16. * g * area).max(0.).sqrt())
+}
+
+/// DeviceGray byte (0 black, 255 paper) for a sample of relative
+/// luminance `y`. The press prints solid K at luminance `solid`.
+/// `gain` is the dot gain in percentage points at a 50% tone.
+pub fn gray_dot_value(y: f64, solid: f64, gain: f64) -> u8 {
+    let area = if y >= 1. {
+        0.
+    } else if y <= solid {
+        1.
+    } else {
+        (1. - y) / (1. - solid)
+    };
+    let k = coverage(area, gain.clamp(0., 50.) / 100.);
+    ((1. - k.clamp(0., 1.)) * 255.).round() as u8
+}
+
 /// Precomputed `(grid_index, fraction)` lookup for each 8-bit channel value `0..=255`.
 pub struct AxisTable {
     idx: [usize; 256],
@@ -254,6 +287,48 @@ pub fn proof_rgba_with_table(lut: &[f32], size: usize, table: &AxisTable, rgba: 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compensation_keeps_both_endpoints_and_the_measured_halftone() {
+        for step in 0..=500 {
+            let g = f64::from(step) / 1000.;
+            assert_eq!(coverage(0., g), 0.);
+            assert_eq!(coverage(1., g), 1.);
+            if g < 0.5 {
+                assert!((coverage(0.5 + g, g) - 0.5).abs() < 1e-12);
+            }
+            let mut last = 0.;
+            for i in 0..=1024 {
+                let area = f64::from(i) / 1024.;
+                let k = coverage(area, g);
+                assert!((last..=1.).contains(&k), "{g} {area} {k} after {last}");
+                last = k;
+                if g <= 0.25 || k <= 0.5 {
+                    assert!((area - (k + 4. * g * k * (1. - k))).abs() < 1e-12);
+                }
+            }
+        }
+        // The inverse passes from the old light half to the new dark
+        // half without a step or a change of slope.
+        for g in [0.26, 0.30, 0.4, 0.49] {
+            let mid = 0.5 + g;
+            let step = 1e-7;
+            for delta in [-step, step] {
+                assert!(((coverage(mid + delta, g) - 0.5) / delta - 1.).abs() < 1e-5);
+            }
+        }
+    }
+
+    #[test]
+    fn gray_uses_the_black_point_of_the_press() {
+        for gain in [0., 15., 25., 30., 40., 50.] {
+            assert_eq!(gray_dot_value(0., 0.05, gain), 0);
+            assert_eq!(gray_dot_value(0.05, 0.05, gain), 0);
+            assert_eq!(gray_dot_value(1., 0.05, gain), 255);
+        }
+        assert_eq!(gray_dot_value(0.55, 0.1, 0.), 128);
+        assert_eq!(gray_dot_value(1., 1., 25.), 255);
+    }
 
     fn build_lut(size: usize, channels: usize, f: impl Fn(f64, f64, f64) -> Vec<f32>) -> Vec<f32> {
         let mut data = Vec::with_capacity(size * size * size * channels);

@@ -194,11 +194,12 @@ export async function embedPrintRaster(
     mode.inkRegistry.noteOffPlates('image');
   }
   const gray = mode.config.imageColor.grayDotGain;
-  if (kind === 'gray' && mode.convertImages && gray !== 'none') {
-    // On black alone, its tones matched through the press's dot gain.
+  if (kind === 'gray' && (format === 'png' || (mode.convertImages && gray !== 'none'))) {
+    // Keep an uncorrected grey JPEG intact. A decoded grey PNG
+    // stays on the black plate even when its samples are unchanged.
     const px = await decodeRgba(bytes, format, source !== undefined);
     if (px) {
-      const { pixels, alpha } = grayPixels(px, grayInkLut(mode, source), mode.flattenTransparency);
+      const { pixels, alpha } = grayPixels(px, await grayInkLut(mode, source), mode.flattenTransparency);
       return embedDevicePixels(pdfDoc, px.width, px.height, 'DeviceGray', pixels, alpha);
     }
   }
@@ -366,7 +367,7 @@ function rasterSource(raster: DecodedRaster, mode: PrintColorMode): IccProfile |
  * gain; RGB separated from its profile (or kept, tagged with it, when the
  * mode keeps pictures); on a job's few plates, as its monotone or duotone.
  */
-export function embedPrintDecoded(pdfDoc: PDFDocument, raster: DecodedRaster, mode: PrintColorMode): PDFImage {
+export async function embedPrintDecoded(pdfDoc: PDFDocument, raster: DecodedRaster, mode: PrintColorMode): Promise<PDFImage> {
   const { width, height, color } = raster;
   const source = rasterSource(raster, mode);
   if (mode.plates) {
@@ -391,8 +392,7 @@ export function embedPrintDecoded(pdfDoc: PDFDocument, raster: DecodedRaster, mo
   }
   const px = rasterRgba(raster);
   if (color === 'gray') {
-    const keep = !mode.convertImages || mode.config.imageColor.grayDotGain === 'none';
-    const lut = keep ? Uint8Array.from({ length: 256 }, (_, i) => i) : grayInkLut(mode, source);
+    const lut = await grayInkLut(mode, source);
     const { pixels, alpha } = grayPixels(px, lut, mode.flattenTransparency);
     return embedDevicePixels(pdfDoc, width, height, 'DeviceGray', pixels, alpha);
   }

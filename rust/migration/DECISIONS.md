@@ -11630,8 +11630,8 @@ of the inks) had an effect in 1.x only.
 - A CMYK JPEG is inverted if its Adobe marker says so. 1.x always inverts it.
 - A white or a varnish that the job does not print leaves no mark. 1.x draws it with no ink.
 - The colours of an SVG gradient that are inks of the book print in these inks.
-- As in 1.x, a grey PNG is separated in four inks also when `grayDotGain` is `none`, though the documentation of the setting says black
-  alone.
+- At the time of this comparison a grey PNG still separated into four inks with `grayDotGain` set to `none`.
+  [Decision 573](#573-keep-solid-black-on-the-black-plate-2762) supersedes this exception.
 
 ## 418. The previews of a Word file are drawn at the end
 
@@ -15712,3 +15712,40 @@ case its geometric ordering still places the separate heading number
 after the title. Raw extraction and MuPDF put the number first. Comparing
 all six pages at 144 dpi found no change to the pixels. The *Kokoro*
 PDF retained exactly the bytes from the leader correction above.
+
+## 573. Keep solid black on the black plate (#2762)
+
+Decision 417 recorded a grey PNG turning into a four-colour separation
+even with no gain correction. Supersede that exception. A one-channel
+source stays in DeviceGray, including a PNG with a separate alpha plane.
+Three-channel sources still use their input and output profiles, even
+when every pixel happens to be neutral. A grey JPEG without a requested
+conversion keeps its original compressed stream.
+
+At a requested gain *g* the printed area at half ink is 0.5 + *g*.
+The old curve `area = k + 4g k(1 − k)` turned back on itself for gains
+above 25%. Choosing the first root for solid black at 30%, 40% and 50%
+then put only 83%, 62% and 50% on the plate. Keep the existing inverse
+through 25% and for the light half at any gain. For darker tones with
+0.25 < *g* < 0.5, continue with
+`k = 1 − 0.5 ((1 − area)/(0.5 − g))^(1 − 2g)`.
+The value and slope agree at the join and the curve reaches solid ink.
+At exactly 50%, the midtone itself has reached solid. Reserve full ink
+for the black point there too. No profile or paper endpoint changes.
+
+The [Rust function](../crates/colorlut/src/lib.rs) supplies the native
+PDF writer, WASM and the Node binding. The renderer of application-supplied
+pages asks it for a 256-entry ramp. It owns no separate inverse curve.
+Across three black points, 501 gain values and 1,025 luminance samples,
+all 1,540,575 DeviceGray bytes agreed between the Node addon and the
+browser WASM build, including the endpoints.
+
+Run `python3 rust/migration/pdf-gray.py /path/to/postext` with Pillow,
+PyMuPDF, Ghostscript and veraPDF. The 39 pictures cover grey PNG with
+and without alpha, grey JPEG, a press TIFF with a separate red thumbnail,
+and RGB PNG controls. The 16 changes were confined to grey PNG with
+default or disabled compensation and to high gains. Ghostscript's 27
+sets of opaque grey separations have full K at black, no ink at paper
+and no C, M or Y at any of the three samples. Ordinary PDF and PDF/A-4f
+carry the requested title in one- and two-chapter books and respect
+front matter. All three empty-attachment archives pass veraPDF.

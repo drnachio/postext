@@ -10,7 +10,7 @@ use std::collections::HashMap;
 /// How the tones of a gray picture reach the black plate.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum GrayGain {
-    /// Its values, or a separation of them.
+    /// Use the original channel values on the black plate.
     Keep,
     /// The lightness of the black ramp of the press.
     Profile,
@@ -136,19 +136,10 @@ impl PictureInks {
             let solid = neutral.to_lab([0., 0., 0., 1.], false).to_xyz(D50)[1];
             std::array::from_fn(|i| {
                 let y = unit(luminance(source, [i as f64 / 255.; 3]));
-                let k = if let GrayGain::Dot(gain) = gain {
-                    // The dot k prints as k + 4g·k(1 - k).
-                    let area = unit((1. - y) / (1. - solid));
-                    let g = gain / 100.;
-                    if g == 0. {
-                        area
-                    } else {
-                        let b = 1. + 4. * g;
-                        (b - (b * b - 16. * g * area).max(0.).sqrt()) / (8. * g)
-                    }
-                } else {
-                    neutral.from_rgb([linear_to_srgb(y); 3])[3]
-                };
+                if let GrayGain::Dot(gain) = gain {
+                    return postext_colorlut::gray_dot_value(y, solid, gain);
+                }
+                let k = neutral.from_rgb([linear_to_srgb(y); 3])[3];
                 ((1. - unit(k)) * 255.).round() as u8
             })
         })
@@ -261,7 +252,8 @@ mod tests {
     }
     const PIXELS: [u8; 16] = [200, 30, 30, 255, 255, 255, 255, 255, 128, 128, 128, 255, 20, 60, 140, 255];
 
-    // The expected values come from 1.x with the same profiles.
+    // 1.x values with the same profiles, except for the first three
+    // shadow samples at 30% gain (43, 43, 66 in 1.x, see #2762).
     #[test]
     fn pictures_get_the_ink_of_the_reference() {
         let press = OutputTransform::new(load("fogra39"), TransformOptions::default()).unwrap();
@@ -274,7 +266,7 @@ mod tests {
             (GrayGain::Profile, [0, 22, 54, 115, 192, 255]),
             (GrayGain::Dot(0.), [0, 0, 7, 50, 145, 255]),
             (GrayGain::Dot(15.), [0, 0, 16, 84, 177, 255]),
-            (GrayGain::Dot(30.), [43, 43, 66, 127, 198, 255]),
+            (GrayGain::Dot(30.), [0, 0, 58, 127, 198, 255]),
         ] {
             let table = inks.gray(None, gain);
             near(&[0, 32, 64, 128, 200, 255].map(|i: usize| table[i]), &expected);

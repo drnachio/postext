@@ -8,6 +8,7 @@
 import {
   deviceToXyz,
   embeddedIccProfile,
+  grayDotValues,
   linearToSrgb,
   outputTransform,
   parseIccProfile,
@@ -82,36 +83,32 @@ const grayLuts = new WeakMap<PrintColorMode, Map<string, Uint8Array>>();
  *
  * - `'profile'`: the output profile's black ramp, the press's dot gain in
  *   it (as a K-only grey of the same lightness);
- * - a dot gain `g` (percent at the 50 % tone): the ink `k` whose printed
- *   dot, `k + 4g·k(1 − k)`, gives the luminance between paper and the
- *   output profile's solid black.
+ * - a numeric gain at the 50% tone, using the native curve;
+ * - the original channel values when no compensation is requested.
  */
-export function grayInkLut(mode: PrintColorMode, profile: IccProfile | undefined): Uint8Array {
-  const gain = mode.config.imageColor.grayDotGain;
+export async function grayInkLut(mode: PrintColorMode, profile: IccProfile | undefined): Promise<Uint8Array> {
+  const gain = mode.convertImages ? mode.config.imageColor.grayDotGain : 'none';
+  if (gain === 'none') return Uint8Array.from({ length: 256 }, (_, i) => i);
   const key = `${profile?.hash ?? 'srgb'}|${gain}`;
   let perMode = grayLuts.get(mode);
   if (!perMode) grayLuts.set(mode, (perMode = new Map()));
   const hit = perMode.get(key);
   if (hit) return hit;
   const luminance = grayLuminance(profile);
-  // Neutrals on black alone, whatever the mode does with flat greys.
-  const kOnly = outputTransform(mode.profile, { intent: mode.config.renderingIntent, blackPointCompensation: mode.config.blackPointCompensation, preserveNeutrals: true });
-  const solidL = mode.transform.toLab({ c: 0, m: 0, y: 0, k: 1 }).L;
-  const solidY = solidL > 8 ? ((solidL + 16) / 116) ** 3 : solidL / 903.3;
-  const lut = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) {
-    const y = Math.max(0, Math.min(1, luminance(i / 255)));
-    let k: number;
-    if (typeof gain === 'number') {
-      const area = Math.max(0, Math.min(1, (1 - y) / (1 - solidY)));
-      const g = gain / 100;
-      // Solve 4g·k² − (1 + 4g)·k + area = 0 for its root in 0..1.
-      k = g === 0 ? area : ((1 + 4 * g) - Math.sqrt((1 + 4 * g) ** 2 - 16 * g * area)) / (8 * g);
-    } else {
+  const samples = Float64Array.from({ length: 256 }, (_, i) => Math.max(0, Math.min(1, luminance(i / 255))));
+  let lut: Uint8Array;
+  if (typeof gain === 'number') {
+    const solidL = mode.transform.toLab({ c: 0, m: 0, y: 0, k: 1 }).L;
+    const solidY = solidL > 8 ? ((solidL + 16) / 116) ** 3 : solidL / 903.3;
+    lut = await grayDotValues(samples, solidY, gain);
+  } else {
+    // Neutrals on black alone, whatever the mode does with flat greys.
+    const kOnly = outputTransform(mode.profile, { intent: mode.config.renderingIntent, blackPointCompensation: mode.config.blackPointCompensation, preserveNeutrals: true });
+    lut = Uint8Array.from(samples, y => {
       const s = linearToSrgb(y);
-      k = kOnly.fromRgb(s, s, s).k;
-    }
-    lut[i] = Math.round((1 - Math.max(0, Math.min(1, k))) * 255);
+      const k = kOnly.fromRgb(s, s, s).k;
+      return Math.round((1 - Math.max(0, Math.min(1, k))) * 255);
+    });
   }
   perMode.set(key, lut);
   return lut;

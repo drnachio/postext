@@ -60,16 +60,16 @@ describe('a CMYK picture of another press', () => {
 
   it('is converted from a TIFF or Photoshop picture\'s pixels, kept as it is when asked, tagged in PDF/X-4 when pictures are kept', async () => {
     const pdf = await PDFDocument.create();
-    const converted = await written(embedPrintDecoded(pdf, raster(SNAP), modeOf()), pdf);
+    const converted = await written(await embedPrintDecoded(pdf, raster(SNAP), modeOf()), pdf);
     expect(converted.space).toBe('/DeviceCMYK');
     expect([...converted.samples.subarray(8, 12)]).not.toEqual([255, 180, 0, 0]);
 
     const pdf2 = await PDFDocument.create();
-    const kept = await written(embedPrintDecoded(pdf2, raster(SNAP), modeOf({ standard: 'pdfx4', imageColor: { cmykProfile: 'keep' } })), pdf2);
+    const kept = await written(await embedPrintDecoded(pdf2, raster(SNAP), modeOf({ standard: 'pdfx4', imageColor: { cmykProfile: 'keep' } })), pdf2);
     expect([...kept.samples]).toEqual([...raster().data]);
 
     const pdf3 = await PDFDocument.create();
-    const tagged = await written(embedPrintDecoded(pdf3, raster(SNAP), modeOf({ standard: 'pdfx4', convertImages: false })), pdf3);
+    const tagged = await written(await embedPrintDecoded(pdf3, raster(SNAP), modeOf({ standard: 'pdfx4', convertImages: false })), pdf3);
     expect(tagged.space).toBe('/ICCBased');
     expect([...tagged.samples]).toEqual([...raster().data]);
   });

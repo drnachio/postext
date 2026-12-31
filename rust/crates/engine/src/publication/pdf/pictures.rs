@@ -129,7 +129,10 @@ impl Output<'_> {
             return self.file.stream(&c.dictionary(&space), &c.data, false);
         }
         let (size, mut rgba) = decoded()?;
-        if keep && space == Gray {
+        // The decoded fallback for a grey PNG has no chromatic
+        // channels to separate. Keep its values on black, like a
+        // carried JPEG or an original TIFF, including a soft mask.
+        if space == Gray {
             let alpha = self.opacity(&mut rgba)?;
             let data = rgba.iter().step_by(4).copied().collect::<Vec<_>>();
             return self.samples(size, "/DeviceGray", &data, alpha);

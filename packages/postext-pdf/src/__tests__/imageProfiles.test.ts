@@ -215,20 +215,31 @@ describe('greyscale pictures', () => {
     expect(dark).toBeLessThan(plain);
   });
 
-  it('keep the old separation with grayDotGain none', async () => {
-    const { space } = await picture(GRAY, { standard: 'pdfx4', imageColor: { grayDotGain: 'none' } });
-    expect(space).toBe('/DeviceCMYK');
+  it('keeps the original gray channel on the black plate with no correction', async () => {
+    for (const convertImages of [true, false]) {
+      const { space, samples } = await picture(GRAY, { standard: 'pdfx4', convertImages, imageColor: { grayDotGain: 'none' } });
+      expect(space).toBe('/DeviceGray');
+      expect([...samples]).toEqual([0, 128, 255]);
+    }
+  });
+
+  it('preserves paper, solid black and the requested midtone at high dot gains', async () => {
+    for (const [grayDotGain, middle] of [[30, 127], [40, 149], [50, 166]] as const) {
+      const { space, samples } = await picture(GRAY, { standard: 'pdfx4', imageColor: { grayDotGain } });
+      expect(space).toBe('/DeviceGray');
+      expect([...samples]).toEqual([0, middle, 255]);
+    }
   });
 });
 
 describe('the defaults', () => {
-  it('print pictures as before: a profile ignored, greyscale separated, CMYK kept', async () => {
+  it('ignore a profile and keep grayscale and CMYK values', async () => {
     const plain = await picture(RED, { standard: 'pdfx4' });
     const tagged = await picture(withIccp(RED, WIDE), { standard: 'pdfx4' });
     expect([...tagged.samples]).toEqual([...plain.samples]);
     const gray = await picture(GRAY, { standard: 'pdfx4' });
     const old = await picture(GRAY, { standard: 'pdfx4', imageColor: { embeddedProfile: 'ignore', grayDotGain: 'none', cmykProfile: 'keep' } });
-    expect(gray.space).toBe('/DeviceCMYK');
+    expect(gray.space).toBe('/DeviceGray');
     expect([...gray.samples]).toEqual([...old.samples]);
     const kept = await picture(withIccp(RED, WIDE), { standard: 'pdfx4', convertImages: false });
     expect(kept.space).not.toBe('/ICCBased');

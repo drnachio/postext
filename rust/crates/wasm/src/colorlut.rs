@@ -40,6 +40,12 @@ fn with_scratch<R>(f: impl FnOnce(&mut Scratch) -> R) -> R {
     })
 }
 
+/// One sample of the black-only ramp, in DeviceGray byte units.
+#[unsafe(no_mangle)]
+pub extern "C" fn cl_gray_dot_value(y: f64, solid: f64, gain: f64) -> u32 {
+    u32::from(postext_colorlut::gray_dot_value(y, solid, gain))
+}
+
 /// Scratch `f32` buffer for uploading a flattened `size³ × channels` LUT.
 #[unsafe(no_mangle)]
 pub extern "C" fn cl_lut_buf(len: usize) -> *mut f32 {
