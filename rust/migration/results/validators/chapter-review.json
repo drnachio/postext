@@ -1,0 +1,1009 @@
+{
+  "chapters": 630,
+  "facesSHA256": "9cf64062378e1dd765f1c4eb695e3290f794c8b2092ce3846a75776ed37b800d",
+  "inputSHA256": "82920ae0ca82f717dd79479095fe7ba98baf46976bc0eaf619aaf04fbd7e3a4a",
+  "keysSHA256": "1b97ef5b0e684c05f183c38ba50131d080425bb220a7a6fd70393600ba021cad",
+  "lines": 89084,
+  "nativeLines": 89043,
+  "original": {
+    "different": 29,
+    "equal": 570,
+    "sameLook": 31
+  },
+  "pageChanges": {
+    "activity-book-growing-boxes/en/activity-book-growing-boxes.postext#0": [
+      {
+        "kind": "continuationPaintOrder",
+        "page": 4,
+        "rawSHA256": "1a5e46a7868f680ac29fcb9f3363bac02ab72c8d4e253e394cf7e680250bbf50"
+      }
+    ],
+    "activity-book-growing-boxes/es/activity-book-growing-boxes.postext#0": [
+      {
+        "kind": "continuationPaintOrder",
+        "page": 4,
+        "rawSHA256": "b59f15c20ca85eaee0c36789a8d39c54f642884605ab6f68a1552420907c5776"
+      }
+    ],
+    "activity-book-growing-boxes/fr/activity-book-growing-boxes.postext#0": [
+      {
+        "kind": "continuationPaintOrder",
+        "page": 4,
+        "rawSHA256": "8e188fbc24b7907fbee361df8a8a62ff250c612e4ecf5cc5d3632766cc20beba"
+      }
+    ],
+    "appendices-in-two-columns/en/appendices-in-two-columns.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "e8d01ae4050ad7669db61e994b3c18da679fa59506219fc1140d307b3b60ec92"
+      }
+    ],
+    "appendices-in-two-columns/en/appendices-in-two-columns.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "4fe3f2c661f360eb76800d1ced29903dab189e8f319b810dd6d2e01043ebdc1e"
+      }
+    ],
+    "appendices-in-two-columns/es/appendices-in-two-columns.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "abad404b72a3467486ab6e6eaa0542a92fbd123d4a50d7a60f0c228685f4ecc9"
+      }
+    ],
+    "appendices-in-two-columns/es/appendices-in-two-columns.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "bf7993961a79449bc4ede02eab5c1834fa25c018bb893194bc5d67ec1246712d"
+      }
+    ],
+    "back-of-book-index/en/back-of-book-index.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "001aae916b0832eeb95455bd1de7cb22f541e17ac2ea01e3ad7c208bf17d9ff7"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "3d95bb0963653c7bb97d8faadb5da3bc0b1e11d5dc7915e941786bac59e8da5c"
+      }
+    ],
+    "back-of-book-index/es/back-of-book-index.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "468e65c18f60f46e4356cdd637c5e8e4fc0d5fb756be0d173c4d390b4c266b98"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "1ca65db7d7636962619cd253a8a44312f080adf12bbec46f74e38ce46ccc5568"
+      }
+    ],
+    "book-from-chapters/en/book-from-chapters.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "df4b2fb6c0ad85de261d4a21e324551787e1418b4109d1aa0926c692d98701e0"
+      }
+    ],
+    "book-from-chapters/en/book-from-chapters.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "7d79123acdfdaca1d90132773da21c4161d93b89538bc7b5253dd301be5f7e88"
+      }
+    ],
+    "book-from-chapters/en/book-from-chapters.postext#4": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "48e9e8c402367ce18d48c897160dbc4ffafbfc01816095b186211d3c06e76420"
+      }
+    ],
+    "book-from-chapters/es/book-from-chapters.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "d46bdcb2f291f56cfa3a12ea1c99b1e6d323bb707f93f168b384262b588ac92d"
+      }
+    ],
+    "book-from-chapters/es/book-from-chapters.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "ea2cec746ef687befc484e947c27f6c8c077728ae98cd402c112f53ef9ba7b36"
+      }
+    ],
+    "book-from-chapters/es/book-from-chapters.postext#4": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "d195e0a490c5894a876a3465b1393fc3138a904bb507b9b3dd2fb8597b9ad8a6"
+      }
+    ],
+    "epub-fixed-and-reflowable/en/epub-fixed-and-reflowable.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "ca1a2e05a6ba94d24ebf72b396f63bdcbe2b648df50858195ec4cefda9941546"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "0bbc00464be71fb1125c5a653db5d5ba2d8132ccaeb14d936750521b8d72fcc6"
+      }
+    ],
+    "epub-fixed-and-reflowable/en/epub-fixed-and-reflowable.postext#2": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "734f4952a223f92fbdbda982b936410a587d56e508861c6d0f2f63fd4eeaeef8"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "6e03f60f662887c7f85771a0807e3d0697aface595e4f8e8346a72bf273459c0"
+      }
+    ],
+    "epub-fixed-and-reflowable/en/epub-fixed-and-reflowable.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "31664a569af76a1c0af563477b03e03dc48d046cb298dc7460a9171589144c7e"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "4e8c8af484f15b73c674ccc9c376cb951c766620dc06f130e09a961fa216869d"
+      }
+    ],
+    "epub-fixed-and-reflowable/es/epub-fixed-and-reflowable.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "6fdaed81696775fca54d66a8cc655103c49ef13fb4d92c8449633300cdf21775"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "3132022e5d158aedcedf2951a80f8bc755ee2227e2299a3d3e97ba4be2feca30"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 6,
+        "rawSHA256": "6fe00b83cb2bfaa73af29fe6029be1bee684fd12e6901f12ff58881e7ffce70c"
+      }
+    ],
+    "epub-fixed-and-reflowable/es/epub-fixed-and-reflowable.postext#2": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "96aa53611c929de591d42e75526e8fdd43848e0820014ef642c33d0a35705d20"
+      }
+    ],
+    "epub-fixed-and-reflowable/es/epub-fixed-and-reflowable.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "8a0e4bb0bef2c4539bc7aee3a623f0fc5f8fac58e5e9271c6b68a1181dc0b5a6"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "327747b9b923c00da946c58bae4799b6ca1e928faab9646b380667aa5683e3de"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 6,
+        "rawSHA256": "238078b278b3fd8b49a3a42856b2f30b6a6dab38824ad45d7a2f617cec706344"
+      }
+    ],
+    "illustrated-timeline-spread/en/illustrated-timeline-spread.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "9d2d22f7acc3b43bf3f58db424c1f540f234810f329f664fb3940d6eefd17e2f"
+      }
+    ],
+    "illustrated-timeline-spread/es/illustrated-timeline-spread.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "9d2d22f7acc3b43bf3f58db424c1f540f234810f329f664fb3940d6eefd17e2f"
+      }
+    ],
+    "illustrated-timeline-spread/ja/illustrated-timeline-spread.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "9d2d22f7acc3b43bf3f58db424c1f540f234810f329f664fb3940d6eefd17e2f"
+      }
+    ],
+    "living-newspaper-video-loops/en/living-newspaper-video-loops.postext#0": [
+      {
+        "kind": "titleSpaceAtWrap",
+        "page": 2,
+        "rawSHA256": "33a567a710220f9cacc108cfe7b3dee81672b5aa9740a8556f8f92301514f407"
+      }
+    ],
+    "magazine-threaded-frames/de/magazine-threaded-frames.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "5c20d8e7e8f8318dda574b094aa12debff162477450ebd623e82db8c95412419"
+      }
+    ],
+    "magazine-threaded-frames/en/magazine-threaded-frames.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "5c20d8e7e8f8318dda574b094aa12debff162477450ebd623e82db8c95412419"
+      }
+    ],
+    "magazine-threaded-frames/es/magazine-threaded-frames.postext#0": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 1,
+        "rawSHA256": "5c20d8e7e8f8318dda574b094aa12debff162477450ebd623e82db8c95412419"
+      }
+    ],
+    "technical-book-crossref-chapters/en/technical-book-crossref-chapters.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "744c10c941d3e282d14f6f29b9d9f0f498a55b779b587f972aadb31201d87d30"
+      }
+    ],
+    "technical-book-crossref-chapters/en/technical-book-crossref-chapters.postext#2": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "e29f9973e3d4357e40f88c211013987b5cc827fed8227ae02890dc3a51a8b1c0"
+      }
+    ],
+    "technical-book-crossref-chapters/en/technical-book-crossref-chapters.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "b424869a36b0f6ffe027c9b052143081e47676d1187e8c306d97866892009415"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "338e7c1420100e5febeafb9e97e6343def0be909cb49a4ff043f224afd22264b"
+      }
+    ],
+    "technical-book-crossref-chapters/es/technical-book-crossref-chapters.postext#1": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "f788518d3dc43564b13a93df5ae158e45f4e79e4087589788d6cbf25752da640"
+      }
+    ],
+    "technical-book-crossref-chapters/es/technical-book-crossref-chapters.postext#2": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "aba1e6723e26090e560c3d9c66f68a406886a3b9acad198968474b37fdf3d669"
+      }
+    ],
+    "technical-book-crossref-chapters/es/technical-book-crossref-chapters.postext#3": [
+      {
+        "kind": "emptyRunningHead",
+        "page": 2,
+        "rawSHA256": "d2bbaf9aa69594b323a718e009a809d7bd5ab2255c8b46591db7f1a3962a3c68"
+      },
+      {
+        "kind": "emptyRunningHead",
+        "page": 4,
+        "rawSHA256": "338e7c1420100e5febeafb9e97e6343def0be909cb49a4ff043f224afd22264b"
+      }
+    ],
+    "thai-declaration-word-breaks/en/thai-declaration-word-breaks.postext#0": [
+      {
+        "kind": "lineBreak",
+        "page": 7,
+        "rawSHA256": "f8b2373a40c4b4902981330b30e99ae09e77ac55b6f0e0c492cfbcf913b24684"
+      }
+    ],
+    "thai-declaration-word-breaks/es/thai-declaration-word-breaks.postext#0": [
+      {
+        "kind": "lineBreak",
+        "page": 7,
+        "rawSHA256": "f8b2373a40c4b4902981330b30e99ae09e77ac55b6f0e0c492cfbcf913b24684"
+      }
+    ]
+  },
+  "pages": 3046,
+  "review": {
+    "accessible-tagged-pdf/es/accessible-tagged-pdf.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "differences": 0,
+      "lines": 226,
+      "nativeLines": 226,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "equal",
+      "textSHA256": "c8694c5d85b143fd8d21cb3ad1ab33c5c9dcad90ca0da7e0fbcfea8cad5b6bbd"
+    },
+    "ai-preprint-prompt-exemplars/en/ai-preprint-prompt-exemplars.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "ba400c2c6764beca0b94f429e88197457d068af522795fb2eb57d40283e4b8df",
+      "differences": 7,
+      "lines": 718,
+      "nativeLines": 718,
+      "original": "sameLook",
+      "pages": 7,
+      "reviewed": "sameLook",
+      "textSHA256": "2f4b50e57469a5fcdf92657b86cbdf1a2136f2d90643f737410d816bb624fbd6"
+    },
+    "amendment-redline/en/amendment-redline.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "a321d7b80382a05d476d6113ab3005df4c3a0681bf9948a11ca4f1303aeefb7c",
+      "differences": 2,
+      "lines": 154,
+      "nativeLines": 154,
+      "original": "sameLook",
+      "pages": 5,
+      "reviewed": "sameLook",
+      "textSHA256": "606947c4b6d4d2bc4b5297f899f4cda78526cae7fca0c6c675f4707e9a181856"
+    },
+    "amendment-redline/es/amendment-redline.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "d5a43a8979e19f8e4154bdf742c8c330b23ee5384902eebd160029611eadf7bd",
+      "differences": 3,
+      "lines": 151,
+      "nativeLines": 151,
+      "original": "different",
+      "pages": 5,
+      "reviewed": "different",
+      "textSHA256": "f5334dd382d517469d94bbd5a0d2add3f451ce5c08565bb2a07fc7def26506d4"
+    },
+    "arabic-novel-right-bound/en/arabic-novel-right-bound.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "78cf4b5903debc02022405aa6b0d0f4851eb048319d8bb5a297af20bff456b72",
+      "differences": 2,
+      "lines": 120,
+      "nativeLines": 120,
+      "original": "sameLook",
+      "pages": 7,
+      "reviewed": "sameLook",
+      "textSHA256": "77d5068be61732a0b5e60db1c16466e13729f5aa8d708d2aa75cc6c49f58f8f9"
+    },
+    "arabic-novel-right-bound/es/arabic-novel-right-bound.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "78cf4b5903debc02022405aa6b0d0f4851eb048319d8bb5a297af20bff456b72",
+      "differences": 2,
+      "lines": 120,
+      "nativeLines": 120,
+      "original": "sameLook",
+      "pages": 7,
+      "reviewed": "sameLook",
+      "textSHA256": "f4bff64d8624ae1c1b974a5a11fbd5665f4fcffc3377fd18a8e13f41508d0559"
+    },
+    "arabic-research-article/en/arabic-research-article.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "d269807cdb15a8eb149439dbade20042d8cc7b0a2d3320de0fdd059eafb540e6",
+      "differences": 1,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "sameLook",
+      "pages": 5,
+      "reviewed": "sameLook",
+      "textSHA256": "79ab546defc6fdc9cd2159082f51d4551a7e45596d2c7f2ee292ecce251edc6f"
+    },
+    "arabic-research-article/es/arabic-research-article.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "d269807cdb15a8eb149439dbade20042d8cc7b0a2d3320de0fdd059eafb540e6",
+      "differences": 1,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "sameLook",
+      "pages": 5,
+      "reviewed": "sameLook",
+      "textSHA256": "5951681056d81d683fdef5fff07143bd5dee6349592a4d65526e491f9c30fa1e"
+    },
+    "balloon-kinds/ja/balloon-kinds.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "e7c259db4096525d96b4e84757365f8049a21194edb2dc6a3e91c502afd29a61",
+      "differences": 331,
+      "lines": 65,
+      "nativeLines": 65,
+      "original": "different",
+      "pages": 2,
+      "reviewed": "different",
+      "textSHA256": "b090266bb11455c87f6dbe7f67082f3a7b903606f846feec2261941fb95179ec"
+    },
+    "boxes-split-float-pin/es/boxes-split-float-pin.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "differences": 0,
+      "lines": 300,
+      "nativeLines": 300,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "equal",
+      "textSHA256": "1d5fd6b4369034e82b68df94642ea0040cb7dfa3a66903795bbdffb83232a278"
+    },
+    "bulaq-framed-page/en/bulaq-framed-page.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "3c3310748d209d03b07783e332921c75063ec653e712667144ab30209dd99037",
+      "differences": 1,
+      "lines": 184,
+      "nativeLines": 184,
+      "original": "sameLook",
+      "pages": 6,
+      "reviewed": "sameLook",
+      "textSHA256": "bf46b0685f7a540c6575b4fdcbf35a3a7aa90c97bea361c97eb00b793ea0311b"
+    },
+    "bulaq-framed-page/es/bulaq-framed-page.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "3c3310748d209d03b07783e332921c75063ec653e712667144ab30209dd99037",
+      "differences": 1,
+      "lines": 185,
+      "nativeLines": 185,
+      "original": "sameLook",
+      "pages": 6,
+      "reviewed": "sameLook",
+      "textSHA256": "498ec113a3c69e9635eb061dad2b633bbede9218a7e6b8c3bc9d28160ae49771"
+    },
+    "children-textbook-pages/ar/children-textbook-pages.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "a0e10db5f812d25bf8b7e7be873f3a58ba3fe67ffaa524e78867eed92e118cc1",
+      "differences": 4,
+      "lines": 158,
+      "nativeLines": 158,
+      "original": "sameLook",
+      "pages": 9,
+      "reviewed": "sameLook",
+      "textSHA256": "6c3280d85f0083018f03349cb604158e6fc762c47d11f678debd2c70a696b57b"
+    },
+    "children-textbook-pages/ja/children-textbook-pages.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "00c56457999635a27de5c29fdb1163b8932d26d2976556a97f645af7e072b5c2",
+      "differences": 22,
+      "lines": 167,
+      "nativeLines": 167,
+      "original": "different",
+      "pages": 9,
+      "reviewed": "different",
+      "textSHA256": "9591b7c28268af5b57898d79fc4d759ea6a80162481c8d1c224349f3605e8115"
+    },
+    "children-textbook-pages/zh/children-textbook-pages.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "0bcc63cde694552fcd46e7b104f426c80baf28ab26b174cde54f59556cc21654",
+      "differences": 134,
+      "lines": 152,
+      "nativeLines": 152,
+      "original": "different",
+      "pages": 9,
+      "reviewed": "different",
+      "textSHA256": "ff43c78aec093c8a78a957ce5bef3b81cdba28c3302eb6618d850c927466caa1"
+    },
+    "chinese-exercise-book/zh/chinese-exercise-book.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "64d69a49577f21dde062015a61fded5b1d8ffb8e47063f10fe0e9514080c7c68",
+      "differences": 2,
+      "lines": 111,
+      "nativeLines": 111,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "4a4f78b1eedcd7db8b0e998c0c6ac4c08663dd248ffa7baa08de963712a5aed3"
+    },
+    "clinical-paper-line-edges/en/clinical-paper-line-edges.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "e69e03ceb2e91ad9703cca9d1d63194f59dfb09fc33aad02134f25fe5f5f63b6",
+      "differences": 75,
+      "lines": 230,
+      "nativeLines": 230,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "ee690c0b1e729390c509851e13953f2a2dac72d4d17a4bced0af97886304dc70"
+    },
+    "clinical-paper-line-edges/es/clinical-paper-line-edges.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "04ea85a29ed9350ac2ce0bf6008d869913e10ccca6d79af7ff6040d4e9ef5fab",
+      "differences": 2,
+      "lines": 237,
+      "nativeLines": 237,
+      "original": "sameLook",
+      "pages": 3,
+      "reviewed": "sameLook",
+      "textSHA256": "e19d485aa8507106b308676db2569b30db1871fa655ac08c064a172ddc6d80ae"
+    },
+    "colour-coded-study-highlights/en/colour-coded-study-highlights.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "de188167a941d10c523dc211356d15e4bba1fc1895cbb25de4b036ca109c9c5f",
+      "differences": 14,
+      "lines": 116,
+      "nativeLines": 116,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "af3e1a64d911b118818719bbc2c06ece7b8e38746556a0d8ee3984af7e9b07f9"
+    },
+    "colour-coded-study-highlights/es/colour-coded-study-highlights.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "9b61a63e81063a9486e9f847b7b53b4537d4f78e579d7e1ccf2b429de2aa40d9",
+      "differences": 10,
+      "lines": 120,
+      "nativeLines": 120,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "cbf16f4d216eb3e8beea75a7c4245afe9c8333075d2c1796345973c0e3aa8147"
+    },
+    "comic-epub-guided-view/ja/comic-epub-guided-view.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "4a4c8e00223fda9eb3d28219960adc91ac73549e9701af95b95e53c1aee04465",
+      "differences": 38,
+      "lines": 31,
+      "nativeLines": 31,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "1157521a8a0aca0434b5c9cab430e1516561708700395441efe72ddd8b07f15d"
+    },
+    "comic-page-splitters/ja/comic-page-splitters.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "f93eb860ac8d6b13bf1bdac597ee2b51c950b292229864b6bda5518137fcdfaf",
+      "differences": 208,
+      "lines": 77,
+      "nativeLines": 77,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "dbb3aa67d7e5492ec24a037abdd70dbfc2d68d9e1fe823290517b3a9cb1de6cf"
+    },
+    "die-cut-window-cover/en/die-cut-window-cover.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "97c2392559b1581c6f1ab8137e4f9991aa1fb6fed8c945af475ac6f84f0053f2",
+      "differences": 1,
+      "lines": 136,
+      "nativeLines": 136,
+      "original": "sameLook",
+      "pages": 10,
+      "reviewed": "sameLook",
+      "textSHA256": "01231cf51c51ec3e549590db8a09d04bc064d49890a4c6596381f8ff0062f36f"
+    },
+    "die-cut-window-cover/es/die-cut-window-cover.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "97c2392559b1581c6f1ab8137e4f9991aa1fb6fed8c945af475ac6f84f0053f2",
+      "differences": 1,
+      "lines": 137,
+      "nativeLines": 137,
+      "original": "sameLook",
+      "pages": 10,
+      "reviewed": "sameLook",
+      "textSHA256": "b03b762155086d49b7a7f1ae7badc0fd933c787c9e0a2a90563540a6311925ab"
+    },
+    "haiku-and-tanka/en/haiku-and-tanka.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "508fde9fc5b9b2f46827b934a607462f872f9281afbf46eb675cb41838e1d7bd",
+      "differences": 6,
+      "lines": 96,
+      "nativeLines": 96,
+      "original": "sameLook",
+      "pages": 8,
+      "reviewed": "sameLook",
+      "textSHA256": "371bc582f68926b2f2623f38a6d4d39094f60ace11e804dea99f1540a98a2ba6"
+    },
+    "haiku-and-tanka/es/haiku-and-tanka.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "508fde9fc5b9b2f46827b934a607462f872f9281afbf46eb675cb41838e1d7bd",
+      "differences": 6,
+      "lines": 96,
+      "nativeLines": 96,
+      "original": "sameLook",
+      "pages": 8,
+      "reviewed": "sameLook",
+      "textSHA256": "205a2fda7aef77994809bb63d2731b498fbc12b1e17fff311cd55da90cc7c682"
+    },
+    "handwriting-workbook/ar/handwriting-workbook.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "3ecaeeb423642a96d4b08879d63526d00849e36fdc2675928cb023ab157ee13e",
+      "differences": 5,
+      "lines": 206,
+      "nativeLines": 206,
+      "original": "different",
+      "pages": 12,
+      "reviewed": "different",
+      "textSHA256": "4a50bb3ccc2b41d5e7408b44041a132a9962b25940bacf87ad071509e9259c5d"
+    },
+    "kanbun-kundoku/en/kanbun-kundoku.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "81b6a716037b36b4d778b441fc6cfda6de6d4d5172a7fea385044bee0bc25cde",
+      "differences": 4,
+      "lines": 28,
+      "nativeLines": 28,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "e105becbf9e949a8cae92d84e25f7a77b4a7e9a20eff4f5c04b9191e2266e338"
+    },
+    "kanbun-kundoku/es/kanbun-kundoku.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "81b6a716037b36b4d778b441fc6cfda6de6d4d5172a7fea385044bee0bc25cde",
+      "differences": 4,
+      "lines": 28,
+      "nativeLines": 28,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "eb6c8024719d8e6ee072fe279252eb783df5d8d1c7d688b272c74ba5621312b0"
+    },
+    "korean-essay-word-breaks/en/korean-essay-word-breaks.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "78fd06cd005d7846fde7c7c58a83d770d0ea9de0275641af5379baa3a0193a25",
+      "differences": 42,
+      "lines": 76,
+      "nativeLines": 76,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "dd3c5bea2902c14487c23144a027502c0bdcc8a857a6d92efccdd4e262a4a9c5"
+    },
+    "korean-essay-word-breaks/es/korean-essay-word-breaks.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "78fd06cd005d7846fde7c7c58a83d770d0ea9de0275641af5379baa3a0193a25",
+      "differences": 42,
+      "lines": 76,
+      "nativeLines": 76,
+      "original": "different",
+      "pages": 3,
+      "reviewed": "different",
+      "textSHA256": "ed48fec6797da0a3c3bae5212500d959f202cfac6ce6abb3cd7ea503ce1141fd"
+    },
+    "markdown-from-other-tools/ar/markdown-from-other-tools.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "521d62dc80db8eddf931a05967e4f839d4362764aeba978c6a5de69e4721d7db",
+      "differences": 2,
+      "lines": 85,
+      "nativeLines": 85,
+      "original": "sameLook",
+      "pages": 3,
+      "reviewed": "sameLook",
+      "textSHA256": "4bd560c38e396bb08d621703c00ff97586c906c1da260468ca9ce1a20dc63c97"
+    },
+    "nights-ordinal-headings/en/nights-ordinal-headings.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "7e5c0fdf785348be926e9b0efe68ebfe33cfd08e4c8ca5bdeb6516ca8cd471d8",
+      "differences": 4,
+      "lines": 203,
+      "nativeLines": 203,
+      "original": "sameLook",
+      "pages": 10,
+      "reviewed": "sameLook",
+      "textSHA256": "8ad1255cc47199291039649c332b6b7fcb187730679a368c974f72f459c12aab"
+    },
+    "nights-ordinal-headings/es/nights-ordinal-headings.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "7e5c0fdf785348be926e9b0efe68ebfe33cfd08e4c8ca5bdeb6516ca8cd471d8",
+      "differences": 4,
+      "lines": 203,
+      "nativeLines": 203,
+      "original": "sameLook",
+      "pages": 10,
+      "reviewed": "sameLook",
+      "textSHA256": "3fc48c527392c459502487f07b8073db4a3e0379ddadc74e1f5684a62ee89c7f"
+    },
+    "print-ready-pdf/es/print-ready-pdf.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "differences": 0,
+      "lines": 97,
+      "nativeLines": 97,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "equal",
+      "textSHA256": "923fdd501525cb723d0871c339dfa1252ab2a44ead6fcecaf7a2e06ec57bcc4a"
+    },
+    "proof-sheet-diagnostics/en/proof-sheet-diagnostics.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "970a150285d76b427171ea5a2c7e28734aabd3130d4f88c1c4ed0325a3172e1b",
+      "differences": 1,
+      "lines": 89,
+      "nativeLines": 89,
+      "original": "sameLook",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "4b33e1a6d6e9b58aaedca78609a4b202ea36c216a3b1979e122b0a44f6fc4207"
+    },
+    "proof-sheet-diagnostics/es/proof-sheet-diagnostics.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "19a5266dd46e236a8f050c6d22dd30053a115df2ea85beebb17e84dc66bcbb0d",
+      "differences": 1,
+      "lines": 87,
+      "nativeLines": 87,
+      "original": "sameLook",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "1c33595eadd553b07fabe9deae647b9308e78f0bca4d65f6b890e502aeb4e26c"
+    },
+    "proper-name-marks/en/proper-name-marks.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "c5b7f5de28792549385c6a3ed74919d98a215637cd295b6bd848d52bd1ee96d1",
+      "differences": 23,
+      "lines": 58,
+      "nativeLines": 58,
+      "original": "sameLook",
+      "pages": 3,
+      "reviewed": "sameLook",
+      "textSHA256": "320871dcd5cebbe85aed1f6a9398a083f9138d3d2b1245fb06bb6fee71f87b0c"
+    },
+    "proper-name-marks/es/proper-name-marks.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "c5b7f5de28792549385c6a3ed74919d98a215637cd295b6bd848d52bd1ee96d1",
+      "differences": 23,
+      "lines": 58,
+      "nativeLines": 58,
+      "original": "sameLook",
+      "pages": 3,
+      "reviewed": "sameLook",
+      "textSHA256": "41baba0fc2b777f33af71c8fd631da43f3e9dc0b0c9e82393b83b78cab202148"
+    },
+    "prose-without-stacks/es/prose-without-stacks.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "945bf06f280c1ec8a8635c512b0e86eb5fdfde0d7f74ae049d45f2618eb963a0",
+      "differences": 2,
+      "lines": 109,
+      "nativeLines": 109,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "e53856be9a3c68e31267083c80ff67bc3253ec33f2377bf868d72f7892f8a248"
+    },
+    "puzzle-page-upside-down-answers/es/puzzle-page-upside-down-answers.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "542afb37c5842d24968a855c5e36b16d0f47c5a67af3a4b1f543c7181075c867",
+      "differences": 4,
+      "lines": 178,
+      "nativeLines": 178,
+      "original": "sameLook",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "dd16f22566eaef284a6d3ac5a73e3f8c0b1a659632b356f59f657c36c22f9acf"
+    },
+    "self-checking-course-module/en/self-checking-course-module.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "cca7afbab844b4b1530275b983b61609883367f369606281b83e6304e1b5c32f",
+      "differences": 4,
+      "lines": 120,
+      "nativeLines": 120,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "5b7bd336c229974a8aa2985257073a711780db9e2875b071c035df61822959fd"
+    },
+    "self-checking-course-module/es/self-checking-course-module.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "cca7afbab844b4b1530275b983b61609883367f369606281b83e6304e1b5c32f",
+      "differences": 4,
+      "lines": 120,
+      "nativeLines": 120,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "930f5dccd42a9d80e4838a2bc2a63753bfe884b6b4c8e3014ad1bb1f4014922a"
+    },
+    "shared-design-per-language/ar/shared-design-per-language.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "6e394aaa6052d05e5efdaebc1b895a548524c9b04f1c0bd2af2f3999f99d01f6",
+      "differences": 1,
+      "lines": 88,
+      "nativeLines": 88,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "89ea5273e369ecb39b359b1dc5d1be0b2e955de56495140efe4ca7ab67f944de"
+    },
+    "songbook-melody-words-chords/es/songbook-melody-words-chords.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "01a1b4ff62db71340ae49624742e1d547e71a7e999027b04889329a7cfdbcc71",
+      "differences": 18,
+      "lines": 84,
+      "nativeLines": 84,
+      "original": "different",
+      "pages": 5,
+      "reviewed": "different",
+      "textSHA256": "d0f893def9e9e9c44e80028ba225034561a5208fa1683f4d02e667d6b1341b92"
+    },
+    "stepped-verse-lesenka/en/stepped-verse-lesenka.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "03054a1da3e2d6812f7610cec4c228397decc55a8ae31496a149948618e1cada",
+      "differences": 9,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "24f72844b0d156b4b4ed6c5852850ba3a9c686c68b98d11b854268d9e6326949"
+    },
+    "stepped-verse-lesenka/es/stepped-verse-lesenka.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "03054a1da3e2d6812f7610cec4c228397decc55a8ae31496a149948618e1cada",
+      "differences": 9,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "4508ba72db551eddb32624fd49e6d36ff151eeb8c3d7c6d1fd8e7fd350406bf8"
+    },
+    "stepped-verse-lesenka/ru/stepped-verse-lesenka.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "03054a1da3e2d6812f7610cec4c228397decc55a8ae31496a149948618e1cada",
+      "differences": 9,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "4b235881a94bd23935af97d6e7094e5e0e72dbc4cbdecdb7b6728ec01d4fa0c2"
+    },
+    "tahqiq-critical-edition/en/tahqiq-critical-edition.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "7f819b2b4f56fd1358caed46b9485b6ea70b12a2bf45c1c9ed44d24c34c2a2c6",
+      "differences": 2,
+      "lines": 244,
+      "nativeLines": 244,
+      "original": "different",
+      "pages": 11,
+      "reviewed": "different",
+      "textSHA256": "56c9588068acb77dff61918aafdb5b513aaa30f28470f389b07347e22e450114"
+    },
+    "tahqiq-critical-edition/es/tahqiq-critical-edition.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "c701d1889197295073ecb09eb6ca8547a8337e70340ca4378a42fc595d56a520",
+      "differences": 4,
+      "lines": 244,
+      "nativeLines": 244,
+      "original": "different",
+      "pages": 11,
+      "reviewed": "different",
+      "textSHA256": "fe592fda8d80e533a2ef1ca8593862a767f4cd1e706b9e199ecff08c58a9ff99"
+    },
+    "tebeo-album-page/ja/tebeo-album-page.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "003f46a2e80937e52cf32487d17084c93ee2a17c3f4b5edbfe376ab9a863a3d2",
+      "differences": 3,
+      "lines": 63,
+      "nativeLines": 63,
+      "original": "sameLook",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "6ab96149e0488a2dd776b276005bf659ec00a4e9f52eca781d6067e5163f8d31"
+    },
+    "thai-declaration-word-breaks/en/thai-declaration-word-breaks.postext#0": {
+      "changedLines": [
+        [
+          7,
+          21
+        ],
+        [
+          7,
+          22
+        ]
+      ],
+      "differenceSHA256": "a6134da8e0602f22b5cd2e6f4d7b758d701edf5ade609003328a3b03bae544eb",
+      "differences": 11,
+      "lines": 169,
+      "nativeLines": 169,
+      "original": "different",
+      "pages": 9,
+      "reviewed": "different",
+      "textSHA256": "9fee94e524f150da8ff99da636eb07f2a7e498ac4bbde2a104f2511b69369ccc"
+    },
+    "thai-declaration-word-breaks/es/thai-declaration-word-breaks.postext#0": {
+      "changedLines": [
+        [
+          7,
+          21
+        ],
+        [
+          7,
+          22
+        ]
+      ],
+      "differenceSHA256": "34f405dd5cd54c996126dfc092070b02c1f3da6784dca39d88d20df20201b223",
+      "differences": 11,
+      "lines": 169,
+      "nativeLines": 169,
+      "original": "different",
+      "pages": 9,
+      "reviewed": "different",
+      "textSHA256": "dfa7592e4cc31904ca0fb09a6e2bc288dfdbd77da44ffa846771cd7081d452c0"
+    },
+    "thesis-abbreviations-and-glossary/en/thesis-abbreviations-and-glossary.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "aae1b95b2371119f294103a99b28572e35fd970572e31e132bd578230e0d4673",
+      "differences": 43,
+      "lines": 110,
+      "nativeLines": 110,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "7398fd785644f591b179fccda3029db080aaa5ff9964bfe5a04d311cbb659489"
+    },
+    "variable-font-axes/en/variable-font-axes.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "0e2500d2c66a786d0766b0b83c95dbb22577855a224dd5db0e4f8dc568e28391",
+      "differences": 42,
+      "lines": 145,
+      "nativeLines": 145,
+      "original": "different",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "a28c504c785e28169eb97c1ba77b3d9f9e1c3a5ed5d579f6d608b5bf57dc8dbd"
+    },
+    "variable-font-axes/es/variable-font-axes.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "18a16ad2314a7501bc1b715653454f258e8a6bbd9dcbc7ea5374342f4a0f3507",
+      "differences": 39,
+      "lines": 142,
+      "nativeLines": 142,
+      "original": "different",
+      "pages": 2,
+      "reviewed": "sameLook",
+      "textSHA256": "a31f110ff002b76923c737a0b72827ae529c993d21332c5747317e9557c7f8d4"
+    },
+    "vertical-notes-and-sidenotes/en/vertical-notes-and-sidenotes.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "15456c87f7fada5d8c5a8b707a703a25728809f421d0f7747c6343e33e9827c6",
+      "differences": 8,
+      "lines": 59,
+      "nativeLines": 59,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "6e67ebac3fe22e708ab1a26fbf0e34b8701a2b9b1746fe4d50deecbe7cfd470f"
+    },
+    "vertical-notes-and-sidenotes/es/vertical-notes-and-sidenotes.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "15456c87f7fada5d8c5a8b707a703a25728809f421d0f7747c6343e33e9827c6",
+      "differences": 8,
+      "lines": 59,
+      "nativeLines": 59,
+      "original": "sameLook",
+      "pages": 4,
+      "reviewed": "sameLook",
+      "textSHA256": "b1b1f947313c4dcf7b3c0f00afb6d04deaa03e951f9efccd401b6c2a160791ee"
+    },
+    "zhuyin-vertical-reader/en/zhuyin-vertical-reader.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "81b6a716037b36b4d778b441fc6cfda6de6d4d5172a7fea385044bee0bc25cde",
+      "differences": 4,
+      "lines": 79,
+      "nativeLines": 79,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "2e3a67f4cc37537525ea4956ad01bf28d2a9bead0380997601299a4a25d1a78b"
+    },
+    "zhuyin-vertical-reader/es/zhuyin-vertical-reader.postext#0": {
+      "changedLines": [],
+      "differenceSHA256": "81b6a716037b36b4d778b441fc6cfda6de6d4d5172a7fea385044bee0bc25cde",
+      "differences": 4,
+      "lines": 79,
+      "nativeLines": 79,
+      "original": "different",
+      "pages": 4,
+      "reviewed": "different",
+      "textSHA256": "0a429145bc34b8aeaf27d52975a8d23cf1017ed6d2b988640dd21e3f58a652c6"
+    }
+  },
+  "textSHA256": "1fb92357e0ec1b85b100f4caa24c92d06c7dc445bc72fc8d01d93a6920bd3b27",
+  "withMatchedFonts": {
+    "different": 24,
+    "equal": 573,
+    "sameLook": 33
+  }
+}

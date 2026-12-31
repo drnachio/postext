@@ -16564,7 +16564,11 @@ The comparison also found faults of the layout, now corrected:
 | the guide in twelve languages | 172 of 252 |
 
 `tree/public.py` makes the comparison again for the chapters of the published recipes in all their languages, and fails when a chapter
-that was equal with an earlier build is not equal any more. On 29 December it finds 566 of 630 equal and 32 more that look the same.
+that was equal with an earlier build is not equal any more. On 29 December it found 566 of 630 equal and 32 more that looked the same.
+The [31 December review](REVIEW.md#published-chapters) records 570 equal and 31 more with the same look.
+For the five chapters with missing supplementary faces it also records a separate comparison with the same fonts on each side.
+That pass gives 573 equal, 33 with the same look and 24 different, including the two corrected Thai line breaks.
+It supersedes the earlier open entries below for the same published inputs. The earlier results stay in place.
 
     export POSTEXT_ENGINE=native POSTEXT_LETTER_DIST=DIST POSTEXT_NAMED_FONTS=FONTS
     python3 rust/migration/tree/public.py faces

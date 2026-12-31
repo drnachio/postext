@@ -1,0 +1,39 @@
+{
+  "chapters": [
+    "accessible-tagged-pdf/es/accessible-tagged-pdf.postext#0",
+    "boxes-split-float-pin/es/boxes-split-float-pin.postext#0",
+    "print-ready-pdf/es/print-ready-pdf.postext#0",
+    "variable-font-axes/en/variable-font-axes.postext#0",
+    "variable-font-axes/es/variable-font-axes.postext#0"
+  ],
+  "faces": [
+    {"family": "Karla", "weight": 400, "style": "italic", "file": "karla/400-italic.ttf", "sha256": "ee54ff2d92cfc71311f1d94683ccd5e0ca13d88a553300adf7dd945bcc5be506"},
+    {"family": "Karla", "weight": 400, "style": "normal", "file": "karla/400-normal.ttf", "sha256": "312f8ebaede0db3bb202ee6b116cbe0d467e109b69b93b1e8ff869fc76a210d1"},
+    {"family": "Karla", "weight": 600, "style": "italic", "file": "karla/600-italic.ttf", "sha256": "a6161f127ffd17ae627530f35e33740856fcf94e4d7b5fdfc02df8bed0576c3c"},
+    {"family": "Karla", "weight": 600, "style": "normal", "file": "karla/600-normal.ttf", "sha256": "786f58b1976ab8115f6730abc58c1dddd1c483d8310d304cfa1e1396879a08d5"},
+    {"family": "Karla", "weight": 700, "style": "italic", "file": "karla/700-italic.ttf", "sha256": "a0746cfd978bcdc1212695e06f21a81de2508dfe2e753808e56fb87c4b0f21c0"},
+    {"family": "Karla", "weight": 700, "style": "normal", "file": "karla/700-normal.ttf", "sha256": "0513554cac9d5c8c9fa1f789dae0e3db1a3c7278fc532143ccf932502f2ddb46"},
+    {"family": "Space Grotesk", "weight": 400, "style": "normal", "file": "space-grotesk/400-normal.ttf", "sha256": "ec926d5065eaca49a48f96e312bbae0bbc5733c24215cf5dfabbdccee926fef7"},
+    {"family": "Space Grotesk", "weight": 600, "style": "normal", "file": "space-grotesk/600-normal.ttf", "sha256": "6c0346b8d297ebdc225832833e03e884a26ad99d265ecd3924d46e1ba285ea87"},
+    {"family": "Space Grotesk", "weight": 700, "style": "normal", "file": "space-grotesk/700-normal.ttf", "sha256": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85"},
+    {"family": "Host Grotesk", "weight": 400, "style": "italic", "file": "host-grotesk/400-italic.ttf", "sha256": "3af25e380ac766b5c8729115481df86e3174d09744d1e5d13fbf7d61fb3f5008"},
+    {"family": "Host Grotesk", "weight": 400, "style": "normal", "file": "host-grotesk/400-normal.ttf", "sha256": "a02988b295eeda1ea2d4e4f3e220c4c6e76b7c0b1e427a7b28caea76791d2afd"},
+    {"family": "Host Grotesk", "weight": 600, "style": "italic", "file": "host-grotesk/600-italic.ttf", "sha256": "5b9293a28c3a3f57b1d052ca792dd93698308452957b0ea143a2198c49cbadf0"},
+    {"family": "Host Grotesk", "weight": 600, "style": "normal", "file": "host-grotesk/600-normal.ttf", "sha256": "707939962469dc181539402b54d5582fd02fefccfb565e10d158716b22df53da"},
+    {"family": "Host Grotesk", "weight": 700, "style": "italic", "file": "host-grotesk/700-italic.ttf", "sha256": "4bf81093d27535866ccbccecb734006c4c553e83b73923160ee6fd0c47be4835"},
+    {"family": "Host Grotesk", "weight": 700, "style": "normal", "file": "host-grotesk/700-normal.ttf", "sha256": "a75167c70a5c7044b19fb30e57811863b354f7d6c5a3df5d91434a51cc3ecb14"},
+    {"family": "Host Grotesk", "weight": 800, "style": "italic", "file": "host-grotesk/800-italic.ttf", "sha256": "1985691a826773dd77b50d7fc8195401343139d810df5e752264fec6c0b09001"},
+    {"family": "Host Grotesk", "weight": 800, "style": "normal", "file": "host-grotesk/800-normal.ttf", "sha256": "44c803937f4401ea238bdbd5b94200bd76215713c4452657d61171d35079b66f"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 400, "style": "italic", "file": "atkinson-hyperlegible-mono/400-italic.ttf", "sha256": "62bbb9708d24a15ea963db9160ae5573933d1acdd42169dc011c0b310e4c1a02"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 400, "style": "normal", "file": "atkinson-hyperlegible-mono/400-normal.ttf", "sha256": "5f7f0ab728eec241e86afa0c2680560fb8c2901097b5ab1f92a8c8b6c65c139c"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 600, "style": "italic", "file": "atkinson-hyperlegible-mono/600-italic.ttf", "sha256": "bb4e81f4db048b75d6c94b1f3e28f7120b2240758bdcf75eb2e2bdd765912f4d"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 600, "style": "normal", "file": "atkinson-hyperlegible-mono/600-normal.ttf", "sha256": "c8aa682090a02536de2ad78c8cc8ffa27a8388a3133698eb838e76286110b2ae"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 700, "style": "italic", "file": "atkinson-hyperlegible-mono/700-italic.ttf", "sha256": "fe9e8c1ebfd69569a2e108b5a34a71be7009dda0a3e2a2e6e73522034151b4de"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 700, "style": "normal", "file": "atkinson-hyperlegible-mono/700-normal.ttf", "sha256": "b641521e8e29c9bd8a2d7ff4e5d2fa64e6034edeb8dd62b45f16f04ae779f3d1"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 800, "style": "italic", "file": "atkinson-hyperlegible-mono/800-italic.ttf", "sha256": "e5c10017c1b31b52f4e888e225fe49bf047d5453330b55b7e9c39ffb3d33efea"},
+    {"family": "Atkinson Hyperlegible Mono", "weight": 800, "style": "normal", "file": "atkinson-hyperlegible-mono/800-normal.ttf", "sha256": "ba75fafecd9f649c2e3b83ff5aa96d83b65800d8cdb6ea47b59edb009756f35e"},
+    {"family": "Commit Mono", "weight": 400, "style": "normal", "file": "commit-mono/400-normal.ttf", "sha256": "63fc347cb7e6df87fc77ae7d7b17385413a188fddb2e734171729d46be5eb0b4", "woff2Sha256": "86132abb57fc615f2ab900cde4cd9d5796e9791daf1f85d79fc933aa50b3b15c", "source": "https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.3.1/files/commit-mono-latin-400-normal.woff2"},
+    {"family": "Commit Mono", "weight": 700, "style": "normal", "file": "commit-mono/700-normal.ttf", "sha256": "1bca339c51aa0131416dffd49417ad2f21489f938bfd6cc695fa0aeb318bcc07", "woff2Sha256": "1b00600b728444492b0c4906cb85e0055b889ea32ea4fb29bf25cd90cd0365b4", "source": "https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.3.1/files/commit-mono-latin-700-normal.woff2"},
+    {"family": "Roboto Flex", "style": "normal", "weight": 400, "range": "100 1000", "file": "roboto-flex/variable-normal.ttf", "variations": ["Roboto Flex@wdth=25+wght=1000", "Roboto Flex@wdth=151+wght=300", "Roboto Flex@#Italic+wdth=112", "Roboto Flex@GRAD=150+wdth=50"], "sha256": "e7c5354328e73cbc802f24b0ebf9461120448ee612e0928c279c2a5c1dbc257b"}
+  ]
+}

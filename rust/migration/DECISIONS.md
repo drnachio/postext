@@ -15155,3 +15155,29 @@ Both public workbooks now match the reference, including the source map.
 Replaying all 630 chapters changes only those two verdicts. A separate
 test covers a bold entry, two identical words and a normalised spelling
 in reading and editing mode.
+
+## 553. Keep the 1.x chapter results and check its exceptional lines independently
+
+Status: accepted (2026-12-31), #2451, #2835 and #2836.
+
+Compare published chapters with the rules of decision 433. Record the
+original run even where the comparison missed a face. Supply identical
+inputs and the pinned additional faces to both engines in a separate
+directory for those five chapters. Check each chapter key and its input,
+and recheck the supplementary font files before using the second result.
+
+Keep shaping a Korean paragraph with its explicit language, whatever
+edition requested it. In Noto Serif KR, the width of each quoted syllable
+of the published example is 1.5 CSS px greater in Korean than in English
+or Spanish. Keep the ellipsis together with the text that follows it in
+a plain run. The kerning pair can either increase or decrease the advance.
+The [independent measurements](REVIEW.md#repeat-the-check) reproduce both
+old errors and both corrected advances with HarfBuzz.
+
+Check the raw line strings and page assignments as well as the existing
+tree verdict. Name the discarded empty running heads, two orders of
+decorative text in a painting list, unpainted title space and corrected
+Thai breaks. Pin the pair of literal sequences per affected page. Keep
+the original 1.x trees and comparison thresholds unchanged. The review
+of published chapters has its own scope. The tests for whole books,
+edited documents, glyph positions and exported files remain separate.
