@@ -266,6 +266,28 @@ that document to 1.x.
 
 ## Where it stands
 
+### Index links and inline fonts on 31 December 2026
+
+The corrected guide uses a symbol font for its three difficulty marks.
+A fresh checkout recording of all twelve translations (input
+`32618d128f1d94a3`) exercises that setting. Keep it separate from the
+3,765-build comparison below. A family selected explicitly for inline
+code or a chip owns that run. The body still has its symbol fallback.
+In the same record, the printed page number in an index could be right
+while its link went to the following page. A caption shared its source
+block with the calling paragraph. In Spanish, the entry “CSS y
+maquetación editorial” printed 7 and opened 8.
+
+The [font](../DECISIONS.md#519-keep-the-explicit-font-of-a-code-run-or-chip-in-the-page-exchange)
+and [destination](../DECISIONS.md#521-keep-a-paragraphs-index-marks-off-its-floating-illustrations)
+changes brought all 287 affected links and their marks back to the
+recorded pages. A separate figure link still goes to its illustration.
+Of 1,048 builds, 356 matched, 585 had only listed differences and 107
+still differed. Against the same input before those changes, 172 builds
+regained an exact match and 543 regained a match apart from listed
+fields. No build lost either status. Neither recording nor exception
+list changed during this comparison.
+
 ### Following a generated list across a page-wide heading on 31 December 2026
 
 [Decision 517](../DECISIONS.md#517-look-through-a-run-boundary-when-a-generated-list-separates-titles)
