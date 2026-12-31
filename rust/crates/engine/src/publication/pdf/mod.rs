@@ -19,6 +19,8 @@ mod path;
 mod pictures;
 #[cfg(feature = "raster")]
 mod placed;
+#[cfg(feature = "raster")]
+mod predictor;
 mod settings;
 mod shading;
 mod tags;

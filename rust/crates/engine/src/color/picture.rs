@@ -100,23 +100,28 @@ impl PictureInks {
             cmyk: HashMap::new(),
         }
     }
-    /// Four inks for each RGBA pixel. The alpha is not used.
-    pub fn separate(
-        &mut self,
-        rgba: &[u8],
-        source: Option<&IccProfile>,
-        cancel: &CancellationToken,
-    ) -> Result<Vec<u8>> {
+    /// Replace straight RGBA with the four press inks. The caller has
+    /// already saved the alpha channel or flattened the picture.
+    pub fn separate(&mut self, rgba: &mut [u8], source: Option<&IccProfile>, cancel: &CancellationToken) -> Result<()> {
         let lut = match self.rgb.entry(id(source)) {
             std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
             std::collections::hash_map::Entry::Vacant(e) => {
                 e.insert(SeparationLut::through(&self.tones, source, 33, cancel)?)
             }
         };
-        let mut out = vec![0; rgba.len()];
-        let mut alpha = vec![0; rgba.len() / 4];
-        lut.apply(rgba, &mut out, Some(&mut alpha))?;
-        Ok(out)
+        // The LUT reads a separate input slice. Reuse a small tile and
+        // discard its alpha instead of allocating two full image planes.
+        const TILE: usize = 32 * 1024;
+        let size = rgba.len().min(TILE);
+        let mut out = vec![0; size];
+        let mut alpha = vec![0; size / 4];
+        for chunk in rgba.chunks_mut(TILE) {
+            cancel.check()?;
+            let samples = &mut out[..chunk.len()];
+            lut.apply(chunk, samples, Some(&mut alpha[..chunk.len() / 4]))?;
+            chunk.copy_from_slice(samples);
+        }
+        Ok(())
     }
     /// What each value of a gray picture is on the black plate, 255 for
     /// paper.
@@ -261,7 +266,8 @@ mod tests {
     fn pictures_get_the_ink_of_the_reference() {
         let press = OutputTransform::new(load("fogra39"), TransformOptions::default()).unwrap();
         let mut inks = PictureInks::new(&press);
-        let cmyk = inks.separate(&PIXELS, None, &CancellationToken::new()).unwrap();
+        let mut cmyk = PIXELS;
+        inks.separate(&mut cmyk, None, &CancellationToken::new()).unwrap();
         near(&cmyk, &[1, 244, 227, 40, 0, 0, 0, 0, 128, 104, 103, 45, 244, 196, 0, 32]);
         for (gain, expected) in [
             (GrayGain::Keep, [0, 32, 64, 128, 200, 255]),

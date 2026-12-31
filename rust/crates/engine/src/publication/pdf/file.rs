@@ -2,6 +2,7 @@
 //! separately. Callers may refer to a page or a font before writing it.
 use crate::{Error, Result, parallel};
 use postext_compress::ZlibEncoder;
+use std::borrow::Cow;
 use std::fmt::{self, Write};
 use uuid::Uuid;
 
@@ -18,11 +19,21 @@ const WINDOW: usize = 16 << 20;
 /// Bytes under which threads cost more than they give.
 const ENOUGH: usize = 256 << 10;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Packing {
+    Plain,
+    Smaller,
+    // Predicted image samples must always carry a Flate filter.
+    #[cfg(feature = "raster")]
+    Runs,
+}
+
 /// A stream that several workers will compress.
 struct Waiting {
     id: Ref,
     fields: String,
     data: Vec<u8>,
+    packing: Packing,
     /// How many of the later objects come before it.
     after: usize,
 }
@@ -105,13 +116,25 @@ impl File {
     }
     /// The same for an object that something has referred to.
     pub fn fill(&mut self, id: Ref, fields: &str, data: &[u8], compress: bool) -> Result<()> {
-        let compress = compress && data.len() > 64;
-        if self.workers > 1 && (compress || !self.waiting.is_empty()) {
-            return self.wait(id, fields, data, compress);
+        let packing = if compress && data.len() > 64 { Packing::Smaller } else { Packing::Plain };
+        self.stream_data(id, fields, Cow::Borrowed(data), packing)
+    }
+
+    /// Take ownership of the filtered rows so parallel writers need no copy.
+    #[cfg(feature = "raster")]
+    pub fn predicted(&mut self, fields: &str, data: Vec<u8>) -> Result<Ref> {
+        let id = self.reserve();
+        self.stream_data(id, fields, Cow::Owned(data), Packing::Runs)?;
+        Ok(id)
+    }
+
+    fn stream_data(&mut self, id: Ref, fields: &str, data: Cow<'_, [u8]>, packing: Packing) -> Result<()> {
+        if self.workers > 1 && (packing != Packing::Plain || !self.waiting.is_empty()) {
+            return self.wait(id, fields, data, packing);
         }
         // The borrowed encoded bytes stay live while writing the object header.
         let mut encoder = std::mem::take(&mut self.encoder);
-        let (filter, bytes) = if compress { encode(&mut encoder, data) } else { ("", data) };
+        let (filter, bytes) = encode(&mut encoder, &data, packing);
         self.stored(id, fields, filter, bytes)?;
         self.encoder = encoder;
         Ok(())
@@ -122,16 +145,23 @@ impl File {
         self.push(bytes)?;
         self.push(b"\nendstream\nendobj\n")
     }
-    fn wait(&mut self, id: Ref, fields: &str, data: &[u8], compress: bool) -> Result<()> {
-        if compress {
-            self.waiting.push(Waiting { id, fields: fields.into(), data: data.into(), after: self.later.len() });
+    fn wait(&mut self, id: Ref, fields: &str, data: Cow<'_, [u8]>, packing: Packing) -> Result<()> {
+        let size = data.len();
+        if packing != Packing::Plain {
+            self.waiting.push(Waiting {
+                id,
+                fields: fields.into(),
+                data: data.into_owned(),
+                packing,
+                after: self.later.len(),
+            });
         } else {
             let mut body = format!("<< {fields} /Length {} >>\nstream\n", data.len()).into_bytes();
-            body.extend_from_slice(data);
+            body.extend_from_slice(&data);
             body.extend_from_slice(b"\nendstream");
             self.later.push((id, body));
         }
-        self.weight += data.len();
+        self.weight += size;
         if self.weight >= WINDOW {
             self.settle()?;
         }
@@ -143,7 +173,7 @@ impl File {
         let (waiting, later) = (std::mem::take(&mut self.waiting), std::mem::take(&mut self.later));
         let workers = if std::mem::take(&mut self.weight) < ENOUGH { 1 } else { self.workers };
         let packed = parallel::map(&waiting, workers, ZlibEncoder::default, |encoder, w| {
-            let (filter, bytes) = encode(encoder, &w.data);
+            let (filter, bytes) = encode(encoder, &w.data, w.packing);
             (!filter.is_empty()).then(|| bytes.to_vec())
         });
         let mut later = later.into_iter();
@@ -188,10 +218,17 @@ impl File {
 
 const FLATE: &str = " /Filter /FlateDecode";
 
-/// The shorter form of a stream and its filter.
-fn encode<'a>(encoder: &'a mut ZlibEncoder, data: &'a [u8]) -> (&'static str, &'a [u8]) {
-    let packed = encoder.compress(data, 6);
-    if packed.len() < data.len() { (FLATE, packed) } else { ("", data) }
+/// The stream bytes and the filter needed to decode them.
+fn encode<'a>(encoder: &'a mut ZlibEncoder, data: &'a [u8], packing: Packing) -> (&'static str, &'a [u8]) {
+    match packing {
+        Packing::Plain => ("", data),
+        Packing::Smaller => {
+            let packed = encoder.compress(data, 6);
+            if packed.len() < data.len() { (FLATE, packed) } else { ("", data) }
+        }
+        #[cfg(feature = "raster")]
+        Packing::Runs => (FLATE, encoder.compress_runs(data)),
+    }
 }
 
 pub(super) use super::super::xml::Number as Num;

@@ -110,18 +110,7 @@ fn predicted(source: &Source<'_>, data: Vec<u8>, settings: &Object) -> Option<Ve
                 1 => left,
                 2 => up,
                 3 => ((u16::from(left) + u16::from(up)) / 2) as u8,
-                4 => {
-                    let [a, b, c] = [left, up, corner].map(i32::from);
-                    let p = a + b - c;
-                    let [da, db, dc] = [a, b, c].map(|v| (p - v).abs());
-                    if da <= db && da <= dc {
-                        left
-                    } else if db <= dc {
-                        up
-                    } else {
-                        corner
-                    }
-                }
+                4 => super::super::predictor::paeth(left, up, corner),
                 _ => 0,
             };
             line[i] = line[i].wrapping_add(guess);

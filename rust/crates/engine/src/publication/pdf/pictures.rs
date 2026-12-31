@@ -202,8 +202,9 @@ impl Output<'_> {
                 return self.samples(size, &space, &three(&rgba), alpha);
             }
             let cancel = self.cancel;
-            let data = self.picture_inks().separate(&rgba, source, cancel)?;
-            return self.samples(size, "/DeviceCMYK", &data, alpha);
+            self.picture_inks().separate(&mut rgba, source, cancel)?;
+            let fields = self.sample_fields(size, "/DeviceCMYK", alpha)?;
+            return super::predictor::write(&mut self.file, &fields, rgba, size.0, cancel);
         }
         let pixels = rgba.as_chunks::<4>().0;
         if self.target.space == ColorSpace::Grayscale {
@@ -234,7 +235,12 @@ impl Output<'_> {
         }
         Ok(None)
     }
-    fn samples(&mut self, (w, h): Size, space: &str, data: &[u8], alpha: Option<Vec<u8>>) -> Result<Ref> {
+    fn samples(&mut self, size: Size, space: &str, data: &[u8], alpha: Option<Vec<u8>>) -> Result<Ref> {
+        let fields = self.sample_fields(size, space, alpha)?;
+        self.file.stream(&fields, data, true)
+    }
+
+    fn sample_fields(&mut self, (w, h): Size, space: &str, alpha: Option<Vec<u8>>) -> Result<String> {
         self.cancel.check()?;
         let fields = format!("/Type /XObject /Subtype /Image /Width {w} /Height {h} /BitsPerComponent 8");
         let mask = match alpha {
@@ -244,7 +250,7 @@ impl Output<'_> {
             }
             None => String::new(),
         };
-        self.file.stream(&format!("{fields} /ColorSpace {space}{mask}"), data, true)
+        Ok(format!("{fields} /ColorSpace {space}{mask}"))
     }
 }
 

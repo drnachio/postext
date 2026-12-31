@@ -4,6 +4,9 @@ use crate::tables::{
     CLEN_ORDER, DIST_BASE, DIST_EXTRA, FIXED_DIST_LENGTHS, LEN_BASE, LEN_EXTRA, fixed_lit_lengths, reverse_bits,
 };
 
+mod runs;
+pub(crate) use runs::append_runs;
+
 const W_SIZE: usize = 32_768;
 const W_MASK: usize = W_SIZE - 1;
 const HASH_BITS: usize = 15;

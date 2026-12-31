@@ -47,6 +47,37 @@ fn whole(bytes: &[u8]) -> Option<Vec<u8>> {
 }
 
 #[test]
+fn separated_inks_survive_the_writer_and_the_placed_pdf_reader() {
+    let n = 512u32;
+    let original = (0..n * n)
+        .flat_map(|i| {
+            let x = i % n;
+            let y = i / n;
+            let noise = i.wrapping_mul(2654435761) >> 29;
+            [(x / 4 + y / 8 + noise) as u8, (y / 3 + noise) as u8, (x / 5 + noise) as u8, 0]
+        })
+        .collect::<Vec<_>>();
+    let build = |workers| {
+        let mut file = File::new("1.7", 8 << 20, vec![]).unwrap().with_workers(workers);
+        let root = file.add(CATALOG).unwrap();
+        for object in [PAGES, PAGE, CONTENT] {
+            file.add(object).unwrap();
+        }
+        let fields =
+            "/Type /XObject /Subtype /Image /ColorSpace /DeviceCMYK /Width 512 /Height 512 /BitsPerComponent 8";
+        crate::publication::pdf::predictor::write(&mut file, fields, original.clone(), n, &CancellationToken::new())
+            .unwrap();
+        file.finish(root, None).unwrap()
+    };
+    let pdf = build(1);
+    assert!(pdf == build(3));
+    let (source, _) = Source::open(&pdf).unwrap();
+    let Object::Stream(image) = source.get(5) else { panic!("missing image") };
+    assert!(image.dict.contains_key(&b"DecodeParms"[..]));
+    assert!(filters::bytes(&source, &image).unwrap() == original);
+}
+
+#[test]
 fn a_page_inherits_and_its_boxes_are_put_in_order() {
     let bytes = plain();
     let (source, leaf) = Source::open(&bytes).unwrap();

@@ -1,6 +1,6 @@
 // Compare a complete print project with the chapters the Sandbox asks for.
 //   node print.mjs [--live] [--installed DIR] [--save DIR] [--inspect DIR] [EDITION ...]
-//   node --expose-gc print.mjs --measure (eager|deferred|file) EDITION
+//   node --expose-gc print.mjs --measure (eager|deferred|file) [--fogra39] EDITION
 // Use one process per measurement so the high-water mark includes no
 // previous book. Time from submitted source to usable PDF. Do not warm
 // layout or materialize the deferred tree before reading the result.
@@ -18,7 +18,7 @@ import { root, work, writeModules } from './modules.mjs';
 import { recordedFace, verifyRecording } from './replay.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  live: { type: 'boolean' }, measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
+  fogra39: { type: 'boolean' }, live: { type: 'boolean' }, measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
 } });
 writeModules();
 const { open, editions } = await import('./books.mjs');
@@ -29,7 +29,7 @@ const mode = values.measure;
 if (mode !== undefined) {
   assert.ok(['eager', 'deferred', 'file'].includes(mode), 'use --measure eager, deferred or file');
   assert.equal(names.length, 1, 'measure one edition per process');
-  assert.ok(!values.live && !values.inspect && !values.strict && !values.save, 'measure separately from book comparisons');
+  assert.ok(!values.live && !values.inspect && !values.strict, 'measure separately from book comparisons');
 }
 await verifyRecording(work, names);
 const pkg = values.installed ? resolve(values.installed) : join(root, 'packages/postext');
@@ -75,7 +75,13 @@ for (const name of names) {
     await handle.registerFonts(recorded.faces.map(({ file, before, ...f }) => ({ ...f, buffer: recordedFace(work, file) })));
     const parts = recorded.builds.filter(b => b.rounds.includes('pdf') && b.chapter !== null).sort((a,b) => a.chapter-b.chapter);
     assert.deepEqual(parts.map(b => b.chapter), recorded.chapters.map((_, i) => i), 'expected a print build of every chapter');
-    const config = recorded.configs[parts[0].config];
+    const original = recorded.configs[parts[0].config];
+    const config = values.fogra39
+      ? { ...original, print: { ...original.print, standard: 'pdfx4', outputProfile: 'fogra39' } }
+      : original;
+    const outputProfile = values.fogra39
+      ? new Uint8Array(readFileSync(join(root, 'apps/web/public/icc/fogra39.icc')))
+      : undefined;
     const resources = recorded.resources[parts[0].resources];
     const book = await open(name);
     const resourceBytes = new Map(book.blobs.map(({ fileId, bytes }) => [fileId, new Uint8Array(bytes)]));
@@ -89,7 +95,7 @@ for (const name of names) {
       const initialKiB = process.memoryUsage.rss() / 1024;
       const start = performance.now();
       const result = await handle.printPdf({
-        source, config, resourceBytes, document: mode === 'deferred' ? mode : mode === 'eager',
+        source, config, resourceBytes, outputProfile, document: mode === 'deferred' ? mode : mode === 'eager',
       });
       const ms = performance.now() - start;
       const finalKiB = process.memoryUsage.rss() / 1024;
@@ -99,6 +105,10 @@ for (const name of names) {
       console.log(JSON.stringify({ name, mode, pages: result.pages, bytes: result.bytes.length, ms,
         initialKiB, finalKiB, peakKiB: process.resourceUsage().maxRSS,
         sha256: createHash('sha256').update(result.bytes).digest('hex') }));
+      if (values.save) {
+        mkdirSync(values.save, { recursive: true });
+        writeFileSync(join(values.save, name + '.pdf'), result.bytes);
+      }
       continue;
     }
     const chain = [], reference = [];
@@ -124,7 +134,7 @@ for (const name of names) {
         collect(doc);
       }
     }
-    const result = await handle.printPdf({ source, config, resourceBytes, document: true });
+    const result = await handle.printPdf({ source, config, resourceBytes, outputProfile, document: true });
     const pages = signatures(result.document);
     assert.equal(result.pages, pages.length);
     assert.equal(Buffer.from(result.bytes.subarray(0, 5)).toString(), '%PDF-');

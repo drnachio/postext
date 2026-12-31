@@ -103,6 +103,22 @@ impl ZlibEncoder {
     /// Level zero stores the input. Levels 1 through 9 compress it.
     /// The slice borrows the encoder until the next mutable operation.
     pub fn compress(&mut self, input: &[u8], level: u8) -> &[u8] {
+        self.encode(input, level, deflate::append)
+    }
+
+    /// Encode a zlib stream using only distance-one matches. Useful after
+    /// differencing image rows, where identical bytes repeat but longer
+    /// patterns are uncommon. The ordinary decoder reads either format.
+    pub fn compress_runs(&mut self, input: &[u8]) -> &[u8] {
+        self.encode(input, 1, deflate::append_runs)
+    }
+
+    fn encode(
+        &mut self,
+        input: &[u8],
+        level: u8,
+        append: fn(&[u8], u8, &mut deflate::Workspace, &mut Vec<u8>),
+    ) -> &[u8] {
         let cmf: u8 = 0x78; // DEFLATE, 32 KB window
         let flevel: u8 = match level {
             0..=1 => 0,
@@ -118,7 +134,7 @@ impl ZlibEncoder {
         out.clear();
         out.reserve(2 + deflate::capacity(input.len(), level) + 4);
         out.extend_from_slice(&[cmf, flg]);
-        deflate::append(input, level, &mut self.buffers, out);
+        append(input, level, &mut self.buffers, out);
         out.extend_from_slice(&adler32(input).to_be_bytes());
         out
     }

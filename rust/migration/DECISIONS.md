@@ -14614,3 +14614,27 @@ the plan. A nonzero start supplied by the caller counts only once.
 
 Keep the old recordings intact. Compare the frozen requests separately
 from a chain that uses the new planner and the actual chapter results.
+
+## 527. Test a lossless predictor before writing separated photographs
+
+Status: accepted (2026-12-31), #2448.
+
+Converting an RGB photograph to press inks precludes carrying its JPEG
+stream into a PDF unchanged. Keep all four eight-bit samples at the
+original resolution. Never use a second JPEG encoding to save space.
+
+For large separated images, compare representative rows with the usual
+Flate stream and with PNG Paeth filtering followed by a distance-one
+DEFLATE encoder. A predictor makes runs of equal bytes common, but a
+long search for matching strings is expensive and can be unproductive.
+Use the alternative only when the sample shows a clear saving. Retain
+normal compression for small images and repetitive graphics. The
+sample estimates size, so it cannot guarantee the smaller result on
+every image. Neither the pixels nor the decision can depend on worker
+count. The decode parameters and Flate filter must always travel with
+the filtered bytes, even if a particular stream expands.
+
+Compare decoded picture samples, masks, embedded profile, page geometry
+and renderings with the previous writer. Check the same book through
+the installed worker and use independent PDF readers. Measure time,
+memory and file size separately from package size.

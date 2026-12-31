@@ -172,6 +172,26 @@ FOGRA39 file. Selecting an ordinary PDF again reproduced the initial PDF
 byte for byte. This checks embedding and the return to RGB. It is not a
 certification of PDF/X compliance.
 
+After the change to lossless image compression (decision 527), the
+installed worker wrote 93,817,558 bytes. Fourteen images use the
+predictor. MuPDF gave the same 267,561,600 decoded CMYK bytes as before
+and both MuPDF and Poppler gave identical renderings on every page at
+72 dpi. The comparison also checks every non-image object, including
+the supplied ICC profile, soft masks, text and navigation.
+
+To repeat, use `--installed PATH` for each build, pointing at the
+unpacked `postext` directory with its dependencies. The reference build
+is `9746ca541c` or `6add188d54`. Use the same checkout of this script
+for both runs. The last step takes PyMuPDF and Poppler's `pdftoppm`.
+
+```sh
+for version in before after; do
+  node --expose-gc rust/migration/sandbox/print.mjs --measure file \
+    --fogra39 --installed "$version/package" --save "$version/output" senales.es
+done
+python3 rust/migration/sandbox/press.py before/output/senales.es.pdf after/output/senales.es.pdf
+```
+
 A print job uses a separate native session with the worker's registered
 fonts. It reads a project or a chapter with its continuation. The same
 revision supplies its diagnostics, optional pages and PDF. For PDF/A-3
