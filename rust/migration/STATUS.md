@@ -46,7 +46,12 @@ composes and exports a chapter or a source project in Rust. The Sandbox
 uses it for the PDF tab, the Books panel and the PDF inside a PMC package.
 The preflight panel and PDF inspection still use TypeScript. The cover
 sheet and `postext-pdf` for already composed or edited page trees still
-use the TypeScript writer.
+use the TypeScript writer. On 31 December the packaged worker at
+`64057124a8` agreed on all 10,380 pages of the 67 Sandbox editions when
+printing the project and when following the current chapter planner.
+The comparison covers text, line boxes, widths and page links. Six
+editions reported missing glyphs. The separate comparison against the
+1.x requests retains the old chapter inputs.
 
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
