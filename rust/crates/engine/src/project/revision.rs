@@ -86,6 +86,8 @@ impl Document {
         let mut resource = Resource { spec, codes: None };
         resource.spec["id"] = id.into();
         project.resources = vec![resource].into();
+        #[cfg(feature = "raster")]
+        project.svg_text_files.take();
         Self::assemble(project, vec![Chapter::new("chapters/picture.md", "", text)])
     }
 

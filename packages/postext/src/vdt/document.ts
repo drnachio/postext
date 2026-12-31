@@ -175,6 +175,9 @@ export interface ResolvedConfig {
 }
 
 export interface VDTDocument {
+  /** Registered families whose automatic optical size follows CSS pixels.
+   *  Present on native layouts where the page DPI differs from 96. */
+  opticalFonts?: string[];
   /** Locale of the served edition, which may differ from the request.
    *  Optional for standalone content and older interchange documents.
    *  Publication metadata can use it without changing text measurement. */

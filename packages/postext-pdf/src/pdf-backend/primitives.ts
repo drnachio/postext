@@ -1,6 +1,6 @@
 import { type PDFPage, setCharacterSpacing, type Color, PDFOperator, pushGraphicsState, setStrokingColor, setLineWidth, setLineCap, LineCapStyle, moveTo, lineTo, stroke, popGraphicsState, type PDFFont } from 'pdf-lib';
 import type { ColorMode } from '../print/colorMode.js';
-import { type CjkRegion, type ScriptContext, scriptContextUntracked, type VDTTextDots, textDots, joinsLetters, type ForcedOrientation } from 'postext';
+import { type CjkRegion, type ScriptContext, scriptContextUntracked, type VDTTextDots, type TextDotsRequest, textDots, joinsLetters, type ForcedOrientation } from 'postext';
 import type { PageTagger } from './structure/tagging.js';
 import type { ResourceImageMap } from './blocks/renderResourceBlock.js';
 import { withShapingScript, shapingLanguage } from '../shapingLanguage.js';
@@ -24,6 +24,8 @@ export { pushTextObject, withActualText, beginActualTextSpan, cjkLineText, readT
 export type { LineTextState } from './primitives/actualText.js';
 
 export interface PageCtx {
+  /** The dotted outlines follow the optical sizes of the embedded instances. */
+  optical?: TextDotsRequest['optical'];
   page: PDFPage;
   /** Collects form fields (#1445); absent when fields are painted as text
    *  (a print standard) or the document has none. */
@@ -173,6 +175,7 @@ export function drawTextDotsPx(
   if (ctx.vertical) return false;
   const found = textDots({
     text,
+    optical: ctx.optical,
     font: fontString,
     spacingPx: dots.spacingPx,
     letterSpacingPx: joinsLetters(text) ? 0 : ctx.trackingPx ?? 0,

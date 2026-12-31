@@ -1,5 +1,6 @@
 import type { VDTTextDots } from '../vdt.js';
 import { textDots } from '../paint/textDots.js';
+import { opticalPage } from '../paint/optical.js';
 import { counterFlipBox } from './mirrorFrame.js';
 import { languageOf, letterSpacingOf, restoreContext, saveContext } from './contextState.js';
 
@@ -13,7 +14,7 @@ import { languageOf, letterSpacingOf, restoreContext, saveContext } from './cont
  */
 export function fillTextDots(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, dots: VDTTextDots): boolean {
   const rtl = 'direction' in ctx && ctx.direction === 'rtl';
-  const found = textDots({ text, font: ctx.font, spacingPx: dots.spacingPx, letterSpacingPx: letterSpacingOf(ctx), rtl, lang: languageOf(ctx) });
+  const found = textDots({ text, optical: opticalPage(ctx), font: ctx.font, spacingPx: dots.spacingPx, letterSpacingPx: letterSpacingOf(ctx), rtl, lang: languageOf(ctx) });
   if (!found) return false;
   const { points, width } = found;
   const align = ctx.textAlign;

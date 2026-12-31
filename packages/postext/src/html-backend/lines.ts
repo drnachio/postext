@@ -1,6 +1,7 @@
 // A horizontal line and what sits on it besides text: leaders, swatches,
 // inline icons, chips, task boxes, bullets and drop caps
 // (#1276: split out of html-backend.ts).
+import { htmlFont } from './optical.js';
 import { type VDTLineSegment, type VDTBlock, leaderRuleGeometry, type VDTSwatch, type VDTInlineIcon, type VDTChip, type VDTChipRun, type VDTLine, type VDTDropCap } from '../vdt.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { arabicMarkNeeded } from '../writing/bidi.js';
@@ -32,7 +33,7 @@ export function leaderHtml(seg: VDTLineSegment, x: number, baselineOffset: numbe
       + `width:${seg.width.toFixed(3)}px;height:${thickness.toFixed(3)}px;background:${color};${noSelect}"></span>`;
   }
   const font = quoteFontString(pickSegmentFont(seg, block));
-  const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};` : '';
+  const fontDecl = font !== quoteFontString(block.fontString) ? `${htmlFont(font)}` : '';
   const colorDecl = color !== block.color ? `color:${color};` : '';
   // The dots are measured and painted on the canvas left to right, as a
   // text of their own. In the box of a right-to-left block the browser
@@ -107,7 +108,7 @@ function renderInlineIconHtml(icon: VDTInlineIcon, x: number, baselineOffset: nu
   const pos = `position:absolute;left:${n(box.x)}px;top:${n(box.y)}px;width:${n(box.width)}px;height:${n(box.height)}px;`;
   const color = icon.color ?? ink;
   if (icon.kind === 'glyph' && icon.glyph && icon.fontString) {
-    return `<svg ${name} style="${pos}overflow:visible;" width="${n(box.width)}" height="${n(box.height)}"><text x="0" y="${n(box.height)}" fill="${esc(color)}" style="font:${esc(quoteFontString(icon.fontString))};">${esc(icon.glyph)}</text></svg>`;
+    return `<svg ${name} style="${pos}overflow:visible;" width="${n(box.width)}" height="${n(box.height)}"><text x="0" y="${n(box.height)}" fill="${esc(color)}" style="${htmlFont(esc(quoteFontString(icon.fontString)))}">${esc(icon.glyph)}</text></svg>`;
   }
   if (icon.kind === 'line') {
     const dash = iconLineDash(icon);
@@ -178,7 +179,7 @@ export function renderChip(
     const run = chip.runs[order ? order[k]! : k]!;
     const font = quoteFontString(run.fontString);
     const color = chip.color ?? inkFor(run);
-    const fontDecl = font !== lineFont ? `font:${font};` : '';
+    const fontDecl = font !== lineFont ? `${htmlFont(font)}` : '';
     // Letters to trace (#1017): the dots, the text transparent under them.
     const dots = chip.dotted ? textDotsSvg(run.text, run.fontString, chip.dotted, color, tx, baselineOffset + (run.baselineShift ?? 0), 0, run.rtl === true) : null;
     if (dots) parts.push(dots);
@@ -217,7 +218,7 @@ function renderCalloutBullet(block: VDTBlock): string {
   const shift = block.bulletBaselineY !== undefined ? block.bulletBaselineY - first.baseline : 0;
   const top = first.bbox.y + shift;
   const baseline = first.baseline - first.bbox.y;
-  return `<div class="pt-bullet pt-conum-item" style="position:absolute;left:0;top:${top}px;height:${first.bbox.height}px;font:${font};${baselineLineHeightDecl(first, block.fontString)}white-space:pre;">` +
+  return `<div class="pt-bullet pt-conum-item" style="position:absolute;left:0;top:${top}px;height:${first.bbox.height}px;${htmlFont(font)}${baselineLineHeightDecl(first, block.fontString)}white-space:pre;">` +
     renderChip(chip, block.bulletOffsetX, baseline, font, block.color, () => chip.color ?? block.color) +
     `</div>`;
 }
@@ -299,13 +300,13 @@ export function renderBullet(block: VDTBlock, rootDir: TextDirection = 'ltr'): s
       `left:${x}px;` +
       `top:${markerTop(fontString)}px;` +
       `height:${firstLine.bbox.height}px;` +
-      `font:${onBaseline ? lineFont : font};` +
+      `${htmlFont(onBaseline ? lineFont : font)}` +
       markerLeading(fontString) +
       `color:${color};` +
       `white-space:pre;` +
       (hasCJK(text) ? CJK_TEXT_DECL : '') +
       (onBaseline
-        ? `"><span style="font:${font};${hasCJK(text) ? CJK_FEATURES_DECL : ''}line-height:0;">${markerText(text)}</span></div>`
+        ? `"><span style="${htmlFont(font)}${hasCJK(text) ? CJK_FEATURES_DECL : ''}line-height:0;">${markerText(text)}</span></div>`
         : `">${markerText(text)}</div>`);
   };
   let html = markerDiv('pt-bullet', block.bulletOffsetX, bulletFont, bulletColor, block.bulletText);
@@ -376,7 +377,7 @@ export function renderLine(
     `left:${line.bbox.x}px;` +
     `top:${line.bbox.y}px;` +
     `height:${line.bbox.height}px;` +
-    `font:${font};` +
+    `${htmlFont(font)}` +
     // After `font:`, which resets the line height to `normal`.
     baselineLineHeightDecl(line, block.fontString) +
     `color:${block.color};` +
@@ -404,9 +405,9 @@ export function dropCapHtml(cap: VDTDropCap, line: VDTLine, lineFont: string, tr
   const untracked = tracking !== 0 ? 'letter-spacing:normal;' : '';
   const run = (text: string, font: string, x: number, baselineY: number, width: number, cls: string): string =>
     `<span class="${cls}" style="position:absolute;left:${(x - line.bbox.x - parentX).toFixed(3)}px;top:${(baselineY - line.baseline - parentY).toFixed(3)}px;` +
-    `width:${width.toFixed(3)}px;height:${line.bbox.height}px;font:${lineFont};color:${cap.color};white-space:pre;` + untracked +
+    `width:${width.toFixed(3)}px;height:${line.bbox.height}px;${htmlFont(lineFont)}color:${cap.color};white-space:pre;` + untracked +
     (hasCJK(text) ? CJK_TEXT_DECL : '') +
-    `"><span style="font:${quoteFontString(font)};line-height:0;">${esc(text)}</span></span>`;
+    `"><span style="${htmlFont(quoteFontString(font))}line-height:0;">${esc(text)}</span></span>`;
   const hang = cap.hang ? run(cap.hang.text, cap.hang.fontString, cap.hang.x, cap.hang.baselineY, cap.hang.width, 'pt-dropcap-hang') : '';
   return hang + run(cap.text, cap.fontString, cap.x, cap.baselineY, cap.width, 'pt-dropcap');
 }

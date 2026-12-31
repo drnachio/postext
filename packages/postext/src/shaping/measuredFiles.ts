@@ -32,6 +32,9 @@ export interface MeasuredFace {
   astral?: Map<number, boolean>;
 }
 
+/** Contexts painting at a CSS optical size already account for page DPI. */
+export const opticalContexts = new WeakSet<object>();
+
 export const faces = new Map<string, MeasuredFace[]>();
 let revision = 0;
 

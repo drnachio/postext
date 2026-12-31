@@ -48,6 +48,9 @@
  * mirrored page and is called from here like the context.
  */
 
+import { atOpticalSize, pageMetrics } from './optical.js';
+import { sizedFont } from '../paint/optical.js';
+
 /** A character past Latin-1: a string that holds one is two bytes a
  *  character to the browser. */
 const WIDE_RE = /[^\u0000-ÿ]/;
@@ -79,23 +82,36 @@ export function handedText(ctx: object, text: string): string {
 
 /** `ctx.fillText(text, x, y)`, the text set as a fresh context sets it. */
 export function fillContextText(ctx: Pick<TextContext, 'fillText'>, text: string, x: number, y: number): void {
-  ctx.fillText(handedText(ctx, text), x, y);
+  const value = handedText(ctx, text);
+  const size = sizedFont(ctx);
+  if (!size) return ctx.fillText(value, x, y);
+  atOpticalSize(ctx, size, (c, scale) => c.fillText(value, x / scale, y / scale));
 }
 
 /** `ctx.strokeText(text, x, y)`, as {@link fillContextText}. */
 export function strokeContextText(ctx: Pick<TextContext, 'strokeText'>, text: string, x: number, y: number): void {
-  ctx.strokeText(handedText(ctx, text), x, y);
+  const value = handedText(ctx, text);
+  const size = sizedFont(ctx);
+  if (!size) return ctx.strokeText(value, x, y);
+  atOpticalSize(ctx, size, (c, scale) => {
+    c.lineWidth /= scale;
+    c.strokeText(value, x / scale, y / scale);
+  });
 }
 
 /** `ctx.measureText(text)`: the metrics {@link fillContextText} paints
  *  `text` at, in the context's font, language, spacing and direction. */
 export function measureContextText(ctx: Pick<TextContext, 'measureText'>, text: string): TextMetrics {
-  return ctx.measureText(handedText(ctx, text));
+  const value = handedText(ctx, text);
+  const size = sizedFont(ctx);
+  return size ? atOpticalSize(ctx, size, (c, scale) => pageMetrics(c.measureText(value), scale)) : ctx.measureText(value);
 }
 
 /** The advance {@link fillContextText} paints `text` at, px. */
 export function contextTextWidth(ctx: Pick<TextContext, 'measureText'>, text: string): number {
-  return ctx.measureText(handedText(ctx, text)).width;
+  const value = handedText(ctx, text);
+  const size = sizedFont(ctx);
+  return size ? atOpticalSize(ctx, size, (c, scale) => c.measureText(value).width * scale) : ctx.measureText(value).width;
 }
 
 /** Leave a context at the word spacing a canvas has when it is given its

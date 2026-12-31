@@ -1,6 +1,7 @@
 // Text written as markup: escaping, tracked words in the pieces the canvas
 // paints, a box per word, script marks, runs that change style inside a word
 // and inserted kashidas (#1276: split out of html-backend.ts).
+import { htmlFont } from './optical.js';
 import type { VDTLineSegment } from '../vdt.js';
 import { shapingTagOf } from '../hyphenation/locale.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
@@ -82,7 +83,7 @@ export function wordRunsHtml(seg: VDTLineSegment, font: string, color: string, p
     };
     const own = paint(probe);
     const runColor = run.color ?? own.color;
-    const decl = (own.font !== font ? `font:${own.font};line-height:0;` : '') + (runColor !== color ? `color:${runColor};` : '');
+    const decl = (own.font !== font ? `${htmlFont(own.font)}line-height:0;` : '') + (runColor !== color ? `color:${runColor};` : '');
     return decl ? `<span style="${decl}">${text}</span>` : text;
   }).join('');
 }

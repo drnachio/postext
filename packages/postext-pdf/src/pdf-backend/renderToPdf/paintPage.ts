@@ -54,6 +54,7 @@ function paintPage(
   }
   const links = pdfLinkPaint(doc);
   const ctx: PageCtx = {
+    ...(doc.opticalFonts?.length ? { optical: { dpi: doc.config.page.dpi, opticalFonts: doc.opticalFonts } } : {}),
     page, pageHeightPt, scale, colorSpace, tags: tree?.beginPage(page), ...(onMissingImage ? { onMissingImage } : {}), images: resourceCtx.images,
     frameCjk: { region: doc.config.cjk?.region ?? 'mainland', uprightDigits: doc.config.cjk?.uprightDigits ?? 2 },
     ...(doc.config.math?.color ? { mathColor: doc.config.math.color.hex } : {}),

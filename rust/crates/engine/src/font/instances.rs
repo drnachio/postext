@@ -102,6 +102,15 @@ impl FontLibrary {
         self.sized
     }
 
+    /// Families whose optical size the painter must take from the size in
+    /// CSS pixels. Explicit axis coordinates already select a fixed size.
+    pub(crate) fn optical_families(&self) -> impl Iterator<Item = &str> {
+        self.variable.iter().filter_map(|&id| {
+            let face = self.get(id)?;
+            face.free[1].map(|_| face.descriptor.family.as_ref())
+        })
+    }
+
     /// The table of instances belongs to one list of faces. Each variable face
     /// has a number of its own, which stays when others are added.
     pub(super) fn renew(&mut self) {

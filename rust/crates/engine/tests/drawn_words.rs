@@ -9,10 +9,15 @@ use serde_json::json;
 use std::sync::Arc;
 
 fn view(body: &str) -> Snapshot {
-    let resource = json!({"id": "chart", "typeId": "figure", "kind": "svg", "createdAt": 0, "updatedAt": 0,
-        "altText": "A chart", "svg": {"fileId": "chart.svg", "width": 200, "height": 60}});
+    with_fonts(body, json!({}), json!({"svg": {"fileId": "chart.svg", "width": 200, "height": 60}}))
+}
+
+fn with_fonts(body: &str, config: serde_json::Value, spec: serde_json::Value) -> Snapshot {
+    let mut resource = json!({"id": "chart", "typeId": "figure", "kind": "svg", "createdAt": 0, "updatedAt": 0,
+        "altText": "A chart"});
+    resource.as_object_mut().unwrap().extend(spec.as_object().unwrap().clone());
     let manifest = json!({"name": "Chart", "version": 1, "id": "chart", "configVersion": postext_engine::CONFIG_VERSION,
-        "locale": "en", "markdown": "one.md", "resources": [resource], "config": pages::config(json!({}))});
+        "locale": "en", "markdown": "one.md", "resources": [resource], "config": pages::config(config)});
     let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">{body}</svg>"##);
     let files = [("chart.svg".to_string(), Arc::from(svg.as_bytes()))].into_iter().collect();
     let chapter = Chapter::new("one.md", "", "Words.\n\n![](chart)\n");
@@ -89,4 +94,33 @@ fn only_the_lines_without_a_face_stay_as_text() {
     let start = std::time::Instant::now();
     assert_eq!(drawn(&map).matches("<text").count(), 4000);
     assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}
+
+#[cfg(feature = "raster")]
+#[test]
+fn an_opt_out_keeps_the_words_of_an_svg_figure_as_text() {
+    let words = r#"<text x="10" y="25" font-family="EB Garamond">Words of figure</text>"#;
+    for (book, file, keep) in [(true, true, false), (true, false, true), (false, true, true), (false, false, true)] {
+        for spec in [
+            json!({"svg":{"fileId":"chart.svg","width":200,"height":60,"inlineFonts":file}}),
+            json!({"file":"chart.svg","inlineFonts":file}),
+        ] {
+            let v = with_fonts(words, json!({"diagramStyle":{"inlineFonts":book}}), spec.clone());
+            for format in [Format::Html, Format::HtmlReflowable, Format::Svg, Format::Epub, Format::EpubFixed] {
+                let out = v.export(format).unwrap();
+                let svg = if matches!(format, Format::Epub | Format::EpubFixed) {
+                    let files = postext_compress::unzip(&out.bytes, 16 << 20).unwrap();
+                    let entry = files
+                        .iter()
+                        .find(|f| f.name.ends_with(b".svg") && f.name.starts_with(b"OEBPS/images/"))
+                        .expect("the packaged SVG figure");
+                    String::from_utf8_lossy(&entry.data).into_owned()
+                } else {
+                    drawing(&out)
+                };
+                assert_eq!(svg.contains(words), keep, "{book} {spec} {format:?}");
+                assert_eq!(svg.contains("<path"), !keep, "{book} {spec} {format:?}");
+            }
+        }
+    }
 }

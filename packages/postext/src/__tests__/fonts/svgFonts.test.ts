@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { resolveObjectURL } from 'node:buffer';
 import {
@@ -344,6 +344,28 @@ describe('canvas hosts', () => {
     const raw = await resolveObjectURL(off('chart.svg')!)!.text();
     expect(raw).toBe(svg('<text font-family="IBM Plex Sans" font-weight="700">Q3</text><text font-family="Nope">x</text>'));
     off.revoke();
+  });
+
+  it('adds the measured faces to a worker font set when there is no document (#2763)', async () => {
+    const fonts = new Set<FontFace>();
+    vi.stubGlobal('document', undefined);
+    vi.stubGlobal('fonts', fonts);
+    vi.stubGlobal('FontFace', class {
+      constructor(readonly family: string, _bytes: BufferSource, readonly descriptors: FontFaceDescriptors) {}
+      async load() { return this; }
+    });
+    try {
+      const data = { fonts: bundle().fonts };
+      const loaded = await loadBundleFonts(data, undefined, { measure: 'canvas' });
+      expect(loaded).toHaveLength(data.fonts.length);
+      expect([...fonts]).toEqual(loaded);
+      const explicit = new Set<FontFace>();
+      await loadBundleFonts(data, explicit as unknown as FontFaceSet, { measure: 'canvas' });
+      expect([...explicit].map(f => f.family)).toEqual(data.fonts.map(f => f.family));
+      expect([...fonts]).toEqual(loaded);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('loadBundleFonts registers the faces for SVG pictures without a FontFaceSet', async () => {

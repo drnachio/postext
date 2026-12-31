@@ -1,6 +1,7 @@
 // Lines, markers, bullets and design text of a vertical page, with
 // upright boxes and annotation runs down the line
 // (#1276: split out of html-backend.ts).
+import { htmlFont } from './optical.js';
 import { DEFAULT_CENTRAL_BASELINE, type VDTAnnotationRun, type VDTLine, type VDTBlock, type VDTLineSegment, type VDTDesignTextBlock } from '../vdt.js';
 import { lineTrailingTracking, lineInkExtent } from '../paint/lineInk.js';
 import { shapingTagOf } from '../hyphenation/locale.js';
@@ -158,7 +159,7 @@ function verticalSpanAt(at: number, axis: number, size: number, inner: string, d
  *  which its `<rt>` holds (#428). */
 function verticalAnnotationRuns(runs: readonly VDTAnnotationRun[], x: number, color: string, v: VerticalHtml, axisOf: (fontString: string, shift?: number) => number, hidden = true): string {
   return runs.map((run) => {
-    const decl = `font:${quoteFontString(run.fontString)};color:${run.color ?? color};letter-spacing:0;`;
+    const decl = `${htmlFont(quoteFontString(run.fontString))}color:${run.color ?? color};letter-spacing:0;`;
     return verticalSpanAt(x + run.dx, axisOf(run.fontString, run.dy), extractFontSizePx(run.fontString), verticalTextHtml(run.text, v, run.upright ? 'upright' : undefined, run.fontString), decl, hidden);
   }).join('');
 }
@@ -287,7 +288,7 @@ export function renderVerticalLine(line: VDTLine, block: VDTBlock, v: VerticalHt
     const stretched = seg.inkScale !== undefined;
     // A run in another face of a tracked line asks for its ligatures
     // again after its `font`, which resets them (#703).
-    const decl = (font !== blockFont ? `font:${font};${lineTracking !== 0 ? ligaturesDecl() : ''}` : '')
+    const decl = (font !== blockFont ? `${htmlFont(font)}${lineTracking !== 0 ? ligaturesDecl() : ''}` : '')
       + (color !== block.color ? `color:${color};` : '')
       + (seg.tracking !== undefined ? `letter-spacing:${lineTracking + seg.tracking}px;` : '')
       + (stretched ? `transform:scaleY(${seg.inkScale!.toFixed(4)});transform-origin:0 0;${DASH_FEATURES_DECL}` : '');
@@ -322,7 +323,7 @@ export function renderVerticalLine(line: VDTLine, block: VDTBlock, v: VerticalHt
   const end = lineEndText(line, next);
   if (end) inner.push(verticalSpan(x, spaceAxis, esc(end), LINE_END_DECL));
   const width = Math.max(line.bbox.width, effectiveWidth);
-  const decl = `font:${blockFont};color:${block.color};`
+  const decl = `${htmlFont(blockFont)}color:${block.color};`
     + (block.strikethroughText ? 'text-decoration:line-through;' : '')
     // A tracked line keeps the ligatures of its sideways Latin runs, as
     // they were measured (#703).
@@ -350,7 +351,7 @@ function renderVerticalMarker(cls: string, x: number, block: VDTBlock, v: Vertic
   const baseline = block.bulletBaselineY ?? (block.bulletY ?? line.baseline) + size * 0.3;
   const axis = baseline - lineTop - centralOf(v, fontString) * size;
   const width = size * graphemesOf(text).length;
-  const decl = `font:${quoteFontString(fontString)};color:${color};${hasCJK(text) ? CJK_TEXT_DECL : ''}`;
+  const decl = `${htmlFont(quoteFontString(fontString))}color:${color};${hasCJK(text) ? CJK_TEXT_DECL : ''}`;
   return uprightBox(x, lineTop, width, h, decl, verticalSpan(0, axis, verticalTextHtml(text, v, undefined, fontString)), `class="${cls}" aria-hidden="true"`);
 }
 
@@ -394,7 +395,7 @@ export function verticalDesignLines(block: VDTDesignTextBlock, v: VerticalHtml, 
       // size under the top of a box one line high).
       if (run.chip) {
         sideways.push(
-          `<span style="position:absolute;left:0;top:${(line.baselineY - top - size * 0.8).toFixed(3)}px;font:${font};line-height:1;color:${block.color};">`
+          `<span style="position:absolute;left:0;top:${(line.baselineY - top - size * 0.8).toFixed(3)}px;${htmlFont(font)}line-height:1;color:${block.color};">`
           + renderChip(run.chip, x + (run.inkOffset ?? 0), size * 0.8, font, block.color, () => block.color)
           + '</span>',
         );
@@ -405,7 +406,7 @@ export function verticalDesignLines(block: VDTDesignTextBlock, v: VerticalHtml, 
       // A dash of a 破折号 (`inkScale`, #652): turned with the flow and
       // stretched down the column, as a body segment's is.
       const stretched = run.inkScale !== undefined;
-      const decl = (runFont !== font ? `font:${runFont};${tracked ? ligaturesDecl() : ''}` : '')
+      const decl = (runFont !== font ? `${htmlFont(runFont)}${tracked ? ligaturesDecl() : ''}` : '')
         + (stretched ? `transform:scaleY(${run.inkScale!.toFixed(4)});transform-origin:0 0;${DASH_FEATURES_DECL}` : '');
       // A run whose width is its box (a CJK mark that gave up blank, #637)
       // sets its glyphs `inkOffset` into it.
@@ -413,7 +414,7 @@ export function verticalDesignLines(block: VDTDesignTextBlock, v: VerticalHtml, 
       x += run.width;
     }
     const width = Math.max(line.width, x);
-    const decl = `font:${font};color:${block.color};${hasCJK(line.text) ? cjkTextDecl(tracked) : tracked ? ligaturesDecl() : ''}`
+    const decl = `${htmlFont(font)}color:${block.color};${hasCJK(line.text) ? cjkTextDecl(tracked) : tracked ? ligaturesDecl() : ''}`
       + (line.wordSpacingPx ? `word-spacing:${line.wordSpacingPx.toFixed(3)}px;` : '');
     parts.push(uprightBox(originX + line.xOffset, originY + top, width, h, decl, inner.join(''), '', sideways.join('')));
   }

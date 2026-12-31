@@ -21,7 +21,7 @@ import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 import { syncFontSet } from '../fonts/fontSet.js';
 import { measureFromFiles, noteFacesForMeasure } from './measureFonts.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
-import type { FontFaceSetLike } from '../fonts/faces.js';
+import { defaultFontSet, type FontFaceSetLike } from '../fonts/faces.js';
 
 /** The fields of a bundle the adapters read: an opened `PostextBundle`, or
  *  any object with the same shape. */
@@ -134,8 +134,8 @@ export interface LoadBundleFontsOptions {
   harfbuzzWasm?: HarfBuzzWasmSource;
 }
 
-/** Register the bundle's fonts with the browser (`document.fonts` by
- *  default) so layout measures text with them, and drop what was measured
+/** Register the bundle's fonts with the browser (`document.fonts` or
+ *  a worker's `self.fonts` by default) and drop what was measured
  *  in their families before. Text is measured from these files with
  *  HarfBuzz from then on (#1945; `options.measure: 'canvas'` keeps the
  *  host's canvas), with the feature families of the bundle's
@@ -147,7 +147,7 @@ export interface LoadBundleFontsOptions {
  *  bundle's faces of the fallback, else `options.fallback`'s. */
 export async function loadBundleFonts(
   bundle: Pick<PostextBundle, 'fonts'> & Partial<Pick<PostextBundle, 'config' | 'chapters'>>,
-  fontSet: FontFaceSet | undefined = typeof document !== 'undefined' ? document.fonts : undefined,
+  fontSet: FontFaceSet | undefined = defaultFontSet() as FontFaceSet | undefined,
   options: LoadBundleFontsOptions = {},
 ): Promise<FontFace[]> {
   // SVG pictures embed the same faces (#630): an image cannot see

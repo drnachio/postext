@@ -173,6 +173,14 @@ impl Snapshot {
         out.some("binding", (self.styles().settings["page"]["binding"] == "right").then_some("right"));
         // That of the settings that the first chapter is set with.
         let book = self.styles();
+        // Canvas uses the number in its CSS font size to select opsz.
+        // A worker can hand the page to a painter without the font files.
+        if book.page.dpi != 96. && self.fonts().optical() {
+            let mut families = self.fonts().optical_families().collect::<Vec<_>>();
+            families.sort_unstable();
+            families.dedup();
+            out.set("opticalFonts", families);
+        }
         let own = self.chapter(0).filter(|_| book.settings["chapterStyles"].as_array().is_some_and(|l| !l.is_empty()));
         let start = &book.start;
         let own = own.and_then(|_| names.chapter(0));

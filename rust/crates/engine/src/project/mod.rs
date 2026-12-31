@@ -253,6 +253,8 @@ impl OpenOptions {
             context: None,
             editing: false,
             type_patches: OnceLock::new(),
+            #[cfg(feature = "raster")]
+            svg_text_files: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
             settings: OnceLock::new(),
@@ -364,6 +366,8 @@ struct Project {
     // A view option. Never persisted in the project or its editions.
     editing: bool,
     type_patches: catalog::Patches,
+    #[cfg(feature = "raster")]
+    svg_text_files: OnceLock<Arc<BTreeSet<String>>>,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
     settings: OnceLock<Arc<[crate::config::SettingNotice]>>,
@@ -516,6 +520,8 @@ impl Document {
             context: None,
             editing: false,
             type_patches: OnceLock::new(),
+            #[cfg(feature = "raster")]
+            svg_text_files: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
             settings: OnceLock::new(),
@@ -672,6 +678,25 @@ impl Document {
     /// Resolve a reference by id without reading the media.
     pub fn resource(&self, id: &str) -> Option<&Resource> {
         self.project.resource_map.get(id).map(|&i| &self.project.resources[i])
+    }
+    /// One file can belong to several figures and is written only once
+    /// in an EPUB. An opt-out on any of them keeps its words as text.
+    #[cfg(feature = "raster")]
+    pub(crate) fn outline_svg_words(&self, file: Option<&str>) -> bool {
+        if self.config()["diagramStyle"]["inlineFonts"] == false {
+            return false;
+        }
+        let Some(file) = file else { return true };
+        let keep = self.project.svg_text_files.get_or_init(|| {
+            Arc::new(
+                self.resources()
+                    .iter()
+                    .filter(|r| r.spec()["inlineFonts"] == false || r.spec()["svg"]["inlineFonts"] == false)
+                    .filter_map(|r| r.file().map(str::to_owned))
+                    .collect(),
+            )
+        });
+        !keep.contains(file)
     }
     /// Original file bytes. For edited Markdown use [Chapter::source].
     pub fn file(&self, name: &str) -> Result<Arc<[u8]>> {

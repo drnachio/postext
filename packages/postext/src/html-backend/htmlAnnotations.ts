@@ -13,6 +13,7 @@
  * PDF backends draw.
  */
 
+import { htmlFont } from './optical.js';
 import type { VDTAnnotationRun, VDTKunten, VDTLine, VDTLineMark, VDTLineSegment, VDTRuby, VDTWarichu } from '../vdt.js';
 import { dottedCentres, sesamePath, wavePoints } from '../canvas-backend/annotations.js';
 import { htmlLinkUnderlinePainted } from './linkPaint.js';
@@ -131,7 +132,7 @@ export type FontQuoter = (font: string) => string;
 function runHtml(run: VDTAnnotationRun, x: number, color: string, quote: FontQuoter, hidden = true): string {
   const ink = run.color ?? color;
   return `<span${hidden ? ' aria-hidden="true"' : ''} style="position:absolute;left:${n(x + run.dx)}px;top:${n(run.dy)}px;white-space:pre;">`
-    + `<span style="font:${quote(run.fontString)};line-height:0;color:${ink};">${esc(run.text)}</span></span>`;
+    + `<span style="${htmlFont(quote(run.fontString))}line-height:0;color:${ink};">${esc(run.text)}</span></span>`;
 }
 
 /**

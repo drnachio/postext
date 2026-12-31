@@ -15749,3 +15749,37 @@ sets of opaque grey separations have full K at black, no ink at paper
 and no C, M or Y at any of the three samples. Ordinary PDF and PDF/A-4f
 carry the requested title in one- and two-chapter books and respect
 front matter. All three empty-attachment archives pass veraPDF.
+
+## 574. Paint a variable font at the optical size used in composition (#2763)
+
+Status: accepted (2027-01-01). Extends decisions 414 and 422.
+
+A CSS pixel has a different size from a page pixel at 300 dpi. Giving
+Canvas the layout size of a 40 pt word (166.67 px) selects a different
+instance of Roboto Flex from the one measured at 53.3 CSS px. A change
+of zoom must not select another instance.
+
+- The exchange tree may carry `opticalFonts`, the sorted family names
+  with a free optical axis, when page and CSS resolution differ. This is
+  sufficient to paint in another thread without inspecting font bytes
+  or serializing axes on every glyph. A fixed `opsz` stays fixed.
+- The Canvas adapter uses the CSS size at the precision of the Rust
+  instance key. Its local transform preserves the page position, stroke
+  and letter spacing. The scratch raster for dotted letters releases
+  the page settings after every use. The HTML adapter declares that
+  instance after the CSS font shorthand. Loading a bundle in a worker
+  also registers its faces with the worker's font set.
+- Static SVG figures normally use outlines in HTML and EPUB. Both
+  `diagramStyle.inlineFonts: false` and a figure opt-out keep the text,
+  including the flat declaration of an unpacked preset. A shared file
+  is written only once. If any figure opts out, all uses of that file
+  keep the text. PDF and page images still paint the resolved artwork.
+
+**Verification.** At 300 dpi the ink of `Hamburgefonts` at 40 pt in
+the browser grew from 905 to 983 page pixels, matching the explicit
+optical control. The text advance in HTML is 999.64 px against 999.51
+in layout. Window and worker agree in Canvas at 72, 96, 144 and 300
+dpi, including the switch back to 96. The native PDF and image give
+982 and 981 px of ink respectively at 300 dpi. The 3,765 retained
+Sandbox builds have the same review digest after adding the optional
+field. The 1.x recordings have not been edited.

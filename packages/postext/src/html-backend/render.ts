@@ -20,6 +20,7 @@ import { svgFontInliner } from './images.js';
 import { exerciseBoxesOf, renderPageDetailed } from './page.js';
 import { drawsThrough, throughLayerHtml } from './through.js';
 import { anchoredResourceIds, pageElementId } from './segmentText.js';
+import { beginHtmlOptics } from './optical.js';
 import type { TextDirection } from './styles.js';
 import { esc } from './textRuns.js';
 import type { VerticalHtml } from './vertical.js';
@@ -297,9 +298,11 @@ export function renderToHtmlIndexed(
 ): HtmlRenderIndex {
   const previousLinks = setHtmlLinkPaint(doc.config?.links, options.output ?? 'html');
   const previousMath = setHtmlMathAccess(doc, options.output === 'epub' ? 'epub' : 'html');
+  const finishOptics = beginHtmlOptics(doc);
   try {
     return renderIndexed(doc, options);
   } finally {
+    finishOptics?.();
     restoreHtmlLinkPaint(previousLinks);
     restoreHtmlMathAccess(previousMath);
   }

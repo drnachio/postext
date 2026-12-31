@@ -1,5 +1,6 @@
 // Resource blocks: lines of a resource's caption, tables, figure labels
 // and the block that holds them (#1276: split out of html-backend.ts).
+import { htmlFont } from './optical.js';
 import { type VDTLineSegment, type VDTLine, type ResolvedResourceBlock, tableFrameOutline, tableCellFillRects, type VDTBlock } from '../vdt.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { warichuHtml, rubyHtml, kuntenHtml, lineMarksHtml, lineHighlightsHtml } from './htmlAnnotations.js';
@@ -81,7 +82,7 @@ function renderResourceLine(
       const segTracking = tracking + (seg.tracking ?? 0);
       const font = quoteFontString(pickResourceFont(seg, fonts));
       const segColor = segColorOf(seg);
-      const fontDecl = font !== baseFont ? `font:${font};${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
+      const fontDecl = font !== baseFont ? `${htmlFont(font)}${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
       const colorDecl = segColor !== color ? `color:${segColor};` : '';
       const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
       // Its direction, untracked joining letters and styled runs (#379).
@@ -159,7 +160,7 @@ function renderResourceLine(
     `left:${line.bbox.x}px;` +
     `top:${line.bbox.y}px;` +
     `height:${line.bbox.height}px;` +
-    `font:${baseFont};` +
+    `${htmlFont(baseFont)}` +
     // After `font:`, which resets the line height to `normal`.
     baselineLineHeightDecl(line, fonts.normal) +
     `color:${color};` +

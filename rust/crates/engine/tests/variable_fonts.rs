@@ -135,3 +135,25 @@ fn editable_files_name_the_family_and_the_style() {
 fn styles(text: &str) -> Vec<&str> {
     text.split("FontStyle=\"").skip(1).filter_map(|s| s.split('"').next()).collect()
 }
+
+#[test]
+fn the_canvas_knows_which_families_follow_the_size_in_css_pixels() {
+    let mut engine = Engine::new();
+    engine.register_font("Flex", FLEX).unwrap();
+    let compose = |dpi| {
+        let config = json!({
+            "page":{"dpi":dpi},
+            "fontVariations":[
+                {"name":"Book","family":"Flex","axes":{"opsz":12}},
+                {"name":"Narrow","family":"Flex","axes":{"wdth":75}}
+            ],
+            "bodyText":{"fontFamily":"Flex","fontSize":{"value":40,"unit":"pt"}},
+            "headings":{"fontFamily":"Narrow"}
+        });
+        engine.compose(&Document::markdown("Hamburgefonts\n\n# Hamburgefonts").with_config(config).unwrap()).unwrap()
+    };
+    let v = compose(300);
+    assert_eq!(v.document_tree()["opticalFonts"], json!(["Flex", "Flex@wdth=75"]));
+    assert!(axes(&v).iter().flatten().any(|(tag, size)| tag == "opsz" && (*size - 53.3).abs() < 0.001));
+    assert!(compose(96).document_tree().get("opticalFonts").is_none());
+}

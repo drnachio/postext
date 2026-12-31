@@ -40,7 +40,7 @@
 // browsers set it; a face of a feature family (`featureSettings`) with its
 // features on.
 
-import { faces, changedMeasuredFiles, type Feature, type MeasuredFace } from './measuredFiles.js';
+import { faces, changedMeasuredFiles, opticalContexts, type Feature, type MeasuredFace } from './measuredFiles.js';
 import { canvasFont, pixelSpacing } from '../measure/fontString.js';
 import { cssWeightOrderOf, isGenericFamily } from '../fonts/faces.js';
 import { parseUnicodeRange } from '../svg/fontRegistry.js';
@@ -548,6 +548,7 @@ export function installFontFileMeasure(prototype: object, harfBuzz: HarfBuzz | (
     configurable: true,
     writable: true,
     value(this: object, text: string): TextMetrics {
+      if (opticalContexts.has(this)) return measureText.call(this, text);
       return (measureFromFontFile(stateOf(this), String(text)) as unknown as TextMetrics | undefined) ?? measureText.call(this, text);
     },
   });

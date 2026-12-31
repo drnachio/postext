@@ -15,6 +15,8 @@ impl Document {
         let doc = self.with_config(config)?;
         let mut project = Arc::unwrap_or_clone(doc.project);
         let mut files = Vec::new();
+        #[cfg(feature = "raster")]
+        project.svg_text_files.take();
         for (spec, svg) in pictures {
             let name = spec["svg"]["fileId"].as_str().unwrap_or_default().to_owned();
             files.push((name, Arc::from(svg.into_bytes())));

@@ -22,6 +22,8 @@
  * paint, not layout: the run keeps the width it was measured at.
  */
 
+import { beginOpticalPage, opticalFont, type OpticalPage } from './optical.js';
+import { setLetterSpacing } from '../canvas-backend/contextState.js';
 import type { TextDotsStyle } from '../types.js';
 import { dimensionToPx } from '../units.js';
 import { fillContextText, measureContextText } from '../canvas-backend/contextText.js';
@@ -37,6 +39,8 @@ const MAX_SIDE = 8192;
 const CACHE_SIZE = 2000;
 
 export interface TextDotsRequest {
+  /** Settings of a page with automatic optical faces, if any. */
+  optical?: OpticalPage | undefined;
   text: string;
   /** CSS font shorthand the run is painted in. */
   font: string;
@@ -94,7 +98,7 @@ function setUp(ctx: Raster, req: TextDotsRequest): void {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   if ('direction' in ctx) ctx.direction = req.rtl ? 'rtl' : 'ltr';
-  if ('letterSpacing' in ctx) (ctx as { letterSpacing: string }).letterSpacing = `${req.letterSpacingPx ?? 0}px`;
+  if ('letterSpacing' in ctx) setLetterSpacing(ctx, req.letterSpacingPx ?? 0);
   if ('lang' in ctx && req.lang) (ctx as { lang: string }).lang = req.lang;
 }
 
@@ -104,11 +108,29 @@ function setUp(ctx: Raster, req: TextDotsRequest): void {
  */
 export function textDots(req: TextDotsRequest): TextDots | null {
   if (!(req.spacingPx > 0) || req.text.trim() === '') return { points: new Float32Array(0), width: 0 };
-  const key = `${req.font}\u0000${req.letterSpacingPx ?? 0}\u0000${req.rtl ? 1 : 0}\u0000${req.lang ?? ''}\u0000${req.spacingPx}\u0000${req.text}`;
+  const sized = req.optical && opticalFont(req.font, req.optical);
+  const key = `${sized?.font ?? ''}\u0000${req.font}\u0000${req.letterSpacingPx ?? 0}\u0000${req.rtl ? 1 : 0}\u0000${req.lang ?? ''}\u0000${req.spacingPx}\u0000${req.text}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const probe = scratchCanvas(1, 1);
   if (!probe) return null;
+  // The same scratch context is used across books. Resizing resets
+  // Canvas state, but it does not clear our page's optical settings.
+  const end = req.optical && beginOpticalPage(probe, req.optical.dpi, req.optical.opticalFonts);
+  let out: TextDots | null;
+  try {
+    out = traceText(probe, req);
+  } finally {
+    end?.();
+  }
+  if (out && fontReady(req.font, req.text)) {
+    if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!);
+    cache.set(key, out);
+  }
+  return out;
+}
+
+function traceText(probe: Raster, req: TextDotsRequest): TextDots | null {
   setUp(probe, req);
   const m = measureContextText(probe, req.text);
   const ascent = Math.max(m.actualBoundingBoxAscent || 0, m.fontBoundingBoxAscent || 0);
@@ -143,12 +165,7 @@ export function textDots(req: TextDotsRequest): TextDots | null {
     points[i] = raster[i]! / scale - ox;
     points[i + 1] = raster[i + 1]! / scale - oy;
   }
-  const out: TextDots = { points, width: m.width };
-  if (fontReady(req.font, req.text)) {
-    if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!);
-    cache.set(key, out);
-  }
-  return out;
+  return { points, width: m.width };
 }
 
 /** Forget every run's dots (a face loaded or replaced under a name). */

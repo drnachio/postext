@@ -16,6 +16,7 @@ import { setMissingImageSink, setTintUnflagged } from './renderResourceBlock.js'
 import { restoreLinkPaint, setLinkPaint } from './blockRender/linkPaint.js';
 import { setVerticalPaint } from './verticalText.js';
 import { beginMirroredFlow } from './mirrorFrame.js';
+import { beginOpticalPage } from '../paint/optical.js';
 import { renderComicBalloons, renderComicPage, renderComicPanels } from './comic.js';
 import { renderComicTextFrames, renderComposedDecoration, renderComposedFrames } from './composed.js';
 import { comicHoldsText, comicPaintsUnderText, composedFrameBlockIds, paintsOverFrames } from '../composed/paint.js';
@@ -233,11 +234,13 @@ function paintOn(
   // A varnish puts no colour on the page (#1563): one hook on the context
   // for every painter, only on a document that has one.
   const endFinishes = screenFinishPaints(ctx, doc);
+  const endOptics = beginOpticalPage(ctx, doc.config.page.dpi, doc.opticalFonts);
   try {
     paintContext(ctx, canvas, page, doc, options, cleared);
     const finishes = options?.finishes;
     if (finishes === 'sheen' || finishes === 'map') paintFinishPreview(ctx, canvas, page, doc, finishes, scale, options?.trim === true);
   } finally {
+    endOptics?.();
     endFinishes?.();
     if (direction !== undefined) ctx.direction = direction;
     // Every text of the page set the word spacing that keys its word

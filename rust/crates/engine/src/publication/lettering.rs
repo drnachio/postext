@@ -136,6 +136,7 @@ impl Asset {
         }
         #[cfg(feature = "raster")]
         if self.mime == "image/svg+xml"
+            && view.document().outline_svg_words(self.file.as_deref())
             && let Ok(svg) = std::str::from_utf8(&self.bytes)
             && let Some((brought, wanted)) = read(svg)
             && !(!wanted.is_empty()
@@ -157,9 +158,11 @@ impl Asset {
 #[cfg_attr(not(feature = "raster"), allow(unused_variables))]
 pub(super) fn inside(view: &Snapshot, svg: &str, name: &str) -> String {
     #[cfg(feature = "raster")]
-    let partly = partly(view, svg);
+    let outline = view.document().outline_svg_words(None);
     #[cfg(feature = "raster")]
-    if partly.is_none() {
+    let partly = if outline { partly(view, svg) } else { None };
+    #[cfg(feature = "raster")]
+    if outline && partly.is_none() {
         // The names of the groups are all that is kept of them.
         let named = svg.replace("data-pt-step=\"", "id=\"step-");
         if let Some(bytes) = outlined(view, named.as_bytes(), &named, Some(format!("{name}-")))

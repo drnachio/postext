@@ -40,6 +40,8 @@ impl Document {
         project.bundle_media = true;
         project.content_review.take();
         project.type_patches.take();
+        #[cfg(feature = "raster")]
+        project.svg_text_files.take();
         if self.glossary.get().is_some() {
             self.glossary = Default::default();
         }

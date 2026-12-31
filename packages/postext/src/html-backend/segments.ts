@@ -1,5 +1,6 @@
 // The segments of a horizontal line, word by word or as the CJK composer
 // set them (#1276: split out of html-backend.ts).
+import { htmlFont } from './optical.js';
 import { type VDTDropCap, type VDTLine, type VDTBlock, lineTextAlign, type VDTLineSegment } from '../vdt.js';
 import { lineTrailingTracking, lineInkExtent } from '../paint/lineInk.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
@@ -151,7 +152,7 @@ export function renderSegments(
     const segTracking = tracking + (seg.tracking ?? 0);
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
-    const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
+    const fontDecl = font !== quoteFontString(block.fontString) ? `${htmlFont(font)}${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
     let box = segmentBox(seg, rootDir, rootLang, segTracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
@@ -319,7 +320,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
   const paintText = (seg: VDTLineSegment, at: number, inLink = false): string => {
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
-    const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};` : '';
+    const fontDecl = font !== quoteFontString(block.fontString) ? `${htmlFont(font)}` : '';
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
     // The composer sets left-to-right text: in a right-to-left document

@@ -1,6 +1,7 @@
 // Design slot blocks as markup: design text with its directed runs, cells
 // and dotted letters, rules, paths, boxes and images
 // (#1276: split out of html-backend.ts).
+import { htmlFont, htmlOptics } from './optical.js';
 import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
 import { pathSvgData, markerSvgElement } from '../design/pathBlock.js';
 import { gradientCss, gradientSvgDef } from '../design/gradient.js';
@@ -112,7 +113,7 @@ function directedDesignRunsHtml(line: VDTDesignTextBlock['lines'][number], block
     const pos = `position:absolute;left:${at[i]!.toFixed(3)}px;top:${top};white-space:pre;${words !== undefined ? `width:${run.width.toFixed(3)}px;` : ''}${cjkDecl}${colorDecl}`;
     // A run in another face sits on the baseline of the line's own.
     const inner = runFont !== font
-      ? `<span style="font:${runFont};line-height:0;${cjkDecl ? cjkFeaturesDecl(tracked) : tracked ? ligaturesDecl() : ''}">${text}</span>`
+      ? `<span style="${htmlFont(runFont)}line-height:0;${cjkDecl ? cjkFeaturesDecl(tracked) : tracked ? ligaturesDecl() : ''}">${text}</span>`
       : text;
     return `<span dir="${run.rtl ? 'rtl' : 'ltr'}" style="${pos}">${inner}</span>`;
   }).join('');
@@ -178,7 +179,7 @@ export function textDotsSvg(
   letterSpacingPx: number,
   rtl: boolean,
 ): string | null {
-  const found = textDots({ text, font: fontString, spacingPx: dots.spacingPx, letterSpacingPx: joiningScriptIn(text) ? 0 : letterSpacingPx, rtl });
+  const found = textDots({ optical: htmlOptics(), text, font: fontString, spacingPx: dots.spacingPx, letterSpacingPx: joiningScriptIn(text) ? 0 : letterSpacingPx, rtl });
   if (!found) return null;
   if (found.points.length === 0) return '';
   let d = '';
@@ -313,7 +314,7 @@ export function renderDesignTextBlock(block: VDTDesignTextBlock, options?: HtmlP
           // The `font` shorthand resets `line-height` to `normal`: a run in
           // another face would grow the line box and push the line's
           // baseline down. It keeps the line's own.
-          const fontDecl = runFont !== font ? `font:${runFont};line-height:1;${tracked && !cjkDecl ? ligaturesDecl() : ''}` : '';
+          const fontDecl = runFont !== font ? `${htmlFont(runFont)}line-height:1;${tracked && !cjkDecl ? ligaturesDecl() : ''}` : '';
           // A run whose width is its box comes from the CJK composer,
           // which measured its characters one by one: its cells are set
           // with no kerning between them (see {@link CELLS_DECL}).
@@ -402,7 +403,7 @@ export function renderDesignTextBlock(block: VDTDesignTextBlock, options?: HtmlP
     `position:absolute;` +
     `left:${block.bbox.x}px;top:${block.bbox.y}px;` +
     `width:${block.bbox.width}px;height:${block.bbox.height}px;` +
-    `font:${font};color:${dots !== null ? 'transparent' : block.color};` +
+    `${htmlFont(font)}color:${dots !== null ? 'transparent' : block.color};` +
     clipDecl + trackingDecl + strokeDecl +
     `">${lineParts.join('')}</div>`,
   );
