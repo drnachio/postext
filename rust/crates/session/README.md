@@ -484,6 +484,7 @@ source geometry, including visual reordering.
 | `diagnostic` | Read one finding by zero-based `index`, optionally checking `revision`. Requires `wordDivisions` |
 | `caretAt` | Read a text insertion point at `page`, `x`, `y`, optionally checking `revision`. Requires `caretAt` |
 | `scores` | When `musicScores` is advertised, list the music scores that wait for their notes: `{format, source, width, staffSize, musicFont, textFont, spacing, barNumbers}`, lengths in pixels of the page |
+| `scoreSystem` | When supported, send one Verovio SVG as UTF-8 bytes with `width` in layout pixels, `textFont` and optionally `numbered` (default true) and `items` (default false). Receive `{height, left, svg}` and the requested `items`, or null for an unreadable system. A negative `left` is an overhang. Reads the open book's fonts, or the registered faces before opening a book. Requires no publication module. |
 | `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |

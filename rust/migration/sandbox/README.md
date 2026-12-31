@@ -266,6 +266,60 @@ that document to 1.x.
 
 ## Where it stands
 
+### Fitting score labels on 31 December 2026
+
+[Decision 516](../DECISIONS.md#516-measure-the-words-of-a-score-with-the-documents-own-fonts)
+shares the SDK renderer with the worker and Word adapter. Against the
+fixed 1.x recordings (stamp `6620b87d14c0a3f0`), all 77 comparisons
+of the guide that differed in a score system now agree on those fields.
+47 builds that had outstanding differences now match or differ only in
+the listed fields. The 12 editions and `made-scores.en` account for
+1,057 builds. The installed package produced 359 equal, 581 listed
+and 117 different, all with the expected number of pages.
+
+Three of the differences are new. The 1.x recorder reported
+`italic 100px Times New Roman` as unmeasured for `made-scores.en`.
+Its placeholder width of two half-em digits left the italic bar label
+`11` at 15.303 px on the two HTML chapters and their book. The native
+width includes the kern pair, giving 14.76 px. To check the advances
+on macOS with HarfBuzz and the fonts already present:
+
+```sh
+hb-shape "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf" 11
+hb-shape packages/postext-cli/fonts/EBGaramond-400i.ttf 11
+```
+
+The advances are (872 + 1024) / 2048 and (480 + 480) / 1000 em.
+An independent 1.x control with the Times italic face registered
+before the first build matched all nine comparisons (three equal,
+six listed). The original recordings and `known.json` remain unchanged.
+The comparison with the previous Rust build therefore still flags
+the three differences. The regression test in `protocol/scores.rs`
+also checks the pair without requiring a system font.
+
+### Opening a stored chapter on 31 December 2026
+
+The installed editor reads the language of an exercise while it plans
+the first chapter, before sending a page to the worker. Before
+[8bcda486f5](https://github.com/drnachio/postext/commit/8bcda486f5),
+opening the Spanish guide in a new browser session could fail at that
+point. The package id is known even before its code can answer. Start
+the module alongside the UI translations, keep the existing loading
+screen and mount the document provider only when language queries can
+run. The source checkout still starts without fetching a module. A
+failed download reaches the host error boundary and can be retried.
+
+To exercise this path, use the installed build without an engine flag
+and open `/es/sandbox#preset=postext-guide&lang=es&view=canvas&chapter=12&page=60`
+in a new browser session. The guide opened with 114 pages. The two
+systems of the score, exercise labels and comic were visible on the
+60–61 spread. Both Content and Design were selectable. The PDF preview
+made a 6,467,567-byte file with a PDF 1.7 header and an EOF marker.
+Folio started on 60–61 and advanced to 62–63. The page requested the
+layout module once. The existing PDF tab still uses the TypeScript
+writer. In a separate fresh load the deep link restored page 60 and
+searching for `Levels` in Design found the symbol font under Body text.
+
 ### Closing columns above wide boxes (30 December 2026, #2807)
 
 With the change after `3ab01e5633`, all 67 installed-package edit checks passed.

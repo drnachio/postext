@@ -5,6 +5,13 @@ use crate::{Snapshot, Styles, style::dim, vdt::Object};
 use serde_json::Value;
 use std::{fmt::Write, sync::Arc};
 
+mod flatten;
+mod path;
+mod render;
+mod text;
+mod times;
+pub use render::{DrawnSystem, ScoreRenderer};
+
 /// One system of an engraved score, never cut by the layout.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EngravedSystem {

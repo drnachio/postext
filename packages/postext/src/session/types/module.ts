@@ -125,6 +125,8 @@ export interface Capabilities {
   bundledFallbacks?: boolean;
   /** Inspect a diagram at book scale without changing the open document. */
   diagramPreview?: boolean;
+  /** Fit the paths and type of a Verovio system with the session's faces. */
+  scoreSystem?: boolean;
   /** Return printed exercise style ids in the order selected by layout. */
   printedExerciseStyles?: boolean;
   /** Read family and literal names from the current edition. */

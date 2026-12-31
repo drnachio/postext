@@ -1,5 +1,6 @@
 // Share the optional score renderer between layout and editable Word.
-import { renderScore } from '../music/engine.js';
+import { renderForSession } from '../music/engine.js';
+import type { NativeSession } from './index.js';
 import type { ScoreFormat, ScoreRenderOptions } from '../music/types.js';
 
 /** A score that waits for its notes, as the session describes it. */
@@ -16,9 +17,9 @@ export interface WantedScore {
 
 /** The systems of `score`, or nothing when its notation does not load: it
  *  keeps its blank room. */
-export function engraved(score: WantedScore): object[] {
+export function engraved(session: NativeSession, score: WantedScore): object[] {
   const { format, source, width, staffSize } = score;
-  const render = renderScore(source, format, width, {
+  const render = renderForSession(session, source, format, width, {
     staffSizePx: staffSize, font: score.musicFont, textFont: score.textFont, spacing: score.spacing, barNumbers: score.barNumbers,
     // Each system is a picture of its own: the layout puts them apart.
     systemSpacing: 0,

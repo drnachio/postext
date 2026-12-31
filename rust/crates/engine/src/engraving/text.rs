@@ -1,7 +1,8 @@
 //! Widths of the words of a score: in the face they are set in, and in the
 //! one that Verovio spaces them by.
 use super::times::{ADVANCES, PAIRS};
-use crate::engine::{FontLibrary, ShapeOptions, Typesetter};
+use crate::{FontId, FontLibrary, ShapeOptions, Typesetter};
+use unicode_segmentation::UnicodeSegmentation;
 
 /// Width of a text in Times New Roman, in ems. None with a character that
 /// the table lacks.
@@ -28,11 +29,40 @@ impl<'a> Faces<'a> {
         Self { fonts, typesetter: Typesetter::new(fonts.clone()) }
     }
 
-    fn measured(&mut self, family: &str, text: &str, bold: bool, italic: bool) -> Option<f64> {
-        let id = self.fonts.select(family, if bold { 700 } else { 400 }, italic)?;
+    fn advance(&mut self, id: FontId, text: &str) -> Option<f64> {
         let units = f64::from(self.fonts.get(id)?.metrics().units_per_em);
         let glyphs = self.typesetter.shape(id, text, &ShapeOptions::default()).ok()?;
-        Some(glyphs.iter().map(|g| f64::from(g.x_advance)).sum::<f64>() / units).filter(|w| *w > 0.)
+        Some(glyphs.iter().map(|g| f64::from(g.x_advance)).sum::<f64>() / units)
+    }
+
+    fn measured(&mut self, family: &str, text: &str, bold: bool, italic: bool) -> Option<f64> {
+        let cut = self.fonts.select_cut(family, if bold { 700 } else { 400 }, italic, None);
+        let mut id = *cut.first()?;
+        let mut start = 0;
+        let mut width = 0.;
+        // The last file of a web font can hold only a few ideographs.
+        // Match the base of each cluster, keeping adjacent clusters in
+        // the same shaping run so that kerning and ligatures survive.
+        if cut.len() > 1 {
+            for (at, cluster) in text.grapheme_indices(true) {
+                let base = cluster.chars().next()?;
+                let next = cut.iter().copied().find(|&font| {
+                    let Some(face) = self.fonts.get(font) else { return false };
+                    let ranges = &face.descriptor().ranges;
+                    (ranges.is_empty() || ranges.iter().any(|&(a, b)| (a..=b).contains(&(base as u32))))
+                        && self.typesetter.has_glyph(font, base).unwrap_or(false)
+                })?;
+                if id != next {
+                    if start < at {
+                        width += self.advance(id, &text[start..at])?;
+                    }
+                    id = next;
+                    start = at;
+                }
+            }
+        }
+        width += self.advance(id, &text[start..])?;
+        (width > 0.).then_some(width)
     }
 
     /// Width at a size, half an em for each character without the face.

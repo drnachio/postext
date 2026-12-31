@@ -80,7 +80,7 @@ async function write<T>(options: SemanticDocxOptions, map: boolean): Promise<T> 
         } catch (error) {
           options.onWarning?.({ code: 'musicUnavailable', message: String(error) });
         }
-        const scores = pending.flatMap(engraved);
+        const scores = pending.flatMap(score => engraved(session, score));
         if (scores.length) session.request('engrave', { scores });
       }
     }

@@ -1,6 +1,6 @@
 //! Music scores between the engine and a host that can engrave them: the
 //! scores still to draw go out, the drawn systems come back.
-use super::commands::{bad, number, text};
+use super::commands::{bad, flag, number, text};
 use postext_engine::{EngravedSystem, Engraving, Result, Snapshot};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -20,6 +20,27 @@ pub(crate) fn describe(list: &[postext_engine::ScoreRequest]) -> Value {
             })
             .collect(),
     )
+}
+
+/// The toolkit runs in the host. Geometry and type belong to the same
+/// engine that composes the chapter. Only standalone clients need items.
+pub(crate) fn draw(fonts: &postext_engine::FontLibrary, command: &Value, svg: &str) -> Result<Value> {
+    let width = number(command, "width")?;
+    let family = text(command, "textFont")?;
+    let numbered = flag(command, "numbered", true)?;
+    let items = flag(command, "items", false)?;
+    let mut renderer = postext_engine::ScoreRenderer::new(fonts);
+    let Some(drawing) = renderer.draw(svg, width, family, numbered) else {
+        return Ok(Value::Null);
+    };
+    let left = drawing.left();
+    let paths = items.then(|| drawing.items());
+    let system = drawing.into_system();
+    let mut out = json!({"left":left, "height":system.height, "svg":&*system.svg});
+    if let Some(paths) = paths {
+        out["items"] = paths;
+    }
+    Ok(out)
 }
 
 /// The drawings a host hands back, in pixels of the page.

@@ -1,7 +1,6 @@
-import type { ScoreFormat, ScoreItem, ScoreRender, ScoreRenderOptions, ScoreSystem } from './types.js';
-import { flattenVerovioSvg, itemsToSvg } from './flatten.js';
-import { measureTextWidth } from '../measure/canvas.js';
-import { buildFontString } from '../measure/font.js';
+import type { ScoreFormat, ScoreRender, ScoreRenderOptions, ScoreSystem } from './types.js';
+import type { NativeSession } from '../session/index.js';
+import { drawSystem, drawingRevision, prepareDrawing } from './system.js';
 
 // ---------------------------------------------------------------------------
 // Verovio singleton — lazy init. Verovio (LGPL-3.0) stays its own package,
@@ -55,6 +54,7 @@ export async function initMusicEngine(): Promise<void> {
       const [{ default: createVerovioModule }, { VerovioToolkit }] = await Promise.all([
         import('verovio/wasm-hum'),
         import('verovio/esm'),
+        prepareDrawing(),
       ]);
       const module = await createVerovioModule();
       toolkit = new VerovioToolkit(module) as unknown as VerovioToolkit;
@@ -89,7 +89,7 @@ const cache = new Map<string, ScoreRender>();
 
 function cacheKey(source: string, format: ScoreFormat, widthPx: number, o: ScoreRenderOptions): string {
   return [
-    format, widthPx.toFixed(2), o.staffSizePx.toFixed(3), o.font, o.textFont ?? '', o.spacing,
+    drawingRevision(), format, widthPx.toFixed(2), o.staffSizePx.toFixed(3), o.font, o.textFont ?? '', o.spacing,
     o.barNumbers, o.systemSpacing, source,
   ].join('|');
 }
@@ -178,106 +178,6 @@ function verovioOptions(widthPx: number, o: ScoreRenderOptions, leftMarginPx = 0
   };
 }
 
-const COORD_RUN_RE = /[MLCQST]([^A-Za-z]*)/g;
-
-/** The width of a word set in `textFont` (about half an em per character
- *  where nothing measures). */
-function wordWidth(text: string, sizePx: number, bold: boolean, italic: boolean, textFont: string): number {
-  try {
-    const w = measureTextWidth(text, buildFontString(textFont, sizePx, bold ? 'bold' : 'normal', italic ? 'italic' : 'normal'));
-    if (w > 0) return w;
-  } catch {
-    // No measuring context: the estimate below.
-  }
-  return text.length * sizePx * 0.5;
-}
-
-/** The leftmost x a system paints at: its paths' points, and the start of
- *  its words. A bar number at a system start is centred on the staves'
- *  left edge, so half of it stands left of them (#1310). */
-function itemsMinX(items: readonly ScoreItem[], textFont: string): number {
-  let min = Infinity;
-  for (const it of items) {
-    if (it.type === 'text') {
-      const w = it.anchor ? wordWidth(it.text, it.sizePx, it.bold, it.italic, textFont) : 0;
-      const left = it.anchor === 'middle' ? it.x - w / 2 : it.anchor === 'end' ? it.x - w : it.x;
-      if (left < min) min = left;
-      continue;
-    }
-    for (const m of it.d.matchAll(COORD_RUN_RE)) {
-      const nums = m[1]!.trim().split(/[\s,]+/).filter(Boolean).map(Number);
-      for (let k = 0; k < nums.length; k += 2) if (nums[k]! < min) min = nums[k]!;
-    }
-  }
-  return Number.isFinite(min) ? min : 0;
-}
-
-/** The face Verovio measures words in when it spaces the notes. */
-const ENGRAVER_TEXT_FONT = 'Times New Roman';
-
-/**
- * A word of several runs (a chord symbol and its raised figure) as one item
- * per run, each at its size and baseline, laid side by side by their widths
- * in `textFont`.
- */
-function layOutRuns(items: ScoreItem[], textFont: string): ScoreItem[] {
-  if (!items.some((it) => it.type === 'text' && it.runs)) return items;
-  const out: ScoreItem[] = [];
-  for (const it of items) {
-    if (it.type !== 'text' || !it.runs) { out.push(it); continue; }
-    const widths = it.runs.map((r) => r.dx + wordWidth(r.text, r.sizePx, r.bold ?? it.bold, r.italic ?? it.italic, textFont));
-    const total = widths.reduce((a, b) => a + b, 0);
-    let x = it.anchor === 'middle' ? it.x - total / 2 : it.anchor === 'end' ? it.x - total : it.x;
-    it.runs.forEach((r, i) => {
-      x += r.dx;
-      out.push({ type: 'text', x, y: it.y + r.rise, text: r.text, sizePx: r.sizePx, bold: r.bold ?? it.bold, italic: r.italic ?? it.italic });
-      x += widths[i]! - r.dx;
-    });
-  }
-  return out;
-}
-
-/**
- * Words set in `textFont` at the room the engraver gave them: it spaces
- * lyrics and directions by its own (Times) metrics, so a wider face would
- * run one syllable into the next. A word wider in `textFont` than in Times
- * is set that much smaller. Without a measuring context (a bare Node
- * process) the words are left as they are.
- */
-function fitWords(items: ScoreItem[], textFont: string): ScoreItem[] {
-  if (textFont === ENGRAVER_TEXT_FONT) return items;
-  try {
-    return items.map((it) => {
-      if (it.type !== 'text') return it;
-      const weight = it.bold ? 'bold' : 'normal';
-      const style = it.italic ? 'italic' : 'normal';
-      const planned = measureTextWidth(it.text, buildFontString(ENGRAVER_TEXT_FONT, 100, weight, style));
-      const actual = measureTextWidth(it.text, buildFontString(textFont, 100, weight, style));
-      if (!(planned > 0) || !(actual > planned * 1.01)) return it;
-      return { ...it, sizePx: it.sizePx * (planned / actual) };
-    });
-  } catch {
-    return items;
-  }
-}
-
-const DEFAULT_TEXT_FONT = 'Times New Roman, serif';
-
-function toSystem(svg: string, o: ScoreRenderOptions, widthPx: number): ScoreSystem | null {
-  const flat = flattenVerovioSvg(svg, widthPx, o.barNumbers === 'none' ? { skipClasses: ['mNum'] } : undefined);
-  if (!flat) return null;
-  const textFont = o.textFont || DEFAULT_TEXT_FONT;
-  const items = fitWords(layOutRuns(flat.items, textFont), textFont);
-  return {
-    widthPx,
-    heightPx: flat.heightPx,
-    items,
-    // Every backend paints the same words: HTML, PDF and EPUB from this SVG.
-    svg: itemsToSvg(items, widthPx, flat.heightPx, 'currentColor', textFont),
-    textFont,
-  };
-}
-
 /**
  * Engrave a score at a measure `widthPx` wide. Returns one slice per system;
  * an empty list (with `error`) when the source does not load or the engine
@@ -289,9 +189,21 @@ export function renderScore(
   widthPx: number,
   options: ScoreRenderOptions,
 ): ScoreRender {
-  const key = cacheKey(source, format, widthPx, options);
-  const hit = cache.get(key);
-  if (hit) {
+  return renderForSession(undefined, source, format, widthPx, options);
+}
+
+/** An active book has its own font library. Its fitted labels must stay
+ *  with the book, even if another document asks for the same family. */
+export function renderForSession(
+  session: NativeSession | undefined,
+  source: string,
+  format: ScoreFormat,
+  widthPx: number,
+  options: ScoreRenderOptions,
+): ScoreRender {
+  const key = session ? undefined : cacheKey(source, format, widthPx, options);
+  const hit = key === undefined ? undefined : cache.get(key);
+  if (key !== undefined && hit) {
     cache.delete(key);
     cache.set(key, hit);
     return hit;
@@ -301,6 +213,7 @@ export function renderScore(
     noteMusicWithoutEngine();
     return { systems: [], error: 'music engine not running', ...meta };
   }
+  let left = 0;
   const engrave = (leftMarginPx: number): ScoreSystem[] | null => {
     toolkit!.setOptions(verovioOptions(widthPx, options, leftMarginPx));
     if (!toolkit!.loadData(source)) return null;
@@ -316,8 +229,11 @@ export function renderScore(
     const systems: ScoreSystem[] = [];
     const pages = toolkit!.getPageCount();
     for (let p = 1; p <= pages; p++) {
-      const slice = toSystem(toolkit!.renderToSVG(p), options, widthPx);
-      if (slice) systems.push(slice);
+      const slice = drawSystem(session, toolkit!.renderToSVG(p), options, widthPx);
+      if (slice) {
+        systems.push(slice.system);
+        left = Math.min(left, slice.left);
+      }
     }
     return systems;
   };
@@ -325,11 +241,12 @@ export function renderScore(
   // A brace or bracket joining staves, or a bar number centred on their
   // left edge, stands left of them, past the measure's edge: engraved again
   // with a left margin that takes it, the staves indented as far.
-  const overhang = systems ? -Math.min(0, ...systems.map((s) => itemsMinX(s.items, s.textFont))) : 0;
+  const overhang = -left;
   if (systems && overhang > 0.5) systems = engrave(Math.ceil(overhang + 1));
   const result: ScoreRender = systems
     ? { systems, ...meta }
     : { systems: [], error: toolkit.getLog().trim() || `the ${format} source did not load`, ...meta };
+  if (key === undefined) return result;
   cache.set(key, result);
   if (cache.size > MAX_CACHE) {
     const first = cache.keys().next().value;

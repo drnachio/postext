@@ -273,7 +273,7 @@ export class NativeLayout {
    *  place of another width. */
   #engrave(): void {
     for (let round = 0; round < 3; round++) {
-      const scores = this.#session.request<WantedScore[]>('scores').flatMap(engraved);
+      const scores = this.#session.request<WantedScore[]>('scores').flatMap(score => engraved(this.#session, score));
       if (scores.length === 0) return;
       this.#session.request('engrave', { scores });
       this.#session.compose();

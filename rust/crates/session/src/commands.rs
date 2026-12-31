@@ -74,6 +74,7 @@ const FEATURES: &[&str] = &[
     "fontRanges",
     "caretAt",
     "musicScores",
+    "scoreSystem",
     "diagramPreview",
     "printedExerciseStyles",
     "citedNames",
@@ -287,6 +288,7 @@ impl Host {
                     | "edit"
                     | "preview"
                     | "diagramPreview"
+                    | "scoreSystem"
                     | "scholarlyFigure"
                     | "wordPreview"
                     | "placeInBook"
@@ -363,6 +365,10 @@ impl Host {
         }
         if op == "formatCsl" {
             return crate::citation::format(command);
+        }
+        if op == "scoreSystem" {
+            let fonts = self.active.as_ref().map_or_else(|| self.engine.fonts(), Session::fonts);
+            return Ok(Reply::json(crate::scores::draw(fonts, command, utf8(payload)?)?));
         }
         if op == "measureParagraph" {
             let bundled = flag(command, "bundledFallbacks", false)?;

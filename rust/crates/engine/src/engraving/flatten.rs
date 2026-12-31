@@ -150,6 +150,7 @@ fn runs(node: Node<'_, '_>, above: Set<'_>, drop: &mut f64, out: &mut Vec<Run>) 
 
 struct Reader<'a, 'input> {
     shared: HashMap<&'a str, Node<'a, 'input>>,
+    remaining: usize,
     numbered: bool,
     items: Vec<Item>,
 }
@@ -202,10 +203,15 @@ impl<'a, 'input> Reader<'a, 'input> {
         self.items.push(Item::Words(words));
     }
 
-    fn walk(&mut self, node: Node<'a, 'input>, above: &Scope) {
+    fn walk(&mut self, node: Node<'a, 'input>, above: &Scope, depth: usize) -> Option<()> {
+        // A system has a shallow hierarchy. Stop the entire drawing on
+        // recursive definitions or excessive nesting, including through use.
+        if depth >= 64 {
+            return None;
+        }
         let classes = || node.attribute("class").unwrap_or_default().split_whitespace();
         if classes().any(|c| c == HIDDEN || c == NUMBER && !self.numbered) {
-            return;
+            return Some(());
         }
         let mut scope = Scope {
             bold: above.bold || classes().any(|c| BOLD.contains(&c)),
@@ -221,9 +227,10 @@ impl<'a, 'input> Reader<'a, 'input> {
             "defs" | "style" | "desc" | "title" | "svg" => {}
             "use" => {
                 let link = node.attributes().find(|a| a.name() == "href").map_or("", |a| a.value());
-                if let Some(target) = self.shared.get(link.trim_start_matches('#')).copied() {
+                if let Some(target) = link.strip_prefix('#').and_then(|id| self.shared.get(id)).copied() {
+                    self.remaining = self.remaining.checked_sub(target.range().len())?;
                     scope.matrix = scope.matrix.then(Matrix::translate(number("x"), number("y")));
-                    self.walk(target, &scope);
+                    self.walk(target, &scope, depth + 1)?;
                 }
             }
             "path" => self.outline(node, node.attribute("d").unwrap_or_default(), &scope),
@@ -242,8 +249,13 @@ impl<'a, 'input> Reader<'a, 'input> {
                 self.outline(node, &ellipse(number("cx"), number("cy"), radius("rx"), radius("ry")), &scope);
             }
             "text" => self.words(node, &scope),
-            _ => node.children().filter(Node::is_element).for_each(|child| self.walk(child, &scope)),
+            _ => {
+                for child in node.children().filter(Node::is_element) {
+                    self.walk(child, &scope, depth + 1)?;
+                }
+            }
         }
+        Some(())
     }
 }
 
@@ -257,16 +269,28 @@ pub(super) fn read(svg: &str, width: f64, numbered: bool) -> Option<System> {
     let page = root.children().find(is_svg).unwrap_or(root);
     let view = numbers(page.attribute("viewBox")?);
     let &[x, y, w, h] = &view[..] else { return None };
-    if w <= 0. || h <= 0. {
+    if w <= 0. || h <= 0. || !view.iter().all(|n| n.is_finite()) {
         return None;
     }
     let scale = width / w;
+    if !(h * scale).is_finite() || h * scale <= 0. {
+        return None;
+    }
+    // Text spans have their own recursive walk with no shared references.
+    if tree.descendants().any(|n| n.tag_name().name() == "tspan" && n.ancestors().nth(64).is_some()) {
+        return None;
+    }
     let matrix = Matrix::scale(scale, scale).then(Matrix::translate(-x, -y));
     let shared = root.descendants().filter(|n| n.tag_name().name() == "defs").flat_map(|n| n.children());
     let shared = shared.filter_map(|n| Some((n.attribute("id")?, n))).collect();
-    let mut reader = Reader { shared, numbered, items: vec![] };
+    // Bound the extra work of expanding reused definitions. Charge a
+    // local target each time it is visited, including nested references.
+    let remaining = svg.len().saturating_mul(128).clamp(1 << 20, 64 << 20);
+    let mut reader = Reader { shared, numbered, items: vec![], remaining };
     let scope = Scope { matrix, bold: false, italic: false, stroke: None };
-    page.children().filter(Node::is_element).for_each(|child| reader.walk(child, &scope));
+    for child in page.children().filter(Node::is_element) {
+        reader.walk(child, &scope, 0)?;
+    }
     Some(System { items: reader.items, height: h * scale })
 }
 
@@ -321,6 +345,34 @@ impl System {
             Item::Words(w) => w.at.0 - faces.width(family, &w.text, w.size, w.bold, w.italic) * w.anchor.part(),
         });
         left.fold(0., f64::min)
+    }
+
+    /// The items a host can render directly before rounding for SVG.
+    pub fn items(&self) -> serde_json::Value {
+        use serde_json::{Value, json};
+        let item = |item: &Item| match item {
+            Item::Path { path, stroke } => {
+                let mut v = json!({"type":"path","d":path.d,"fill":stroke.is_none()});
+                if let Some(stroke) = stroke {
+                    v["strokeWidth"] = stroke.width.into();
+                    if let Some(cap) = &stroke.cap {
+                        v["lineCap"] = cap.as_str().into();
+                    }
+                }
+                v
+            }
+            Item::Words(t) => {
+                let mut v = json!({"type":"text","x":t.at.0,"y":t.at.1,"text":t.text,
+                    "sizePx":t.size,"bold":t.bold,"italic":t.italic});
+                match t.anchor {
+                    Anchor::Middle => v["anchor"] = "middle".into(),
+                    Anchor::End => v["anchor"] = "end".into(),
+                    Anchor::Start => {}
+                }
+                v
+            }
+        };
+        Value::Array(self.items.iter().map(item).collect())
     }
 
     /// A drawing of outlines and words in the ink of the style.

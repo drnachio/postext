@@ -52,7 +52,7 @@ pub mod vdt;
 mod xml;
 
 pub use book_context::BookContext;
-pub use engraving::{EngravedSystem, Engraving, ScoreRequest};
+pub use engraving::{DrawnSystem, EngravedSystem, Engraving, ScoreRenderer, ScoreRequest};
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontFallback, FontId, FontLibrary, FontMatching, FontMetrics};
 pub use geometry::{Point, Rect, Transform};

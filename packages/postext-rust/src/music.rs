@@ -14,20 +14,16 @@
 //!
 //! Verovio is free software under the LGPL 3.0, in the crate
 //! `postext-verovio`. [`Engraver::with_module`] runs another build of it.
-mod flatten;
 mod host;
-mod path;
-mod text;
-mod times;
 
 use crate::engine::{
-    CancellationToken, EngravedSystem, Engraving, FontLibrary, Progress, Result, ScoreRequest, Session, Snapshot,
+    CancellationToken, DrawnSystem, EngravedSystem, Engraving, FontLibrary, Progress, Result, ScoreRenderer,
+    ScoreRequest, Session, Snapshot,
 };
 use host::{Toolkit, Verovio};
 use serde_json::json;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
-use text::Faces;
 
 /// Height of a staff that Verovio draws at its own scale.
 const STAFF: f64 = 72.;
@@ -228,8 +224,7 @@ type Trapped<T> = std::result::Result<T, wasmi::Error>;
 
 /// None when Verovio does not read the notation.
 fn systems(verovio: &mut Toolkit, request: &ScoreRequest, fonts: &FontLibrary) -> Trapped<Option<Vec<EngravedSystem>>> {
-    let family = &*request.text_font;
-    let mut faces = Faces::new(fonts);
+    let mut renderer = ScoreRenderer::new(fonts);
     verovio.set_options(&options(request, 0.))?;
     if !verovio.load(&request.source)? {
         return Ok(None);
@@ -240,32 +235,26 @@ fn systems(verovio: &mut Toolkit, request: &ScoreRequest, fonts: &FontLibrary) -
     {
         return Ok(None);
     }
-    let mut drawn = pages(verovio, request, &mut faces)?;
+    let mut drawn = pages(verovio, request, &mut renderer)?;
     // A brace, a bracket or a bar number stands left of the staves. The
     // score is drawn again with room for it.
-    let over: f64 = drawn.iter().map(|system| system.left(&mut faces, family)).fold(0., f64::min);
+    let over: f64 = drawn.iter().map(DrawnSystem::left).fold(0., f64::min);
     if over < -0.5 {
         verovio.set_options(&options(request, (1. - over).ceil()))?;
         if !verovio.load(numbers.as_deref().unwrap_or(&request.source))? {
             return Ok(None);
         }
-        drawn = pages(verovio, request, &mut faces)?;
+        drawn = pages(verovio, request, &mut renderer)?;
     }
-    let system = |s: flatten::System| EngravedSystem {
-        width: request.width,
-        height: s.height,
-        svg: s.svg(request.width, family).into(),
-    };
-    Ok(Some(drawn.into_iter().map(system).collect()))
+    Ok(Some(drawn.into_iter().map(DrawnSystem::into_system).collect()))
 }
 
 /// The score loaded, a system on each page.
-fn pages(verovio: &mut Toolkit, request: &ScoreRequest, faces: &mut Faces<'_>) -> Trapped<Vec<flatten::System>> {
+fn pages(verovio: &mut Toolkit, request: &ScoreRequest, renderer: &mut ScoreRenderer<'_>) -> Trapped<Vec<DrawnSystem>> {
     let numbered = &*request.bar_numbers != "none";
     let mut out = Vec::new();
     for page in 1..=verovio.pages()? {
-        if let Some(mut system) = flatten::read(&verovio.svg(page)?, request.width, numbered) {
-            system.set(faces, &request.text_font);
+        if let Some(system) = renderer.draw(&verovio.svg(page)?, request.width, &request.text_font, numbered) {
             out.push(system);
         }
     }

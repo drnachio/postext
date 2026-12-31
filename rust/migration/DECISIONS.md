@@ -14374,3 +14374,57 @@ order and cancellation checks.
 Compare the accumulated coverage with a complete scan, including a change
 of raster dimensions between uses. Check the encoded warnings along with
 the rest of the tree and compare the public editions against 1.x again.
+
+## 516. Measure the words of a score with the document’s own fonts
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+The installed worker owns its fonts in Rust. It has no reason to install
+the same files in a browser canvas. The host that drew the labels of a
+score nevertheless tried that canvas. In 77 comparisons of the guide,
+the size of a bar number depended on the host. For example, the Spanish
+edition used 31.89 pixels for a number that fits in 30.49 in Lora.
+
+Keep Verovio optional and outside the core. Move the SDK's existing
+reader of its SVG, its path transforms and the fitting of text into
+the engine. Use the same functions on the SDK and WebAssembly paths.
+Make the session accept one system at a time with the original SVG as
+a binary payload. It can return its items on request. The layout and
+Word adapters need only the resulting SVG, height and left extent.
+Take the font library from the live session, including project fonts.
+A direct request without an open book can use the registered faces.
+Keep the original canvas implementation in the reference checkout.
+Do not cache fitted labels across unrelated font libraries.
+
+Check the metrics, transformed outlines, first-system indentation and
+handling of incomplete drawings with a synthetic label. Compare both
+host paths on the recorded editions and check the installed module
+graph for the removed reference code.
+
+Select the file of a split web font by the base of each grapheme.
+Keep adjacent graphemes together in a run of the same file. Otherwise
+Japanese and Chinese digits can take the width of a missing glyph,
+and pairs of digits in an italic face can lose their adjustment.
+
+The [installed comparisons](sandbox/README.md#fitting-score-labels-on-31-december-2026)
+retain the one deliberate change to the recording without Times.
+It can be checked independently on a machine with Times New Roman Italic.
+
+## 517. Look through a run boundary when a generated list separates titles
+
+Status: proposed (2026-12-31), #2444 and #2805.
+
+A page-wide heading ends a pagination run. When its next block is an
+index directive, looking only at the source skips it as a possibly
+empty list. With another heading after the list, that lets the first
+title give up its grid space even when there are visible rows between
+the two. In the Spanish guide this put one extra entry in column one.
+
+Pass the first item of the following run to the existing test for a
+consecutive heading. Use it only to tell whether a list actually
+emitted an item. Keep the existing rules for margins, hard breaks,
+empty lists and closing a band. Do not feed another block to the packer.
+
+Check the first row of a filled index with and without a later title
+and the existing empty-index comparison. Compare both HTML layouts
+of the published guide and the recorded book collection.

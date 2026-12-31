@@ -24,6 +24,7 @@ if (values.reference && (values.native || values.verify)) throw new Error('a ref
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
   ['braille/document', 'native'],
+  ['music/system', 'native'],
   ['jats/document', 'native'],
   ['jats/bits/document', 'native'],
   ['word/semantic/index', 'native'],
@@ -75,6 +76,9 @@ async function inventory() {
   for (const file of [...rendered, ...list]) {
     // A public type may refer to a declaration in one of these folders.
     // Only implementation modules contribute executable layout code.
+    if (file === 'music/flatten.js') {
+      throw new Error(`reference score renderer in distribution: ${file}`);
+    }
     if (/^word\/semantic\/(?!(?:index|design\/names|media\/choice)\.js$).+\.js$/.test(file)) {
       throw new Error(`reference editable Word writer in distribution: ${file}`);
     }
@@ -91,7 +95,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'braille/document.js', 'jats/record.js', 'word/semantic/index.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'braille/document.js', 'jats/record.js', 'word/semantic/index.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {
@@ -118,6 +122,7 @@ async function inventory() {
   try {
     const capabilities = session.capabilities();
     if (!capabilities.braillePages) throw new Error('missing Braille writer');
+    if (!capabilities.scoreSystem) throw new Error('missing native score rendering');
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
     if (!capabilities.measureParagraph || !capabilities.usesCjkCells || !capabilities.wordListBreaks || !capabilities.hyphenate || !capabilities.citedNames) throw new Error('missing language queries');

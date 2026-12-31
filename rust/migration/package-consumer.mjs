@@ -414,6 +414,17 @@ if (!isMainThread) {
       assert.equal(active.capabilities().writersPending, true);
       assert.deepEqual(active.capabilities().formats, []);
       active.bundledFonts();
+      // The offline document session owns the font metrics. Drawing a
+      // label neither loads the writers nor requires a canvas.
+      assert.equal(active.capabilities().scoreSystem, true);
+      const label = new TextEncoder().encode('<svg viewBox="0 0 100 30"><text font-size="8" text-anchor="middle" x="0" y="12">4</text></svg>');
+      const options = { width: 200, textFont: 'Open Sans', items: true };
+      const fitted = active.request('scoreSystem', options, label);
+      assert.equal(fitted.items.length, 1);
+      assert.equal(fitted.items[0].text, '4');
+      assert.ok(Math.abs(fitted.items[0].sizePx - 16 * 1024 / 1171) < 1e-8);
+      assert.ok(Math.abs(fitted.left + 4) < 1e-8);
+      assert.equal(active.capabilities().writersPending, true);
       active.open(text);
       active.compose();
       const start = text.indexOf('First');

@@ -9,6 +9,10 @@ export default defineConfig({
     name: 'packaged-publishing', enforce: 'pre',
     resolveId(source, importer) {
       const from = importer?.replaceAll('\\', '/');
+      if (from?.includes('/src/__tests__/music/') && [
+        '../../music/index.js', '../../parse/index.js', '../../pipeline/index.js', '../../html-backend/html-backend.js',
+      ].includes(source))
+        return fileURLToPath(new URL('./dist/index.js', import.meta.url));
       // These cases use a stub in which a letter is exactly seven pixels
       // wide to prepare a particular VDT for the formatted writer.
       if (from?.endsWith('/word/formatted/formatted.test-helper.ts') && source === '../../pipeline/index.js')
@@ -45,6 +49,7 @@ export default defineConfig({
       'src/__tests__/bundle/parallelBundle.test.ts',
       'scripts/packaged-*.test.ts',
       'src/__tests__/hyphenation/*.test.ts',
+      'src/__tests__/music/*.test.ts',
       'src/__tests__/braille/*.test.ts',
       'src/jats/__tests__/*.test.ts',
       'src/word/{integration,roundtrip,anchors,semantic}/**/*.test.ts',

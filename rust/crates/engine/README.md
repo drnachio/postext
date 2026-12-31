@@ -1233,7 +1233,14 @@ until the call succeeds. Inspect `statistics().converged` and `diagnostics()`
 before publishing. A specialized block can still produce a diagnostic and
 a source representation. A formula with TeX that the engine does not
 read prints its source ([#2770](https://github.com/drnachio/postext/issues/2770)),
-and a score needs the drawing that its host engraves. The
+and a score needs the drawing that its host engraves. A host using
+Verovio can pass the SVG for each system to `ScoreRenderer::new(session.fonts())`.
+Call `draw` at the requested width and with the requested text family.
+Check `DrawnSystem::left` for a brace or label that needs more room
+before turning the drawing into an `EngravedSystem` with `into_system`.
+The [renderer](src/engraving/render.rs) measures labels with the same
+fonts as the text. It can run without Verovio installed when the
+application already has the SVG drawings. The
 [status page](../../migration/STATUS.md) lists what is pending, and the
 conformance report the exact fields and projects compared.
 
