@@ -157,6 +157,45 @@ retained the revision and the document tree. A fresh export in the split
 build passed veraPDF (PDF/A-2u and PDF/UA-1) and EPUBCheck (reflowable and
 fixed layout).
 
+### Folding repeated code after the split
+
+At `3e404aefac`, repeat the web build with the same compiler, sources,
+features and splitter. Apply [decision 539](DECISIONS.md#539-fold-repeated-code-after-splitting-web-publication)
+to each of the two modules. The uncompressed pair shrank by 249,508 bytes.
+The initial transfer with Brotli shrank by 12,040 bytes and the optional
+transfer grew by 417. The packed npm core went from 16,619,669 to
+16,586,487 bytes and the JSR dry run from 19,228,025 to 19,191,751 bytes.
+
+| Module | Raw bytes | gzip 9 | Brotli |
+| --- | ---: | ---: | ---: |
+| Editor before | 24,206,566 | 11,110,896 | 8,495,246 |
+| Editor after | 23,969,048 | 11,074,782 | 8,483,206 |
+| Writers before | 3,769,608 | 1,429,235 | 1,086,664 |
+| Writers after | 3,757,618 | 1,429,075 | 1,087,081 |
+
+Run `python3 rust/migration/sandbox/measure-wasm.py BEFORE.wasm AFTER.wasm`
+and repeat with the paths reversed on the Apple M4 with 32 GiB. Each row
+covers 624 recorded builds from six editions, using Node 24.22.1 and the
+same host. All records matched. Peak RSS fell by 29–31 MiB. The small
+time differences reversed direction on the second run.
+
+| Run | Editor | Median load ms | Total build ms | Peak host MiB |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Before | 26.0 | 18,780.5 | 874 |
+| 1 | After | 25.9 | 18,573.6 | 843 |
+| 2 | After | 26.0 | 18,600.7 | 836 |
+| 2 | Before | 26.0 | 18,564.0 | 865 |
+
+A separate trial of `-Oz` gave a smaller raw module but a larger Brotli
+transfer and higher peak RSS. Two builds of the selected pair in separate
+source trees reproduced both hashes. Run
+`node rust/migration/sandbox/compare-writers.mjs BOOK.postext BEFORE.wasm AFTER.wasm`
+with each matching `.writers.wasm` adjacent to its editor. All 18 formats
+in *Señales*, *OpenStax Física*, *Don Quijote*, *Kokoro* and *Paradise Lost*
+matched byte for byte, with unchanged diagnostics and document trees.
+The installed worker also passed the 67-edition comparison of the book PDF
+with the chapter planner on all 10,380 pages.
+
 ## Returning a PDF from the packaged layout worker on 31 December 2026
 
 At `f0bf9284ba` the Sandbox skips the page transfer for a whole book

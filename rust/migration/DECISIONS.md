@@ -14836,3 +14836,23 @@ retry with the checkout composer.
 Keep the deployment branch policy unchanged. This check covers the
 static files and the server output. A successful local build provides
 no evidence of an actual production deployment.
+
+## 539. Fold repeated code after splitting web publication
+
+Status: accepted (2026-12-31), #2451.
+
+Keep the layout and publication boundary defined by the linked Rust
+program. After the split, let the pinned Binaryen remove duplicate
+functions, fold duplicate instructions and remove unused elements in
+each half. Include the pass list in the link identifier. Verify the
+imports and instantiate the pair after optimization.
+
+In two trials of six books, this reduced both compressed and raw size
+and the peak memory of the editor. A general size optimization made
+the module smaller on disk but increased the Brotli transfer, time and
+memory. Reordering functions increased transfer as well. See the
+[measurements](BENCHMARKS.md#folding-repeated-code-after-the-split).
+
+Check byte reproduction in two source directories, the publication
+link, all exported file contents and the recorded book layouts before
+switching. Leave non-web builds and the reference kernel untouched.

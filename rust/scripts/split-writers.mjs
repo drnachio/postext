@@ -12,6 +12,10 @@ const features = [
   '--enable-multivalue', '--enable-sign-ext', '--enable-nontrapping-float-to-int',
 ];
 
+// Preserve the writer boundary and the link names. Fold duplicates in
+// each half only after wasm-split has assigned all indirect targets.
+const passes = ['--duplicate-function-elimination', '--code-folding', '--remove-unused-module-elements'];
+
 // A function can move only if every path to it goes through output::export.
 // Keep indirect targets in the first module even if only writers call them
 // directly. Any table call in layout could reach them.
@@ -74,10 +78,15 @@ export function splitWriters(bytes) {
     writeFileSync(list, names);
     // Mismatched cached parts must fail to link *before* any table is
     // changed. Give the imports and matching exports a build-specific name.
-    const id = createHash('sha256').update(bytes).update(names).digest('hex').slice(0, 16);
+    const id = createHash('sha256').update(bytes).update(names).update(JSON.stringify(passes)).digest('hex').slice(0, 16);
     execFileSync('wasm-split', [source, ...features, '--no-placeholders', '--split-funcs', '@' + list,
       '--export-prefix', `px_${id}_`, '-o1', base, '-o2', extra], { stdio: 'inherit' });
-    const primary = readFileSync(base), secondary = readFileSync(extra);
+    function optimize(file) {
+      const result = file + '.opt';
+      execFileSync('wasm-opt', [file, ...features, ...passes, '-o', result], { stdio: 'inherit' });
+      return readFileSync(result);
+    }
+    const primary = optimize(base), secondary = optimize(extra);
     const first = new WebAssembly.Module(primary);
     const other = new WebAssembly.Module(secondary);
     const api = new WebAssembly.Instance(first).exports;
