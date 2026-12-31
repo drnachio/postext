@@ -36,8 +36,10 @@ pub(super) fn segment(
 ) {
     match chip.kind {
         InlineBoxKind::Label => {
-            let mut label = label(sheet, chip, Some(ink));
-            if let Some((span, style)) = own.filter(|_| chip.style.as_ref() != "conum") {
+            let own = own.filter(|_| chip.style.as_ref() != "conum");
+            let family = own.and_then(|(span, style)| pick(span, style)["fontFamily"].as_str());
+            let mut label = label_in(sheet, chip, Some(ink), family);
+            if let Some((span, style)) = own {
                 // In a text that is bold itself, its letters have no weight of their own.
                 let plain = style.text.weight >= 600 && !span.marks.bold && pick(span, style)["bold"] != true;
                 for run in label["runs"].as_array_mut().into_iter().flatten().filter(|_| plain) {
@@ -150,11 +152,28 @@ fn arabic(c: char) -> bool {
 
 /// A label. Its colour is left out when it is that of the words around it.
 pub(super) fn label(sheet: Sheet<'_>, chip: &Chip, ink: Option<Color>) -> Value {
-    framed(sheet, chip, chip.label.as_ref().map(|l| (&*l.line, &*l.line.runs)), ink)
+    label_in(sheet, chip, ink, None)
+}
+
+fn label_in(sheet: Sheet<'_>, chip: &Chip, ink: Option<Color>, family: Option<&str>) -> Value {
+    framed(sheet, chip, chip.label.as_ref().map(|l| (&*l.line, &*l.line.runs)), ink, family)
+}
+
+/// An inline code family replaces the surrounding CSS list. Keep the
+/// original cascade on a run set in the body or a real fallback face.
+pub(super) fn code(sheet: Sheet<'_>, chip: &Chip, line: &Line, runs: &[GlyphRun], style: &ParagraphStyle) -> Value {
+    let family = style.inline_code.as_ref().map(|c| c.family.as_ref());
+    framed(sheet, chip, Some((line, runs)), Some(style.text.color), family)
 }
 
 /// The frame of a chip, with the runs of a line that stand in it.
-pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[GlyphRun])>, ink: Option<Color>) -> Value {
+fn framed(
+    sheet: Sheet<'_>,
+    chip: &Chip,
+    words: Option<(&Line, &[GlyphRun])>,
+    ink: Option<Color>,
+    family: Option<&str>,
+) -> Value {
     let mut out = Record::default();
     let number = chip.style.as_ref() == "conum";
     out.set("styleId", if number { "__postext-conum" } else { chip.style.as_ref() });
@@ -163,8 +182,18 @@ pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[Glyp
     // Words of one look are one text.
     let mixed = words.is_some_and(|w| w.0.text.chars().any(arabic));
     let mut parts: Vec<(Range<usize>, String, &GlyphRun, f64)> = vec![];
+    // A family split over several files is still the specified family.
+    // Compare its name, not the id of the file that supplied a glyph.
+    let own = family.map(crate::font::instances::first);
     for run in runs {
-        let font = face(sheet.book, run);
+        let font = match own {
+            Some(family)
+                if sheet.book.fonts().get(run.font).is_some_and(|f| f.descriptor().family.as_ref() == family) =>
+            {
+                super::single_family(&super::figures::tagged(family, run.figures), run.weight, run.italic, run.size)
+            }
+            _ => face(sheet.book, run),
+        };
         match parts.last_mut() {
             Some(p)
                 if p.0.end == run.text.start

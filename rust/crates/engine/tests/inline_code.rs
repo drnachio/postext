@@ -371,3 +371,28 @@ fn the_background_reaches_the_outer_edge_of_each_code_box() {
         assert_eq!(n, 2 * frames.len());
     }
 }
+
+#[test]
+fn an_explicit_family_replaces_the_text_cascade_only_on_its_own_run() {
+    let mut engine = engine();
+    engine.register_font("Signs", CODE).unwrap();
+    let mut config = settings(342.);
+    config["symbolFont"] = json!("Signs");
+    config["chipStyles"] = json!([{"id":"key","fontFamily":"Open Sans"},{"id":"plain"}]);
+    let source = "Read `printf` :chip[Return]{style=key} :chip[Press]{style=plain}.";
+    let snapshot = engine.compose(&book(source, config)).unwrap();
+    let page = snapshot.page_tree(0).unwrap();
+    let line = &page["columns"][0]["blocks"][0]["lines"][0];
+    let segments = line["segments"].as_array().expect("a line of words with code");
+    let code = segments.iter().find(|s| s["kind"] == "chip").unwrap();
+    let run = &code["chip"]["runs"][0];
+    assert_eq!(run["text"], "printf");
+    assert_eq!(run["fontString"], "400 7.6px Open Sans");
+    let face = |word: &str| {
+        segments.iter().map(|s| &s["chip"]["runs"][0]).find(|r| r["text"] == word).unwrap()["fontString"]
+            .as_str()
+            .unwrap()
+    };
+    assert!(face("Return").ends_with("px Open Sans"), "{}", face("Return"));
+    assert!(face("Press").ends_with("px EB Garamond, Signs"), "{}", face("Press"));
+}

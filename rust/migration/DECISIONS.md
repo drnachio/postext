@@ -14452,3 +14452,19 @@ Compare complete drawings against the checkout for every diagram
 language and theme, including custom measures, hints, links, warnings
 and failures. Test the public function on an installed package and
 reject the reference painters and graph layout in its module list.
+
+## 519. Keep the explicit font of a code run or chip in the page exchange
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+A book may choose a special family for symbols in the text. An inline
+example that sets its own family replaces that list in the 1.x viewer.
+A new symbol face in the guide made every example of code announce it
+after the code face, even when the code used no such glyphs.
+
+Write only the explicit family for a run set entirely in the face
+of the code or styled chip. Compare family names so a web font split
+over multiple files does not gain an extra family. Keep the body's list for words that ask for the body, and preserve the
+chosen fallback when a glyph actually came from another font. Do not
+change shaping, color, line breaking or font selection. Check a book with
+both kinds of text, the guide translations and the recorded book suite.

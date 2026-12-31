@@ -409,7 +409,7 @@ pub(super) fn write(
                 }
                 segment.set("kind", "chip").set("text", line.exchange_code_text(i).unwrap_or_default());
                 segment.set("width", example.frame.advance());
-                segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
+                segment.set("chip", chip::code(sheet, &example.frame, line, runs, style));
                 if let Some(text) = text {
                     segment.some("href", run.hyperlink(text));
                     let end = from + code.utf16_len();

@@ -94,8 +94,12 @@ fn quoted(family: &str) -> std::borrow::Cow<'_, str> {
 }
 
 /// A font as CSS writes it, before the family that has the symbols of the book.
+fn single_family(family: &str, weight: u16, italic: bool, size: f64) -> String {
+    format!("{}{weight} {size}px {}", if italic { "italic " } else { "" }, quoted(family))
+}
+
 fn font(book: &Snapshot, family: &str, weight: u16, italic: bool, size: f64) -> String {
-    let mut out = format!("{}{weight} {size}px {}", if italic { "italic " } else { "" }, quoted(family));
+    let mut out = single_family(family, weight, italic, size);
     if let Some(symbols) = book.fonts().symbol_family().filter(|s| *s != family) {
         out.push_str(", ");
         out.push_str(&quoted(symbols));
