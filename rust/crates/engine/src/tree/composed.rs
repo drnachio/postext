@@ -155,7 +155,7 @@ fn frame(
     out.some("continuedFrom", frame.continued_from.as_deref()).some("continuesTo", frame.continues_to.as_deref());
     out.some("continuedFromChapter", frame.continued_from_chapter);
     out.some("continuesToChapter", frame.continues_to_chapter);
-    let source = book.exchange_frame_source(page.index, &frame.name);
+    let source = book.placed_frame_source(page.index, &frame.name);
     let incoming = source
         .map(|s| s.chapter)
         .or_else(|| page.fragments.get(frame.fragments.clone())?.first().map(|f| f.block.chapter))
@@ -204,7 +204,7 @@ fn held(
 ) -> Vec<Value> {
     let Sheet { book, page, .. } = sheet;
     let overlay = panel(sheet, Some((composed, index)), frame);
-    let source = book.exchange_frame_source(page.index, &frame.name).map(|s| (s.start.utf16, s.end.utf16));
+    let source = book.placed_frame_source(page.index, &frame.name).map(|s| (s.start.utf16, s.end.utf16));
     // One that holds only room or a break has a box too, though nothing in it
     // is drawn.
     if frame.fragments.is_empty() && overlay.is_empty() && source.is_none() {

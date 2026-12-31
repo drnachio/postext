@@ -87,6 +87,13 @@ fn selections_cross_the_same_paragraph_in_two_columns_and_three_sheets() {
         }
     }
     assert_eq!(order.join("  \n"), body);
+    let tree = v.document_tree();
+    for page in 0..3 {
+        let frame = &tree["pages"][page]["composed"]["frames"][0];
+        assert_eq!(frame["sourceStart"], first, "page {page}");
+        assert_eq!(frame["sourceEnd"], last, "page {page}");
+    }
+    // Consumers asking explicitly for the 1.x convention retain it.
     assert_eq!(v.exchange_frame_source(0, "body").unwrap().bytes(), first..first);
     assert!(v.exchange_frame_source(1, "body").is_none());
     assert_eq!(v.exchange_frame_source(2, "body").unwrap().bytes(), first..last);

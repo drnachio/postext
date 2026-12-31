@@ -712,6 +712,19 @@ impl VisualDocument {
         let m = self.page(index)?.composed.as_ref()?.module(name)?;
         self.source_units(m.first, m.sources.get(key)?.clone())
     }
+    /// The published tree includes partial paragraphs like the native
+    /// frame. A template slot with neither text nor an authored boundary
+    /// still has no source of its own.
+    pub(crate) fn placed_frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
+        let (page, frame, _) = self.frame_owner(index, name)?;
+        let sheet = page.composed.as_ref()?;
+        let ordinal = *sheet.names.get(name)?;
+        if frame.fragments.is_empty() && !sheet.limits.contains_key(&ordinal) {
+            return None;
+        }
+        sheet.frame_span(ordinal, &page.fragments, &self.document, |id| self.source(id))
+    }
+
     /// Source interval stored on a 1.x exchange frame. A columns group
     /// advances past an original child only on its final line. Before
     /// that, the opening wrapper has a zero-length source, and an
@@ -720,11 +733,7 @@ impl VisualDocument {
     pub fn exchange_frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
         let (page, frame, _) = self.frame_owner(index, name)?;
         let index = page.index;
-        let sheet = page.composed.as_ref()?;
-        if frame.fragments.is_empty() && !sheet.names.get(name).is_some_and(|n| sheet.limits.contains_key(n)) {
-            return None;
-        }
-        let mut range = self.frame_source(index, name)?;
+        let mut range = self.placed_frame_source(index, name)?;
         if frame.columns.len() > 1
             && let Some((next, successor)) = self.frame_successor(index, name)
             && let Some(first) = next.frame_content(&successor.name)?.first()

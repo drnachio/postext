@@ -81,6 +81,30 @@ fn a_book_is_written_as_the_document_tree_of_1x() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+// A named frame and the box around it both address the paragraph that
+// carries on into the next frame. The 1.x records stop at the previous
+// complete child, sometimes just the opening fence (#2752).
+fn partial_paragraph(case: &Value, tree: &Value) -> Vec<String> {
+    let key = case["key"].as_str().unwrap();
+    let records: &[_] = match key {
+        "combined.mjs/columns-jump" => &[(0, 0, 0, 46, 1670)],
+        "idml-magazine-pages-0" => &[(0, 1, 2, 5685, 6021), (1, 0, 0, 8043, 8379)],
+        _ => return vec![],
+    };
+    let text = case["markdown"].as_str().unwrap();
+    let mut checked = vec![];
+    for &(page, frame, held, old, end) in records {
+        for path in [format!("composed/frames/{frame}"), format!("floats/{held}")] {
+            let field = format!("/pages/{page}/{path}/sourceEnd");
+            assert_eq!(case["tree"].pointer(&field).unwrap(), old, "{key}{field}");
+            assert_eq!(tree.pointer(&field).unwrap(), end, "{key}{field}");
+            checked.push(format!("{key}{field}"));
+        }
+        assert_eq!(text.encode_utf16().nth(end), Some(b'\n'.into()));
+    }
+    checked
+}
+
 #[test]
 fn a_composed_page_is_written_as_the_document_tree_of_1x() {
     let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/composed-sample.json")).unwrap();
@@ -90,7 +114,7 @@ fn a_composed_page_is_written_as_the_document_tree_of_1x() {
         let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
         let key = case["key"].as_str().unwrap();
         let actual = book.document_tree();
-        let mut checked = Vec::new();
+        let mut checked = partial_paragraph(case, &actual);
         if matches!(
             key,
             "#2785 a linked frame that takes nothing"
@@ -211,7 +235,8 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["wraps"] = all.iter().filter(|w| w["kind"] == "textWrap").cloned().collect();
         let told = ["resourceMoved", "designTextTruncated"].map(Value::from);
         tree["notices"] = all.into_iter().filter(|w| told.contains(&w["kind"])).collect();
-        bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &tree));
+        let checked = partial_paragraph(case, &tree);
+        bad.extend(compare_fields(case["key"].as_str().unwrap(), &case["tree"], &tree, &checked));
     }
     assert!(cases.len() >= 194 && bad.is_empty(), "{}", bad.join("\n"));
 }

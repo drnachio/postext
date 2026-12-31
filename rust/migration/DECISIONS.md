@@ -15568,3 +15568,26 @@ both picture placements, two kinds of list, a quotation, a formula,
 a listing and a table. The old test for automatic pagination also
 requested an explicit space before a list. Expect exactly that space
 on its first item and still exclude every forced page break.
+
+## 569. Include partial paragraphs in a published frame (#2752)
+
+The source interval of a named frame must cover every paragraph with
+lines in that frame. A group written as `:::columns` already follows
+this rule. The same group specified on a template used a 1.x convention
+in the projected tree, advancing only after the whole child. That could
+give a nonempty frame an empty interval or no interval at all.
+
+Use the native frame span for both the named frame and its outer box.
+A slot with neither fragments nor source limits still contributes no
+interval. Keep `exchange_frame_source` available for callers that ask
+explicitly for the historic 1.x interval. The identity of each line,
+including its own exact range, does not change.
+
+The [linked frame test](../crates/engine/tests/linked_frames.rs)
+divides the first and then the second paragraph of a column group after
+a supplementary character. The [subcolumn test](../crates/engine/tests/fixed_columns.rs)
+checks one paragraph on three sheets. The [1.x comparison](../crates/engine/tests/document_tree.rs)
+checks all six recorded end offsets explicitly. The first frame in
+`columns-jump` now reaches 1670 instead of 46. Two magazine frames
+imported from IDML reach 6021 and 8379 instead of 5685 and 8043.
+All three ends fall at a paragraph boundary in the original source.

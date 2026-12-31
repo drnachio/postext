@@ -298,3 +298,26 @@ fn edits_keep_the_visible_measure_and_seed_the_next_pass_at_the_head_width() {
         assert_story(&initial, &text);
     }
 }
+
+#[test]
+fn a_linked_frame_owns_the_paragraph_it_starts_inside_a_column_group() {
+    let rows = |word: &str, n: usize| (0..n).map(|i| format!("{word} {i}")).collect::<Vec<_>>().join("  \n");
+    for count in [6, 24] {
+        let first = rows("River", count);
+        let last = rows("Canal", 22);
+        let text = format!("Before 🌊.\n\n:::columns{{count=2}}\n{first}\n\n{last}\n:::\n\nAfter.");
+        let s = story(&text);
+        let v = engine().compose(&book(&text, &[800, 800], 354, 1500, false, "left")).unwrap();
+        let p = v.page(0).unwrap();
+        let entered = p.frame_content("slot0").unwrap().last().unwrap();
+        let next = p.frame_content("slot1").unwrap();
+        let partial = v.source(entered.block).unwrap();
+        let expected = if count == 6 { &last } else { &first };
+        assert_eq!(&s[partial.bytes()], expected);
+        assert!(next.iter().any(|f| f.block == entered.block && f.first_line > 0));
+        assert_eq!(v.frame_source(0, "slot0").unwrap().end, partial.end);
+        let tree = v.document_tree();
+        let frame = &tree["pages"][0]["composed"]["frames"][0];
+        assert_eq!(frame["sourceEnd"], partial.end.utf16);
+    }
+}
