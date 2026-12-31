@@ -142,3 +142,27 @@ fn the_text_over_a_wide_strip_is_level() {
         |column: usize| page.fragments.iter().filter(|f| f.column == column).map(|f| f.lines.len()).sum::<usize>();
     assert!(lines(1) > 0 && lines(0).abs_diff(lines(1)) <= 1, "{} {}", lines(0), lines(1));
 }
+
+#[test]
+fn invalid_units_stop_lettering_and_name_the_bad_unit() {
+    let source = ":::page{split=\"* / *\"}\n::panel\nana: Hello.\n::panel\nana: Bye.\n:::\n";
+    for style in [
+        json!({"lettering":{"fontSize":{"value":12,"unit":"wrongUnit"}}}),
+        json!({"balloonStyles":[{"id":"speech","padding":{"value":12,"unit":"wrongUnit"}}]}),
+    ] {
+        let doc = pages::document(source, json!({"comics":style}), &[]);
+        let error = pages::engine().compose(&doc).expect_err("Invalid comic length");
+        assert!(error.to_string().contains("wrongUnit"), "{error}");
+    }
+}
+
+/// Even a positive share can be smaller than its gutters.
+#[test]
+fn a_gutter_that_consumes_a_panel_does_not_send_its_text_to_the_corner() {
+    let source = ":::page{split=\"1 / 2 / 3\" gutter=30mm}\n::panel\nana: Lost.\n::panel\nana: Middle.\n::panel\nana: Last.\n:::\n";
+    let v = view(source);
+    let kinds: Vec<_> = v.findings().iter().map(|f| f.kind().to_string()).collect();
+    let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
+    assert!(kinds.iter().any(|k| k == "comicBalloonOverflow"), "{kinds:?}");
+    assert!(!html.contains("Lost.") && html.contains("Last."));
+}
