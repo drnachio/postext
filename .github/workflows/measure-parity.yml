@@ -17,6 +17,7 @@ on:
       - .github/workflows/measure-parity.yml
       - .github/scripts/measure-parity.mjs
       - packages/postext-cli/scripts/**
+      - packages/postext-cli/docker/**
       - packages/postext-cli/fonts/**
       - packages/postext-rust/**
       - packages/postext-verovio/**
@@ -29,6 +30,7 @@ on:
       - .github/workflows/measure-parity.yml
       - .github/scripts/measure-parity.mjs
       - packages/postext-cli/scripts/**
+      - packages/postext-cli/docker/**
       - packages/postext-cli/fonts/**
       - packages/postext-rust/**
       - packages/postext-verovio/**
@@ -107,6 +109,16 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: sh packages/postext-cli/scripts/smoke.sh "$EXE" "$VERSION"
+      - name: Check the native container and every image layer
+        if: matrix.glibc
+        env:
+          DOCKER_BUILDKIT: '1'
+        run: |
+          image="postext-check:$TARGET"
+          docker build --target base -t "$image" -f packages/postext-cli/docker/Dockerfile packages/postext-cli
+          docker run --rm --network none "$image" --version
+          docker image save -o "$RUNNER_TEMP/postext.tar" "$image"
+          python packages/postext-cli/docker/check-image.py "$RUNNER_TEMP/postext.tar" "$EXE"
       - name: Smoke test on Alpine
         if: matrix.alpine
         env:

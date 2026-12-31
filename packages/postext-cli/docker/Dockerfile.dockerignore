@@ -1,0 +1,5 @@
+**
+!bin/
+bin/**
+!bin/postext-linux-x64
+!bin/postext-linux-arm64

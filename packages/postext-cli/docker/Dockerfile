@@ -28,14 +28,14 @@ LABEL org.opencontainers.image.title="postext" \
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-COPY bin/postext-linux-x64 bin/postext-linux-arm64 /tmp/bin/
-RUN case "${TARGETARCH}" in \
+# A COPY followed by rm leaves both architectures in a downloadable layer.
+RUN --mount=type=bind,source=bin,target=/tmp/bin,ro \
+    case "${TARGETARCH}" in \
       amd64) f=postext-linux-x64 ;; \
       arm64) f=postext-linux-arm64 ;; \
       *) echo "unsupported architecture ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
  && install -m 0755 "/tmp/bin/$f" /usr/local/bin/postext \
- && rm -rf /tmp/bin \
  && useradd --create-home --uid 1000 postext \
  && mkdir -p /work /cache \
  && chown postext:postext /work /cache
