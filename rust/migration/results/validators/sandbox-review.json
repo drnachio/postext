@@ -1,0 +1,2152 @@
+{
+  "builds": 3765,
+  "editions": {
+    "alf-layla.ar": {
+      "builds": 277,
+      "comparisonSHA256": "e4ccd53bed121db8818e5aab8d903229e207fc04ceae0f6065aeec370b01e021",
+      "different": {
+        "11/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "15/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "15/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "15/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "15/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "18/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "20/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "21/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "21/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "21/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "22/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "22/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "26/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "27/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "31/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "31/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "31/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "31/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "33/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "33/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "34/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "34/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "34/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "37/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "37/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "38/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "42/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "42/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "42/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "43/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "43/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "43/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "44/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "45/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "47/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "47/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "48/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "49/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "53/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "53/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "54/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "54/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "54/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "55/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "55/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "55/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "56/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "57/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "57/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "58/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "58/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "59/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "6/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "60/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "63/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "63/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "63/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "67/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "67/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "67/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "67/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/cover-hardcover-endpaperBack": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/cover-hardcover-endpaperFront": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "4b2576a6d7d3c04bf6e3c63435bdf4dfae889e27d873b227db05de7b45aada4e",
+      "referenceSHA256": "6c2210fe651c303316c871eb719305eebc3a407341f0073c7ac5f38b6a0dec23",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "bioquimica-feduchi.en": {
+      "builds": 6,
+      "comparisonSHA256": "700cd2b58a2a768a37debbf58e2300015f2d6b5543cbc68422771fcfc99fa8b8",
+      "different": {
+        "0/html-paged": [
+          "text",
+          "text",
+          "literal"
+        ],
+        "0/html-scroll": [
+          "spaces",
+          "order",
+          "literal"
+        ],
+        "0/paginate": [
+          "literal",
+          "order",
+          "literal"
+        ],
+        "book/html-paged": [
+          "text",
+          "text",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "spaces",
+          "order",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "40113aacc19cf057a2ff798e7f4f92ac1684519580718bd48e3b532c2a27282a",
+      "referenceSHA256": "0f4baef4b4a243c39c0d5c701c46168948d3c37622be0155ac22bd15955a27ff",
+      "reorderedObjects": {
+        "0/html-scroll": 163,
+        "0/paginate": 164,
+        "book/html-scroll": 163
+      },
+      "turnedBoxes": {}
+    },
+    "bioquimica-feduchi.es": {
+      "builds": 6,
+      "comparisonSHA256": "764388cfc1ec5ab2a7d9ebc36541778b54bcc755b911ba7d94eb3866dc73abc5",
+      "different": {
+        "0/html-paged": [
+          "text",
+          "text",
+          "literal"
+        ],
+        "0/html-scroll": [
+          "literal",
+          "order",
+          "literal"
+        ],
+        "0/paginate": [
+          "literal",
+          "order",
+          "literal"
+        ],
+        "book/html-paged": [
+          "text",
+          "text",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "order",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "cc7f5a9ea8a5c90efa7a5aecb4ab9007dc3e5ad5720e921a19c66ed0f3e407cb",
+      "referenceSHA256": "2e75e607620ab06e8581d6bdc6b8c775b58381f51ee15608ce5364bdeb6e6080",
+      "reorderedObjects": {
+        "0/html-scroll": 163,
+        "0/paginate": 164,
+        "book/html-scroll": 163
+      },
+      "turnedBoxes": {}
+    },
+    "deep-sky.en": {
+      "builds": 39,
+      "comparisonSHA256": "d5c3b6d7400d76aef7bb23c4bc28eeefa76e7d3c1c3a5fab4996f689870a8ba3",
+      "different": {
+        "book/html-paged": [
+          "hyphen",
+          "cuts",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "29a1afedfecd02b5b83ec2503b1dc23d39b7d1ebc20b0d1e1844aeaa2ba6aa7c",
+      "referenceSHA256": "eeb143ac210697364aa346d1ca3435cebdb649442b51d5c1758dceac4f8065bc",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "deep-sky.es": {
+      "builds": 39,
+      "comparisonSHA256": "218bf273e215ef7d2d21a37639c2ad626416e6bd9b63a128b3b1726f256ecc84",
+      "different": {
+        "6/html-paged": [
+          "pages",
+          "cuts",
+          "literal"
+        ],
+        "book/html-paged": [
+          "pages",
+          "cuts",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "2d4cbcbd5bcaaef3f3febc26a34a7b2d10e998e8be481900e403c0bc71c0aba2",
+      "referenceSHA256": "8b6d7dd7a84baffc1f0147e2cd51230a5c7215f43179361b0019a2c8f1160333",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "don-quijote.en": {
+      "builds": 81,
+      "comparisonSHA256": "31e7da0ac5f879917eb899b22a3b46bff132c48d7a07d5da41a1b6b59884043c",
+      "different": {},
+      "nativeSHA256": "785ba753e6387cdbcdd72584a2a49a969dd9731d131b5040bafb0c3cfa8fdd3d",
+      "referenceSHA256": "9db8a95ec41fedee0e3017d26cab9c36db150ddda8926fa9d71e4585c37b5b5a",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "don-quijote.es": {
+      "builds": 81,
+      "comparisonSHA256": "ec6123f41a619abbebb28ee343062ae6d9385b0545917de188f1c90a8187cc89",
+      "different": {},
+      "nativeSHA256": "6091185ca6e663e3da66ba8a892d55357b77925a3dc5e5190c5c9331a37d9771",
+      "referenceSHA256": "0defcac5a7f1151e0c2f9099cdf1a8f591786e6ce4bad97d9007e4b4d0f305a4",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "hongloumeng.en": {
+      "builds": 255,
+      "comparisonSHA256": "5cdcc48b558242ef4cafa3dc24d2930a4013eaf54471c35facc12a742a0d7e8a",
+      "different": {
+        "3/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "62/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "62/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "62/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "62/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "8ce3192fb2ba3a766ec8a17b1f007757174c6606a7166cd3f1f99e573ad71d13",
+      "referenceSHA256": "ec1dfa6ee7102a52c8d30b523953b39b782dcc7073044676e416c099e8d189a5",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "hongloumeng.zh-Hans": {
+      "builds": 519,
+      "comparisonSHA256": "52f1007d0df87383e7e5aac9fe1ae69963b740e54b18ff8e6515cdad1e39dd52",
+      "different": {
+        "11/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "391578ba629e14ac18ef93bcad6ebd6adb0d163d2001bbcde2999f2a37b4d6ac",
+      "referenceSHA256": "4e86a7c7d4ce8a41389a585245e1fd9e8f9ec10d223eb440a9379d732511cf4b",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "hongloumeng.zh-Hant": {
+      "builds": 389,
+      "comparisonSHA256": "9bb8b4f0b71d2b0bbd67f66a710032647ac87f669b187ea66c81be4d7ebfe080",
+      "different": {},
+      "nativeSHA256": "4dd72f7ac08b904eb2aebb2375f0fe665a70485448bf07d7c72efbeac2574d44",
+      "referenceSHA256": "021a4cbdac9d0a6eb2aac4a6b613caba7b561320f738bd2b37ea1ecaa6d1ad16",
+      "reorderedObjects": {},
+      "turnedBoxes": {
+        "5/html-paged": 24,
+        "5/paginate": 24,
+        "5/unpaginated": 24,
+        "book/html-paged": 24
+      }
+    },
+    "kokoro.ja": {
+      "builds": 38,
+      "comparisonSHA256": "0ff585092a719deb17a84043095e357eb34a140126ae160545e7c618be8826cc",
+      "different": {
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/paginate~2": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "46cd9abf771ac9f3e8417dcf12e9e5d690447d2a2157409e05ebd09369593291",
+      "referenceSHA256": "6ce64e1072ce62b4f4312f59c2bb1a70a82287a857595697709d602dcf1db105",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-article.en": {
+      "builds": 10,
+      "comparisonSHA256": "3d77e5b97ff789b37d86b7547910441eaf8ac882df726e1448c3f83b292e56a1",
+      "different": {},
+      "nativeSHA256": "6c3f34a91f2158782115678c31a44e8551e8394dc1f437f44f543629d77a77cb",
+      "referenceSHA256": "fda70d2e0a8a0eb0bb690c34b67bf07f0a1075c4cc8e3b97f28fd3ad0f9dca98",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-chapter-styles.en": {
+      "builds": 21,
+      "comparisonSHA256": "cb5b2f88fbb1e7a0131624e907e97d1cc966d6edb47638fe22b338c0937f9558",
+      "different": {},
+      "nativeSHA256": "e95071055d72e772ecac5b9f62b72bdf99539fd140dadb840c76b8ebfc80607b",
+      "referenceSHA256": "52694ee1f9bbe6ee2bfade11a041dff46858ba892f4553692e2a95715fd8a883",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-cite-chapter.en": {
+      "builds": 17,
+      "comparisonSHA256": "3652312650b5e400ef0531575f766d3f1ead1213c50d98e9d8ce656846283fc0",
+      "different": {},
+      "nativeSHA256": "15664214e9fb7fcca95d7cbffccaa3c92440a3d1db5b3d8a144d8f5dc7cb1130",
+      "referenceSHA256": "2c3c53c8165245687ed12dced40a7b342a9554ecfd33cb6bb7ab81a4933eb17f",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-cite-names.en": {
+      "builds": 17,
+      "comparisonSHA256": "579f4a791df8f3ae749055031a0d5a128858561eddc9d7739d60052b8afd911c",
+      "different": {
+        "3/html-paged": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/html-scroll": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "text",
+          "literal",
+          "cuts"
+        ],
+        "3/unpaginated": [
+          "text",
+          "literal",
+          "cuts"
+        ]
+      },
+      "nativeSHA256": "3c009dca4495e05a0b9daed4ae1ae8f5f00a35c481099d13703d0652821477e4",
+      "referenceSHA256": "f3944bdf4b34e56351455ca4a94348675282b8164b52b2dbdd7fadd2c5ccbbf4",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-cite-notes.en": {
+      "builds": 17,
+      "comparisonSHA256": "5899c7f14272bcda72e2c9ffc0f1a903991efad6428f56f403643f8bd870945a",
+      "different": {
+        "0/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "1/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "1/unpaginated": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "2/unpaginated": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "3/html-paged": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/html-scroll": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "text",
+          "literal",
+          "cuts"
+        ],
+        "3/unpaginated": [
+          "text",
+          "literal",
+          "cuts"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "1ba30fe143918f649f8062f6020f3f4413bce790db195eb8788dd916a38ce781",
+      "referenceSHA256": "cf33a641d01f9a911c7328706c6bf58fe1395e8689b92d9a51a8d0585d95e225",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-cite-numbers.en": {
+      "builds": 17,
+      "comparisonSHA256": "6ec270d30a343754fd372d7541d4498687f9d5ac4408d8d09517480ee8ba04e1",
+      "different": {
+        "3/html-paged": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/html-scroll": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "text",
+          "literal",
+          "cuts"
+        ],
+        "3/unpaginated": [
+          "text",
+          "literal",
+          "cuts"
+        ]
+      },
+      "nativeSHA256": "acfdf33c588e1208237e3750662b3aadbf6fd853a31625cf3a8476540973ddc1",
+      "referenceSHA256": "b8b1de3a4b88e8d56d0b06f127e92134686a398721ab9c82568aaef67c77798d",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-conditions-teacher.en": {
+      "builds": 19,
+      "comparisonSHA256": "026c0eb897fe61026e339d134f306c7f150e009390f1707252db98135b345ab6",
+      "different": {},
+      "nativeSHA256": "e44e0f8744be4548745a0bd66175964c516af70f536dc9a2bd76d91d56bdb325",
+      "referenceSHA256": "22e2a0ab83035fcb7e234b0743bee8e8b804e857145353269ae2a96b7f8fb638",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-conditions.en": {
+      "builds": 19,
+      "comparisonSHA256": "0d887c320661eba2c79dd0e954c49d24295a24e50431bd27f7323f62958a77d9",
+      "different": {},
+      "nativeSHA256": "8b3bf75b7c54984fbe0802f0974e5e30bad1f6749b98b42cab22cbcbf13d13de",
+      "referenceSHA256": "454ea25f31651c2e06a8fa687912ad4192e8178a0873dfa4acf4afa07b566001",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-cover.en": {
+      "builds": 14,
+      "comparisonSHA256": "e484647b4584440a5f48b716b4d2d2912a2885c4bd0b6ecd3a7d6b3892b073af",
+      "different": {},
+      "nativeSHA256": "bbc2ade19c0b62ec4a3de3db5172affb1f9e5062be3da0d74c52efbdbffe21a4",
+      "referenceSHA256": "e7ae16c65b700d67a69c5c3758fc5c99db67377fb0e0cef0a73f00c99a277b16",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-exercises.en": {
+      "builds": 13,
+      "comparisonSHA256": "95c3d1d84952e3c0d2ccf0365e23466287057e1b98b45b1065be585ac222f642",
+      "different": {
+        "0/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "book/html-paged": [
+          "text",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "text",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "055d5bd286507249771fef2e5aa7ec302652bc204c4b002275239f63980912f0",
+      "referenceSHA256": "a202c4a5de387258fa4e6457f95ca8755964a164eb0d8b205c5eb1f09c465409",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-glossary-margin.en": {
+      "builds": 17,
+      "comparisonSHA256": "4e3d8c7d9159712961fa90ae3ef3021f2db358103ba09283bf3c2e5fb833b81b",
+      "different": {
+        "0/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ]
+      },
+      "nativeSHA256": "f1f11f2aac8e214f7d076a6f47fff226d4de6285650a08d5a18d86fa4e6604a3",
+      "referenceSHA256": "e89065f87d172579e3f86d11469bfe611178b5534bde172c4dcc007f5c50f5b3",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-glossary.en": {
+      "builds": 17,
+      "comparisonSHA256": "6e2229812a59ba84a6debd424f35d1197045d769f41c1aefecc85129c9682856",
+      "different": {},
+      "nativeSHA256": "6fba8e8bf7bda09318b697d7bfa55d4cb309adf68cf2ebbe788cee3504dae9a5",
+      "referenceSHA256": "8ab627f8236b78ee6eaa39fc3462522db6f61cc6133c58ea885c9199c32e0b08",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-grid.en": {
+      "builds": 9,
+      "comparisonSHA256": "4acfd1e08a400cdcdf08132bea5ec9af3f6bdf363c2bcabbc2e86098272bac57",
+      "different": {},
+      "nativeSHA256": "b899b4d24dcf2ea2ac20aac15dc77c1ffbabb4b9affe35a41a3f47c9667167b9",
+      "referenceSHA256": "29b89e87cf64afa083868aedea5639dec1ff0649113601ddf87e55b556b1b5b4",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-heads.en": {
+      "builds": 24,
+      "comparisonSHA256": "54c3bef3db01ad77377630a424af89193e03bb600587e94a0773a01708063b44",
+      "different": {},
+      "nativeSHA256": "d9c63044ccdcaa06ce4d35f5aadfe02073e3b727ba3db4e048cec6b6576ff66c",
+      "referenceSHA256": "531f2d0b3b7adb45f9c7e6186b5817e810a36f7eeb55ac18959cfa4c4ae62549",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-jump.en": {
+      "builds": 25,
+      "comparisonSHA256": "02bb57a72af4d62fcd92d040b009904da560a94bae45663cb834c1e53e9bbc19",
+      "different": {
+        "0/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/paginate~2": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "e2b0a5a02ef5255001943500286cd1c2dc144eca3a991ba392d339b21a7a432a",
+      "referenceSHA256": "7e2236a4b30d529e7d7145a460387ef53cafb7d0c489bdf0152d8505e3a28866",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-lines.en": {
+      "builds": 15,
+      "comparisonSHA256": "93c156202e1bc16eef82884e8c51f7544de036b1616877cd8739681f459285d8",
+      "different": {},
+      "nativeSHA256": "ad225b5e7539fdb6866225b620471452bff3bf5753ed25dc71cdbc41330bdfee",
+      "referenceSHA256": "58b74b979f0c28fadf23c2747e2a4e69737e301f78f9ead541a7111174517395",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-no-file.en": {
+      "builds": 9,
+      "comparisonSHA256": "56c3194383376100b67f80943cc0a25d1085bcebd6f3800bb8c31b866db24ff3",
+      "different": {
+        "0/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "0/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "1/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/paginate": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "1/unpaginated": [
+          "literal",
+          "literal",
+          "cuts"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "d3ad543f5218e0b64b2f14c4f46bda9ddd65d0ee69c44ec7834d90a3df06583a",
+      "referenceSHA256": "be53e6b88ae67ec1f5adb663184469a10f808a25b5e0f7ece6d4c621c2fd42ba",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-notes.en": {
+      "builds": 13,
+      "comparisonSHA256": "237d99b01758ab47bdee061c62bb698202c3a235454aec99d0bf4768088cb391",
+      "different": {},
+      "nativeSHA256": "757233ad930a0ee6e48b0dcc9341b52f0026142b827b7c05be8757813c9f4d92",
+      "referenceSHA256": "9a6bd3082d064476b6d15167a9a9083a0b3e303ccb3595b2f7c95d9c336e7c05",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-outline.en": {
+      "builds": 25,
+      "comparisonSHA256": "d8ca5b3d56b0ef716f149d307be9b7c737e25c99954167931dec807ed8d2c3d3",
+      "different": {},
+      "nativeSHA256": "f83d197a73e69833308c49a102a77a6e498a797fc81b215e94a2c3c6ad084b64",
+      "referenceSHA256": "38d08387caa68a431ab3b5bc536d356a2bdf13078fb1e1abe5094f425cbba048",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-overflow.en": {
+      "builds": 9,
+      "comparisonSHA256": "f71e8059d317e53b58f0efa02ef155788dea08c339835b40b609e8806f8e8535",
+      "different": {},
+      "nativeSHA256": "6c4220b76646783d0ff42be27703ac1793dba2b39b37402e619e7a377bf5c982",
+      "referenceSHA256": "6c1921d71043939235f16f3bc3940f47e4ffe09cceabc1f333621551e671510b",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-page-ids.en": {
+      "builds": 19,
+      "comparisonSHA256": "bf568868e3db9f548b79946864e04b0507d13d34848308afa3f3c27a092b9672",
+      "different": {},
+      "nativeSHA256": "d16d4cad3e186b1e7f8d7704341f2639b01a93008e8aa20a7b1964090482e633",
+      "referenceSHA256": "f153bfbba4489a4c3e759b6f6f400c20dfadf3b08d3f9ea093aab5d9d74e049a",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-part.en": {
+      "builds": 17,
+      "comparisonSHA256": "1b5f951d72bd8254e6fec541f55ce7ebe5a62f32b861fa1a950a6be2e36de9a9",
+      "different": {},
+      "nativeSHA256": "db84704f019ab663c22892d499d09d2d73324215e6b64cab68267eb28ea13b24",
+      "referenceSHA256": "d95f05d6f5884288a4eaad2708fc4eb131d987f68bf3f6af85b788dea76b5591",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-scores.en": {
+      "builds": 9,
+      "comparisonSHA256": "ca54373b4732f87354720d6820c774a284128499acd98d1a15d2cebe3223180b",
+      "different": {
+        "0/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "0d4d8c0467d38b455f8ed163b040e576cd6fc38b474124c1c9897298e036a28f",
+      "referenceSHA256": "da7003da110d770a498f863c41b1f8dbde5246a1513f53e6275829c16d5028fe",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-single.en": {
+      "builds": 6,
+      "comparisonSHA256": "3ade8293d6aa6a774e4559266dfaf82eda8d36dd060eda124ba306d6aba49249",
+      "different": {},
+      "nativeSHA256": "9ee778b82e393ed94051b3246f6296f996f585579d4db3820b0e2a20d769048a",
+      "referenceSHA256": "afc222d3f3952467021b00f3de525082527e26dae8a8e1d6700043e6d15dde30",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "made-start.en": {
+      "builds": 13,
+      "comparisonSHA256": "06c613cd6d67c3d902265debd7ce8f5a496c3178b19f6af235289d963930be3e",
+      "different": {},
+      "nativeSHA256": "ebbe284878d0e7a319eb09720d04c3eda5a9c39fabaff4604602ea3c26301609",
+      "referenceSHA256": "5d0f35d4196d1f52bbd958463a04a8f4bb6013b565b050418ce73ec92de787e9",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "openstax-fisica.en": {
+      "builds": 27,
+      "comparisonSHA256": "982a3a36c606da942cb5d00d5344a76364c640ca4b6e51e134a755c4f2cdd859",
+      "different": {
+        "2/html-paged": [
+          "pages",
+          "literal",
+          "literal"
+        ],
+        "3/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ],
+        "3/html-scroll": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "3/unpaginated": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "spaces",
+          "order",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "82d79643a6be6ddae963677b08cf3f53fa4e66cc0631503b078f04637674396b",
+      "referenceSHA256": "94b80987f0215028c7915ce3d39f4810a1e5e538c9f3879c5a62d24ce5d1c52f",
+      "reorderedObjects": {
+        "book/html-scroll": 57
+      },
+      "turnedBoxes": {}
+    },
+    "openstax-fisica.es": {
+      "builds": 27,
+      "comparisonSHA256": "bef791db766c8e1154312c4ffedeada7b155ffe5a98f722760a72921ddc23def",
+      "different": {
+        "3/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "4eb96f1c3f0cceef95cf88b26a1a9919dbc23f7a6392a93ab51c6e404fbddab5",
+      "referenceSHA256": "f8bd4c246bbadee102348602c3f3a51883e32e71f33c5f49f71ae2e57a21ce52",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "paradise-lost.en": {
+      "builds": 74,
+      "comparisonSHA256": "910f53a2742732f3b3ba89afa514152b3f0ae12946acf0b440090255fdd1caed",
+      "different": {},
+      "nativeSHA256": "95d1d5f0a5860c078a97ba39553187e289982f2fda0bf7a99bb08d3cea89ecc4",
+      "referenceSHA256": "adcc59eabbdd5e3f8ed37bead11a09bf3f7e60933c27fe9a6845db80dc5bf25d",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.ar": {
+      "builds": 16,
+      "comparisonSHA256": "ed4cf3eadd6f93668e1cd65e4e10631196b204d00a847cca9a02672285582689",
+      "different": {
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/cover-hardcover-endpaperBack": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/cover-hardcover-endpaperFront": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "68bbfd90ed204e5f1f11ae292955b49056fab96fdbe4d9e857dca99b98c91913",
+      "referenceSHA256": "9bb87caf86d95b8b3397c2c93265dd20b6cc21da2a46c9a22888e6983d6e2f94",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.ca": {
+      "builds": 16,
+      "comparisonSHA256": "ce5cbdc989dcaeeb723492fbd8f54bedba143d876347bfa453f758299411ee14",
+      "different": {},
+      "nativeSHA256": "4999888b947b4fbddbea7cff37d9169188716fc52c12676253458ce34e999f4d",
+      "referenceSHA256": "b649cb6e2bf9aa692b8e93d313927c45547b9fa80c8f73527bb83a5455e0a904",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.de": {
+      "builds": 16,
+      "comparisonSHA256": "485c26f237119cae58981587852ea5f82b787fa7c83d5dee029c25d583dcc473",
+      "different": {},
+      "nativeSHA256": "07a1e952b84b74b7071ad5d7139fc5ae6201d974d35f31ec346a507075016c66",
+      "referenceSHA256": "b2dd338732e29b1ae7eda19eafba2abad0c76d8696903bc4fc57897c009962cd",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.el": {
+      "builds": 16,
+      "comparisonSHA256": "0083f0ca646d7f6b5a511eb9fdbe9c235c8f0da174ad59bd542ac4465e227fbd",
+      "different": {},
+      "nativeSHA256": "2398983f88f76fbec878dfe0733d37cb21d91deec77039acb9c5231af50801a1",
+      "referenceSHA256": "b073a9745010ebd09fcc6212ece36d1257ca7e2328528f538a50c0ce45a7419f",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.en": {
+      "builds": 16,
+      "comparisonSHA256": "a045ef5fe3815e1cce1de52061fe550bedbfe48e253c0ecbdd7462c864dbc165",
+      "different": {},
+      "nativeSHA256": "6c6a6bcf81153fc13bf414e9008c8ca425d7876b1f7ee0f162ba6c7afb4254d1",
+      "referenceSHA256": "864a4cfaf8fb8267b3c4472dd0f6d05b87b41880a10fe972d197388a6d2ff06b",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.es": {
+      "builds": 16,
+      "comparisonSHA256": "0d152b5cd7ce5c18ef5d1b6f4958e12329f0b7015c02ef8dc74e59ed21f0f34a",
+      "different": {},
+      "nativeSHA256": "5ff6b3332f276d98ac4542152dfe8a8d97edccb9149beeef21522b2a1df2e393",
+      "referenceSHA256": "05bac5600344f366e37b07a8dc7649d5b38f1618f79b9b667e4939d9e5ff6a9b",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.fr": {
+      "builds": 16,
+      "comparisonSHA256": "53847d1233bbaa84c6cbb1cf0f074a2876bb006122056524faf71b08dfc94762",
+      "different": {},
+      "nativeSHA256": "80b272702f05c9ca990a7325480a71c2ab79d9ff7a2a1f4f54ab1e5e2441a108",
+      "referenceSHA256": "bab0cc323e2356b345de7804e9a2aa17236de340388c1b586ccdc87154c67b9c",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.it": {
+      "builds": 16,
+      "comparisonSHA256": "781bf76b3bb75e49042fa275fddf0b881cf5bd1ad7fef4094b609743426129fb",
+      "different": {},
+      "nativeSHA256": "e213235fe9eb5fc2e12ae57310c12b12837b3d29d46ebe627deef068e1ad54ee",
+      "referenceSHA256": "a952022390969b686160dbafecc7c6a2b6868b69509f669759d9a256fbf072be",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.ja": {
+      "builds": 16,
+      "comparisonSHA256": "082ef7f3cb2b87b97fb3d005695519a7ac1bd41e0c0dd4fcb95a2f83f47c7e6b",
+      "different": {},
+      "nativeSHA256": "9c13014a4278923828e22f7b3d733cbbcadb57ecedce129e5176f971921117b6",
+      "referenceSHA256": "0223853775a42854249c4fe5fd6ab04bcc32996db41bd7f94ecd1158ea4e56c4",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.pt-BR": {
+      "builds": 16,
+      "comparisonSHA256": "0306bad348e5fe551caadac0dddc3a7eba2d076d1546438370276d098fc7c4e2",
+      "different": {},
+      "nativeSHA256": "56d1b3670e4df71bce21be773bc6b246f47edde3ebd1d81a7047d3568b3820e4",
+      "referenceSHA256": "00ab5bd346ac4678304b0d30584b85649b895682790f91b2f2f8cfda72321cc3",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.ru": {
+      "builds": 16,
+      "comparisonSHA256": "9e88372886bb35bdcef5d47cd4f6f2f114c04aad8f6b033db001747afc4195d9",
+      "different": {},
+      "nativeSHA256": "486c020f4e04517d64e72e2187fd608997d3f83b17d64d4208d4664c662e25c4",
+      "referenceSHA256": "5152e7848105b72be93c90f9fd0903dc43e61605b81d29dafac2f7182ca9be6d",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pepper-carrot.zh-Hans": {
+      "builds": 16,
+      "comparisonSHA256": "4adf3ab7233e76e0f0844826c2aeefdd038920fcab470703d8f5e5c4e99b2805",
+      "different": {
+        "1/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "1/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "45b8111e786da9cb6289bf7a00b2c9d39de9b1dba312c948c1652c8d2a5b5407",
+      "referenceSHA256": "bee1c5d2fe42c0281e1edeca13e19df2d54da531cf41f47a3cc31257669db61e",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pintura-espanola.en": {
+      "builds": 79,
+      "comparisonSHA256": "f6b13908f467222fc62812bda11b88611894ed0e601e9ff7c745827ec376eef9",
+      "different": {},
+      "nativeSHA256": "c50e71667ae64c8d5982d16168c1f0ffcdc762de64b2fcbb2772b5a81a5b7f04",
+      "referenceSHA256": "0985c574147242f88b7b6fccd31fe5e12e8158df81e7799456a12cacbecb1b03",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "pintura-espanola.es": {
+      "builds": 79,
+      "comparisonSHA256": "3acbff7d21230170f4dbb3f9e86071c34e2db264b85f5c89e3bb883147ccda66",
+      "different": {},
+      "nativeSHA256": "236f8c9e7cf845fe3ea040f800a0b4be2cd15bcacc096692f233c87017ec5a8a",
+      "referenceSHA256": "c43de235865497fef8887ce987e940aaa0218f0f839744769b2ddd19c6e38814",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.ar": {
+      "builds": 91,
+      "comparisonSHA256": "5f5643c8d4e12454db5357f92bce884a10a55326fa473bcfe1c7706b9328159f",
+      "different": {
+        "10/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "10/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "10/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "10/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate~2": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "12/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "12/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "12/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "12/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "15/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "16/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "16/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "16/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "16/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/html-paged": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "2/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "3/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "6/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "6/html-scroll": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "6/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "6/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "7/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "7/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "7/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "spaces",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "608116cf7304892207b263580171453cdcda19afa165d8b2eaafb3cf8f15f6d5",
+      "referenceSHA256": "c3be5147ba9b46d30711fee7fb71426c504eada5d96b3a16389f499679cb1a58",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.ca": {
+      "builds": 91,
+      "comparisonSHA256": "457a2c2f2be82098406e6558f358ce024fd17e1d360cefeca080f9c64a2063f5",
+      "different": {
+        "13/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "621ff651d2814d4a6c09f385f03ba374c524e9cab89ca787e5c35db06dbe5aa5",
+      "referenceSHA256": "f700fadc4c0435426bd1a599bf92a07b0651fad90ea193e23a7129e068131e13",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.de": {
+      "builds": 91,
+      "comparisonSHA256": "09ad1926f029292590e52fbd9713452548648d7e42035e1f9950d7189bb12bce",
+      "different": {
+        "11/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/paginate~2": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "11/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "13/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "72760ea888609ee4920cb68c0d3d99b990fc00af68e38af70686ac15aa9b58df",
+      "referenceSHA256": "459b5fca7b04bb1f96c5d5033129caeae13e60a5952ba9355f2e6363ffb81409",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.el": {
+      "builds": 91,
+      "comparisonSHA256": "07c6de84985121f22f734d3ff5a604c76cbf76af1de5891e2bff71cfe836278d",
+      "different": {
+        "4/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "d65953214f2411d903ce1bb7293474c399f5bb3c65b3afb81922e76b14fea260",
+      "referenceSHA256": "50ba401f30a169e61f251e59a8d869cc256fcdbe4e10700ae0af08c6195e76b0",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.en": {
+      "builds": 91,
+      "comparisonSHA256": "ee399270da5d19c0c89aa526b510e9818f0092c07a1bb9f7ed80838a46367ab1",
+      "different": {
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "0453f7be2e774ef79e0889d92f0fc52310d76c2cd0acc434dec9271953e22497",
+      "referenceSHA256": "60cd94a2955870bc3a599982600dec77dc576a997b6acb9411e1bb015c333331",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.es": {
+      "builds": 91,
+      "comparisonSHA256": "51cfc7a757ec38be7deb7e5d99d15545a98c78a211224d2e2d506895f24b6195",
+      "different": {},
+      "nativeSHA256": "5b43a48f2f498ed7d877756f92866af3cf170c69c3130b283dfcf8f2dfce2914",
+      "referenceSHA256": "81ad53766ed80415ab75a7900a1a46c4ac372913f3946327a38946d13aed35d0",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.fr": {
+      "builds": 91,
+      "comparisonSHA256": "a13514261035ba0fd622f2a7104fb871feae687d3d72c0a431abe5485a94ead7",
+      "different": {
+        "13/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "ed61f46a8b24333a7c2b43b70512e2e404543b8c45b112743e60940c3376f100",
+      "referenceSHA256": "efd84015a8658630b6b08753ed9be63c87692da29e91ed5c78456e8099ce6402",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.it": {
+      "builds": 91,
+      "comparisonSHA256": "41074ccd9b2ed22a23a955e62acd0565b38dabb47e6d98b7e625633441d66eda",
+      "different": {
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "f90e0a649ccdb82557d1efb6532205505b3855295b066244ce643508ffd23f9b",
+      "referenceSHA256": "6821dc65d53a1e4611b87376143f9a00ccd7b369011035324e538cfd7ad0c907",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.ja": {
+      "builds": 69,
+      "comparisonSHA256": "d8bf6e41832448496ab1a853f742c328f3edb5abd2733f551459acdc6c7b1d1b",
+      "different": {
+        "11/html-paged": [
+          "cuts",
+          "literal",
+          "literal"
+        ],
+        "18/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "18/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "19/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "4/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "pages",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "8f771dab18194d3708d1dd22b9cd820568a7f387f07a6db0399f8325d1676e5b",
+      "referenceSHA256": "9bb0f8a5292ccb7ddb5fa087db88656f244cfc7e235bcd4108ba5ea92963af5e",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.pt-BR": {
+      "builds": 91,
+      "comparisonSHA256": "931954463ddbff2f91cd5d380c16782be8ff4e48d0bfbe9be4f9f001aeac25d9",
+      "different": {
+        "11/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "16/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ],
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "97b0f8c67d70513063b6eb7846f3c0f1140b09aeea182cc2be9c59f3abfbfd4b",
+      "referenceSHA256": "c6301909c27edb89bdc916e67ddf4761ef3d0c88dd42f3b0b51053baa52f93b9",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.ru": {
+      "builds": 91,
+      "comparisonSHA256": "a81ae2e32f57e3696e8773c069099e03a3b53226e6594a4af8eb6c18adf03daf",
+      "different": {
+        "12/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "17/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "5/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ],
+        "8/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/paginate": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "8/unpaginated": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "hyphen",
+          "literal",
+          "literal"
+        ],
+        "book/html-scroll": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "4eedf6345884f6147b19699c7204a7f5ca7b8b9d35d6a1da939ec5effa3ed19b",
+      "referenceSHA256": "b8172b2762943f954b305df40cfa9c08affdafb32e2bec9c912458a0a2c1ee63",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "postext-guide.zh-Hans": {
+      "builds": 69,
+      "comparisonSHA256": "3652611b662d92448ab1e2bba689cf9b5f08dd7acc3a4dd1b9e1724b88751f0e",
+      "different": {
+        "15/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "9/html-paged": [
+          "spaces",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "spaces",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "ce3dbac1dd1f05e5a4615091929537d122fb4db4911453015d62944976f290f5",
+      "referenceSHA256": "d27f67edc945e7feae61c4ceebf468cc02b1b6f3f2c505e779967e10245d43dd",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "senales.en": {
+      "builds": 59,
+      "comparisonSHA256": "b96c5c1c3dc3a1f56633337b8865eda60aec78c4b3a9dd342c96074b1f2a71ff",
+      "different": {
+        "2/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "book/html-paged": [
+          "literal",
+          "literal",
+          "literal"
+        ]
+      },
+      "nativeSHA256": "a5312bd5078d559e93a24c758d9abafcbf04bac562b2d0d65832bd7d59fafd8e",
+      "referenceSHA256": "5098dba045398572ff39d188425998bdc9c3b5834c78076bfb5715ea3d25346e",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    },
+    "senales.es": {
+      "builds": 59,
+      "comparisonSHA256": "690f6e5ea3eb03b6f6eee309406ea5b04b0394b2ae84c8c48304e18013b14669",
+      "different": {
+        "9/html-paged": [
+          "pages",
+          "pages",
+          "pages"
+        ],
+        "book/html-paged": [
+          "text",
+          "pages",
+          "pages"
+        ]
+      },
+      "nativeSHA256": "b3f0d38550925a345c3fe03d832ec3dc769ad83cb4365763058536ebe0895365",
+      "referenceSHA256": "5f534b08e3d9d5bc9f3874e2d13a26f70d708ad492c5f091613e6ae8e52c3ce0",
+      "reorderedObjects": {},
+      "turnedBoxes": {}
+    }
+  },
+  "engine": [
+    "record.engine differs",
+    1,
+    "1.149.1/4",
+    "2.0.0/4"
+  ],
+  "excludingVersion": {
+    "different": 290,
+    "equal": 1884,
+    "listed": 1591
+  },
+  "keysSHA256": "e5834557abe22aaf12ffdc796cc82bd4c39a46368952aa5412f8c9d82bb2d2a9",
+  "knownSHA256": "ddbe28a47cebc6d0369f4f8c2befc4252f1f1615ba0e4e0f8bd95226c676f674",
+  "raw": {
+    "different": 2020,
+    "equal": 1192,
+    "listed": 553
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 246,
+      "pages": 5,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "cuts": 3,
+      "literal": 274,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 272,
+      "pages": 2
+    }
+  },
+  "textFields": [
+    "body",
+    "objects",
+    "running"
+  ],
+  "versionDifferences": 1846
+}

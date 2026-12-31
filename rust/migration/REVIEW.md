@@ -130,3 +130,145 @@ The `shape` command checks the two original chapter trees for each
 of #2835 and #2836 and calls HarfBuzz on their pinned font files.
 It compares the separate and joint advances and the original and
 native source starts. The review used HarfBuzz 15.0.0.
+
+## Installed Sandbox and full books
+
+The candidate at `a0390edbce` ran all 3,765 recorded builds in the
+[67 editions](sandbox/README.md#what-is-recorded). All used Rust for layout.
+The original comparison against 1.x reports **1,192 equal, 553 listed
+and 2,020 different**. Keep those results. A versioned pagination
+record now says `2.0.0/4` instead of `1.149.1/4`. A 1.x cache should
+not be reused for 2.0.
+
+A separate [review](sandbox/review.py) checks this precise transition.
+There are 1,846 version changes. Nine records already differed in a
+second field. The version alone accounts for the other 1,837 new
+failures. Compare the entire decompressed output with the earlier
+native package at `64057124a8`. All 1,919 builds without such a record
+are byte-identical. So are the 1,846 after changing just that field,
+including all configuration rows. The comparison preserves titles, manuscripts, warnings and all other version strings. This establishes that the version
+bump introduced no layout change in this set.
+
+For the comparison **with 1.x** apart from that field, 1,884 are equal
+under the existing tree rules, 1,591 have listed differences and 290
+have other differences. 245 of the 290 are in published editions and 45
+in purpose-built controls. The 1,591 include 1,564 comparisons of pass
+counts alone and 27 that also involve a guide's design coordinates.
+The [original list](sandbox/known.json) is unchanged.
+
+### Text and positions in the 290 builds
+
+The [per-edition record](results/validators/sandbox-review.json) stores
+the key of each build and three classifications, in order. Extract the
+ordered line texts from columns and composed frames, then floats and
+notes, then headers, footers, openers and design overlays. Compare line
+and page boundaries before concatenating any text. Record the first
+test that matches. Only the first row is literal agreement.
+
+| First match | Body | Objects and notes | Running text and designs |
+| --- | ---: | ---: | ---: |
+| Lines on their pages | 246 | 274 | 272 |
+| Join lines within each page | 1 | 3 | 16 |
+| Join across page boundaries | 5 | 2 | 2 |
+| Compare NFC text without whitespace | 12 | 0 | 0 |
+| Also remove possible line-end hyphens and zero-width breaks | 7 | 0 | 0 |
+| Character counts agree in another order | 0 | 7 | 0 |
+| Other changes to strings | 19 | 4 | 0 |
+
+These are diagnostics. Joining lines can hide a changed word boundary.
+Removing a hyphen can lose an authored character. Character counts can
+conceal a change of meaning. None of these operations affects the
+verdict. The review also checks the hashes of the complete original
+trees, the candidate, the comparison reports and the list of expected
+differences. Pixel and assistive-technology checks are separate.
+
+- Twelve final chapters of the three citation examples lose the
+  second copy of the bibliography. The heading and all three entries
+  remain. Thirteen additional builds carry the number of citation
+  footnotes, including five pagination records. See decision 526
+  and the [frozen and live requests](sandbox/README.md#pdf-publication-in-the-layout-worker).
+- The chapter and book HTML examples of the answer key gain the
+  missing solutions. In both languages of *Bioquímica*, the chapter
+  and book HTML pages put the octet rule in the body instead of the
+  floating layer. All four body changes have corresponding object
+  changes. Counting both layers retains the text.
+- The two page-count differences come from one column break in
+  *Señales*, chapter 9 with zero-based numbering. 134 lines fit on
+  five pages instead of six. The last two lines and the wide box use
+  422.4 px of an 852 px area. The book has 53 pages instead of 54.
+  Its three changed references move from 46, 51 and 53 to 45, 50 and
+  52. This accounts for the last body text change. See
+  [decision 509](DECISIONS.md#509-preserve-the-cut-above-a-spanning-box-during-final-column-balancing).
+- The seven changes of object order are in the English and Spanish
+  biochemistry editions and the English physics book. All 1,037
+  objects have the same identities, page and box within 0.01 px.
+  Of 282 pairs whose array order reversed, one pair of boxes intersects.
+  In the scrolling physics book the note beginning with the
+  `28vectorscalar` link has three trailing empty lines of zero width.
+  Its printed line ends at y = 198725.49, above the diagram starting
+  at y = 198762.34. Use the native reading order for logical traversal.
+  The two arrays have different storage order.
+- In the Spanish physics book, the dogs illustration is placed in the
+  first free side column on the page of the reference. The two chapter
+  records follow it from index 39 to 38. The two jump records in the
+  synthetic transfer test include a native continuation, a new key and
+  a final-bit difference in the list indent. These and the five counts
+  above account for all nine earlier record differences.
+
+Four further comparisons flag line boxes in the traditional Chinese
+*Hongloumeng* while the tree verdict is equal. The line check counts
+the width of a resource reservation. The tree compares the actual
+rotated figure. The 1.x box covers the band and Rust reports the
+centered figure, 84 percent of that band. Check each of 24 figures in
+the chapter's three modes and in the paged book. The local image
+rectangle, rotation, origin and center agree in every case
+([decision 052](DECISIONS.md#052--resolve-the-resource-frame-before-breaking-its-text)).
+
+### Remaining report fields
+
+The raw comparison flags 94 builds for line geometry or text, 164 for
+appearance, 303 for the tree, 40 for the block list and 118 for
+warnings. These sets overlap. Settings agree in every build.
+The Russian guide's chapter 12 paged HTML reaches convergence where
+the old pass cap expired. The counts and guide coordinates remain
+visible even where the differences are listed.
+
+- Arabic mark warnings use the ink of the positioned glyphs. The
+  recorded canvas used whole words and reflected positions. See
+  [the chapter checks](#findings-by-recipe) and decisions 409 and 413.
+- 24 builds report both the fallback character and its location.
+  The recording predates the new symbol faces. Check
+  [the current editions](CONFORMANCE.md#printed-symbols-in-six-public-editions-2818)
+  separately. A difference in warnings in a frozen request does not
+  establish missing glyphs in a new book.
+- The missing-file control has no Arial file. The native run never
+  delegates measurement to a canvas. Two Arabic guide builds report
+  synthesized italic. Loose CJK lines and ragged exercise lines retain
+  their own notices and source ranges.
+- A different break can move or split a paragraph in the block list.
+  Consult the retained first difference before accepting a new report.
+  Review the [index links](sandbox/README.md#index-links-and-inline-fonts-on-31-december-2026)
+  and [score controls](sandbox/README.md#fitting-score-labels-on-31-december-2026)
+  with the pinned fonts. A match after supplying a missing face leaves
+  the original comparison intact.
+
+### Reproduce the full-book review
+
+Use the original recording and a clean installation as described in
+[the Sandbox instructions](sandbox/README.md). Keep the results even
+when the strict 1.x comparison returns differences. A missing,
+refused or stopped build fails the review. The optional `--before`
+checks bytes against an earlier **native** run from before the version
+change. The normal verification requires only the 1.x inputs and the
+candidate.
+
+```sh
+python3 -B rust/migration/sandbox/test_review_books.py
+node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
+  --replay --out candidate
+python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate \
+  --against rust/migration/results/validators/sandbox-review.json >review.json
+```
+
+Inspect the named editions on any mismatch. Do not copy a new digest
+over the reviewed record to make an unexpected change pass.

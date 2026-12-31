@@ -740,6 +740,11 @@ browser draws other edges, and so can tell a few more or a few less of them.
 
 ## What is compared
 
+The [2.0 review](../REVIEW.md#installed-sandbox-and-full-books)
+preserves both reports, including the version change in each cache
+record. It checks every edition against a digest and lists the first
+level at which the text of each component agrees.
+
 The pages, with the rules of `../tree/compare.py` and `../random/run.py`, and then what those rules leave out: the
 settings of the document, `blocks`, the three lists of warnings, what the paginator would keep, and the members that
 `diff.py` names. The footnotes come last in `blocks` for the comparison: 1.x puts them there or after their page, as its
