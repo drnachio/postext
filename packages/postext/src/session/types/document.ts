@@ -17,6 +17,9 @@ export interface OpenOptions {
    *  Compose the initial version, then call nextHtmlVersion() before
    *  composing each subsequent one. This project remains read-only. */
   htmlVersions?: readonly string[];
+  /** Choose before layout whether an IDML file contains hidden versions
+   *  as conditional text or just the current version. */
+  idmlConditions?: 'all' | 'active';
   /** Check top-level media files and posters on bundle or project input.
    * Check capabilities().bundleMedia first. Leave off for editor resources. */
   bundleMedia?: boolean;

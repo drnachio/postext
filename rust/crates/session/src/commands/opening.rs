@@ -91,6 +91,30 @@ impl Host {
                 _ => return Err(bad("fontFallback")),
             });
         }
+        let document = if command.get("idmlConditions").is_some() {
+            if command.get("htmlVersions").is_some() {
+                return Err(bad("conflicting publication variants"));
+            }
+            #[cfg(feature = "publication")]
+            {
+                match text(command, "idmlConditions")? {
+                    "active" => document,
+                    "all" => {
+                        let mut config = document.config().clone();
+                        if postext_engine::publication::idml::every_version(&mut config) {
+                            document.with_config(config)?
+                        } else {
+                            document
+                        }
+                    }
+                    _ => return Err(bad("idmlConditions")),
+                }
+            }
+            #[cfg(not(feature = "publication"))]
+            return Err(Error::Unsupported("IDML publication".into()));
+        } else {
+            document
+        };
         let document = document.into_editing(flag(command, "editing", false)?);
         #[cfg(feature = "publication")]
         let (document, series) = if let Some(list) = command.get("htmlVersions") {

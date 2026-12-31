@@ -162,7 +162,8 @@ fn exported_fonts_require_redistribution_rights() {
             assert!(p.files[0].name.starts_with("Document fonts/"));
             assert_eq!(p.files[0].bytes, LATIN);
         } else {
-            assert!(p.diagnostics.iter().any(|d| d.code == "idml.font.restricted"));
+            let restricted = p.diagnostics.iter().find(|d| d.code == "idml.font.restricted").unwrap();
+            assert_eq!(restricted.details.as_ref().unwrap()["family"], "EB Garamond");
         }
     }
 }

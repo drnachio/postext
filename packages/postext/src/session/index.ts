@@ -216,6 +216,9 @@ export class NativeSession {
   bundledFonts() { return this.request<number>('bundledFonts'); }
 
   #checkVersions(options: OpenOptions) {
+    if (options.idmlConditions !== undefined && !this.capabilities().idmlConditions) {
+      throw new Error('This engine cannot select IDML conditional text');
+    }
     if (options.htmlVersions !== undefined && !this.capabilities().htmlVersions) {
       throw new Error('This engine cannot publish a sequence of HTML versions');
     }

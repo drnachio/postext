@@ -223,3 +223,30 @@ fn html_versions_share_a_project_but_each_must_be_composed() {
     assert!(plain.contains("PAPERONLY") && !plain.contains("SCREENONLY"));
     assert!(!plain.contains("pt-versions-data") && plain.contains(r#"data-mode="single""#));
 }
+
+#[test]
+fn idml_conditions_apply_before_layout_and_only_to_this_project() {
+    let h = &mut Host::default();
+    json(h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    let source = b":::when{teacher}\nSolutions\n:::\n\n:::when{student}\nQuestions\n:::\n";
+    let config = json!({"conditions":{"axes":{"audience":{"values":["student","teacher"]}},
+        "variants":{"teacher":{"audience":"teacher"},"student":{"audience":"student"}},"active":"student"}});
+    let open = |choice| json!({"op":"open","idmlConditions":choice,"config":config});
+    err(call(h, open("unknown"), source), "configuration");
+    let mut both = open("all");
+    both["htmlVersions"] = json!(["student", "teacher"]);
+    err(call(h, both, source), "configuration");
+    assert_eq!(json(h, json!({"op":"capabilities"}), &[])["idmlConditions"], true);
+    for (choice, first) in [("all", "Solutions"), ("active", "Questions")] {
+        json(h, open(choice), source);
+        json(h, json!({"op":"compose"}), &[]);
+        let line = json(h, json!({"op":"line","page":0,"fragment":0,"line":0}), &[]);
+        assert_eq!(line["text"], first, "{line}");
+        let reply = call(h, json!({"op":"export","format":"idml","embedFonts":true}), &[]);
+        assert_eq!(reply.status, BINARY, "{}", String::from_utf8_lossy(&reply.bytes));
+        let files = json(h, json!({"op":"companions"}), &[]);
+        assert_eq!(files.as_array().unwrap().len(), 1, "{files}");
+        assert_eq!(call(h, json!({"op":"companion","index":0}), &[]).bytes, ROMAN);
+        json(h, json!({"op":"closeDocument"}), &[]);
+    }
+}

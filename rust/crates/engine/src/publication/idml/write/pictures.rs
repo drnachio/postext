@@ -110,11 +110,13 @@ impl Writer<'_> {
         }
         let page = index.saturating_add(1);
         let short = file.chars().take(80).collect::<String>();
+        let picture_warning =
+            |code, message: String| crate::Diagnostic::warning(code, message).with("fileId", short.as_str());
         let Some(data) = self.resources.get(file).cloned() else {
-            self.warn(
+            self.note(picture_warning(
                 "image.missing",
                 format!("Page {page}: no bytes for picture {short}; an empty graphics frame stands in its place"),
-            );
+            ));
             out.push_str("</Rectangle>");
             return Ok(());
         };
@@ -146,16 +148,16 @@ impl Writer<'_> {
         let (pw, ph) = if pdf.is_some() {
             pdf_bounds(&data).unwrap_or((width, height))
         } else if svg {
-            self.warn(
+            self.note(picture_warning(
                 "image.svg",
                 format!("Page {page}: {short} is an SVG; InDesign 2020 and later place SVG, older versions do not"),
-            );
+            ));
             svg_size(&data).map_or((width, height), |(w, h)| (w * 72. / 96., h * 72. / 96.))
         } else if let Some((w, h)) = ImageInfo::read(&data).and_then(|i| i.pixels) {
             let (dx, dy) = ImageInfo::resolution(&data).unwrap_or((72., 72.));
             (f64::from(w) * 72. / dx, f64::from(h) * 72. / dy)
         } else {
-            self.warn("image.unsized",format!("Page {page}: the size of picture {short} could not be read from its file; InDesign may place it at another scale than its frame's"));
+            self.note(picture_warning("image.unsized",format!("Page {page}: the size of picture {short} could not be read from its file; InDesign may place it at another scale than its frame's")));
             (width / crop.width, height / crop.height)
         };
         if pw <= 0. || ph <= 0. {

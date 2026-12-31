@@ -126,6 +126,8 @@ export interface Capabilities {
   courseOptions?: boolean;
   /** HTML exports accept a page layout and a sequence of variants. */
   htmlVersions?: boolean;
+  /** The document can be opened for InDesign conditional text. */
+  idmlConditions?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

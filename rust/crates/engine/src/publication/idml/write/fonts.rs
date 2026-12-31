@@ -141,7 +141,13 @@ impl Fonts<'_> {
                     let rights = face.embedding();
                     let d = face.descriptor();
                     if !d.redistributable || !rights.outlines || !rights.editable {
-                        self.diagnostics.push(Diagnostic::warning("idml.font.restricted",format!("{family} {style} omitted from Document fonts because editable redistribution is unavailable")));
+                        self.diagnostics.push(
+                            Diagnostic::warning(
+                                "idml.font.restricted",
+                                format!("{family} {style} omitted from Document fonts because editable redistribution is unavailable"),
+                            )
+                            .with("family", d.family.as_ref()),
+                        );
                     } else if face.bytes().starts_with(b"ttcf") {
                         self.diagnostics.push(Diagnostic::warning(
                             "idml.font.collection",

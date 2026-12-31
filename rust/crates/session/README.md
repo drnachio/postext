@@ -616,7 +616,14 @@ also set `width` and `height` and send four bytes per pixel in RGBA order.
 Finish with `"hostFigures":true` on `scholarlyRecord`. This consumes the
 prepared manuscript. Prepare again after editing or opening another book.
 
-IDML consumes the most recent composition. Use
+IDML consumes the most recent composition. A host that needs all
+conditional text should check `capabilities().idmlConditions` and set
+`idmlConditions: 'all'` on `openProject` **before** composition. This
+applies the same transformation as the native command. Omit the
+setting or use `'active'` for the current edition. Combining this
+setting with `htmlVersions` fails at open time.
+
+To keep the measured line endings and thread the stories, use
 `{"op":"export","format":"idml","idml":{"lineBreaks":"keep","text":"thread"}}`.
 The alternative values are `reflow` and `frames`. Set `spreads` to
 `auto`, `single` or `facing` and `images` to `embed` or `link`. Other

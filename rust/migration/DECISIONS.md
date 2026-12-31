@@ -14767,3 +14767,23 @@ session closes so the writer can share faces and media in the result.
 Reject incomplete lists, duplicates, unknown names and edits that would
 mix two revisions in one download. Never substitute one version for a
 failed collection. The worker closes the private session on every exit.
+
+## 535. Send the original project and the IDML delivery choices to Rust
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Choose the active edition or all conditional text before composing.
+Use the same settings transformation as the native command. Keep
+short lines, reflow, independent frames, threaded stories, facing
+pages and picture placement as options of the existing Rust writer.
+Read linked pictures and permitted editable faces from the same
+publication. A print original and its preview have separate names.
+A missing file must never resolve to an unrelated project member.
+
+The worker returns the package and transfers any companion buffers.
+Only the host knows which registered faces it can offer. Rust also
+checks embedding rights and reports the original family when a file
+must stay out. Keep the existing download name and outer ZIP wrapper
+in the Sandbox, including the bare IDML when there are no companions.
+An unrelated caller with already edited page trees keeps the public
+supplied-page API.

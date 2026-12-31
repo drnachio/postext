@@ -300,12 +300,12 @@ impl Writer<'_> {
         !self.master && self.options.keep()
     }
     fn warn(&mut self, code: &'static str, message: impl Into<String>) {
-        if !self.styles.ready {
-            return;
-        }
-        let message = message.into();
-        if !self.diagnostics.iter().any(|d| d.code == code && d.message == message) {
-            self.diagnostics.push(Diagnostic::warning(code, message))
+        self.note(Diagnostic::warning(code, message));
+    }
+    fn note(&mut self, warning: Diagnostic) {
+        if self.styles.ready && !self.diagnostics.iter().any(|d| d.code == warning.code && d.message == warning.message)
+        {
+            self.diagnostics.push(warning)
         }
     }
     fn finish(mut self, title: &str) -> Result<Publication> {

@@ -236,7 +236,7 @@ impl Host {
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
-                "htmlVersions":cfg!(feature="publication"),"epubReport":cfg!(feature="publication"),"pageDocument":true,
+                "idmlConditions":cfg!(feature="publication"),"htmlVersions":cfg!(feature="publication"),"epubReport":cfg!(feature="publication"),"pageDocument":true,
                 "epubCoverData":cfg!(feature="publication"),"courseOptions":cfg!(feature="course"),
                 "formats":formats.0,"manuscriptFormats":formats.1,
                 "bundledFallbacks":cfg!(feature="bundled-fonts"),
