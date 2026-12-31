@@ -162,6 +162,7 @@ export function sameLayoutInputs(a: ChapterPlan, b: ChapterPlan): boolean {
     && ca.pageNumbering?.format === cb.pageNumbering?.format
     && ca.pageNumbering?.startAt === cb.pageNumbering?.startAt
     && ca.bookPageCount === cb.bookPageCount
+    && ca.footnoteNumber === cb.footnoteNumber
     && ca.lineNumber === cb.lineNumber;
 }
 
@@ -183,6 +184,7 @@ export function sameChapterLayout(a: ChapterLayout | undefined, b: ChapterLayout
     && a.firstContentPageFormat === b.firstContentPageFormat
     && samePageNumber(a.lastPageNumber, b.lastPageNumber)
     && a.lastPageFormat === b.lastPageFormat
+    && a.citationFootnotes === b.citationFootnotes
     && sameLineNumber(a.lastLineNumber, b.lastLineNumber)
     && a.outlineKey === b.outlineKey
     && (a.jumpsKey ?? '') === (b.jumpsKey ?? '')

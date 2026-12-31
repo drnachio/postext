@@ -158,6 +158,8 @@ pub struct VisualDocument {
     pub(crate) book: Option<Arc<crate::layout::Book>>,
     #[cfg(feature = "csl")]
     pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
+    #[cfg(feature = "csl")]
+    pub(crate) citation_footnotes: usize,
     pub(crate) content_review: Arc<crate::config::ContentReview>,
     pub(crate) diagnostics: Findings,
     pub(crate) statistics: Statistics,
@@ -210,13 +212,6 @@ impl VisualDocument {
     pub fn page_number_restarts(&self) -> &[usize] {
         &self.restarts
     }
-    /// Borrow the citation edition used by this composition if any
-    /// citation, bibliography or reference data was present.
-    #[cfg(feature = "csl")]
-    pub fn citations(&self) -> Option<&crate::citations::csl::Edition> {
-        self.citations.as_deref()
-    }
-
     /// Source publication retained by this result.
     pub fn document(&self) -> &Document {
         &self.document

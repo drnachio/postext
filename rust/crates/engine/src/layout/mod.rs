@@ -907,6 +907,11 @@ fn compose_pages(
         targets: outline.targets.clone(),
         #[cfg(feature = "csl")]
         citations: outline.citations.get().cloned(),
+        #[cfg(feature = "csl")]
+        citation_footnotes: match session.styles.settings["footnotes"]["numbering"].as_str() {
+            Some("document" | "book") => outline.citation_pages.as_ref().map_or(0, |p| p.calls.len()),
+            _ => 0,
+        },
         book: stats.converged.then(|| {
             let findings = initial.len();
             Arc::new(Book {

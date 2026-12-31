@@ -216,7 +216,10 @@ impl Context {
             data: book.works.clone(),
             clusters: book.clusters.clone(),
             addresses,
-            placed: book.placed,
+            // A scan made before the latest edit (or one that skipped
+            // chapters without @) can miss the local directive. Never
+            // append an automatic list after the one we just read.
+            placed: own.placed || book.placed,
             last: book.last,
             divided: book.sections.is_some(),
             issues: own.issues,

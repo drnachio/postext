@@ -75,6 +75,25 @@ fn repeats_are_filtered_without_losing_their_original_keys() {
     assert!(v.diagnostics().iter().any(|d| d.code == "unknown-citation-key"));
 }
 #[test]
+fn the_next_chapter_inherits_only_new_document_note_calls() {
+    let source = format!("Look [@a; @b]. Once more [@a]. Author [^n]. Unknown [@absent].\n\n[^n]: Read [@b].{BIB}");
+    let layout = |style, notes, mode| {
+        let config = json!({"citations":{"style":style,"notes":notes},"footnotes":{"numbering":mode}});
+        let doc = Document::book("Book", "en", vec![Chapter::new("source.md", "", source.as_str())], config).unwrap();
+        engine().compose(&doc).unwrap().document_tree()
+    };
+    let chicago = "chicago-notes-bibliography";
+    assert_eq!(layout(chicago, "footnote", "document")["citationFootnotes"], 2);
+    for tree in [
+        layout(chicago, "footnote", "chapter"),
+        layout(chicago, "warichu", "document"),
+        layout("ieee", "footnote", "document"),
+    ] {
+        assert!(tree.get("citationFootnotes").is_none());
+    }
+}
+
+#[test]
 fn inline_and_authored_note_calls_share_the_same_counter() {
     let v = compose("Observe [^n] and [@a].\n\n[^n]: Read [@b].", json!({"style":"chicago-notes-bibliography"}));
     let page = v.page(0).unwrap();

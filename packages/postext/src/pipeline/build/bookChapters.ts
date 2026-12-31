@@ -160,6 +160,8 @@ export function mergeRunDocuments(docs: readonly VDTDocument[]): VDTDocument {
   set('carriedOutline', carried, carried.length > 0);
   set('partMarks', partMarks, partMarks.length > 0);
   set('exercises', exercises, exercises.length > 0);
+  const extraNotes = docs.reduce((n, d) => n + (d.citationFootnotes ?? 0), 0);
+  set('citationFootnotes', extraNotes, extraNotes > 0);
   set('lastLineNumber', last.lastLineNumber, true);
   set('afterPartPage', last.afterPartPage, true);
   out.converged = converged;

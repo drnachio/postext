@@ -50,8 +50,8 @@ export function ensureCitationEngine(): Promise<boolean> {
 }
 
 /** Whether a document's markdown may cite works or define references: an
- *  `@`, a `:::references` block or a `references:` front matter field. A
+ *  `@`, a references or bibliography directive, or `references:` in front matter. A
  *  cheap test, before parsing, of whether the engine is worth loading. */
 export function mayNeedCitations(markdown: string): boolean {
-  return markdown.includes('@') || markdown.includes(':::references') || /^references\s*:/m.test(markdown);
+  return markdown.includes('@') || markdown.includes(':::references') || markdown.includes(':::bibliography') || /^references\s*:/m.test(markdown);
 }

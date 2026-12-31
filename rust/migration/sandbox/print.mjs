@@ -1,5 +1,5 @@
 // Compare a complete print project with the chapters the Sandbox asks for.
-//   node print.mjs [--installed DIR] [--save DIR] [--inspect DIR] [EDITION ...]
+//   node print.mjs [--live] [--installed DIR] [--save DIR] [--inspect DIR] [EDITION ...]
 //   node --expose-gc print.mjs --measure (eager|deferred|file) EDITION
 // Use one process per measurement so the high-water mark includes no
 // previous book. Time from submitted source to usable PDF. Do not warm
@@ -18,7 +18,7 @@ import { root, work, writeModules } from './modules.mjs';
 import { recordedFace, verifyRecording } from './replay.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
+  live: { type: 'boolean' }, measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
 } });
 writeModules();
 const { open, editions } = await import('./books.mjs');
@@ -29,7 +29,7 @@ const mode = values.measure;
 if (mode !== undefined) {
   assert.ok(['eager', 'deferred', 'file'].includes(mode), 'use --measure eager, deferred or file');
   assert.equal(names.length, 1, 'measure one edition per process');
-  assert.ok(!values.inspect && !values.strict && !values.save, 'measure separately from book comparisons');
+  assert.ok(!values.live && !values.inspect && !values.strict && !values.save, 'measure separately from book comparisons');
 }
 await verifyRecording(work, names);
 const pkg = values.installed ? resolve(values.installed) : join(root, 'packages/postext');
@@ -38,6 +38,34 @@ const ink = block => [block.type, block.bbox, block.resourceBlock?.resource?.id,
   block.lines.map(line => [line.text, line.bbox, line.baseline, line.segments?.map(s => [s.kind, s.text, s.width, s.pageLink])])];
 const page = p => [p.pageLabel, p.width, p.height, p.columns.map(c => c.blocks.map(ink)), p.floats?.map(ink), p.marginNotes?.map(ink)];
 const signatures = doc => doc.pages.map(p => digest(page(p)));
+// Exercise the current Sandbox planner without modifying any stored
+// request. Use the same Markdown, fonts and print settings as the replay.
+async function liveChapters(book, source, config, handle, collect) {
+  const from = name => load('postext-sandbox', name);
+  const { paginateBook } = await from('book/paginate');
+  const { layOutBookPrint } = await from('book/printChain');
+  const { withConditionsOutput } = await from('book/conditionsOutput');
+  const { withHyphenationLocale } = await from('controls/language/hyphenation');
+  const { chapters, start, locale } = book;
+  const { resources } = source;
+  const effective = withConditionsOutput(withHyphenationLocale(book.config, locale), 'canvas');
+  const { plan, settled } = await paginateBook({
+    chapters, config: book.config, effective, resources, start,
+    build: (content, settings, cacheKey) => handle.build(content, settings, { cacheKey }),
+  });
+  assert.ok(settled, 'the chapter plan did not settle');
+  let i;
+  const docs = await layOutBookPrint({
+    chapters, resources, config, plan, onChapter: n => { i = n; },
+    build: async (content, settings, options) => {
+      assert.equal(content.markdown, source.chapters[i].markdown, 'the chapter source changed');
+      return handle.build(content, settings, options);
+    },
+  });
+  assert.equal(docs.length, source.chapters.length, 'expected every chapter in the final print pass');
+  docs.forEach(collect);
+}
+
 const totals = { books: 0, pages: 0, changed: [], missing: [], failed: [] };
 for (const name of names) {
   const { handle, fresh, finish } = await installed(pkg);
@@ -74,20 +102,27 @@ for (const name of names) {
       continue;
     }
     const chain = [], reference = [];
-    const sent = new Map();
-    for (const b of parts) {
-      const content = { ...b.content, resources: recorded.resources[b.resources] };
-      if (content.continuation?.jumps?.length) {
-        content.continuation = { ...content.continuation, jumps: content.continuation.jumps.map(({fromChapter,fromFrameId,target,frame}) => {
-          const jump = sent.get(fromChapter)?.find(j => j.fromFrameId===fromFrameId && j.target===target && j.frame===frame);
-          assert.ok(jump?.native, `no story for ${fromChapter}/${fromFrameId} to ${target}`);
-          return { ...jump, chapter: jump.chapter ?? fromChapter, fromChapter };
-        }) };
-      }
-      const doc = await handle.build(content, recorded.configs[b.config]);
-      if (content.laterPageIds) sent.set(b.chapter, doc.pendingJumps);
+    const collect = doc => {
       chain.push(...signatures(doc));
       if (values.inspect) reference.push(...doc.pages.map(page));
+    };
+    if (values.live) {
+      await liveChapters(book, source, config, handle, collect);
+    } else {
+      const sent = new Map();
+      for (const b of parts) {
+        const content = { ...b.content, resources: recorded.resources[b.resources] };
+        if (content.continuation?.jumps?.length) {
+          content.continuation = { ...content.continuation, jumps: content.continuation.jumps.map(({fromChapter,fromFrameId,target,frame}) => {
+            const jump = sent.get(fromChapter)?.find(j => j.fromFrameId===fromFrameId && j.target===target && j.frame===frame);
+            assert.ok(jump?.native, `no story for ${fromChapter}/${fromFrameId} to ${target}`);
+            return { ...jump, chapter: jump.chapter ?? fromChapter, fromChapter };
+          }) };
+        }
+        const doc = await handle.build(content, recorded.configs[b.config]);
+        if (content.laterPageIds) sent.set(b.chapter, doc.pendingJumps);
+        collect(doc);
+      }
     }
     const result = await handle.printPdf({ source, config, resourceBytes, document: true });
     const pages = signatures(result.document);

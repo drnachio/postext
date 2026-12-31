@@ -34,12 +34,19 @@ export async function layOutBookChain(
     // chapter (#943).
     const jumpsIn = new Map<number, StoryJump[]>();
     const total = bookPageCount !== undefined ? { bookPageCount } : {};
+    let citationNotes = plans[0]?.citationFootnotesBefore ?? 0;
     for (const plan of plans) {
       // The first chapter inherits the book's start, if it has one, and
       // the book's page count. The page fields of a plan not yet paginated
       // are provisional: the chain has the real ones.
       const { pageNumbering: planNumbering, jumps: _planJumps, ...inherited } = plan.continuation ?? {};
       void _planJumps;
+      const correction = citationNotes - (plan.citationFootnotesBefore ?? 0);
+      if (correction) {
+        const next = (inherited.footnoteNumber ?? 0) + correction;
+        if (next > 0) inherited.footnoteNumber = next;
+        else delete inherited.footnoteNumber;
+      }
       const numbering = nextNumbering ?? (plan.paginated ? planNumbering : undefined);
       const incoming = jumpsIn.get(plan.index);
       const continuation: LayoutContinuation | undefined = plan.index === 0
@@ -47,6 +54,7 @@ export async function layOutBookChain(
         : { ...inherited, pageIndexOffset: offset, ...(numbering ? { pageNumbering: numbering } : {}), ...(incoming ? { jumps: incoming } : {}), ...total };
       const doc = await build(plan, continuation, offset);
       if (!doc) continue;
+      citationNotes += doc.citationFootnotes ?? 0;
       routeJumps(plan.index, doc.pendingJumps, plan.laterPageIds, jumpsIn);
       docs.push(doc);
       byChapter[plan.index] = doc;

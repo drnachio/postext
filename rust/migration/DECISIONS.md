@@ -14588,3 +14588,29 @@ triggered a trial that crossed a page break. Its rejection shortened
 a paragraph in each of the next two chapters, although their page
 ranges were unchanged. Compare a whole project with its chapter builds,
 including translated editions and edits that add or remove that paragraph.
+
+## 526. Carry the citation calls a layout actually added
+
+Status: accepted (2026-12-31), #2444, #2805, #2811 and #2812.
+
+A chapter may place the book's bibliography without citing anything.
+Look for the directive when collecting the book context. If a stale
+context says the book has no list, an explicit local directive still
+takes precedence over an automatic list.
+
+A chapter's text is sufficient for its authored notes. The citation
+processor and the compositor decide which citations generate additional
+note calls. A cited work can be unknown, already inside an authored
+note, printed inline or set as warichu. Counting at signs, clusters or
+note bodies gets these cases wrong.
+
+For notes numbered through the document, report the count of extra
+calls in the optional `citationFootnotes` field of the VDT. Omit a
+zero. Read it directly from the compositor's call table. The Sandbox
+adds the counts of completed chapters to its source counters and
+includes the resulting start in the key for the next layout. A print
+chain uses the returned counts, replacing any provisional count from
+the plan. A nonzero start supplied by the caller counts only once.
+
+Keep the old recordings intact. Compare the frozen requests separately
+from a chain that uses the new planner and the actual chapter results.

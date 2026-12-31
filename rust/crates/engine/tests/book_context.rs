@@ -174,6 +174,26 @@ fn citations_have_the_numbers_of_the_book() {
     assert!(words.contains("[2]") && words.contains("[@b]"), "{words}");
 }
 
+#[cfg(feature = "csl")]
+#[test]
+fn an_explicit_list_overrides_a_book_scan_that_missed_the_directive() {
+    // An earlier Sandbox passed placed=false for a chapter with no @.
+    // The automatic list must give way as soon as the chapter places one.
+    let book = json!({"citations":{
+        "items":[{"id":"a","type":"book","title":"The Bees"}],
+        "clusters":[{"items":[{"id":"a"}]}],
+        "local":[], "placed":false, "last":true
+    }});
+    let own = json!({"citations":{"style":"ieee"}});
+    for (source, n) in
+        [("# Works", 1), ("# Works\n\n:::bibliography", 1), (":::bibliography\n\n# Also\n\n:::bibliography", 2)]
+    {
+        let words = text(&compose(source, own.clone(), book.clone()));
+        assert_eq!(words.matches("References").count(), n, "{words}");
+        assert_eq!(words.matches("The Bees").count(), n, "{words}");
+    }
+}
+
 #[test]
 fn a_term_is_introduced_once_in_the_book() {
     let entry = json!({"id":"pdf","short":"PDF","long":"Portable Document Format"});

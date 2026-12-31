@@ -245,6 +245,10 @@ impl Snapshot {
         if !self.restarts.is_empty() {
             out.set("pageNumberRestarts", self.restarts.to_vec());
         }
+        #[cfg(feature = "csl")]
+        if self.citation_footnotes() > 0 {
+            out.set("citationFootnotes", self.citation_footnotes());
+        }
         if let Some((last, restarted)) = crate::layout::last_line_number(self) {
             out.set("lastLineNumber", last).flag("lineNumberRestarted", restarted);
         }

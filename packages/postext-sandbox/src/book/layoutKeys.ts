@@ -83,6 +83,8 @@ export function layoutCacheKey(input: {
     c?.pageNumbering?.startAt ?? '',
     c?.pageNumbering?.format ?? '',
     c?.bookPageCount ?? '',
+    // A print chain may replace the planner's count with actual CSL calls.
+    ...(c?.footnoteNumber ? [`notes=${c.footnoteNumber}`] : []),
     input.outlineKey,
   ].join('|');
 }

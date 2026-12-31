@@ -52,7 +52,7 @@ export function* buildChapterRuns(
       const sent = continuation;
       const doc = yield* layOut({ ...rest, markdown, ...(docs[0] ? { metadata: docs[0].metadata } : {}), ...(outline ? { outline } : {}), ...(sent ? { continuation: sent } : {}) }, config);
       docs.push(doc);
-      continuation = nextRunContinuation(doc, continuationAfter({ markdown, ...(content.resources ? { resources: content.resources } : {}) }, config, sent), content);
+      continuation = nextRunContinuation(doc, continuationAfter({ markdown, ...(content.resources ? { resources: content.resources } : {}) }, config, sent, doc), content);
     }
     const doc = mergeRunDocuments(docs);
     if (!lists || round >= MAX_TOC_ROUNDS) return doc;

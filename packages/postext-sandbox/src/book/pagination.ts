@@ -139,7 +139,7 @@ export function createBookPlanner(): BookPlanner {
     if (hit && hit.markdown === chapter.markdown && hit.captions === captions) return hit.source;
     let source: CitationSource;
     try {
-      // A chapter that cannot cite (no `@`, no references) counts as empty.
+      // A chapter can place the bibliography without citing a work.
       source = captions || mayNeedCitations(chapter.markdown) ? citationSourceOf(chapter.markdown) : { blocks: [] };
     } catch {
       source = { blocks: [] };
@@ -244,6 +244,10 @@ export function createBookPlanner(): BookPlanner {
       // layout); undefined where unknown, and the chapter then inherits
       // the count of its verse from the text (`continuationAfter`).
       const lineStarts: (number | undefined)[] = [];
+      // Source counters already include authored notes and the book start.
+      // Keep the processor's contribution separate for print chains.
+      const citationStarts: number[] = [];
+      let citationNotes = 0;
       {
         let pages: PageStart | null = {
           physical: startOffset,
@@ -273,6 +277,8 @@ export function createBookPlanner(): BookPlanner {
           records.push(layout);
           if (layout) routeJumps(index, layout.jumps, reach, jumpsIn);
           lineStarts.push(linesKnown ? lines : undefined);
+          citationStarts.push(citationNotes);
+          citationNotes += layout?.citationFootnotes ?? 0;
           if (layout && pages) {
             const last = layout.lastLineNumber;
             if (last) lines = 'value' in last ? last.value : (lines ?? lineCountBase(config)) + last.delta;
@@ -289,7 +295,9 @@ export function createBookPlanner(): BookPlanner {
             if (pendingChapterId === null && pages) pendingChapterId = chapter.id;
             pages = null;
           }
-          countersFingerprint = entries[index]!.key;
+          const entry = entries[index]!;
+          const notes = (entry.after.footnoteNumber ?? 0) + citationNotes;
+          countersFingerprint = entry.key + (notes ? `|notes=${notes}` : '');
         });
         if (pages && chapters.length > 0 && usesBookTotalPages(config)) bookPageCount = pages.physical;
       }
@@ -434,10 +442,12 @@ export function createBookPlanner(): BookPlanner {
           ? { pageIndexOffset: 1, pageNumbering: { format: numbering.format, startAt: numbering.startAt + 1 } }
           : {};
         const incoming = jumpsIn.get(index);
+        const added = citationStarts[index]!;
         const continuation: LayoutContinuation | undefined = first
           ? (start ? { ...start, ...total } : total)
           : {
             ...counters,
+            ...(added ? { footnoteNumber: (counters?.footnoteNumber ?? 0) + added } : {}),
             ...(incoming ? { jumps: incoming } : {}),
             ...(pages ? { pageIndexOffset: pages.physical, pageNumbering: { format: pages.format, startAt: pages.number } } : provisional),
             ...(lineStarts[index] !== undefined ? { lineNumber: lineStarts[index] } : {}),
@@ -456,6 +466,7 @@ export function createBookPlanner(): BookPlanner {
           number: chapterNumber(entries[index]!.outline, counters),
           ...(part ? { part } : {}),
           continuation,
+          ...(added ? { citationFootnotesBefore: added } : {}),
           ...(laterIds[index] ? { laterPageIds: laterIds[index] } : {}),
           paginated: pages !== null,
           continuationKey: keys[index]!,
@@ -557,6 +568,7 @@ export function chapterLayoutFromDoc(
     lastPageFormat: lastPage.pageNumberFormat,
     // The last line counted (#621), relative to the count the chapter
     // inherited unless it started again inside the chapter.
+    ...(doc.citationFootnotes ? { citationFootnotes: doc.citationFootnotes } : {}),
     ...(doc.lastLineNumber !== undefined
       ? { lastLineNumber: doc.lineNumberRestarted ? { value: doc.lastLineNumber } : { delta: doc.lastLineNumber - (plan.continuation?.lineNumber ?? lineCountBase(inputs.config)) } }
       : {}),
