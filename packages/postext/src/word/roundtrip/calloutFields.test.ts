@@ -3,7 +3,7 @@ import { parseMarkdownWithIssues } from '../../parse/index.js';
 import { build, config } from '../formatted/formatted.test-helper.js';
 import { facsimileDocx } from '../formatted/index.js';
 import { exportDocx, exportProblems } from '../semantic/fixtures/harness.js';
-import { buildFixture, editDocx, plainOf } from './fixture.test-helper.js';
+import { buildFixture, editDocx, plainOf, withBreaks } from './fixture.test-helper.js';
 import { applyDocxEdits } from './index.js';
 
 const designs = ['book', 'plain', 'facsimile'] as const;
@@ -74,6 +74,28 @@ it('arbitrates repeated titles and rejects a property over a body paragraph', ()
   expect(result.chapters[0]!.markdown).toBe(box);
   expect(result.edits.filter(e => e.reason === 'callout-copies')).toHaveLength(2);
   expect(result.edits.some(e => e.reason === 'ambiguous-callout-map')).toBe(true);
+});
+
+it.each(['formatted', 'semantic'] as const)('checks protected line endings in a %s proof', variant => {
+  // A 1.x worksheet marked exercise answers as a callout, with no
+  // editable title. A change of alignment starts a new Word paragraph.
+  const markdown = 'Versickerung';
+  const chapters = [{ id: 'one', title: '', markdown }];
+  const target = { kind: 'markdown', chapter: 0 } as const;
+  const plain = withBreaks(plainOf(markdown), [{ after: 2, hyphen: true }, { after: 10 }]);
+  const { bytes } = buildFixture({ variant, chapters, frags: [
+    { block: 'row', part: 0, role: 'callout', target, plain, range: [0, markdown.length] },
+  ] });
+  const review = (change: (s: string) => string) => applyDocxEdits(editDocx(bytes, xml => change(
+    xml.replaceAll('sickerun</w:t></w:r><w:r><w:br/></w:r>', 'sickerun</w:t></w:r></w:p><w:p>'),
+  )), { chapters });
+  const rejected = [{ status: 'rejected', reason: 'ambiguous-callout-map' }];
+  const same = review(s => s);
+  expect(same.edits).toMatchObject(variant === 'formatted' ? [] : rejected);
+  for (const edit of [review(s => s.replaceAll('sickerun', 'sickern')), review(s => s.replaceAll('</w:p><w:p>', ''))]) {
+    expect(edit.edits).toMatchObject(rejected);
+    expect(edit.chapters[0]!.markdown).toBe(markdown);
+  }
 });
 
 describe('fixed titles in capitals (#2651)', () => {

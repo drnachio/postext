@@ -28,8 +28,11 @@ import { typeOver, wordText } from './wordEdit.test-helper.js';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 
-// Decoded: a checkout under a folder with spaces or accents is percent-encoded in the URL.
-const ROOT = decodeURIComponent(new URL('../../../../../', import.meta.url).pathname).replace(/\/$/, '');
+// @ts-expect-error -- a Node built-in: the package compiles without @types/node.
+import { fileURLToPath } from 'node:url';
+
+// Use real drive letters on Windows, but the same book names and edit seeds on every host.
+const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url)).replaceAll('\\', '/').replace(/\/$/, '');
 const join = (...parts: string[]): string => parts.join('/').replace(/\/+/g, '/');
 
 interface CorpusBook {
@@ -332,8 +335,14 @@ describe.runIf(RUN).each(WRITERS)('Word round trip over the repository corpus (%
   const sets: [string, () => CorpusBook[] | Promise<CorpusBook[]>][] = [
     ['the guide in every edition', guideBooks],
     ['every Cookbook recipe text', cookbookBooks],
-    ['every showcase preset book', presetBooks],
   ];
+  // Keep the 30 minute limit and the same edits for each complete book.
+  // The combined run of the large presets can take longer than that.
+  const showcase = 'every showcase preset book';
+  if (!RUN) sets.push([showcase, presetBooks]);
+  else for (const book of presetBooks()) {
+    if (!ONLY || book.name.includes(ONLY)) sets.push([`${showcase} (${book.name})`, () => [book]]);
+  }
   for (const [label, load] of sets) {
     it(label, async () => {
       const books = (await load()).filter((b) => !ONLY || b.name.includes(ONLY));

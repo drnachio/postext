@@ -341,7 +341,10 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
       if (!figure && !callout && (!fixed || v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
       // A zero-width location identifies the affected group without
       // claiming that any of its visible text owns that source range.
-      if (!v.missing && v.O !== v.N) {
+      // A fixed box can start a Word paragraph at an engine line
+      // break when alignment changes. Match the native review reader
+      // even though protected fragments skip the normal diff.
+      if (!v.missing && v.O !== v.N && !(fixed && v.O === v.N.replaceAll(PARA_CHAR, '\n'))) {
         const at = figure || callout ? 0 : v.range[0];
         const chapter = v.target.kind === 'markdown' ? map.chapters[v.target.chapter]?.id : undefined;
         edits.push({
