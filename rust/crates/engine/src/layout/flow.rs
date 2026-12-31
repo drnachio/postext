@@ -665,7 +665,14 @@ impl Flow {
         }
     }
 
-    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], offset: usize, config: FlowRunConfig) {
+    fn pack(
+        &mut self,
+        plan: &Geometry<'_>,
+        items: &[Item],
+        offset: usize,
+        config: FlowRunConfig,
+        after: Option<&Item>,
+    ) {
         let grid = config.baseline_grid;
         self.ints.clear();
         self.dimensions.clear();
@@ -707,7 +714,9 @@ impl Flow {
             // The box or the columns that hold the second still count as a
             // block for the other rules, and a box that floats is no less
             // between them.
-            let heading_run = heading::runs(plan, item, next, next_heading);
+            // The first row of a generated list can be in the next run
+            // when this title spans columns. It still parts two titles.
+            let heading_run = heading::runs(plan, item, next.or(after), next_heading);
             self.heading_run = heading_run;
             let head = if let Role::Heading(n) = item.role {
                 let b = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index));
@@ -940,7 +949,7 @@ impl Flow {
         let mut live = std::mem::take(&mut self.live);
         let deferred = !wide && std::mem::take(&mut self.deferred_cap);
         let visit = if deferred { balance::Visit::Late } else { balance::Visit::First };
-        self.pack(plan, items, offset, config);
+        self.pack(plan, items, offset, config, next);
         // A box or a group of columns is a run of its own.
         let last = items.len() - 1;
         let boxed = next.filter(|n| matches!(n.content, Content::Inset(_)));

@@ -14412,7 +14412,7 @@ It can be checked independently on a machine with Times New Roman Italic.
 
 ## 517. Look through a run boundary when a generated list separates titles
 
-Status: proposed (2026-12-31), #2444 and #2805.
+Status: accepted (2026-12-31), #2444 and #2805.
 
 A page-wide heading ends a pagination run. When its next block is an
 index directive, looking only at the source skips it as a possibly

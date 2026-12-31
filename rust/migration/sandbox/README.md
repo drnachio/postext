@@ -266,6 +266,23 @@ that document to 1.x.
 
 ## Where it stands
 
+### Following a generated list across a page-wide heading on 31 December 2026
+
+[Decision 517](../DECISIONS.md#517-look-through-a-run-boundary-when-a-generated-list-separates-titles)
+keeps the first row of an index at the same grid position when a heading
+is added after the list. In the small test the first row returned from
+79 to 91 points. Empty lists still let two headings meet. In the Spanish
+guide, the paginated and scrolling HTML books both regained the recorded
+lines, columns and positions. The paginated book still linked 24 marks to
+the page of a float called by the paragraph.
+
+On the same fixed input as the score check below, the two corrections
+together moved another 23 builds out of the unclassified group relative
+to the first score run, with no losses. Of 3,765 builds, 1,891 matched,
+1,608 had only previously listed differences and 266 still differed.
+The input predates the guide's new symbol faces. A separate replay of
+the updated guide is needed to exercise a nonempty `symbolFont`.
+
 ### Fitting score labels on 31 December 2026
 
 [Decision 516](../DECISIONS.md#516-measure-the-words-of-a-score-with-the-documents-own-fonts)

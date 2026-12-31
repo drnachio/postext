@@ -15,7 +15,9 @@ fn session(chapters: &[&str], mut config: Value) -> Session {
     ] {
         e.register_font("EB Garamond", data).unwrap();
     }
-    config["layout"] = json!({"layoutType":"single"});
+    if config["layout"].is_null() {
+        config["layout"] = json!({"layoutType":"single"});
+    }
     let chapters = chapters.iter().enumerate().map(|(i, text)| Chapter::new(format!("{i}.md"), "", *text)).collect();
     e.session(Document::book("Book", "en", chapters, config).unwrap()).unwrap()
 }
@@ -190,4 +192,29 @@ fn a_long_word_of_a_row_divides_with_a_hyphen() {
     let v = session(&[&text], json!({})).compose().unwrap();
     let row = v.page(0).unwrap().fragments.iter().find(|f| f.generated.is_some()).cloned().unwrap();
     assert!(row.lines.iter().any(|l| l.text().ends_with("w-")));
+}
+
+#[test]
+fn a_populated_index_ends_the_run_of_page_wide_titles() {
+    let pt = |n| json!({"value":n, "unit":"pt"});
+    let config = json!({
+        "page":{"dpi":72, "width":pt(360), "height":pt(480), "margins":{"top":pt(20),"bottom":pt(20),"left":pt(20),"right":pt(20)}},
+        "layout":{"layoutType":"double"},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":pt(10),"lineHeight":pt(13)},
+        "headings":{"fontFamily":"EB Garamond","snapToGrid":true,"levels":[{
+            "level":1,"span":"page","breakBefore":{"enabled":true,"parity":"any"},
+            "marginBottom":pt(7),"advancedDesign":{"enabled":true,"minHeight":pt(72),
+                "slot":{"elements":[{"id":"title","kind":"text","text":"{headingTitle}"}]}}
+        }]}
+    });
+    let y = |tail: &str| {
+        let source = format!("Pears:index{{term=pears}}.\n\n# Index\n\n:::index{tail}");
+        let v = session(&[&source], config.clone()).compose().unwrap();
+        let p = v.page(1).unwrap();
+        let row = p.fragments.iter().find(|f| f.role == Role::Other("index".into())).unwrap();
+        row.bounds.y - p.content.y
+    };
+    // 72 points of design and 7 points of space, to the next 13-point grid line.
+    assert_eq!(y(""), 91.);
+    assert_eq!(y("\n\n# Appendix\n\nMore text."), 91.);
 }

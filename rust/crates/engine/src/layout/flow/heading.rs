@@ -206,7 +206,8 @@ impl Flow {
         self.heading_follows = false;
         self.external_next = false;
         self.following_space = 0.;
-        self.pack(plan, &following[..following.len().min(count + 1)], first + 1, cfg);
+        let n = following.len().min(count + 1);
+        self.pack(plan, &following[..n], first + 1, cfg, following.get(n));
         // The spanning title lives in the preceding run. Pass its keep
         // to the first body block just as pack does within a run.
         if count == 0 {
