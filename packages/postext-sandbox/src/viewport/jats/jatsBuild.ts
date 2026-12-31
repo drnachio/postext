@@ -69,6 +69,7 @@ export async function buildJats(spec: JatsBuildSpec, config: PostextConfig, reso
   const withLocale = config.locale ? config : { ...config, locale };
   const common = {
     chapters: spec.chapters,
+    ...(spec.start ? { start: spec.start } : {}),
     config: withLocale,
     resources,
     resourceBytes: (id: string) => bytesById.get(id),

@@ -1,6 +1,7 @@
 // The JATS writer's options, result and warnings (#1964).
 
 import type { ArticleMetadata } from '../article/types.js';
+import type { BundleStart } from '../bundle/types.js';
 import type { CslItem } from '../citations/types.js';
 import type { PostextConfig, Resource } from '../types.js';
 
@@ -50,6 +51,8 @@ export interface JatsDocumentOptions {
   /** One article: usually one chapter. Several are the article's sections
    *  in order (the first chapter's front matter is the article's). */
   chapters: JatsChapterInput[];
+  /** Numbering before the first chapter of this edition or excerpt. */
+  start?: BundleStart;
   config: PostextConfig;
   resources?: Resource[];
   /** The bytes of a resource file (a picture's `fileId`). */

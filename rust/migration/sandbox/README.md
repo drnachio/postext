@@ -670,6 +670,36 @@ reference in the source. The notices about including Mermaid as source
 text remain. The regression tests cover forward and backward references,
 authored labels, citation syntax, tables and a missing picture.
 
+The nine Cookbook examples in [#2793](https://github.com/drnachio/postext/issues/2793)
+can also be checked against the installed package and the native executable.
+Point `DTDS` at the local copies of JATS 1.4 (both tag sets with MathML 3)
+and BITS 2.2. The CLI runs with an empty executable search path. The
+comparison uses `xmllint --nonet` and resolves the worker from `INSTALLED`.
+
+```sh
+python3 -B rust/migration/scholarly-recipes.py "$POSTEXT_BIN" "$DTDS" \
+  --installed "$INSTALLED"
+```
+
+All 93 XML bodies matched across 31 language and audience combinations
+and three schemas. The checks include figure targets, alt text, tables,
+MathML, conditional text, first-use italics and escaped source listings.
+The 31 originals lack journal metadata. Each Publishing article raised
+`jats.missingIssn` with that single schema failure. Supplying the test
+journal in temporary copies made all 31 validate with unchanged bodies.
+An additional caption in a copy of the atlas passed in each format.
+
+For the browser check, open *Chapter opener on a full-bleed band*.
+Its two level-one headings share one file, with two prior chapters.
+The Chapter and Book (BITS) views show figures 3.1 and 4.1. Split a copy
+before the second level-one heading in each language and select the new
+file in the Chapters panel. Both English and Spanish show sections 4.1
+through 4.4 and keep the reference to figure 3.1. Switching to Book shows
+both chapter titles again. The English JATS and Spanish BITS downloads
+from the Books menu each held an XML file and both SVGs, with all three
+references resolved. The Spanish file passed the BITS DTD. The English
+article produced the same single Publishing failure described above.
+
 ## Braille downloads from installed packages
 
 After recording the cases and building the native package, compare BRF,

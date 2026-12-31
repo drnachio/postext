@@ -145,6 +145,7 @@ async function compileOpenSample(
       const jats = jatsCompileOptions(jatsChoicesOf(args.jats));
       const out = await compileJats({
         chapters,
+        ...(s.bookStart ? { start: s.bookStart } : {}),
         config: withConditionsOutput(config, 'html'),
         resources,
         locale: editionLocale,
@@ -189,6 +190,7 @@ async function compileOpenSample(
     if (format === 'bits') {
       const out = await compileBits({
         chapters,
+        ...(s.bookStart ? { start: s.bookStart } : {}),
         config: withConditionsOutput(config, 'html'),
         resources,
         locale: editionLocale,

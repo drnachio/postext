@@ -8,7 +8,8 @@
 // first build.
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { useSandboxSelector } from '../../context/SandboxContext.js';
+import { bundleStart } from 'postext/bundle';
+import { useSandboxSelector, useSandboxStore } from '../../context/SandboxContext.js';
 import { withConditionsOutput } from '../../book/conditionsOutput.js';
 import { useJatsPrefs } from './jatsPrefs.js';
 import { isArticleBook, jatsSpec, type JatsBuildSpec } from './jatsInputs.js';
@@ -46,6 +47,12 @@ export function JatsBuilder() {
   const storeReady = useSandboxSelector((s) => s.storeReady);
   const bookKey = useSandboxSelector((s) => s.activeProjectId ?? '');
   const { scope } = useJatsPrefs();
+  const bookStart = useSandboxSelector((s) => s.bookStart);
+  const store = useSandboxStore();
+  // A chapter preview starts after the preceding chapters. The checks
+  // and whole-book writer always start at the beginning of the edition.
+  const before = useSandboxSelector((s) => s.activeViewport === 'jats' && scope === 'chapter'
+    ? store.getPlan(s).byId[s.activeChapterId]?.continuation : undefined);
   const force = useSyncExternalStore(onForce, () => forced, () => forced);
   const doneForce = useRef(0);
   // As the export writes it: the book's version for the web (#1960).
@@ -58,8 +65,8 @@ export function JatsBuilder() {
     if (!paneOn) clearJatsSlot('pane');
     if (!article && !paneOn) return;
     const locale = config.locale ?? uiLocale;
-    const checks = article ? jatsSpec(bookKey, chapters, 'article', activeChapterId) : null;
-    const pane = paneOn ? jatsSpec(bookKey, chapters, scope, activeChapterId) : null;
+    const checks = article ? jatsSpec(bookKey, chapters, 'article', activeChapterId, undefined, bookStart) : null;
+    const pane = paneOn ? jatsSpec(bookKey, chapters, scope, activeChapterId, undefined, bundleStart(before) ?? bookStart) : null;
     const wantChecks = checks && !jatsSlotHolds('checks', checks, config, resources, locale);
     const forcedNow = force !== doneForce.current;
     doneForce.current = force;
@@ -76,7 +83,7 @@ export function JatsBuilder() {
       })();
     }, first ? 0 : JATS_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [storeReady, article, paneOn, chapters, config, resources, activeChapterId, scope, bookKey, uiLocale, force]);
+  }, [storeReady, article, paneOn, chapters, config, resources, activeChapterId, scope, bookKey, bookStart, before, uiLocale, force]);
 
   return null;
 }

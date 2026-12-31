@@ -8,6 +8,7 @@
 import { setCitationEngineLoader, type PostextConfig, type Resource } from 'postext';
 import { bitsDocument, crossrefDeposit, jatsDocument, jatsPackage, type JatsResult, type JatsWarning } from 'postext/jats';
 import type { SvgRasterizer } from 'postext-pdf';
+import type { BookStart } from '../../book/types.js';
 import { getBlob } from '../../storage/blobStore.js';
 import { JATS_NO_DOI, type BitsCompileOptions, type JatsCompileOptions } from './jatsOptions.js';
 import { rasterizeFigure } from './rasterize.js';
@@ -19,6 +20,7 @@ setCitationEngineLoader(() => import('postext-citeproc/register'));
 export interface JatsCompileInput {
   chapters: readonly { id: string; markdown: string }[];
   config: PostextConfig;
+  start?: BookStart;
   resources: Resource[];
   /** The edition's language: the article's when neither the article nor
    *  the book names one. */
@@ -61,6 +63,7 @@ export async function compileJats(input: JatsCompileInput): Promise<JatsCompiled
   const result = await jatsDocument({
     chapters: input.chapters.map((c) => ({ id: c.id, markdown: c.markdown })),
     config,
+    ...(input.start ? { start: input.start } : {}),
     resources: input.resources,
     resourceBytes: (id) => files.get(id),
     rasterize: (bytes, format, w, h) => rasterizeFigure(bytes, format, w, h, input.rasterizeSvg),
@@ -115,6 +118,7 @@ export async function compileBits(input: Omit<JatsCompileInput, 'options' | 'pdf
   const result = await bitsDocument({
     chapters: input.chapters.map((c) => ({ id: c.id, markdown: c.markdown })),
     config,
+    ...(input.start ? { start: input.start } : {}),
     resources: input.resources,
     resourceBytes: (id) => files.get(id),
     rasterize: (bytes, format, w, h) => rasterizeFigure(bytes, format, w, h, input.rasterizeSvg),

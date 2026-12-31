@@ -154,7 +154,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
     let pdf: CompiledBook | undefined;
     const out = await compileJats({
-      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: jats,
+      chapters, ...(start ? { start } : {}), config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: jats,
       baseName: compiledBaseName(title), rasterizeSvg: host.rasterizeSvg,
       pdf: async () => (pdf = await compileBook({ ...request, format: 'pdf' }, host)).bytes,
       onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
@@ -169,7 +169,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     // Written from the Markdown, no layout.
     const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
     const out = await compileBits({
-      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: request.bits ?? { settings: {} },
+      chapters, ...(start ? { start } : {}), config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: request.bits ?? { settings: {} },
       baseName: compiledBaseName(title), rasterizeSvg: host.rasterizeSvg, title: edition.name,
       onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
     });

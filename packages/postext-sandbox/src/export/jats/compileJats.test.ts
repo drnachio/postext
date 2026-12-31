@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
+import { buildJats } from '../../viewport/jats/jatsBuild.js';
+import { jatsSpec, sameSpec } from '../../viewport/jats/jatsInputs.js';
 import { compileBits, compileJats, type JatsCompileInput } from './compileJats.js';
 import { bitsCompileOptions, DEFAULT_JATS_CHOICES, jatsCompileOptions, JATS_NO_DOI, type JatsChoices } from './jatsOptions.js';
 
@@ -79,5 +81,32 @@ The water rises twice a day.[^a]
     expect(xml).toContain('<isbn>978-3-16-148410-0</isbn>');
     expect(xml.match(/<book-part /g)).toHaveLength(2);
     expect(xml.match(/<label>1<\/label>/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('a book that opens on chapter three (#2793)', () => {
+  const chapters = [{ id: 'one', markdown: '# Tides\n\n::resource{id="table"}\n' }];
+  const resources: JatsCompileInput['resources'] = [{
+    id: 'table', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+    table: { model: { headerRowCount: 1, rows: [[{ content: 'Name' }], [{ content: 'Lee' }]] } },
+  }];
+  const start = { headings: { h1: 2, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } };
+
+  it('uses the heading counter in both exported files', async () => {
+    const source = { ...input(), chapters, resources, start };
+    const jats = await compileJats(source);
+    const bits = await compileBits({ ...source, options: bitsCompileOptions(DEFAULT_JATS_CHOICES) });
+    for (const { bytes } of [jats, bits]) {
+      expect(new TextDecoder().decode(bytes)).toContain('<label>Table 3.1</label>');
+    }
+  });
+
+  it.each(['article', 'book', 'chapter'] as const)('keys the %s preview by its starting counters', async (scope) => {
+    const make = (h1: number) => jatsSpec('', chapters, scope, 'one', undefined, { headings: { ...start.headings, h1 } });
+    const spec = make(2);
+    expect(sameSpec(spec, make(2))).toBe(true);
+    expect(sameSpec(spec, make(0))).toBe(false);
+    const result = await buildJats(spec, {}, resources, 'en');
+    expect(result.xml).toContain('<label>Table 3.1</label>');
   });
 });

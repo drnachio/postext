@@ -3,6 +3,7 @@
 
 import { extractFrontmatter } from 'postext';
 import type { BitsSettings, JatsSettings } from 'postext/jats';
+import type { BookStart } from '../../book/types.js';
 import { frontmatterRange } from '../../book/frontmatter.js';
 import { jatsCompileOptions, bitsCompileOptions, loadJatsChoices } from '../../export/jats/jatsOptions.js';
 import type { JatsScope } from './jatsPrefs.js';
@@ -14,9 +15,10 @@ export interface JatsChapter {
 
 /** One build: a JATS article of `chapters` (the first one's front matter
  *  is the article's), or the book in BITS. */
-export type JatsBuildSpec =
-  | { kind: 'jats'; chapters: JatsChapter[]; settings: JatsSettings }
-  | { kind: 'bits'; chapters: JatsChapter[]; settings: BitsSettings; title?: string };
+export type JatsBuildSpec = { chapters: JatsChapter[]; start?: BookStart } & (
+  | { kind: 'jats'; settings: JatsSettings }
+  | { kind: 'bits'; settings: BitsSettings; title?: string }
+);
 
 /** Whether the book is a journal article: its first chapter's front matter
  *  has an `article` key. Its JATS checks then go to the Checks panel. */
@@ -46,15 +48,23 @@ export function chapterArticle(chapters: readonly JatsChapter[], activeId: strin
 
 /** The book's export choices (the Export JATS… dialog's, kept per book):
  *  the tab writes what the export would. */
-export function jatsSpec(bookKey: string, chapters: readonly JatsChapter[], scope: JatsScope | 'article', activeId: string, title?: string): JatsBuildSpec {
+export function jatsSpec(
+  bookKey: string, chapters: readonly JatsChapter[], scope: JatsScope | 'article',
+  activeId: string, title?: string, start?: BookStart,
+): JatsBuildSpec {
   const choices = loadJatsChoices(bookKey);
-  if (scope === 'book') return { kind: 'bits', chapters: chapters.map((c) => ({ id: c.id, markdown: c.markdown })), settings: bitsCompileOptions(choices).settings, ...(title ? { title } : {}) };
-  const settings = jatsCompileOptions({ ...choices, output: 'xml' }).settings;
-  return { kind: 'jats', chapters: scope === 'article' ? chapters.map((c) => ({ id: c.id, markdown: c.markdown })) : chapterArticle(chapters, activeId), settings };
+  const source = {
+    chapters: scope === 'chapter' ? chapterArticle(chapters, activeId)
+      : chapters.map(({ id, markdown }) => ({ id, markdown })),
+    ...(start ? { start } : {}),
+  };
+  if (scope === 'book') return { ...source, kind: 'bits', settings: bitsCompileOptions(choices).settings, ...(title ? { title } : {}) };
+  return { ...source, kind: 'jats', settings: jatsCompileOptions({ ...choices, output: 'xml' }).settings };
 }
 
 /** Two specs that write the same file. */
 export function sameSpec(a: JatsBuildSpec, b: JatsBuildSpec): boolean {
-  return a.kind === b.kind && JSON.stringify(a.settings) === JSON.stringify(b.settings) && a.chapters.length === b.chapters.length
+  return a.kind === b.kind && JSON.stringify(a.start) === JSON.stringify(b.start)
+    && JSON.stringify(a.settings) === JSON.stringify(b.settings) && a.chapters.length === b.chapters.length
     && a.chapters.every((c, i) => c.id === b.chapters[i]!.id && c.markdown === b.chapters[i]!.markdown);
 }
