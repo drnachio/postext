@@ -203,3 +203,57 @@ fn a_mark_ends_at_its_letters() {
     let word = line["segments"].as_array().unwrap().iter().find(|s| s["text"] == "كلمة:").unwrap();
     assert_eq!((&word["mark"]["from"], &word["mark"]["to"]), (&json!(0), &json!(4)), "{word}");
 }
+
+#[test]
+fn the_three_marks_stop_at_the_selected_glyph_run_on_either_page_side() {
+    for direction in ["rtl", "ltr"] {
+        let own = json!({"direction":direction});
+        for (prefix, target, suffix) in [("وال", "كتاب", "ات"), ("«", "كتاب", "»،"), ("con", "junto", "s")]
+        {
+            let plain = book(&format!("{prefix}{target}{suffix}"), own.clone());
+            for (head, end, extra) in [(":mark[", "]", 3.), (":underline[", "]", 0.), ("~~", "~~", 0.)] {
+                let source = format!("{prefix}{head}{target}{end}{suffix}");
+                let styled = book(&source, own.clone());
+                let set = lines(&styled);
+                let one = set[0];
+                assert_eq!(one.text, lines(&plain)[0].text);
+                assert!((one.advance - advance(&plain)).abs() < 1e-6, "{source}");
+                let word = run(&set, target);
+                let marks = if extra > 0. { one.highlights() } else { one.marks() };
+                assert_eq!(marks.len(), 1, "{source} {direction}");
+                let b = marks[0].bounds;
+                assert!(
+                    (b.x - word.start + extra).abs() < 1e-6 && (b.width - word.advance - extra * 2.).abs() < 1e-6,
+                    "{source} {direction}: {b:?} vs {}+{}",
+                    word.start,
+                    word.advance
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_address_at_the_end_of_the_nights_credit_has_one_latin_run() {
+    let url = "hindawi.org/books/61961973";
+    // The recipe sets its English colophon with an explicit ltr paragraph
+    // inside an rtl publication. Plain Arabic body text can still wrap at a slash.
+    let config = json!({"direction":"rtl","bodyText":{"fontSize":pages::px(10.)}});
+    let view = book(&format!(":::paragraphs{{dir=ltr}}\nHindawi 2022, {url}\n:::"), config.clone());
+    let tree = view.document_tree();
+    let line = tree["pages"][0]["columns"][0]["blocks"][0]["lines"].as_array().unwrap();
+    let found: Vec<_> =
+        line.iter().flat_map(|l| l["segments"].as_array().unwrap()).filter(|s| s["text"] == url).collect();
+    assert_eq!(found.len(), 1, "{line:?}");
+    assert_ne!(found[0]["rtl"], true);
+
+    // Check positions on paper, independently of the mirrored paint order.
+    let mixed = book(&format!("صفحة {url} نهاية"), config);
+    let list = lines(&mixed);
+    let line = list[0];
+    let start = line.text.find(url).unwrap();
+    let mut address =
+        line.runs.iter().filter(|r| (start..start + url.len()).contains(&r.text.start)).collect::<Vec<_>>();
+    address.sort_by(|x, y| x.start.total_cmp(&y.start));
+    assert_eq!(address.iter().map(|r| &line.text[r.text.clone()]).collect::<String>(), url);
+}
