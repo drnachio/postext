@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, decodePDFRawStream } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { buildDocument } from 'postext';
@@ -106,6 +107,33 @@ const boxOf = (ch: string, features: string[] = []) => face.layout(ch, features)
 const sameBox = (a: { minX: number; minY: number }, b: { minX: number; minY: number }) => a.minX === b.minX && a.minY === b.minY;
 
 describe('Japanese vertical text in the PDF (#419)', () => {
+  it.each(['vertical-rl', 'horizontal-tb'] as const)('reads a supplied %s contents row without its leader (#2749)', async (writingMode) => {
+    const title = 'こころ Postext かな';
+    const cfg = config();
+    cfg.layout = { ...cfg.layout, writingMode };
+    cfg.cjk = { ...cfg.cjk, latinSpacing: { value: 0.25, unit: 'em' } };
+    cfg.toc = {
+      levels: [{ level: 1, fontFamily: 'Noto Serif JP' }],
+      pageNumber: { fontFamily: 'Noto Serif JP' },
+      leader: { enabled: true, char: '…' },
+    };
+    const { pdf, doc, bytes } = await render(`:::toc\n\n# ${title}\n\nかな。`, cfg);
+    const line = doc.pages[0]!.columns.flatMap((c) => c.blocks).flatMap((b) => b.lines)
+      .find((l) => l.segments?.some((s) => s.leader));
+    expect(line).toBeDefined();
+    const texts = [...pageOps(pdf).matchAll(/\/ActualText <([0-9A-Fa-f]+)>/g)].map((m) => PDFHexString.of(m[1]!).decodeText());
+    expect(texts.filter((s) => s.includes('Postext'))).toHaveLength(1);
+    expect(texts.join('').replace(/\s/g, '')).toContain('こころPostextかな3');
+    expect(texts.some((s) => s.includes('…'))).toBe(false);
+    expect(texts).not.toContain('');
+    const reader = spawnSync('pdftotext', ['-l', '1', '-', '-'], { input: bytes, encoding: 'utf8' });
+    if ((reader.error as NodeJS.ErrnoException | undefined)?.code !== 'ENOENT') {
+      expect(reader.status, reader.stderr).toBe(0);
+      expect(reader.stdout.replace(/\s/g, '')).toContain('こころPostextかな3');
+      expect(reader.stdout).not.toContain('…');
+    }
+  });
+
   it('shows small kana and ー in their vertical forms', async () => {
     const { pdf } = await render('しょっちゅうコーヒー');
     const glyphs = uprightGlyphs(pdf);

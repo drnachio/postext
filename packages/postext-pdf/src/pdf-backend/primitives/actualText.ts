@@ -198,8 +198,10 @@ export function cjkLineText(segments: readonly { text: string; sourceText?: stri
 
 /** A segment's text as it is read: a character with kanbun marks (#430)
  *  is followed by its 送り仮名 (`學ビテ`, as kanbun is typed with them);
- *  its 返り点 are reading-order marks, left out. */
-export function readText(s: { text: string; sourceText?: string; kunten?: { okuri?: string } }): string {
+ *  its 返り点 are reading-order marks, left out. A leader is decoration.
+ *  The spaces or tab on either side of it belong to the line. */
+export function readText(s: { text: string; sourceText?: string; kunten?: { okuri?: string }; leader?: unknown }): string {
+  if (s.leader) return '';
   const text = s.sourceText ?? s.text;
   return s.kunten?.okuri ? text + s.kunten.okuri : text;
 }

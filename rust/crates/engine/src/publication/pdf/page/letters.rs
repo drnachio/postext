@@ -29,6 +29,27 @@ enum Reading<'a> {
     Restored(&'a str),
 }
 
+// Position-based readers group the upright words of a vertical title
+// together and can put its sideways words after them. Give just the
+// title one reading. The silent leader and the folio keep their own.
+// A nested ActualText would make some readers lose the outer text.
+fn title_reading(line: &crate::Line) -> Option<&str> {
+    let (mut upright, mut turned) = (false, false);
+    for run in &*line.runs {
+        if run.is_leader() {
+            return (upright && turned).then(|| &line.text[..run.text.start]);
+        }
+        if run.level > 0 {
+            return None;
+        }
+        if !run.space {
+            upright |= run.rotation == 0 && !run.combined;
+            turned |= run.rotation != 0;
+        }
+    }
+    None
+}
+
 // Only the first run after a detached initial usually needs a split.
 // Keep clusters atomic even if a glyph is a ligature or combining mark.
 fn slice<'a>(r: Letters<'a>, line: &'a PlacedLine, at: usize, n: usize) -> Result<Letters<'a>> {
@@ -213,7 +234,26 @@ impl<'a> Output<'a> {
         // The words of a line with both directions are read glyph by glyph.
         let line = p.state.line.filter(|_| !p.state.annotation);
         let mixed = r.run.level > 0 || line.is_some_and(|l| l.line.runs.iter().any(|run| run.level > 0));
+        if p.state.vertical
+            && r.run.text.start == 0
+            && !mixed
+            && !p.state.nested
+            && !p.state.widget
+            && let Some(title) = line.and_then(|l| title_reading(&l.line))
+            && p.state.item.is_some_and(|i| super::contents_target(&self.book, i).is_some())
+        {
+            p.title = Some((p.data.len(), title));
+        }
         self.paint_reading(&mut p.data, units, r, reading, (vertical, mixed))?;
+        if let Some((at, title)) = p.title
+            && r.run.text.end == title.len()
+        {
+            p.title = None;
+            if !p.data[at..].contains("/ActualText") {
+                p.data.insert_str(at, &format!("/Span << /ActualText {} >> BDC\n", string(title)));
+                p.data.push_str("EMC\n");
+            }
+        }
         Ok(())
     }
 }

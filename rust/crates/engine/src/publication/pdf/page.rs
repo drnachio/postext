@@ -75,10 +75,13 @@ struct Page<'a> {
     // Use one marked content reference for adjacent runs belonging
     // to the same semantic node, including a hyperlink across words.
     open_tag: Option<Option<usize>>,
+    // Stream offset and reading, valid only within one marked sequence.
+    title: Option<(usize, &'a str)>,
     negative: Option<Rect>,
 }
 impl Page<'_> {
     fn close_text(&mut self, tagged: bool) {
+        self.title = None;
         if self.open_tag.take().is_some() {
             self.end(tagged)
         }
@@ -122,6 +125,7 @@ impl<'a> Output<'a> {
             tongues: Default::default(),
             row: 0,
             open_tag: None,
+            title: None,
             negative: self.target.negative.then_some(sheet.bleed),
         };
         let scale = self.scale;

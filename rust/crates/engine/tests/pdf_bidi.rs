@@ -295,3 +295,55 @@ fn a_vertical_line_reads_its_arabic_words_glyph_by_glyph() {
     let x = starts(&pdf)[0].0;
     assert!(starts(&pdf).iter().filter(|p| (p.0 - x).abs() < 1.).count() > 3);
 }
+
+#[test]
+fn the_upright_and_turned_words_of_a_vertical_contents_title_read_together() {
+    const JP: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+    let mut engine = pages::engine();
+    engine.register_font("JP", JP).unwrap();
+    let title = "こころ Postext かな";
+    for mode in ["vertical-rl", "vertical-lr", "horizontal-tb"] {
+        let config = json!({
+            "pdfGeneration":{"conformance":["pdfua-1"]},
+            "page":{"width":pages::px(1300.),"height":pages::px(1300.)},
+            "layout":{"layoutType":"single","writingMode":mode},
+            "bodyText":{"fontFamily":"JP"},"headings":{"fontFamily":"JP"},
+            "toc":{"levels":[{"level":1,"fontFamily":"JP"}],"pageNumber":{"fontFamily":"JP"},
+                "leader":{"enabled":true,"char":"…"}}
+        });
+        let markdown = format!(":::toc\n\n# {title}\n\nかな。");
+        let view = engine.compose(&pages::document(&markdown, config, &[])).unwrap();
+        let pdf = write(&view);
+        let mut spans = Vec::new();
+        streams::visit(&pdf.bytes, |s| {
+            if !s.contains(" Tf\n") || !spans.is_empty() {
+                return;
+            }
+            let mut active = Vec::new();
+            for line in s.lines() {
+                if line.ends_with(" BDC") || line.ends_with(" BMC") {
+                    let replacement = line.contains("/ActualText ");
+                    assert!(!replacement || !active.contains(&true), "nested replacements in {mode}");
+                    active.push(replacement);
+                    if line.contains("/ActualText ()") {
+                        spans.push(String::new());
+                    }
+                    if let Some((_, rest)) = line.split_once("/ActualText <FEFF") {
+                        spans.push(units(&rest[..rest.find('>').unwrap()]));
+                    }
+                } else if line == "EMC" {
+                    active.pop().unwrap();
+                }
+            }
+            assert!(active.is_empty());
+        });
+        assert!(spans.iter().any(String::is_empty), "{mode}: {spans:?}");
+        assert!(spans.iter().all(|s| !s.contains('…')), "{mode}: {spans:?}");
+        assert_eq!(
+            spans.iter().filter(|s| *s == title).count(),
+            usize::from(mode != "horizontal-tb"),
+            "{mode}: {spans:?}"
+        );
+    }
+}

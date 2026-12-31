@@ -15694,3 +15694,21 @@ and four false ones on the cover and title page. The
 [contents tests](../crates/engine/tests/contents.rs) also fit folios
 wider than the authored one-em allowance on horizontal and both
 vertical pages.
+
+In a vertical title containing both upright and turned words, Poppler
+could group the upright words together and place *Postext* after them.
+Keep the title in one reading, within the link and **before** the
+decorative leader. Only uninterrupted runs without a replacement of
+their own qualify. A nested `ActualText` can silence the entire line.
+The [PDF test](../crates/engine/tests/pdf_bidi.rs) checks the marked
+sequences in all three writing modes. For an application-supplied VDT,
+the separate [page renderer](../../packages/postext-pdf/src/pdf-backend/blocks/blockRender/segments.ts)
+also leaves leaders out of its line reading and suppresses the nested
+replacement. The two paths keep the dots visible.
+
+In the Chinese test Poppler now prints 第二章 Postext 与排版 as a
+continuous title in the horizontal and vertical pages. In the vertical
+case its geometric ordering still places the separate heading number
+after the title. Raw extraction and MuPDF put the number first. Comparing
+all six pages at 144 dpi found no change to the pixels. The *Kokoro*
+PDF retained exactly the bytes from the leader correction above.

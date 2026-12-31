@@ -226,8 +226,8 @@ export function renderSegments(
       continue;
     }
     if (seg.leader) {
-      // A leader (a contents row's, a tab stop's, #622): a layout artifact
-      // under an empty `/ActualText`, so no text extraction reads it.
+      // The line already omits the leader. Nesting a second replacement
+      // would make Poppler drop the entire title (#2749).
       uris.other();
       tagArtifact(ctx, { type: 'Layout' });
       if (seg.leader === 'rule') {
@@ -237,7 +237,7 @@ export function renderSegments(
         const fontStr = seg.fontString ?? pickSegmentFont(!!seg.bold, !!seg.italic, block);
         const colorHex = seg.color ?? pickSegmentColor(!!seg.bold, !!seg.italic, block);
         drawTextPx(ctx, seg.text, x, baseline, fontCache.get(fontStr) ?? blockFont, parseFontString(fontStr)?.sizePx ?? blockSize,
-          colorHex === block.color ? blockColor : colorFromHex(colorHex, ctx.colorSpace), undefined, '');
+          colorHex === block.color ? blockColor : colorFromHex(colorHex, ctx.colorSpace), undefined, ctx.readSpans ? undefined : '');
       }
       x += seg.width;
       continue;
