@@ -20,6 +20,31 @@ const receipt = read(join(root, 'packages/postext/.postext-build/distribution.js
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const pnpm = process.env.npm_execpath;
 const entry = pnpm && /pnpm[.cmjs]*$/.test(pnpm) ? [process.execPath, pnpm] : ['pnpm'];
+// The engine's receipt cannot detect a missing companion build. Test the
+// manifest as shipped, including declaration files and browser assets.
+function checkExports(pkg, files) {
+  const paths = new Set(files.map(file => './' + file));
+  function visit(target) {
+    if (typeof target === 'string') {
+      const found = target.endsWith('/*')
+        ? [...paths].some(path => path.startsWith(target.slice(0, -1)) && path.length >= target.length)
+        : paths.has(target);
+      assert.ok(found, `${pkg.name} is missing the exported file ${target}`);
+    } else {
+      for (const value of Object.values(target)) visit(value);
+    }
+  }
+  assert.ok(pkg.exports?.['.'], `${pkg.name} has no root export`);
+  visit(pkg.exports);
+}
+
+const sample = { name: 'probe', exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' }, './icc/*': './icc/*' } };
+const complete = ['dist/index.d.ts', 'dist/index.js', 'icc/print.icc'];
+checkExports(sample, complete);
+for (const missing of complete) {
+  assert.throws(() => checkExports(sample, complete.filter(path => path !== missing)), /probe is missing the exported file/);
+}
+
 const work = mkdtempSync(join(tmpdir(), 'postext-consumer-'));
 try {
   // Exercise the guard on forged graphs. A later receipt mismatch or
@@ -80,6 +105,7 @@ try {
     const pkg = read(join(target, 'package.json'));
     assert.equal(pkg.name, name);
     assert.equal(pkg.version, receipt.version);
+    checkExports(pkg, shipped);
     if (name !== 'postext') assert.equal(pkg.peerDependencies?.postext, '~' + receipt.version);
     if (name === 'postext-citeproc') {
       for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
