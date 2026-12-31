@@ -84,3 +84,38 @@ fn a_missing_cover_leaves_the_book_without_one() {
     let out = pages::engine().compose(&doc).unwrap().export(Format::Epub).unwrap();
     assert_eq!(findings(&out, "missingImage"), 1);
 }
+
+#[cfg(feature = "course")]
+#[test]
+fn a_course_reports_only_the_pictures_of_its_selected_content() {
+    use postext_engine::{
+        CancellationToken, ExportOptions,
+        publication::course::{CourseItem, CourseLayout},
+    };
+    let text = "# Read\n\nFirst.\n\n## More\n\n![](photo)\n\n:::pagebreak\n\n## Last\n\nFinal.";
+    let mut manifest = document(false).manifest().clone();
+    manifest["config"]["page"]["height"] = json!({"value":1200,"unit":"px"});
+    let doc = OpenOptions::default()
+        .from_parts(manifest, vec![Chapter::new("one.md", "", text)], Default::default())
+        .unwrap();
+    let view = pages::engine().compose(&doc).unwrap();
+    assert_eq!(view.page_count(), 2);
+    assert_eq!(view.page(0).unwrap().images().count(), 1);
+    let more = text.find("## More").unwrap();
+    let last = text.find("## Last").unwrap();
+    for layout in [CourseLayout::Fixed, CourseLayout::Reflowable] {
+        let count = |part| {
+            let item = CourseItem::Unit { title: "Test".into(), chapter: 0, range: Some(part) };
+            let mut opts = ExportOptions::default();
+            opts.course.layout = layout;
+            opts.course.items = Some(vec![item.clone(), item]);
+            let result = view.export_with(Format::Scorm, &opts, &CancellationToken::new(), |_| {}).unwrap();
+            findings(&result, "missingImage")
+        };
+        // Page one also holds the unselected picture. The fixed version
+        // shows the whole page, while the reflowable one selects blocks.
+        assert_eq!(count(0..more), usize::from(layout == CourseLayout::Fixed));
+        assert_eq!(count(more..last), 1);
+        assert_eq!(count(last..text.len()), 0);
+    }
+}

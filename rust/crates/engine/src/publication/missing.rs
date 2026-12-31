@@ -2,7 +2,7 @@
 //! area in their place, and the book goes on.
 use super::{ExportOptions, Format};
 use crate::{CancellationToken, Command, Diagnostic, Document, Medium, Result, Snapshot};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn warning(file: &str, rest: &str) -> Diagnostic {
     Diagnostic::warning("missingImage", format!("No image for file \"{file}\"{rest}")).with("fileId", file)
@@ -36,7 +36,8 @@ pub(super) fn findings(
         Format::Svg | Format::Png | Format::Jpeg | Format::WebP => (Medium::Screen, options.page..options.page + 1),
         Format::Pdf | Format::Idml => (Medium::Pdf, 0..view.page_count()),
         Format::Html | Format::HtmlReflowable => (Medium::Html, 0..view.page_count()),
-        Format::Scorm => (Medium::Scorm, 0..view.page_count()),
+        // The course writer visits only selected pages or reading items.
+        Format::Scorm => return Ok(out),
         Format::Epub | Format::EpubFixed => (Medium::Epub, 0..view.page_count()),
     };
     if medium == Medium::Epub
@@ -57,41 +58,57 @@ pub(super) fn findings(
     Ok(out)
 }
 
-fn on_pages(
+/// Keep one finding per asset even when several selected units share it.
+pub(super) struct Pictures<'a> {
+    doc: &'a Document,
+    absent: bool,
+    lost: BTreeMap<String, Vec<super::lettering::Wanted>>,
+    seen: BTreeSet<String>,
+}
+
+impl<'a> Pictures<'a> {
+    pub(super) fn new(view: &'a Snapshot) -> Option<Self> {
+        let doc = view.document();
+        let absent = any(doc);
+        let lost = super::lettering::lost(view);
+        (absent || !lost.is_empty()).then(|| Self { doc, absent, lost, seen: BTreeSet::new() })
+    }
+
+    pub(super) fn check(&mut self, image: &crate::vdt::Image, page: usize, out: &mut Vec<Diagnostic>) {
+        if !self.lost.is_empty()
+            && let Ok(file) = image.artwork_file(self.doc)
+            && let Some(faces) = self.lost.remove(file)
+        {
+            out.extend(super::lettering::findings(file, image, faces).map(|mut d| {
+                d.page = Some(page);
+                d
+            }));
+        }
+        if self.absent && image.absent(self.doc) {
+            let file = image.artwork_file(self.doc).unwrap_or(&image.id);
+            if self.seen.insert(file.to_owned()) {
+                let rest = format!(" (resource \"{}\") — painted as a placeholder", image.id);
+                let mut found = warning(file, &rest).with("resourceId", &*image.id);
+                found.page = Some(page);
+                out.push(found);
+            }
+        }
+    }
+}
+
+pub(super) fn on_pages(
     view: &Snapshot,
     medium: Medium,
     pages: impl IntoIterator<Item = usize>,
     cancel: &CancellationToken,
 ) -> Result<Vec<Diagnostic>> {
-    let doc = view.document();
     let mut out = vec![];
-    let mut lost = super::lettering::lost(view);
-    let absent = any(doc);
-    if !absent && lost.is_empty() {
-        return Ok(out);
-    }
-    let mut seen = BTreeSet::new();
+    let Some(mut pictures) = Pictures::new(view) else { return Ok(out) };
     for page in pages {
         cancel.check()?;
         view.paint_for(medium, page, None, |op| {
-            let Command::Image(image) = op else { return Ok(()) };
-            if !lost.is_empty()
-                && let Ok(file) = image.artwork_file(doc)
-                && let Some(faces) = lost.remove(file)
-            {
-                out.extend(super::lettering::findings(file, image, faces).map(|mut d| {
-                    d.page = Some(page);
-                    d
-                }));
-            }
-            if absent && image.absent(doc) {
-                let file = image.artwork_file(doc).unwrap_or(&image.id);
-                if seen.insert(file.to_owned()) {
-                    let rest = format!(" (resource \"{}\") — painted as a placeholder", image.id);
-                    let mut found = warning(file, &rest).with("resourceId", &*image.id);
-                    found.page = Some(page);
-                    out.push(found);
-                }
+            if let Command::Image(image) = op {
+                pictures.check(image, page, &mut out);
             }
             Ok(())
         })?;

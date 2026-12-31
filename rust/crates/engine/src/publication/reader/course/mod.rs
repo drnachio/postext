@@ -124,6 +124,12 @@ pub(in crate::publication) fn publish(
     if plan.units.is_empty() {
         return Err(Error::Export("course selection contains no reading items".into()));
     }
+    if fixed {
+        // A selected section includes whole touched pages, even where an
+        // image belongs to a different section on that same page.
+        let pages = plan.units.iter().flat_map(|unit| unit.pages.clone());
+        diagnostics.extend(super::super::missing::on_pages(view, Medium::Scorm, pages, job.cancel)?);
+    }
     let digital = &view.exercises().digital;
     if digital.answers == AnswerPolicy::Omit {
         diagnostics.push(Diagnostic::warning(

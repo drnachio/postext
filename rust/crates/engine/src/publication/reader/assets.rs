@@ -113,6 +113,11 @@ impl Assets {
         included: Option<&BTreeSet<usize>>,
     ) -> Result<Self> {
         let epub = medium != crate::Medium::Html;
+        let mut selected = if !fixed && medium == crate::Medium::Scorm {
+            super::super::missing::Pictures::new(book.view)
+        } else {
+            None
+        };
         let link = LinkLook::read(&book.view.styles().settings, medium).filter(|_| !fixed);
         let mut files = vec![];
         let mut images = BTreeMap::new();
@@ -204,6 +209,9 @@ impl Assets {
                 has_pictures = true;
                 has_films |= picture.is_some_and(|img| img.video.is_some());
                 let (key, asset) = if let Some(img) = picture {
+                    if let Some(checks) = &mut selected {
+                        checks.check(img, item.read.location.page, diagnostics);
+                    }
                     let key = img.file.as_deref().unwrap_or(&img.id);
                     if !img.decorative && book.alternative(img).trim().is_empty() {
                         diagnostics
