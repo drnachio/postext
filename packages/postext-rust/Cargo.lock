@@ -587,6 +587,7 @@ version = "0.1.0"
 name = "postext-diagrams"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "serde_json",
 ]
 

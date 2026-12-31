@@ -20,7 +20,10 @@ const DEEPEST: usize = 200;
 
 pub(crate) fn parse(source: &str) -> Reading {
     let tokens = tokens(source);
-    let fail = |line| Err(Failure { unsupported: false, name: None, line });
+    if tokens.is_empty() {
+        return Err(Failure::empty());
+    }
+    let fail = |line| Err(Failure::header(None, line, false));
     let mut at = usize::from(tokens.first().is_some_and(|t| t.is_word("strict")));
     let Some(head) = tokens.get(at) else { return fail(None) };
     let directed = head.is_word("digraph");

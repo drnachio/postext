@@ -1,7 +1,6 @@
 // Diagrams and charts written as code (#1958).
 export { renderDiagram, clearDiagramCache, type DiagramFormat, type DiagramRenderOptions } from './render.js';
-export { parseMermaid, MERMAID_TYPES, MERMAID_OTHER_TYPES } from './mermaid/index.js';
-export { parseDiagram, DIAGRAM_FORMATS, DIAGRAM_FORMAT_NAMES, type DiagramParse } from './parse.js';
+export { parseMermaid, MERMAID_TYPES, MERMAID_OTHER_TYPES, parseDiagram, DIAGRAM_FORMATS, DIAGRAM_FORMAT_NAMES, type DiagramParse } from './parse.js';
 export { BUILTIN_THEMES, BUILTIN_THEME_IDS, MERMAID_THEME_NAMES } from './themes.js';
 export { diagramPaintStyle, type DiagramBook, type DiagramPaintStyle } from './style.js';
 export { describeDiagram } from './alt.js';

@@ -77,6 +77,7 @@ const FEATURES: &[&str] = &[
     "scoreSystem",
     "diagramPreview",
     "diagramRender",
+    "diagramParse",
     "printedExerciseStyles",
     "citedNames",
     "formatCsl",
@@ -290,6 +291,7 @@ impl Host {
                     | "preview"
                     | "diagramPreview"
                     | "diagramRender"
+                    | "diagramParse"
                     | "scoreSystem"
                     | "scholarlyFigure"
                     | "wordPreview"
@@ -367,6 +369,10 @@ impl Host {
         }
         if op == "formatCsl" {
             return crate::citation::format(command);
+        }
+        if op == "diagramParse" {
+            let format = text(command, "format")?;
+            return Ok(Reply::json(postext_engine::diagrams::parse(utf8(payload)?, format)?));
         }
         if op == "scoreSystem" {
             let fonts = self.active.as_ref().map_or_else(|| self.engine.fonts(), Session::fonts);

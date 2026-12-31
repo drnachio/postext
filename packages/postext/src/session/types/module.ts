@@ -127,6 +127,8 @@ export interface Capabilities {
   diagramPreview?: boolean;
   /** Return full-precision drawing items or request host label measurements. */
   diagramRender?: boolean;
+  /** Parse standalone source into a diagram or an editor diagnostic. */
+  diagramParse?: boolean;
   /** Fit the paths and type of a Verovio system with the session's faces. */
   scoreSystem?: boolean;
   /** Return printed exercise style ids in the order selected by layout. */

@@ -14469,6 +14469,23 @@ chosen fallback when a glyph actually came from another font. Do not
 change shaping, color, line breaking or font selection. Check a book with
 both kinds of text, the guide translations and the recorded book suite.
 
+## 520. Make parsed diagrams available without a second set of readers
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+The four source languages use one internal Rust model. Its old test
+serializer discarded the difference between an omitted flag and a
+required false value, and grouped unknown and empty sources. The public
+parser must preserve those distinctions, even for an incomplete fragment
+being typed in an editor.
+
+Expose the model through the same interchange used by the readers' tests.
+Keep optional fields absent and retain empty array slots in quadrant
+labels. Preserve the format and type constants as synchronous data in
+both builds. Leave a caller's editable representation in the host.
+Check all four readers against the checkout including damaged sources.
+Reject their reference implementations in the installed graph.
+
 ## 521. Keep a paragraph's index marks off its floating illustrations
 
 Status: accepted (2026-12-31), #2444 and #2805.

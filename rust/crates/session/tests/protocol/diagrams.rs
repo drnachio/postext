@@ -118,3 +118,24 @@ fn an_unreadable_diagram_retains_its_warning_and_bad_arguments_fail() {
     }
     err(call(&mut host, json!({"op":"diagramRender"}), b"{"), "configuration");
 }
+
+#[test]
+fn diagram_readers_can_inspect_incomplete_source_before_registering_fonts() {
+    let mut host = Host::default();
+    assert_eq!(json(&mut host, json!({"op":"capabilities"}), &[])["diagramParse"], true);
+    let dot = json!({"op":"diagramParse","format":"dot"});
+    assert_eq!(json(&mut host, dot.clone(), b"// blank"), json!({"ok":false,"error":"empty"}));
+    assert_eq!(json(&mut host, dot.clone(), b"strict"), json!({"ok":false,"error":"unknown"}));
+    let graph = json(&mut host, dot, b"digraph { a -> b }");
+    assert_eq!(graph["diagram"]["model"]["kind"], "flowchart");
+    assert!(graph["diagram"].get("title").is_none());
+    let mermaid = json!({"op":"diagramParse","format":"mermaid"});
+    let sequence = json(&mut host, mermaid.clone(), "sequenceDiagram\nAna->>Ben: ¡Hola!".as_bytes());
+    assert_eq!(sequence["diagram"]["model"]["autonumber"], false);
+    assert_eq!(sequence["diagram"]["model"]["events"][0]["text"], "¡Hola!");
+    assert!(sequence["diagram"]["model"]["events"][0].get("activate").is_none());
+    let other = json(&mut host, mermaid, b"\nsankey-beta\nx,y,1");
+    assert_eq!(other["error"], "unsupported");
+    assert_eq!(other["line"], 2);
+    err(call(&mut host, json!({"op":"diagramParse","format":"svg"}), b"<svg/>"), "configuration");
+}

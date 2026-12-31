@@ -2,7 +2,7 @@
 //   node installed.mjs REFERENCE_DIST [CASES [PACKAGE_DIST]]
 // Use `cases.mjs OUT 3` to include the larger set. Never write fixtures.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { measure } from './metrics.mjs';
@@ -30,6 +30,19 @@ function draw(api, { source, format, options }) {
   return api.renderDiagram(source, format, { ...options, diagrams, measure });
 }
 const projected = value => JSON.parse(JSON.stringify(value));
+let sources = 0;
+const damaged = existsSync(join(folder, 'fuzzed.json')) ? cases('fuzzed') : [];
+for (const { name, source, format } of [...cases('parsed'), ...damaged]) {
+  const expected = projected(before.parseDiagram(source, format));
+  assert.deepEqual(projected(after.parseDiagram(source, format)), expected, name);
+  if (format === 'mermaid') {
+    assert.deepEqual(projected(after.parseMermaid(source)), expected, name);
+    assert.deepEqual(projected(after.parseDiagram(source)), expected, name);
+  }
+  sources++;
+}
+console.log(`${sources} sources, including ${damaged.length} damaged inputs`);
+
 let drawings = 0, listed = 0;
 for (const item of cases('rendered')) {
   const { name } = item;

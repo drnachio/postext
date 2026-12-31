@@ -348,6 +348,19 @@ if (!isMainThread) {
       assert.equal(renderDiagramFor(input, config, { fit: 'natural' }).scale, 1);
     }
   }
+  // The public readers also work without any font or document state.
+  {
+    const { parseDiagram, parseMermaid } = await import('postext');
+    const flow = 'flowchart LR\nA[Repeated] --> B[Repeated]';
+    assert.deepEqual(parseDiagram(flow), parseMermaid(flow));
+    assert.deepEqual(parseMermaid('\nsankey-beta'), { ok: false, error: 'unsupported', type: 'sankey-beta', line: 2 });
+    for (const [format, source] of [
+      ['mermaid', flow], ['d2', 'a -> b'], ['dot', 'digraph { a -> b }'], ['plantuml', '@startuml\nAlice -> Bob: Hi\n@enduml'],
+    ]) {
+      assert.equal(parseDiagram(source, format).ok, true, format);
+      assert.deepEqual(parseDiagram('  ', format), { ok: false, error: 'empty' }, format);
+    }
+  }
   // The synchronous public renderer accepts arbitrary host metrics.
   // They may call back into Postext and must not poison another measure.
   {

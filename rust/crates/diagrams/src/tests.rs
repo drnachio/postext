@@ -93,16 +93,14 @@ fn format(case: &Value) -> Format {
 #[test]
 fn reads_as_the_reference() {
     for set in ["parsed", "fuzzed"] {
-        compare(set, |case| match read(case["source"].as_str().unwrap(), format(case)) {
-            Ok(parsed) => {
-                let mut out = serde_json::to_value(&parsed).unwrap();
-                out["model"]["kind"] = parsed.model.kind().name().into();
-                json!({"diagram": out})
+        compare(set, |case| {
+            let mut out = parse_exchange(case["source"].as_str().unwrap(), format(case)).unwrap();
+            out.as_object_mut().unwrap().shift_remove("ok");
+            // The original recordings combined empty and unknown inputs.
+            if out["error"] == "unknown" || out["error"] == "empty" {
+                out["error"] = "unread".into();
             }
-            Err(f) => {
-                let error = if f.unsupported { "unsupported" } else { "unread" };
-                json!({"error": error, "type": f.name, "line": f.line})
-            }
+            out
         });
     }
 }

@@ -106,10 +106,10 @@ pub(crate) fn parse(source: &str) -> Reading {
     let Source { lines, start, looks } = read_lines(source);
     if let Some((name, line)) = start.filter(|(name, _)| name != "uml") {
         let unsupported = OTHERS.contains(&name.as_str());
-        return Err(Failure { unsupported, name: Some(name), line: Some(line) });
+        return Err(Failure::header(Some(name), Some(line), unsupported));
     }
     if lines.is_empty() {
-        return Err(Failure { unsupported: false, name: None, line: None });
+        return Err(Failure::empty());
     }
     let frame = re!(r"^(title|caption|header|footer|legend|hide|show|left to right|top to bottom|scale|note|end)\b");
     let body: Vec<&SourceLine> = lines.iter().filter(|l| !frame.test(&l.text)).collect();
@@ -128,7 +128,7 @@ pub(crate) fn parse(source: &str) -> Reading {
             && !any(sequence::message())
             && let Some((name, line)) = body.iter().find_map(|l| Some((other(&l.text)?, l.line)))
         {
-            return Err(Failure { unsupported: true, name: Some(name.into()), line: Some(line) });
+            return Err(Failure::header(Some(name.into()), Some(line), true));
         }
         sequence::parse(&lines)
     };

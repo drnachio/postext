@@ -61,13 +61,13 @@ fn kind(word: &str) -> Option<Kind> {
 pub(crate) fn parse(source: &str) -> Reading {
     let prelude = read_prelude(source);
     let Some((first, lines)) = prelude.lines.split_first() else {
-        return Err(Failure { unsupported: false, name: None, line: None });
+        return Err(Failure::empty());
     };
     let head = diagram_header(&first.text);
     let Some((kind, rest)) = head.as_ref().and_then(|(word, rest)| Some((kind(word)?, rest.as_str()))) else {
         let name = head.map(|(word, _)| word);
         let unsupported = name.as_deref().is_some_and(|n| OTHERS.contains(&n));
-        return Err(Failure { unsupported, name, line: Some(first.line) });
+        return Err(Failure::header(name, Some(first.line), unsupported));
     };
     let mut out = match kind {
         Kind::Flowchart => flowchart::parse(lines, rest),

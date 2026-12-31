@@ -182,7 +182,7 @@ struct Reader {
 pub(crate) fn parse(source: &str) -> Reading {
     let (statements, skipped) = read(source);
     if statements.is_empty() && skipped.is_empty() {
-        return Err(Failure { unsupported: false, name: None, line: None });
+        return Err(Failure::empty());
     }
     let mut reader = Reader { skipped, ..Reader::default() };
     reader.walk(&statements, &mut Vec::new());

@@ -24,6 +24,15 @@ use std::{
     sync::Arc,
 };
 
+/// Parse the four diagram languages into the public editable model.
+/// A missing or malformed source has `ok: false` and a reader diagnostic.
+/// Does not require a document, fonts or a graphics context.
+pub fn parse(source: &str, format: &str) -> Result<Value> {
+    let kind = Format::parse(format).ok_or_else(|| Error::Configuration("diagram.format".into()))?;
+    postext_diagrams::parse_exchange(source, kind)
+        .map_err(|e| Error::Layout(format!("cannot encode the diagram model: {e}")))
+}
+
 /// The source of a diagram, with what the book says about it.
 #[derive(Clone, Debug)]
 pub struct DiagramSource {

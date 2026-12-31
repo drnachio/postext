@@ -10,6 +10,4 @@ publish = false
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
-[dev-dependencies]
-# Stored readings of the reference parsers are compared as JSON.
 serde = { version = "1", features = ["derive"] }

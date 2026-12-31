@@ -235,6 +235,36 @@ pub(crate) struct Painted {
     pub steps: usize,
 }
 
+/// Return the editable diagram model in the Postext interchange format.
+/// A source error is a regular reply with `ok: false` and an optional
+/// one-based line number. No drawing or font measurement is performed.
+pub fn parse_exchange(source: &str, format: Format) -> serde_json::Result<Value> {
+    match read(source, format) {
+        Ok(parsed) => {
+            let mut diagram = serde_json::to_value(&parsed)?;
+            diagram["model"]["kind"] = parsed.model.kind().name().into();
+            let mut out = serde_json::json!({"ok":true});
+            out["diagram"] = diagram;
+            Ok(out)
+        }
+        Err(failure) => {
+            let reason = match failure.reason {
+                model::Reason::Empty => "empty",
+                model::Reason::Unknown => "unknown",
+                model::Reason::Unsupported => "unsupported",
+            };
+            let mut out = serde_json::json!({"ok":false,"error":reason});
+            if let Some(name) = failure.name {
+                out["type"] = name.into();
+            }
+            if let Some(line) = failure.line {
+                out["line"] = line.into();
+            }
+            Ok(out)
+        }
+    }
+}
+
 pub(crate) fn read(source: &str, format: Format) -> Reading {
     match format {
         Format::Mermaid => mermaid::parse(source),
@@ -312,7 +342,11 @@ fn render_into(source: &str, format: Format, options: &Options<'_>, items: Optio
     let parsed = match read(source, format) {
         Ok(parsed) => parsed,
         Err(failure) => {
-            let problem = if failure.unsupported { Problem::TypeUnsupported } else { Problem::SyntaxError };
+            let problem = if failure.reason == model::Reason::Unsupported {
+                Problem::TypeUnsupported
+            } else {
+                Problem::SyntaxError
+            };
             let notice = Notice { name: failure.name, line: failure.line, ..Notice::new(problem) };
             return Render { notices: vec![notice], ..Render::default() };
         }

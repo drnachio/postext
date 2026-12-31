@@ -10,6 +10,7 @@ export default defineConfig({
     resolveId(source, importer) {
       const from = importer?.replaceAll('\\', '/');
       if (from?.includes('/src/__tests__/diagrams/') && [
+        '../../diagrams/parse.js', '../../diagrams/mermaid/index.js',
         '../../diagrams/render.js', '../../pipeline/resources/diagramStandalone.js', '../../pipeline/index.js',
       ].includes(source))
         return fileURLToPath(new URL('./dist/index.js', import.meta.url));
