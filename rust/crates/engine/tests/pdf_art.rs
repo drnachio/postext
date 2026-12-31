@@ -197,3 +197,116 @@ fn a_package_holds_no_picture_that_asks_for_a_file_outside() {
     let near = illustration(&format!("<style>@media print{{path{{fill:red}}}}</style>{PLATE}"), text, json!({}));
     near.export(Format::EpubFixed).unwrap();
 }
+
+fn exported_figure(v: &Snapshot, cmyk: bool) -> (String, String) {
+    let mut options = ExportOptions::default();
+    if cmyk {
+        options.pdf.color_space = Some(postext_engine::publication::pdf::ColorSpace::Cmyk);
+        let profile = include_bytes!("../../../../apps/web/public/icc/fogra39.icc");
+        options.pdf.output_profile = Some(profile.as_slice().into());
+    }
+    let out = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+    assert!(!out.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
+    let mut content = String::new();
+    streams::visit(&out.bytes, |s| content.push_str(s));
+    (String::from_utf8_lossy(&out.bytes).into_owned(), content)
+}
+
+#[test]
+fn svg_named_inks_and_their_tints_stay_local_to_the_paints_that_name_them() {
+    let svg = r##"<rect width="20" height="40" fill="#e4002b icc-named-color(PANTONE, &quot;Red, deep&quot;)"/>
+    <rect x="20" width="20" height="40" fill="#e4002b" />
+    <rect x="40" width="20" height="40" fill="#00a3e0" data-spot="Cool blue" data-spot-tint="60%"/>
+    <path d="M80 0V40" fill="none" stroke="#e4002b" data-spot="Dark red" data-spot-tint=".25"/>
+    <path d="M100 0V40" style="stroke:#00a3e0 icc-named-color(P, 'Cool blue', 15)"/>
+    <path d="M120 0V40" stroke="#00a3e0" data-spot="To process"/>"##;
+    let settings = json!({"print":{"inks":[
+        {"name":"Warm red","aliases":["Red, deep","Dark red"],"cmyk":{"c":5,"m":80,"y":50,"k":10}},
+        {"name":"To process","output":"process"}]}});
+    let view = illustration(svg, "![Colour chart](map.svg)", settings);
+    let (screen, normal) = exported_figure(&view, false);
+    assert!(!screen.contains("/Separation"));
+    assert_eq!(normal.matches(&format!("{} 0 {} rg", 228. / 255., 43. / 255.)).count(), 2, "{normal}");
+    let (file, content) = exported_figure(&view, true);
+    assert_eq!(file.matches("[/Separation /Warm#20red ").count(), 1);
+    assert_eq!(file.matches("[/Separation /Cool#20blue ").count(), 1);
+    assert!(!file.contains("/To#20process") && !file.contains("/Dark#20red"));
+    assert!(file.contains("/C1 [0.05 0.8 0.5 0.1]"));
+    assert_eq!(content.matches("/S0 cs 1 scn").count(), 1, "{content}");
+    assert!(content.contains("/S0 CS 0.25 SCN"), "{content}");
+    assert!(content.contains("/S1 cs 0.6 scn"), "{content}");
+    assert!(content.contains("/S1 CS 0.15 SCN"), "{content}");
+    assert_eq!(content.matches(" scn\n").count(), 2);
+    assert_eq!(content.matches(" SCN\n").count(), 2);
+}
+
+#[test]
+fn svg_named_ink_uses_the_existing_plate_and_keeps_real_colours_on_the_screen() {
+    let source = r##"<style>.brand{fill:#151515 icc-named-color(P,"Navy",35%)}</style>
+      <rect width="20" height="20" class="brand"/>
+      <rect width="20" height="20" x="30" fill="#000000"/>
+      <rect width="20" height="20" x="60" fill="#000001"/>
+      <rect width="20" height="20" x="90" fill="#0033a0"/>
+      <g fill="#234" data-spot="Navy"><rect x="120" width="20" height="20"/></g>
+      <defs><rect id="unused" width="2" height="2" fill="#333" data-spot="Unused"/></defs>"##;
+    let swatch = json!({"hex":"#0033a0","model":"spot","spot":{"name":"Navy","tint":80,"cmyk":{"c":100,"m":66,"k":2}}});
+    let view = |print: Value| {
+        illustration(
+            source,
+            "![Logo](map.svg)",
+            json!({
+                "diagramStyle":{"singleInk":false,"inkColor":swatch},"print":print
+            }),
+        )
+    };
+    let illustration = view(json!({}));
+    let (file, content) = exported_figure(&illustration, true);
+    assert_eq!(file.matches("[/Separation /Navy ").count(), 1);
+    assert!(!file.contains("/Unused"));
+    assert!(file.contains("/C1 [1 0.66 0 0.02]"));
+    for tint in ["0.35", "0.8", "1"] {
+        assert!(content.contains(&format!("/S0 cs {tint} scn")), "{content}");
+    }
+    assert_eq!(content.matches("/S0 cs ").count(), 3, "{content}");
+    let (file, content) = exported_figure(&view(json!({"plates":{"inks":["Black","Navy"]}})), true);
+    assert!(file.contains("[/Separation /Navy /DeviceCMYK"));
+    assert!(content.contains(" cs 0.35 scn"), "{content}");
+
+    let page = String::from_utf8(illustration.export(Format::Svg).unwrap().bytes).unwrap();
+    use base64::Engine as _;
+    let image = page.split("data:image/svg+xml;base64,").nth(1).unwrap().split('"').next().unwrap();
+    let xml = String::from_utf8(base64::engine::general_purpose::STANDARD.decode(image).unwrap()).unwrap();
+    assert!(xml.contains("fill:#151515") && !xml.contains("icc-named-color("), "{xml}");
+}
+
+#[test]
+fn unnamed_process_icc_paints_draw_their_rgb_fallback_on_screen() {
+    let plain = r##"<rect fill="#da356b" x="10" width="90" height="100"/>"##;
+    let icc = r##"<rect fill="#da356b icc-color(id, 0, 0.3, 0.1, 0)" x="10" width="90" height="100"/>"##;
+    let draw = |svg| illustration(svg, "![Chart](map.svg)", json!({}));
+    let (a, b) = (draw(plain), draw(icc));
+    for space in [false, true] {
+        assert_eq!(exported_figure(&a, space).1, exported_figure(&b, space).1);
+    }
+    assert_eq!(a.export(Format::Png).unwrap().bytes, b.export(Format::Png).unwrap().bytes);
+}
+
+#[test]
+fn svg_spot_attributes_follow_computed_styles_including_inherited_no_fill() {
+    let svg = r##"<style>.red {fill:#e4002b} .skip {fill:none; stroke:#e4002b;} .blue {fill:#00a3e0 !important}</style>
+    <rect width="20" height="40" class="red" data-spot="Ruby"/>
+    <g style="fill:none;stroke:#e4002b;stroke-width:2"><rect x="20" width="20" height="40" data-spot="Ruby"/></g>
+    <g class="skip"><rect x="40" width="20" height="40" data-spot="Sapphire"/></g>
+    <rect x="60" width="20" height="40" class="blue" data-spot="Sapphire"/>
+    <rect x="80" width="20" height="40" class="red" style="fill:#00a3e0" data-spot="Sapphire"/>
+    <g style="fill:#00a3e0"><rect x="100" width="20" height="40" data-spot="Sapphire"/></g>
+    <rect x="120" width="20" height="40" style="fill:#e4002b icc-named-color(P,'Ruby') !important"/>"##;
+    let v = illustration(svg, "![Styles](map.svg)", json!({}));
+    let (_, screen) = exported_figure(&v, false);
+    assert_eq!(screen.matches(&format!("{} 0 {} rg", 228. / 255., 43. / 255.)).count(), 2, "{screen}");
+    let (file, press) = exported_figure(&v, true);
+    assert_eq!(file.matches("[/Separation /Ruby ").count(), 1);
+    assert_eq!(file.matches("[/Separation /Sapphire ").count(), 1);
+    assert_eq!(press.matches("1 scn").count(), 5, "{press}");
+    assert_eq!(press.matches("1 SCN").count(), 2, "{press}");
+}

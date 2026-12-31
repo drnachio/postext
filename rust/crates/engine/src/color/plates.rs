@@ -233,12 +233,15 @@ impl PrintPolicy {
     /// Preserve available channels, otherwise minimize the Lab distance
     /// using one or two of the available inks.
     pub fn mix(&self, swatch: Color, tr: &OutputTransform) -> Result<Mix> {
+        self.mix_paint(swatch, tr, self.authored(swatch))
+    }
+    pub(crate) fn mix_paint(&self, swatch: Color, tr: &OutputTransform, paint: Option<&Separation>) -> Result<Mix> {
         let pl = &self.plates;
         if pl.inks.is_empty() {
             return Err(Error::Configuration("no restricted plates".into()));
         }
         let exact = |tints| Ok(Mix { tints, delta_e: 0., projected: false });
-        let target = match self.authored(swatch) {
+        let target = match paint {
             Some(Separation::Spot(s)) => {
                 if let Some(j) = pl.index(&s.name) {
                     return exact(vec![(j, s.tint)]);

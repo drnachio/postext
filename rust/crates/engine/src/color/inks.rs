@@ -282,6 +282,25 @@ impl PrintPolicy {
             _ => None,
         })
     }
+    /// The SVG names the ink, independently of its fallback colour.
+    #[cfg(all(feature = "pdf", feature = "raster"))]
+    pub(crate) fn drawing_ink(&self, tr: &OutputTransform, color: Color, name: &str, tint: f64) -> Separation {
+        let entry = self.entry(name);
+        let process = || tr.from_rgb(color.channels());
+        if entry.is_some_and(|e| e.process) {
+            return Separation::Process(process());
+        }
+        let name = entry.map_or(name, |e| &e.name);
+        let plate = key(name);
+        if let Some((_, s)) = self.spots().find(|(_, s)| key(&s.name) == plate) {
+            return Separation::Spot(Spot { tint, ..s.clone() });
+        }
+        let finish = entry.and_then(|e| e.finish);
+        let alternate =
+            entry.and_then(|e| e.alternate).unwrap_or_else(|| process().map(|n| (n * 1000.).round() / 1000.));
+        let overprint = entry.and_then(|e| e.overprint).unwrap_or_else(|| defaults_to_overprint(finish));
+        Separation::Spot(Spot { name: name.to_owned(), alternate, tint, overprint, finish })
+    }
     /// Request overprinting for this colorant.
     pub fn overprints(&self, color: Color) -> bool {
         self.overprint.contains(&color.opaque())

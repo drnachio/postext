@@ -127,7 +127,13 @@ impl Asset {
     /// The same drawing with outlines for its words, unless it brings all
     /// their faces, or moves or answers the reader.
     #[cfg_attr(not(feature = "raster"), allow(unused_variables))]
-    pub fn lettered(self, view: &Snapshot) -> Self {
+    pub fn lettered(mut self, view: &Snapshot) -> Self {
+        if self.mime == "image/svg+xml"
+            && let Ok(svg) = std::str::from_utf8(&self.bytes)
+            && let std::borrow::Cow::Owned(text) = crate::media::svg::screen(svg)
+        {
+            self.bytes = text.into_bytes().into();
+        }
         #[cfg(feature = "raster")]
         if self.mime == "image/svg+xml"
             && let Ok(svg) = std::str::from_utf8(&self.bytes)

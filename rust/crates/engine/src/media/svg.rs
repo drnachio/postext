@@ -1,6 +1,12 @@
 //! Named colourants declared by a drawing, in paint order. Inspect
 //! artwork only once per placed file and never resolve external URLs.
 use std::collections::HashSet;
+#[cfg(feature = "publication")]
+mod paints;
+#[cfg(all(feature = "pdf", feature = "raster"))]
+pub(crate) use paints::for_press;
+#[cfg(feature = "publication")]
+pub(crate) use paints::screen;
 
 fn paints(name: &str) -> bool {
     matches!(
@@ -9,12 +15,33 @@ fn paints(name: &str) -> bool {
     )
 }
 
-fn named(raw: &str) -> Option<&str> {
+/// Name and optional tint as a fraction of the plate.
+type Ink<'a> = (&'a str, Option<f64>);
+
+fn tint(raw: &str) -> Option<f64> {
+    let v = raw.trim();
+    let percent = v.strip_suffix('%');
+    let t = percent.unwrap_or(v).trim().parse::<f64>().ok()?;
+    if !t.is_finite() {
+        return None;
+    }
+    let fraction = if percent.is_some() || t > 1. { t / 100. } else { t };
+    Some(fraction.clamp(0., 1.))
+}
+
+/// Return the screen fallback separately even for a process ICC paint.
+/// A CSS colour cannot itself contain an ICC function.
+fn split(raw: &str) -> Option<(&str, Option<Ink<'_>>)> {
     let v = raw.trim().strip_suffix(')')?;
     let token = "icc-named-color(";
-    let at = v.to_ascii_lowercase().find(token)?;
-    if v[..at].trim().is_empty() || !v.as_bytes()[at - 1].is_ascii_whitespace() {
+    let lower = v.to_ascii_lowercase();
+    let (at, named) = lower.find(token).map(|p| (p, true)).or_else(|| lower.find("icc-color(").map(|p| (p, false)))?;
+    let base = v[..at].trim();
+    if base.is_empty() || !v.as_bytes()[at - 1].is_ascii_whitespace() {
         return None;
+    }
+    if !named {
+        return Some((base, None));
     }
     let mut quote = None;
     let mut args = v[at + token.len()..].split(|c| {
@@ -29,25 +56,44 @@ fn named(raw: &str) -> Option<&str> {
         }
         false
     });
-    let name = args.nth(1)?.trim();
-    let unquoted = ['\'', '"'].iter().find_map(|&q| name.strip_prefix(q)?.strip_suffix(q)).unwrap_or(name);
-    Some(unquoted.trim()).filter(|s| !s.is_empty())
+    let name = args.nth(1).unwrap_or_default().trim();
+    let name = ['\'', '"'].iter().find_map(|&q| name.strip_prefix(q)?.strip_suffix(q)).unwrap_or(name).trim();
+    let ink = (!name.is_empty()).then(|| (name, args.next().and_then(tint)));
+    Some((base, ink))
+}
+
+fn named(raw: &str) -> Option<&str> {
+    split(raw)?.1.map(|(name, _)| name)
+}
+
+/// Split a CSS priority from the paint, preserving it when the value changes.
+fn priority(value: &str) -> (&str, &str) {
+    if let Some((raw, suffix)) = value.rsplit_once('!')
+        && suffix.trim().eq_ignore_ascii_case("important")
+    {
+        return (raw, " !important");
+    }
+    (value, "")
 }
 
 fn declarations(css: &str, mut emit: impl FnMut(&str)) {
     for entry in css.split([';', '{', '}']) {
         if let Some((key, value)) = entry.split_once(':')
             && paints(key.trim())
-            && let Some(name) = named(value)
+            && let Some(name) = named(priority(value).0)
         {
             emit(name);
         }
     }
 }
 
+pub(crate) fn mentions(bytes: &[u8], data_spot: bool) -> bool {
+    bytes.windows(4).any(|s| s.eq_ignore_ascii_case(b"icc-") || data_spot && s.eq_ignore_ascii_case(b"spot"))
+}
+
 pub(crate) fn spot_names(bytes: &[u8]) -> Vec<String> {
     let Ok(xml) = std::str::from_utf8(bytes) else { return Vec::new() };
-    if !bytes.windows(4).any(|s| s.eq_ignore_ascii_case(b"spot") || s.eq_ignore_ascii_case(b"icc-")) {
+    if !mentions(bytes, true) {
         return Vec::new();
     }
     let options = roxmltree::ParsingOptions { nodes_limit: 1_000_000, ..Default::default() };

@@ -17416,6 +17416,40 @@ and rejects requests to start subprocesses. In particular it checks that
 Before the fix, the Python object still reported revision 0 after the
 session had moved to revision 1.
 
+### Named colours in SVG artwork (#2448)
+
+Use a native CLI and an unpacked installation of the same revision. The
+test needs PyMuPDF, Ghostscript with the TIFF separation device, and
+Pillow. These readers are test tools only.
+
+```sh
+python3 -B rust/migration/sandbox/ink-drawing.py \
+  --cli /path/to/postext-native --installed /path/to/postext
+```
+
+On 31 December 2026 both charts passed with the macOS ARM64 command
+(offline, empty font cache) and the npm package. Before the fix two of
+the eight swatches on the first chart were black on screen. Both named
+plates were absent. The second chart checks CSS precedence and hollow
+rectangles. A stroke on a shape that inherits an empty fill must leave
+its centre bare.
+
+The test reads the eight paths in each screen PDF and samples the actual
+colours. It then separates each FOGRA39 PDF/X-4 at 144 dpi. The red
+swatches print at 100% and 25% on one plate, including an alias with a
+comma. The blue swatches print at 60% and 15% on another. An unmarked
+copy of the same red and a blue assigned to process stay on CMYK. An
+unused definition adds no plate. The command and WebAssembly agreed
+exactly on all 16 samples on all six channels. The named plates were
+within one level of the expected 8-bit tint. See also the stroke, restricted-plate, PNG and
+source preservation cases in [pdf_art.rs](../crates/engine/tests/pdf_art.rs).
+
+A separate run of the Windows x64 GNU and macOS ARM64 executables with
+the same projects and available fonts gave four identical files by byte
+comparison. This checks named solid vector paints. An image that must be
+rasterised still carries its screen colours and a diagnostic. The
+original drawing in the book is unchanged.
+
 ## Untidy manuscripts and MathML
 
 ```sh

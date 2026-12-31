@@ -204,7 +204,8 @@ fn embedded(data: Arc<Vec<u8>>, limit: u64) -> Option<usvg::ImageKind> {
 
 /// Letters need the faces of the book and the family of its body.
 pub(crate) fn read_svg(faces: Option<(&FontLibrary, &str)>, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
-    let text = std::str::from_utf8(bytes).map_err(codec)?;
+    let source = crate::media::svg::screen(std::str::from_utf8(bytes).map_err(codec)?);
+    let text = source.as_ref();
     let denied = AtomicBool::new(false);
     let mut options = usvg::Options {
         image_href_resolver: usvg::ImageHrefResolver {

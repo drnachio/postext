@@ -36,6 +36,19 @@ fn solid(tone: &Tone) -> bool {
     matches!(tone, Tone::Process([c, m, y, k]) if c.max(*m).max(*y) < 1e-4 && (k - 1.).abs() < 1e-4)
 }
 
+fn register(file: &mut File, spaces: &mut String, spots: &mut BTreeMap<String, usize>, spot: &Spot) -> Result<()> {
+    let id = spots.len();
+    if spots.contains_key(&spot.name) {
+        return Ok(());
+    }
+    let ink = name(&printable_ink_name(&spot.name));
+    let [c, m, y, k] = spot.alternate.map(Num);
+    let tint = file.add(&format!("<< /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [{c} {m} {y} {k}] /N 1 >>"))?;
+    write!(spaces, " /S{id} [/Separation {ink} /DeviceCMYK {tint}]")?;
+    spots.insert(spot.name.clone(), id);
+    Ok(())
+}
+
 pub(super) struct Inks<'a> {
     pub policy: &'a PrintPolicy,
     pub press: Option<OutputTransform>,
@@ -48,6 +61,8 @@ pub(super) struct Inks<'a> {
     /// and their colour spaces once something needed them.
     sets: Vec<(Vec<usize>, Option<Ref>)>,
     tones: HashMap<Color, Tone>,
+    // Temporary paint identities in the current vector figure only.
+    drawing: HashMap<Color, Separation>,
     /// The page or drawing at hand has painted a white or a varnish, and
     /// then something that cuts its shape out of them.
     layered: bool,
@@ -113,16 +128,7 @@ impl<'a> Inks<'a> {
             }
             // A job on a few plates names its own when a colour needs them.
             for (_, spot) in policy.spots().filter(|_| policy.plates.inks.is_empty()) {
-                let id = spots.len();
-                if spots.contains_key(&spot.name) {
-                    continue;
-                }
-                let ink = name(&printable_ink_name(&spot.name));
-                let [c, m, y, k] = spot.alternate.map(Num);
-                let tint =
-                    file.add(&format!("<< /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [{c} {m} {y} {k}] /N 1 >>"))?;
-                write!(spaces, " /S{id} [/Separation {ink} /DeviceCMYK {tint}]")?;
-                spots.insert(spot.name.clone(), id);
+                register(file, &mut spaces, &mut spots, spot)?;
             }
         } else if target.part > 0 {
             let stream = file.stream("/N 3", srgb_profile_bytes(), true)?;
@@ -148,6 +154,7 @@ impl<'a> Inks<'a> {
             named: spaces,
             sets: vec![],
             tones: HashMap::new(),
+            drawing: HashMap::new(),
             layered: false,
             cut: false,
             replay: false,
@@ -164,8 +171,28 @@ impl<'a> Inks<'a> {
             single: None,
         })
     }
-    fn spot(&self, color: Color) -> Option<&'a Spot> {
-        match self.policy.authored(color)? {
+    #[cfg(feature = "raster")]
+    pub(super) fn figure_paints(&mut self, file: &mut File, paints: Vec<(Color, Separation)>) -> Result<()> {
+        for (key, paint) in paints {
+            if let Separation::Spot(spot) = &paint
+                && self.job().is_none()
+            {
+                register(file, &mut self.named, &mut self.spots, spot)?;
+            }
+            self.drawing.insert(key, paint);
+        }
+        Ok(())
+    }
+    #[cfg(feature = "raster")]
+    pub(super) fn clear_figure(&mut self) {
+        self.single = None;
+        self.drawing.clear();
+    }
+    fn separation(&self, color: Color) -> Option<&Separation> {
+        self.drawing.get(&color.opaque()).or_else(|| self.policy.authored(color))
+    }
+    fn spot(&self, color: Color) -> Option<&Spot> {
+        match self.separation(color)? {
             Separation::Spot(s) => Some(s),
             Separation::Process(_) => None,
         }
@@ -275,18 +302,24 @@ impl<'a> Inks<'a> {
         let set = self.set_of(job.images.clone());
         Ok(Some((self.set_space(file, set)?, curves)))
     }
+    fn process(&self, color: Color, press: &OutputTransform) -> [f64; 4] {
+        match self.drawing.get(&color.opaque()) {
+            Some(Separation::Spot(s)) => s.process(),
+            Some(Separation::Process(c)) => *c,
+            None => self.policy.process(color, Some(press)).unwrap_or_default(),
+        }
+    }
     /// The tone of `strength` of a colour, from paper to the colour itself.
     fn tone(&mut self, color: Color, strength: f64) -> Result<Tone> {
         let color = color.opaque();
-        if strength == 1.
-            && let Some(tone) = self.tones.get(&color)
-        {
+        let cache = strength == 1. && !self.drawing.contains_key(&color);
+        if cache && let Some(tone) = self.tones.get(&color) {
             return Ok(tone.clone());
         }
         let press = self.press.as_ref().expect("press colours");
         let round = |v: f64| (v * strength * 10000.).round() / 10000.;
         let tone = if self.job().is_some() {
-            let mix = self.policy.mix(color, press)?;
+            let mix = self.policy.mix_paint(color, press, self.separation(color))?;
             let tints = mix.tints.iter().map(|&(i, t)| (i, round(t))).collect::<Vec<_>>();
             let job = &self.policy.plates;
             if tints.iter().all(|t| job.inks[t.0].process.is_some()) {
@@ -298,9 +331,9 @@ impl<'a> Inks<'a> {
         } else if let Some((&id, spot)) = self.spot(color).and_then(|s| Some((self.spots.get(&s.name)?, s))) {
             Tone::Spot(id, round(spot.tint))
         } else {
-            Tone::Process(self.policy.process(color, Some(press)).unwrap_or_default().map(round))
+            Tone::Process(self.process(color, press).map(round))
         };
-        if strength == 1. {
+        if cache {
             self.tones.insert(color, tone.clone());
         }
         Ok(tone)
@@ -323,7 +356,10 @@ impl<'a> Inks<'a> {
         let list = |v: &[f64]| v.iter().map(|&n| Num(n).to_string()).collect::<Vec<_>>().join(" ");
         if self.job().is_some() {
             let press = self.press.as_ref().expect("press of a job");
-            let mixes = colors.iter().map(|&c| self.policy.mix(c, press)).collect::<Result<Vec<_>>>()?;
+            let mixes = colors
+                .iter()
+                .map(|&c| self.policy.mix_paint(c, press, self.separation(c)))
+                .collect::<Result<Vec<_>>>()?;
             let mut plates = mixes.iter().flat_map(|m| m.tints.iter().map(|t| t.0)).collect::<Vec<_>>();
             plates.sort_unstable();
             plates.dedup();
@@ -339,7 +375,7 @@ impl<'a> Inks<'a> {
         }
         let amounts = colors.iter().map(|&c| {
             if let Some(t) = &self.press {
-                list(&self.policy.process(c, Some(t)).unwrap_or_default())
+                list(&self.process(c, t))
             } else if self.gray {
                 list(&[luma(c)])
             } else {
@@ -407,7 +443,12 @@ impl<'a> Inks<'a> {
         if self.press.is_none() {
             return Ok(false);
         }
-        if self.replay || self.policy.overprints(color) {
+        let over = match self.drawing.get(&color.opaque()) {
+            Some(Separation::Spot(s)) => s.overprint,
+            Some(Separation::Process(_)) => false,
+            None => self.policy.overprints(color),
+        };
+        if self.replay || over {
             return Ok(true);
         }
         let tone = self.tone(color, 1.)?;

@@ -206,8 +206,8 @@ impl Output<'_> {
             let size = tree.size();
             let Some(reason) = self.vector_fallback(tree.root(), 0)? else {
                 self.inks.single = asset.ink.and_then(|c| self.inks.plate(c));
-                let id = self.write_vector(&tree);
-                self.inks.single = None;
+                let id = self.write_painted_vector(&tree, &asset.bytes);
+                self.inks.clear_figure();
                 return Ok(Embedded { id: id?, shape: Shape::Down(size.width().into(), size.height().into()) });
             };
             if u64::from(width) * u64::from(height) > self.options.max_pixels {

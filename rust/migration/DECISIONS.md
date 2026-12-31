@@ -14885,3 +14885,21 @@ ordering of warnings. Reuse the SDK thresholds and colour checks. For
 a placed raster check the preview dimensions and the print original's
 colour model. Read spot names only from placed SVGs unless the caller
 supplies a probe. Neither path requires a JavaScript page tree.
+
+## 541. Keep SVG paint identity until the PDF selects the ink
+
+Status: accepted (2026-12-31), #2448.
+
+A named SVG paint carries a fallback colour and the name and tint of
+an ink. The fallback can equal an ordinary process paint in the same
+drawing. Keep both identities. A screen image uses the colour before
+the ICC function. A press PDF follows the ink table, including aliases,
+process overrides, alternates and overprint. The checked names and the
+writer must read the same declarations, including styles. Keep the
+original file for editing, exchange and any placed PDF master.
+
+Resolve drawing-local keys only for vector output. Do not export them
+as colours or let them enter the colour cache of another picture. A
+raster fallback can use only the screen paints and needs a diagnostic.
+Test by reading both the PDF colour spaces and the actual fill and
+stroke instructions, including an ordinary shape with the same RGB.

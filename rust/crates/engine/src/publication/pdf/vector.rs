@@ -4,6 +4,7 @@
 mod form;
 mod gradient;
 mod paths;
+mod spots;
 mod support;
 mod text;
 
