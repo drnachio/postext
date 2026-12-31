@@ -121,7 +121,7 @@ no reference entry point. Its worker uses the same engine as the direct API.
 | --- | --- |
 | Outline, citations, numbering, glossary and whole books with chapter styles | Composed in Rust. See [the chapter checks](sandbox/README.md). |
 | Editing layout (`editing`) | Rust keeps typed spaces, blank lines, forced breaks and the source of shuffled exercise answers. The editing and print views use separate document revisions. |
-| Standalone diagram preview | Rust draws the same figure as the page, including its scale, node geometry and findings. An explicit host measure callback still supplies its own drawing. |
+| Standalone diagram preview | The [installed reader and renderer](sandbox/README.md#installed-diagram-apis-on-31-december-2026) use Rust for parsing, layout, drawing and geometry. A host can supply label widths. The older readers and painters stay in the checkout. |
 | Stories passed between separately composed chapters | Rust queues the remainder in a named frame. Keep the same fonts and resources across sessions. [Decision 490](DECISIONS.md#490-a-host-can-place-a-story-across-sessions). |
 | Scores | The worker starts the music engine. Use `initMusicEngine()` for notation in a direct build. Without it the synchronous API can compose the chapter with blank space for the score. |
 | Family without a font file | May substitute a bundled font. Provide the original file to reproduce the book. |

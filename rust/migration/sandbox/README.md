@@ -274,6 +274,36 @@ that document to 1.x.
 
 ## Where it stands
 
+### Installed diagram APIs on 31 December 2026
+
+The public `parseDiagram` and `renderDiagram` calls use the same Rust
+readers and painters as the book. In a browser, await `initLineBreaker()`
+once before synchronous queries. The Sandbox does this at startup.
+A custom measure callback supplies widths for the requested runs. The
+session still draws the picture and returns its editable items, line
+widths, steps and diagnostics. Ordinary book composition skips item
+capture. See [518](../DECISIONS.md#518-give-the-public-diagram-renderer-the-same-painters-as-a-book)
+and [520](../DECISIONS.md#520-make-parsed-diagrams-available-without-a-second-set-of-readers).
+
+Keep a 1.x build in a separate directory before building 2.x. Both
+arguments below name directories containing `index.js`. Use a new output
+directory for generated cases.
+
+```sh
+POSTEXT_DIST="$REFERENCE" node rust/migration/diagrams/cases.mjs "$CASES" 3
+node rust/migration/diagrams/installed.mjs "$REFERENCE" "$CASES" packages/postext/dist
+```
+
+All 5,440 parser results matched, including 5,021 damaged inputs to
+the Mermaid, PlantUML, DOT and D2 readers. Of 2,903 renderings, 2,897
+matched in full. Five journey labels fit on a single line where rounding
+in 1.x caused a wrap. One malformed flowchart reopens its own group.
+The [comparison](../diagrams/installed.mjs) checks the remaining fields
+in those six cases as well. The package check rejects both sets of
+reference modules. In the same build environment, the main npm archive
+went from 16,599,360 to 16,565,887 bytes after the two changes. The 67
+recorded edition results were byte-identical across the reader switch.
+
 ### Index links and inline fonts on 31 December 2026
 
 The corrected guide uses a symbol font for its three difficulty marks.
