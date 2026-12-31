@@ -38,6 +38,7 @@ export async function runPublication(msg: PublicationRequest, cancelled: () => b
   } else if (step.value) {
     const reply = step.value;
     const transfer = [reply.bytes.buffer, ...(reply.document ? [reply.document.tree.buffer] : [])] as ArrayBuffer[];
+    for (const file of reply.companions ?? []) transfer.push(file.bytes.buffer as ArrayBuffer);
     post({ kind: 'published', id, reply }, transfer);
   }
 }

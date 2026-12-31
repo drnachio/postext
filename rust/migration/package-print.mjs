@@ -53,6 +53,7 @@ export async function checkPrinting(api, content, doc, lines) {
   assert.equal(unavailable.details?.fileId, id);
   assert.ok(unavailable.message.includes(id));
   const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#087539"/></svg>');
+  await checkIdml(api, source, id, svg);
   const book = await api.printPdf({ source, resourceBytes: new Map([[id, svg]]), document: true,
     pdf: { conformance: ['pdfua-1'] }, metadata: { title: 'A walk', language: 'en' } });
   assert.ok(book.pages >= 2);
@@ -179,6 +180,24 @@ export async function checkPublicationFonts(api, family, content, config, bytes)
   const replacement = { family, weight: 400, style: 'normal', bytes };
   const replaced = await api.publish({ ...shared, replacements: [replacement] });
   assert.deepEqual(replaced.bytes, granted.bytes);
+  const idml = { ...request, format: 'idml', embedFonts: true };
+  const privateFile = await api.publish(idml);
+  // Default page furniture may legitimately use a bundled face. Test
+  // the exact host file and its permission across all three jobs.
+  const offered = f => Buffer.from(f.bytes).equals(Buffer.from(bytes));
+  const otherFaces = file => file.companions.filter(f => !offered(f)).map(f => f.name);
+  assert.ok(!privateFile.companions.some(offered));
+  assert.ok(privateFile.exportDiagnostics.some(w =>
+    w.code === 'idml.font.restricted' && w.details?.family === family), JSON.stringify(privateFile.exportDiagnostics));
+  const openFile = await api.publish({ ...idml, redistributableFamilies: [family] });
+  const docFont = openFile.companions.find(offered);
+  assert.ok(docFont, JSON.stringify(openFile.exportDiagnostics));
+  assert.equal(docFont.bytes.length, docFont.size);
+  assert.ok(docFont.name.startsWith('Document fonts/'));
+  assert.deepEqual(otherFaces(openFile), otherFaces(privateFile));
+  const restrictedAgain = await api.publish(idml);
+  assert.ok(!restrictedAgain.companions.some(offered));
+  assert.deepEqual(otherFaces(restrictedAgain), otherFaces(privateFile));
   const standIn = 'Public substitute';
   const privateBook = { ...request, config: { ...config, customFonts: [{ name: family, variants: [], redistributable: false, fallback: standIn }] } };
   const usingStandIn = await api.publish({
@@ -227,4 +246,28 @@ async function checkHtml(api, lines) {
   await assert.rejects(api.publish({ ...book, format: 'html', versions: ['screen', 'missing'] }), /htmlVersions/);
   await assert.rejects(api.publish({ ...book, format: 'html' }, { provideCover: async () => undefined }), /cover/i);
   assert.deepEqual((await api.publish({ ...book, format: 'html' })).bytes, page.bytes);
+}
+
+async function checkIdml(api, source, id, svg) {
+  const request = { source, format: 'idml', resourceBytes: new Map([[id, svg]]), conditions: 'all' };
+  const linked = await api.publish({ ...request, idml: { images: 'link', originals: true }, document: true });
+  assert.equal(linked.companions.length, 1, JSON.stringify(linked.exportDiagnostics));
+  const [file] = linked.companions;
+  assert.match(file.name, /^Links\/[^/\\]+\.svg$/);
+  assert.equal(file.mime, 'image/svg+xml');
+  assert.equal(file.size, svg.length);
+  assert.deepEqual(file.bytes, svg);
+  assert.ok(linked.exportDiagnostics.some(w => w.code === 'image.svg' && w.details?.fileId === id));
+  assert.equal(linked.document.pages.length, linked.pages);
+  assert.ok(Buffer.from(linked.bytes).includes('designmap.xml'));
+  const embedded = await api.publish({ ...request, idml: { images: 'embed', text: 'frames', lineBreaks: 'reflow' } });
+  assert.deepEqual(embedded.companions, []);
+  const missing = await api.publish({ format: 'idml', source });
+  const absent = missing.exportDiagnostics.find(w => w.code === 'image.missing');
+  assert.equal(absent?.details?.fileId, id);
+  assert.ok(absent.message.includes(id) && !absent.message.includes('assets/'));
+  await assert.rejects(api.publish({ ...request, conditions: 'unknown' }), /idmlConditions/);
+  await assert.rejects(api.publish({ ...request, idml: { images: 'unknown' } }), /images/);
+  await assert.rejects(api.publish(request, { provideCover: async () => undefined }), /cover/i);
+  assert.equal(svg.length, file.size);
 }

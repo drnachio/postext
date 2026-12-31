@@ -82,7 +82,7 @@ default only the file, page count and findings return. Ask for
 call `result.readDocument()` when needed to decode that same revision.
 
 Use `worker.publish()` to write the same source as `'epub'` (reflowable),
-`'epub-fixed'`, `'scorm'`, `'html'`, `'html-flow'` or `'pdf'`. A publication opens its own session on the
+`'epub-fixed'`, `'scorm'`, `'html'`, `'html-flow'`, `'idml'` or `'pdf'`. A publication opens its own session on the
 worker. The result includes `epubReport` for EPUB. Its total byte count,
 delivery estimate and image changes describe the returned file.
 
@@ -133,6 +133,24 @@ const course = await worker.publish({
     items: [{ title: 'Plants', children: [{ title: 'Roots', doc: 0, range: { start: 10 } }] }],
   },
 });
+```
+
+An IDML job can deliver a folder of linked pictures and editable fonts
+alongside the main file. Keep the relative names in `companions` when
+writing the delivery. Allow only faces you have permission to share.
+The writer checks the font's embedding rights as well. Use `conditions:
+'active'` (the default) for the current edition or `'all'` to include
+alternate text and the condition sets for switching versions.
+
+```ts
+if (!worker.publish) throw new Error('This worker cannot publish an IDML file');
+const delivery = await worker.publish({
+  format: 'idml',
+  source: { chapters: [{ id: 'one', title: 'Plants', markdown: '# Plants\n\nRoots anchor the plant.' }] },
+  idml: { text: 'thread', lineBreaks: 'keep', images: 'link' },
+  conditions: 'all', embedFonts: true, redistributableFamilies: ['Source Serif 4'],
+});
+const { bytes, companions, exportDiagnostics } = delivery;
 ```
 
 For an application that supplies its own module, use `fromWasm`.

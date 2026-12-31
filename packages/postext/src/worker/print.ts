@@ -5,7 +5,7 @@ import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, markdownHasScore } from '../music/index.js';
 import { engraveScores } from '../session/engraving.js';
 import { manuscript } from '../session/manuscript.js';
-import type { Diagnostic, EpubWeightReport, ExportOptions } from '../session/index.js';
+import type { Companion, Diagnostic, EpubWeightReport, ExportOptions } from '../session/index.js';
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from '../vdt.js';
 import { resolveDebugConfig } from '../defaults/output/debug.js';
@@ -61,6 +61,14 @@ export interface ReaderInput extends PublicationSource {
 /** A publication uses its own native session and the worker's existing font bytes. */
 export type PublicationInput = (PrintPdfInput & { format: 'pdf' })
   | (ReaderInput & {
+      format: 'idml';
+      idml?: ExportOptions['idml'];
+      /** Compose all conditional text or the active version only. */
+      conditions?: 'all' | 'active';
+      /** Request editable font companions, subject to both permissions. */
+      embedFonts?: boolean;
+    })
+  | (ReaderInput & {
       format: 'html' | 'html-flow';
       /** At least two declared variants. The first opens in the reader
        *  and supplies the optional document and page count. */
@@ -110,6 +118,8 @@ interface PublicationResult {
 export type PrintedPdf = PublicationResult;
 
 export interface PublishedBook extends PublicationResult {
+  /** Files to place beside an IDML package, with their relative paths. */
+  companions?: (Companion & { bytes: Uint8Array })[];
   /** File size, image changes and the delivery estimate, for EPUB. */
   epubReport?: EpubWeightReport;
 }
@@ -134,7 +144,13 @@ function printAssets(request: PublicationInput) {
   const originals = new Map<string, string>();
   let next = 0;
   const add = (bytes?: Uint8Array, id?: string) => {
-    const name = `assets/${next++}`;
+    let name = `assets/${next++}`;
+    // Keep an intelligible link name inside the delivery. The host ID
+    // never chooses a project directory or another resource's key.
+    if (request.format === 'idml' && id && !id.startsWith('data:')) {
+      const leaf = id.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-56);
+      if (leaf && !/^\.+$/.test(leaf)) name += '/' + leaf;
+    }
     if (bytes) files.push([name, bytes]);
     if (id !== undefined) originals.set(name, id);
     return name;
@@ -178,6 +194,9 @@ function printAssets(request: PublicationInput) {
     options.pdf = { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined };
   } else if (request.format === 'html' || request.format === 'html-flow') {
     options.html = request.html;
+  } else if (request.format === 'idml') {
+    options.idml = request.idml;
+    options.embedFonts = request.embedFonts ?? false;
   } else if (request.format === 'scorm') {
     options.scorm = { ...request.scorm, coverFile: request.cover ? add(request.cover) : undefined };
   } else if (request.format === 'epub' || request.format === 'epub-fixed') {
@@ -186,7 +205,18 @@ function printAssets(request: PublicationInput) {
       coverShowsFirstPage: request.coverShowsFirstPage, kindlePanelView: request.kindlePanelView,
     };
   }
-  return { files, originals, prepare, options };
+  // Artwork in page furniture can live directly in the settings.
+  // Map missing names too, so no reference can read a manifest file.
+  const artwork = (v: unknown): unknown => {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(artwork);
+    return Object.fromEntries(Object.entries(v).map(([k, value]) => [
+      k, (k === 'fileId' || k === 'printFileId' || k === 'pdfFileId') && typeof value === 'string' && value
+        ? file(value) : artwork(value),
+    ]));
+  };
+  const settings = request.format === 'idml' ? artwork(request.config) as PostextConfig | undefined : request.config;
+  return { files, originals, prepare, options, settings };
 }
 
 /** Return host IDs, never the temporary project names, in findings. */
@@ -195,7 +225,7 @@ function findings(items: Diagnostic[], ids: Map<string, string>): Diagnostic[] {
     const name = d.details?.fileId;
     const fileId = typeof name === 'string' ? ids.get(name) : undefined;
     if (fileId === undefined) return d;
-    const message = d.message.replace(/\bassets\/\d+\b/g, key => ids.get(key) ?? key);
+    const message = d.message.replace(/\bassets\/\d+(?:\/[\w.-]+)?/g, key => ids.get(key) ?? key);
     return { ...d, message, details: { ...d.details, fileId } };
   });
 }
@@ -213,7 +243,7 @@ export async function* publish(
 ): PublicationJob {
   const { session } = layout;
   const { config, source } = request;
-  const { files, originals, prepare, options } = printAssets(request);
+  const { files, originals, prepare, options, settings } = printAssets(request);
   const chapter = 'content' in source;
   const content = chapter
     ? { ...source.content, resources: source.content.resources?.map(prepare) }
@@ -221,16 +251,17 @@ export async function* publish(
   const scores = contentHasScore(content) || (!chapter && source.chapters.some(c => markdownHasScore(c.markdown)));
   const [book] = await Promise.all([
     chapter ? undefined : manuscript({
-      chapters: source.chapters, config, resources: content.resources, lang: documentLanguageOf(config), start: source.start,
+      chapters: source.chapters, config: settings, resources: content.resources, lang: documentLanguageOf(config), start: source.start,
     }, request.metadata?.title ?? 'Document'),
     scores && initMusicEngine(),
     session.loadWriters(),
   ]);
   if (cancelled()) throw new DOMException('Aborted', 'AbortError');
-  const input = book ? book.files() : chapterFiles(content, config);
+  const input = book ? book.files() : chapterFiles(content, settings);
   const htmlVersions = request.format === 'html' || request.format === 'html-flow' ? request.versions : undefined;
   session.openProject([...input, ...files], {
     htmlVersions,
+    idmlConditions: request.format === 'idml' ? request.conditions : undefined,
     fontMatching: 'css', ...(bundled ? { bundledFallbacks: true, fontFallback: 'requested' } : {}),
     ...(chapter && source.content.metadata ? { metadata: source.content.metadata } : {}),
   });
@@ -282,6 +313,13 @@ export async function* publish(
   const bytes = session.export(request.format, { metadata: request.metadata, ...options });
   const exportDiagnostics = findings(session.exportDiagnostics(), originals);
   const reply: PrintReply = { bytes, pages: summary.pages, diagnostics, exportDiagnostics };
+  if (request.format === 'idml') {
+    reply.companions = session.companions().map((entry, index) => {
+      const bytes = session.companion(index);
+      if (bytes.length !== entry.size) throw new Error('IDML companion size does not match the delivery');
+      return { ...entry, bytes };
+    });
+  }
   if (epub) {
     const report = session.epubReport();
     if (!report || report.totalBytes !== bytes.length) throw new Error('Missing or inconsistent EPUB report');
