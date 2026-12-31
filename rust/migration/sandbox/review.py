@@ -162,6 +162,24 @@ def verify_order(key, before, after):
     return len(a)
 
 
+def guide_code(key, before, after):
+    """The one changed cell in the guide's syntax table (#2743).
+    The Chinese 1.x example has the same characters in another order.
+    Never classify that as reordering whole objects.
+    """
+    if not re.fullmatch(r"postext-guide\.[\w-]+/(?:5|book)/(?:paginate|unpaginated|html-paged|html-scroll)", key):
+        return False
+    if len(before) != len(after):
+        return False
+    old = "$…$ / $$…$$ / " + ("` `abc `" if key.startswith("postext-guide.zh-Hans/") else " `abc ")
+    changes = []
+    for a, b in zip(before, after):
+        if len(a) != len(b):
+            return False
+        changes.extend((x, y) for x, y in zip(a, b) if x != y)
+    return changes == [(old, "$…$ / $$…$$ / ```abc")]
+
+
 def compare(a, b):
     """Describe the first level at which strings agree. Only 'literal' is exact."""
     if a == b:
@@ -257,6 +275,8 @@ def review(work, run, before=None):
         for key in picked:
             (a, old), (b, new) = reference[key], current[key]
             kinds = [compare(x, y) for x, y in zip(a, b, strict=True)]
+            if kinds[1] in ("text", "order") and guide_code(key, a[1], b[1]):
+                kinds[1] = "code"
             for field, difference in zip(KINDS, kinds, strict=True):
                 texts[field][difference] += 1
             if kinds[1] == "order":

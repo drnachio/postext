@@ -97,8 +97,13 @@ def verdict(a, b, configs, known):
     firsts = {}
     for p, how, m, n in left:
         firsts.setdefault(f'{p} {how}', [cut(m), cut(n)])
+    # The release audit verifies each engine label against the original
+    # streams. Keep that evidence even if e.g. a moved side figure has
+    # already produced forty more frequent kinds of differences.
+    shown = fields.most_common(40)
+    shown.extend((f, n) for f, n in fields.items() if f.startswith('record.engine ') and (f, n) not in shown)
     return {**row, 'verdict': 'different' if left else 'listed' if used else 'equal', 'bad': [k for k in ASPECTS if bad[k]], 'used': sorted(used),
-            'fields': [[f, n, *firsts[f]] for f, n in fields.most_common(40)]}
+            'fields': [[f, n, *firsts[f]] for f, n in shown]}
 
 
 def cut(v):
@@ -150,6 +155,8 @@ def check(path):
         'a setting': (lambda r, c: (c.update(other={**c[r['config']], moved: 'other'}), r.update(config='other')), {'config'}),
         'the order of the blocks': (lambda r, c: r['blocks'].reverse(), {'blocks'}),
         'the record': (lambda r, c: r['record'].update(pageCount=99), {'record'}),
+        'changed engine outside the first 40': (
+            lambda r, c: r['record'].update({f'added{i}': i for i in range(45)}, engine='changed'), {'record'}),
         'the last line number': (lambda r, c: r['tree'].update(lastLineNumber=7), {'members'}),
     }
     listed = {'fallbacks': [], 'differences': [{'builds': '*', 'fields': ['iterationCount', '.pages[].columns[].blocks[].lines[].bbox.width', '.pages[].columns[].blocks[].lines[].bbox.y']}]}
@@ -159,9 +166,13 @@ def check(path):
         change(b, other)
         row = verdict(a, b, (configs, other), listed)
         end = 'equal' if name == 'nothing' else 'listed' if name == 'a width' else 'different'
-        if set(row['bad']) != wanted or row['verdict'] != end:
+        missing_engine = name == 'changed engine outside the first 40' and not any(
+            field == 'record.engine differs' and count == 1 and new == 'changed'
+            for field, count, _, new in row['fields'])
+        if set(row['bad']) != wanted or row['verdict'] != end or missing_engine:
             failed += 1
-            print(f'{name}: {row["verdict"]} {row["bad"]}, not {end} {sorted(wanted)}')
+            print(f'{name}: missing engine difference' if missing_engine else
+                  f'{name}: {row["verdict"]} {row["bad"]}, not {end} {sorted(wanted)}')
     print(len(changes) - failed, 'of', len(changes), 'changes are found as they should')
     return failed > 0
 

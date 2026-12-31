@@ -280,6 +280,48 @@ Against 1.x the raw counts are now **1,170 equal, 553 listed and
 differed. All 22 additions have literal line text on the same pages
 in every category. The earlier analysis of the other 290 stands.
 
+### Kept boxes, figures and literal code
+
+The [next check](sandbox/review_examples.py) follows decisions 561–563
+(#2758, #2751 and #2743). It verifies the complete report digest and
+re-reads the affected books directly. The [evidence](results/validators/sandbox-examples.json)
+uses zero-based page indices, as in the document tree. Comparing the
+preceding native streams with these found 81 changed builds in 16
+editions. All other builds matched byte for byte.
+
+- Five *Bioquímica* builds now report the excess of a kept box.
+  No text or geometry changed. The Spanish print layout exceeds the
+  column by 5.997 px on page 11. The two paged HTML boxes in each
+  language exceed the available 852 px by 684.775 and 54.293 px.
+  Each warning has to point to a matching source interval on the page
+  and agree with the actual depth of that box.
+- Eight *OpenStax* builds move one or more side figures onto the page
+  of the reference in a divided box. These are Rosetta (1.9), Galileo
+  (2.2), the heron (2.22), the jogger (2.25) and the dogs (2.27).
+  Check the full resource id, reference number, citing paragraph and
+  absence of overlapping floats on the new page. The two dog pictures
+  are different resources. The following solar picture moves up within
+  its original page. Four entries in each of the two pagination modes
+  change index and number by one page to follow the figures. Page counts
+  and line text by page are unchanged.
+- In the 12 translations of the guide, the last example in the syntax
+  table now shows three backticks followed by `abc` in one code run.
+  The source uses four delimiters in Simplified Chinese and one in the
+  other translations. The earlier reading loses two ticks or moves them
+  to opposite sides of the word. Check all 68 occurrences, including
+  tables continued on a second page. The changed fields are the content,
+  runs and width of that one line. The `code` category accepts that exact
+  line change only. It remains a difference in the original comparison.
+
+The raw comparison now has **1,161 equal, 535 listed and 2,069 different**.
+Separating the version gives **1,853 equal, 1,549 listed and 363 different**.
+The 51 additional differences comprise four of the figure builds and
+47 of the guide builds. The other affected builds already differed.
+All 51 additions preserve body and running text literally on each page.
+The comparison retains the engine version even when more than 40 other
+fields differ more often. This prevents a truncated report from being
+mistaken for a missing cache label.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -296,14 +338,19 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_frames.py review.json \
-  --against rust/migration/results/validators/sandbox-frames.json
+python3 -B rust/migration/sandbox/review_examples.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-examples.json
 ```
 
-With the preceding 2.0 streams still available, also pass
-`--streams "$POSTEXT_SANDBOX_WORK" previous candidate` to the last
-command to repeat the field-by-field isolation. The previous run must
-match `sandbox-review.json` exactly, including its 2.0 engine labels.
+To repeat the earlier endpaper isolation, keep its two original runs.
+The first must match `sandbox-review.json` exactly, including the 2.0
+engine labels. The second must match `sandbox-frames.json`.
+
+```sh
+python3 -B rust/migration/sandbox/review_frames.py frames-review.json \
+  --streams "$POSTEXT_SANDBOX_WORK" previous frames \
+  --against rust/migration/results/validators/sandbox-frames.json
+```
 
 Inspect the named editions on any mismatch. Do not copy a new digest
 over the reviewed record to make an unexpected change pass.

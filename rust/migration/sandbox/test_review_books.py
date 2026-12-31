@@ -17,6 +17,9 @@ spec.loader.exec_module(review)
 spec = spec_from_file_location("sandbox_review_frames", Path(__file__).with_name("review_frames.py"))
 frames = module_from_spec(spec)
 spec.loader.exec_module(frames)
+spec = spec_from_file_location("sandbox_review_examples", Path(__file__).with_name("review_examples.py"))
+examples = module_from_spec(spec)
+spec.loader.exec_module(examples)
 
 
 def recorded(version, **changes):
@@ -189,6 +192,66 @@ class Frames(unittest.TestCase):
                                   (sides * 2, sides * 2)]:
                 with self.subTest(before=before, after=after), self.assertRaises(ValueError):
                     frames.audit(work, "old", "new", stream("old", before, 8), stream("new", after, 3))
+
+
+class LiteralChecks(unittest.TestCase):
+    def test_only_the_complete_example_in_one_cell_of_the_guide(self):
+        new = "$…$ / $$…$$ / ```abc"
+        for lang, old in [("en", "$…$ / $$…$$ /  `abc "), ("zh-Hans", "$…$ / $$…$$ / ` `abc `")]:
+            key = f"postext-guide.{lang}/5/paginate"
+            before, after = [[old, "Other"]], [[new, "Other"]]
+            self.assertTrue(review.guide_code(key, before, after))
+            self.assertFalse(review.guide_code("other.en/5/paginate", before, after))
+            self.assertFalse(review.guide_code(key, before, [["Other", new]]))
+            self.assertFalse(review.guide_code(key, before, [[new, "Changed"]]))
+            self.assertFalse(review.guide_code(key, before, [[new], ["Other"]]))
+            self.assertFalse(review.guide_code(key, before, [[new[:-1], "Other"]]))
+
+    def test_wording_alone_does_not_prove_correct_code_runs(self):
+        source = {"content": "`$…$` / `$$…$$` / ` ```abc `"}
+        chips = [dict(kind="chip", text=t, chip=dict(runs=[dict(text=t)])) for t in ("$…$", "$$…$$", "```abc")]
+        cell = dict(row=11, col=0, lines=[dict(text="$…$ / $$…$$ / ```abc", segments=chips)])
+        table = dict(resource=dict(id="document-format", table=dict(model=dict(rows=[[]] * 11 + [[source]]))),
+                     table=dict(cells=[cell]))
+        example = dict(key="postext-guide.en/5/paginate", tree=dict(pages=[dict(floats=[dict(resourceBlock=table)])]))
+        examples.code_sample(example)
+        with patch.dict(source, content="Other"), self.assertRaises(ValueError):
+            examples.code_sample(example)
+        with patch.dict(chips[-1]["chip"], runs=[dict(text="abc")]), self.assertRaises(ValueError):
+            examples.code_sample(example)
+
+
+class FloatChecks(unittest.TestCase):
+    def test_require_the_named_figure_on_the_page_that_cites_it(self):
+        ref = dict(contentIndex=7, lines=[dict(text="See fig.\u00a02.27.")])
+        figure = dict(resourceBlock=dict(resource=dict(id=examples.DOGS), number="2.27"),
+                      contentIndex=7, bbox=dict(x=100, y=0, width=50, height=60))
+        other = dict(bbox=dict(x=100, y=72, width=50, height=30))
+        page = dict(columns=[dict(blocks=[ref])], floats=[figure, other])
+        row = dict(key="sample", tree=dict(pages=[page]))
+
+        def check():
+            return examples.citations(row, {examples.DOGS})
+
+        self.assertEqual(check(), {examples.DOGS: ["2.27", 0]})
+        for fragment, change in [(ref["lines"][0], dict(text="fig. 2.270")),
+                                 (ref, dict(contentIndex=8)), (other["bbox"], dict(y=59)),
+                                 (figure["resourceBlock"], dict(resource=dict(id="es-2-cnx-uphysics-02-03-dogs"))),
+                                 (page, dict(floats=[figure, figure]))]:
+            with patch.dict(fragment, change), self.assertRaises(ValueError):
+                check()
+
+    def test_check_both_offsets_and_actual_depth_of_a_kept_box(self):
+        box = dict(type="callout", sourceStart=25, sourceEnd=130, bbox=dict(y=24, height=102))
+        page = dict(floats=[box], contentArea=dict(y=20, height=100))
+        warning = dict(kind="calloutOverflow", sourceStart=25, sourceEnd=130, pageIndex=0, overflowPx=6)
+        row = dict(key="sample", tree=dict(pages=[page], warnings=[warning]))
+        self.assertEqual(examples.overflows(row, 1), [[0, 25, 6]])
+        for key in ("sourceStart", "sourceEnd", "overflowPx"):
+            with patch.dict(warning, {key: warning[key] + 1}), self.assertRaises(ValueError):
+                examples.overflows(row, 1)
+        with patch.dict(row["tree"], dict(warnings=[])), self.assertRaises(ValueError):
+            examples.overflows(row, 1)
 
 
 if __name__ == "__main__":

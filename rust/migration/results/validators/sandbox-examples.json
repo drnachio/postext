@@ -1,0 +1,181 @@
+{
+  "boxes": {
+    "en/0/html-paged": [
+      [
+        11,
+        18296,
+        684.775
+      ],
+      [
+        27,
+        48877,
+        54.293
+      ]
+    ],
+    "en/book/html-paged": [
+      [
+        11,
+        18296,
+        684.775
+      ],
+      [
+        27,
+        48877,
+        54.293
+      ]
+    ],
+    "es/0/html-paged": [
+      [
+        12,
+        20475,
+        684.775
+      ],
+      [
+        29,
+        53987,
+        54.293
+      ]
+    ],
+    "es/0/paginate": [
+      [
+        10,
+        20475,
+        5.997
+      ]
+    ],
+    "es/book/html-paged": [
+      [
+        12,
+        20475,
+        684.775
+      ],
+      [
+        29,
+        53987,
+        54.293
+      ]
+    ]
+  },
+  "codeSamples": {
+    "ar": 6,
+    "ca": 6,
+    "de": 6,
+    "el": 6,
+    "en": 6,
+    "es": 6,
+    "fr": 6,
+    "it": 6,
+    "ja": 4,
+    "pt-BR": 6,
+    "ru": 6,
+    "zh-Hans": 4
+  },
+  "currentSHA256": "e4be51070c7d29316fdb0b32623479305392092f687c5ae4aa887a618d68e867",
+  "excludingVersion": {
+    "different": 363,
+    "equal": 1853,
+    "listed": 1549
+  },
+  "figures": {
+    "en/2/paginate": {
+      "en-1-figure-01-01-rosetta": [
+        "1.9",
+        8
+      ]
+    },
+    "en/2/unpaginated": {
+      "en-1-figure-01-01-rosetta": [
+        "1.9",
+        7
+      ]
+    },
+    "en/3/html-paged": {
+      "en-2-figure-02-01-galileo": [
+        "2.2",
+        3
+      ]
+    },
+    "en/book/html-paged": {
+      "en-2-figure-02-01-galileo": [
+        "2.2",
+        69
+      ]
+    },
+    "es/3/html-paged": {
+      "es-2-cnx-uphysics-02-02-heron": [
+        "2.22",
+        41
+      ],
+      "es-2-cnx-uphysics-02-04-dogs": [
+        "2.27",
+        68
+      ]
+    },
+    "es/3/paginate": {
+      "es-2-cnx-uphysics-02-02-heron": [
+        "2.22",
+        30
+      ],
+      "es-2-cnx-uphysics-02-03-jogger": [
+        "2.25",
+        41
+      ],
+      "es-2-cnx-uphysics-02-04-dogs": [
+        "2.27",
+        49
+      ]
+    },
+    "es/3/unpaginated": {
+      "es-2-cnx-uphysics-02-02-heron": [
+        "2.22",
+        29
+      ],
+      "es-2-cnx-uphysics-02-03-jogger": [
+        "2.25",
+        40
+      ],
+      "es-2-cnx-uphysics-02-04-dogs": [
+        "2.27",
+        48
+      ]
+    },
+    "es/book/html-paged": {
+      "es-2-cnx-uphysics-02-02-heron": [
+        "2.22",
+        112
+      ],
+      "es-2-cnx-uphysics-02-04-dogs": [
+        "2.27",
+        139
+      ]
+    }
+  },
+  "raw": {
+    "different": 2069,
+    "equal": 1161,
+    "listed": 535
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 319,
+      "pages": 5,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 279,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 345,
+      "pages": 2
+    }
+  }
+}
