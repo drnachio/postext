@@ -459,9 +459,9 @@ impl Sheet<'_> {
             {
                 let display =
                     matches!(prev.role, Role::Formula | Role::Score) || matches!(prev.content, Content::Inset(_));
-                if listed(prev) && !listed(item) && row(item).is_none() {
-                    // A formula keeps its margin and takes the line all the
-                    // same. The next round finds it still empty.
+                // A formula has a fixed top margin (Levers::above).
+                // Leave the line available to the following display gap.
+                if listed(prev) && !listed(item) && row(item).is_none() && item.role != Role::Formula {
                     add((s.item, 0), Kind::List);
                 } else if display && !matches!(item.role, Role::Score | Role::Formula) {
                     add((s.item, 0), Kind::Display);

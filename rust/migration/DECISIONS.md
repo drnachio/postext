@@ -15591,3 +15591,31 @@ checks all six recorded end offsets explicitly. The first frame in
 `columns-jump` now reaches 1670 instead of 46. Two magazine frames
 imported from IDML reach 6021 and 8379 instead of 5685 and 8043.
 All three ends fall at a paragraph boundary in the original source.
+
+## 570. Return unused space when a column changes (#2750)
+
+The four reproductions of #2750 are now [small books with forced
+lines](../crates/engine/tests/even_columns.rs). The live code diverged
+from the earlier observation about formulas. Two of the four cases
+needed corrections.
+
+* A displayed formula keeps its natural margin, even after a list.
+  Offering a line to that margin used up the allowance for the gap
+  after the formula. Exclude the offer. In the submitted example the
+  first column uses 400 px instead of 384, as does the second. They
+  both leave 15.75 px, less than one line.
+* A box can earn extra room above it when it ends a column. After
+  levelling the last page, check the following text in the same band
+  and column. Release any award that no longer applies and place the
+  affected text under the chosen cuts before filling those columns.
+  Floating items do not count as following text. The last box in the
+  example leaves its own 8 px above it instead of 13.87. Both columns
+  still use 208 px. The 1.x setting sample L with page-wide code has
+  the same fault. Its exercise is followed by the contents. Check the
+  five recorded positions that move up by one third of the 16 px grid.
+* The two boxes on the last page already stand in separate columns.
+  The picture pulled to its citation already uses the whole line,
+  reaching 235.1 px and leaving 12.9 px. Preserve both outcomes.
+
+The two corrected examples were also compared with the relevant option
+disabled. The comparison with 1.x keeps the recordings unchanged.

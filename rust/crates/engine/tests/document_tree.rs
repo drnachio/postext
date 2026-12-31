@@ -300,6 +300,26 @@ fn each_setting_changes_the_document_tree_as_in_1x() {
                 Some(list) => json!(tree.pointer(&format!("/{list}")).and_then(Value::as_array).map(Vec::len)),
                 None => tree.pointer(&format!("/{path}")).cloned().unwrap_or_default(),
             };
+            if key == r#"L codeStyle.span="page""#
+                && let Some(field) = path.strip_prefix("pages/1/columns/4/blocks/")
+            {
+                // In the open columns this exercise was the last box.
+                // The closing cut puts the contents after it (#2750).
+                let recorded = match field {
+                    "1/bbox/y" | "1/designOverlay/bbox/y" | "2/lines/0/bbox/y" => Some(347.591),
+                    "2/lines/0/baseline" => Some(360.391),
+                    "3/bulletY" => Some(389.191),
+                    _ => None,
+                };
+                if let Some(y) = recorded {
+                    assert_eq!(old, y);
+                    let blocks = &tree["pages"][1]["columns"][4]["blocks"];
+                    assert_eq!(blocks[1]["type"], "callout");
+                    assert_eq!(blocks[5]["sourceStart"], 4741);
+                    assert!(blocks[5].get("containerId").is_none());
+                    return differs(&format!("{key} {path}"), &json!(y - 16. / 3.), &new);
+                }
+            }
             differs(&format!("{key} {path}"), old, &new)
         })
     };

@@ -373,6 +373,14 @@ impl Driver<'_, '_, '_, '_, '_> {
                 self.stale = false;
             }
         }
+        // The closing cut can put text below a box which used to end
+        // its column. Keep the chosen cuts but give back that box's
+        // extra space before measuring the gaps of the new columns.
+        if placed.caps.values().any(|c| c.closing) && self.release_boxes(placed) {
+            self.levers.caps = Some(placed.caps.clone());
+            self.kept.forget();
+            *placed = self.place()?;
+        }
         let cut: Vec<usize> = common::cut(self.on.items, placed, |c| c.closing).collect();
         let fills = !cut.is_empty() || steps.is_some_and(|s| s.cut);
         self.ask(cut, Asks::CUT);
@@ -384,6 +392,25 @@ impl Driver<'_, '_, '_, '_, '_> {
             self.stale |= steps.is_some_and(|s| s.last);
         }
         self.finish(placed)
+    }
+
+    /// Only a column-ending box can earn space above an inset. Its
+    /// next neighbour in the same column disqualifies it. A float or
+    /// a new band across the page does not.
+    fn release_boxes(&mut self, placed: &Pagination) -> bool {
+        let lines = &mut self.applied.lines;
+        let inset = |i: usize| matches!(self.on.items[i].content, Content::Inset(_));
+        if !lines.keys().any(|&(i, _)| inset(i)) {
+            return false;
+        }
+        let before = lines.len();
+        let body = placed.slices.iter().filter(|s| !s.floating);
+        for (s, next) in body.clone().zip(body.skip(1)) {
+            if !s.wide && s.page == next.page && s.column == next.column && inset(s.item) && !placed.opens(next) {
+                lines.remove(&(s.item, placed.before(s)));
+            }
+        }
+        lines.len() != before
     }
 
     fn finish(&mut self, placed: &mut Pagination) -> Result<()> {

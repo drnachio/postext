@@ -132,3 +132,97 @@ fn rejection_on_an_earlier_page_leaves_the_next_chapters_line_breaks_alone() {
     assert_eq!(control.last().unwrap().len(), 13);
     assert_eq!(trial, control);
 }
+
+// Reduced forms of the four chapters in #2750. Hard lines make the
+// cut independent of the widths of most of the words.
+fn rows_of_text(n: usize) -> String {
+    (1..=n).map(|i| format!("River.{i}")).collect::<Vec<_>>().join("  \n")
+}
+fn note(n: usize) -> String {
+    format!(":::callout{{type=\"n\" title=\"Note\"}}\n{}\n:::", rows_of_text(n))
+}
+fn two_columns(md: &str, balancing: Value) -> postext_engine::Document {
+    book_of(&json!({"chapters":[md],"resources":[],"config":{
+        "page":{"sizePreset":"custom","width":{"value":140,"unit":"mm"},"height":{"value":150,"unit":"mm"},"dpi":96},
+        "layout":{"layoutType":"double"},"calloutStyles":[{"id":"n"}],"headings":{"balancing":balancing}
+    }}))
+}
+
+#[test]
+fn the_two_closing_boxes_can_still_take_one_column_each() {
+    let source =
+        ["# One", &rows_of_text(8), &note(5), "## Two", &rows_of_text(5), &rows_of_text(8), &note(8), &note(6)]
+            .join("\n\n");
+    let v = engine().compose(&two_columns(&source, json!({}))).unwrap();
+    assert_eq!(v.page_count(), 2);
+    let p = v.page(1).unwrap();
+    let boxes = p.fragments.iter().filter(|f| f.callout.is_some()).map(|f| f.column).collect::<Vec<_>>();
+    assert_eq!(boxes, [0, 1]);
+}
+
+#[test]
+fn a_list_before_a_formula_leaves_the_line_for_the_gap_after_the_formula() {
+    let source = [
+        "# One",
+        &rows_of_text(4),
+        "- A account river a light of the sky.\n- Once can walk the valley.",
+        "$$E=mc^2$$",
+        &rows_of_text(4),
+        &rows_of_text(7),
+        &rows_of_text(9),
+        &rows_of_text(35),
+    ]
+    .join("\n\n");
+    let e = engine();
+    for settings in [json!({"stretchAfterLists":false}), json!({})] {
+        let v = e.compose(&two_columns(&source, settings.clone())).unwrap();
+        let p = v.page(0).unwrap();
+        let c = &p.columns[0];
+        let f = &p.fragments;
+        let formula = f.iter().position(|f| f.role == postext_engine::vdt::Role::Formula).unwrap();
+        let after = f[formula + 1].bounds.y - f[formula].bounds.bottom();
+        assert!((after - 16.).abs() < 0.01, "{settings} left {after} px");
+        assert!((c.used - 400.).abs() < 0.01);
+        assert!(c.flow_bounds.height - c.used < 16.);
+    }
+}
+
+#[test]
+fn the_picture_pulled_to_its_citation_uses_the_whole_extra_line() {
+    let text = format!("{}\n\nSee :ref{{id=\"a\"}}. {}\n\n{}", rows_of_text(70), rows_of_text(6), rows_of_text(23));
+    let case = json!({"chapters":[text],
+        "config":{"page":{"sizePreset":"17x24","dpi":96},"layout":{"layoutType":"double","pullFloatsToCitation":true},
+                  "header":{"elements":[]},"footer":{"elements":[]}},
+        "resources":[{"id":"a","kind":"bitmap","typeId":"figure","altText":"a","caption":"Picture a.",
+            "bitmap":{"fileId":"a.png","format":"png","width":600,"height":700},"safeArea":{"x":0.1,"y":0.25,"width":0.8,"height":0.5}}]});
+    let v = engine().compose(&book_of(&case)).unwrap();
+    let p = v.page(0).unwrap();
+    let image = p.images().find(|img| img.id.as_ref() == "a").unwrap();
+    assert!(image.crop.is_some());
+    assert!((image.bounds.height - 235.1).abs() < 0.1, "{}", image.bounds.height);
+    let c = &p.columns[1];
+    assert!((c.flow_bounds.height - c.used - 12.9).abs() < 0.1);
+}
+
+#[test]
+fn a_closing_cut_that_puts_words_below_a_box_releases_its_extra_space() {
+    let source = [
+        "- Old rise and rise every under can now.",
+        &note(5),
+        "- Keeps mill a river at can.\n- A and river a a also.\n- Old rise and rise every under can now.",
+        &note(4),
+        &rows_of_text(2),
+    ]
+    .join("\n\n");
+    let e = engine();
+    for settings in [json!({"closingBox":"off"}), json!({})] {
+        let v = e.compose(&two_columns(&source, settings.clone())).unwrap();
+        let p = v.page(0).unwrap();
+        let mut col = p.fragments.iter().filter(|f| f.column == 1 && f.parent.is_none());
+        let [_, list, panel, words] = std::array::from_fn(|_| col.next().unwrap());
+        assert!(panel.callout.is_some() && words.bounds.y > panel.bounds.y);
+        let gap = panel.bounds.y - list.bounds.bottom();
+        assert!((gap - 8.).abs() < 0.01, "{settings} left {gap} px");
+        assert!((p.columns[1].used - p.columns[0].used).abs() < 0.01);
+    }
+}
