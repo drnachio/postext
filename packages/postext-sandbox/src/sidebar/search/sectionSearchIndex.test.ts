@@ -39,6 +39,13 @@ describe('planSettingsSearch', () => {
     expect(ids(['2'])).toHaveLength(SETTINGS_SECTIONS.length);
   });
 
+  it('finds the symbol font displayed in Body text even when no style uses it', () => {
+    const current = { ...config, symbolFont: 'Galena Symbols' };
+    const texts = buildSectionSearchIndex(labels, current, []);
+    const matches = planSettingsSearch(texts, ['galena'], false, current).flatMap((g) => g.sections);
+    expect(matches).toContain('bodyText');
+  });
+
   it('narrows a query to the sections that name it', () => {
     const hits = ids(['margen']);
     expect(hits).toContain('page');

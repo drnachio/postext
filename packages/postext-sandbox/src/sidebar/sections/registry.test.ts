@@ -14,7 +14,7 @@ describe('settings registry', () => {
     expect(sectionsInGroup('writing').map((s) => s.id)).toEqual(['writing', 'cjk']);
     expect(groupOfSection('cjk')).toBe('writing');
     // The document language left Body text.
-    expect(SETTINGS_SECTIONS.find((s) => s.id === 'bodyText')?.configKeys).toEqual(['bodyText']);
+    expect(SETTINGS_SECTIONS.find((s) => s.id === 'bodyText')?.configKeys).toEqual(['bodyText', 'symbolFont']);
   });
   it('points every section and group at an existing label', () => {
     for (const s of SETTINGS_SECTIONS) expect(typeof DEFAULT_LABELS[s.labelKey]).toBe('string');
