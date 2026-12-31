@@ -49,6 +49,21 @@ describe('built-in guide configuration and engine invariants', () => {
     }
   });
 
+  it('keeps the fixed Chinese grid legible without borrowing the reader’s fonts', () => {
+    const sample = '曹雪芹著《红楼梦》（又名《石头记》）。';
+    for (const [lang, { resources, blobs }] of editions) {
+      const file = resources.find(r => r.id === 'cjk-composition')?.svg?.fileId;
+      const image = blobs.find(blob => blob.fileId === file);
+      const drawing = new TextDecoder().decode(image?.bytes);
+      expect(drawing, lang).toContain(`<title>${sample}</title>`);
+      const cells = [...drawing.matchAll(/<use href="#(grid-[\da-f]+)"[^>]+aria-label="(.)"/gu)];
+      expect(cells.map(cell => cell[2]).join(''), lang).toBe(sample.repeat(3));
+      for (const id of new Set(cells.map(cell => cell[1]))) {
+        expect(drawing, lang).toContain(`<path id="${id}" d="M`);
+      }
+    }
+  });
+
   it('gives every edition valid body typography and matching Folio 3D settings', () => {
     for (const lang of BUILTIN_PRESET_LOCALES) {
       const { config } = editions.get(lang)!;

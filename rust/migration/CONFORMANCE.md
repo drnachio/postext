@@ -17129,6 +17129,31 @@ and both EPUB checks in isolation.
 ONLY=postext-guide OFFLINE=1 python3 rust/migration/native-validators.py "$(mktemp -d)" /path/to/postext-native
 ```
 
+The same validators passed a picture in the guide in which every Han
+character was a rectangle (#2810). Export the guide with `--locale es
+--offline --cache-dir <empty-directory>` and inspect figure 4.3 on page
+30. Both the 1.149.1 command and the native writer reproduced the loss.
+A webfont embedded in the SVG helped only the native command. Adding a
+book-wide font containing just the 17 characters also affected unrelated
+pages in the absence of the full CJK fonts.
+
+The [source drawing](../../guide/cjk-composition.source.svg) retains the
+text. [build_cjk_sample.py](../../guide/build_cjk_sample.py) uses the
+existing Noto Serif SC file in the Chinese novel to outline just the
+sample. The SVG title, accessible name and labels retain its reading.
+Run the script before rebuilding the guide if the drawing changes. Only
+this SVG changed among the 578 entries in the book. Its archive grew by
+6,864 bytes. Both copies contain identical bytes.
+
+Across the twelve editions on each of the two commands, an offline
+before/after comparison at 144 dpi found exactly one changed page per
+edition and command, 24 of 2,824 pages in all. All 57 cells of each
+drawing refer to real paths. Text and geometry on the other pages were
+unchanged. Check that the Han characters appear in both rows and both
+vertical columns. The offline checks do not imply that every translated
+label in other pictures has its requested face. The updated book
+passed the four PDF and two EPUB checks again.
+
 On 26 December 485 books passed. The other 106 were written with the 1.x command and validated in the same way ([counts](results/validators/1.x-same-books.json)). These were the faults:
 
 | Fault | Books | Of them, only in the native output |

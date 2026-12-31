@@ -1,90 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 634 232" role="img" aria-label="una línea en chino a ancho completo, en estilo Kaiming y en vertical">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 634 232" role="img" aria-label="una línea en chino a ancho completo, en estilo Kaiming y en vertical · 曹雪芹著《红楼梦》（又名《石头记》）。">
+  <!-- Fixed sample from Noto Serif SC (SIL Open Font License). -->
+  <title>曹雪芹著《红楼梦》（又名《石头记》）。</title>
+  <defs>
+    <path id="grid-66f9" d="M261 140H738V111H261ZM182 504H822V475H182ZM182 376H822V347H182ZM261 3H738V-27H261ZM699 273H689L726 313L808 251Q803 245 791.5 239.5Q780 234 765 231V-54Q765 -57 755.5 -62.0Q746 -67 733.5 -71.0Q721 -75 709 -75H699ZM233 273V305L304 273H744V243H298V-57Q298 -60 290.0 -65.5Q282 -71 269.0 -75.0Q256 -79 243 -79H233ZM782 630H772L808 669L888 608Q884 602 872.5 596.5Q861 591 845 588V335Q845 332 836.0 326.5Q827 321 814.5 317.0Q802 313 792 313H782ZM152 630V661L221 630H830V600H214V319Q214 316 206.0 310.5Q198 305 186.0 301.0Q174 297 161 297H152ZM361 837 459 827Q457 817 449.0 810.0Q441 803 424 800V362H361ZM570 837 670 827Q668 817 660.0 810.0Q652 803 634 800V362H570ZM64 740H810L855 797Q855 797 863.5 790.5Q872 784 886.0 773.5Q900 763 914.5 750.5Q929 738 941 727Q937 711 915 711H73Z"/>
+    <path id="grid-96ea" d="M870 650V621H141V650ZM782 421V391H576V421ZM760 534V504H576V534ZM392 422V392H175V422ZM390 535V505H204V535ZM524 362Q524 358 509.0 350.0Q494 342 469 342H459V774H524ZM773 832Q773 832 782.0 825.0Q791 818 804.5 807.5Q818 797 833.5 785.0Q849 773 862 760Q858 744 836 744H154L146 774H725ZM839 650 882 694 960 619Q955 614 945.5 612.0Q936 610 922 609Q905 583 877.5 550.5Q850 518 826 495L813 501Q820 522 827.0 549.5Q834 577 840.5 604.5Q847 632 850 650ZM147 695Q166 643 164.0 603.0Q162 563 148.5 536.5Q135 510 116 498Q98 485 77.5 485.5Q57 486 48 503Q41 519 49.5 533.0Q58 547 73 556Q101 571 118.0 610.0Q135 649 129 694ZM770 13V-16H151L142 13ZM772 160V130H195L186 160ZM774 302V272H177L168 302ZM732 302 769 343 851 279Q846 273 834.5 268.0Q823 263 807 260V-52Q807 -55 798.0 -60.5Q789 -66 776.0 -70.0Q763 -74 752 -74H742V302Z"/>
+    <path id="grid-82b9" d="M221 341H812L861 404Q861 404 870.0 396.5Q879 389 893.0 377.5Q907 366 922.5 353.0Q938 340 951 328Q947 312 924 312H221ZM567 341H633V-58Q633 -61 618.0 -69.5Q603 -78 578 -78H567ZM193 553 280 517Q277 509 258 505V361Q258 311 251.5 254.0Q245 197 224.0 138.5Q203 80 159.5 25.0Q116 -30 44 -76L32 -63Q101 2 136.0 73.0Q171 144 182.0 217.5Q193 291 193 362ZM801 609 873 540Q866 534 852.5 534.5Q839 535 822 542Q762 533 690.0 524.5Q618 516 538.5 509.5Q459 503 377.5 498.5Q296 494 219 493L215 511Q290 518 371.5 528.5Q453 539 532.5 552.5Q612 566 681.5 580.0Q751 594 801 609ZM40 718H818L867 781Q867 781 876.5 773.5Q886 766 900.0 754.5Q914 743 929.5 730.0Q945 717 958 705Q954 690 930 690H49ZM325 837 426 827Q425 817 417.0 810.0Q409 803 390 800V594Q390 591 382.0 586.0Q374 581 362.0 577.5Q350 574 337 574H325ZM611 836 712 826Q710 816 702.5 809.0Q695 802 676 799V613Q676 609 668.0 604.5Q660 600 647.5 596.0Q635 592 623 592H611Z"/>
+    <path id="grid-8457" d="M305 152H769V122H305ZM305 11H769V-19H305ZM274 285V316L346 285H766V255H340V-56Q340 -59 331.5 -64.0Q323 -69 310.5 -73.5Q298 -78 285 -78H274ZM161 554H579L621 604Q621 604 634.0 594.0Q647 584 665.5 569.0Q684 554 698 541Q695 525 673 525H169ZM45 413H826L873 469Q873 469 888.0 458.0Q903 447 923.0 431.0Q943 415 959 400Q955 384 933 384H54ZM432 666 529 656Q528 646 521.0 639.5Q514 633 497 630V397H432ZM725 285H715L753 325L835 263Q830 257 818.5 251.0Q807 245 792 242V-56Q792 -59 782.0 -64.0Q772 -69 759.5 -73.0Q747 -77 735 -77H725ZM798 652 884 599Q878 591 868.5 589.5Q859 588 842 592Q783 525 698.5 457.5Q614 390 510.5 327.5Q407 265 289.5 213.0Q172 161 47 124L40 141Q156 183 267.5 241.0Q379 299 479.0 366.5Q579 434 660.5 506.5Q742 579 798 652ZM46 738H318V840L418 830Q417 820 409.5 813.0Q402 806 383 804V738H613V840L713 830Q712 820 704.5 813.0Q697 806 678 804V738H822L869 796Q869 796 878.0 789.5Q887 783 900.5 771.5Q914 760 928.5 748.0Q943 736 955 724Q953 716 946.0 712.0Q939 708 928 708H678V646Q678 642 663.0 635.5Q648 629 624 629H613V708H383V642Q383 636 366.0 631.0Q349 626 329 626H318V708H52Z"/>
+    <path id="grid-300a" d="M819 -68 790 -86 523 380 790 846 819 828 563 380ZM962 -68 933 -86 665 380 933 846 962 828 705 380Z"/>
+    <path id="grid-7ea2" d="M689 704V-5H621V704ZM879 72Q879 72 888.0 65.0Q897 58 910.5 47.0Q924 36 939.0 23.0Q954 10 966 -2Q963 -18 940 -18H348L340 11H832ZM855 767Q855 767 863.5 760.0Q872 753 885.5 742.0Q899 731 914.0 718.5Q929 706 940 694Q937 678 915 678H421L413 708H808ZM453 604Q448 596 432.5 592.5Q417 589 396 602L424 608Q400 572 361.5 527.0Q323 482 277.5 435.0Q232 388 183.0 344.0Q134 300 88 266L86 276H126Q122 242 109.5 223.0Q97 204 83 198L48 290Q48 290 60.0 292.5Q72 295 77 300Q114 330 156.5 376.0Q199 422 239.0 474.0Q279 526 311.5 576.0Q344 626 363 663ZM332 786Q328 776 313.5 771.5Q299 767 276 776L303 783Q286 755 261.0 721.0Q236 687 205.5 651.5Q175 616 143.5 583.5Q112 551 82 526L81 536H121Q117 503 105.0 483.5Q93 464 80 457L43 549Q43 549 53.5 551.5Q64 554 69 558Q92 580 117.0 614.5Q142 649 165.0 688.5Q188 728 206.5 765.5Q225 803 236 831ZM52 67Q87 75 148.5 90.0Q210 105 285.5 125.0Q361 145 437 167L441 155Q385 124 304.5 85.5Q224 47 118 3Q112 -16 96 -23ZM58 284Q91 288 147.5 295.0Q204 302 275.0 312.5Q346 323 420 334L423 319Q372 302 284.5 272.5Q197 243 93 213ZM60 541Q85 541 127.0 542.5Q169 544 221.5 546.0Q274 548 327 551L328 534Q293 524 227.0 505.5Q161 487 87 468Z"/>
+    <path id="grid-697c" d="M462 133Q588 111 674.0 87.5Q760 64 812.5 41.0Q865 18 891.0 -2.0Q917 -22 922.5 -38.0Q928 -54 919.0 -63.5Q910 -73 893.0 -73.5Q876 -74 858 -65Q814 -35 749.5 -3.0Q685 29 605.0 59.5Q525 90 434 117ZM434 117Q454 139 478.0 173.0Q502 207 526.5 245.0Q551 283 571.5 317.0Q592 351 603 373L700 344Q696 334 685.5 329.0Q675 324 646 327L666 340Q650 313 621.5 271.5Q593 230 561.5 187.0Q530 144 503 110ZM726 822Q725 812 716.5 805.0Q708 798 689 796V398Q689 395 681.5 389.5Q674 384 662.0 380.5Q650 377 637 377H625V833ZM424 795Q474 777 504.0 756.0Q534 735 548.5 713.5Q563 692 564.5 675.0Q566 658 558.5 646.5Q551 635 538.0 633.0Q525 631 510 642Q504 666 488.0 692.5Q472 719 452.0 744.0Q432 769 413 788ZM912 759Q910 752 900.5 746.5Q891 741 876 744Q856 721 819.5 688.0Q783 655 747 629L736 635Q751 660 767.5 690.0Q784 720 797.5 749.5Q811 779 819 798ZM688 611Q717 570 762.0 535.5Q807 501 860.0 475.5Q913 450 964 435L962 424Q922 418 911 373Q864 396 819.0 430.0Q774 464 736.0 507.5Q698 551 672 602ZM842 255Q818 179 779.0 122.0Q740 65 679.5 25.0Q619 -15 532.0 -40.0Q445 -65 325 -80L321 -62Q455 -36 547.0 5.0Q639 46 694.5 110.5Q750 175 774 271H842ZM672 595Q630 522 562.0 464.5Q494 407 409 365L398 382Q465 427 517.5 486.5Q570 546 602 611H672ZM890 326Q890 326 904.0 315.0Q918 304 937.0 288.0Q956 272 971 257Q967 241 945 241H344L336 271H846ZM872 665Q872 665 885.5 654.5Q899 644 918.0 628.5Q937 613 952 598Q949 582 927 582H409L401 611H828ZM243 495Q294 472 324.5 446.5Q355 421 369.5 397.0Q384 373 386.0 353.5Q388 334 380.0 322.5Q372 311 359.0 309.5Q346 308 329 319Q323 346 306.5 377.0Q290 408 270.0 437.5Q250 467 232 489ZM290 832Q289 821 281.5 813.5Q274 806 254 803V-55Q254 -59 246.5 -65.0Q239 -71 228.0 -75.5Q217 -80 206 -80H192V842ZM247 589Q222 462 173.0 349.5Q124 237 44 147L29 160Q70 222 99.0 295.0Q128 368 149.0 446.5Q170 525 182 605H247ZM318 661Q318 661 331.0 649.5Q344 638 363.0 622.0Q382 606 396 591Q393 575 370 575H50L42 605H275Z"/>
+    <path id="grid-68a6" d="M723 694Q747 641 786.0 594.5Q825 548 871.5 512.5Q918 477 965 456L964 446Q946 443 931.0 429.0Q916 415 910 391Q844 436 791.0 512.0Q738 588 707 686ZM696 678Q659 586 592.0 514.5Q525 443 431 390L420 405Q495 461 546.5 535.5Q598 610 626 694H696ZM289 677Q256 583 196.0 506.5Q136 430 51 371L39 387Q104 448 150.5 527.5Q197 607 221 693H289ZM297 618Q350 610 384.0 595.0Q418 580 435.5 562.0Q453 544 457.5 526.5Q462 509 456.0 496.5Q450 484 437.0 480.5Q424 477 407 487Q398 509 378.5 532.0Q359 555 335.0 575.0Q311 595 288 608ZM343 832Q342 823 334.0 816.0Q326 809 307 806V382Q307 377 299.5 372.0Q292 367 281.0 363.5Q270 360 258 360H246V843ZM753 827Q752 817 743.5 810.0Q735 803 716 801V382Q716 378 708.5 372.5Q701 367 689.0 363.5Q677 360 665 360H653V838ZM868 749Q868 749 881.5 738.0Q895 727 914.0 711.0Q933 695 948 680Q945 664 923 664H499L491 694H824ZM401 747Q401 747 414.5 736.5Q428 726 446.5 710.5Q465 695 479 680Q476 664 454 664H66L58 693H358ZM426 342Q387 297 332.0 250.5Q277 204 210.5 162.5Q144 121 68 93L57 107Q124 142 186.5 191.5Q249 241 298.5 295.5Q348 350 376 397L469 358Q466 350 456.5 345.5Q447 341 426 342ZM284 254Q338 243 372.0 226.5Q406 210 424.5 191.5Q443 173 448.5 155.0Q454 137 448.5 124.5Q443 112 431.0 108.5Q419 105 403 114Q394 138 373.0 162.0Q352 186 326.0 207.5Q300 229 275 243ZM717 315 758 354 833 287Q827 281 815.5 279.0Q804 277 785 276Q710 176 610.0 107.0Q510 38 377.5 -6.0Q245 -50 73 -75L65 -58Q220 -23 343.0 24.0Q466 71 561.0 141.5Q656 212 724 315ZM757 315V286H325L358 315Z"/>
+    <path id="grid-300b" d="M181 -68 437 380 181 828 210 846 477 380 210 -86ZM38 -68 295 380 38 828 67 846 335 380 67 -86Z"/>
+    <path id="grid-ff08" d="M937 828Q879 781 829.0 716.5Q779 652 748.0 568.5Q717 485 717 380Q717 275 748.0 191.5Q779 108 829.0 43.5Q879 -21 937 -68L920 -88Q869 -56 821.5 -12.0Q774 32 735.5 88.5Q697 145 674.0 217.5Q651 290 651 380Q651 470 674.0 542.5Q697 615 735.5 671.5Q774 728 821.5 772.0Q869 816 920 848Z"/>
+    <path id="grid-53c8" d="M92 727H777V697H101ZM745 727H735L781 773L860 697Q854 690 844.0 687.5Q834 685 816 683Q775 556 712.5 440.5Q650 325 559.0 225.5Q468 126 343.0 48.5Q218 -29 51 -81L41 -65Q233 12 373.5 131.0Q514 250 606.5 401.5Q699 553 745 727ZM261 727Q297 588 363.0 471.0Q429 354 520.5 260.0Q612 166 725.0 96.0Q838 26 965 -17L961 -28Q937 -27 915.5 -40.5Q894 -54 883 -78Q720 -10 591.0 100.5Q462 211 373.0 365.5Q284 520 242 715Z"/>
+    <path id="grid-540d" d="M388 -57Q388 -59 381.0 -64.5Q374 -70 362.0 -74.5Q350 -79 333 -79H322V267L356 318L400 300H388ZM518 805Q514 797 506.0 794.0Q498 791 479 794Q435 722 370.0 646.5Q305 571 227.0 503.5Q149 436 67 390L56 402Q108 441 159.5 492.0Q211 543 258.5 601.5Q306 660 346.0 720.5Q386 781 412 839ZM310 613Q369 591 405.0 565.5Q441 540 459.0 514.5Q477 489 480.5 468.0Q484 447 477.0 433.0Q470 419 455.5 416.5Q441 414 423 427Q416 457 395.5 489.5Q375 522 349.0 553.0Q323 584 299 605ZM737 709 787 752 861 679Q855 672 845.0 670.0Q835 668 814 667Q703 493 509.5 361.0Q316 229 47 161L38 179Q197 231 335.5 311.0Q474 391 580.5 492.0Q687 593 749 709ZM861 300V270H358V300ZM851 28V-1H353V28ZM800 300 838 342 921 278Q916 271 904.5 266.0Q893 261 878 258V-52Q878 -55 868.0 -60.5Q858 -66 845.5 -70.5Q833 -75 821 -75H811V300ZM793 709V679H356L380 709Z"/>
+    <path id="grid-77f3" d="M49 746H808L860 812Q860 812 869.5 804.5Q879 797 894.0 785.0Q909 773 926.0 759.0Q943 745 957 733Q954 717 930 717H58ZM294 417H817V388H294ZM296 47H818V18H296ZM789 417H778L817 461L903 394Q898 387 885.0 381.0Q872 375 855 372V-45Q855 -49 845.5 -54.5Q836 -60 823.0 -64.0Q810 -68 799 -68H789ZM384 746H472Q437 633 374.5 524.5Q312 416 227.0 322.0Q142 228 39 156L29 167Q92 224 148.5 293.0Q205 362 251.5 437.5Q298 513 332.0 591.5Q366 670 384 746ZM336 417V-56Q336 -60 321.0 -69.0Q306 -78 282 -78H271V405L294 440L348 417Z"/>
+    <path id="grid-5934" d="M129 569Q209 550 261.5 525.0Q314 500 344.5 474.5Q375 449 387.0 426.0Q399 403 396.0 386.0Q393 369 379.5 363.0Q366 357 345 366Q325 397 286.0 433.0Q247 469 203.0 502.5Q159 536 120 558ZM194 770Q271 751 322.0 727.0Q373 703 402.0 678.0Q431 653 442.0 631.5Q453 610 449.0 594.0Q445 578 431.5 573.0Q418 568 397 576Q377 604 340.0 638.0Q303 672 261.5 704.5Q220 737 184 760ZM522 222Q628 193 702.5 161.5Q777 130 825.5 98.5Q874 67 900.5 38.0Q927 9 935.5 -14.0Q944 -37 939.0 -52.0Q934 -67 920.5 -71.5Q907 -76 888 -66Q863 -28 810.5 19.0Q758 66 683.5 115.5Q609 165 515 206ZM647 826Q645 816 637.0 809.0Q629 802 611 799Q610 679 608.0 577.0Q606 475 593.0 389.0Q580 303 548.5 232.5Q517 162 457.0 104.5Q397 47 299.0 2.5Q201 -42 56 -75L47 -57Q179 -19 268.0 28.0Q357 75 410.5 133.5Q464 192 491.5 264.0Q519 336 529.0 422.5Q539 509 539.0 612.5Q539 716 539 838ZM866 377Q866 377 875.0 369.5Q884 362 899.0 350.0Q914 338 930.0 325.0Q946 312 959 299Q955 283 933 283H58L49 313H814Z"/>
+    <path id="grid-8bb0" d="M433 474V476L509 443H497V39Q497 23 507.5 17.0Q518 11 561 11H712Q765 11 802.0 11.5Q839 12 855 13Q866 15 871.0 18.0Q876 21 880 28Q887 43 896.0 82.0Q905 121 915 172H928L930 24Q949 18 956.0 12.0Q963 6 963 -4Q963 -17 953.5 -25.0Q944 -33 917.5 -37.5Q891 -42 841.0 -44.0Q791 -46 711 -46H555Q506 -46 479.5 -40.0Q453 -34 443.0 -17.5Q433 -1 433 29V443ZM845 443V413H471V443ZM795 755 832 797 916 732Q911 726 898.5 720.5Q886 715 870 712V357Q870 354 860.5 349.0Q851 344 838.5 340.0Q826 336 815 336H805V755ZM845 755V725H382L373 755ZM166 48Q186 60 221.5 83.0Q257 106 302.0 137.0Q347 168 393 200L401 188Q382 168 351.5 135.5Q321 103 283.0 64.5Q245 26 203 -15ZM237 530 252 521V50L196 28L223 54Q230 31 226.0 14.0Q222 -3 213.5 -14.0Q205 -25 197 -29L153 52Q176 64 182.0 71.5Q188 79 188 93V530ZM189 565 222 600 288 545Q284 539 273.0 533.5Q262 528 244 525L252 534V486H188V565ZM137 836Q196 814 232.5 788.0Q269 762 288.0 736.0Q307 710 311.5 688.0Q316 666 309.0 651.5Q302 637 288.0 634.0Q274 631 255 642Q246 673 224.0 707.0Q202 741 175.5 773.0Q149 805 126 829ZM234 565V535H54L45 565Z"/>
+    <path id="grid-ff09" d="M80 848Q131 816 178.5 772.0Q226 728 264.5 671.5Q303 615 326.0 542.5Q349 470 349 380Q349 290 326.0 217.5Q303 145 264.5 88.5Q226 32 178.5 -12.0Q131 -56 80 -88L63 -68Q121 -21 171.0 43.5Q221 108 252.0 191.5Q283 275 283 380Q283 485 252.0 568.5Q221 652 171.0 716.5Q121 781 63 828Z"/>
+    <path id="grid-3002" d="M183 -82Q145 -82 113.0 -62.5Q81 -43 61.5 -11.0Q42 21 42 59Q42 98 61.5 129.5Q81 161 113.0 180.0Q145 199 183 199Q222 199 253.5 180.0Q285 161 304.0 129.5Q323 98 323 59Q323 21 304.0 -11.0Q285 -43 253.5 -62.5Q222 -82 183 -82ZM183 -48Q227 -48 258.0 -16.5Q289 15 289 59Q289 103 258.0 134.0Q227 165 183 165Q138 165 107.0 134.0Q76 103 76 59Q76 15 107.0 -16.5Q138 -48 183 -48Z"/>
+  </defs>
   <text x="24" y="30" text-anchor="start" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#7b8da0">Ancho completo: cada signo ocupa un cuadratín</text>
   <rect x="24" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="24" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">曹</text>
+  <use href="#grid-66f9" fill="#15171c" transform="translate(24 55.84) scale(0.018 -0.018)" aria-label="曹"/>
   <rect x="42" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="42" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">雪</text>
+  <use href="#grid-96ea" fill="#15171c" transform="translate(42 55.84) scale(0.018 -0.018)" aria-label="雪"/>
   <rect x="60" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="60" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">芹</text>
+  <use href="#grid-82b9" fill="#15171c" transform="translate(60 55.84) scale(0.018 -0.018)" aria-label="芹"/>
   <rect x="78" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="78" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">著</text>
+  <use href="#grid-8457" fill="#15171c" transform="translate(78 55.84) scale(0.018 -0.018)" aria-label="著"/>
   <rect x="96" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="96" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="96" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text>
+  <use href="#grid-300a" fill="#15171c" transform="translate(96 55.84) scale(0.018 -0.018)" aria-label="《"/>
   <rect x="114" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="114" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">红</text>
+  <use href="#grid-7ea2" fill="#15171c" transform="translate(114 55.84) scale(0.018 -0.018)" aria-label="红"/>
   <rect x="132" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="132" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">楼</text>
+  <use href="#grid-697c" fill="#15171c" transform="translate(132 55.84) scale(0.018 -0.018)" aria-label="楼"/>
   <rect x="150" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="150" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">梦</text>
+  <use href="#grid-68a6" fill="#15171c" transform="translate(150 55.84) scale(0.018 -0.018)" aria-label="梦"/>
   <rect x="177" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="168" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="168" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text>
+  <use href="#grid-300b" fill="#15171c" transform="translate(168 55.84) scale(0.018 -0.018)" aria-label="》"/>
   <rect x="186" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="186" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="186" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">（</text>
+  <use href="#grid-ff08" fill="#15171c" transform="translate(186 55.84) scale(0.018 -0.018)" aria-label="（"/>
   <rect x="204" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="204" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">又</text>
+  <use href="#grid-53c8" fill="#15171c" transform="translate(204 55.84) scale(0.018 -0.018)" aria-label="又"/>
   <rect x="222" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="222" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">名</text>
+  <use href="#grid-540d" fill="#15171c" transform="translate(222 55.84) scale(0.018 -0.018)" aria-label="名"/>
   <rect x="240" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="240" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="240" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text>
+  <use href="#grid-300a" fill="#15171c" transform="translate(240 55.84) scale(0.018 -0.018)" aria-label="《"/>
   <rect x="258" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="258" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">石</text>
+  <use href="#grid-77f3" fill="#15171c" transform="translate(258 55.84) scale(0.018 -0.018)" aria-label="石"/>
   <rect x="276" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="276" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">头</text>
+  <use href="#grid-5934" fill="#15171c" transform="translate(276 55.84) scale(0.018 -0.018)" aria-label="头"/>
   <rect x="294" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="294" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">记</text>
+  <use href="#grid-8bb0" fill="#15171c" transform="translate(294 55.84) scale(0.018 -0.018)" aria-label="记"/>
   <rect x="321" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="312" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="312" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text>
+  <use href="#grid-300b" fill="#15171c" transform="translate(312 55.84) scale(0.018 -0.018)" aria-label="》"/>
   <rect x="339" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="330" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="330" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">）</text>
+  <use href="#grid-ff09" fill="#15171c" transform="translate(330 55.84) scale(0.018 -0.018)" aria-label="）"/>
   <rect x="357" y="40" width="9" height="18" fill="#f7f1e3" />
   <rect x="348" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="348" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">。</text>
+  <use href="#grid-3002" fill="#15171c" transform="translate(348 55.84) scale(0.018 -0.018)" aria-label="。"/>
   <text x="374" y="53" text-anchor="start" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#7a5608">19 cuadratines</text>
   <text x="24" y="98" text-anchor="start" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#7b8da0">Kaiming (China continental): paréntesis, signos de título y punto final, medio cuadratín</text>
   <rect x="24" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="24" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">曹</text>
+  <use href="#grid-66f9" fill="#15171c" transform="translate(24 123.84) scale(0.018 -0.018)" aria-label="曹"/>
   <rect x="42" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="42" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">雪</text>
+  <use href="#grid-96ea" fill="#15171c" transform="translate(42 123.84) scale(0.018 -0.018)" aria-label="雪"/>
   <rect x="60" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="60" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">芹</text>
+  <use href="#grid-82b9" fill="#15171c" transform="translate(60 123.84) scale(0.018 -0.018)" aria-label="芹"/>
   <rect x="78" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="78" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">著</text>
+  <use href="#grid-8457" fill="#15171c" transform="translate(78 123.84) scale(0.018 -0.018)" aria-label="著"/>
   <rect x="96" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="87" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text>
+  <use href="#grid-300a" fill="#15171c" transform="translate(87 123.84) scale(0.018 -0.018)" aria-label="《"/>
   <rect x="105" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="105" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">红</text>
+  <use href="#grid-7ea2" fill="#15171c" transform="translate(105 123.84) scale(0.018 -0.018)" aria-label="红"/>
   <rect x="123" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="123" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">楼</text>
+  <use href="#grid-697c" fill="#15171c" transform="translate(123 123.84) scale(0.018 -0.018)" aria-label="楼"/>
   <rect x="141" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="141" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">梦</text>
+  <use href="#grid-68a6" fill="#15171c" transform="translate(141 123.84) scale(0.018 -0.018)" aria-label="梦"/>
   <rect x="159" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="159" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text>
+  <use href="#grid-300b" fill="#15171c" transform="translate(159 123.84) scale(0.018 -0.018)" aria-label="》"/>
   <rect x="168" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="159" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">（</text>
+  <use href="#grid-ff08" fill="#15171c" transform="translate(159 123.84) scale(0.018 -0.018)" aria-label="（"/>
   <rect x="177" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="177" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">又</text>
+  <use href="#grid-53c8" fill="#15171c" transform="translate(177 123.84) scale(0.018 -0.018)" aria-label="又"/>
   <rect x="195" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="195" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">名</text>
+  <use href="#grid-540d" fill="#15171c" transform="translate(195 123.84) scale(0.018 -0.018)" aria-label="名"/>
   <rect x="213" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="204" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text>
+  <use href="#grid-300a" fill="#15171c" transform="translate(204 123.84) scale(0.018 -0.018)" aria-label="《"/>
   <rect x="222" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="222" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">石</text>
+  <use href="#grid-77f3" fill="#15171c" transform="translate(222 123.84) scale(0.018 -0.018)" aria-label="石"/>
   <rect x="240" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="240" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">头</text>
+  <use href="#grid-5934" fill="#15171c" transform="translate(240 123.84) scale(0.018 -0.018)" aria-label="头"/>
   <rect x="258" y="108" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="258" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">记</text>
+  <use href="#grid-8bb0" fill="#15171c" transform="translate(258 123.84) scale(0.018 -0.018)" aria-label="记"/>
   <rect x="276" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="276" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text>
+  <use href="#grid-300b" fill="#15171c" transform="translate(276 123.84) scale(0.018 -0.018)" aria-label="》"/>
   <rect x="285" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="285" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">）</text>
+  <use href="#grid-ff09" fill="#15171c" transform="translate(285 123.84) scale(0.018 -0.018)" aria-label="）"/>
   <rect x="294" y="108" width="9" height="18" fill="#eaeefb" stroke="#8c9de4" stroke-width="0.8" />
-  <text x="294" y="123.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">。</text>
+  <use href="#grid-3002" fill="#15171c" transform="translate(294 123.84) scale(0.018 -0.018)" aria-label="。"/>
   <text x="311" y="121" text-anchor="start" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1d2f8c">15,5 cuadratines</text>
   <rect x="33" y="160" width="9" height="18" fill="#f7f1e3" />
   <rect x="24" y="160" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
@@ -93,41 +114,41 @@
   <text x="52" y="200.5" text-anchor="start" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#7b8da0">un signo compuesto en medio cuadratín</text>
   <text x="575" y="30" text-anchor="middle" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#7b8da0">En vertical</text>
   <rect x="582" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">曹</text>
+  <use href="#grid-66f9" fill="#15171c" transform="translate(582 55.84) scale(0.018 -0.018)" aria-label="曹"/>
   <rect x="582" y="58" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="73.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">雪</text>
+  <use href="#grid-96ea" fill="#15171c" transform="translate(582 73.84) scale(0.018 -0.018)" aria-label="雪"/>
   <rect x="582" y="76" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="91.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">芹</text>
+  <use href="#grid-82b9" fill="#15171c" transform="translate(582 91.84) scale(0.018 -0.018)" aria-label="芹"/>
   <rect x="582" y="94" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="109.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">著</text>
+  <use href="#grid-8457" fill="#15171c" transform="translate(582 109.84) scale(0.018 -0.018)" aria-label="著"/>
   <rect x="582" y="112" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 591 121)"><text x="582" y="127.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text></g>
+  <g transform="rotate(90 591 121)"><use href="#grid-300a" fill="#15171c" transform="translate(582 127.84) scale(0.018 -0.018)" aria-label="《"/></g>
   <rect x="582" y="130" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="145.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">红</text>
+  <use href="#grid-7ea2" fill="#15171c" transform="translate(582 145.84) scale(0.018 -0.018)" aria-label="红"/>
   <rect x="582" y="148" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="163.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">楼</text>
+  <use href="#grid-697c" fill="#15171c" transform="translate(582 163.84) scale(0.018 -0.018)" aria-label="楼"/>
   <rect x="582" y="166" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="582" y="181.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">梦</text>
+  <use href="#grid-68a6" fill="#15171c" transform="translate(582 181.84) scale(0.018 -0.018)" aria-label="梦"/>
   <rect x="582" y="184" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 591 193)"><text x="582" y="199.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text></g>
+  <g transform="rotate(90 591 193)"><use href="#grid-300b" fill="#15171c" transform="translate(582 199.84) scale(0.018 -0.018)" aria-label="》"/></g>
   <rect x="550" y="40" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 559 49)"><text x="550" y="55.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">（</text></g>
+  <g transform="rotate(90 559 49)"><use href="#grid-ff08" fill="#15171c" transform="translate(550 55.84) scale(0.018 -0.018)" aria-label="（"/></g>
   <rect x="550" y="58" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="550" y="73.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">又</text>
+  <use href="#grid-53c8" fill="#15171c" transform="translate(550 73.84) scale(0.018 -0.018)" aria-label="又"/>
   <rect x="550" y="76" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="550" y="91.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">名</text>
+  <use href="#grid-540d" fill="#15171c" transform="translate(550 91.84) scale(0.018 -0.018)" aria-label="名"/>
   <rect x="550" y="94" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 559 103)"><text x="550" y="109.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">《</text></g>
+  <g transform="rotate(90 559 103)"><use href="#grid-300a" fill="#15171c" transform="translate(550 109.84) scale(0.018 -0.018)" aria-label="《"/></g>
   <rect x="550" y="112" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="550" y="127.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">石</text>
+  <use href="#grid-77f3" fill="#15171c" transform="translate(550 127.84) scale(0.018 -0.018)" aria-label="石"/>
   <rect x="550" y="130" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="550" y="145.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">头</text>
+  <use href="#grid-5934" fill="#15171c" transform="translate(550 145.84) scale(0.018 -0.018)" aria-label="头"/>
   <rect x="550" y="148" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="550" y="163.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">记</text>
+  <use href="#grid-8bb0" fill="#15171c" transform="translate(550 163.84) scale(0.018 -0.018)" aria-label="记"/>
   <rect x="550" y="166" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 559 175)"><text x="550" y="181.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">》</text></g>
+  <g transform="rotate(90 559 175)"><use href="#grid-300b" fill="#15171c" transform="translate(550 181.84) scale(0.018 -0.018)" aria-label="》"/></g>
   <rect x="550" y="184" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <g transform="rotate(90 559 193)"><text x="550" y="199.84" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">）</text></g>
+  <g transform="rotate(90 559 193)"><use href="#grid-ff09" fill="#15171c" transform="translate(550 199.84) scale(0.018 -0.018)" aria-label="）"/></g>
   <rect x="550" y="202" width="18" height="18" fill="none" stroke="#dde4eb" stroke-width="0.8" />
-  <text x="560.8" y="206.68" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif" font-size="18" fill="#15171c">。</text>
+  <use href="#grid-3002" fill="#15171c" transform="translate(560.8 206.68) scale(0.018 -0.018)" aria-label="。"/>
 </svg>
