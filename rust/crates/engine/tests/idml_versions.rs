@@ -311,3 +311,23 @@ fn indesign_can_reopen_labels_with_a_colon_a_percent_sign_and_a_space() {
     let runs = doc.stories.values().flat_map(|story| &story.paragraphs).flat_map(|p| &p.runs);
     assert!(runs.into_iter().any(|r| r.conditions.iter().any(|c| c == id)));
 }
+
+#[test]
+fn switching_conditions_does_not_grade_an_exercise_again() {
+    let source =
+        ":when[Teacher notes]{audience=teacher}\n\n:::exercise\nWhich one?\n\n- [x] Correct\n- [ ] Other\n:::\n";
+    for active in ["teacher-us", "student-eu"] {
+        let mut cfg = config();
+        cfg["conditions"]["active"] = active.into();
+        let single = pages::view(source, cfg.clone(), &[]);
+        let code = "exercise.byAudience";
+        let warnings = |view: &Snapshot| export(view, TextMode::Thread, LineBreaks::Keep).1;
+        assert!(!warnings(&single).iter().any(|w| w == code));
+        assert!(every_version(&mut cfg));
+        let all = pages::view(source, cfg.clone(), &[]);
+        assert!(!all.exercises().all().is_empty());
+        assert_eq!(warnings(&all).iter().filter(|w| *w == code).count(), 1);
+        let plain = pages::view(TEXT, cfg, &[]);
+        assert!(!warnings(&plain).iter().any(|w| w == code));
+    }
+}

@@ -86,6 +86,8 @@ pub(super) struct Plan {
     active: Option<usize>,
     /// Variables that take their value from an axis.
     follow: Vec<String>,
+    /// Changing conditional text does not redraw the selected answer key.
+    audience_exercises: bool,
 }
 
 /// The conditions around a block.
@@ -277,7 +279,9 @@ impl Plan {
             let source = view.document().chapter(index).map(|c| c.source.text());
             reader.chapter(source.as_deref().and_then(|s| s.get(front.utf8..)).unwrap_or_default(), front.utf16)
         }
-        let plan = reader.plan;
+        let mut plan = reader.plan;
+        plan.audience_exercises =
+            plan.conditions.contains_key("audience=teacher") && !view.exercises().all().is_empty();
         let used = |c: &Chapter| !c.parts.is_empty() || !c.variables.is_empty();
         (plan.chapters.iter().any(used) || !plan.follow.is_empty()).then_some(plan)
     }
@@ -388,6 +392,9 @@ impl Writer<'_> {
             write!(out, r#"<TextVariable Self="dTextVariablen{name}" Name="{name}" VariableType="CustomTextType"><CustomTextVariablePreference Contents="{value}"/></TextVariable>"#).expect("String writer");
         }
         plan.xml(out);
+        if plan.audience_exercises {
+            self.warn("exercise.byAudience", "Switching audiences in InDesign changes text but keeps the original exercise markings. For learners, export only the active student edition from Postext.");
+        }
         for name in &plan.follow {
             self.warn("variable.byAxis", format!("The variable \"{name}\" takes its value from an axis: it is set as the text the active version prints, since an InDesign text variable keeps one value whatever the condition set"));
         }
