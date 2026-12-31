@@ -26,6 +26,8 @@ export async function checkPrinting(api, content, doc, lines) {
   const config = { pdfGeneration: { archive: { onConflict: 'error' } } };
   await assert.rejects(api.printPdf({ ...conflict, config }), /unknown/i);
 
+  await checkHtml(api, lines);
+
   const western = { markdown: '# Afterword\n\nSee the map.', continuation: {
     pageIndexOffset: 6, pageNumbering: { format: 'lower-roman', startAt: 7 },
   } };
@@ -188,4 +190,41 @@ export async function checkPublicationFonts(api, family, content, config, bytes)
   await assert.rejects(api.publish({ ...shared, replacements: [{ ...replacement, bytes: Uint8Array.of(8) }] }));
   assert.deepEqual((await api.publish(request)).bytes, withheld.bytes);
   assert.ok(bytes.length);
+}
+
+async function checkHtml(api, lines) {
+  const book = {
+    source: { chapters: [{ id: 'one', title: 'Topic',
+      markdown: ':::when{paper}\nPAPERONLY\n:::\n\n:::when{screen}\nSCREENONLY\n:::\n' }] },
+    metadata: { title: 'My book', language: 'en' },
+    config: { conditions: {
+      axes: { edition: { values: ['paper', 'screen'], labels: { paper: 'On paper', screen: 'On screen' } } },
+      active: 'paper', variants: { paper: { edition: 'paper' }, screen: { edition: 'screen' } },
+    } },
+  };
+  const page = await api.publish({ ...book, format: 'html', document: true });
+  assert.match(Buffer.from(page.bytes).toString(), /PAPERONLY/);
+  assert.doesNotMatch(Buffer.from(page.bytes).toString(), /SCREENONLY|pt-versions-data/);
+  assert.ok(lines(page.document).some(([t]) => t.includes('PAPERONLY')));
+  const sequence = { ...book, versions: ['screen', 'paper'] };
+  for (const format of ['html', 'html-flow']) {
+    const progress = [];
+    const site = await api.publish({ ...sequence, format, document: 'deferred', html: { sideBySide: true } },
+      { onComposed: p => progress.push(p) });
+    assert.equal(progress.length, 2);
+    assert.equal(site.pages, progress[0].pages);
+    assert.equal(site.document, undefined);
+    const [main, alternate] = Buffer.from(site.bytes).toString().split('<template data-pt-version="paper">');
+    assert.match(main, /SCREENONLY/);
+    assert.doesNotMatch(main, /PAPERONLY/);
+    assert.match(alternate, /PAPERONLY/);
+    assert.match(alternate, /"initial":"screen"/);
+    if (format === 'html') assert.match(main, /data-mode="multi"/);
+    const text = lines(site.readDocument()).map(([t]) => t).join(' ');
+    assert.match(text, /SCREENONLY/);
+    assert.doesNotMatch(text, /PAPERONLY/);
+  }
+  await assert.rejects(api.publish({ ...book, format: 'html', versions: ['screen', 'missing'] }), /htmlVersions/);
+  await assert.rejects(api.publish({ ...book, format: 'html' }, { provideCover: async () => undefined }), /cover/i);
+  assert.deepEqual((await api.publish({ ...book, format: 'html' })).bytes, page.bytes);
 }

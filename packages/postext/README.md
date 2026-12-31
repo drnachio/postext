@@ -82,7 +82,7 @@ default only the file, page count and findings return. Ask for
 call `result.readDocument()` when needed to decode that same revision.
 
 Use `worker.publish()` to write the same source as `'epub'` (reflowable),
-`'epub-fixed'`, `'scorm'` or `'pdf'`. A publication opens its own session on the
+`'epub-fixed'`, `'scorm'`, `'html'`, `'html-flow'` or `'pdf'`. A publication opens its own session on the
 worker. The result includes `epubReport` for EPUB. Its total byte count,
 delivery estimate and image changes describe the returned file.
 
@@ -109,6 +109,13 @@ use the project's usual cover, `{ bytes }` for a jacket, or
 `{ bytes, showsFirstPage: true }` for an image painted from page one.
 The latter keeps the catalogue image without repeating the first page
 in a fixed EPUB.
+
+For a standalone HTML reader use `format: 'html'` for fixed pages or
+`'html-flow'` for reflowable text. If your project declares variants,
+pass `versions: ['teacher', 'student']` to give readers a selector.
+The first version opens initially. It supplies `pages` and the optional
+`document`. With no `versions` the worker writes the current edition
+alone. `html: { sideBySide: true }` permits multiple fixed pages per row.
 
 For SCORM, send the complete source and select the learning units
 separately. Chapter indices start at zero. A range uses UTF-16 offsets

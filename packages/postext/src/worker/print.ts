@@ -61,6 +61,13 @@ export interface ReaderInput extends PublicationSource {
 /** A publication uses its own native session and the worker's existing font bytes. */
 export type PublicationInput = (PrintPdfInput & { format: 'pdf' })
   | (ReaderInput & {
+      format: 'html' | 'html-flow';
+      /** At least two declared variants. The first opens in the reader
+       *  and supplies the optional document and page count. */
+      versions?: readonly string[];
+      html?: ExportOptions['html'];
+    })
+  | (ReaderInput & {
       format: 'scorm';
       scorm?: Omit<NonNullable<ExportOptions['scorm']>, 'coverFile'>;
       cover?: Uint8Array;
@@ -169,10 +176,15 @@ function printAssets(request: PublicationInput) {
   const options: ExportOptions = {};
   if (request.format === 'pdf') {
     options.pdf = { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined };
-  } else {
-    const coverFile = request.cover ? add(request.cover) : undefined;
-    if (request.format === 'scorm') options.scorm = { ...request.scorm, coverFile };
-    else options.epub = { coverFile, coverShowsFirstPage: request.coverShowsFirstPage, kindlePanelView: request.kindlePanelView };
+  } else if (request.format === 'html' || request.format === 'html-flow') {
+    options.html = request.html;
+  } else if (request.format === 'scorm') {
+    options.scorm = { ...request.scorm, coverFile: request.cover ? add(request.cover) : undefined };
+  } else if (request.format === 'epub' || request.format === 'epub-fixed') {
+    options.epub = {
+      coverFile: request.cover ? add(request.cover) : undefined,
+      coverShowsFirstPage: request.coverShowsFirstPage, kindlePanelView: request.kindlePanelView,
+    };
   }
   return { files, originals, prepare, options };
 }
@@ -216,14 +228,20 @@ export async function* publish(
   ]);
   if (cancelled()) throw new DOMException('Aborted', 'AbortError');
   const input = book ? book.files() : chapterFiles(content, config);
+  const htmlVersions = request.format === 'html' || request.format === 'html-flow' ? request.versions : undefined;
   session.openProject([...input, ...files], {
+    htmlVersions,
     fontMatching: 'css', ...(bundled ? { bundledFallbacks: true, fontFallback: 'requested' } : {}),
     ...(chapter && source.content.metadata ? { metadata: source.content.metadata } : {}),
   });
-  const first = session.compose();
-  const summary = scores ? engraveScores(session) ?? first : first;
-  const { parsedBlocks: blocks, passes } = summary.statistics;
-  composed({ pages: summary.pages, pass: passes, blocks, totalBlocks: blocks });
+  const compose = () => {
+    const first = session.compose();
+    const summary = scores ? engraveScores(session) ?? first : first;
+    const { parsedBlocks: blocks, passes } = summary.statistics;
+    composed({ pages: summary.pages, pass: passes, blocks, totalBlocks: blocks });
+    return summary;
+  };
+  const summary = compose();
   const epub = request.format === 'epub' || request.format === 'epub-fixed';
   if (epub && !session.capabilities().epubReport) throw new Error('This engine does not support EPUB covers and reports');
   const read = (first: boolean) => {
@@ -244,9 +262,25 @@ export async function* publish(
       options.epub.coverShowsFirstPage = cover.showsFirstPage;
     }
   }
+  const diagnostics = findings(session.diagnostics(), originals);
+  const initial = htmlVersions && request.document ? read(false) : undefined;
+  if (htmlVersions) {
+    const seen = new Set(diagnostics.map(d => JSON.stringify(d)));
+    for (let i = 1; i < htmlVersions.length; i++) {
+      if (cancelled()) throw new DOMException('Aborted', 'AbortError');
+      if (session.nextHtmlVersion().name !== htmlVersions[i]) throw new Error('Unexpected HTML version');
+      compose();
+      for (const d of findings(session.diagnostics(), originals)) {
+        const key = JSON.stringify(d);
+        if (!seen.has(key)) {
+          seen.add(key);
+          diagnostics.push(d);
+        }
+      }
+    }
+  }
   const bytes = session.export(request.format, { metadata: request.metadata, ...options });
   const exportDiagnostics = findings(session.exportDiagnostics(), originals);
-  const diagnostics = findings(session.diagnostics(), originals);
   const reply: PrintReply = { bytes, pages: summary.pages, diagnostics, exportDiagnostics };
   if (epub) {
     const report = session.epubReport();
@@ -254,6 +288,6 @@ export async function* publish(
     for (const change of report.images.changes) change.fileId = originals.get(change.fileId) ?? change.fileId;
     reply.epubReport = report;
   }
-  if (request.document) reply.document = read(false);
+  if (request.document) reply.document = initial ?? read(false);
   return reply;
 }
