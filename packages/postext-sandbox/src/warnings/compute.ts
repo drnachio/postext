@@ -1,4 +1,4 @@
-import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, preflightDocument, officeMarginIssues, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
+import { type PostextConfig, type PreflightIssue, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, preflightDocument, officeMarginIssues, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
 import type { Warning, ContrastCheck, PreflightCheck, WarningPayload } from './types.js';
 import { isPdfArchiveCheck, type PdfArchiveCheck, type PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import type { EmbeddedPicture } from '../controls/media/svgPictures.js';
@@ -143,6 +143,17 @@ export function collectPreflightWarnings(doc: VDTDocument, config: PostextConfig
   });
   const offset = doc.pageIndexOffset ?? 0;
   const pageNumber = (pageIndex: number) => doc.pages[pageIndex - offset]?.pageNumberValue ?? pageIndex + 1;
+  return printWarnings(issues, pageNumber, config, resources, { print, cmyk }, inputs.masters);
+}
+
+/** Match the presentation of checks read from the print session and
+ *  those computed from separately supplied page trees. */
+export function printWarnings(
+  issues: readonly PreflightIssue[], pageNumber: (index: number) => number,
+  config: PostextConfig, resources: readonly Resource[],
+  { print, cmyk }: Pick<ReturnType<typeof preflightScope>, 'print' | 'cmyk'>,
+  masters: PreflightInputs['masters'],
+): Warning[] {
   // One RGB note per picture, not per page it is on.
   const rgbSeen = new Set<string>();
   const sorted = [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.pageIndex - b.pageIndex);
@@ -168,7 +179,7 @@ export function collectPreflightWarnings(doc: VDTDocument, config: PostextConfig
   let spots: ReadonlyMap<string, ResolvedSpotColor> | undefined;
   for (const r of print.plates.inks.length > 0 ? [] : resources) {
     const id = r.svg?.pdfFileId;
-    const report = id ? inputs.masters.get(id) : undefined;
+    const report = id ? masters.get(id) : undefined;
     if (!report) continue;
     const name = r.caption?.trim() || r.id;
     if (print.preflight.checkFonts && report.nonEmbeddedFonts.length > 0) {

@@ -1,4 +1,5 @@
 import { resolvePageConfig, resolvePdfGenerationConfig, resolvePrintConfig, type PdfColorSpace, type PostextConfig } from 'postext';
+import type { PrintCheckScope } from 'postext/session';
 
 /** Decide before exporting which checks will read composed pages. The
  *  same decision is used when the user opens Checks. An office printer
@@ -10,5 +11,6 @@ export function preflightScope(config: PostextConfig, cutLines = resolvePageConf
   const cmyk = print.standard !== 'none' || colorSpace === 'cmyk';
   const press = cmyk || cutLines;
   const needsPages = print.preflight.enabled && (press || !!print.preflight.minOfficeMargin);
-  return { print, colorSpace, cutLines, cmyk, press, needsPages };
+  const checks: PrintCheckScope | undefined = needsPages ? (cmyk ? 'cmyk' : press ? 'press' : 'office') : undefined;
+  return { print, colorSpace, cutLines, cmyk, press, needsPages, checks };
 }

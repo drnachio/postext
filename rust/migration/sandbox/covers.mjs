@@ -19,6 +19,8 @@ mkdirSync(values.save);
 writeModules();
 const { open, editions } = await import('./books.mjs');
 const { load } = await import('./host.mjs');
+const { comparePageChecks } = await import('./print-checks.mjs');
+const { preflightScope } = await load('postext-sandbox', 'print/preflightScope');
 const { withHyphenationLocale } = await load('postext-sandbox', 'controls/language/hyphenation');
 const { bookVersions, coverBuildInput } = await load('postext-sandbox', 'cover/coverInput');
 const { supplyPictureFonts } = await load('postext-sandbox', 'viewport/pdf/pictureFonts');
@@ -64,13 +66,18 @@ for (const name of names) {
       await supplyPictureFonts(content.resources ?? [], resourceBytes, recorded.faces.map(f => f.family));
       const preview = await handle.build(content, settings);
       const start = performance.now();
-      const result = await handle.printPdf({
-        source: { content }, config: settings, outputProfile, resourceBytes, document: true, pdf,
-      });
+      const { checks } = preflightScope(settings);
+      const job = { source: { content }, config: settings, outputProfile, resourceBytes, document: true, pdf, checks };
+      const result = await handle.printPdf(job);
       const ms = performance.now() - start;
       const { bytes, pages, document, exportDiagnostics } = result;
       const filename = `${name}.${count++}.${kind}`;
-      const row = { version: version.id, name, kind, pages, length: bytes.length, sha256: sha(bytes), ms,
+      const report = checks && comparePageChecks(result, job, checks);
+      if (report?.changes.length) {
+        writeFileSync(join(values.save, filename + '.changes.json'), JSON.stringify(report.changes));
+        throw new Error(`${filename}: ${report.changes.length} preflight differences`);
+      }
+      const row = { issues: report?.issues, version: version.id, name, kind, pages, length: bytes.length, sha256: sha(bytes), ms,
         standard: print.standard, outputProfile: outputProfile ? sha(outputProfile) : null,
         sheet: built.sheet, page: settings.page, codes: [...new Set(exportDiagnostics.map(w => w.code))] };
       writeFileSync(join(values.save, filename + '.pdf'), bytes);

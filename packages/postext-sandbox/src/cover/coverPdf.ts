@@ -4,6 +4,7 @@ import type { VDTDocument } from 'postext';
 import type { BuiltCover } from 'postext/production';
 import type { LayoutWorkerHandle } from 'postext/worker';
 import type { PdfWorkerHandle, RenderProgress } from 'postext-pdf/worker';
+import { preflightScope } from '../print/preflightScope.js';
 import { printSourcePdf } from '../viewport/pdf/nativePdf.js';
 import type { createPdfFontProvider } from '../viewport/pdf/pdfFontProvider.js';
 import { pdfWarnings, pdfWriterSettings } from '../viewport/pdf/pdfWriterOptions.js';
@@ -27,14 +28,17 @@ export async function writeCoverPdf(
   const { onWarning, fontChecks } = pdfWarnings();
   if ('print' in writer) {
     onProgress?.({ phase: 'prepare', pages: 0, totalPages: 1 });
+    const { checks: scope } = preflightScope(config);
     const result = await printSourcePdf({
       print: writer.print, signal: writer.signal, source: { content }, config, resources, files,
-      document: true, onWarning, onComposed: p => onProgress?.({ phase: 'pages', pages: p.pages, totalPages: p.pages }),
+      checks: scope, onWarning, onComposed: p => onProgress?.({ phase: 'pages', pages: p.pages, totalPages: p.pages }),
     });
-    const { bytes, document, pages } = result;
-    if (!document || !pages || document.pages.length !== pages) throw new Error('Missing or inconsistent printed cover pages');
+    const { bytes, checks, pages } = result;
+    if (pages !== 1 || (scope && checks?.pageNumbers.length !== pages)) {
+      throw new Error('Missing or inconsistent printed cover pages');
+    }
     onProgress?.({ phase: 'save', pages, totalPages: pages });
-    return { bytes, findings: pdfCheckData(config, resources, [document], fontChecks).findings };
+    return { bytes, findings: pdfCheckData(config, resources, checks ?? [], fontChecks).findings };
   }
   const { doc, worker, fontProvider } = writer;
   const settings = await pdfWriterSettings(config, resources);

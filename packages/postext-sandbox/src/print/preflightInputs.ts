@@ -6,7 +6,7 @@
  * either arrives.
  */
 
-import { bitmapInfo, embeddedIccProfile, parseIccProfile, printRasterFormat, resolvePrintConfig, svgSpotInks, type OutputTransform, type PrintConfig, type Resource } from 'postext';
+import { bitmapInfo, embeddedIccProfile, parseIccProfile, printRasterFormat, resolvePrintConfig, svgSpotInks, type OutputTransform, type PrintConfig, type ResolvedPrintConfig, type Resource } from 'postext';
 import type { PrintMasterReport } from 'postext-pdf';
 import { getBlob } from '../storage/blobStore.js';
 import { loadPrintProfile, printTransform, profileKey } from './printSetup.js';
@@ -52,6 +52,25 @@ export interface PreflightInputs {
   svgInks: (fileId: string) => readonly string[] | undefined;
 }
 
+/** Read only placed PDF masters when the worker already checked the
+ *  pictures and output profile on the printed revision. */
+export function masterReports(print: ResolvedPrintConfig, resources: readonly Resource[]) {
+  const reports = new Map<string, PrintMasterReport>();
+  if (print.preflight.checkFonts || print.standard !== 'none') {
+    for (const r of resources) {
+      const id = r.svg?.pdfFileId;
+      if (!id) continue;
+      if (!masters.has(id)) {
+        masters.set(id, null);
+        void inspect(id);
+      }
+      const report = masters.get(id);
+      if (report) reports.set(id, report);
+    }
+  }
+  return reports;
+}
+
 /** The inputs for a config and resources as far as they have loaded,
  *  starting the loads of what is missing. */
 export function preflightInputs(raw: PrintConfig | undefined, resources: readonly Resource[]): PreflightInputs {
@@ -67,19 +86,7 @@ export function preflightInputs(raw: PrintConfig | undefined, resources: readonl
       () => undefined,
     );
   }
-  const reports = new Map<string, PrintMasterReport>();
-  if (print.preflight.checkFonts || print.standard !== 'none') {
-    for (const r of resources) {
-      const id = r.svg?.pdfFileId;
-      if (!id) continue;
-      if (!masters.has(id)) {
-        masters.set(id, null);
-        void inspect(id);
-      }
-      const report = masters.get(id);
-      if (report) reports.set(id, report);
-    }
-  }
+  const reports = masterReports(print, resources);
   for (const r of resources) {
     const id = r.bitmap?.fileId;
     if (id && !imageColors.has(id)) {

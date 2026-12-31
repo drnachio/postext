@@ -5,7 +5,7 @@ import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, markdownHasScore } from '../music/index.js';
 import { engraveScores } from '../session/engraving.js';
 import { manuscript } from '../session/manuscript.js';
-import type { Companion, Diagnostic, EpubWeightReport, ExportOptions } from '../session/index.js';
+import type { Companion, Diagnostic, EpubWeightReport, ExportOptions, PrintChecks, PrintCheckScope } from '../session/index.js';
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from '../vdt.js';
 import { resolveDebugConfig } from '../defaults/output/debug.js';
@@ -34,6 +34,8 @@ interface PublicationSource {
 /** A print job may also supply the target press profile. */
 export interface PrintPdfInput extends PublicationSource {
   outputProfile?: Uint8Array;
+  /** Request preflight findings independently of the page tree. */
+  checks?: PrintCheckScope;
   pdf?: Omit<NonNullable<ExportOptions['pdf']>, 'profileFile'>;
 }
 
@@ -110,6 +112,8 @@ interface PublicationResult {
   pages: number;
   diagnostics: Diagnostic[];
   exportDiagnostics: Diagnostic[];
+  /** Findings from the printed pages, if requested for a PDF. */
+  checks?: PrintChecks;
   document?: VDTDocument;
   /** Decode the deferred page tree once, even after the worker closes. */
   readDocument?: () => VDTDocument;
@@ -313,6 +317,14 @@ export async function* publish(
   const bytes = session.export(request.format, { metadata: request.metadata, ...options });
   const exportDiagnostics = findings(session.exportDiagnostics(), originals);
   const reply: PrintReply = { bytes, pages: summary.pages, diagnostics, exportDiagnostics };
+  if (request.format === 'pdf' && request.checks) {
+    const profile = request.checks === 'cmyk' ? options.pdf?.profileFile : undefined;
+    const checks = session.printChecks(request.checks, profile);
+    for (const issue of checks.issues) {
+      if ('fileId' in issue) issue.fileId = originals.get(issue.fileId) ?? issue.fileId;
+    }
+    reply.checks = checks;
+  }
   if (request.format === 'idml') {
     reply.companions = session.companions().map((entry, index) => {
       const bytes = session.companion(index);

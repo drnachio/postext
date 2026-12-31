@@ -31,7 +31,12 @@ export async function checkPrinting(api, content, doc, lines) {
   const western = { markdown: '# Afterword\n\nSee the map.', continuation: {
     pageIndexOffset: 6, pageNumbering: { format: 'lower-roman', startAt: 7 },
   } };
-  const continued = await api.printPdf({ source: { content: western }, document: true });
+  const continued = await api.printPdf({ source: { content: western }, document: true, checks: 'office',
+    config: { page: { margins: { top: { value: 2, unit: 'mm' } } },
+      print: { preflight: { minOfficeMargin: { value: 45, unit: 'mm' } } } } });
+  assert.equal(continued.checks.pageIndexOffset, 6);
+  assert.deepEqual(continued.checks.pageNumbers, continued.document.pages.map(p => p.pageNumberValue));
+  assert.ok(continued.checks.issues.some(i => i.kind === 'officeMargin' && i.pageIndex === 6), JSON.stringify(continued.checks));
   assert.equal(continued.document.pages[0].pageLabel, 'vii');
   const id = 'book:file/../1';
   const picture = { id: 'map', typeId: 'figure', kind: 'svg', altText: 'A green field',
@@ -41,6 +46,29 @@ export async function checkPrinting(api, content, doc, lines) {
       { id: 'two', title: 'The river', markdown: '# The river\n\nOur route.' }],
     resources: [picture],
   };
+  // A deliberately wrong declaration for a one-pixel image. The report
+  // must use the original opaque ID even when no page tree is requested.
+  const pixel = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==', 'base64'));
+  const bitmap = { id: 'map', typeId: 'figure', kind: 'bitmap', altText: 'A dot', createdAt: 0, updatedAt: 0,
+    bitmap: { fileId: id, format: 'png', width: 600, height: 400 }, placement: { position: 'here' } };
+  const checked = await api.printPdf({ source: { chapters: [{ id: 'one', markdown: '::resource{id="map"}' }], resources: [bitmap] },
+    resourceBytes: new Map([[id, pixel]]), checks: 'press' });
+  assert.ok(!checked.document && !checked.readDocument);
+  const mismatch = checked.checks.issues.find(i => i.kind === 'declaredPixelsMismatch');
+  assert.equal(mismatch?.fileId, id, JSON.stringify(checked.checks));
+  assert.equal(mismatch.resourceId, 'map');
+  assert.deepEqual(mismatch.actual, { width: 1, height: 1 });
+
+  const logo = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">'
+    + '<rect width="20" height="20" fill="#abc" data-spot="Vendor &amp; proof"/></svg>');
+  const drawing = await api.printPdf({ source: { content: { markdown: '::resource{id="map"}', resources: [picture] } },
+    resourceBytes: new Map([[id, logo]]), checks: 'cmyk' });
+  assert.deepEqual(drawing.checks.issues.find(i => i.kind === 'spotInks')?.inks, ['Vendor & proof']);
+  const undefinedInk = drawing.checks.issues.find(i => i.kind === 'spotInkUndefined');
+  assert.equal(undefinedInk?.fileId, id);
+  assert.equal(undefinedInk.resourceId, 'map');
+  assert.equal(drawing.document, undefined);
+
   const deferred = await api.printPdf({ ...request, document: 'deferred' });
   assert.equal(deferred.document, undefined);
   const missing = await api.printPdf({ source });

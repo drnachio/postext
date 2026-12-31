@@ -15,7 +15,7 @@ beforeEach(() => check.mockClear());
 
 function sheet() {
   const built = {
-    config: {},
+    config: { page: { cutLines: { enabled: true } } },
     content: { markdown: '# Jacket', resources: [
       { id: 'picture', kind: 'bitmap', bitmap: { fileId: 'screen', printFileId: 'print' } },
       { id: 'barcode', kind: 'svg', svg: { fileId: 'code' } },
@@ -23,32 +23,46 @@ function sheet() {
     files: { code: new TextEncoder().encode('<svg/>') },
   } as unknown as BuiltCover;
   const document = { pages: [{ width: 720 }] } as VDTDocument;
+  const checks = { pageNumbers: [1], pageIndexOffset: 0, issues: [] };
   const bytes = Uint8Array.of(37, 80, 68, 70);
   const print = vi.fn(async (_input: PrintPdfInput, options?: PublicationOptions): Promise<PrintedPdf> => {
     options?.onComposed?.({ pages: 1, pass: 1, blocks: 1, totalBlocks: 1 });
-    return { bytes, document, pages: 1, diagnostics: [], exportDiagnostics: [
+    return { bytes, checks, pages: 1, diagnostics: [], exportDiagnostics: [
       { code: 'missingGlyph', severity: 'warning', source: null, page: null, message: 'Letter', details: {
         family: 'Book', weight: 400, style: 'normal', characters: ['α'],
       } },
     ] };
   });
-  return { built, document, bytes, print };
+  return { built, document, checks, bytes, print };
 }
 
 it('prints the cover source with generated artwork, originals and previews, then checks the printed revision', async () => {
-  const { built, document, bytes, print } = sheet();
+  const { built, checks, bytes, print } = sheet();
   const phases: string[] = [];
   const result = await writeCoverPdf(built, { print }, step => phases.push(step.phase));
   expect(result.bytes).toBe(bytes);
   expect(phases).toEqual(['prepare', 'pages', 'save']);
   const [job] = print.mock.calls[0]!;
   expect(job.source).toEqual({ content: built.content });
-  expect(job.document).toBe(true);
+  expect(job.document).toBeUndefined();
+  expect(job.checks).toBe('press');
   expect(job.resourceBytes?.get('code')).toEqual(built.files.code);
   expect(job.resourceBytes?.get('screen')).toEqual(Uint8Array.of(9));
   expect(job.resourceBytes?.get('print')).toEqual(Uint8Array.of(8));
-  expect(check).toHaveBeenCalledWith(built.config, built.content.resources, [document],
+  expect(check).toHaveBeenCalledWith(built.config, built.content.resources, checks,
     [expect.objectContaining({ kind: 'missingGlyph', family: 'Book', characters: ['α'] })]);
+});
+
+it('requires a single sheet even when the cover needs no print checks', async () => {
+  const { built, print, bytes } = sheet();
+  const plain = { ...built, config: {} };
+  const output = { bytes, pages: 1, diagnostics: [], exportDiagnostics: [] };
+  print.mockResolvedValueOnce(output);
+  expect((await writeCoverPdf(plain, { print })).bytes).toBe(bytes);
+  expect(print.mock.calls[0]![0].checks).toBeUndefined();
+  expect(check).toHaveBeenCalledWith(plain.config, built.content.resources, [], []);
+  print.mockResolvedValueOnce({ ...output, pages: 2 });
+  await expect(writeCoverPdf(plain, { print })).rejects.toThrow('printed cover pages');
 });
 
 it('does not deliver an obsolete sheet or check an unrelated preview', async () => {

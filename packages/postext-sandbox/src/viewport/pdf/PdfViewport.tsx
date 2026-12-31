@@ -6,7 +6,6 @@ import {
   type LayoutContinuation,
   type PostextConfig,
   type Resource,
-  type VDTDocument,
 } from 'postext';
 import { createPdfWorker, type PdfWarning, type PdfWorkerHandle, type PrintPdfReport, type RenderProgress } from 'postext-pdf/worker';
 import { useBookPages, useBookPlan, useChapterPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useLayoutSource } from '../../context/SandboxContext.js';
@@ -30,7 +29,7 @@ import { useViewerControls } from '../viewerControls.js';
 import { announce } from '../../ui/announcer.js';
 import { isCancellation } from './cancellation.js';
 import { PdfCheckDialog } from './PdfCheckDialog.js';
-import { pdfCheckData, usePdfCheck } from './usePdfCheck.js';
+import { pdfCheckData, usePdfCheck, type PdfCheckPages } from './usePdfCheck.js';
 import { printCheckReport } from './printCheckReport.js';
 import { ConformanceReport } from './ConformanceReport.js';
 import { conformanceStatus } from './conformanceData.js';
@@ -81,7 +80,7 @@ export function PdfViewport() {
   // the file is read on the worker when the check opens, once per file.
   const [checkOpen, setCheckOpen] = useState(false);
   const [report, setReport] = useState<{ bytes: Uint8Array; report: PrintPdfReport | undefined } | null>(null);
-  const renderedDocsRef = useRef<() => VDTDocument[]>(() => []);
+  const renderedPagesRef = useRef<() => PdfCheckPages>(() => []);
   const renderedFontChecksRef = useRef<PdfFontCheck[]>([]);
   // Pages of the PDF on screen, for the status the tools read.
   const pageCountRef = useRef<number | null>(null);
@@ -197,7 +196,7 @@ export function PdfViewport() {
       const { onWarning: keepWarning, fontChecks } = pdfWarnings();
       const writerWarnings: PdfWarning[] = [];
       let renderSpan: ReturnType<typeof perfSpan> | undefined;
-      const { bytes, pages: pageCount, docs } = await previewPdf({
+      const { bytes, pages: pageCount, docs, checks } = await previewPdf({
         plan: snapshotPlan, chapters: snapshotChapters, chapter: snapshotChapter, resources: snapshotResources,
         config: snapshotConfig, authored: snapshotStateConfig, worker: layoutWorker, pdfWorker, current,
         onProgress: setProgress,
@@ -234,7 +233,7 @@ export function PdfViewport() {
       recordConformance(bytes, snapshotConfig, writerWarnings, pdfFileName(snapshotSource));
       total.end({ pages: pageCount, kb: Math.round(bytes.byteLength / 1024) });
       bytesRef.current = bytes;
-      renderedDocsRef.current = docs;
+      renderedPagesRef.current = checks ? () => checks : docs;
       renderedFontChecksRef.current = fontChecks;
       pageCountRef.current = pageCount;
       const copy = bytes.slice();
@@ -413,7 +412,7 @@ export function PdfViewport() {
     checkOpen,
     renderedConfigRef.current ?? effectiveConfig,
     renderedResourcesRef.current ?? resources,
-    renderedDocsRef.current,
+    renderedPagesRef.current,
     renderedFontChecksRef.current,
   );
 
@@ -463,7 +462,7 @@ export function PdfViewport() {
       const bytes = bytesRef.current;
       if (!bytesUrl || !bytes) throw new Error('There is no PDF on screen.');
       const read = report?.bytes === bytes ? report.report : await pdfWorker().inspect(bytes).catch(() => undefined);
-      const data = pdfCheckData(renderedConfigRef.current ?? effectiveConfig, renderedResourcesRef.current ?? resources, renderedDocsRef.current(), renderedFontChecksRef.current);
+      const data = pdfCheckData(renderedConfigRef.current ?? effectiveConfig, renderedResourcesRef.current ?? resources, renderedPagesRef.current(), renderedFontChecksRef.current);
       return printCheckReport(read, data, { stale: dirty, chapterOnly: scope === 'chapter' }, labels);
     },
   });

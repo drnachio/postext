@@ -1,6 +1,7 @@
 // Compare a complete print project with the chapters the Sandbox asks for.
 //   node print.mjs [--live] [--installed DIR] [--save DIR] [--inspect DIR] [EDITION ...]
-//   node --expose-gc print.mjs --measure (eager|deferred|file) [--fogra39] EDITION
+//   node print.mjs --checks (office|press|cmyk) --strict [EDITION ...]
+//   node --expose-gc print.mjs --measure (eager|deferred|file|checks) [--fogra39] EDITION
 // Use one process per measurement so the high-water mark includes no
 // previous book. Time from submitted source to usable PDF. Do not warm
 // layout or materialize the deferred tree before reading the result.
@@ -18,7 +19,7 @@ import { root, work, writeModules } from './modules.mjs';
 import { recordedFace, verifyRecording } from './replay.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  fogra39: { type: 'boolean' }, live: { type: 'boolean' }, measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
+  checks: { type: 'string' }, fogra39: { type: 'boolean' }, live: { type: 'boolean' }, measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
 } });
 writeModules();
 const { open, editions } = await import('./books.mjs');
@@ -26,8 +27,13 @@ const { load } = await import('./host.mjs');
 const { supplyPictureFonts } = await load('postext-sandbox', 'viewport/pdf/pictureFonts');
 const names = select(editions(), positionals);
 const mode = values.measure;
+if (values.checks) {
+  assert.ok(['office', 'press', 'cmyk'].includes(values.checks));
+  assert.ok(!values.live && !values.fogra39 && !mode, 'compare print checks separately');
+}
+const fogra = values.fogra39 || values.checks === 'cmyk';
 if (mode !== undefined) {
-  assert.ok(['eager', 'deferred', 'file'].includes(mode), 'use --measure eager, deferred or file');
+  assert.ok(['eager', 'deferred', 'file', 'checks'].includes(mode), 'use --measure eager, deferred, checks or file');
   assert.equal(names.length, 1, 'measure one edition per process');
   assert.ok(!values.live && !values.inspect && !values.strict, 'measure separately from book comparisons');
 }
@@ -76,10 +82,13 @@ for (const name of names) {
     const parts = recorded.builds.filter(b => b.rounds.includes('pdf') && b.chapter !== null).sort((a,b) => a.chapter-b.chapter);
     assert.deepEqual(parts.map(b => b.chapter), recorded.chapters.map((_, i) => i), 'expected a print build of every chapter');
     const original = recorded.configs[parts[0].config];
-    const config = values.fogra39
+    const config = values.checks === 'office' ? { ...original, print: { ...original.print,
+      standard: 'none', preflight: { enabled: true, minOfficeMargin: { value: 20, unit: 'mm' } },
+    } } : values.checks === 'press' ? { ...original, page: { ...original.page, cutLines: { enabled: true } },
+      print: { ...original.print, standard: 'none' } } : fogra
       ? { ...original, print: { ...original.print, standard: 'pdfx4', outputProfile: 'fogra39' } }
       : original;
-    const outputProfile = values.fogra39
+    const outputProfile = fogra
       ? new Uint8Array(readFileSync(join(root, 'apps/web/public/icc/fogra39.icc')))
       : undefined;
     const resources = recorded.resources[parts[0].resources];
@@ -90,19 +99,37 @@ for (const name of names) {
       id: recorded.chapters[chapter].id, title: recorded.chapters[chapter].title, markdown: content.markdown,
     }));
     const source = { chapters, resources, start: parts[0].content.continuation };
+    if (values.checks) {
+      const { compareChecks } = await import('./print-checks.mjs');
+      const { changes, ...summary } = await compareChecks(handle, { source, config, resourceBytes, outputProfile }, values.checks);
+      totals.books++;
+      totals.pages += summary.pages;
+      if (changes.length) {
+        totals.changed.push(name);
+        if (values.inspect) {
+          mkdirSync(values.inspect, { recursive: true });
+          writeFileSync(join(values.inspect, name + '.json'), JSON.stringify(changes));
+        }
+      }
+      console.log(JSON.stringify({ name, ...summary, changed: changes.length }));
+      continue;
+    }
     if (mode) {
       globalThis.gc?.();
       const initialKiB = process.memoryUsage.rss() / 1024;
       const start = performance.now();
       const result = await handle.printPdf({
+        checks: mode === 'checks' ? fogra ? 'cmyk' : 'press' : undefined,
         source, config, resourceBytes, outputProfile, document: mode === 'deferred' ? mode : mode === 'eager',
       });
       const ms = performance.now() - start;
       const finalKiB = process.memoryUsage.rss() / 1024;
+      assert.equal(!!result.checks, mode === 'checks');
       assert.equal(!!result.document, mode === 'eager');
       assert.equal(!!result.readDocument, mode === 'deferred');
       assert.equal(Buffer.from(result.bytes.subarray(0, 5)).toString(), '%PDF-');
       console.log(JSON.stringify({ name, mode, pages: result.pages, bytes: result.bytes.length, ms,
+        ...(result.checks ? { issues: result.checks.issues.length, reportBytes: Buffer.byteLength(JSON.stringify(result.checks)) } : {}),
         initialKiB, finalKiB, peakKiB: process.resourceUsage().maxRSS,
         sha256: createHash('sha256').update(result.bytes).digest('hex') }));
       if (values.save) {

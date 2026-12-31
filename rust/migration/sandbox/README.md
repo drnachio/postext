@@ -163,8 +163,8 @@ fonts. For the Spanish guide it read 114 pages, 210 × 280 mm and 22 embedded
 fonts. All nine level signs and the Chinese grid were visible. Changing
 from Folio to PDF retained page 63. Both chapter downloads matched the
 preview bytes. The browser test used the first implementation with a
-deferred tree. Subsequent builds skip that transfer for books without a
-geometry check. A chapter still updates the editor's page index.
+deferred tree. The worker now returns findings directly for whole books.
+A chapter still updates the editor's page index.
 
 In a second browser run, PDF/X-4 for *Señales* produced 112,408,739 bytes,
 20 placements of 18 distinct CMYK images and a 122,152-byte output profile identical to the supplied
@@ -202,11 +202,66 @@ and restores them in the returned tree and diagnostics. See decisions
 The TypeScript PDF writer still handles an arbitrary supplied page tree.
 The file inspector and Checks panel still use TypeScript.
 
+## Checking the printed revision
+
+With `capabilities().printChecks`, a composed session supports
+`printChecks(scope, profileFile?)`. The worker's `printPdf` accepts
+`checks` independently of `document`. Choose `office` for the desktop
+printer's margins, `press` for a print job with crop marks or `cmyk`
+for a job with colour separations. Reports contain `issues`, the
+zero-based `pageIndexOffset` and `pageNumbers` in page order. Subtract
+the offset from the issue's `pageIndex` to index this array. File keys
+are the original IDs in `resourceBytes`.
+
+The SDK's `preflight_with` returns physical bounds and source ranges.
+For the panel `tree_preflight` applies the same checks to one page of
+interchange geometry at a time in Rust. This preserves the panel's
+visible excerpts, office margins, numbering and UTF-16 selections.
+The UI merges these with placed PDF master reports and the writer's
+font diagnostics. It can still inspect an independently supplied tree.
+
+```sh
+for scope in office press cmyk; do
+  node rust/migration/sandbox/print.mjs --installed "$PKG" --checks "$scope" --strict || exit
+done
+for mode in deferred checks checks deferred deferred checks; do
+  node --expose-gc --max-old-space-size=8000 rust/migration/sandbox/print.mjs \
+    --installed "$PKG" --measure "$mode" --fogra39 alf-layla.ar || exit
+done
+```
+
+On 31 December 2026 each comparison used the same worker job to obtain
+both its report and the page tree for the TypeScript checks. The test
+compared order, keys, sources and measurements to five decimal places
+with the same picture files and profile. Each scope covered 67 editions
+and 10,380 pages. All 14,655 office findings (20 mm), 15,580 press
+findings (crop marks) and 16,513 CMYK findings (PDF/X-4 and FOGRA39)
+agreed. A separate comparison covered 119 sheets in 43 editions with
+their own settings (287 findings) and again with FOGRA39 (440). All
+238 PDF files were byte-identical to those before the check moved
+into the worker. A crossing fold must be
+measured from the trim, even when the press sheet includes crop marks.
+
+On an M4 Mac with 32 GiB and Node 24.22.1, the medians of the three runs
+per mode above were 14,398 ms and 1,880 MiB peak process RSS for the
+deferred tree, 12,945 ms and 1,866 MiB for the report. The deferred
+measurement stops before expanding the tree or running checks on it.
+The report included 49 findings and 2,700 page numbers (23,589 bytes
+as JSON). All six PDF files had 173,717,800 bytes and SHA-256
+`e56a4b79358337a9948de2e7a1f0e041c890cd1f0f01f1ebf00dc29d2441d940`.
+
+In a production browser build the PDF check of a PDF/X-4 copy of
+*Señales* showed 154 small text warnings, 18 distinct RGB pictures and
+a 268 ppi cover photograph. The 93,817,558-byte download matched the
+installed package. Checking the index alone showed its 8.5 pt warning
+on printed page 3. This exercises the chapter offset and the report
+links. It does not certify the file.
+
 ## Cover sheets in the layout worker
 
 The panel and WebMCP use the same Rust publication job, including
 the sheet's generated artwork, the book's print files and output ICC
-profile. The tree from that job supplies the preflight checks. WebMCP
+profile. The Rust session checks the printed sheet before closing. WebMCP
 can print a sheet without building a preview. The current Sandbox still
 prepares the sheet design in TypeScript. Front cover JPEGs, proofs with
 guides and the other image downloads use Canvas.
@@ -937,4 +992,4 @@ packaged engine, separate from the two-engine comparisons above.
 - The installed package exposed a missing `childIds` relation when selecting
   blocks. With [the fix](../DECISIONS.md#486-resolve-the-child-ids-of-a-frame-after-assigning-the-final-block-ids),
   the Sandbox page-selection and continuation suites passed all 30 cases,
-  including the facing copy. Remaining failures in other suites block release.
+  including the facing copy. A later full Sandbox run passed all 3,601 tests.

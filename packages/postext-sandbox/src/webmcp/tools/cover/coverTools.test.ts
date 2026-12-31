@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { VDTDocument } from 'postext';
 import { chapter, harness } from '../testHarness.js';
 import { exportCoverProfiles, importCoverProfiles } from './coverTools.js';
 
@@ -176,14 +175,15 @@ describe('the cover tools', () => {
     const bytes = new TextEncoder().encode('%PDF-1.7\\nCover of The Book\\n%%EOF');
     const print = vi.fn(async () => ({
       bytes, pages: 1, diagnostics: [], exportDiagnostics: [],
-      document: { pages: [{}], config: { page: { cutLines: { enabled: false } } } } as VDTDocument,
+      checks: { pageNumbers: [1], pageIndexOffset: 0, issues: [] },
     }));
     host.layout.printPdf = print;
     const out = await call('sandbox_export', { format: 'cover', cover: { output: 'pdf' }, deliver: 'data' });
     expect(out).toMatchObject({ version: 'pb', sheet: 'cover', file: 'pb-cover.pdf', mimeType: 'application/pdf' });
     expect(atob(out.base64)).toContain('Cover of The Book');
     expect(print).toHaveBeenCalledWith(
-      expect.objectContaining({ source: { content: expect.objectContaining({ markdown: expect.stringContaining('The Book') }) } }),
+      expect.objectContaining({ checks: 'press', document: undefined,
+        source: { content: expect.objectContaining({ markdown: expect.stringContaining('The Book') }) } }),
       expect.anything(),
     );
     expect(preview).not.toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import type { PostextConfig, Resource, VDTDocument } from 'postext';
+import type { PrintChecks } from 'postext/session';
 import type { PdfWarning, PdfWorkerHandle, RenderProgress } from 'postext-pdf/worker';
 import { planContent } from '../../book/jumps.js';
 import { layoutCacheKey } from '../../book/layoutKeys.js';
@@ -32,18 +33,18 @@ interface PreviewJob {
 
 /** One revision supplies both the downloadable file and the pages that
  *  feed preflight. A superseded job never updates the viewer. */
-export async function previewPdf(job: PreviewJob): Promise<{ bytes: Uint8Array; pages: number; docs: () => VDTDocument[] }> {
+export async function previewPdf(job: PreviewJob): Promise<{ bytes: Uint8Array; pages: number; docs: () => VDTDocument[]; checks?: PrintChecks }> {
   const { plan, chapters, chapter, resources, authored, config, worker, onWarning, onProgress } = job;
   const content = chapter && {
     markdown: chapter.book.markdown, metadata: chapter.book.metadata,
     resources, continuation: chapter.continuation, ...planContent(chapter.plan),
   };
   if (worker.printPdf) {
-    // A chapter also updates the page index in the editor. A whole book
-    // needs a page tree only if a configured check reads its geometry.
-    const tree = chapter ? true : preflightScope(config).needsPages ? 'deferred' : false;
-    const { bytes, pages, document, readDocument } = await publishPdf({
-      print: worker.printPdf, chapters, resources, config, authored, document: tree,
+    // A chapter still updates the editor's page index. For a whole
+    // book the panel needs the findings and printed numbers only.
+    const { checks: scope } = preflightScope(config);
+    const { bytes, pages, document, checks } = await publishPdf({
+      print: worker.printPdf, chapters, resources, config, authored, document: !!chapter, checks: scope,
       ...(chapter && content ? { chapter: { id: chapter.chapterId, content } } : { start: plan.chapters[0]?.continuation }),
       onWarning, onComposed: p => {
         if (!job.current()) return;
@@ -51,9 +52,9 @@ export async function previewPdf(job: PreviewJob): Promise<{ bytes: Uint8Array; 
         job.onComposed(p.pages, 1);
       },
     });
-    if (!tree) return { bytes, pages, docs: () => [] };
-    if (!document && !readDocument) throw new Error('The PDF worker did not return the printed pages');
-    return { bytes, pages, docs: () => [document ?? readDocument!()] };
+    if (scope && !checks) throw new Error('The PDF worker did not return the print checks');
+    if (chapter && !document) throw new Error('The PDF worker did not return the printed chapter');
+    return { bytes, pages, checks, docs: () => document ? [document] : [] };
   }
 
   // The reference build in a checkout supplies the original layout API.

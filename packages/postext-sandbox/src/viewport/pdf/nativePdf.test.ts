@@ -88,17 +88,42 @@ function setup() {
   return { job, document, bytes, printPdf };
 }
 
-it('preflights the same revision the native writer printed without a second composition', async () => {
-  const { job, document, bytes, printPdf } = setup();
-  const result = await previewPdf({ ...job, config: { page: { cutLines: { enabled: true } } } });
-  expect(result.docs()[0]).toBe(document);
+it('uses the print report without a second composition or a transfer of the book', async () => {
+  const { job, bytes, printPdf } = setup();
+  const checks: NonNullable<PrintedPdf['checks']> = {
+    pageNumbers: [12, 13], pageIndexOffset: 3,
+    issues: [
+      { kind: 'rgbImage', fileId: 'original', converted: true, severity: 'info', pageIndex: 3 },
+      { kind: 'rgbImage', fileId: 'original', converted: true, severity: 'info', pageIndex: 4 },
+      { kind: 'lowImageResolution', fileId: 'photo', ppi: 72, minimum: 300, severity: 'critical',
+        pageIndex: 4, sourceStart: 51, sourceEnd: 58, rect: { x: 1, y: 1, width: 40, height: 60 } },
+    ],
+  };
+  printPdf.mockResolvedValueOnce({ bytes, checks, pages: 2, exportDiagnostics: [], diagnostics: [] });
+  const config = { page: { cutLines: { enabled: true } } };
+  const result = await previewPdf({ ...job, config });
+  expect(result.docs()).toEqual([]);
   expect(result.bytes).toBe(bytes);
+  expect(result.checks).toBe(checks);
+  expect(pdfCheckData(config, [], result.checks!, []).findings).toEqual([
+    { id: 'preflight-lowImageResolution-4-0', sourceStart: 51, sourceEnd: 58,
+      payload: { kind: 'preflight', page: 13, check: { kind: 'lowImageResolution', fileId: 'photo', ppi: 72, minimum: 300, severity: 'critical' } } },
+    { id: 'preflight-rgbImage-3-1',
+      payload: { kind: 'preflight', page: 12, check: { kind: 'rgbImage', fileId: 'original', converted: true, severity: 'info' } } },
+  ]);
   expect(job.worker.build).not.toHaveBeenCalled();
   expect(job.pdfWorker).not.toHaveBeenCalled();
   expect(printPdf.mock.calls[0]![0]).toMatchObject({
     source: { start: { pageIndexOffset: 3 }, chapters: [{ id: '0' }, { id: '1' }] },
-    document: 'deferred', pdf: { archiveSources: { markdown: [{ text: '# One' }, { text: '# Two' }] } },
+    document: false, checks: 'press', pdf: { archiveSources: { markdown: [{ text: '# One' }, { text: '# Two' }] } },
   });
+});
+
+it('requires the requested report even on an office printer', async () => {
+  const { job, printPdf } = setup();
+  const config: PostextConfig = { print: { preflight: { minOfficeMargin: { value: 5, unit: 'mm' } } } };
+  await expect(previewPdf({ ...job, config })).rejects.toThrow('did not return the print checks');
+  expect(printPdf.mock.calls[0]![0]).toMatchObject({ document: false, checks: 'office' });
 });
 
 it('skips the page transfer for an ordinary PDF and keeps font checks available', async () => {
@@ -142,7 +167,7 @@ it('prints a continued chapter with its outline, numbering and only its own atta
   } as unknown as LayoutSource;
   await previewPdf({ ...job, chapter });
   expect(printPdf.mock.calls[0]![0]).toMatchObject({
-    source: { content: { markdown: '# Two', outline: chapter.plan.outline, laterPageIds: ['end'], continuation: chapter.continuation } },
+    document: true, source: { content: { markdown: '# Two', outline: chapter.plan.outline, laterPageIds: ['end'], continuation: chapter.continuation } },
     metadata: { title: 'Book' }, pdf: { archiveSources: { markdown: [{ text: '# Two' }] } },
   });
   printPdf.mockRejectedValueOnce(new Error('Failed to publish'));

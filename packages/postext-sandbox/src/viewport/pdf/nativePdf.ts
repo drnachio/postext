@@ -53,6 +53,7 @@ export interface NativePdfJob {
   authored: PostextConfig;
   resources: Resource[];
   document?: PrintPdfInput['document'];
+  checks?: PrintPdfInput['checks'];
   profileBaseUrl?: string;
   signal?: AbortSignal;
   onComposed?: (progress: BuildProgress) => void;
@@ -72,7 +73,7 @@ export async function publishPdf(job: NativePdfJob): Promise<PrintedPdf> {
 }
 
 interface SourcePdfJob extends Pick<NativePdfJob,
-  'print' | 'config' | 'resources' | 'document' | 'profileBaseUrl' | 'signal' | 'onComposed' | 'onWarning'> {
+  'print' | 'config' | 'resources' | 'document' | 'checks' | 'profileBaseUrl' | 'signal' | 'onComposed' | 'onWarning'> {
   source: PrintPdfInput['source'];
   title?: string;
   archiveSources?: NonNullable<PrintPdfInput['pdf']>['archiveSources'];
@@ -92,7 +93,7 @@ export async function printSourcePdf(job: SourcePdfJob): Promise<PrintedPdf> {
   await supplyPictureFonts(resources, resourceBytes, configFontUses(config, texts).keys());
   signal?.throwIfAborted();
   const result = await job.print({
-    source, config, resourceBytes, outputProfile, document: job.document,
+    source, config, resourceBytes, outputProfile, document: job.document, checks: job.checks,
     ...(title ? { metadata: { title } } : {}),
     pdf: { pageNegative, outlines, accessible, colorSpace, ...(archiveSources ? { archiveSources } : {}) },
   }, { onComposed: job.onComposed, signal: job.signal });
