@@ -156,7 +156,7 @@ export function contentOutline(
   content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing' | 'metadata'>>,
   config?: PostextConfig,
   before?: LayoutContinuation,
-): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean; hasLists: boolean } {
+): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean; hasLists: boolean; hasSolutions?: true } {
   if (config) config = chapterConfigOf(numberingConfigOf(config, content.markdown, content.metadata, before), content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
@@ -165,6 +165,7 @@ export function contentOutline(
   // lists of figures and tables: its pipe tables and pictures too (#1950).
   const given = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType, figurePlacementOf(resolved));
   const resources = outlineResourcesOf(config, given, before);
+  const solutions = hasBookSolutions(blocks);
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),
     // and a reference to an exercise prints its name ("Exercise 3").
@@ -173,7 +174,10 @@ export function contentOutline(
     // A list of figures or tables (`:::toc{of="…"}`, #1949) reads the
     // resources' entries.
     hasLists: hasResourceList(blocks),
-    hasIndex: hasIndexDirective(blocks) || hasBookSolutions(blocks),
+    // Keep the existing hasIndex signal for callers requesting a book
+    // outline. A filtered index alone would omit the answers.
+    hasIndex: hasIndexDirective(blocks) || solutions,
+    ...(solutions ? { hasSolutions: true as const } : {}),
     // A reference naming no resource may name an anchor of the book (#262).
     hasRefs: hasAnchorRefs(blocks, new Set(given.map((r) => r.id))),
   };

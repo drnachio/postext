@@ -37,6 +37,8 @@ interface CountersEntry {
   hasToc: boolean;
   /** Whether the chapter prints the index (`:::index`). */
   hasIndex: boolean;
+  /** Book-wide solutions also read the exercise records (#2813). */
+  hasSolutions: boolean;
   /** The chapter prints a list of figures or tables (`:::toc{of}`,
    *  #1949): it reads the resources' entries of the book outline. */
   hasLists: boolean;
@@ -176,7 +178,7 @@ export function createBookPlanner(): BookPlanner {
       return hit;
     }
     const after = continuationAfter({ markdown: chapter.markdown, resources }, config, before);
-    const { outline, hasToc, hasIndex, hasRefs, hasLists } = contentOutline({ markdown: chapter.markdown, resources }, config, before);
+    const { outline, hasToc, hasIndex, hasRefs, hasLists, hasSolutions = false } = contentOutline({ markdown: chapter.markdown, resources }, config, before);
     const entry: CountersEntry = {
       markdown: chapter.markdown,
       config,
@@ -188,6 +190,7 @@ export function createBookPlanner(): BookPlanner {
       outline,
       hasToc,
       hasIndex,
+      hasSolutions,
       hasRefs,
       hasLists,
     };
@@ -387,12 +390,15 @@ export function createBookPlanner(): BookPlanner {
       if (entries.some((e) => e.hasRefs)) printedKeys.refs = outlineKey(outlines.refs);
       /** The outline a chapter is laid out with, and its key. */
       const chapterOutline = (entry: CountersEntry, carriesRefs: boolean): { outline?: OutlineEntry[]; key: string } => {
-        if (entry.hasLists) {
+        if (entry.hasLists || entry.hasSolutions) {
           const refs = entry.hasRefs || carriesRefs;
-          const outline = bookOutline.filter((e) => e.kind === 'resource'
+          const outline = bookOutline.filter((e) => (entry.hasLists && e.kind === 'resource')
+            || (entry.hasSolutions && e.kind === 'exercise')
             || (refs && e.anchorId !== undefined)
             || (entry.hasToc && (e.kind === 'heading' || e.kind === 'part'))
             || (entry.hasIndex && e.kind === 'indexMark'));
+          // The answer text may change without moving any page.
+          if (entry.hasSolutions) return { outline, key: outlineKey(outline) };
           const key = [printedKeys.lists, entry.hasToc ? printedKeys.toc : '', entry.hasIndex ? printedKeys.index : '', refs ? printedKeys.refs : ''].join('\n\n');
           return { outline, key };
         }
