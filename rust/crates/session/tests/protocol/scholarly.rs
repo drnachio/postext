@@ -78,3 +78,46 @@ fn scholarly_figures_are_requested_by_index_and_do_not_leak_into_the_next_export
     assert_eq!(call(h, json!({"op":"export","format":"bits"}), &[]).status, BINARY);
     assert_ne!(call(h, asset, &[]).bytes, picture);
 }
+
+#[test]
+fn markdown_figures_share_one_host_file_but_keep_their_own_ids_and_words() {
+    let h = &mut Host::default();
+    let manifest = json!({"version":2,"name":"Proofs","id":"proofs","configVersion":postext_engine::CONFIG_VERSION,
+        "chapters":[{"file":"p.md","title":"Proofs"}],
+        "resources":[{"id":"chart","typeId":"figure","kind":"svg","svg":{"fileId":"host-file"},
+        "altText":"Catalogue","alt":"Catalogue","decorative":true}]});
+    let source = b"# Proofs\n\n![Left strip](chart.svg)\n\n![Right strip](./chart.svg)\n";
+    let picture = br#"<svg xmlns="http://www.w3.org/2000/svg"><title>Sample</title></svg>"#;
+    json(h, json!({"op":"file","name":"preset.json"}), manifest.to_string().as_bytes());
+    json(h, json!({"op":"file","name":"p.md"}), source);
+    json(h, json!({"op":"file","name":"host-file"}), picture);
+    json(h, json!({"op":"open","kind":"project"}), &[]);
+    for format in ["jats", "bits"] {
+        let list = json!({"op":"scholarlyFigures"});
+        let request = json!({"op":"scholarlyRecord","format":format,"hostFigures":true});
+        assert_eq!(json(h, list.clone(), &[]), json!(["chart"]));
+        // A missing host file must still be reported, even with a local copy.
+        let missing = json(h, request.clone(), &[]);
+        assert!(missing["warnings"].to_string().contains("figureMissing"));
+        assert_eq!(missing["assetIds"], json!([]));
+        json(h, list, &[]);
+        json(h, json!({"op":"scholarlyFigure","index":0,"format":"svg"}), picture);
+        let record = json(h, request, &[]);
+        let xml = record["xml"].as_str().unwrap();
+        assert_eq!(record["assetIds"], json!(["chart", "chart"]));
+        assert!(!record["warnings"].to_string().contains("figureMissing"));
+        assert_eq!(xml.matches("<graphic ").count(), 2);
+        let paths: Vec<_> = xml.split("<graphic xlink:href=\"").skip(1).map(|p| p.split('"').next().unwrap()).collect();
+        assert_eq!(paths.len(), 2);
+        assert_ne!(paths[0], paths[1]);
+        assert!(xml.contains("<alt-text>Left strip</alt-text>"));
+        assert!(xml.contains("<alt-text>Right strip</alt-text>"));
+        assert!(!xml.contains("Catalogue"));
+        for index in 0..2 {
+            assert_eq!(call(h, json!({"op":"companion","index":index}), &[]).bytes, picture);
+        }
+        let direct = json(h, json!({"op":"scholarlyRecord","format":format}), &[]);
+        assert_eq!(direct["xml"], record["xml"]);
+        assert_eq!(direct["assetIds"], record["assetIds"]);
+    }
+}

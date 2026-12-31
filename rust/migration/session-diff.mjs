@@ -21,6 +21,7 @@ import {keyCases,checkKeyApi} from './config/session.mjs';
 import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 import {treeCases,checkTreeApi} from './tree/session-cases.mjs';
+import {scholarlyCases} from './session-scholarly.mjs';
 import {replayRust} from './session-rust.mjs';
 import {entry,SessionLibrary,SessionError} from './session-client.mjs';
 
@@ -243,6 +244,7 @@ const admission=flags.includes('--idml-import')?await import('./idml/session-cas
 admission?.addImports(data,cases,font,header);
 // After every other group, for it also takes the trees of a part of them.
 const checkTrees=treeCases(cases,data,font);
+const checkScholarly=scholarlyCases(cases,data);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 // A reply that is not the one of 1.x must not hide a difference between
@@ -252,6 +254,7 @@ for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkS
   try{check(reference);}catch(error){faults.push(error);}
 }
 const treeFailures=checkTrees(reference);
+checkScholarly(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);

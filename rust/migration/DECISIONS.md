@@ -14923,3 +14923,23 @@ describes the request. Only the optional host cache performs I/O.
 Test online and offline commands against an empty cache and one with
 unrelated cuts. Compare the actual pages and the printed glyphs. An
 unrelated file in the cache should leave the PDF unchanged.
+
+## 543. Distinguish a Markdown placement from its picture in scholarly XML
+
+Status: accepted, 31 December 2026. Related to #2448, #2805 and #2819.
+
+An image in Markdown can reuse one catalogue entry under several
+addresses, each with its own description. Hosts know the catalogue
+key and may keep the underlying file behind an opaque handle. An XML
+reference instead addresses a particular figure.
+
+Resolve the source with the same document lookup used for layout.
+Request it once in first-mention order. Keep the placement key for
+the figure, caption, references and companion path. Return its source
+key with each companion, including repeated uses. An explicit image
+description overrides both catalogue spellings only on that placement.
+The host supplies bytes without interpreting paths or parsing Markdown.
+
+Check both JATS and BITS with direct files and a host callback. Compare
+the graphic paths, alternative text and actual companion bytes, and keep
+the missing-file diagnostic when the callback cannot supply the source.

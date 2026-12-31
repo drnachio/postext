@@ -17520,3 +17520,31 @@ Every case that differs was read. Some have more than one cause.
 After four edits each, 2,520 random documents with two seeds, the small layouts, the Cookbook, the documentation and the guide have the pages and findings of a new composition. `random/run.py --edits` compares both now; before, it only compared the tree with itself.
 
 The numbers of the small layouts are their places in the list of `small.py`. The last two rows are open faults. The faults corrected in this round are in decision 468. `samples.json` and `layouts.json` are stored and tested, and cover 138 of the 140 kinds with `books.json`.
+
+## A picture used twice in Markdown (#2819)
+
+Use the reproduction in [#2819](https://github.com/drnachio/postext/issues/2819)
+and the [session cases](session-scholarly.mjs). Both paths in Markdown
+refer to the same chart. Each use has its own description. The 1.149.1
+CLI lost both figures. Earlier native commands repeated the catalogue
+description, and the installed host never received a request for the
+source file.
+
+On 31 December 2026 the article and book asked for one file each.
+The XML retained two figure ids, two companion paths and the two
+descriptions in order. Withholding the requested file still yielded
+a missing-file finding. The tests cover the in-memory callback with
+an opaque file handle and direct project files.
+
+The production Sandbox showed each illustration with its own alt text
+in both reading views. Its Books panel produced JATS Archiving 1.4
+and BITS 2.2 archives. The XML (1,080 and 1,195 bytes) and both
+850-byte SVG companions in each archive matched the macOS and Windows
+CLI outputs byte for byte. Both documents passed local DTD validation
+with `xmllint --nonet`. The sample lacks the journal metadata for the
+Publishing profile. That warning remains visible in the preview.
+
+The two new session cases ran with the existing corpus on Rust, Node,
+Python, WASM, a browser window and its worker. All 1,729 sessions agreed
+on 15,870 replies and 5,323,497 bytes of binary data. The five-book
+comparison kept all 90 previous writer outputs byte-identical.

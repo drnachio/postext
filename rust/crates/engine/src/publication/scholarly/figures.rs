@@ -261,7 +261,10 @@ impl Writer<'_> {
             return Ok(tag("table-wrap", &[("id", &id)], v + &alt + &table + &foot));
         }
         let image = match kind {
-            "bitmap" | "svg" | "image" => self.graphic(key, &id, r, &alt)?,
+            "bitmap" | "svg" | "image" => {
+                let source = block.and_then(|b| doc.markdown_picture(b)).map_or(key, |p| p.id());
+                self.graphic(source, &id, r, &alt)?
+            }
             "video" if r["video"]["url"].is_string() => {
                 tag("media", &[("xlink:href", s(&r["video"]["url"])), ("mimetype", "video")], &alt)
             }

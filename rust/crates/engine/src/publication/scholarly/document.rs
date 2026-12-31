@@ -391,7 +391,7 @@ impl Manuscript<'_> {
         };
         for block in self.chapters.iter().flat_map(|ch| ch.blocks()) {
             if let BlockKind::Resource(key) = &block.kind {
-                add(key);
+                add(self.document.markdown_picture(block).map_or(key.as_ref(), |picture| picture.id()));
             }
             for span in block.text.spans.iter() {
                 match &span.role {

@@ -82,6 +82,13 @@ impl Document {
             .or_else(|| self.resource(stem).filter(|r| image(r)))
     }
 
+    /// The original picture of a Markdown placement. Hosts can supply its
+    /// file by catalogue id while the figure keeps its own reference key.
+    pub(crate) fn markdown_picture(&self, block: &Block) -> Option<&Resource> {
+        let model = block.model.as_deref().filter(|m| m["kind"] == "image")?;
+        self.picture(model["file"].as_str()?)
+    }
+
     /// The effective resource for a block, including inline Markdown tables
     /// and figures. A referenced image keeps its own alt text, placement and
     /// caption independently of the catalog entry. The parsed block is never
@@ -98,7 +105,7 @@ impl Document {
         if model["kind"] != "image" {
             return Some(Cow::Borrowed(model));
         }
-        let Some(picture) = self.picture(model["file"].as_str()?) else {
+        let Some(picture) = self.markdown_picture(block) else {
             // The name after an image can be that of a picture of the book.
             return self.resource(key).map(|r| r.with_figure_words(None));
         };
@@ -109,6 +116,9 @@ impl Document {
         spec["id"] = key.as_ref().into();
         if let Some(alt) = model["alt"].as_str().filter(|s| !s.is_empty()) {
             spec["alt"] = alt.into();
+            if spec.get("altText").is_some() {
+                spec["altText"] = alt.into();
+            }
             spec["decorative"] = false.into();
         }
         if let Some(link) = model.get("link") {
