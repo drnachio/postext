@@ -247,6 +247,45 @@ only that file's navigation XHTML and NCX changed. All 134 files passed
 EPUBCheck. Missing alternative text, withheld fonts and other host
 warnings are separate from archive validation.
 
+The worker at `a5382b6631` repeated all 134 files byte for byte with
+`--cover preview`. A further four publications of `senales.es` and
+`made-jump.en` with `--cover first` passed EPUBCheck. The 56 physical
+pages of the first book then give 56 fixed reading documents, or 57
+with a separate jacket. Both versions retain a cover image.
+
+In the packaged Sandbox the fixed and flowing downloads of *Señales*
+were 9,736,935 and 8,915,143 bytes before and after the change. In the
+fixed book the images on pages 2–3 loaded and the second contents link
+went to 10–11. The flowing reader advanced to its second of 15 documents.
+Downloads from an editable copy in Books passed EPUBCheck and now have
+the same cover, chapters and resources as the preview. Only the project
+UUID in the OPF and NCX differed between the two fixed downloads.
+
+The following checks ran with Node 24.22.1 and the unpacked web package
+on the same 10-core M4 with 32 GiB. Three fresh processes per case,
+alternating order, fixed layout, median wall time from the first request
+until publication and median peak resident size before opening the
+viewer. The process also holds the recorded fonts and project. The
+first page is decoded in the preview case, including on the long book.
+Each pair used one identical cover and all six files per book had the
+same SHA-256 digest.
+
+| Edition | With chapter layouts | One-page preview | With chapter layouts, MiB | One-page preview, MiB | EPUB bytes |
+|---|---:|---:|---:|---:|---:|
+| `alf-layla.ar` | 12,997.5 ms | 7,227.2 ms | 1,794.2 | 1,481.2 | 32,444,896 |
+| `senales.es` | 587.5 ms | 426.0 ms | 563.0 | 546.7 | 9,363,571 |
+
+```sh
+for edition in alf-layla.ar senales.es
+do
+  for mode in chapters preview preview chapters chapters preview
+  do
+    node --max-old-space-size=8000 rust/migration/sandbox/epub.mjs \
+      --installed "$PKG" --layout fixed --cover "$mode" "$edition"
+  done
+done
+```
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)
