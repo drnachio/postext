@@ -2,7 +2,7 @@
 //! the original Unicode cluster separately from the font's nominal cmap.
 mod clusters;
 use super::file::{File, Ref, name};
-use crate::{CancellationToken, Error, FontFace, FontId, Result};
+use crate::{CancellationToken, Diagnostic, Error, FontFace, FontId, Result};
 pub(super) use clusters::{shared, show};
 use postext_shaping::ttf_parser::{Face, GlyphId};
 use std::cell::OnceCell;
@@ -122,15 +122,22 @@ impl<'a> Fonts<'a> {
         Ok(())
     }
     /// What each face lacks among the characters that the pages show, in words.
-    pub fn missing(&self) -> impl Iterator<Item = String> + '_ {
+    pub fn missing(&self) -> impl Iterator<Item = Diagnostic> + '_ {
         const LISTED: usize = 12;
         self.text.values().chain(self.fields.values()).filter_map(|font| {
             let (face, missing) = (font.face.descriptor(), font.missing.as_ref()?);
+            let report = |message| {
+                Diagnostic::warning("missingGlyph", message)
+                    .with("family", face.family.as_ref())
+                    .with("weight", face.weight)
+                    .with("style", if face.italic { "italic" } else { "normal" })
+                    .with("characters", serde_json::json!(missing))
+            };
             let mut text = format!("\"{}\" {}", face.family, face.weight);
             text.push_str(if face.italic { " italic" } else { "" });
             // Some part of a cluster, whose text the other parts have.
             if missing.is_empty() {
-                return Some(text + " has no glyph for part of a sign");
+                return Some(report(text + " has no glyph for part of a sign"));
             }
             let count = missing.len();
             let _ = write!(text, " has no glyph for {count} character{} (", if count == 1 { "" } else { "s" });
@@ -143,7 +150,7 @@ impl<'a> Fonts<'a> {
                 };
             }
             text.push_str(if count > LISTED { " …)" } else { ")" });
-            Some(text)
+            Some(report(text))
         })
     }
     pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {

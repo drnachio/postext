@@ -2,7 +2,11 @@
 
 **A programmable typesetter for the web.**
 
-postext is a zero-dependency layout engine that takes semantic content — enriched Markdown with referenced resources — and applies professional editorial layout rules to produce publication-grade output. Powered by its built-in Rust/WebAssembly engine (`rustybuzz` + `ttf-parser` OpenType shaping, Knuth–Plass line breaking, TeX/Liang hyphenation, Unicode 18 BiDi, CJK composition, and pure-Rust WOFF2/DEFLATE codecs) with a native N-API acceleration path on Node/CLI — DOM-free and pixel-identical across browser, Web Worker, CLI, and server.
+Postext typesets enriched Markdown and referenced resources. The web
+package runs the Rust engine in WebAssembly, with OpenType shaping,
+Knuth–Plass line breaking, TeX/Liang hyphenation, bidirectional text and
+CJK composition. The native CLI and Rust library can set a book without
+a browser. Use the same fonts, configuration and media on each host.
 
 **Website:** [postext.dev](https://postext.dev/)
 
@@ -12,7 +16,7 @@ postext is a zero-dependency layout engine that takes semantic content — enric
 npm install postext
 ```
 
-The main entry has no framework dependency. React (>= 18, a peer dependency) is used only by the `postext/react` subpath. PDF and EPUB output live in the companion packages [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) and [`postext-epub`](https://www.npmjs.com/package/postext-epub).
+The main entry has no framework dependency. React (>= 18, a peer dependency) is used only by the `postext/react` subpath. The Rust session exports PDF and EPUB directly. For a supplied visual document tree, the companion packages are [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) and [`postext-epub`](https://www.npmjs.com/package/postext-epub).
 
 From a CDN, import it as a module — no build step:
 
@@ -43,6 +47,39 @@ async function publish(markdown: string) {
   }
 }
 ```
+
+In the installed web build, a layout worker can also publish the source
+of a book or one chapter. The worker uses the fonts you register with it.
+It leaves any current edit session open. The publication code loads on the
+first export.
+
+```ts
+import { createLayoutWorker } from 'postext/worker';
+
+async function printBook(signal: AbortSignal) {
+  const worker = createLayoutWorker();
+  try {
+    if (!worker.printPdf) throw new Error('This worker cannot print a project');
+    const { bytes, pages, diagnostics, exportDiagnostics } = await worker.printPdf({
+      source: { chapters: [
+        { id: 'one', title: 'One', markdown: '# One\n\nThe first chapter.' },
+        { id: 'two', title: 'Two', markdown: '# Two\n\nThe second chapter.' },
+      ] },
+      metadata: { title: 'Two chapters' },
+    }, { signal });
+    return { bytes, pages, diagnostics, exportDiagnostics };
+  } finally {
+    worker.dispose();
+  }
+}
+```
+
+For one chapter use `source: { content }` with the same content and
+continuation as a layout call. Supply images as a `resourceBytes` map
+keyed by file ID and an ICC profile as `outputProfile` when needed. By
+default only the file, page count and findings return. Ask for
+`document: true` to include the composed pages. With `document: 'deferred'`
+call `result.readDocument()` when needed to decode that same revision.
 
 For an application that supplies its own module, use `fromWasm`.
 See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)

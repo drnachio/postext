@@ -12,6 +12,7 @@ import { baseFontFamily } from '../fonts/figureStyle.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { layoutAbilities, missingAbilities, NativeLayout, nativeObstacle, type NativeBuild } from '../vdt/nativeLayout.js';
+import { printPdf, type PrintPdfInput, type PrintReply } from './print.js';
 import { keptFaces } from './fontFiles.js';
 import type { FontPayload, NativeDocumentMessage, SessionWasmSource } from './protocol.js';
 
@@ -227,6 +228,25 @@ function layOut(content: PostextContent, config: PostextConfig | undefined, edit
   const build = layout.build(content, config, { changes: edited !== undefined });
   if (edited) sent = edited.seq;
   return build;
+}
+
+// A publication must never replace a document for which the editor holds
+// a partial tree. Use the same faces and module on a short-lived handle.
+export async function nativePdf(
+  input: PrintPdfInput, cancelled: () => boolean, composed: Parameters<typeof printPdf>[4],
+): Promise<PrintReply> {
+  if (packagedLayout && !module) await setNativeEngine(undefined);
+  if (!library || ended) throw new Error(ended ?? 'PDF publication requires a native session');
+  const layout = new NativeLayout(library, { bundledFonts: shared });
+  try {
+    giveFonts({ layout, faces: [], given: new Map() });
+    return await printPdf(layout, input, shared, cancelled, composed);
+  } catch (error) {
+    if (stopped(error)) await restart();
+    throw error;
+  } finally {
+    layout.close();
+  }
 }
 
 let sentConfig: { key: number; config: NativeBuild['config'] } | undefined;

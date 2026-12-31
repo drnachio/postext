@@ -14522,3 +14522,50 @@ inline placements, headings with the same spelling as a resource,
 and references that do not place a float independent. Compare the
 chapters, destinations, captions and repeated edits with and without
 the redundant directive.
+
+## 523. Publish a source project from the layout worker
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+An application which owns a manuscript can send the project itself to
+the worker that already holds its fonts and the WebAssembly module. A
+PDF request takes either one chapter with its continuation and book
+context or all chapters in reading order. Preserve the live print and
+output settings. Stage only explicitly supplied assets, assigning local
+names independent of the host's opaque file IDs. Let the native session
+compose, engrave and publish one immutable revision. The host may ask for
+the page tree of that same revision for the preflight panel. Keep export
+diagnostics and composition findings separate.
+
+Use a separate, short-lived document handle on the worker. Loading the
+publication module, completing a print job or cancelling one must leave
+the active editor, its last page patch and its font registrations usable.
+Share the chapter input, font registration and engraving code with layout.
+Load the writers only for publication. Propagate unsupported settings
+and errors without trying another writer.
+
+A supplied page tree can be edited directly by its owner. Do not copy
+this approach to the public API for arbitrary page trees by silently
+rebuilding their source. Compare book and chapter previews, placement
+and font diagnostics, links, tagged and archival files, media and the
+printed versions of conditional content before changing the Sandbox.
+
+## 524. Keep the author's sources separate from temporary print inputs
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+An editor may give the native PDF writer the Markdown files, configuration
+and table resources the author would save. For example, the Sandbox
+keeps chapter names and source text separate from the Markdown it sends
+for layout. A print project can contain donor stories, opaque asset
+names and a temporary output condition. Its configuration can contain
+resolved defaults. None of those should leak into attached source files.
+
+Accept the originals explicitly for a single export, independently of
+the flags that choose PDF/A-3 or PDF/A-4f and request attachments.
+When supplied, use only those sources. The native writer names the
+attachments, disambiguates collisions, serializes CSV from all supplied
+tables including tables not placed on the page, and reports missing
+inputs. There is no host file lookup. With no override, keep exporting
+the opened project's own files. Verify a chapter, a complete book, an
+empty source set and a target that forbids attachments.

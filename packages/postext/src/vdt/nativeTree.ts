@@ -7,7 +7,7 @@ import type { VDTPage } from './pages.js';
 import { SOURCE_KEYS, placeAfter } from '../pipeline/build/passMade.js';
 import { documentFontFaces, fontFallbacks, type FontFaceLike } from '../fonts/faces.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
-import { decodeCompactValue } from './compact.js';
+import { decodeCompactValue, projectValue } from './compact.js';
 import { exposeStories } from './nativeJumps.js';
 
 /** The blocks of `pages` as `buildDocument` lists them: those of the
@@ -70,8 +70,10 @@ type Tree = Omit<VDTDocument, 'config' | 'blocks'>;
 
 /** The document of the bytes of `documentTree()`, with its settings, laid
  *  out with `faces`. */
-export function documentOfTree(bytes: Uint8Array, config: ResolvedConfig, faces: readonly FontFaceLike[] = []): VDTDocument {
-  const tree = decodeCompactValue(bytes) as Tree;
+export function documentOfTree(
+  bytes: Uint8Array, config: ResolvedConfig, faces: readonly FontFaceLike[] = [], originals?: ReadonlyMap<string, string>,
+): VDTDocument {
+  const tree = projectValue(bytes, originals) as Tree;
   if (!Array.isArray(tree?.pages)) throw new TypeError('expected the bytes of documentTree()');
   if (tree.pendingJumps) exposeStories(tree.pendingJumps, config);
   return tellMadeFaces({ ...tree, config, blocks: documentBlocks(tree.pages) }, faces);

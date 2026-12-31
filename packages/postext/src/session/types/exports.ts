@@ -29,6 +29,13 @@ export interface ExportOptions {
     colorSpace?: 'rgb' | 'cmyk' | 'grayscale';
     /** File in the opened project, never a path on the host. */
     profileFile?: string;
+    /** Original sources when the print inputs are derived. Only the kinds
+     *  requested by the project's archive settings may be attached. */
+    archiveSources?: {
+      markdown?: readonly { name: string; text: string }[];
+      config?: unknown;
+      resources?: readonly unknown[];
+    };
   };
   metadata?: {
     title?: string;

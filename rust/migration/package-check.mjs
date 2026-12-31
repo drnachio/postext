@@ -105,6 +105,7 @@ try {
   }
   const consumer = join(work, 'package-consumer.mjs');
   copyFileSync(fileURLToPath(new URL('./package-consumer.mjs', import.meta.url)), consumer);
+  copyFileSync(fileURLToPath(new URL('./package-print.mjs', import.meta.url)), join(work, 'package-print.mjs'));
   execFileSync(process.execPath, [consumer, join(root, 'packages/postext-cli/fonts/OpenSans-400.ttf'), ...(packages.includes('postext-citeproc') ? ['--all'] : [])], {
     cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
   });

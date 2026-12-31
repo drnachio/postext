@@ -1039,6 +1039,15 @@ composed snapshot. It places that PDF inside the requested archive or
 returns it as a sidecar. Inspect `exportDiagnostics` after success.
 No binding evaluates a PDF action or looks up files in the OS.
 
+An editor printing derived input can supply `pdf.archiveSources` with
+`markdown` (an ordered array of `{name, text}`), `config` (the author's
+settings) and `resources` (table resources in project format). These
+are in-memory values for this export only. They never enable an
+attachment. The configured PDF target and `pdfGeneration.archive.attach`
+still decide which kinds can be included. If an override is present,
+a requested kind with no supplied source is reported as
+`pdfaAttachmentMissing`. Omit the override to use the opened project.
+
 Page responses include `bounds`, `trim` and `bleed` in the same physical
 coordinate system, plus `cropMarks` as pairs of points. These additions
 leave the protocol 1 command header and all source position units intact.

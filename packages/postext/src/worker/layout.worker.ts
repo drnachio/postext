@@ -30,7 +30,7 @@ import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
 import { nextTask } from '../pipeline/build/schedule.js';
 import type { NativeBuild } from '../vdt/nativeLayout.js';
-import { nativeBuild, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
+import { nativeBuild, nativePdf, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
 import { packagedLayout } from '../knuthPlass/wasm/target.js';
 import { encodeCompactVdt } from '../vdt/compact.js';
 
@@ -294,7 +294,8 @@ type BuildRequest = Extract<RequestMessage, { kind: 'build' }>;
 // Builds run one at a time, in the order they arrived: the build itself
 // yields between passes (so a cancel can land), and two builds interleaved
 // on the same measurement cache and hyphenator would step on each other.
-const queue: BuildRequest[] = [];
+type Job = BuildRequest | Extract<RequestMessage, { kind: 'printPdf' }>;
+const queue: Job[] = [];
 let pumping = false;
 
 /** Font and measure changes, one after another; a build waits for the
@@ -391,10 +392,18 @@ async function buildNative(msg: BuildRequest, cacheKey: string | undefined): Pro
   return null;
 }
 
-async function runBuild(msg: BuildRequest): Promise<void> {
+async function runBuild(msg: Job): Promise<void> {
   currentBuildId = msg.id;
-  const content = msg.content;
   try {
+    if (msg.kind === 'printPdf') {
+      const { id, input } = msg;
+      const reply = await nativePdf(input, () => cancelRequestedFor === id, progress => post({ kind: 'progress', id, progress }));
+      const transfer = [reply.bytes.buffer, ...(reply.document ? [reply.document.tree.buffer] : [])] as ArrayBuffer[];
+      if (cancelRequestedFor === id) post({ kind: 'cancelled', id });
+      else post({ kind: 'printedPdf', id, reply }, transfer);
+      return;
+    }
+    const content = msg.content;
     // The editing layout (`content.editing`) is another document than the
     // one a host's fingerprint names without it.
     const cacheKey = documentCacheKey(msg.cacheKey, content);
@@ -559,9 +568,10 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
       }
       return;
     }
+    case 'printPdf':
     case 'build': {
       try {
-        queue.push(withHeld(msg));
+        queue.push(msg.kind === 'build' ? withHeld(msg) : msg);
       } catch (err) {
         post({ kind: 'error', id: msg.id, ...serializeError(err) });
         return;

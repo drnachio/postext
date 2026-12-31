@@ -57,6 +57,30 @@ impl ColorSpace {
     }
 }
 
+/// A chapter as saved by the author. The name is a suggested filename,
+/// never a path for the engine to read.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceChapter {
+    /// Suggested name within the PDF.
+    pub name: String,
+    /// Original Markdown, including front matter.
+    pub text: String,
+}
+
+/// Originals to attach when the print project uses derived inputs.
+/// Each requested kind with no supplied source produces a diagnostic.
+#[derive(Clone, Debug, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ArchiveSources {
+    /// The chapters to include, in reading order.
+    pub markdown: Vec<SourceChapter>,
+    /// Author's configuration before merging print settings.
+    pub config: Option<serde_json::Value>,
+    /// Resource declarations as in a project. Only table models are read.
+    pub resources: Vec<serde_json::Value>,
+}
+
 /// PDF settings for one publication. Unset fields inherit the project.
 /// The publication's modification time is also used for the PDF dates.
 #[derive(Clone, Debug, Default)]
@@ -78,6 +102,9 @@ pub struct Options {
     /// CMYK ICC output profile supplied entirely in memory. Used only when
     /// CMYK output is active. Otherwise the project profile is used.
     pub output_profile: Option<Arc<[u8]>>,
+    /// Optional author sources for the attachments selected by the project.
+    /// Without an override, use this publication's own chapters and tables.
+    pub archive_sources: Option<Arc<ArchiveSources>>,
 }
 
 impl Options {
@@ -171,14 +198,15 @@ pub(super) fn publish(
         mut file, book, pages, fonts, mut inks, dies, tags, images, shadings, forms, log: mut warnings, ..
     } = out;
     log.append(&mut warnings);
-    if target.whole_text() {
-        for face in fonts.missing() {
-            let message = format!("{face}, and the standard asked for allows no missing glyph");
+    for finding in fonts.missing() {
+        if target.whole_text() {
+            let message = format!("{}, and the standard asked for allows no missing glyph", finding.message);
             if target.strict {
                 return Err(Error::Export(format!("PDF conformance: {message}")));
             }
             log.push(Diagnostic::warning("pdfConformanceConflict", message));
         }
+        log.push(finding);
     }
     let font = fonts.write(&mut file, target.part == 1, job.cancel)?;
     inks.finish(&mut file, &shadings, dies.any(), log)?;
@@ -195,7 +223,15 @@ pub(super) fn publish(
     )?;
     let tags = tags.write(&mut file, target, job.cancel)?;
     let (meta, info) = metadata::write(&mut file, &book, target, &options.metadata)?;
-    let attachments = attachments::collect(&mut file, &book, target, tags.files, log, job.cancel)?;
+    let attachments = attachments::collect(
+        &mut file,
+        &book,
+        target,
+        tags.files,
+        log,
+        job.cancel,
+        options.pdf.archive_sources.as_deref(),
+    )?;
     let mut catalog = format!(
         "<< /Type /Catalog /Pages {tree} /Lang {} /ViewerPreferences << /DisplayDocTitle true >>{}{meta}{}{navigation}{attachments}{}",
         string(&metadata::language(&book.meta.language)),
@@ -209,4 +245,28 @@ pub(super) fn publish(
     file.write(root, &catalog)?;
     job.cancel.check()?;
     file.finish(root, info)
+}
+
+#[test]
+fn an_ordinary_pdf_reports_every_missing_character_for_the_editor() {
+    use crate::{Chapter, Document, Engine, Format};
+    let mut engine = Engine::new();
+    let data: &[u8] = include_bytes!("../../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    engine.register_font("EB Garamond", data).unwrap();
+    let doc = Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("one.md", "", "Snow ❄ and 猫. More ❄.")],
+        serde_json::json!({}),
+    )
+    .unwrap();
+    let publication = engine.compose(&doc).unwrap().export(Format::Pdf).unwrap();
+    let mut found = publication.diagnostics.iter().filter(|d| d.code == "missingGlyph");
+    let details = found.next().unwrap().details.as_deref().unwrap();
+    assert_eq!(details["family"], "EB Garamond");
+    assert_eq!(details["weight"], 400);
+    assert_eq!(details["style"], "normal");
+    assert_eq!(details["characters"], serde_json::json!(["❄", "猫"]));
+    assert!(found.next().is_none());
+    assert!(!publication.diagnostics.iter().any(|d| d.code == "pdfConformanceConflict"));
 }

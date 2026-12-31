@@ -381,6 +381,12 @@ export function decodeCompactVdt(bytes: Uint8Array): VDTDocument {
 /** Decode the PVDT v1 value of a session page, block or extension.
  * A value can be any wire type. Check its shape before using it. */
 export function decodeCompactValue(bytes: Uint8Array): unknown {
+  return projectValue(bytes);
+}
+
+/** Restore host file IDs while reading a staged project, without walking
+ *  the entire decoded tree again or replacing matching prose. */
+export function projectValue(bytes: Uint8Array, originals?: ReadonlyMap<string, string>): unknown {
   if (!verifyCompactVdt(bytes)) {
     throw new Error('compact VDT: invalid PVDT frame or checksum mismatch');
   }
@@ -481,6 +487,8 @@ export function decodeCompactValue(bytes: Uint8Array): unknown {
           const value = readValue();
           if (k === '__proto__') {
             Object.defineProperty(obj, k, { value, enumerable: true, writable: true, configurable: true });
+          } else if (originals && (k === 'fileId' || k === 'printFileId' || k === 'pdfFileId') && typeof value === 'string') {
+            obj[k] = originals.get(value) ?? value;
           } else {
             obj[k] = value;
           }

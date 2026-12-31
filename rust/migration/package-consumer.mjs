@@ -552,6 +552,8 @@ if (!isMainThread) {
     const typed = await api.build(writing, undefined, { tapesKey: 'chapter', ...options });
     assert.equal(typed.editing, true);
     assert.deepEqual(typed.blocks[0].lines[0].hangingSpaces, page.blocks[0].lines[0].hangingSpaces);
+    const { checkPrinting } = await import('./package-print.mjs');
+    await checkPrinting(api, content, doc, lines);
     const more = await api.build({ ...writing, markdown: writing.markdown + ' ' }, undefined, { tapesKey: 'chapter', ...options });
     assert.equal(more.blocks[0].lines[0].hangingSpaces.count, 3);
     assert.ok(stats.at(-1).reflow);

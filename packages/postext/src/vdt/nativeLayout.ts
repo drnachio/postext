@@ -6,7 +6,7 @@ import { documentLanguageOf } from '../hyphenation/locale.js';
 import { chapterConfig } from '../defaults/chapterStyles.js';
 import { resolveDebugConfig } from '../defaults/output/debug.js';
 import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
-import { engraved, type WantedScore } from '../session/engraving.js';
+import { engraveScores } from '../session/engraving.js';
 import { contentHasScore } from '../music/types.js';
 import type { FontFaceLike } from '../fonts/faces.js';
 import { knownConfigFingerprint, validateConfigCache } from '../pipeline/config.js';
@@ -101,7 +101,9 @@ interface ReadInput {
 
 const donor = (i: number) => `chapters/jump-${i}.md`;
 
-function manifestOf(content: PostextContent, config: PostextConfig | undefined, input: ReadInput): string {
+type ProjectInput = Pick<ReadInput, 'config' | 'files' | 'book'>;
+
+function manifestOf(content: PostextContent, config: PostextConfig | undefined, input: ProjectInput): string {
   const donors = content.continuation?.jumps?.length ?? 0;
   const start = donors ? { ...content.continuation, jumps: undefined } : content.continuation;
   const text = JSON.stringify({
@@ -109,6 +111,22 @@ function manifestOf(content: PostextContent, config: PostextConfig | undefined, 
     chapters: [{ file: CHAPTER, title: '' }, ...Array.from({ length: donors }, (_, i) => ({ file: donor(i), title: '' }))],
   }).slice(0, -1);
   return `${text},"config":${input.config},"resources":${input.files}${start ? `,"start":${JSON.stringify(start)}` : ''}}`;
+}
+
+// The same chapter and donor stories for the page and the print job.
+export function chapterFiles(content: PostextContent, config: PostextConfig | undefined, input: ProjectInput = {
+  config: JSON.stringify(config ?? {}), files: JSON.stringify(content.resources ?? []), book: bookContextOf(content, config),
+}): Array<readonly [string, Uint8Array]> {
+  const { book } = input;
+  return [
+    ['preset.json', encoder.encode(manifestOf(content, config, input))],
+    [CHAPTER, encoder.encode(content.markdown)],
+    ...(content.continuation?.jumps ?? []).map((j, i) => {
+      if (!j.native) throw new Error('the incoming story has no source fence');
+      return [donor(i), encoder.encode(j.native.source)] as const;
+    }),
+    ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
+  ];
 }
 
 /** One document at a time in a native session, with its fonts. Close it
@@ -151,6 +169,17 @@ export class NativeLayout {
     if (face.family) this.#registered = [...this.#registered, { family: face.family, weight, style: face.italic ? 'italic' : 'normal', status: 'loaded' }];
   }
 
+  /** The registered faces with the defaults actually used by this session.
+   *  Keep CSS weight ranges provided for the host's variable faces. */
+  composedFaces(): readonly FontFaceLike[] {
+    if (!this.#defaults) return this.#registered;
+    const families = new Set(this.#registered.map(f => f.family));
+    const defaults = this.#session.fonts().filter(f => !families.has(f.family));
+    return [...this.#registered, ...defaults.map(f => ({
+      family: f.family, weight: String(f.weight), style: f.italic ? 'italic' : 'normal', status: 'loaded',
+    }))];
+  }
+
   /** Forget every face. */
   clearFonts(): void {
     this.close();
@@ -189,18 +218,9 @@ export class NativeLayout {
     if (reflow === undefined) {
       this.#open(content, config, input);
       this.#session.compose();
-      this.#faces = this.#registered;
-      if (this.#defaults) {
-        // Include the defaults actually built into the module. Preserve
-        // CSS weight ranges provided for the host's variable faces.
-        const families = new Set(this.#faces.map(f => f.family));
-        const defaults = this.#session.fonts().filter(f => !families.has(f.family));
-        this.#faces = [...this.#faces, ...defaults.map(f => ({
-          family: f.family, weight: String(f.weight), style: f.italic ? 'italic' : 'normal', status: 'loaded',
-        }))];
-      }
+      this.#faces = this.composedFaces();
     }
-    if (contentHasScore(content)) this.#engrave();
+    if (contentHasScore(content)) engraveScores(this.#session);
     this.#held = input;
     const missing = this.#session.diagnostics().flatMap((d) => {
       const family = d.code === 'font-substitution' ? d.details?.family : undefined;
@@ -269,17 +289,6 @@ export class NativeLayout {
     this.#held = this.#read = this.#shown = undefined;
   }
 
-  /** Draw the scores that wait for it. One drawn may move another to a
-   *  place of another width. */
-  #engrave(): void {
-    for (let round = 0; round < 3; round++) {
-      const scores = this.#session.request<WantedScore[]>('scores').flatMap(score => engraved(this.#session, score));
-      if (scores.length === 0) return;
-      this.#session.request('engrave', { scores });
-      this.#session.compose();
-    }
-  }
-
   /** Send the new text as an edit, unless most of it is new. */
   #edit(before: string, after: string): NativeBuild['reflow'] {
     const edit = textEdit(before, after);
@@ -308,7 +317,6 @@ export class NativeLayout {
   }
 
   #open(content: PostextContent, config: PostextConfig | undefined, input: ReadInput): void {
-    const { book } = input;
     if (this.#defaults && !layoutAbilities(this.#library, this.#session).bundledFallbacks) {
       throw new Error('the module does not support bundled font fallbacks');
     }
@@ -318,15 +326,7 @@ export class NativeLayout {
     // A failed build may have left a document that nothing holds.
     this.#leave();
     this.#session.openProject(
-      [
-        ['preset.json', encoder.encode(manifestOf(content, config, input))],
-        [CHAPTER, encoder.encode(content.markdown)],
-        ...(content.continuation?.jumps ?? []).map((j, i) => {
-          if (!j.native) throw new Error('the incoming story has no source fence');
-          return [donor(i), encoder.encode(j.native.source)] as const;
-        }),
-        ...(book === undefined ? [] : [['book.json', encoder.encode(book)] as const]),
-      ],
+      chapterFiles(content, config, input),
       { fontMatching: 'css', ...(this.#defaults ? { bundledFallbacks: true } : {}),
         ...(this.#defaults && layoutAbilities(this.#library, this.#session).requestedFonts
           ? { fontFallback: 'requested' } : {}),

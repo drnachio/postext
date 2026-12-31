@@ -25,6 +25,9 @@ pub(super) fn decode(session: &Session, v: &Value) -> Result<Options> {
                     _ => return Err(bad(k)),
                 })
             }
+            "archiveSources" => {
+                o.archive_sources = Some(serde_json::from_value(v.clone()).map_err(|_| bad(k))?);
+            }
             "profileFile" => o.output_profile = Some(session.document().file(text()?)?),
             "conformance" => {
                 o.conformance = Some(
