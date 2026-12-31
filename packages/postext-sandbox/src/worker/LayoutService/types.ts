@@ -31,6 +31,7 @@ export interface LayoutRequest {
 
 export interface LayoutService {
   /** Available with the packaged engine and its on-demand writers. */
+  publish?: LayoutWorkerHandle['publish'];
   printPdf?: LayoutWorkerHandle['printPdf'];
   /** Lay `content` out on the shared worker. Rejects with an `AbortError`
    *  when a later request from the same client supersedes this one, or

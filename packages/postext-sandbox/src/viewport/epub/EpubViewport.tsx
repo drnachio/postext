@@ -10,6 +10,7 @@ import { withConditionsOutput } from '../../book/conditionsOutput.js';
 import type { Chapter } from '../../book/types.js';
 import { ensureConfigFontsLoaded, onCustomFontsChanged } from '../../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../../controls/language/hyphenation.js';
+import { publishEpub } from '../../epub/native.js';
 import { epubCoverOf } from '../../epub/cover.js';
 import { printedFrontCover } from '../../cover/printedCover.js';
 import { collectEpubFonts } from '../../epub/inputs.js';
@@ -58,9 +59,8 @@ export function EpubViewport() {
   const labels = useSandboxSelector((s) => s.labels);
   const getState = useSandboxStateGetter();
   const layoutWorker = useLayoutWorker('pdf');
-  // The file is written on a worker of this tab's own, so the page keeps
-  // answering while a long book is packed; the main thread writes it when
-  // workers are unavailable or this one fails to start.
+  // A reference checkout uses its own EPUB worker. The package writes
+  // the file on the same native worker as the pages.
   const epubWorkerRef = useRef<EpubWorkerHandle | null>(null);
   useEffect(() => () => {
     epubWorkerRef.current?.dispose();
@@ -161,7 +161,11 @@ export function EpubViewport() {
       };
       const write = perfSpan('epub.write', { layout: snapshotLayout });
       let bytes: Uint8Array | null = null;
-      if (typeof Worker !== 'undefined') {
+      if (layoutWorker.publish) {
+        bytes = (await publishEpub({
+          publish: layoutWorker.publish, ...snapshot, start: plan.chapters[0]?.continuation, options,
+        })).bytes;
+      } else if (typeof Worker !== 'undefined') {
         try {
           epubWorkerRef.current ??= createEpubWorker();
           // The worker takes the buffers: the cover's copy keeps ours for

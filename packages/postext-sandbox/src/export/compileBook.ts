@@ -38,6 +38,7 @@ import { setCustomFonts } from '../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { epubOwnCover } from '../epub/cover.js';
 import { epubFileName } from '../epub/metadata.js';
+import { publishEpub } from '../epub/native.js';
 import { epubNotices, epubWriterOptions, type EpubNotice } from '../epub/write.js';
 import { getChapterLayouts } from '../storage/layouts.js';
 import { getProject } from '../storage/projects.js';
@@ -284,7 +285,10 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
           ?? compiledBookCover(docs[0]!, { config: effective, resources, markdown: chapters[0]?.markdown ?? '' }, coverTitle, host.rasterizeSvg),
         note,
       });
-      const bytes = await renderToEpub(docs, { ...options, onProgress: (p) => host.onProgress({ phase: p.phase, done: p.done, total: p.total }) });
+      options.onProgress = p => host.onProgress({ phase: p.phase, done: p.done, total: p.total });
+      const bytes = service.publish
+        ? (await publishEpub({ publish: service.publish, chapters, resources, start, config: effective, options })).bytes
+        : await renderToEpub(docs, options);
       return { ...base, bytes, fileName: epubFileName(meta.title), mime: 'application/epub+zip', warnings: [], epubNotices: notices, ...engine.result() };
     }
 

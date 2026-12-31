@@ -8,6 +8,7 @@ import type { LayoutPriority, LayoutService } from './LayoutService.js';
 
 export interface LayoutWorkerApi {
   /** Uses the same worker and font registrations as build. */
+  publish?: LayoutService['publish'];
   printPdf?: LayoutService['printPdf'];
   /**
    * Build a VDT document on the sandbox's shared worker. Cancels any
@@ -43,7 +44,7 @@ export function useLayoutWorker(priority: LayoutPriority = 'preview'): LayoutWor
     };
   }, [service, clientId]);
 
-  const printPdf = useCallback<NonNullable<LayoutService['printPdf']>>(async (input, options) => {
+  const publish = useCallback<NonNullable<LayoutService['publish']>>(async (input, options) => {
     publication.current?.abort();
     const job = new AbortController();
     publication.current = job;
@@ -51,7 +52,9 @@ export function useLayoutWorker(priority: LayoutPriority = 'preview'): LayoutWor
     if (options?.signal?.aborted) stop();
     else options?.signal?.addEventListener('abort', stop, { once: true });
     try {
-      return await service.printPdf!(input, { ...options, signal: job.signal });
+      const request = { ...options, signal: job.signal };
+      if (input.format === 'pdf' && service.printPdf) return await service.printPdf(input, request);
+      return await service.publish!(input, request);
     } finally {
       options?.signal?.removeEventListener('abort', stop);
       if (publication.current === job) publication.current = null;
@@ -69,5 +72,9 @@ export function useLayoutWorker(priority: LayoutPriority = 'preview'): LayoutWor
     [service, clientId, priority],
   );
 
-  return useMemo(() => ({ build, warm, ...(service.printPdf ? { printPdf } : {}) }), [build, warm, printPdf, service]);
+  return useMemo<LayoutWorkerApi>(() => ({
+    build, warm,
+    ...(service.publish ? { publish } : {}),
+    ...(service.printPdf ? { printPdf: (input, options) => publish({ ...input, format: 'pdf' }, options) } : {}),
+  }), [build, warm, publish, service]);
 }
