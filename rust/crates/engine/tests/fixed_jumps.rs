@@ -393,3 +393,33 @@ fn cancelling_a_label_edit_keeps_the_old_marks_and_replaying_matches_a_cold_buil
     assert!(after.pages().eq(cold.pages()));
     assert_eq!(after.diagnostics(), cold.diagnostics());
 }
+
+#[cfg(feature = "publication")]
+#[test]
+fn the_epub_outline_follows_the_spine_when_a_heading_jumps_over_a_chapter() {
+    use postext_engine::Format;
+
+    let start = origin(&format!("{}\n\n## Continued\n\n### Detail", numbered(5)));
+    let middle = "# Interlude";
+    let end = target("");
+    let view = engine().compose(&book(&[&start, middle, &end], config("page:b", 300))).unwrap();
+    assert_eq!(view.page_count(), 4);
+    assert!(path(&view, 3, "body").iter().any(|line| line.contains("Continued")));
+    for format in [Format::EpubFixed, Format::Epub] {
+        let file = view.export(format).unwrap();
+        let entries = postext_compress::unzip(&file.bytes, 8_000_000).unwrap();
+        for path in ["OEBPS/nav.xhtml", "OEBPS/toc.ncx"] {
+            let item = entries.iter().find(|f| f.name == path.as_bytes()).unwrap();
+            let text = std::str::from_utf8(&item.data).unwrap();
+            let a = text.find("Continued").unwrap();
+            let b = text.find("Interlude").unwrap();
+            let c = text.find("Detail").unwrap();
+            assert!(a < c);
+            assert!(if format == Format::EpubFixed { b < a } else { c < b }, "{format:?} {path}: {text}");
+            if format == Format::EpubFixed && path.ends_with("xhtml") {
+                let body = text.split("epub:type=\"bodymatter\"").nth(1).unwrap();
+                assert!(body.starts_with(" href=\"pages/page-0003.xhtml#"), "{body}");
+            }
+        }
+    }
+}

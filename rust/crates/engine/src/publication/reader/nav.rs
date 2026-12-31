@@ -77,10 +77,6 @@ impl Reader<'_> {
     }
     pub(super) fn toc(&self) -> Vec<Target> {
         let mut out = vec![];
-        let mut under_part = false;
-        let mut stack = vec![];
-        // The reading outline is continuous across files. The semantic
-        // h1..h6 sequence starts again in each chapter.
         let settings = &self.book.view.styles().settings;
         let depth = settings["toc"]["levels"]
             .as_array()
@@ -89,21 +85,12 @@ impl Reader<'_> {
             .filter_map(|v| v["level"].as_u64())
             .fold(3, u64::max);
         for (c, range) in self.book.chapters.iter().enumerate() {
-            // A part may introduce a run of separate Markdown chapters.
-            if self.fixed {
-                stack.clear();
-                if under_part {
-                    stack.push(0);
-                }
-            }
             let mut parts = self.part_titles(c);
             for i in range.clone() {
                 let item = &self.book.items[i];
                 for part in parts.remove(&i).into_iter().flatten() {
-                    under_part = true;
-                    stack = vec![0];
                     let href = self.nav_link(self.part(i), &part.key);
-                    out.push(Target { level: 1, title: part.label(), href, item: Some(i) });
+                    out.push(Target { level: 0, title: part.label(), href, item: Some(i) });
                 }
                 let Some(level) = item.outline_level() else { continue };
                 let Some(t) = item.read.text else { continue };
@@ -120,14 +107,36 @@ impl Reader<'_> {
                 if left_out || !self.fixed && (u64::from(level) > depth || self.book.spread_half(i)) {
                     continue;
                 }
-                while stack.last().is_some_and(|&n| n >= level) {
-                    stack.pop();
-                }
-                under_part |= level == 0;
-                stack.push(level);
                 let href = self.nav_link(self.part(i), &item.key);
-                out.push(Target { item: Some(i), level: stack.len(), title, href });
+                out.push(Target { item: Some(i), level: usize::from(level), title, href });
             }
+        }
+        // A story can jump to a later chapter's frame. Only a fixed
+        // EPUB has a spine of physical pages. Within each page the
+        // copy follows item order, so preserve ties (including parts).
+        if self.fixed && self.epub {
+            out.sort_by_key(|t| t.item.map(|i| self.part(i)));
+        }
+        // Establish nesting in reading order, after moving the headings.
+        // A part may introduce a run of separate Markdown chapters.
+        let mut chapter = None;
+        let mut under_part = false;
+        let mut stack = vec![];
+        for entry in &mut out {
+            let current = entry.item.map(|i| self.book.items[i].read.id.chapter);
+            if self.fixed && chapter != current {
+                stack.clear();
+                if under_part {
+                    stack.push(0);
+                }
+                chapter = current;
+            }
+            while stack.last().is_some_and(|&n| n >= entry.level) {
+                stack.pop();
+            }
+            under_part |= entry.level == 0;
+            stack.push(entry.level);
+            entry.level = stack.len();
         }
         // Only headings and parts have an entry. A list without entries is
         // not valid, so a book without headings has its own title.
@@ -181,7 +190,10 @@ impl Reader<'_> {
         // A part has no file of its own, as it has in 1.x.
         let opens = || self.book.items.iter().find_map(|item| item.outline_level()) == Some(0);
         let part = !self.fixed && (opens() || !self.part_titles(0).is_empty());
-        match (0..self.book.items.len()).find(own).filter(|_| self.fixed || part) {
+        let mut items = 0..self.book.items.len();
+        let first =
+            if self.fixed && self.epub { items.filter(own).min_by_key(|&i| self.part(i)) } else { items.find(own) };
+        match first.filter(|_| self.fixed || part) {
             Some(i) => self.nav_link(self.part(i), &self.book.items[i].key),
             None => self.path(0),
         }
