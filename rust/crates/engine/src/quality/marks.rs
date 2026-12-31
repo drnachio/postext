@@ -3,7 +3,7 @@
 use crate::{
     Block, BlockId, BlockKind, Offset, ParsedChapter, Position, Snapshot, SourceRange,
     layout::book_index,
-    markup::{attribute_tokens, glossary, reads_callouts},
+    markup::{glossary, reads_callouts},
     math::numbering::labels,
 };
 use serde_json::Value;
@@ -220,7 +220,7 @@ type Anchor = (String, Range<usize>);
 
 /// The names that a chapter gives to its blocks, in the order in which the
 /// first of two equal names is known.
-fn anchors(chapter: &ParsedChapter, source: impl Fn(Range<usize>) -> String, callouts: &Value) -> Vec<Anchor> {
+fn anchors(chapter: &ParsedChapter, source: &crate::Source, callouts: &Value) -> Vec<Anchor> {
     let blocks: Vec<&Block> = chapter.blocks().collect();
     let hosts = |b: &Block| {
         matches!(b.kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
@@ -259,7 +259,7 @@ fn anchors(chapter: &ParsedChapter, source: impl Fn(Range<usize>) -> String, cal
         }
         match &b.kind {
             BlockKind::Math(tex) => {
-                let raw = source(range.bytes());
+                let raw = source.slice(range.bytes()).unwrap_or_default();
                 let mut written = vec![];
                 for (part, id) in labels(&raw).filter(|(_, id)| !id.is_empty()) {
                     let at = start + Offset::len_of(&raw[..part.start]).utf16;
@@ -318,18 +318,11 @@ fn anchors(chapter: &ParsedChapter, source: impl Fn(Range<usize>) -> String, cal
         if matches!(b.kind, BlockKind::Heading(_))
             && let Some(id) = b.attrs.get("id").filter(|s| !s.is_empty())
         {
-            // Only a value in quotes has a place of its own.
-            let raw = source(range.start.utf8..usize::MAX);
-            let raw = raw.lines().next().unwrap_or_default();
-            let quoted = raw.rfind('{').and_then(|open| {
-                let blob = &raw[open + 1..raw.rfind('}').filter(|end| *end > open)?];
-                let tokens = attribute_tokens(blob);
-                let named = |t: &&postext_parse::attrs::AttrToken| &blob[t.key_start..t.key_end] == "id";
-                let token = tokens.iter().rfind(named).filter(|t| t.quoted)?;
-                Some(Offset::len_of(&raw[..open + 1]).utf16 + token.val_end_u16 as usize)
-            });
-            let end = quoted.or_else(|| b.text.original(b.text.units())).unwrap_or_default();
-            out.push((id.clone(), start..start + end));
+            let end = crate::composed::attributes(source, range, b)
+                .ok()
+                .and_then(|attrs| attrs.get("id").map(|r| r.end.utf16))
+                .unwrap_or(range.end.utf16);
+            out.push((id.clone(), start..end));
         }
         out.extend(after);
     }
@@ -362,9 +355,8 @@ impl Snapshot {
             article_values(parsed, &text, &mut found);
             invalid_attributes(parsed, &text, &mut found);
             super::typed::review(self, number, parsed, &text, &mut found);
-            let slice = |bytes: Range<usize>| text[bytes.start..bytes.end.min(text.len())].to_owned();
             let mut seen = BTreeSet::new();
-            for (id, place) in anchors(parsed, slice, &settings["codeStyle"]["callouts"]) {
+            for (id, place) in anchors(parsed, &own.source, &settings["codeStyle"]["callouts"]) {
                 if !seen.insert(id.clone()) {
                     found.push((MarkProblem::DuplicateAnchor(id.into()), place));
                 }

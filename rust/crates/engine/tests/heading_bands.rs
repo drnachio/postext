@@ -808,3 +808,34 @@ fn the_balanced_column_edges_measure_the_picture_and_its_caption() -> Result<()>
     }
     Ok(())
 }
+
+#[test]
+fn an_unquoted_opener_value_keeps_its_own_range_in_the_band_and_tree() -> Result<()> {
+    let source = "# The 🦉 {#owl lead=Doe draft}\r\n\r\nNotes.";
+    let engine = engine()?;
+    let mut session = engine.session(Document::markdown(source).with_config(config())?)?;
+    let mut view = session.compose()?;
+    let at = source.find("Doe").unwrap();
+    let location = Location { page: 0, fragment: 0 };
+    for name in ["Doe", "Álvarez"] {
+        let span = view.heading_element_source(location, 3).unwrap();
+        let chapter = &view.document().chapter(0).unwrap().source;
+        assert_eq!(chapter.slice(span.bytes())?, name);
+        assert_eq!(span.start.utf8, at);
+        assert_eq!(span.start.utf16, source[..at].encode_utf16().count());
+        assert_eq!(span.end.utf16 - span.start.utf16, name.encode_utf16().count());
+        let tree = view.document_tree();
+        let places = &tree["pages"][0]["columns"][0]["blocks"][0]["attrSources"];
+        assert_eq!(places["lead"], json!({"start":span.start.utf16,"end":span.end.utf16}));
+        for (attr, expected) in [("id", "owl"), ("draft", "draft")] {
+            let start = chapter.at_utf16(places[attr]["start"].as_u64().unwrap() as usize)?.utf8;
+            let end = chapter.at_utf16(places[attr]["end"].as_u64().unwrap() as usize)?.utf8;
+            assert_eq!(chapter.slice(start..end)?, expected);
+        }
+        if name == "Doe" {
+            view = session.edit(Edit::new(&view, 0, span.bytes(), "Álvarez"))?.snapshot;
+            assert!(view.document_tree() == engine.compose(view.document())?.document_tree());
+        }
+    }
+    Ok(())
+}

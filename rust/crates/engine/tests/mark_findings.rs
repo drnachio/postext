@@ -42,7 +42,9 @@ fn attributes_have_names_in_plain_letters() {
 fn a_name_is_given_once_in_a_chapter() {
     let check = |text: &str, expected: Value| same("duplicateAnchor", text, json!({}), expected);
     check("# Uno {#a}\n\nText [word]{#a} more.\n", json!([[17, 27, 0, "a"]]));
-    check("# U {#a}\n\n## Dos {#a}\n", json!([[10, 16, 0, "a"]]));
+    check("# U {#a}\n\n## Dos {#a}\n", json!([[10, 20, 0, "a"]]));
+    check("# U {#a}\n\n## Dos {id=a}\n", json!([[10, 22, 0, "a"]]));
+    check("# U {#a}\r\n\r\n## 🦉 {name=Doe #a draft}\r\n", json!([[12, 30, 0, "a"]]));
     check("# U {#a}\n\n## Dos {sort=1 id=\"a\" z=1}\n", json!([[10, 30, 0, "a"]]));
     check("$$\nx \\label{e}\n$$\n\n$$\ny \\label{e}\n$$\n", json!([[24, 33, 0, "e"]]));
     let listing = "```js {#c callouts}\nx; // (1)\n```\n\n1. One\n";
@@ -78,6 +80,12 @@ fn images_the_book_cannot_set_are_reported() {
 
 #[test]
 fn references_are_read_and_looked_up() {
+    same(
+        "unknownResourceId",
+        "See @fig:nope here, a formula $a^{2}$ and more.",
+        json!({}),
+        json!([[4, 13, 0, "fig:nope", "ref"]]),
+    );
     let block = "\n\n:::references\n- id: known\n  title: T\n:::\n";
     let cited = |text: &str, expected: Value| {
         same("unknownCitationKey", &format!("{text}{block}"), json!({}), expected);

@@ -161,9 +161,13 @@ pub(crate) fn attributes(source: &Source, range: SourceRange, block: &Block) -> 
     if block.attrs.is_empty() {
         return Ok(result);
     }
+    // A title's visible range ends before its trailing attributes.
+    // Other blocks keep their own bound (including inline declarations).
+    let heading = matches!(block.kind, BlockKind::Heading(_));
+    let range = if heading { source.opening(range)? } else { range };
     let raw = source.slice(range.bytes())?;
     let line = raw.split('\n').next().unwrap_or_default();
-    let open = if matches!(block.kind, BlockKind::Heading(_)) { line.rfind('{') } else { line.find('{') };
+    let open = if heading { line.rfind('{') } else { line.find('{') };
     let Some((at, end)) = open.zip(line.rfind('}')).filter(|(i, j)| i < j) else { return Ok(result) };
     let blob = &line[at + 1..end];
     let base = range.start + Offset::len_of(&line[..at + 1]);
@@ -262,12 +266,7 @@ impl Reader<'_> {
             return Ok(None);
         }
         let Some(slot) = block.attrs.get("slot").map(|s| s.trim()).filter(|s| !s.is_empty()) else { return Ok(None) };
-        let mut range = self.range(k)?;
-        // A heading's visual block ends before the attribute blob.
-        // Its next sibling gives the hard upper bound for this line.
-        if matches!(block.kind, BlockKind::Heading(_)) {
-            range.end = self.range(k + 1)?.start;
-        }
+        let range = self.range(k)?;
         let source = attributes(self.source, range, block)?.remove("slot").unwrap_or(range);
         let slot = owner.map_or_else(|| slot.to_owned(), |name| format!("{name}.{slot}"));
         let (indices, fence) = self.indices(k);

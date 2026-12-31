@@ -57,8 +57,7 @@ fn book(text: &str) -> Snapshot {
 }
 
 fn labels(view: &Snapshot) -> Vec<PictureLabel> {
-    let page = view.pages().next().unwrap();
-    let image = page.fragments.iter().find_map(|f| match f.object.as_deref() {
+    let image = view.pages().flat_map(|p| p.fragments.iter()).find_map(|f| match f.object.as_deref() {
         Some(Object::Image(image)) => image.labels.clone(),
         _ => None,
     });
@@ -307,4 +306,161 @@ fn a_sheet_made_again_keeps_the_labels_of_its_pictures() {
             assert_eq!(top(&view) == place, !moves || new.is_empty(), "{moves} {new}");
         }
     }
+}
+
+#[test]
+fn label_references_use_heading_names_and_report_the_exact_missing_target() {
+    let source = r#"# One
+
+## Two {#sec}
+
+See :ref{id="sec"} and :ref{id="map"}.
+
+:::figure{resource="map"}
+::label[🗺 Label: :ref{id="sec"} and :ref{id="nothing"}]{at="20% 40%"}
+:::label{at="30% 60%"}
+@fig:two and @fig:lost here, a formula $a^{2}$.
+:::
+:::
+
+::resource{id="two"}"#;
+    let mut image = map();
+    image["caption"] = r#"See :ref{id="sec"} and @fig:two."#.into();
+    image["placement"] = json!({"position":"here"});
+    let mut other = map();
+    other["id"] = "two".into();
+    for input in [source.to_string(), source.replace('\n', "\r\n")] {
+        let v = pages::view(&input, json!({}), &[image.clone(), other.clone()]);
+        let printed: Vec<_> = labels(&v).iter().map(PictureLabel::reading).collect();
+        assert!(printed[0].contains("Label: Two and ?"), "{printed:?}");
+        assert_eq!(printed[1].matches('?').count(), 1, "{printed:?}");
+        let lines: Vec<_> = v
+            .pages()
+            .flat_map(|p| &p.fragments[..])
+            .flat_map(|f| &f.lines[..])
+            .map(|l| l.line.accessible_text().into_owned())
+            .collect();
+        assert!(lines.iter().any(|l| l.contains("See Two and Fig.")), "{lines:?}");
+        let found: Vec<_> = v
+            .name_notices()
+            .into_iter()
+            .filter(|n| n.problem == postext_engine::quality::NameProblem::UnknownReference)
+            .collect();
+        assert_eq!(found.len(), 2, "{found:?}");
+        for (n, (key, written)) in found.iter().zip([("nothing", r#":ref{id="nothing"}"#), ("fig:lost", "@fig:lost")]) {
+            assert_eq!(n.name.as_ref(), key);
+            assert_eq!(n.within.as_deref(), Some("map"));
+            assert_eq!(n.page, v.reference_location("map").map(|at| at.page));
+            assert_eq!(&input[n.source.bytes()], written);
+            assert_eq!(n.source.start.utf16, input[..input.find(written).unwrap()].encode_utf16().count());
+        }
+    }
+}
+
+#[test]
+fn a_letter_before_a_label_keeps_the_other_pages_and_moves_the_source() {
+    let engine = pages::engine();
+    let mut image = map();
+    image["placement"] = json!({"position":"here"});
+    let figure = ":::figure{resource=\"map\"}\n::label[Look at @fig:lost here]{at=\"20% 40%\"}\n:::";
+    for i in [60, 90] {
+        let mut paragraphs = vec![pages::STORY; 120];
+        paragraphs[i] = figure;
+        let text = paragraphs.join("\n\n");
+        let mut session = engine.session(pages::document(&text, json!({}), &[image.clone()])).unwrap();
+        let initial = session.compose().unwrap();
+        let at = 30 * (pages::STORY.len() + 2) + 1;
+        let edit = session.edit(Edit::new(&initial, 0, at..at, "h")).unwrap();
+        let v = edit.snapshot;
+        let stats = v.statistics();
+        assert_eq!((edit.reflow, stats.measured), (Reflow::Paragraph, 1));
+        assert!(stats.reused_pages >= 7, "{stats:?}");
+        let fresh = engine.compose(v.document()).unwrap();
+        assert!(v.document_tree() == fresh.document_tree(), "figure in paragraph {i}");
+        let place = |v: &Snapshot| v.name_notices().into_iter().find(|f| f.name.as_ref() == "fig:lost").unwrap().source;
+        assert_eq!(place(&v).start.utf16, text.find("@fig:lost").unwrap() + 1);
+        assert_eq!(place(&v), place(&fresh));
+        let undo = session.edit(Edit::new(&v, 0, at..at + 1, "")).unwrap().snapshot;
+        assert!(undo.document_tree() == initial.document_tree());
+        assert_eq!(place(&undo), place(&initial));
+    }
+}
+
+#[test]
+fn an_off_centre_picture_in_a_leftward_spread_moves_only_the_label_on_the_fold() {
+    let mm = |v: f64| json!({"value":v,"unit":"mm"});
+    let config = json!({
+        "page":{"width":mm(100.),"height":mm(130.),"sizePreset":"custom","dpi":254,
+            "margins":{"top":mm(10.),"bottom":mm(10.),"left":mm(10.),"right":mm(10.)}},
+        "direction":"rtl",
+        "pageTemplates":[{"id":"atlas","spread":true,"gutter":mm(8.),"frames":[
+            {"name":"map","crossGutter":true,"width":mm(180.),"height":mm(60.),
+             "placement":{"anchor":{"to":"container","edge":"top-left"}}},
+            {"name":"text","flow":true,"width":mm(80.),"placement":{"anchor":{"to":"#map","edge":"below"}}}
+        ]}]
+    });
+    let text = r#"::::page{template="atlas" spread}
+A text.
+
+:::figure{resource="m" slot="map"}
+::label[Stone bridge a]{at="a"}
+::label[Stone bridge b]{at="b"}
+::label[Stone bridge c]{at="c"}
+:::
+::::"#;
+    let mut image = map();
+    image["id"] = "m".into();
+    image["svg"] = json!({"fileId":"bee.svg","width":1500,"height":600});
+    image["anchors"] = json!([{"id":"a","x":0.36,"y":0.2},{"id":"b","x":0.58,"y":0.45},{"id":"c","x":0.64,"y":0.7}]);
+    let normal = pages::view(text, config.clone(), &[image.clone()]);
+    for point in image["anchors"].as_array_mut().unwrap() {
+        point["gutter"] = "cross".into();
+    }
+    let allowed = pages::view(text, config, &[image]);
+    let positions = |view: &Snapshot| {
+        let mut seen = Vec::new();
+        for p in view.pages() {
+            let Some(half) = p.composed.as_ref().and_then(|c| c.half) else { continue };
+            let fold = if half == 0 { p.trim.x } else { p.trim.right() };
+            for f in p.fragments.iter() {
+                let Some(Object::Image(m)) = f.object.as_deref() else { continue };
+                for label in m.labels.as_ref().unwrap().items.iter() {
+                    let axes = label.placement(m.bounds.origin()).then(f.transform);
+                    let r = axes.bounds(label.extent());
+                    seen.push((label.index, r.x - fold, r.right() - fold));
+                }
+            }
+        }
+        seen
+    };
+    let before = positions(&allowed);
+    let after = positions(&normal);
+    assert_eq!((before.len(), after.len()), (3, 3), "{before:?} {after:?}");
+    for (old, new) in before.iter().zip(&after) {
+        if old.0 == 0 {
+            assert!(old.1 < 40. && old.2 > -40., "{before:?}");
+            assert!((new.1 - 40.).abs() < 1e-6 || (new.2 + 40.).abs() < 1e-6, "{after:?}");
+        } else {
+            assert!(old.1 >= 40. || old.2 <= -40., "{before:?}");
+            assert_eq!(old, new);
+        }
+    }
+}
+
+#[test]
+fn a_horizontal_label_has_the_same_text_metrics_on_a_vertical_page() {
+    let text = ":::figure{resource=\"map\"}\n::label[1914—1915]{at=\"p\"}\n:::";
+    let mut image = map();
+    image["anchors"] = json!([{"id":"p","x":0.5,"y":0.5,"style":"year"}]);
+    let set = |mode: &str| {
+        let cfg = json!({"layout":{"layoutType":"single","writingMode":mode},"locale":"zh",
+            "labelStyles":[{"id":"year","fontFamily":"EB Garamond","fontSize":pages::px(14.),
+                "background":ink("#ffffff"),"padding":pages::px(0.)}]});
+        let view = pages::view(text, cfg, std::slice::from_ref(&image));
+        let label = labels(&view).remove(0);
+        assert!(label.plate.is_some() && !label.lines[0].line.writing.vertical());
+        assert_eq!(label.reading(), "1914—1915");
+        (label.extent(), label.lines[0].baseline(), label.bounds)
+    };
+    assert_eq!(set("horizontal-tb"), set("vertical-rl"));
 }

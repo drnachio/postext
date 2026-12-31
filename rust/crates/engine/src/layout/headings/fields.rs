@@ -79,9 +79,8 @@ impl<'a> Fields<'a> {
         let mut sources = BTreeMap::new();
         if !block.attrs.is_empty() {
             let input = &plan.doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
-            let mut range = c.range(id.index).ok_or(Error::InvalidPosition)?;
+            let range = c.range(id.index).ok_or(Error::InvalidPosition)?;
             let base = range.start.utf16;
-            range.end = c.range(id.index + 1).map_or_else(|| input.len(), |r| r.start);
             for (name, src) in crate::composed::attributes(input, range, block)? {
                 sources.insert(name, src.start.utf16 - base..src.end.utf16 - base);
             }

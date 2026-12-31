@@ -238,26 +238,16 @@ impl<'a> Review<'a> {
 
     /// The first line of a block.
     fn opening(&self, id: BlockId) -> Option<SourceRange> {
-        let mut source = self.book.source(id)?;
         let text = &self.book.document().chapter(id.chapter)?.source;
-        let rest = text.slice(source.start.utf8..text.len().utf8).ok()?;
-        source.end = source.start + crate::Offset::len_of(rest.split('\n').next()?);
-        Some(source)
+        text.opening(self.book.source(id)?).ok()
     }
 
-    /// A title up to the end of its style. As in 1.x, one without quotes has
-    /// no place, and the title ends with its words.
+    /// The title through the end of the style that failed to resolve.
     fn titled(&self, id: BlockId, b: &Block) -> Option<SourceRange> {
-        let mut source = self.opening(id)?;
+        let mut source = self.book.source(id)?;
         let text = &self.book.document().chapter(id.chapter)?.source;
-        let style = crate::composed::attributes(text, source, b).ok()?.remove("style");
-        let quoted = |r: &SourceRange| {
-            let before = text.slice(source.start.utf8..r.start.utf8).is_ok_and(|s| s.ends_with(['"', '\'']));
-            before.then_some(r.end)
-        };
-        match style.as_ref().and_then(quoted) {
-            Some(end) => source.end = end,
-            None => return self.book.source_units(id, 0..b.text.original(b.text.units())?),
+        if let Some(style) = crate::composed::attributes(text, source, b).ok()?.get("style") {
+            source.end = style.end;
         }
         Some(source)
     }
@@ -266,7 +256,12 @@ impl<'a> Review<'a> {
         let doc = self.book.document();
         match &b.kind {
             BlockKind::Resource(key) => match doc.resource(key) {
-                Some(r) => self.resource(r, self.book.source(id), None),
+                Some(r) => {
+                    self.resource(r, self.book.source(id), None);
+                    if let Some(figure) = &b.figure {
+                        self.label_references(id, r.id(), &figure.labels);
+                    }
+                }
                 None if b.model.is_none() => {
                     self.push(NameProblem::UnknownEmbed, key, self.book.source(id), None);
                 }
@@ -335,6 +330,43 @@ impl<'a> Review<'a> {
         }
     }
 
+    /// Label, caption, note and cell references can name the same targets.
+    fn missing_reference(&self, key: &str) -> bool {
+        let doc = self.book.document();
+        let raw = key.trim_start_matches('#');
+        self.book.reference_target(key).is_none()
+            && self.book.given_name(key).is_none()
+            && doc.resource(raw).is_none()
+            && reference::unprefixed(raw).and_then(|id| doc.resource(id)).is_none()
+    }
+
+    /// The labels belong to this declaration, even if an earlier citation
+    /// already caused the resource's metadata to be checked.
+    fn label_references(&mut self, id: BlockId, owner: &str, labels: &[crate::markup::FigureLabel]) {
+        for label in labels {
+            for span in label.text.spans.iter() {
+                let Inline::Reference(key) = &span.role else { continue };
+                if !self.missing_reference(key) {
+                    continue;
+                }
+                let units = span.replacement.clone().or_else(|| label.text.original_range(span.range.clone()));
+                let Some(source) = units.and_then(|at| self.book.source_units(id, at)) else { continue };
+                let page = self
+                    .book
+                    .reference_location(owner)
+                    .map(|at| at.page)
+                    .or_else(|| self.book.page_with(id, source.start.utf16));
+                self.out.push(NameNotice {
+                    problem: NameProblem::UnknownReference,
+                    name: key.trim_start_matches('#').into(),
+                    within: Some(owner.into()),
+                    source,
+                    page,
+                });
+            }
+        }
+    }
+
     /// The words of a figure or table, where the text first uses it.
     fn resource(&mut self, r: &'a crate::project::Resource, source: Option<SourceRange>, page: Option<usize>) {
         let Some(source) = source else { return };
@@ -382,10 +414,7 @@ impl<'a> Review<'a> {
             let mut found = self.declared.missing(&text);
             for span in text.spans.iter() {
                 if let Inline::Reference(key) = &span.role
-                    && self.book.reference_target(key).is_none()
-                    && self.book.given_name(key).is_none()
-                    && doc.resource(key.trim_start_matches('#')).is_none()
-                    && reference::unprefixed(key.trim_start_matches('#')).and_then(|key| doc.resource(key)).is_none()
+                    && self.missing_reference(key)
                 {
                     found.push((NameProblem::UnknownReference, key.trim_start_matches('#'), span.range.start));
                 }

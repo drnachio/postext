@@ -19,7 +19,7 @@ mod decode;
 pub(crate) mod edges;
 mod editing;
 mod extended;
-pub(crate) use extended::{properties as line_attributes, tokens as attribute_tokens};
+pub(crate) use extended::properties as line_attributes;
 mod figure;
 pub(crate) mod front;
 mod gfm;

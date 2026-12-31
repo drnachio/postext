@@ -170,6 +170,23 @@ impl Source {
         Ok(Offset { utf8: pos.utf8 + bytes, utf16: units })
     }
 
+    /// The line starting at a block, including any attributes beyond
+    /// its visible text. Only visit chunks up to the first line feed.
+    pub(crate) fn opening(&self, mut range: SourceRange) -> Result<SourceRange> {
+        let (first, mut skip) = self.leaf(range.start.utf8)?;
+        range.end = range.start;
+        for i in first..self.chunks.len() {
+            let text = &self.chunk(i)[skip..];
+            let line = text.split_once('\n').map_or(text, |(line, _)| line);
+            range.end = range.end + Offset::len_of(line);
+            if line.len() < text.len() {
+                break;
+            }
+            skip = 0;
+        }
+        Ok(range)
+    }
+
     /// Borrow contiguous bytes or collect just the requested range.
     pub fn slice(&self, bytes: Range<usize>) -> Result<Cow<'_, str>> {
         if let Some(original) = &self.original {
@@ -254,6 +271,22 @@ pub(crate) fn byte_of(text: &str, units: usize) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opening_line_can_cross_a_chunk_in_an_edited_source() {
+        let text = "a".repeat(CHUNK - 5) + "\n# 🦉 {name=Doe}\r\nNext\nLast";
+        let src = Source::new(text.as_str()).replace(1..2, "字").unwrap();
+        let start = src.at_byte(CHUNK - 2).unwrap();
+        let range = SourceRange { chapter: 4, start, end: start };
+        let line = src.opening(range).unwrap();
+        assert_eq!(src.slice(line.bytes()).unwrap(), "# 🦉 {name=Doe}\r");
+        assert_eq!(line.end.utf16, line.start.utf16 + "# 🦉 {name=Doe}\r".utf16_len());
+        assert_eq!(line.chapter, 4);
+        let last = src.at_byte(src.len().utf8 - 4).unwrap();
+        assert_eq!(src.opening(SourceRange { start: last, ..range }).unwrap().end, src.len());
+        let empty = SourceRange { start: src.len(), end: src.len(), ..range };
+        assert_eq!(src.opening(empty).unwrap(), empty);
+    }
 
     #[test]
     fn exact_boundaries_and_original_line_endings() {

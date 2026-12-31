@@ -1080,13 +1080,7 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         out.flag("unnumbered", !crate::math::numbering::counted(block, &book.styles().settings));
         out.set("attrs", json!(&block.attrs));
         let places = book.document().chapter(f.block.chapter).zip(book.source(f.block));
-        // The passage of a title ends with its words, before its attributes.
-        let places = places.and_then(|(c, mut span)| {
-            let text = c.source.slice(span.start.utf8..c.source.len().utf8).ok()?;
-            let line = text.split('\n').next()?;
-            span.end = span.start + crate::Offset::len_of(line);
-            crate::composed::attributes(&c.source, span, block).ok()
-        });
+        let places = places.and_then(|(c, span)| crate::composed::attributes(&c.source, span, block).ok());
         let place = |(k, r): (String, SourceRange)| (k, json!({"start":r.start.utf16,"end":r.end.utf16}));
         let places: crate::tree::value::Map = places.unwrap_or_default().into_iter().map(place).collect();
         if !places.is_empty() {

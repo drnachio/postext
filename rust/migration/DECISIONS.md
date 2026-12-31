@@ -15474,3 +15474,43 @@ are unchanged. Check production and PDF reason codes separately from
 spelling suggestions. A strict check of four invalid settings must
 name all four paths. A PDF with two missing pictures identifies each
 file, resource and page, and a converted table reports its placed page.
+
+## 566. Keep the written coordinates of heading fields and figure labels
+
+An editor needs the original spelling even after references have been
+resolved (#2760). Preserve the source of every heading attribute. A value
+excludes its quotes and the shorthand `#`. A flag spans its name. Duplicate
+keys keep the last value and its matching range. The visual title still
+ends before the braces. The parser already records the UTF-16 offsets,
+including for values without quotes. Set the block flag for all of them.
+The package also reads the coordinates from older native addons whose
+flag only reports quoted values. The binary record layout is unchanged.
+
+Read a heading's opening line once per lookup, stopping at its line feed
+even when an edit placed the next line in another source chunk. This
+avoids materialising the rest of the chapter for each heading. The band,
+slot binding, exchange tree and diagnostics use the same attribute reader.
+A duplicate anchor now extends through the written id even for `{#id}`.
+
+The words of a caption can be shared by several uses of a resource. A
+label belongs to its own declaration. Check each label there, including
+after an earlier reference, and return the exact range of a missing
+reference and the page that bears the picture. The editable source map
+and the resolved lines of a label have different purposes. Check the
+words on the lines for output and use the map for navigation.
+
+[Label tests](../crates/engine/tests/figure_labels.rs) cover single and
+multi-line labels, both line endings, a non-BMP character, and a letter
+inserted before either of two distant pictures in a 120-paragraph
+chapter. One paragraph is measured. Both edited trees and both undos
+agree with fresh composition. The [package tests](../../packages/postext/scripts/packaged-heading-sources.test.ts)
+cover quoted, bare, shorthand, repeated and flag attributes.
+
+For #2748 the existing physical placement is correct. Keep that treatment
+under test. In the Arabic children's textbook example the x coordinate of
+the label for Molinar is 1275.591 px on one half of the spread and 35.433
+on the other at 150 dpi. Its left edge clears half the 12 mm binding band.
+Only that label moves, compared with allowing all labels to cross the
+fold. In the asymmetric 100 mm test spread only the first of three labels
+moves. The horizontal 1914—1915 label in Noto Serif SC is 292.308 px wide
+with a baseline 53.667 px from its top on both page orientations.
