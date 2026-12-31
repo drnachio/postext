@@ -88,16 +88,26 @@ pub(super) fn set(
         None if p.optimal => super::unstyled(ctx.text, p),
         None => p.stacks.is_none() && super::plain_greedy(ctx.text, p),
     };
-    // Its lines give way by a hair.
-    let ease = if p.text.host_shaping && plain && !p.optimal { super::fit::EPSILON } else { 0. };
-    let mut sizes = std::borrow::Cow::from(&widths.sizes[..]);
-    if ease > 0. {
-        sizes.to_mut().iter_mut().for_each(|w| *w += ease);
-    }
+    // Plain greedy lines have the same tolerance with any language.
+    // The usual first and subsequent measures fit on the stack.
+    let ease = if plain && !p.optimal { super::fit::EPSILON } else { 0. };
+    let pair;
+    let adjusted;
+    let sizes: &[f64] = match widths.sizes.as_slice() {
+        sizes if ease == 0. => sizes,
+        [first, rest] => {
+            pair = [first + ease, rest + ease];
+            &pair
+        }
+        sizes => {
+            adjusted = sizes.iter().map(|w| w + ease).collect::<Vec<_>>();
+            &adjusted
+        }
+    };
     let mut options = RichParams {
         fonts: &ctx.faces.specs,
         face_reads_script_mask: super::script::mask(worker, ctx),
-        widths: &sizes,
+        widths: sizes,
         indents: &widths.indents,
         uniform_from: Some((widths.sizes.len() - 1) as u32),
         avoid_hyphen_at_lines: widths.avoid,

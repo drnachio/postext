@@ -42,18 +42,3 @@ pub(super) fn emergency(word: &[u16]) -> impl Iterator<Item = usize> + '_ {
         .enumerate()
         .filter_map(|(i, part)| (part[1] == SLASH && part[0] != SLASH && part[2] != SLASH).then_some(i + 2))
 }
-
-// The rich solver charges a discretionary mark as its own glyph.
-// A kerning pair with the last letter must not change its cost.
-pub(super) fn marked_width(
-    worker: &mut crate::Typesetter,
-    ink: &mut super::ink::Ink,
-    ctx: &super::Context<'_>,
-    piece: &super::ink::Piece,
-) -> crate::Result<f64> {
-    let mut head = piece.clone();
-    head.hyphen = false;
-    let mut mark = piece.clone();
-    mark.units.start = mark.units.end;
-    Ok(ink.measure(worker, ctx, &head)? + ink.measure(worker, ctx, &mark)?)
-}

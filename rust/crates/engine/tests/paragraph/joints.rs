@@ -120,3 +120,33 @@ fn only_a_printed_mark_consumes_the_discretionary_source() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn plain_lines_take_the_same_fraction_of_a_pixel_in_the_document_language() -> Result<()> {
+    let mut c = super::composer();
+    let mut s = style(false, false)?;
+    s.text.size = 31.25;
+    s.text.weight = 700;
+    let title = "Rises in the hills and";
+    // The title measures 271.65625 px. Its frame has 46 mm at 150 dpi.
+    let width = 46. * 150. / 25.4;
+    assert_eq!(words(&set(&mut c, &s, title, width)?), [title]);
+    assert_eq!(set(&mut c, &s, title, 271.65)?.lines.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn a_rich_emergency_cut_charges_the_hyphen_separately() -> Result<()> {
+    let mut c = super::composer();
+    let mut s = style(false, false)?;
+    s.text.size = 32.;
+    // In this face a kerned T- is 28.288 px. The two separate
+    // advances cost 30.208 px, beyond the room of the narrow cell.
+    let text = "Two *words* of it";
+    let narrow = set(&mut c, &s, text, 29.7037)?;
+    assert_eq!(words(&narrow)[0], "Two");
+    let wide = set(&mut c, &s, text, 30.209)?;
+    assert_eq!(words(&wide)[0], "T-");
+    assert_eq!(wide.lines[0].source.end, wide.lines[1].source.start);
+    Ok(())
+}

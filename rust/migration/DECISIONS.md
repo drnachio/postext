@@ -14974,3 +14974,23 @@ prints the first paragraph on page 1 and the second on page 2 in
 horizontal and vertical text. The tests in `frame_titles.rs` also check
 the continuation addresses, marks, illustrations and remaining words.
 See [the corpus comparison](COMPOSITION.md#breaks-in-frames-with-several-columns).
+
+## 545. Apply the same fitting rules to paragraphs in headings and cells
+
+Status: accepted (2026-12-31), #2474. Extends ADR 472.
+
+An English heading in a frame split at a space because its 271.65625 px
+advance exceeded the measure by 0.00271 px. The plain greedy breaker
+allows 0.005 px. The route through the rich breaker only applied that
+allowance when the host supplied shaping. Use the same tolerance for
+plain greedy lines with a document language. Keep the two usual measures
+on the stack and deduct the allowance when calculating justification.
+Keep the existing thresholds for styled and optimal lines.
+
+The narrow table had a different cause. For a character break in styled
+text the solver must count the advance of the head and the discretionary
+hyphen separately. A kerned pair such as `T-` can fit where those two
+advances do not. Share the existing measurement of the separate mark
+with this path, including emergency cuts outside a slash-delimited word.
+The change concerns the break decision. It does not disable kerning
+when drawing the line.

@@ -397,6 +397,17 @@ impl Ink {
         Ok(glyphs)
     }
 
+    // An emergency cut in styled text charges the mark on its own.
+    // A kerning pair with the last letter must not change its cost.
+    pub fn marked_width(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
+        let (mut head, mut mark) = (piece.clone(), piece.clone());
+        head.hyphen = false;
+        mark.units.start = mark.units.end;
+        mark.lead = false;
+        mark.cuts.clear();
+        Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?)
+    }
+
     pub fn measure(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
         if let Some(mark) = piece.cap_hyphen() {
             let mut head = piece.clone();
@@ -405,12 +416,7 @@ impl Ink {
         }
         // Without a language of its own, 1.x adds the hyphen to the measured part.
         if piece.hyphen && ctx.style.text.host_shaping && !piece.units.is_empty() && !piece.replaces_dot(ctx.input) {
-            let (mut head, mut mark) = (piece.clone(), piece.clone());
-            head.hyphen = false;
-            mark.units.start = mark.units.end;
-            mark.lead = false;
-            mark.cuts.clear();
-            return Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?);
+            return self.marked_width(worker, ctx, piece);
         }
         if let Some(width) = ctx.input.code_width(&piece.units) {
             return Ok(width);

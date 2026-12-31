@@ -379,8 +379,8 @@ pub(super) fn emergency(
                     && !wide(ctx.input.units[at]);
                 trial.context_script = piece.context_script;
                 super::script::fragment(ctx, piece, &mut trial, initial);
-                trial.width = if slashed && trial.hyphen {
-                    super::slash::marked_width(worker, ink, ctx, &trial)?
+                trial.width = if trial.hyphen {
+                    ink.marked_width(worker, ctx, &trial)?
                 } else {
                     ink.measure(worker, ctx, &trial)?
                 };

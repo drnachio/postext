@@ -212,8 +212,6 @@ frames, where the two engines differ by design (454).
 Work to do:
 
 - The height of a vertical frame with automatic height is not looked for again when its text gets smaller.
-- A heading that is a few thousandths of a pixel wider than its line has two lines in native and one in 1.x, and a cell
-  of a table can divide a word that 1.x keeps whole. The tolerance belongs to the paragraph and table kernels.
 - After an edit, a mark as long as its line can stand some pixels from its place in a new composition (479).
 
 A named jump together with a change of template, a spread and modules that flow is compared in
@@ -280,3 +278,29 @@ Shaping, measure, bidi, hyphenation, word segmentation, kashida, line breaking
 and pagination are the crates in `rust/crates`. 1.x runs the same crates as
 WebAssembly. Their settings and rounding are the ones of 1.x, and the engine
 has no second version of any of them.
+
+## Line widths in headings and tables
+
+[ADR 545](DECISIONS.md#545-apply-the-same-fitting-rules-to-paragraphs-in-headings-and-cells)
+covers two separate decisions. The title “Rises in the hills and” in EB Garamond
+700 at 31.25 px is 271.65625 px wide. In 46 mm at 150 dpi it fits the 0.005 px
+allowance of plain greedy lines. At 271.65 px it still needs two lines. The
+whole tree of the heading fixture now agrees with 1.x.
+
+In a narrow cell, “Two *words* of it” used to start with “T-” in under 30 px.
+The kerned pair takes 28.288 px, but this emergency break needs 21.44 px
+for the letter and another 8.768 px for the mark. With 29.7037 px the first
+word stays whole, as in 1.x. With 30.209 px the line ends at the hyphen and
+the next line starts at the same source position. The remaining frame and
+source differences in the table examples are independent of this decision.
+Run `cargo test -p postext-engine --test paragraph joints::` in `rust/`
+for both sides of each threshold.
+
+On 31 December 2026 two disjoint comparisons used the saved 1.x trees and
+the native build at ac919c05da. Of 18,477 inputs outside the explicit frame
+break set, 199 trees changed. Five became exact matches and another 70
+matched the lines and pages. Of the 3,920 inputs in the frame break set,
+17 changed, one became exact and five matched the lines and pages.
+Every previous exact or visual match still matched. The remaining 135
+changed cases differed before and after the correction. No comparison
+replaced a reference. The 630 public single-chapter trees were unchanged.
