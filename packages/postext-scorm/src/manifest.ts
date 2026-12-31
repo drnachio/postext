@@ -9,6 +9,7 @@
 // largest SCO's: the schema keeps weights between 0 and 1), so the course's
 // score is every right slot over every graded slot.
 
+import { graphemesOf } from 'postext';
 import type { ScormItem, ScormVersion } from './types.js';
 
 export interface ManifestSco {
@@ -48,6 +49,19 @@ const fmt = (n: number): string => String(Math.round(n * 10000) / 10000);
 /** The `imsmanifest.xml` of a package, for SCORM 1.2 or 2004. */
 export function manifestXml(input: ManifestInput): string {
   const v2004 = input.version === '2004';
+  // The 1.2 schema counts Unicode characters before escaping. Keep
+  // whole graphemes and leave the full title in the launch document.
+  const label = (title: string): string => {
+    if (v2004 || title.length <= 200 || Array.from(title).length <= 200) return xml(title);
+    let used = 0;
+    let prefix = '';
+    for (const cluster of graphemesOf(title)) {
+      used += Array.from(cluster).length;
+      if (used >= 200) break;
+      prefix += cluster;
+    }
+    return xml(prefix + '…');
+  };
   const scos: ManifestSco[] = [];
   let n = 0;
   const leaves = (list: ScormItem[]): ScormItem[] => list.flatMap((i) => (i.children ? leaves(i.children) : [i]));
@@ -55,7 +69,7 @@ export function manifestXml(input: ManifestInput): string {
   const itemXml = (item: ScormItem, depth: number): string => {
     const pad = '  '.repeat(depth + 3);
     const id = `item-${++n}`;
-    const title = `${pad}  <title>${xml(item.title)}</title>\n`;
+    const title = `${pad}  <title>${label(item.title)}</title>\n`;
     if (item.children) {
       return `${pad}<item identifier="${id}">\n${title}${item.children.map((c) => itemXml(c, depth + 1)).join('')}${pad}</item>\n`;
     }
@@ -104,7 +118,7 @@ export function manifestXml(input: ManifestInput): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n` + head +
     `  <organizations default="org">\n` +
     `    <organization identifier="org">\n` +
-    `      <title>${xml(input.title)}</title>\n` +
+    `      <title>${label(input.title)}</title>\n` +
     items.replace(/^ {6}/gm, '      ') +
     orgSequencing +
     `    </organization>\n` +

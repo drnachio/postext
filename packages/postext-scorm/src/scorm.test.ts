@@ -115,6 +115,21 @@ describe('the spine tree (#1266)', () => {
 
 describe('renderToScorm (#1265)', () => {
   for (const version of ['1.2', '2004'] as const) {
+    it(`keeps complete launch titles and fits the ${version} manifest schema`, async () => {
+      const prefix = '🌿'.repeat(197) + '&';
+      const exact = prefix + 'e\u0301';
+      const long = exact + ' and more';
+      const items = [{ title: long, children: [{ title: exact, doc: 0 }, { title: long, doc: 1 }] }];
+      const files = unpack(await renderToScorm(docs, {
+        version, layout: 'reflowable', metadata: { ...metadata, title: long }, items,
+      }));
+      if (xmllint) validate(files, version);
+      const titles = Array.from(files['imsmanifest.xml']!.matchAll(/<title>(.*?)<\/title>/g), m => m[1]!.replaceAll('&amp;', '&'));
+      const label = version === '1.2' ? prefix + '…' : long;
+      expect(titles).toEqual([label, label, exact, label]);
+      expect(scoData(files['sco-2.html']!).title).toBe(long);
+    });
+
     for (const layout of ['fixed', 'reflowable'] as const) {
       it(`writes a SCORM ${version} package, ${layout}`, async () => {
         const files = unpack(await renderToScorm(docs, { version, layout, metadata }));

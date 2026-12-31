@@ -109,6 +109,33 @@ fn outline_partitions_actual_source_and_rejects_bad_offsets() {
     }
 }
 #[test]
+fn only_the_lms_label_is_shortened_to_fit_the_scorm_12_schema() {
+    let s = sample();
+    let prefix = format!("{}&", "🌿".repeat(197));
+    let exact = format!("{prefix}e\u{301}");
+    let long = format!("{exact} and more");
+    for version in [ScormVersion::V12, ScormVersion::V2004] {
+        let mut o = opts(CourseLayout::Reflowable);
+        o.metadata.title = long.clone();
+        o.course.version = version;
+        o.course.items = Some(vec![CourseItem::Group {
+            title: long.clone(),
+            children: [exact.clone(), long.clone()]
+                .into_iter()
+                .map(|title| CourseItem::Unit { title, chapter: 0, range: None })
+                .collect(),
+        }]);
+        let f = course(&s, &o);
+        let manifest = read(&f, "imsmanifest.xml");
+        let label = if version == ScormVersion::V12 { format!("{prefix}…") } else { long.clone() };
+        let xml = roxmltree::Document::parse(manifest).unwrap();
+        let titles: Vec<_> = xml.descendants().filter(|n| n.has_tag_name("title")).map(|n| n.text().unwrap()).collect();
+        assert_eq!(titles, [label.as_str(), &label, &exact, &label]);
+        assert_eq!(launch(&f, 2)["title"], long);
+    }
+}
+
+#[test]
 fn both_versions_keep_units_isolated_even_if_they_share_a_page() {
     let s = sample();
     assert_eq!(s.page_count(), 1);

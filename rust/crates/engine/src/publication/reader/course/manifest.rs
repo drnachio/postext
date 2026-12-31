@@ -1,6 +1,7 @@
 use super::{N, ScormVersion, Unit, Xml, selection::Entry};
 use crate::Result;
-use std::fmt::Write;
+use std::{borrow::Cow, fmt::Write};
+use unicode_segmentation::UnicodeSegmentation;
 
 const M12: &str = r#"xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
@@ -37,13 +38,30 @@ fn fraction(v: f64) -> N {
     N((v * 10_000.).round() / 10_000.)
 }
 impl Manifest<'_> {
+    // The 1.2 schema counts Unicode characters before XML escaping.
+    // Keep an entire grapheme on either side of the cut and reserve one
+    // character for the ellipsis. SCOs still carry their original titles.
+    fn label<'a>(&self, title: &'a str) -> Cow<'a, str> {
+        if self.version != ScormVersion::V12 || title.chars().nth(200).is_none() {
+            return Cow::Borrowed(title);
+        }
+        let mut used = 0;
+        for (start, cluster) in title.grapheme_indices(true) {
+            used += cluster.chars().count();
+            if used >= 200 {
+                return Cow::Owned(format!("{}…", &title[..start]));
+            }
+        }
+        Cow::Borrowed(title)
+    }
+
     fn items(&self, out: &mut String, entries: &[Entry], counter: &mut usize, max: usize) -> Result<()> {
         for entry in entries {
             *counter += 1;
             let n = *counter;
             match entry {
                 Entry::Branch(title, sub) => {
-                    writeln!(out, r#"<item identifier="item-{n}"><title>{}</title>"#, Xml(title))?;
+                    writeln!(out, r#"<item identifier="item-{n}"><title>{}</title>"#, Xml(&self.label(title)))?;
                     self.items(out, sub, counter, max)?;
                 }
                 Entry::Lesson(k) => {
@@ -54,7 +72,7 @@ impl Manifest<'_> {
                         r#"<item identifier="item-{n}" identifierref="res-{}"{}><title>{}</title>"#,
                         k + 1,
                         if v2004 { "" } else { r#" isvisible="true""# },
-                        Xml(&sco.title)
+                        Xml(&self.label(&sco.title))
                     )?;
                     let passing = self.passing.filter(|_| sco.points > 0);
                     if v2004 {
@@ -96,7 +114,7 @@ impl Manifest<'_> {
 <metadata><schema>ADL SCORM</schema><schemaversion>{spec}</schemaversion></metadata>
 <organizations default="org"><organization identifier="org"><title>{}</title>
 "#,
-            Xml(self.title)
+            Xml(&self.label(self.title))
         );
         let max = self.units.iter().map(|u| u.points).max().unwrap_or_default();
         self.items(&mut out, entries, &mut 0, max)?;
