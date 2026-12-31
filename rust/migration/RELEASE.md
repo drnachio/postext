@@ -58,6 +58,32 @@ macOS ARM64, Linux ARM64 with glibc and Windows x86-64 with GNU. Repeat
 the checks with the exact binaries from the release job, including MSVC
 on Windows.
 
+### Offline font cache in the command and container
+
+Run the [cache check](cli-cache.py) from the root. The command test
+first checks that an empty cache reports the missing family, then
+downloads Alegreya with the command under test. The container test
+runs a fresh container per command with no network or host volumes.
+For a local ARM64 build put the Linux executable under
+`packages/postext-cli/bin/postext-linux-arm64` and use
+
+```sh
+python3 -B rust/migration/cli-cache.py --cli "$POSTEXT"
+docker buildx build --platform linux/arm64 --load --target fonts \
+  -t postext-proof:fonts -f packages/postext-cli/docker/Dockerfile packages/postext-cli
+python3 -B rust/migration/cli-cache.py --image postext-proof:fonts
+```
+
+On 31 December 2026 the macOS binary wrote all four Alegreya faces
+to `cache/fonts/alegreya`. The offline PDF embedded Alegreya Regular.
+The Linux ARM64 build of the [fonts image](../../packages/postext-cli/docker/Dockerfile)
+populated 24 family directories with 262 TTF files. All 72 offline
+commands (check, PDF and HTML per family) ran without a font fallback
+or warning. The same test with `--build-arg FONTS=Alegreya` and
+`--family Alegreya` passed. Inspecting all layers with
+[check-image.py](../../packages/postext-cli/docker/check-image.py)
+found exactly one copy of the input executable in each image.
+
 ## First music crate, once only
 
 The maintainer should check [the crate](https://crates.io/crates/postext-verovio)
