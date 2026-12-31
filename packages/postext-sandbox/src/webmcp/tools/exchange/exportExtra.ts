@@ -1,13 +1,12 @@
 // Export tool (`sandbox_export`) and SCORM / CI export builders, split from
 // `tools/library.ts` to keep each module concise.
 
-import { renderToScorm, scormLeaves, scormOrganization, scormTree, treeLeaves, type ScormTreeNode, type ScormWarning } from 'postext-scorm';
+import { scormLeaves, scormOrganization, scormTree, treeLeaves, type ScormTreeNode, type ScormWarning } from 'postext-scorm';
 import { composeBookMemo } from '../../../book/compose.js';
-import { layOutBookPrint } from '../../../book/printChain.js';
+import { writeCourse } from '../../../epub/course.js';
 import type { DuplicateSource, SandboxState } from '../../../context/SandboxContext.js';
 import { ensureConfigFontsLoaded } from '../../../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../../../controls/language/hyphenation.js';
-import { collectEpubFonts, epubResourceBytes, epubSvgFonts } from '../../../epub/inputs.js';
 import { epubMetadataOf, type EpubBookIdentity } from '../../../epub/metadata.js';
 import {
   CI_OUTPUTS, CI_PUBLISHING, CI_SYSTEMS, ciWorkflow,
@@ -146,29 +145,22 @@ async function exportScormFile(
   signal?.addEventListener('abort', cancel, { once: true });
   try {
     await ensureConfigFontsLoaded(effectiveConfig, s.chapters.map((c) => c.markdown)).catch(() => undefined);
-    const docs = await layOutBookPrint({
-      plan: host.store.getPlan(s),
-      chapters: s.chapters,
-      resources: s.resources,
-      config: effectiveConfig,
-      build: (content, cfg, opts) => host.layout.build({ clientId, priority: 'pdf', content, config: cfg, cacheKey: opts.cacheKey }),
-    });
     const project = s.activeProjectId ? s.projects.find((p) => p.id === s.activeProjectId) : undefined;
     const preset = project ? undefined : s.presetSummaries.find((p) => p.id === s.activePresetId);
     const identity: EpubBookIdentity | null = project
       ? { kind: 'project', id: project.id, name: project.name }
       : preset ? { kind: 'preset', id: preset.id, locale: s.presetApplied?.locale ?? s.locale, name: preset.name } : null;
     const metadata = epubMetadataOf(composeBookMemo(s.chapters).metadata, effectiveConfig, identity, s.locale);
-    const { fonts } = await collectEpubFonts(effectiveConfig, docs, s.chapters.map((c) => c.markdown));
     const warnings: ScormWarning[] = [];
-    const bytes = await renderToScorm(docs, {
-      version,
-      layout,
-      items,
-      metadata,
-      fonts,
-      resourceBytes: epubResourceBytes(),
-      svgFonts: epubSvgFonts(),
+    const bytes = await writeCourse({
+      publish: host.layout.publish,
+      plan: host.store.getPlan(s),
+      chapters: s.chapters,
+      resources: s.resources,
+      config: effectiveConfig,
+      build: (content, cfg, opts) => host.layout.build({ clientId, priority: 'pdf', content, config: cfg, cacheKey: opts.cacheKey }),
+    }, {
+      version, layout, items, metadata,
       onWarning: (w) => warnings.push(w),
       signal,
     });

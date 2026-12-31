@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Download } from '../icons/index.js';
-import type { PostextConfig, VDTDocument } from 'postext';
-import { pickState, renderToScorm, scormLeaves, scormOrganization, scormTree, treeLeaves, type ScormTreeNode, type ScormWarning } from 'postext-scorm';
+import type { PostextConfig } from 'postext';
+import { pickState, scormLeaves, scormOrganization, scormTree, treeLeaves, type ScormTreeNode, type ScormWarning } from 'postext-scorm';
 import { useBookPlan, useSandboxDispatch, useSandboxSelector, useSandboxStateGetter } from '../context/SandboxContext.js';
 import { composeBookMemo } from '../book/compose.js';
-import { layOutBookPrint } from '../book/printChain.js';
+import { writeCourse } from '../epub/course.js';
 import { ensureConfigFontsLoaded } from '../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
-import { collectEpubFonts, epubResourceBytes, epubSvgFonts } from '../epub/inputs.js';
 import { epubMetadataOf, type EpubBookIdentity } from '../epub/metadata.js';
 import { downloadBytes, loadScormLeftOut, saveScormLeftOut } from '../storage/persistence.js';
 import type { ScormVersion } from '../types/index.js';
@@ -125,14 +124,6 @@ export function ScormViewport() {
     try {
       await ensureConfigFontsLoaded(effectiveConfig, chapters.map((c) => c.markdown));
       signal.throwIfAborted();
-      // The whole book: numbering and references run on from the chapters
-      // before the ones exported.
-      const docs: VDTDocument[] = await layOutBookPrint({
-        plan, chapters, resources, config: effectiveConfig, build: layoutWorker.build,
-        onChapter: (index, count) => setProgress({ phase: 'layout', done: index, total: count }),
-      });
-      signal.throwIfAborted();
-      setProgress({ phase: 'inputs', done: 0, total: 1 });
       const state = getState();
       const project = state.activeProjectId ? state.projects.find((p) => p.id === state.activeProjectId) : undefined;
       const preset = project ? undefined : state.presetSummaries.find((p) => p.id === state.activePresetId);
@@ -140,12 +131,12 @@ export function ScormViewport() {
         ? { kind: 'project', id: project.id, name: project.name }
         : preset ? { kind: 'preset', id: preset.id, locale: state.presetApplied?.locale ?? state.locale, name: preset.name } : null;
       const metadata = epubMetadataOf(composeBookMemo(chapters).metadata, effectiveConfig, identity, locale);
-      const { fonts } = await collectEpubFonts(effectiveConfig, docs, chapters.map((c) => c.markdown));
-      signal.throwIfAborted();
-      const bytes = await renderToScorm(docs, {
-        version, layout, items, metadata, fonts,
-        resourceBytes: epubResourceBytes(),
-        svgFonts: epubSvgFonts(),
+      const bytes = await writeCourse({
+        plan, chapters, resources, config: effectiveConfig, build: layoutWorker.build, publish: layoutWorker.publish,
+        onChapter: (index, count) => setProgress({ phase: 'layout', done: index, total: count }),
+        onInputs: () => setProgress({ phase: 'inputs', done: 0, total: 1 }),
+      }, {
+        version, layout, items, metadata,
         onProgress: (p) => setProgress({ phase: p.phase, done: p.done, total: p.total }),
         onWarning: (w) => found.push(w),
         signal,

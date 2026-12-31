@@ -2,6 +2,7 @@
 // supplies the same cover, permission decisions and media as the editor.
 import { chainSvgFontProviders, inlineSvgFontsDetailed, type PostextConfig, type PostextContent, type Resource } from 'postext';
 import { epubFontProvider, type EpubWarning, type RenderToEpubOptions } from 'postext-epub';
+import type { RenderToScormOptions } from 'postext-scorm';
 import type { LayoutWorkerHandle, PublicationFace, PublicationOptions, PublishedBook } from 'postext/worker';
 import { composeBookMemo } from '../book/compose.js';
 import type { Chapter } from '../book/types.js';
@@ -95,7 +96,15 @@ export function epubWarningOf({ code, message, details = {} }: PublishedBook['ex
 }
 
 /** The tab and the Books panel share the worker request and warnings. */
-export async function publishEpub(job: ReaderJob): Promise<PublishedBook> {
+export function publishEpub(job: ReaderJob): Promise<PublishedBook> {
+  return publishReader(job);
+}
+
+export function publishCourse(job: Omit<ReaderJob, 'options' | 'provideCover'> & { options: RenderToScormOptions }): Promise<PublishedBook> {
+  return publishReader(job, job.options);
+}
+
+async function publishReader(job: ReaderJob, course?: RenderToScormOptions): Promise<PublishedBook> {
   const { chapters, resources, start, config, options } = job;
   const { layout, cover, signal, onProgress, onReport, onWarning, kindlePanelView } = options;
   const { modified, ...fields } = options.metadata;
@@ -106,9 +115,12 @@ export async function publishEpub(job: ReaderJob): Promise<PublishedBook> {
     chapters: chapters.map(({ id, title }) => ({ id, title, markdown: composeBookMemo(chapters, id).markdown })),
     resources, start,
   };
-  const result = await job.publish({
-    source, config, metadata, resourceBytes, ...readerFonts(config, options, job.registered),
-    format: layout === 'fixed' ? 'epub-fixed' : 'epub', cover: cover?.bytes, kindlePanelView,
+  const common = { source, config, metadata, resourceBytes, cover: cover?.bytes, ...readerFonts(config, options, job.registered) };
+  const result = await job.publish(course ? {
+    ...common, format: 'scorm',
+    scorm: { layout, version: course.version, items: course.items, passingScore: course.passingScore },
+  } : {
+    ...common, format: layout === 'fixed' ? 'epub-fixed' : 'epub', kindlePanelView,
     ...(cover?.showsFirstPage ? { coverShowsFirstPage: true } : {}),
   }, {
     signal, provideCover: job.provideCover,
@@ -116,15 +128,15 @@ export async function publishEpub(job: ReaderJob): Promise<PublishedBook> {
   });
   signal?.throwIfAborted();
   const report = result.epubReport;
-  if (!report) throw new Error('The publication worker did not return an EPUB report');
+  if (!course && !report) throw new Error('The publication worker did not return an EPUB report');
   for (const finding of result.exportDiagnostics) {
     const warning = epubWarningOf(finding);
     if (warning) onWarning?.(warning);
   }
-  if (report.overLimit) onWarning?.({
+  if (report?.overLimit) onWarning?.({
     kind: 'epubWeight', megabytes: report.delivery.megabytes, limit: config.epubGeneration?.delivery?.warnAboveMb ?? 0,
   });
-  onReport?.(report);
+  if (report) onReport?.(report);
   onProgress?.({ phase: 'package', done: 1, total: 1 });
   return result;
 }

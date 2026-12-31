@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PostextConfig, Resource } from 'postext';
 import type { EpubWeightReport, RenderToEpubOptions } from 'postext-epub';
 import type { LayoutWorkerHandle } from 'postext/worker';
-import { epubWarningOf, publishEpub, readerFiles, readerFonts } from './native.js';
+import { epubWarningOf, publishCourse, publishEpub, readerFiles, readerFonts } from './native.js';
 
 const metadata = { title: 'The park', language: 'en', modified: new Date('2025-03-01T12:00:00Z') };
 const options: RenderToEpubOptions = { layout: 'fixed', metadata };
@@ -65,6 +65,25 @@ describe('the EPUB tab and Books publication', () => {
       .toEqual({ kind: 'missingImage', fileId: '../poster' });
     expect(epubWarningOf({ ...notice, code: 'font-withheld', details: { family: 'Book' } }))
       .toEqual({ kind: 'fontWithheld', family: 'Book' });
+  });
+
+  it.each(['1.2', '2004'] as const)('publishes the chosen SCORM %s units with their original offsets', async version => {
+    const onWarning = vi.fn();
+    const publish = vi.fn<NonNullable<LayoutWorkerHandle['publish']>>(async () => ({
+      bytes, pages: 8, diagnostics: [], exportDiagnostics: [
+        { severity: 'warning', code: 'empty-unit', message: 'No content in Topic', page: null, source: null },
+      ],
+    }));
+    const items = [{ title: 'Topic', children: [{ title: 'One', doc: 0, range: { start: 5 } }] }];
+    const start = { pageIndexOffset: 4 };
+    const file = await publishCourse({ publish, chapters, config: {}, resources: [], start,
+      options: { version, layout: 'fixed', metadata, items, passingScore: 60, onWarning } });
+    expect(file.bytes).toBe(bytes);
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({
+      format: 'scorm', source: expect.objectContaining({ start }),
+      scorm: { version, layout: 'fixed', items, passingScore: 60 },
+    }), expect.anything());
+    expect(onWarning).toHaveBeenCalledWith({ kind: 'unsupported', detail: 'No content in Topic' });
   });
 
   it('passes cancellation through without invoking a writer or changing the report', async () => {
