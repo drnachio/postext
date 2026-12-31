@@ -127,10 +127,10 @@ impl PanelStyle {
         }
     }
 
-    fn callout(v: &Value, dpi: f64) -> Self {
+    fn callout(v: &Value, dpi: f64, em: f64) -> Self {
         let border = &v["border"];
         let radius = &v["borderRadius"];
-        let px = |r: &Value| dim(r, dpi, 1., 0.).max(0.);
+        let px = |r: &Value| dim(r, dpi, em, 0.).max(0.);
         let radius = if radius.is_object() && radius.get("value").is_none() {
             ["topLeft", "topRight", "bottomRight", "bottomLeft"]
                 .iter()
@@ -316,6 +316,10 @@ impl FrameLayout {
         );
         let mut styles = BTreeMap::new();
         let palette = palette(config);
+        // A viewer leaf can change the DPI. Resolve the body em at
+        // this sheet's scale, also for directly constructed layouts.
+        let base = dpi * 8. / 72.;
+        let em = dim(&config["bodyText"]["fontSize"], dpi, base, base).max(0.);
         let mut boxes = BTreeMap::new();
         for v in c["panelStyles"].as_array().into_iter().flatten() {
             if let Some(id) = v["id"].as_str().filter(|v| !v.is_empty()) {
@@ -324,7 +328,7 @@ impl FrameLayout {
         }
         for v in config["calloutStyles"].as_array().into_iter().flatten() {
             if let Some(id) = v["id"].as_str().filter(|v| !v.is_empty()) {
-                boxes.entry(id.into()).or_insert_with(|| PanelStyle::callout(v, dpi));
+                boxes.entry(id.into()).or_insert_with(|| PanelStyle::callout(v, dpi, em));
             }
         }
         Ok(Self {

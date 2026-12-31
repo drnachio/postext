@@ -265,3 +265,22 @@ fn text_panel_uses_its_callout_instead_of_a_second_border() {
     assert_eq!(b.border_width, 2.);
     assert_eq!(b.radius, 10.);
 }
+
+#[test]
+fn a_box_in_a_panel_measures_relative_radii_and_borders_in_body_ems() {
+    let source = script(":::page{split=\"* / *\"}\n::panel{text box=card}\nSome text.\n::panel{box=card}\n:::");
+    let paper = Paper::slot(Rect::new(0., 0., 500., 600.));
+    for (dpi, em) in [(72., 12.), (144., 24.)] {
+        let radius = json!({"value":1,"unit":"em"});
+        for extent in [radius.clone(), json!({"topRight":radius,"bottomLeft":{"value":1,"unit":"pt"}})] {
+            let config = json!({"bodyText":{"fontSize":{"value":12,"unit":"pt"}},
+                "calloutStyles":[{"id":"card","backgroundEnabled":true, "borderRadius":extent,
+                "border":{"enabled":true,"width":{"value":0.25,"unit":"em"}}}]});
+            let sheet = FrameLayout::fixed(&config, "en", dpi, paper).unwrap().layout(&source, 1, |_| None).unwrap();
+            assert_eq!(sheet.panels[0].radius, em);
+            assert_eq!(sheet.panels[1].radius, em);
+            assert_eq!(sheet.panels[0].border_width, 0.);
+            assert_eq!(sheet.panels[1].border_width, em / 4.);
+        }
+    }
+}
