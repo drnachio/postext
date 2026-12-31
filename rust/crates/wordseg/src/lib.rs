@@ -5,7 +5,8 @@
 
 mod marks;
 
-use marks::{boundary_at, is_repeat};
+use marks::boundary_at;
+pub use marks::is_repeat;
 
 const NO_NODE: u32 = u32::MAX;
 const NO_EDGE: u32 = u32::MAX;

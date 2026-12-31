@@ -239,7 +239,7 @@ pub(crate) fn clings_to_after(code: u16) -> bool {
 /// Repetition and abbreviation marks that stay attached to the word before them:
 /// Thai ๆ/ฯ, Lao ໆ/ຯ, Khmer ៗ.
 #[inline]
-pub(crate) fn is_repeat(code: u16) -> bool {
+pub fn is_repeat(code: u16) -> bool {
     matches!(code, 0x0e46 | 0x0e2f | 0x0ec6 | 0x0eaf | 0x17d7)
 }
 

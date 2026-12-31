@@ -171,3 +171,55 @@ fn a_word_with_letters_in_several_files_is_one_piece() {
     let pieces: Vec<_> = lines[0]["segments"].as_array().unwrap().iter().map(|s| s["text"].as_str().unwrap()).collect();
     assert_eq!(pieces, ["A", " ", "bad", " ", "cab."]);
 }
+
+#[test]
+fn a_single_reading_on_a_new_verse_line_does_not_join_the_last_one() {
+    let text = ":::verse\n見る{山|さんざん}\n{花|はなばな}が咲く\n:::\n";
+    let tree = compose(text, page(9., "ja"), json!([])).document_tree();
+    let segments = found(&tree["pages"], "ruby");
+    let rows = segments.iter().map(|s| &s["ruby"]).collect::<Vec<_>>();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert_eq!(rows[0]["text"], "さんざん");
+    assert_eq!(rows[1]["text"], "はなばな");
+    assert_eq!((&rows[0]["id"], &rows[1]["id"]), (&json!(1), &json!(2)), "{rows:?}");
+    assert!(rows.iter().all(|r| r["jukugo"] != true), "{rows:?}");
+
+    let grouped = ":::verse\n{山|やま}\n:ruby[先生]{rt=\"せん せい\" mode=jukugo}\n{花|はな}\n:::\n";
+    let tree = compose(grouped, page(9., "ja"), json!([])).document_tree();
+    let groups = found(&tree["pages"], "ruby")
+        .into_iter()
+        .map(|s| {
+            let r = &s["ruby"];
+            (r["id"].as_u64().unwrap(), r["jukugo"] == true)
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(groups, [(1, false), (2, true), (2, true), (3, false)]);
+}
+
+/// A Latin reading beside horizontal ideographs occupies the same place
+/// above them as an explicit over-reading, also beside kanbun marks.
+#[test]
+fn horizontal_pinyin_uses_the_width_of_its_base() {
+    for s in [
+        r#":ruby[樁霜]{rt="zhuāng shuāng" pos=over}"#,
+        r#":kunten[:ruby[紅]{rt="hóng" pos=over}]{kaeri="レ" okuri="ダ"}"#,
+    ] {
+        let view = compose(s, page(12., "zh"), json!([]));
+        let widths = view
+            .pages()
+            .flat_map(|p| p.positioned_lines())
+            .flat_map(|(_, l)| l.line.readings())
+            .map(|r| r.base_width)
+            .collect::<Vec<_>>();
+        let over = view.document_tree();
+        let right = compose(&s.replace("pos=over", "pos=right"), page(12., "zh"), json!([])).document_tree();
+        let readings =
+            |v: &Value| found(&v["pages"], "ruby").into_iter().map(|r| r["ruby"].clone()).collect::<Vec<_>>();
+        let expected = readings(&over);
+        assert!(!expected.is_empty());
+        assert_eq!(readings(&right), expected);
+        let actual = expected.iter().map(|r| r["baseWidth"].as_f64().unwrap()).collect::<Vec<_>>();
+        assert_eq!(actual, widths, "{s}");
+        assert!(expected.iter().all(|r| r["position"] == "over" && r["baseWidth"].as_f64().unwrap() > 0.));
+    }
+}

@@ -62,6 +62,15 @@ impl Languages {
             } else {
                 continue;
             };
+            // The script dictionary sees only the run after the space.
+            // Keep the preceding word with its repetition mark across
+            // that space as well. An authored line end takes precedence.
+            if kind == BreakKind::Allowed
+                && cluster == " "
+                && text[at.utf8..].encode_utf16().next().is_some_and(postext_wordseg::is_repeat)
+            {
+                continue;
+            }
             breaks.push(Break { at, kind });
         }
         Ok(breaks)

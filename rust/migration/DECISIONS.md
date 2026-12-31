@@ -15409,3 +15409,27 @@ before and within the spans. Comparing the two Rust parser projections
 on the same 2,445 editions (3,479 chapters, 141,153 blocks) found no
 difference outside elapsed time. The 1.x corpus and parser recordings
 are unchanged.
+
+## 564. Keep repetition marks and readings attached to their own text
+
+The dictionary recognises a repetition mark after a Thai or Lao
+word. Preserve the same boundary across an ordinary space (#2747).
+Consult the existing word-segmentation predicate in the public break
+query and the paragraph builder. Keep the written space in line text
+and the source map. An explicit line break still takes precedence.
+With Noto Serif Thai and Noto Serif Lao, page widths from 52 through
+101 mm exposed three and fourteen detached marks respectively before
+this change. None of the 100 runs now starts a line with that mark.
+
+Use the measured advance of the base for `ruby.baseWidth`. Twice the
+leading inset can include space shared with a neighbouring reading
+and is not a measure of the base. This does not change glyph placement.
+In a verse, allocate reading numbers across authored lines within the
+block. Cells of one reading keep their shared number, including when
+the row wraps, while two independent readings no longer form a group.
+
+The [paragraph](../crates/engine/tests/paragraph.rs), [language](../crates/engine/tests/languages.rs)
+and [line](../crates/engine/tests/tree_lines.rs) checks cover the break,
+grouping and width contracts. All 53 PDF controls were byte-identical
+to the preceding Rust build, including the three ellipsis positions,
+a clipped control, small capitals, pinyin, kanbun and verse.

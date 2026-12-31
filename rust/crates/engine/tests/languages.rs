@@ -73,3 +73,16 @@ fn language_tables_can_be_shared_by_workers() {
     .join()
     .unwrap();
 }
+
+#[test]
+fn a_typed_space_does_not_detach_a_repetition_mark() {
+    let mut languages = Languages::new();
+    for (word, mark) in [("ใด", "ๆ"), ("ອື່ນ", "ໆ"), ("ល្អ", "ៗ")] {
+        let text = format!("{word} {mark} {word}\n{mark}");
+        let at = |s: &str| Offset::len_of(s);
+        let breaks = languages.line_breaks(&text).unwrap();
+        assert!(!breaks.iter().any(|b| b.at == at(&format!("{word} "))), "{text:?} {breaks:?}");
+        assert!(breaks.iter().any(|b| b.at == at(&format!("{word} {mark} "))));
+        assert!(breaks.iter().any(|b| b.at == at(&format!("{word} {mark} {word}\n"))));
+    }
+}

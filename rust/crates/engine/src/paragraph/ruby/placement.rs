@@ -117,11 +117,9 @@ impl Seed {
             language: self.language.clone(),
             start,
             base_width: b.width,
-            exchange_base_width: if self.jis.is_some() {
-                b.width
-            } else {
-                p.width - p.inset * 2. - if self.side == RubyPosition::Right { b.reading } else { 0. }
-            },
+            // The leading inset and trailing allowance need not be
+            // equal at a line edge. The base has already been measured.
+            exchange_base_width: b.width,
             width: p.width,
             reading_width: b.reading,
             inset: p.inset,

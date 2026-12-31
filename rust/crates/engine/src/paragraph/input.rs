@@ -517,7 +517,8 @@ impl Input {
         }
         self.map.push(original as u32);
 
-        if self.units.iter().any(|&c| word_list(c)) {
+        let listed = self.units.iter().any(|&c| word_list(c));
+        if listed {
             for word in lang.word_breaks(raw)? {
                 let at = self.map.partition_point(|&v| (v as usize) < offset + word.utf16);
                 self.breaks.push(Opportunity { at: at as u32, bare: true });
@@ -747,6 +748,9 @@ impl Input {
             self.small_caps(text, style);
         }
         self.keep_label_spaces(text);
+        if listed {
+            self.keep_repetition_spaces();
+        }
         self.costs.clear();
         if style.spaces.any() && !style.writing.vertical() {
             let run = |s: &Span| s.passage_language().map(|tag| (s.range.clone(), super::ties::Language::of(tag)));

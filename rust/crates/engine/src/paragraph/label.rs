@@ -87,7 +87,29 @@ impl Input {
         }
     }
 
-    /// The words of a line hold the space the label was written with.
+    /// The dictionary already keeps a repetition mark with an adjacent
+    /// word. Treat intervening word spaces like the spaces in a label.
+    pub(super) fn keep_repetition_spaces(&mut self) {
+        let prior = self.kept.len();
+        for end in 1..self.units.len() {
+            if self.units[end - 1] != 32 || !postext_wordseg::is_repeat(self.units[end]) {
+                continue;
+            }
+            let mut start = end - 1;
+            while start > 0 && self.units[start - 1] == 32 {
+                start -= 1;
+            }
+            if start > 0 {
+                self.units[start..end].fill(0xa0);
+                self.kept.extend(start..end);
+            }
+        }
+        if prior != 0 && self.kept.len() != prior {
+            self.kept.sort_unstable();
+        }
+    }
+
+    /// The words of a line hold the space the author wrote.
     pub(super) fn restore_label_spaces(&self, units: &Range<usize>, line: &mut String, start: usize) {
         let from = self.kept.partition_point(|&at| at < units.start);
         let count = self.kept[from..].iter().take_while(|&&at| at < units.end).count();

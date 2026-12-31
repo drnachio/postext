@@ -386,11 +386,27 @@ impl Poem<'_> {
         let widest = rows.iter().map(|r| (r.indent + r.width).min(measure)).fold(0., f64::max);
         let start = if settings.centred { ((measure - widest) / 2.).max(0.) } else { 0. };
         let mut result: Vec<Vec<Arc<Line>>> = vec![vec![]; stanzas.len()];
+        let mut last_reading = 0;
         for row in rows {
+            // Each written row was shaped on its own. Number its
+            // readings within the stanza, keeping the same offset for
+            // paired cells even if the row turns onto another line.
+            if result[row.stanza].is_empty() {
+                last_reading = 0;
+            }
+            let offset = last_reading;
             let turned = row.lines.len() > 1;
             for (k, mut line) in row.lines.into_iter().enumerate() {
                 let l = Arc::make_mut(&mut line);
                 l.joined = k > 0 || row.stepped;
+                if let Some(readings) = &mut l.readings {
+                    for r in Arc::make_mut(readings) {
+                        if r.id != 0 {
+                            r.id += offset;
+                            last_reading = last_reading.max(r.id);
+                        }
+                    }
+                }
                 let mut at = row.indent + if turned { 0. } else { start };
                 if k > 0 {
                     at += row.rest;

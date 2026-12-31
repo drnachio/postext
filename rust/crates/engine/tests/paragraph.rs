@@ -680,3 +680,30 @@ fn the_page_direction_preserves_cell_spacing_and_chooses_the_visual_period() {
         assert_eq!(split.lines[0].text.as_ref(), "日本,");
     }
 }
+
+#[test]
+fn the_repetition_mark_shares_its_word_across_an_authored_space() {
+    let mut fonts = FontLibrary::new();
+    fonts
+        .register(
+            "Noto Serif Thai",
+            &include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/thai/noto-serif-thai-subset.ttf")
+                [..],
+        )
+        .unwrap();
+    let mut c = Composer::new(fonts);
+    let config = json!({"bodyText":{"fontFamily":"Noto Serif Thai","textAlign":"left","firstLineIndent":{"value":0,"unit":"pt"}}});
+    let style = Styles::resolve(&config, "th").unwrap();
+    let text = "ทุก คน ทุก ๆ คน ทุก ๆ คน ทุก ๆ คน";
+    for width in (160..460).step_by(9) {
+        let p = c.plain(text, &style.body, width as f64).unwrap();
+        assert!(p.lines.len() > 1);
+        for line in p.lines.iter() {
+            assert_eq!(line.missing_glyphs(), 0);
+            let visible = &line.text;
+            assert!(!visible.trim_start().starts_with('ๆ'), "{width} {visible:?}");
+            let words = text.encode_utf16().skip(line.source.start).take(line.source.len()).collect::<Vec<_>>();
+            assert_eq!(visible.trim(), String::from_utf16(&words).unwrap().trim(), "{width} {visible:?}");
+        }
+    }
+}

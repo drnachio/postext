@@ -72,8 +72,8 @@ pub struct Reading {
     pub start: f64,
     /// Base advance before making space for the reading.
     pub base_width: f64,
-    /// Base width reported in the 1.x interchange. A centered
-    /// pronunciation aligned to a line edge may occupy a wider box.
+    /// Base advance in the interchange tree, equal to [Self::base_width].
+    /// The allocated box can be wider at either line edge.
     pub exchange_base_width: f64,
     /// Allocated width, excluding any following justification gap.
     pub width: f64,
