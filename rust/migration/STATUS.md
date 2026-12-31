@@ -41,6 +41,13 @@ considering a release. On 30 December those suites caught regressions in
 editing, page selection and export that did not prevent previews from
 opening. A successful package check alone cannot clear the release.
 
+The installed [PDF worker](sandbox/README.md#pdf-publication-in-the-layout-worker)
+composes and exports a chapter or a source project in Rust. The Sandbox
+uses it for the PDF tab, the Books panel and the PDF inside a PMC package.
+The preflight panel and PDF inspection still use TypeScript. The cover
+sheet and `postext-pdf` for already composed or edited page trees still
+use the TypeScript writer.
+
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
 for supplied pages, review importer and host font planning in

@@ -1,0 +1,129 @@
+// Compare a complete print project with the chapters the Sandbox asks for.
+//   node print.mjs [--installed DIR] [--save DIR] [--inspect DIR] [EDITION ...]
+//   node --expose-gc print.mjs --measure (eager|deferred|file) EDITION
+// Use one process per measurement so the high-water mark includes no
+// previous book. Time from submitted source to usable PDF. Do not warm
+// layout or materialize the deferred tree before reading the result.
+// Use the recorded font payloads and manuscripts, with real media from
+// the host. A difference is reported with its first physical page.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { select } from './coverage.mjs';
+import { installed } from './installed.mjs';
+import { root, work, writeModules } from './modules.mjs';
+import { recordedFace, verifyRecording } from './replay.mjs';
+
+const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+  measure: { type: 'string' }, installed: { type: 'string' }, save: { type: 'string' }, inspect: { type: 'string' }, strict: { type: 'boolean' },
+} });
+writeModules();
+const { open, editions } = await import('./books.mjs');
+const { load } = await import('./host.mjs');
+const { supplyPictureFonts } = await load('postext-sandbox', 'viewport/pdf/pictureFonts');
+const names = select(editions(), positionals);
+const mode = values.measure;
+if (mode !== undefined) {
+  assert.ok(['eager', 'deferred', 'file'].includes(mode), 'use --measure eager, deferred or file');
+  assert.equal(names.length, 1, 'measure one edition per process');
+  assert.ok(!values.inspect && !values.strict && !values.save, 'measure separately from book comparisons');
+}
+await verifyRecording(work, names);
+const pkg = values.installed ? resolve(values.installed) : join(root, 'packages/postext');
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const ink = block => [block.type, block.bbox, block.resourceBlock?.resource?.id,
+  block.lines.map(line => [line.text, line.bbox, line.baseline, line.segments?.map(s => [s.kind, s.text, s.width, s.pageLink])])];
+const page = p => [p.pageLabel, p.width, p.height, p.columns.map(c => c.blocks.map(ink)), p.floats?.map(ink), p.marginNotes?.map(ink)];
+const signatures = doc => doc.pages.map(p => digest(page(p)));
+const totals = { books: 0, pages: 0, changed: [], missing: [], failed: [] };
+for (const name of names) {
+  const { handle, fresh, finish } = await installed(pkg);
+  try {
+    await fresh();
+    const recorded = JSON.parse(gunzipSync(readFileSync(join(work, 'cases', name, 'cases.json.gz'))));
+    await handle.registerFonts(recorded.faces.map(({ file, before, ...f }) => ({ ...f, buffer: recordedFace(work, file) })));
+    const parts = recorded.builds.filter(b => b.rounds.includes('pdf') && b.chapter !== null).sort((a,b) => a.chapter-b.chapter);
+    assert.deepEqual(parts.map(b => b.chapter), recorded.chapters.map((_, i) => i), 'expected a print build of every chapter');
+    const config = recorded.configs[parts[0].config];
+    const resources = recorded.resources[parts[0].resources];
+    const book = await open(name);
+    const resourceBytes = new Map(book.blobs.map(({ fileId, bytes }) => [fileId, new Uint8Array(bytes)]));
+    await supplyPictureFonts(resources, resourceBytes, recorded.faces.map(f => f.family));
+    const chapters = parts.map(({ chapter, content }) => ({
+      id: recorded.chapters[chapter].id, title: recorded.chapters[chapter].title, markdown: content.markdown,
+    }));
+    const source = { chapters, resources, start: parts[0].content.continuation };
+    if (mode) {
+      globalThis.gc?.();
+      const initialKiB = process.memoryUsage.rss() / 1024;
+      const start = performance.now();
+      const result = await handle.printPdf({
+        source, config, resourceBytes, document: mode === 'deferred' ? mode : mode === 'eager',
+      });
+      const ms = performance.now() - start;
+      const finalKiB = process.memoryUsage.rss() / 1024;
+      assert.equal(!!result.document, mode === 'eager');
+      assert.equal(!!result.readDocument, mode === 'deferred');
+      assert.equal(Buffer.from(result.bytes.subarray(0, 5)).toString(), '%PDF-');
+      console.log(JSON.stringify({ name, mode, pages: result.pages, bytes: result.bytes.length, ms,
+        initialKiB, finalKiB, peakKiB: process.resourceUsage().maxRSS,
+        sha256: createHash('sha256').update(result.bytes).digest('hex') }));
+      continue;
+    }
+    const chain = [], reference = [];
+    const sent = new Map();
+    for (const b of parts) {
+      const content = { ...b.content, resources: recorded.resources[b.resources] };
+      if (content.continuation?.jumps?.length) {
+        content.continuation = { ...content.continuation, jumps: content.continuation.jumps.map(({fromChapter,fromFrameId,target,frame}) => {
+          const jump = sent.get(fromChapter)?.find(j => j.fromFrameId===fromFrameId && j.target===target && j.frame===frame);
+          assert.ok(jump?.native, `no story for ${fromChapter}/${fromFrameId} to ${target}`);
+          return { ...jump, chapter: jump.chapter ?? fromChapter, fromChapter };
+        }) };
+      }
+      const doc = await handle.build(content, recorded.configs[b.config]);
+      if (content.laterPageIds) sent.set(b.chapter, doc.pendingJumps);
+      chain.push(...signatures(doc));
+      if (values.inspect) reference.push(...doc.pages.map(page));
+    }
+    const result = await handle.printPdf({ source, config, resourceBytes, document: true });
+    const pages = signatures(result.document);
+    assert.equal(result.pages, pages.length);
+    assert.equal(Buffer.from(result.bytes.subarray(0, 5)).toString(), '%PDF-');
+    assert.match(Buffer.from(result.bytes.slice(-22)).toString(), /%%EOF\s*$/);
+    const index = chain.findIndex((entry, i) => entry !== pages[i]);
+    const different = index >= 0 || pages.length !== chain.length;
+    if (different && values.inspect) {
+      mkdirSync(values.inspect, { recursive: true });
+      const changes = [];
+      for (let i = 0; i < Math.max(chain.length, pages.length); i++) {
+        if (chain[i] !== pages[i]) changes.push({
+          number: i + 1, chapter: reference[i], book: result.document.pages[i] && page(result.document.pages[i]),
+        });
+      }
+      writeFileSync(join(values.inspect, name + '.json'), JSON.stringify(changes));
+    }
+    const missing = result.exportDiagnostics.filter(d => d.code === 'missingImage');
+    const detail = { name, pages: result.pages, chapterPages: chain.length, bytes: result.bytes.length,
+      ...(different ? { first: (index >= 0 ? index : chain.length) + 1 } : {}),
+      warnings: [...new Set(result.exportDiagnostics.map(d => d.code))], missing: missing.length };
+    if (values.save) {
+      mkdirSync(values.save, { recursive: true });
+      writeFileSync(join(values.save, name + '.pdf'), result.bytes);
+      writeFileSync(join(values.save, name + '.json'), JSON.stringify({ ...detail, diagnostics: result.exportDiagnostics }));
+    }
+    console.log(JSON.stringify(detail));
+    totals.books++;
+    totals.pages += result.pages;
+    if (different) totals.changed.push(name);
+    if (missing.length) totals.missing.push(name);
+  } catch (err) {
+    console.error(name, err);
+    totals.failed.push(name);
+  } finally { await finish(); }
+}
+if (!mode) console.log(JSON.stringify(totals));
+if (totals.failed.length || (values.strict && (totals.changed.length || totals.missing.length))) process.exitCode = 1;

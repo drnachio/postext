@@ -67,6 +67,63 @@ To rerun one edition against an existing installation use
 The source run with `--wasm` also instruments composition calls inside the
 worker. That instrumentation is unavailable through the public package.
 
+## PDF publication in the layout worker
+
+Use the built web package and a recording as above. The first command checks
+the installed worker during an edit. The second compares whole books with
+their continued chapters. Use `--installed PATH` for a different unpacked
+`postext` directory and `--save DIR` to inspect the PDFs and diagnostics.
+
+```sh
+node rust/migration/package-check.mjs --all
+node rust/migration/sandbox/print.mjs --inspect /tmp/postext-check --strict
+node --expose-gc rust/migration/sandbox/print.mjs --measure file alf-layla.ar
+```
+
+For a single edition, `--measure file` returns just the publication result,
+`--measure deferred` also sends the compact page tree and `--measure eager`
+decodes it on the caller's thread. Use a new Node process for each sample.
+The clock starts after preparing the input and registering fonts. The
+worker loads the writers during the measurement. The process high-water
+mark includes the recorder, worker and any decoded pages. Check the file
+digest across all three runs.
+
+On 31 December 2026 the web worker printed 67 editions, 10,380 pages,
+without a missing picture. Every page count matched. The comparison checks
+labels, sizes, main columns, floats and margin notes, the boxes, text and
+baselines of lines, segment widths and page links. It does not compare
+pixels or prove the reading order. At the first check 15 pages in nine
+editions differed and the strict comparison failed.
+
+- The three citation books repeated their references in the chapter path.
+  One also numbered notes differently. The exercise chapter had no answers
+  in that path. The whole book had one bibliography and included the answers.
+- Both glossary tests differed in the links of the glossary.
+- The English, French and Italian guides broke lines differently on seven
+  pages between them.
+
+The Spanish browser test opened the regular PDF tab with the packaged
+engine. The 56-page *Señales* download, the export of a copy in Books and
+the worker replay were identical (8,859,139 bytes). The current chapter
+was a one-page index (18,179 bytes). The print check read eight distinct embedded
+fonts. For the Spanish guide it read 114 pages, 210 × 280 mm and 22 embedded
+fonts. All nine level signs and the Chinese grid were visible. Changing
+from Folio to PDF retained page 63. Both chapter downloads matched the
+preview bytes. The browser test used the first implementation with a
+deferred tree. Subsequent builds skip that transfer for books without a
+geometry check. A chapter still updates the editor's page index.
+
+A print job uses a separate native session with the worker's registered
+fonts. It reads a project or a chapter with its continuation. The same
+revision supplies its diagnostics, optional pages and PDF. For PDF/A-3
+and PDF/A-4f the editor can supply the original sources independently of
+the print version. The worker keeps host file IDs out of project paths
+and restores them in the returned tree and diagnostics. See decisions
+[523 and 524](../DECISIONS.md#523-publish-a-source-project-from-the-layout-worker).
+The TypeScript PDF writer still handles an arbitrary supplied page tree
+and the Sandbox cover sheet. The file inspector and Checks panel still
+use TypeScript.
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)

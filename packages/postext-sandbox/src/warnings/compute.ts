@@ -1,8 +1,9 @@
-import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, resolvePdfGenerationConfig, preflightDocument, officeMarginIssues, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
+import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, preflightDocument, officeMarginIssues, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
 import type { Warning, ContrastCheck, PreflightCheck, WarningPayload } from './types.js';
 import { isPdfArchiveCheck, type PdfArchiveCheck, type PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import type { EmbeddedPicture } from '../controls/media/svgPictures.js';
 import { overResolvedPictureWarnings } from './compute/overResolved.js';
+import { preflightScope } from '../print/preflightScope.js';
 import type { PreflightInputs } from '../print/preflightInputs.js';
 import { contrastMediaFor, documentContrastPairs } from '../contrast/contrastStore.js';
 import type { ComposedBook } from '../book/types.js';
@@ -128,15 +129,8 @@ const SEVERITY_ORDER = { critical: 0, warning: 1, info: 2 } as const;
  *  (`preflightDocument`) and the placed PDFs' reports, critical first, each
  *  with the book page number to jump to. */
 export function collectPreflightWarnings(doc: VDTDocument, config: PostextConfig, resources: readonly Resource[], inputs: PreflightInputs): Warning[] {
-  const print = resolvePrintConfig(config.print);
-  if (!print.preflight.enabled) return [];
-  const pdfGen = resolvePdfGenerationConfig(config.pdfGeneration);
-  const cmyk = print.standard !== 'none' || (pdfGen.forceColorSpace && pdfGen.colorSpace === 'cmyk');
-  // Only a book set up for print is checked as one: a PDF/X standard, a
-  // CMYK PDF, or crop marks. A book for the office printer (#2415) is
-  // checked for the margin that printer leaves unprinted alone.
-  const press = cmyk || doc.config.page.cutLines.enabled;
-  if (!press && !print.preflight.minOfficeMargin) return [];
+  const { print, cmyk, press, needsPages } = preflightScope(config, doc.config.page.cutLines.enabled);
+  if (!needsPages) return [];
   const issues = !press ? officeMarginIssues(doc, { print }) : preflightDocument(doc, {
     print,
     resources,

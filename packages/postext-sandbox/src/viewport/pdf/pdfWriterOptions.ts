@@ -29,7 +29,7 @@ export type PdfWriterSettings = Omit<PdfWorkerRenderOptions, 'fontProvider' | 'o
 export async function pdfWriterSettings(
   config: PostextConfig,
   resources: Resource[],
-  { profileBaseUrl = outputProfileBaseUrl() }: { profileBaseUrl?: string } = {},
+  { profileBaseUrl = outputProfileBaseUrl(), native = false }: { profileBaseUrl?: string; native?: boolean } = {},
 ): Promise<PdfWriterSettings> {
   const debug = resolveDebugConfig(config.debug);
   const pdfGen = resolvePdfGenerationConfig(config.pdfGeneration);
@@ -37,10 +37,16 @@ export async function pdfWriterSettings(
   // through the output profile, loaded here (catalogue or uploaded).
   const print = resolvePrintConfig(config.print);
   const colorSpace = pdfGen.forceColorSpace ? pdfGen.colorSpace : 'rgb';
-  const outputProfile = print.standard !== 'none' || colorSpace === 'cmyk'
-    ? await loadPrintProfile(print, profileBaseUrl).then((p) => p.bytes, () => undefined)
-    : undefined;
-  const { bytes: resourceBytes, previews: previewBytes } = await buildPdfResourceBytes(resources, config);
+  // The web session has no bundled catalogue. Keep the actual load
+  // error if its ICC bytes are missing. The checkout writer has its
+  // own profile loader and can retry from the base URL.
+  const profile = print.standard !== 'none' || colorSpace === 'cmyk'
+    ? loadPrintProfile(print, profileBaseUrl).then(p => p.bytes)
+    : Promise.resolve(undefined);
+  const [{ bytes: resourceBytes, previews: previewBytes }, outputProfile] = await Promise.all([
+    buildPdfResourceBytes(resources, config, native),
+    native ? profile : profile.catch(() => undefined),
+  ]);
   return {
     pageNegative: debug.pageNegative.enabled,
     outlines: pdfGen.outlines,

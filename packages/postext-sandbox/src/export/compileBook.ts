@@ -42,6 +42,7 @@ import { epubNotices, epubWriterOptions, type EpubNotice } from '../epub/write.j
 import { getChapterLayouts } from '../storage/layouts.js';
 import { getProject } from '../storage/projects.js';
 import { createPdfFontProvider } from '../viewport/pdf/pdfFontProvider.js';
+import { publishPdf } from '../viewport/pdf/nativePdf.js';
 import { pdfWarnings, pdfWriterSettings } from '../viewport/pdf/pdfWriterOptions.js';
 import { pdfArchiveSources } from '../viewport/pdf/archiveSources.js';
 import { adoptLayoutEngine, type LayoutEngineInEffect } from '../worker/layoutEngine.js';
@@ -135,6 +136,12 @@ export interface CompileHost {
 /** A file name from the book's title. */
 export const compiledBaseName = (title: string): string => title.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'book';
 
+function pdfNotices(fontChecks: ReturnType<typeof pdfWarnings>['fontChecks']) {
+  return fontChecks.map((w) => (w.kind === 'missingImage'
+    ? `picture ${w.resourceId ?? w.fileId} could not be read or embedded: the PDF shows a placeholder in its place`
+    : w.message.replace(/^postext-pdf: /, '')));
+}
+
 /** Lay the book out and write it as `request.format`. */
 export async function compileBook(request: CompileRequest, host: CompileHost): Promise<CompiledBook> {
   if (request.engine) adoptLayoutEngine(request.engine);
@@ -188,6 +195,19 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
   setCustomFonts(config.customFonts, { newBook: true });
   const service = host.layoutService?.() ?? createLayoutService();
   try {
+    if (request.format === 'pdf' && service.printPdf) {
+      host.onProgress({ phase: 'inputs', done: 0, total: 1 });
+      const { onWarning, fontChecks } = pdfWarnings();
+      const { bytes, pages } = await publishPdf({
+        print: service.printPdf, chapters, start, config: effective, authored: edition.content.config, resources,
+        profileBaseUrl: request.profileBaseUrl, onWarning,
+        onComposed: p => host.onProgress({ phase: 'documents', done: 0, total: p.pages }),
+      });
+      const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+      host.onProgress({ phase: 'documents', done: pages, total: pages });
+      return { pages, locale: edition.locale, bytes, fileName: `${compiledBaseName(title)}.pdf`,
+        mime: 'application/pdf', warnings: pdfNotices(fontChecks), fontChecks };
+    }
     const build = (content: Parameters<LayoutService['build']>[0]['content'], cfg: PostextConfig, cacheKey: string) =>
       service.build({ clientId: 'compile', priority: 'pdf', content, config: cfg, cacheKey });
     const stored = await getChapterLayouts(chapters.map((c) => c.id)).catch(() => ({}));
@@ -239,9 +259,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
         onWarning,
         onProgress: (p) => { if (p.phase === 'pages') host.onProgress({ phase: 'documents', done: p.pages, total: p.totalPages }); },
       });
-      const warnings = fontChecks.map((w) => (w.kind === 'missingImage'
-        ? `picture ${w.resourceId ?? w.fileId} could not be read or embedded: the PDF shows a placeholder in its place`
-        : w.message.replace(/^postext-pdf: /, '')));
+      const warnings = pdfNotices(fontChecks);
       return { ...base, bytes, fileName: `${compiledBaseName(title)}.pdf`, mime: 'application/pdf', warnings, fontChecks, ...engine.result() };
     }
 

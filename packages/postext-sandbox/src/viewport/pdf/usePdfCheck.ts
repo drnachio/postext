@@ -3,8 +3,6 @@
 import { useMemo } from 'react';
 import {
   authoredSpotColors,
-  resolvePdfGenerationConfig,
-  resolvePrintConfig,
   spotInks,
   spotsThroughInkTable,
   type PdfColorSpace,
@@ -14,6 +12,7 @@ import {
   type VDTDocument,
 } from 'postext';
 import type { PdfFontCheck } from '../../controls/fonts/pdfFontWarnings.js';
+import { preflightScope } from '../../print/preflightScope.js';
 import { preflightInputs } from '../../print/preflightInputs.js';
 import { collectPreflightWarnings, pdfFontWarnings } from '../../warnings/compute.js';
 import type { Warning } from '../../warnings/types.js';
@@ -38,22 +37,19 @@ export interface PdfCheckData {
 /** What the check of a PDF sets the file against: the configuration and
  *  resources it was rendered from, the preflight on its pages, and its
  *  font warnings. Worked out only while the check is open. */
-export function usePdfCheck(open: boolean, config: PostextConfig, resources: readonly Resource[], docs: readonly VDTDocument[], fontChecks: readonly PdfFontCheck[]): PdfCheckData | null {
-  return useMemo(() => (open ? pdfCheckData(config, resources, docs, fontChecks) : null), [open, config, resources, docs, fontChecks]);
+export function usePdfCheck(open: boolean, config: PostextConfig, resources: readonly Resource[], docs: () => readonly VDTDocument[], fontChecks: readonly PdfFontCheck[]): PdfCheckData | null {
+  return useMemo(() => (open ? pdfCheckData(config, resources, docs(), fontChecks) : null), [open, config, resources, docs, fontChecks]);
 }
 
 /** {@link usePdfCheck}'s work, for a caller outside React (the WebMCP
  *  check). */
 export function pdfCheckData(config: PostextConfig, resources: readonly Resource[], docs: readonly VDTDocument[], fontChecks: readonly PdfFontCheck[]): PdfCheckData {
-  const print = resolvePrintConfig(config.print);
-  const pdfGen = resolvePdfGenerationConfig(config.pdfGeneration);
-  const colorSpace: PdfColorSpace = pdfGen.forceColorSpace ? pdfGen.colorSpace : 'rgb';
-  const cutLines = docs[0]?.config.page.cutLines.enabled ?? false;
-  const preflightRan = print.preflight.enabled && (print.standard !== 'none' || colorSpace === 'cmyk' || cutLines);
-  const inputs = preflightInputs(config.print, resources);
+  const { print, colorSpace, cutLines, press, needsPages } = preflightScope(config, docs[0]?.config.page.cutLines.enabled);
+  const preflightRan = press && needsPages;
+  const inputs = docs.length ? preflightInputs(config.print, resources) : undefined;
   const once = new Set<string>();
   const findings: Warning[] = [];
-  for (const doc of docs) {
+  if (inputs) for (const doc of docs) {
     for (const w of collectPreflightWarnings(doc, config, resources, inputs)) {
       if (w.payload.kind === 'preflight' && ONCE_PER_BOOK.has(w.payload.check.kind)) {
         // Ink limits are per colour and page; the rich-black recipe's is

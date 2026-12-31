@@ -302,6 +302,18 @@ describe('the books', () => {
     expect((await call('sandbox_export', { format: 'pdf', jats: { output: 'xml' } })).error).toMatch(/"jats" goes with format "jats"/);
   });
 
+  it('includes the worker PDF of the open sample in a PMC deposit', async () => {
+    const sample = harness();
+    const bytes = strToU8('%PDF-1.7\nprinted in the layout worker\n%%EOF');
+    const print = vi.fn(async () => ({ bytes, pages: 1, diagnostics: [], exportDiagnostics: [] }));
+    sample.host.layout.printPdf = print;
+    const out = await sample.call('sandbox_export', { format: 'jats', deliver: 'data', jats: { output: 'pmc' } });
+    expect(out).toMatchObject({ ok: true, format: 'jats', book: { kind: 'sample', id: 'guide' } });
+    const files = unzipSync(Uint8Array.from(atob(out.base64), c => c.charCodeAt(0)));
+    expect(Object.entries(files).find(([name]) => name.endsWith('.pdf'))?.[1]).toEqual(bytes);
+    expect(print).toHaveBeenCalledOnce();
+  });
+
   it('write a project as a BITS book (#2005)', async () => {
     const asked: unknown[][] = [];
     const { call } = harness({ projects: [project({ locales: ['es', 'en'], locale: 'es' }), project({ id: 'p2', name: 'Bare' })], activeProjectId: 'p2' }, {

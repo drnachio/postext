@@ -23,6 +23,7 @@ import { getBlob } from '../../storage/blobStore.js';
 export async function buildPdfResourceBytes(
   resources: Resource[],
   config: PostextConfig,
+  separateOriginals = false,
 ): Promise<{ bytes: Map<string, Uint8Array>; previews: Map<string, Uint8Array> }> {
   const singleInk = resolveDiagramStyleConfig(config.diagramStyle).singleInk;
   const out = new Map<string, Uint8Array>();
@@ -31,6 +32,23 @@ export async function buildPdfResourceBytes(
     const rec = await getBlob(fileId).catch(() => null);
     return rec ? new Uint8Array(rec.bytes) : null;
   };
+  if (separateOriginals) {
+    // The native writer can open both files, inspect an original and
+    // print the screen picture if that original cannot be read.
+    const ids = new Set<string>();
+    for (const r of resources) {
+      if (r.bitmap?.fileId) ids.add(r.bitmap.fileId);
+      if (r.bitmap?.printFileId) ids.add(r.bitmap.printFileId);
+      if (r.svg?.fileId) ids.add(r.svg.fileId);
+      if (!singleInk && r.svg?.pdfFileId) ids.add(r.svg.pdfFileId);
+      if (r.video?.poster?.fileId) ids.add(r.video.poster.fileId);
+    }
+    await Promise.all([...ids].map(async id => {
+      const file = await load(id);
+      if (file) out.set(id, file);
+    }));
+    return { bytes: out, previews };
+  }
   for (const r of resources) {
     if (r.kind === 'bitmap' && r.bitmap?.fileId && !out.has(r.bitmap.fileId)) {
       const original = r.bitmap.printFileId ? await load(r.bitmap.printFileId) : null;

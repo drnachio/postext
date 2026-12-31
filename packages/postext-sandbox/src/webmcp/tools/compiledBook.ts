@@ -22,6 +22,7 @@ import {
   JATS_REFERENCES, JATS_TAG_SETS, JATS_VERSIONS, type JatsChoices,
 } from '../../export/jats/jatsOptions.js';
 import { sameLocaleTag } from '../../presets/locale.js';
+import { publishPdf } from '../../viewport/pdf/nativePdf.js';
 import { pdfArchiveSources } from '../../viewport/pdf/archiveSources.js';
 import { createPdfFontProvider } from '../../viewport/pdf/pdfFontProvider.js';
 import { pdfWarnings, pdfWriterSettings } from '../../viewport/pdf/pdfWriterOptions.js';
@@ -154,6 +155,13 @@ async function compileOpenSample(
           pdf: async () => {
             await whenSettled(host, { signal });
             const effective = withConditionsOutput(withHyphenationLocale(config, s.locale), 'pdf');
+            if (host.layout.printPdf) {
+              const out = await publishPdf({
+                print: host.layout.printPdf, chapters, resources, config: effective, authored: s.config,
+                start: host.store.getPlan(s).chapters[0]?.continuation, signal, onWarning: pdfWarnings().onWarning,
+              });
+              return out.bytes;
+            }
             await ensureConfigFontsLoaded(effective, chapters.map((c) => c.markdown)).catch(() => undefined);
             const docs = await layOutBookPrint({ plan: host.store.getPlan(s), chapters, resources, config: effective, build });
             const { resourceBytes, previewBytes, ...settings } = await pdfWriterSettings(effective, resources);

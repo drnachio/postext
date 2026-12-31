@@ -1,6 +1,6 @@
 // A layout request, its priority, the service's interface and state, and
 // the queue entry a request waits in (#1276: split out of LayoutService.ts).
-import type { BuildProgress } from 'postext/worker';
+import type { BuildProgress, LayoutWorkerHandle } from 'postext/worker';
 import type { PostextContent, PostextConfig, VDTDocument } from 'postext';
 
 /** Who is asking, by urgency: what the reader is looking at, what they
@@ -30,6 +30,8 @@ export interface LayoutRequest {
 }
 
 export interface LayoutService {
+  /** Available with the packaged engine and its on-demand writers. */
+  printPdf?: LayoutWorkerHandle['printPdf'];
   /** Lay `content` out on the shared worker. Rejects with an `AbortError`
    *  when a later request from the same client supersedes this one, or
    *  when the client is cancelled. */

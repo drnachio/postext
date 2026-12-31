@@ -494,7 +494,30 @@ export function createLayoutService(options?: {
     entry.controller?.abort();
   };
 
+  // A publication keeps its own session on the layout worker. Register
+  // fonts before entering the queue since registration itself uses it.
+  const printPdf: NonNullable<LayoutService['printPdf']> = async (input, options) => {
+    const guard = () => {
+      if (disposed || options?.signal?.aborted) throw abortError();
+    };
+    guard();
+    const { source } = input;
+    const content = 'content' in source ? source.content : {
+      markdown: source.chapters.map(c => c.markdown).join('\n\n'),
+      resources: source.resources?.slice(),
+    };
+    await Promise.all([engine.ready(), hold(ensureFonts(input.config ?? {}, content), () => [])]);
+    guard();
+    return exclusive(() => askWorker('printPdf', async () => {
+      guard();
+      const session = worker();
+      if (!session.printPdf) throw new Error('This layout worker does not support native PDF publication');
+      return session.printPdf(input, options);
+    }));
+  };
+
   return {
+    ...(packagedLayoutId ? { printPdf } : {}),
     get disposed() { return disposed; },
     state() {
       const now = Date.now();

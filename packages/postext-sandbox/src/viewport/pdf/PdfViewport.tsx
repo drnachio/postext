@@ -9,13 +9,10 @@ import {
   type VDTDocument,
 } from 'postext';
 import { createPdfWorker, type PdfWarning, type PdfWorkerHandle, type PrintPdfReport, type RenderProgress } from 'postext-pdf/worker';
-import { rasterizePdfPage } from '../../panels/resources/print/printFiles.js';
 import { useBookPages, useBookPlan, useChapterPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useLayoutSource } from '../../context/SandboxContext.js';
 import { composeBookMemo } from '../../book/compose.js';
 import { chapterLayoutFromDoc } from '../../book/pagination.js';
-import { layOutBookPrint } from '../../book/printChain.js';
 import { withConditionsOutput } from '../../book/conditionsOutput.js';
-import { layoutCacheKey } from '../../book/layoutKeys.js';
 import type { ComposedBook } from '../../book/types.js';
 import { ensureConfigFontsLoaded, onCustomFontsChanged } from '../../controls/fonts/fontLoader.js';
 import { readViewHash } from '../../storage/viewHash.js';
@@ -23,12 +20,11 @@ import { withHyphenationLocale } from '../../controls/language/hyphenation.js';
 import { useLayoutWorker, type BuildProgress } from '../../worker/useLayoutWorker.js';
 import { onLateFonts } from '../../worker/LayoutService.js';
 import { perfMark, perfSpan } from '../../perf/marks.js';
-import { pdfWarnings, pdfWriterSettings } from './pdfWriterOptions.js';
+import { previewPdf } from './previewPdf.js';
+import { pdfWarnings } from './pdfWriterOptions.js';
 import { PdfPreview, generationFraction } from './PdfPreview.js';
 import { PdfToolbar } from './PdfToolbar.js';
-import { createPdfFontProvider } from './pdfFontProvider.js';
 import { pdfFontChecksSource, setPdfFontChecks, type PdfFontCheck } from '../../controls/fonts/pdfFontWarnings.js';
-import { pdfArchiveSources } from './archiveSources.js';
 import { useFloatingToolbarShell } from '../useFloatingToolbarShell.js';
 import { useViewerControls } from '../viewerControls.js';
 import { announce } from '../../ui/announcer.js';
@@ -85,13 +81,12 @@ export function PdfViewport() {
   // the file is read on the worker when the check opens, once per file.
   const [checkOpen, setCheckOpen] = useState(false);
   const [report, setReport] = useState<{ bytes: Uint8Array; report: PrintPdfReport | undefined } | null>(null);
-  const renderedDocsRef = useRef<VDTDocument[]>([]);
+  const renderedDocsRef = useRef<() => VDTDocument[]>(() => []);
   const renderedFontChecksRef = useRef<PdfFontCheck[]>([]);
   // Pages of the PDF on screen, for the status the tools read.
   const pageCountRef = useRef<number | null>(null);
-  const providerRef = useRef(createPdfFontProvider());
-  // The PDF is written on a worker of this tab's own (the layout worker is
-  // shared and busy with previews); fonts and SVG rasters are answered here.
+  // Read reports on demand. The checkout reference build also uses this
+  // worker for writing, while packaged publication shares layout's module.
   const pdfWorkerRef = useRef<PdfWorkerHandle | null>(null);
   const pdfWorker = (): PdfWorkerHandle => {
     if (!pdfWorkerRef.current) pdfWorkerRef.current = createPdfWorker();
@@ -179,9 +174,6 @@ export function PdfViewport() {
     setPhase('layout');
     const snapshotSource = book;
     const snapshotChapter = scope === 'chapter' ? chapterSource : null;
-    const snapshotContinuation = continuation;
-    const snapshotOutline = scope === 'book' ? undefined : chapterSource.plan.outline;
-    const snapshotCitations = scope === 'book' ? undefined : chapterSource.plan.citations;
     const snapshotSig = continuationSig;
     const snapshotConfig = effectiveConfig;
     const snapshotStateConfig = config;
@@ -202,69 +194,21 @@ export function PdfViewport() {
     try {
       await ensureConfigFontsLoaded(snapshotConfig);
       const layoutSpan = perfSpan('pdf.layout', { scope });
-      const docs: VDTDocument[] = [];
-      if (scope === 'book') {
-        const chain = await layOutBookPrint({
-          plan: snapshotPlan,
-          chapters: snapshotChapters,
-          resources: snapshotResources,
-          config: snapshotConfig,
-          build: layoutWorker.build,
-          onChapter: (index, count, pagesBefore) => setProgress({ pass: index + 1, blocks: index, totalBlocks: count, pages: pagesBefore }),
-        });
-        docs.push(...chain);
-      } else {
-        const doc = await layoutWorker.build(
-          { markdown: snapshotSource.markdown, metadata: snapshotSource.metadata, resources: snapshotResources, continuation: snapshotContinuation, outline: snapshotOutline, ...(snapshotCitations ? { citations: snapshotCitations } : {}) },
-          snapshotConfig,
-          {
-            onProgress: setProgress,
-            // A chapter's document is the one the canvas shows: worth keeping.
-            cacheKey: snapshotChapter
-              ? layoutCacheKey({
-                markdown: snapshotSource.markdown,
-                metadata: snapshotSource.metadata,
-                config: snapshotConfig,
-                resources: snapshotResources,
-                continuation: snapshotContinuation,
-                continuationKey: snapshotChapter.plan.continuationKey,
-                outlineKey: snapshotChapter.plan.outlineKey,
-              })
-              : undefined,
-          },
-        );
-        docs.push(doc);
-        if (!current()) return;
-        // A chapter render counts as its layout for the chapters after it
-        // (not when conditions set it for the PDF rather than the canvas).
-        if (snapshotChapter && !snapshotStateConfig.conditions) {
-          const layout = chapterLayoutFromDoc(doc, snapshotChapter.plan, { markdown: snapshotChapter.chapterMarkdown, config: snapshotStateConfig, resources: snapshotResources });
-          if (layout) dispatch({ type: 'SET_CHAPTER_LAYOUT', payload: layout });
-        }
-      }
-      if (!current()) return;
-      const pageCount = docs.reduce((n, d) => n + d.pages.length, 0);
-      layoutSpan.end({ pages: pageCount, docs: docs.length });
-      setPhase('render');
-      const bytesSpan = perfSpan('pdf.resourceBytes');
-      const settings = await pdfWriterSettings(snapshotConfig, snapshotResources);
-      bytesSpan.end({ resources: settings.resourceBytes.size });
-      renderPhaseRef.current = null;
-      const renderSpan = perfSpan('pdf.render', { pages: pageCount });
-      // Characters a face lacks, and the like, go to the Checks panel.
       const { onWarning: keepWarning, fontChecks } = pdfWarnings();
       const writerWarnings: PdfWarning[] = [];
-      const onWarning = (w: PdfWarning) => { writerWarnings.push(w); keepWarning(w); };
-      // A PDF/A-3 or 4f copy's attachments (#1962): the chapters it holds.
-      const archiveSources = pdfArchiveSources(snapshotChapters, snapshotStateConfig, snapshotResources, scope === 'book' ? undefined : chapterSource.chapterId);
-      const bytes = await pdfWorker().render(docs, {
-        ...settings,
-        ...(archiveSources ? { archiveSources } : {}),
-        fontProvider: providerRef.current,
-        // A placed PDF a PDF/A file cannot take as it is (#1997).
-        rasterizePdf: rasterizePdfPage,
-        onWarning,
-        onProgress: (p) => {
+      let renderSpan: ReturnType<typeof perfSpan> | undefined;
+      const { bytes, pages: pageCount, docs } = await previewPdf({
+        plan: snapshotPlan, chapters: snapshotChapters, chapter: snapshotChapter, resources: snapshotResources,
+        config: snapshotConfig, authored: snapshotStateConfig, worker: layoutWorker, pdfWorker, current,
+        onProgress: setProgress,
+        onComposed: (pages, count) => {
+          layoutSpan.end({ pages, docs: count });
+          setPhase('render');
+          renderPhaseRef.current = null;
+          renderSpan = perfSpan('pdf.render', { pages });
+        },
+        onWarning: w => { writerWarnings.push(w); keepWarning(w); },
+        onRender: (p) => {
           setRenderProgress(p);
           if (p.phase !== renderPhaseRef.current) {
             renderPhaseRef.current = p.phase;
@@ -272,11 +216,19 @@ export function PdfViewport() {
           }
         },
       });
-      renderSpan.end({ kb: Math.round(bytes.byteLength / 1024) });
+      renderSpan?.end({ kb: Math.round(bytes.byteLength / 1024) });
       // A newer generation (another book, a re-render) owns the screen.
       if (!current()) {
         total.end({ superseded: true });
         return;
+      }
+      // A chapter printed under the canvas conditions supplies its layout
+      // record for the chapters after it.
+      if (snapshotChapter && !snapshotStateConfig.conditions) {
+        const layout = chapterLayoutFromDoc(docs()[0]!, snapshotChapter.plan, {
+          markdown: snapshotChapter.chapterMarkdown, config: snapshotStateConfig, resources: snapshotResources,
+        });
+        if (layout) dispatch({ type: 'SET_CHAPTER_LAYOUT', payload: layout });
       }
       setPdfFontChecks(fontChecks, checksSource);
       recordConformance(bytes, snapshotConfig, writerWarnings, pdfFileName(snapshotSource));
@@ -511,7 +463,7 @@ export function PdfViewport() {
       const bytes = bytesRef.current;
       if (!bytesUrl || !bytes) throw new Error('There is no PDF on screen.');
       const read = report?.bytes === bytes ? report.report : await pdfWorker().inspect(bytes).catch(() => undefined);
-      const data = pdfCheckData(renderedConfigRef.current ?? effectiveConfig, renderedResourcesRef.current ?? resources, renderedDocsRef.current, renderedFontChecksRef.current);
+      const data = pdfCheckData(renderedConfigRef.current ?? effectiveConfig, renderedResourcesRef.current ?? resources, renderedDocsRef.current(), renderedFontChecksRef.current);
       return printCheckReport(read, data, { stale: dirty, chapterOnly: scope === 'chapter' }, labels);
     },
   });

@@ -99,6 +99,43 @@ describe('compiledEdition', () => {
 });
 
 describe('compileBook (#1526)', () => {
+  it('prints the selected edition from its sources once, without a second layout for the writer', async () => {
+    const { host: h, phases, service } = host();
+    const printPdf = vi.fn(async () => ({
+      bytes: new Uint8Array([37, 80, 68, 70]), pages: 8, diagnostics: [], exportDiagnostics: [
+        { code: 'missingImage', severity: 'warning', message: 'No picture', details: { fileId: 'map' }, page: 2 },
+      ],
+    }));
+    Object.assign(service, { printPdf });
+    const output = await compileBook({
+      projectId: 'p1', format: 'pdf', locale: 'en', uiLocale: 'fr', epubLayout: 'fixed', profileBaseUrl: '',
+    }, h);
+    expect(printPdf).toHaveBeenCalledOnce();
+    expect(printPdf).toHaveBeenCalledWith(expect.objectContaining({
+      source: expect.objectContaining({ chapters: [{ id: 'en-1', title: 'en-1', markdown: '# One' }] }),
+      config: expect.objectContaining({ locale: 'en' }),
+    }), expect.anything());
+    expect(service.build).not.toHaveBeenCalled();
+    expect(layouts.get).not.toHaveBeenCalled();
+    expect(output.pages).toBe(8);
+    expect(output.mime).toBe('application/pdf');
+    expect(output.fontChecks).toEqual([{ kind: 'missingImage', fileId: 'map', pageIndex: 2 }]);
+    expect(output.warnings[0]).toContain('picture map');
+    expect(phases).toContain('documents');
+    expect(service.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('passes a native publishing error back to the Books panel unchanged', async () => {
+    const { host: h, service } = host();
+    const error = new Error('incompatible PDF targets');
+    Object.assign(service, { printPdf: async () => { throw error; } });
+    await expect(compileBook({
+      projectId: 'p1', format: 'pdf', uiLocale: 'fr', epubLayout: 'fixed', profileBaseUrl: '',
+    }, h)).rejects.toBe(error);
+    expect(service.build).not.toHaveBeenCalled();
+    expect(service.dispose).toHaveBeenCalledOnce();
+  });
+
   it('lays the edition out with its own fonts, in its realm, and writes the HTML page', async () => {
     setCustomFonts([family('Open Book Face')], { newBook: true });
     const { host: h, service, phases } = host();
