@@ -1924,6 +1924,16 @@ on the reference Mac. The 150 smaller historical returns and the 130
 returns on native writer output also still agree. This checks importing
 the recorded Word files, independently of native export coverage.
 
+On 31 December a fresh recording from the checkout ran the same two
+variants with one Vitest case per showcase and the original timeout.
+All 64 cases passed in 3,849 seconds, with 1,664 chapters per variant
+and the same 922 and 914 edited copies. The native reader with
+`--large` accepted every unchanged and edited return. This run covers
+1,586 semantic files (1,576,921,899 bytes) and 1,578 formatted files
+(2,706,000,102 bytes). The two recordings remain separate. The five
+files opened by desktop Word are described in the
+[application checks](desktop/README.md).
+
 ### Fixed Word pages and pictures
 
 Use the [original inputs](#editable-word-manuscripts) and a second run
