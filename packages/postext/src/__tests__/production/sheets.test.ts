@@ -69,6 +69,47 @@ const words = (b: BuiltCover) => {
 };
 
 describe('a design per sheet', () => {
+  it('keeps inherited text boxes only where their panels exist (#2840)', () => {
+    const rect = { x: 2, y: 3, width: 52, height: 15 };
+    const textBoxes: CoverConfig['textBoxes'] = [
+      { name: 'sub', rect, anchor: { to: 'title', edge: 'top' } },
+      { name: 'title', rect, anchor: { to: 'front', edge: 'top' } },
+      { name: 'hand', rect },
+      { name: 'leaf', rect, anchor: { to: 'flyleaf', edge: 'top' } },
+      { name: 'bad', rect, anchor: { to: 'typo', edge: 'top' } },
+    ];
+    const source = [
+      ':::frame{slot="sub"}', 'Dependent', ':::',
+      ':::frame{slot="hand"}', 'Hand placed', ':::',
+      ':::frame{slot="title"}', 'Outer title', ':::',
+      ':::frame{slot="leaf" sheet="endpapers"}', 'Leaf only', ':::',
+      ':::frame{slot="unknown"}', 'Typo', ':::',
+    ].join('\n');
+    const run = (sheet: 'cover' | 'jacket' | 'endpaperFront' | 'endpaperBack', design: CoverConfig) =>
+      buildCover({ config: { ...config, cover: design }, version: 'hc', pages: 200, markdown: source, sheet }) as BuiltCover;
+    for (const sheet of ['endpaperFront', 'endpaperBack', 'cover', 'jacket'] as const) {
+      const result = run(sheet, { textBoxes });
+      const inside = sheet.startsWith('endpaper');
+      const text = result.content.markdown;
+      expect(text).toContain('Hand placed');
+      expect(text.includes('Dependent')).toBe(!inside);
+      expect(text.includes('Outer title')).toBe(!inside);
+      expect(text.includes('Leaf only')).toBe(inside);
+      expect(result.issues.filter(i => i.kind === 'coverTextBoxAnchor')).toEqual([expect.objectContaining({ name: 'bad' })]);
+      expect(result.issues.filter(i => i.kind === 'coverSlotUnknown')).toEqual([expect.objectContaining({ slot: 'unknown' })]);
+    }
+    const directed = source + '\n:::frame{slot=title sheet=endpapers}\nExplicit request\n:::';
+    const leaf = buildCover({
+      config: { ...config, cover: { textBoxes } }, version: 'hc', pages: 200, markdown: directed, sheet: 'endpaperBack',
+    }) as BuiltCover;
+    expect(leaf.content.markdown).not.toContain('Explicit request');
+    expect(leaf.issues).toContainEqual(expect.objectContaining({
+      kind: 'coverSlotUnknown', slot: 'title', sourceStart: directed.lastIndexOf(':::frame'),
+    }));
+    const explicit = run('endpaperFront', { sheets: { endpapers: { textBoxes } } });
+    expect(explicit.content.markdown).toContain('Outer title');
+    expect(explicit.issues.filter(i => i.kind === 'coverTextBoxAnchor')).toHaveLength(2);
+  });
   it('takes a sheet’s own design, the most particular of its names, else the book’s', () => {
     expect(coverDesignFor(cover, ['case', 'cover'])!.background).toEqual(green);
     expect(coverDesignFor(cover, ['jacket'])!.image?.resourceId).toBe('art');

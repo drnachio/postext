@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
-const exported = (directory, subpath) => {
+export const exported = (directory, subpath) => {
   const pkg = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'postext');
   return pathToFileURL(join(directory, pkg.exports[subpath].default));

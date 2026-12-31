@@ -14,7 +14,10 @@ static STORED: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("../../../migration/covers/covers.json")).unwrap());
 
 fn book(name: &str, version: &Value) -> Document {
-    let book = &STORED["books"][name];
+    from_case(&STORED["books"][name], version)
+}
+
+fn from_case(book: &Value, version: &Value) -> Document {
     let mut files: Vec<(String, Arc<[u8]>)> = book["files"]
         .as_object()
         .unwrap()
@@ -101,7 +104,37 @@ fn covers_equal_the_stored_ones() {
         let pages = case["pages"].as_u64().unwrap() as usize;
         let cover = doc.cover_for(None, kind(case["sheet"].as_str().unwrap()), pages).unwrap();
         let key = &case["cover"]["key"];
-        same(key.as_str().unwrap(), &case["cover"], &covers::write(key, &cover));
+        let name = key.as_str().unwrap();
+        let actual = covers::write(key, &cover);
+        if matches!(kind(case["sheet"].as_str().unwrap()), SheetKind::EndpaperFront | SheetKind::EndpaperBack) {
+            // #2840. The stored 1.x drawing, including its fallback at
+            // the origin, is still correct for an explicit sheet design.
+            let mut sample = STORED["books"][case["book"].as_str().unwrap()].clone();
+            let base = sample["manifest"]["config"]["cover"].clone();
+            sample["manifest"]["config"]["cover"]["sheets"]["endpapers"] = base;
+            let explicit = from_case(&sample, &case["version"])
+                .cover_for(None, kind(case["sheet"].as_str().unwrap()), pages)
+                .unwrap();
+            same(name, &case["cover"], &covers::write(key, &explicit));
+            // In the inherited design only `one`, its three dependants
+            // and `seven` hang from the absent front. Check every other
+            // frame, notice and drawing against the original.
+            let mut expected = case["cover"].clone();
+            let absent = ["one", "two", "three", "four", "seven"];
+            let removed = |item: &Value| item["name"].as_str().is_some_and(|name| absent.contains(&name));
+            let frames = expected["template"]["frames"].as_array_mut().unwrap();
+            assert_eq!(frames.iter().filter(|f| removed(f)).count(), absent.len());
+            frames.retain(|f| !removed(f));
+            expected["issues"].as_array_mut().unwrap().retain(|notice| match notice["kind"].as_str() {
+                Some("coverTextBoxAnchor" | "coverTextBoxNext") => !removed(notice),
+                Some("coverSlotRepeated") => notice["slot"] != "one",
+                _ => true,
+            });
+            expected["markdown"] = "::::page{template=\"postext-cover\"}\n::::".into();
+            same(name, &expected, &actual);
+        } else {
+            same(name, &case["cover"], &actual);
+        }
     }
 }
 
@@ -161,5 +194,75 @@ fn shadows_gradients_and_pictures_reach_every_writer() -> Result<()> {
     let proof = cover.proof(&sheet, &ExportOptions { dpi: 40., ..Default::default() }, true, &cancel)?;
     let red = proof.rgba.as_chunks::<4>().0.iter().filter(|p| p[0] > 200 && p[1] < 80 && p[2] < 80).count();
     assert!(red > 100, "{red}");
+    Ok(())
+}
+
+/// A shared design cannot put front and spine boxes at (0,0) on
+/// both endpapers. Only the inherited design is panel-dependent.
+#[test]
+fn inherited_boxes_follow_the_panels_of_the_sheet() -> Result<()> {
+    let source = r#":::frame{slot="sub"}
+Dependent
+:::
+:::frame{slot="hand"}
+Hand placed
+:::
+:::frame{slot="title"}
+Outer title
+:::
+:::frame{slot="leaf" sheet="endpapers"}
+Leaf only
+:::
+:::frame{slot="missing"}
+Typo
+:::"#;
+    for name in ["design-plain", "design-rtl"] {
+        let mut sample = STORED["books"][name].clone();
+        sample["cover"] = source.into();
+        let item = |name: &str, to: Option<&str>| {
+            let mut b = json!({"name":name,"rect":{"x":2,"y":3,"width":44,"height":20}});
+            if let Some(to) = to {
+                b["anchor"] = json!({"to":to,"edge":"top"});
+            }
+            b
+        };
+        let boxes = json!([
+            item("sub", Some("title")),
+            item("hand", None),
+            item("leaf", Some("flyleaf")),
+            item("title", Some("front")),
+            item("bad", Some("typo"))
+        ]);
+        let version = json!({"id":"v","binding":"case-flat","flaps":true});
+        let config = &mut sample["manifest"]["config"];
+        config["cover"] = json!({"textBoxes":boxes});
+        let doc = from_case(&sample, &version);
+        for kind in [SheetKind::Cover, SheetKind::Jacket, SheetKind::EndpaperFront, SheetKind::EndpaperBack] {
+            let end = matches!(kind, SheetKind::EndpaperFront | SheetKind::EndpaperBack);
+            let result = doc.cover_for(None, kind, 200)?;
+            let chapter = result.document.chapter(0).unwrap();
+            let text = chapter.source.text();
+            assert!(text.contains("Hand placed"));
+            assert_eq!(text.contains("Leaf only"), end);
+            assert_eq!(text.contains("Dependent"), !end);
+            assert_eq!(text.contains("Outer title"), !end);
+            assert_eq!(result.notices.iter().filter(|n| n.kind == "coverTextBoxAnchor").count(), 1);
+            assert_eq!(result.notices.iter().filter(|n| n.kind == "coverSlotUnknown").count(), 1);
+        }
+        let mut directed = sample.clone();
+        let body = format!("{source}\n:::frame{{slot=title sheet=endpapers}}\nExplicit request\n:::");
+        directed["cover"] = body.clone().into();
+        let leaf = from_case(&directed, &version).cover_for(None, SheetKind::EndpaperBack, 200)?;
+        let issue = leaf.notices.iter().find(|n| n.kind == "coverSlotUnknown" && n.data["slot"] == "title").unwrap();
+        assert_eq!(issue.data["sourceStart"], body.rfind(":::frame").unwrap());
+        assert!(!leaf.document.chapter(0).unwrap().source.text().contains("Explicit request"));
+
+        // A bad anchor in a design supplied for this very sheet still
+        // uses the author's fallback rectangle and raises the warning.
+        sample["manifest"]["config"]["cover"]["sheets"]["endpapers"] = json!({"textBoxes":boxes});
+        let own = from_case(&sample, &version).cover_for(None, SheetKind::EndpaperBack, 200)?;
+        assert!(own.document.chapter(0).unwrap().source.text().contains("Outer title"));
+        assert_eq!(own.notices.iter().filter(|n| n.kind == "coverTextBoxAnchor").count(), 2);
+    }
     Ok(())
 }

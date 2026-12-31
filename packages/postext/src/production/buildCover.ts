@@ -19,8 +19,8 @@ import { dimensionToPx } from '../units.js';
 import { pageRunsOf } from './spine.js';
 import { versionSheets, type ProductionWarning, type VersionSheets } from './version.js';
 import type { ProductionSheet } from './geometry.js';
-import { COVER_SLOT_ZONES, coverPage, type CoverIssue, type MirrorPicture } from './compose.js';
-import { coverParagraphStyles, coverSource, type CoverSourceIssue } from './coverSource.js';
+import { COVER_SLOT_ZONES, coverPageForSheet, type CoverIssue, type MirrorPicture } from './compose.js';
+import { coverParagraphStyles, coverSourceForSheet, type CoverSourceIssue } from './coverSource.js';
 import { expandCatalogueText, withCatalogue } from './catalogue.js';
 import type { CoverConfig, CoverSheetDesign, CoverSheetName } from '../types/output/cover.js';
 import { workIsbnCaption } from './coverLabels.js';
@@ -102,13 +102,17 @@ export function coverSheetNames(kind: CoverSheetKind, sheet: ProductionSheet): C
 /** The design a sheet is drawn with: its own in `cover.sheets` (the most
  *  particular of its names), else the book's cover design. */
 export function coverDesignFor(cover: CoverConfig | undefined, names: readonly CoverSheetName[]): CoverSheetDesign | undefined {
-  if (!cover) return undefined;
+  return sheetDesign(cover, names).design;
+}
+
+function sheetDesign(cover: CoverConfig | undefined, names: readonly CoverSheetName[]) {
+  if (!cover) return { design: undefined, inherited: false };
   const { sheets, ...base } = cover;
   for (const name of names) {
     const own = sheets?.[name];
-    if (own && typeof own === 'object') return own;
+    if (own && typeof own === 'object') return { design: own, inherited: false };
   }
-  return base;
+  return { design: base, inherited: true };
 }
 
 /** Settings of the book that never reach its cover: the book's own page
@@ -155,7 +159,9 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
   const work = onCover && workIsbn ? workIsbnCaption(workIsbn, config.locale) : undefined;
   const names = coverSheetNames(kind, sheet);
   const collection = production?.collection;
-  const design = withCatalogue(coverDesignFor(config.cover, names), collection);
+  const selected = sheetDesign(config.cover, names);
+  const design = withCatalogue(selected.design, collection);
+  const elsewhere = selected.inherited ? new Set<string>() : undefined;
   // The platform's spine rule under the version's; a spine on too few
   // pages to take lettering gets none.
   const fewPages = read.warnings.some((w) => w.kind === 'spineTextTooFewPages');
@@ -164,7 +170,7 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     fewPages ? { ...version.spineText, minSpine: Infinity }
     : platformMin !== undefined && version.spineText?.minSpine === undefined ? { ...version.spineText, minSpine: platformMin }
     : version.spineText;
-  const made = coverPage(sheet, {
+  const made = coverPageForSheet(sheet, {
     ...(design ? { cover: design } : {}),
     ...(spineText ? { spineText } : {}),
     ...(config.locale ? { locale: config.locale } : {}),
@@ -178,9 +184,9 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     // vertical book's is a horizontal page with vertical frames, its
     // pictures and boxes placed on the sheet as drawn.
     ...(vertical ? { vertical: true } : resolved.direction === 'rtl' ? { mirrored: true } : {}),
-  });
+  }, elsewhere);
   const markdown = input.markdown === undefined ? undefined : expandCatalogueText(input.markdown, collection, config.locale);
-  const source = coverSource(markdown, made.slots, input.metadata, names);
+  const source = coverSourceForSheet(markdown, made.slots, input.metadata, names, elsewhere);
   const own: PostextConfig = { ...config };
   for (const key of DROPPED) delete own[key];
   const bodySize = config.bodyText?.fontSize;

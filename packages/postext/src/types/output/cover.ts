@@ -256,7 +256,9 @@ export interface CoverConfig {
   /** A design of their own for a hardcover's sheets (#1673), each used in
    *  place of this one on its sheet: the case under a jacket, the jacket,
    *  both endpapers or one of them (`endpaperFront`, `endpaperBack`, over
-   *  `endpapers`). A sheet without one takes this design. */
+   *  `endpapers`). A sheet without one inherits this design. Text boxes
+   *  anchored to panels of another sheet and their dependent boxes stay
+   *  on sheets with those panels. Unanchored boxes carry over. */
   sheets?: Partial<Record<CoverSheetName, CoverSheetDesign>>;
 }
 

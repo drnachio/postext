@@ -15268,3 +15268,23 @@ unconstrained geometry is still checked. For the one affected input,
 also check the constrained width, path count and vertical coordinates
 against the original. The historical TypeScript implementation in the
 checkout remains available to reproduce the bug.
+
+## 558. Inherit lettering only on sheets that have its panel
+
+The case and both endpapers can inherit one design. Resolving a missing
+front, back or spine to the fallback rectangle placed the case's words
+on top of one another on both endpapers (#2840).
+
+Validate box names first. In a shared design, walk from the known
+panels absent from this sheet to the boxes anchored on them, including
+indirect and forward references. Exclude these boxes and their default
+Markdown frames from this sheet. Preserve the offsets of the other
+frames. Report a frame that explicitly requests a missing slot on this
+sheet. Keep the existing rules for manual boxes, mistyped anchors,
+cycles and designs supplied explicitly for an individual sheet.
+
+Apply this selection before composition in both `Document::cover_for`
+and the public synchronous `buildCover` helper. The 1.x inputs in
+`covers/covers.json` stay unchanged. For the two affected sheets the
+test also requests an explicit design and checks its complete historical
+drawing and notices.

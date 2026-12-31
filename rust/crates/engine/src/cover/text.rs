@@ -121,7 +121,7 @@ fn turn(spec: &Value) -> Option<i64> {
 }
 
 impl<'a> Boxes<'a> {
-    pub fn read(design: &'a Value, sheet: &Sheet) -> Self {
+    pub fn read(design: &'a Value, sheet: &Sheet, elsewhere: Option<&mut BTreeSet<String>>) -> Self {
         let mut out = Self::default();
         for spec in list(&design["textBoxes"]) {
             let name = spec["name"].as_str().unwrap_or_default();
@@ -132,6 +132,27 @@ impl<'a> Boxes<'a> {
             } else {
                 out.kept.push((name, spec));
             }
+        }
+        if let Some(elsewhere) = elsewhere {
+            // A shared design spans sheets with different panels. Omit
+            // boxes hanging from a panel this sheet lacks, including
+            // indirect anchors in either declaration order. Unknown names
+            // and cycles still go through normal validation and fallback.
+            let mut children = BTreeMap::<&str, Vec<&str>>::new();
+            for &(name, spec) in &out.kept {
+                if let Some(to) = spec["anchor"]["to"].as_str() {
+                    children.entry(to).or_default().push(name);
+                }
+            }
+            let mut pending: Vec<_> =
+                Panel::FILLED.iter().filter(|&&p| sheet.zone(p).is_none()).map(|p| p.name()).collect();
+            while let Some(parent) = pending.pop() {
+                for name in children.remove(parent).into_iter().flatten() {
+                    elsewhere.insert(name.to_owned());
+                    pending.push(name);
+                }
+            }
+            out.kept.retain(|(name, _)| !elsewhere.contains(*name));
         }
         for i in 0..out.kept.len() {
             out.place(i, sheet, &mut Vec::new());
@@ -350,7 +371,13 @@ fn styled(style: &str, text: &str) -> String {
 }
 
 /// The Markdown of a sheet and what of it has no place there.
-pub(super) fn source(markdown: &str, slots: &[&str], metadata: &Value, sheets: &[&str]) -> (String, Vec<Notice>) {
+pub(super) fn source(
+    markdown: &str,
+    slots: &[&str],
+    metadata: &Value,
+    sheets: &[&str],
+    elsewhere: &BTreeSet<String>,
+) -> (String, Vec<Notice>) {
     const SHEETS: [&str; 6] = ["cover", "case", "jacket", "endpapers", "endpaperFront", "endpaperBack"];
     let own = markdown.trim();
     let fences = fences(own);
@@ -373,7 +400,9 @@ pub(super) fn source(markdown: &str, slots: &[&str], metadata: &Value, sheets: &
         let mut take = here(fence) && (fence.sheets.is_some() || !special.contains(fence.slot));
         if take && !slots.contains(&fence.slot) {
             // The panel of another sheet is not a mistake.
-            if !Panel::FILLED.iter().any(|panel| panel.name() == fence.slot) {
+            if !Panel::FILLED.iter().any(|panel| panel.name() == fence.slot)
+                && (fence.sheets.is_some() || !elsewhere.contains(fence.slot))
+            {
                 note("coverSlotUnknown", "slot", fence.slot);
             }
             take = false;
@@ -505,14 +534,15 @@ mod tests {
     fn a_frame_of_this_sheet_goes_before_one_of_all() {
         let text = "Lost\n\n:::frame{slot=\"front\"}\nÁll\n:::\n\n  ::::frame { slot='front' sheet=\"case, jacket\" }\nCase\n::::\n\n:::frame{slot=wat}\nx\n:::";
         let slots = ["front", "spine"];
-        let (out, notices) = source(text, &slots, &json!({"title": "A_b", "author": 7}), &["case", "cover"]);
+        let (out, notices) =
+            source(text, &slots, &json!({"title": "A_b", "author": 7}), &["case", "cover"], &BTreeSet::new());
         assert!(out.starts_with("::::page{template=\"postext-cover\"}\nLost\n\n"), "{out}");
         assert!(!out.contains("ll\n") && out.contains("Case") && !out.contains("cover-title"));
         assert!(
             out.ends_with(":::frame{slot=\"spine\"}\n:::paragraphs{style=\"cover-spine\"}\nA\\_b · 7\n:::\n:::\n::::")
         );
         assert_eq!(notices.iter().map(|n| n.kind).collect::<Vec<_>>(), ["coverSlotUnknown"]);
-        let (out, notices) = source(text, &slots, &Value::Null, &["cover"]);
+        let (out, notices) = source(text, &slots, &Value::Null, &["cover"], &BTreeSet::new());
         assert!(out.contains("Áll") && !out.contains("Case"));
         assert_eq!(notices.len(), 1);
         // The offsets of the kept text do not move.
@@ -521,7 +551,7 @@ mod tests {
             text.find("Áll").unwrap()
         );
         let twice = ":::frame{slot=front sheet=box}\n:::\n:::frame{slot=front}\n:::\n:::frame{slot=front}\n:::";
-        let (_, notices) = source(twice, &slots, &Value::Null, &["cover"]);
+        let (_, notices) = source(twice, &slots, &Value::Null, &["cover"], &BTreeSet::new());
         assert_eq!(notices.iter().map(|n| n.kind).collect::<Vec<_>>(), ["coverFrameSheetUnknown", "coverSlotRepeated"]);
     }
 

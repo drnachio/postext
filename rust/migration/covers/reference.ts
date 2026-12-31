@@ -1,4 +1,4 @@
-// Writes the covers that 1.x makes, for `compare.py`: every public book
+// Write the current compatibility builder's covers for `compare.py`. Use every public book
 // with every built-in binding, and the recorded covers of the recipes.
 // `bun migration/covers/reference.ts OUT_FOLDER`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';

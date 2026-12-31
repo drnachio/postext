@@ -186,6 +186,12 @@ function svgResource(id: string, w: number, h: number, extra: Partial<Resource> 
  *  `::::page{template="postext-cover"}` with a `:::frame{slot="…"}` for
  *  each zone. */
 export function coverPage(sheet: ProductionSheet, options: CoverPageOptions = {}): CoverPage {
+  return coverPageForSheet(sheet, options);
+}
+
+/** For a shared design, report which text slots belong to other sheets.
+ *  An explicitly supplied design keeps its manual fallback rectangles. */
+export function coverPageForSheet(sheet: ProductionSheet, options: CoverPageOptions, elsewhere?: Set<string>): CoverPage {
   const cover = options.cover;
   const issues: CoverIssue[] = [];
   const spineText = { ...defaultSpineText(options.locale), ...options.spineText };
@@ -198,7 +204,28 @@ export function coverPage(sheet: ProductionSheet, options: CoverPageOptions = {}
     if (frame && above !== undefined) frame.height = mm(above);
     if (frame) frames.push(frame);
   }
-  const { boxes, dropped } = keptCoverTextBoxes(cover?.textBoxes, COVER_SLOT_ZONES);
+  const { boxes: kept, dropped } = keptCoverTextBoxes(cover?.textBoxes, COVER_SLOT_ZONES);
+  if (elsewhere) {
+    const children = new Map<string, string[]>();
+    for (const box of kept) {
+      const to = box.anchor?.to;
+      if (!to) continue;
+      const names = children.get(to) ?? [];
+      names.push(box.name);
+      children.set(to, names);
+    }
+    const panels = new Set(sheet.zones.map(z => z.name));
+    const pending: string[] = COVER_SLOT_ZONES.filter(zone => !panels.has(zone));
+    // Follow dependent boxes even when a child precedes its anchor.
+    while (pending.length) {
+      const parent = pending.pop()!;
+      for (const name of children.get(parent) ?? []) {
+        elsewhere.add(name);
+        pending.push(name);
+      }
+    }
+  }
+  const boxes = elsewhere?.size ? kept.filter(b => !elsewhere.has(b.name)) : kept;
   for (const name of dropped) issues.push({ kind: 'coverTextBoxName', name });
   const resolved = resolveCoverTextBoxes(sheet, boxes);
   issues.push(...resolved.issues);

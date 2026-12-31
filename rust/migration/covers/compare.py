@@ -1,4 +1,6 @@
-"""Compare the covers of 1.x and of the engine.
+"""Compare the checkout's compatibility builder with the native engine.
+
+The immutable 1.x samples in `covers.json` are checked by `print_covers.rs`.
 
 `bun reference.ts FOLDER`, then the example `cover_sheets` with the same
 folder, then `python3 compare.py FOLDER [KEYS TO SHOW]`.
@@ -84,4 +86,4 @@ print(f'{len(old) - len(cases)} of {len(old)} equal')
 for path, rows in sorted(found.items(), key=lambda row: -len(row[1])):
     print(len(rows), path)
     for key, x, y in rows[:show]:
-        print('   ', key, '\n      1.x', str(x)[:300], '\n      new', str(y)[:300])
+        print('   ', key, '\n      builder', str(x)[:300], '\n      Rust', str(y)[:300])

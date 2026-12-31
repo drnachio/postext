@@ -81,6 +81,17 @@ export function coverSource(
   metadata: DocumentMetadata = {},
   sheets: readonly string[] = [],
 ): { markdown: string; issues: CoverSourceIssue[] } {
+  return coverSourceForSheet(markdown, slots, metadata, sheets);
+}
+
+/** Apply a shared design's panel selection without shifting source ranges. */
+export function coverSourceForSheet(
+  markdown: string | undefined,
+  slots: readonly string[],
+  metadata: DocumentMetadata = {},
+  sheets: readonly string[],
+  elsewhere?: ReadonlySet<string>,
+): { markdown: string; issues: CoverSourceIssue[] } {
   const own = (markdown ?? '').replace(/\r\n?/g, '\n').trim();
   const issues: CoverSourceIssue[] = [];
   const known = new Set(slots);
@@ -104,6 +115,7 @@ export function coverSource(
     // Another sheet's frame, or a frame for every sheet where this one
     // has its own: no mistake, only not this sheet's.
     if (!forHere(f) || (!f.sheets && ownSlots.has(f.slot))) return blank(i);
+    if (!f.sheets && elsewhere?.has(f.slot)) return blank(i);
     const unknown = !known.has(f.slot);
     if (unknown) issues.push({ kind: 'coverSlotUnknown', slot: f.slot, sourceStart: f.start, sourceEnd: f.end });
     else if (filled.has(f.slot)) issues.push({ kind: 'coverSlotRepeated', slot: f.slot, sourceStart: f.start, sourceEnd: f.end });

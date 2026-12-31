@@ -16,6 +16,7 @@ pub(super) struct Request<'a> {
     pub doc: &'a Document,
     pub sheet: &'a Sheet,
     pub design: &'a Value,
+    pub inherited: bool,
     pub lettering: Lettering,
     pub isbn: Option<&'a str>,
     pub add_on: Option<&'a str>,
@@ -35,6 +36,8 @@ pub(super) struct Page {
     pub pictures: Vec<(Value, String)>,
     /// Names of the frames.
     pub slots: Vec<String>,
+    /// Text boxes of the shared design reserved for other sheets.
+    pub elsewhere: BTreeSet<String>,
     pub notices: Vec<Notice>,
 }
 
@@ -80,7 +83,7 @@ pub(super) fn make(request: &Request<'_>) -> Page {
             text::frame(zone, sheet, spine, align, request.vertical, request.barcode_box)
         })
         .collect();
-    let mut boxes = Boxes::read(design, sheet);
+    let mut boxes = Boxes::read(design, sheet, request.inherited.then_some(&mut out.elsewhere));
     frames.extend(boxes.frames(sheet));
     out.notices.append(&mut boxes.notices);
     if let Some(area) = request.barcode_box {

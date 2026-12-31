@@ -70,6 +70,15 @@ def inspect(report, press, counts):
             images.append(image[2:4])
         # Include every painted character, its location and rotation.
         text = [(run["dir"], char[0], char[2]) for run in page.get_texttrace() for char in run["chars"]]
+        # #2840. Both writers used to print the same overlaid title on
+        # these plain endpapers, so agreement alone missed the defect.
+        if row["name"].split(".")[0] in {"pepper-carrot", "alf-layla"}:
+            if row["kind"] in {"endpaperFront", "endpaperBack"}:
+                check(not text and not images, f"Unexpected ink from a cover panel in {path}")
+                counts["plainEndpapers"] += 1
+            if row["kind"] == "cover":
+                check(text, f"Missing cover text in {path}")
+                counts["letteredCovers"] += 1
         counts["files"] += 1
         return row["version"], row["kind"], sheet, images, text
 

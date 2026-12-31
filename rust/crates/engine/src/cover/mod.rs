@@ -118,7 +118,7 @@ fn barcode_box(sheet: &Sheet, spec: &Value) -> Option<Rect> {
 }
 
 /// The design of a sheet: its own or that of the cover.
-fn design_of(cover: &Value, names: &[&str]) -> Value {
+fn design_of(cover: &Value, names: &[&str]) -> (Value, bool) {
     let own = names.iter().map(|name| &cover["sheets"][*name]).find(|own| own.is_object());
     let mut out = own.unwrap_or(cover).clone();
     if own.is_none()
@@ -126,7 +126,7 @@ fn design_of(cover: &Value, names: &[&str]) -> Value {
     {
         design.shift_remove("sheets");
     }
-    out
+    (out, own.is_none())
 }
 
 /// The caption of the ISBN of a whole work.
@@ -213,7 +213,8 @@ impl Document {
         let work = [&version["workIsbn"], &collection["isbn"]].into_iter().find(|isbn| !isbn.is_null());
         let work = work.and_then(Value::as_str).filter(|work| isbn.is_some() && !work.is_empty());
         let names = kind.names(sheet.form);
-        let design = design::with_catalogue(design_of(&config["cover"], names), collection);
+        let (base, inherited) = design_of(&config["cover"], names);
+        let design = design::with_catalogue(base, collection);
         let few = sheets.notices.iter().any(|notice| notice.kind == "spineTextTooFewPages");
         let least = [&version["spineText"], &sheets.profile["spineText"]].map(|rule| rule["minSpine"].as_f64());
         let lettering = text::Lettering {
@@ -228,6 +229,7 @@ impl Document {
             doc,
             sheet,
             design: &design,
+            inherited,
             lettering,
             isbn,
             add_on: version["isbnAddOn"].as_str().filter(|add| !add.is_empty()),
@@ -240,7 +242,7 @@ impl Document {
         let own = own.map(|source| source.text().replace("\r\n", "\n").replace('\r', "\n")).unwrap_or_default();
         let own = text::with_titles(&own, collection, locale);
         let slots: Vec<_> = made.slots.iter().map(String::as_str).collect();
-        let (markdown, unplaced) = text::source(&own, &slots, &metadata, names);
+        let (markdown, unplaced) = text::source(&own, &slots, &metadata, names, &made.elsewhere);
         let mut notices = sheets.notices.clone();
         notices.extend(made.notices);
         notices.extend(unplaced);

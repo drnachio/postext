@@ -289,6 +289,23 @@ Every painted character retained its position and direction between
 profiles. Each FOGRA39 delivery contained the requested four-channel
 profile. The 53 RGB images became CMYK and the two gray ones stayed gray.
 
+For each request, the check compares the installed package's
+`postext/production` builder with the Sandbox source before handing
+the result to the installed worker. A stale package failed this
+comparison for both affected books on their first endpaper.
+
+The live sheet run also checks the inherited designs of *Pepper & Carrot*
+and *One Thousand and One Nights* (#2840). The 13 cases keep their
+lettering. All 26 endpapers keep their ground and marks without the
+overprinted cover text, in both profiles. Compared with the preceding
+Rust PDF/X-4 run, only those 26 sheets changed. The other 93 files
+matched byte for byte. The independent builder check in `../covers`
+matched all 2,433 sheets. It compares current source on both sides.
+The 21 stored drawings in `../covers/covers.json` and the Sandbox
+recordings retain the earlier behavior. A recording starts after
+the builder has selected the frames, so replay alone cannot detect
+an incorrectly inherited frame.
+
 The Spanish browser downloaded the same *Señales* sheet as the installed
 worker (1,359,980 bytes, SHA-256
 `d41a41956edcdec19757a0b65d80c75866678cb30a13fec27a0e3e17bd826268`).

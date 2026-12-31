@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { select } from './coverage.mjs';
-import { installed } from './installed.mjs';
+import { exported, installed } from './installed.mjs';
 import { root, work, writeModules } from './modules.mjs';
 import { recordedFace, verifyRecording } from './replay.mjs';
 
@@ -24,9 +24,10 @@ const { preflightScope } = await load('postext-sandbox', 'print/preflightScope')
 const { withHyphenationLocale } = await load('postext-sandbox', 'controls/language/hyphenation');
 const { bookVersions, coverBuildInput } = await load('postext-sandbox', 'cover/coverInput');
 const { supplyPictureFonts } = await load('postext-sandbox', 'viewport/pdf/pictureFonts');
-const { buildCover } = await load('postext', 'production/index');
+const { buildCover: previewCover } = await load('postext', 'production/index');
 const { resolveDebugConfig, resolvePdfGenerationConfig, resolvePrintConfig } = await load('postext', 'index');
 const pkg = values.installed ? resolve(values.installed) : join(root, 'packages/postext');
+const { buildCover } = await import(exported(pkg, './production'));
 const names = select(editions(), positionals);
 await verifyRecording(work, names);
 
@@ -46,7 +47,10 @@ for (const name of names) {
     const input = { ...book, config, bookPages: {}, pages: info.pages };
     let count = 0;
     for (const version of bookVersions(config)) for (const kind of ['cover', 'jacket', 'endpaperFront', 'endpaperBack']) {
-      const built = buildCover(coverBuildInput(input, version, kind));
+      const request = coverBuildInput(input, version, kind);
+      const built = buildCover(request);
+      assert.ok(isDeepStrictEqual(built, previewCover(request)),
+        `${name} ${version.id} ${kind} differs between the package and Sandbox builder`);
       if (!('config' in built)) continue;
       const { content, files } = built;
       const settings = values.fogra39
