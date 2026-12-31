@@ -15361,3 +15361,24 @@ set a 57-point box in a 53-point column. The top and automatic slots
 project four points below it. The bottom slot leaves five points at
 the foot and projects nine points above. A shortening edit clears the
 warning, and undo restores its location and measurement.
+
+## 562. Release a side figure at its reference in a divided box
+
+For a figure first named inside a callout, retain the referring block
+and the source offset of the name until pagination has chosen the rows.
+The box can cross several pages, including in the middle of one
+paragraph (#2751). Queuing every figure at the start of the box and
+waiting until the next column opens could place a figure either early
+or late.
+
+Use the same passage ranges as note calls, including the selected
+stream in a multi-column box. Try the side column after the referring
+rows have landed, before turning the page. A figure without room keeps
+its normal place in the queue. If there are no corresponding rows, the
+figure remains available after the box.
+
+[The side-column checks](../crates/engine/tests/section_floats.rs)
+cover references on each page with and without a later declaration,
+an edit moving a reference inside one paragraph and undo. A separate
+control checks the earlier footnote against a bottom reservation on
+one and two columns, for both full boxes and title badges.

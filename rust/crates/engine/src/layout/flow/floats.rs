@@ -470,10 +470,13 @@ impl Floats {
                     matches!(item.content, Content::Display(_)) && citation_offset(plan, *id, item).is_some()
                 };
                 let after = sender.or_else(|| citing.last().filter(|id| named(id)).map(|_| regular - 1));
+                let within = within
+                    .filter(|_| cited.is_none())
+                    .and_then(|block| citation_offset(plan, block, item).map(|offset| (block, offset)));
                 let cited = cited.or(after.map(|at| (at, usize::MAX)));
                 let (at, mention) = cited.unwrap_or((regular, usize::MAX));
                 let kind = numbered(plan, item);
-                asides.push(side::Aside { at, item: extra.len(), cited: cited.is_some(), mention, kind });
+                asides.push(side::Aside { at, item: extra.len(), cited: cited.is_some(), mention, within, kind });
                 extra.push(item.clone());
                 return false;
             }

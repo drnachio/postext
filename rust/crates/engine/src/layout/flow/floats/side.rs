@@ -26,6 +26,8 @@ pub(super) struct Aside {
     pub cited: bool,
     /// The place of its name in the text that cites it.
     pub mention: usize,
+    /// Block and source offset of a reference inside a divisible box.
+    pub within: Option<(crate::BlockId, usize)>,
     /// Objects numbered together keep their order.
     pub kind: Option<Arc<str>>,
 }
@@ -300,6 +302,7 @@ pub(super) fn stack(
     let hung = items[..regular].iter().rposition(|item| margin(item).is_some());
     let last = asides.last().map_or(0, |a| a.at).max(hung.unwrap_or(0));
     let mut index = 0;
+    let mut enclosed = Vec::new();
     // Whatever follows the last object only matters until it is placed.
     while a < asides.len()
         || index <= last
@@ -332,7 +335,11 @@ pub(super) fn stack(
             s.figures(Fit::Strict, s.page, s.band);
         }
         while let Some(v) = asides.get(a).filter(|v| v.at == index) {
-            s.figures.push(v.item);
+            if let Some((block, offset)) = v.within {
+                enclosed.push((block, offset, v.item));
+            } else {
+                s.figures.push(v.item);
+            }
             a += 1;
         }
         while let Some(c) = captions.next_if(|c| c.at <= index) {
@@ -343,7 +350,28 @@ pub(super) fn stack(
             if slice.item == index || slice.item >= regular {
                 s.advance(slice);
             }
+            // A box can span several pages. Only release the figures
+            // cited by these rows, before opening the next side column.
+            if slice.item == index && !enclosed.is_empty() {
+                let rows = flow.stream(slice).copied().unwrap_or_else(|| slice.lines.clone().into());
+                let before = enclosed.len();
+                super::notes::passages(item, Some(rows), &mut |id, range| {
+                    enclosed.retain(|&(block, offset, figure)| {
+                        if id != block || !range.contains(&offset) {
+                            return true;
+                        }
+                        s.figures.push(figure);
+                        false
+                    });
+                });
+                if before != enclosed.len() {
+                    s.figures(Fit::Strict, s.page, s.band);
+                }
+            }
         }
+        // Preserve the figure even when a suppressed passage supplied
+        // no rows in which to find the reference.
+        s.figures.extend(enclosed.drain(..).map(|(_, _, figure)| figure));
         if item.lines() > 0 && !matches!(item.role, Role::Heading(_)) {
             s.settle();
         }
