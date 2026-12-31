@@ -28,7 +28,7 @@
 
 Postext brings five centuries of print typesetting discipline to modern software. Hand it semantic Markdown (enriched Postext Markdown or standard GitHub-Flavoured Markdown), declared figures and tables, and a clean JSON design manifest — Postext applies Knuth–Plass justification, balanced columns, orphan/widow prevention, floating figures, running heads, footnotes, citations, and indexes to produce publication-grade **Canvas**, **HTML**, **PDF (PDF/UA & PDF/X)**, **EPUB 3**, **SCORM**, **Word (`.docx`)**, **InDesign (`.idml`)**, and **3D Folio** books.
 
-Powered by a **zero-dependency unified Rust/WebAssembly engine** (`rustybuzz` + `ttf-parser` OpenType shaping, built-in DOM-free text measurement, Knuth–Plass line breaking, TeX/Liang hyphenation, Unicode 18 BiDi, CJK composition, and pure-Rust WOFF2/DEFLATE codecs) with a native N-API + Rayon path on Node/CLI — so the exact same pagination runs pixel-identically in the browser, in a Web Worker, from the CLI, and on Node servers with no DOM and no canvas required (`measureWithFontFiles`).
+**Postext 2.0 uses the same Rust engine in the browser, in workers, in the standalone CLI and in applications built with Cargo.** The web package runs as WebAssembly with no runtime npm dependencies. It shapes OpenType fonts with `rustybuzz` and `ttf-parser` and measures text from font files without a DOM or canvas. See the [release notes](CHANGELOG.md) for migration instructions and the [host comparisons](rust/migration/CONFORMANCE.md) for tested inputs.
 
 <p align="center">
   <a href="https://postext.dev/en/sandbox">
@@ -158,7 +158,7 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 ```
 
 1. **Content stays semantic.** Write enriched Postext Markdown or standard GitHub-Flavoured Markdown (pipe tables, block images, reference links, autolinks) alongside declared resources. Every word lives in the Markdown; form lives in the configuration.
-2. **DOM-free, font-file accurate measurement — zero runtime npm dependencies.** Postext's built-in Rust/WebAssembly engine (with a native N-API + Rayon path on Node/CLI) shapes and measures glyphs straight from the font files via **`rustybuzz`** and **`ttf-parser`** (`measureWithFontFiles`) — producing identical line breaks across browsers, Web Workers, CLI binaries, and Node servers without touching the DOM.
+2. **Font-file measurement without a DOM.** The Rust engine uses `rustybuzz` and `ttf-parser` for shaping and measurement. In the web package it runs as WebAssembly. Provide the same fonts with `measureWithFontFiles` to match line breaks across browser, worker and server.
 3. **One geometry, every publishing format.** The engine computes a format-agnostic Virtual Document Tree (`VDTDocument`) with exact page, column, line, float, and anchor coordinates. Every renderer paints from that single source of truth.
 
 ---
@@ -182,7 +182,7 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 - **Composed pages, comics, music & exercises** — Fixed-page templates (`::::page`) with frames, repeating grids, nested modules, vector connectors, anchored map labels, and one-click overflow/overlap fixes; engine-lettered comics and manga; Verovio music engraving (ABC, MusicXML, MEI, Humdrum); 12 exercise types with solutions, teacher editions, interactive HTML/EPUB checking, and SCORM LMS reporting.
 - **Global scripts & multilingual books** — Shared general config + per-language overrides in one `.postext` bundle, with first-class support for Latin, Greek, **12 Cyrillic languages**, **Chinese** (horizontal/vertical, pinyin/zhuyin, warichu), **Japanese** (JLReq, kinsoku, vertical/tate-chū-yoko, furigana, kanbun), and **Arabic** (Unicode 18 BiDi, `rustybuzz` OpenType shaping, kashida, right-bound spreads, vocalised verse).
 - **Print production & round-trip interchange** — Tagged **PDF/UA-1** (veraPDF-checked), **PDF/X-1a / PDF/X-4** with bundled ICC profiles, CMYK separation, spot colours, foil/varnish/emboss/die-cuts, print covers with calculated spines and barcodes, KDP/IngramSpark/Lulu POD profiles, **EPUB 3** (fixed & reflowable, EPUBCheck-checked, KDP delivery-fee report), **Word (`.docx`)** semantic/formatted/facsimile round-trip with edit re-import, and **InDesign (`.idml`)** bidirectional import/export.
-- **Standalone CLI, Python & Rust** — Single self-contained executable for macOS, Linux, and Windows (`postext pdf`, `html`, `epub`, `image`, `docx`, `idml`, `cover`, `join`, `pack`, `check`, `build --watch`, `--json`), wrapped natively for Python (`pip install postext`) and Rust (`cargo add postext`).
+- **Native engine** — Compose and edit a book directly with the Rust SDK, use the self-contained command on macOS, Linux and Windows, or drive it through the Python client. The [2.0 notes](CHANGELOG.md) cover compatibility and the [verification report](rust/migration/STATUS.md) lists outstanding limits.
 - **Website, Sandbox & Cookbook** — [postext.dev](https://postext.dev/) in **12 languages** built to **WCAG 2.2 AAA** with **804 localized SVG illustrations**, **232 copy-ready Cookbook recipes**, `.md` & `llms.txt` renditions for agents, and 35 consolidated WebMCP tools (27 Sandbox + 8 Site).
 
 ---
@@ -244,11 +244,28 @@ report = postext.pdf("book.postext", out="book.pdf", set={"page.dpi": 300})
 pdf_bytes = postext.pdf_bytes(open("book.postext", "rb").read())
 ```
 
+The [Rust SDK](packages/postext-rust/README.md#native-integration) embeds the
+engine in your process. For version 2 use `cargo add postext@2 --no-default-features --features publication,bundled-fonts`.
+The SDK guide also shows how to use this checkout before publication.
+
 ```rust
-// Rust: cargo add postext
-let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).run()?;
-let pdf_bytes = postext::pdf(std::fs::read("book.postext")?).bytes()?;
+use postext::{Edit, Engine, Format};
+use postext::engine::Result;
+
+fn make_book() -> Result<Vec<u8>> {
+    let engine = Engine::with_bundled_fonts()?;
+    let document = engine.open("A calm sea.".as_bytes())?;
+    let mut session = engine.session(document)?;
+    let first = session.compose()?;
+    let update = session.edit(Edit::new(&first, 0, 2..6, "blue"))?;
+    Ok(update.snapshot.export(Format::Epub)?.bytes)
+}
 ```
+
+The existing `postext::pdf(...).out(...).run()` command builders and
+Python convenience functions keep their executable-based interface.
+Use [Python sessions](packages/postext-python/README.md#in-process-sessions) with the shared
+library for in-process layout.
 
 ### GitHub Action
 
@@ -256,20 +273,20 @@ The repository is also an action: it installs the postext executable, checks or 
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: drnachio/postext@v1          # the newest 1.x release
+- uses: drnachio/postext@v2          # tracks the 2.x series once published
   with:
     book: book/
     command: build
     args: --pdf out/book.pdf --epub out/book.epub
 ```
 
-`@v1` moves to each new release (and `@v1.133` to each 1.133.x). To repeat a build exactly, pin the release instead, `drnachio/postext@v1.133.0` with `version: 1.133.0`; Dependabot's `github-actions` updates raise the pin. Inputs, outputs and the GitLab image: [Continuous integration](https://postext.dev/en/docs/integration-ci).
+Once 2.0 ships, `@v2` follows the 2.x series and `@v2.0` follows 2.0.x. Pin `drnachio/postext@v2.0.0` to run that version. Existing `@v1` workflows stay on the 1.x series.
 
 ---
 
 ## Packages & Monorepo Structure
 
-Every package in the monorepo is released in lockstep (check the badges above for the latest version). The core `postext` package ships with **zero runtime npm dependencies** — its unified Rust engine compiles to WebAssembly (`postext-wasm`) and a native Node N-API addon (`postext-native` with Rayon parallelism).
+The client packages and native executables share a release version. The core `postext` npm package has **zero runtime npm dependencies**. It ships the Rust engine as WebAssembly, with a second module loaded on demand for publication. The 1.x compositor is available for comparison in a source checkout only.
 
 | Package | Registry | Purpose |
 |---|---|---|
@@ -282,9 +299,9 @@ Every package in the monorepo is released in lockstep (check the badges above fo
 | [`packages/postext-idml`](packages/postext-idml) | npm `postext-idml` · JSR `@postext/idml` | Bidirectional InDesign Markup (IDML) export and import (`fflate`). |
 | [`packages/postext-viewer`](packages/postext-viewer) | npm `postext-viewer` · JSR `@postext/viewer` | Embeddable page viewer and on-page Markdown editor (`<PostextViewer>`, `<PageEditor>`) for CMS & review hosts. |
 | [`packages/postext-sandbox`](packages/postext-sandbox) | npm `postext-sandbox` · JSR `@postext/sandbox` | Full interactive Postext Sandbox editor as a React component (`<PostextSandbox />`; CodeMirror 6, `@base-ui/react`). |
-| [`packages/postext-cli`](packages/postext-cli) | npm `postext-cli` · Homebrew · Scoop · Releases | Self-contained executables for macOS, Linux, and Windows (Bun + native Rust engine + Skia + ICC profiles). |
-| [`packages/postext-python`](packages/postext-python) | PyPI `postext` | Typed Python wrapper over the CLI returning structured `--json` dataclass reports. |
-| [`packages/postext-rust`](packages/postext-rust) | crates.io `postext` | Ergonomic Rust builder crate driving the same CLI executable. |
+| [`packages/postext-cli`](packages/postext-cli) | npm `postext-cli` · Homebrew · Scoop · Releases | Self-contained Rust executables for macOS, Linux and Windows, with fonts and ICC profiles. |
+| [`packages/postext-python`](packages/postext-python) | PyPI `postext` | Typed command client and in-process sessions with the Rust shared library. |
+| [`packages/postext-rust`](packages/postext-rust) | crates.io `postext` | Rust SDK for in-memory composition, editing, geometry and publication, plus compatible command builders. |
 | [`apps/web`](apps/web) | [postext.dev](https://postext.dev) | Next.js 16 + Tailwind CSS 4 site in 12 languages: landing, 68-chapter docs, hosted Sandbox, and 232-recipe Cookbook. |
 
 Optional peer dependencies of `postext`: `react` (`postext/react`), `verovio` (ABC/MusicXML/MEI/Humdrum music engraving), and `speech-rule-engine` + `@xmldom/xmldom` + `wicked-good-xpath` (accessible math speech / PDF/UA alt text). Variable font static instancing uses `harfbuzz-subset.wasm` (bundled from `harfbuzzjs`).
@@ -295,7 +312,12 @@ Top-level directories: `docs/` (68 MDX chapters × 12 locales = 816 files, synce
 
 ## Local Development
 
-Requires **Node.js ≥ 20** and **pnpm 12** (`corepack enable`).
+For the web workspace use the Node version in [`.nvmrc`](.nvmrc) and
+**pnpm 12**. Building the web engine from source also needs Rust, the
+`wasm32-unknown-unknown` target and Binaryen (`wasm-opt` and `wasm-split`).
+See the [build and package checks](rust/migration/STATUS.md) for reusing a
+verified pair of WebAssembly modules. The [native SDK](packages/postext-rust)
+builds with Cargo alone.
 
 ```bash
 git clone https://github.com/drnachio/postext.git
@@ -313,7 +335,7 @@ pnpm lint         # ESLint across all packages
 
 ## Roadmap & Contributing
 
-Every milestone of the original four-phase roadmap is complete — plus books, composed pages, comics, music notation, exercises, print covers, Word/InDesign round-trip, a zero-dependency Rust/WebAssembly & native N-API engine (`rustybuzz` + `ttf-parser` font-file measurement), GFM support, `postext-viewer`, `postext-sandbox`, CLI/Python/Rust, and 232 Cookbook recipes. Ongoing work is tracked in [GitHub Issues](https://github.com/drnachio/postext/issues) and summarized on the [Wiki Roadmap](https://github.com/drnachio/postext/wiki/Roadmap).
+Every milestone of the original four-phase roadmap is complete — plus books, composed pages, comics, music notation, exercises, print covers, Word/InDesign round-trip, a Rust engine with WebAssembly and Node bindings (`rustybuzz` + `ttf-parser` font-file measurement), GFM support, `postext-viewer`, `postext-sandbox`, CLI/Python/Rust, and 232 Cookbook recipes. Ongoing work is tracked in [GitHub Issues](https://github.com/drnachio/postext/issues) and summarized on the [Wiki Roadmap](https://github.com/drnachio/postext/wiki/Roadmap).
 
 Contributions are warmly welcome — especially in typographic algorithms, PDF/print engineering, editorial design, language/script typography, documentation, and Cookbook recipes:
 

@@ -1,0 +1,136 @@
+# Postext 2.0.0 release handoff
+
+The maintainer publishes the release. Work on `develop` builds and tests
+the candidate. Pushing the release to `main` starts the
+[publication workflow](../../.github/workflows/release.yml). A manual run
+of that workflow can publish too. Use the local checks below for a rehearsal.
+
+## What goes out
+
+The [changelog](../../CHANGELOG.md) covers the upgrade, compatibility
+interfaces and limitations. The SDK, executable, Python client and web
+packages carry 2.0.0. The optional music dependency follows the version
+of Verovio, **6.4.1**. The first manual crates.io publication is
+`postext-verovio`. The `postext` name already has its 1.x releases.
+
+The 2.x web build ships only the Rust compositor. Keep the two WASM
+assets together with their loader and worker. Keep the 1.x comparison
+build in a separate source directory. The [package checks](STATUS.md)
+reject a reference build and inspect the files installed by a consumer.
+The [site check](site-check.mjs) also looks for duplicate modules.
+
+## Before the merge
+
+1. Select the reviewed `develop` commit. Verify the six targets in
+   [Measure parity](../../.github/workflows/measure-parity.yml) and the
+   layout timing run on the relevant source revision. See
+   [native verification](STATUS.md), [1.x differences](REVIEW.md),
+   [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#browser-checks-in-the-checkout).
+   Review changes to text or layout against [decision 433](DECISIONS.md#433-the-criterion-for-differences-with-1x).
+   Keep the original comparison data. Certified Nemeth review is tracked
+   separately in [#2773](https://github.com/drnachio/postext/issues/2773).
+2. Verify the version in the manifests and registries. The
+   [version script](../../.github/scripts/release-version.sh) uses a
+   checked-in version that is ahead of npm. With 1.149.1 on npm and
+   2.0.0 in the checkout the result is 2.0.0. If npm already has
+   2.0.0, check what was published before starting a new run.
+3. Use a clean checkout, the Node version from `.nvmrc`, pnpm 12, the
+   repository Rust toolchain, the WASM target and Binaryen 133. Install
+   the dependencies from the repository root, then run these local checks
+   and the [web and site commands](STATUS.md). The release script tests use temporary Git repositories.
+
+```sh
+pnpm install --frozen-lockfile
+node .github/scripts/native-release.test.mjs
+bash .github/scripts/release-push.test.sh
+node --test rust/migration/session-rust.test.mjs
+(cd rust && cargo fmt --all -- --check)
+(cd packages/postext-rust && cargo run --locked --no-default-features \
+  --features publication,bundled-fonts --example native)
+```
+
+Check the versioned command on the target systems. The
+[desktop replay](desktop/README.md#recreate-the-word-and-acrobat-inputs)
+compares file hashes without installing Word or Acrobat. The
+[cross-host replay](CONFORMANCE.md#checking-the-same-session-calls-on-a-second-machine-2451)
+compares both the requests and the replies.
+
+## First music crate, once only
+
+The maintainer should check [the crate](https://crates.io/crates/postext-verovio)
+and the [bundled source and licence information](../../packages/postext-verovio/README.md).
+If 6.4.1 is already present, verify the owner and contents and skip the upload.
+For a first publication, run the following in a clean checkout.
+
+```sh
+cd packages/postext-verovio
+cargo generate-lockfile
+cargo test --locked --all-features
+cargo publish --dry-run --locked
+```
+
+The following step **uploads the crate**. It is for the maintainer only,
+after authentication to crates.io with permission to publish a new crate.
+
+```sh
+cargo publish --locked
+```
+
+Wait for `cargo info postext-verovio@6.4.1 --registry crates-io` to
+resolve from the registry outside the checkout. Verify trusted publishing
+for [postext](https://crates.io/crates/postext/settings) and
+[postext-verovio](https://crates.io/crates/postext-verovio/settings)
+using GitHub owner `drnachio`, repository `postext`, workflow `release.yml`
+and environment `crates-io`. Retire any single-use upload token.
+
+## Standalone Cargo package
+
+From the repository root, stage the SDK outside the workspace. The
+stager vendors the internal workspace libraries. Keep the checkout
+manifest as a path dependency for local development. Publishing it
+directly would bypass staging.
+
+```sh
+set -eu
+work=$(mktemp -d)
+export CARGO_TARGET_DIR="$work/target"
+cargo run --locked --manifest-path rust/Cargo.toml -p postext-package-sdk -- "$work/sdk"
+(
+  cd "$work/sdk"
+  cargo generate-lockfile
+  cargo package --locked
+  cargo build --locked --all-features --bin postext-native
+  export POSTEXT_BIN="$CARGO_TARGET_DIR/debug/postext-native"
+  cargo test --locked --all-features --all-targets
+  cargo test --locked --all-features --doc
+  RUSTDOCFLAGS="-D warnings" cargo doc --locked --all-features --no-deps
+  cargo publish --locked --dry-run
+)
+archive="$CARGO_TARGET_DIR/package/postext-2.0.0.crate"
+test "$(wc -c <"$archive")" -lt 10485760
+python3 -B rust/migration/sdk-check.py "$archive"
+```
+
+Before the music crate exists the local rehearsal uses an external Cargo
+configuration with a `[patch.crates-io.postext-verovio]` path pointing at
+the extracted, verified 6.4.1 package. This tests the source and build
+with that dependency. It leaves registry resolution untested. Repeat the
+commands above **without a patch** after indexing. The workflow publishes
+the staged SDK. Do not upload a second copy by hand.
+
+## Publication and recovery
+
+Once the maintainer promotes the reviewed commit to `main`, follow the
+Release run through the native build, npm packages, release files, SDK,
+PyPI, JSR, package managers, container and action tags. Verify version
+2.0.0 and the release checksums before using an installed binary. The
+`v2` and `v2.0` tags move within their series. The 1.x tags stay available.
+Confirm a clean native consumer, a web worker and a Sandbox export from
+the published packages.
+
+For a partial release, identify which registries and tags succeeded.
+Retry the affected jobs for the same commit when possible. A fresh
+release can select a new version. Never overwrite published package
+contents. For a regression pin the previous known-good package set and
+binary, restore the matching web assets and recompose from saved sources.
+Keep a failing input and its font identities for the corrective release.

@@ -1,0 +1,75 @@
+# Changelog
+
+## 2.0.0
+
+Postext now composes books in Rust. The web package runs the same engine
+as WebAssembly. The desktop and server executables run it directly.
+The 1.x TypeScript compositor is available in a source checkout for
+comparison. It is absent from the npm packages, site build and native
+executables. There is no runtime switch back to that compositor.
+
+### Integrating Postext
+
+- **Rust.** Use the [in-process SDK](packages/postext-rust/README.md)
+  to open Markdown and `.postext` bytes, register resources, compose a
+  book, query an immutable page tree, hit-test text, edit a revision
+  and export the result. Callers may supply the fonts and keep all
+  inputs and outputs in memory. Publication features are selectable.
+- **JavaScript and TypeScript.** The [web API](packages/postext/README.md)
+  and layout worker use a layout module and load additional writers as
+  needed. The Sandbox keeps its editing surfaces and viewing modes,
+  including Folio. UI, drawing and some adapters for caller-supplied
+  pages and review files remain in TypeScript. The
+  [mode report](rust/migration/sandbox/README.md#browser-checks-in-the-checkout)
+  identifies which code runs at each step.
+- **Command line and Python.** The [native command](packages/postext-cli/README.md)
+  runs without an installed JavaScript runtime. Existing Rust command
+  builders and Python convenience functions retain their executable
+  interface. [Python sessions](packages/postext-python/README.md#in-process-sessions)
+  can use a matching shared library in process.
+
+### Changes you may see
+
+- Text in linked frames continues across pages without losing the text
+  after a manual break. A vertical frame with automatic height now fits
+  the type size actually used. Markers in successive lists, spaces in
+  search grids, and fallback glyphs have regression tests.
+- Book previews discard obsolete results when the active book changes.
+  SCORM activities keep answers with the corresponding LMS attempt.
+- Word review protects ambiguous fields, including unchanged line
+  endings in fixed text boxes. IDML keeps editable text in narrow
+  columns, including vertical Japanese. PDF print checks cover spot
+  inks in SVG artwork and the placed revision of the book.
+- The [comparison with 1.x](rust/migration/REVIEW.md) records changes
+  to line and page breaks, references, warnings and source positions.
+  A saved pagination record from a different engine version can require
+  a new layout.
+
+### Upgrading from 1.x
+
+1. Keep a copy of the original project, its resources and exact font
+   files. Retain the source revision and resource catalogue associated
+   with any outstanding Word reviews.
+2. Update the Postext packages together. Deploy the web code, worker
+   and WebAssembly assets from the same build. Invalidate old cached
+   bundles and pagination results. For an embedded native application,
+   enable the [features](packages/postext-rust/README.md#native-integration)
+   needed by its output formats.
+3. Compose again and check pagination, missing glyphs, preflight and
+   the output in the intended reader or print workflow. Use the same
+   inputs on every host. For projects that need the old output, pin the
+   corresponding 1.x release and restore its assets together.
+
+### Known limits
+
+The [verification report](rust/migration/STATUS.md) lists unsupported
+settings and the limits of each writer. In particular, check installed
+font variants in InDesign and export a separate student edition to keep
+answers out of the file. Mixed-direction speech and joined table cells
+need review with the target PDF reader. PEF schema checks and automated
+Nemeth comparisons leave [certified transcription review](https://github.com/drnachio/postext/issues/2773)
+outstanding.
+
+See the [desktop checks](rust/migration/desktop/README.md) and
+[performance measurements](rust/migration/BENCHMARKS.md) for the tested
+applications, hardware, inputs and remaining exceptions.

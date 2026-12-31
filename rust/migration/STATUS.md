@@ -1,6 +1,6 @@
 # Native engine verification
 
-[Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Review against 1.x](REVIEW.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
+[2.0 release steps](RELEASE.md) · [Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Review against 1.x](REVIEW.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
 State of `develop` on 31 December 2026. **The 2.x distribution is under
 test.** The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)

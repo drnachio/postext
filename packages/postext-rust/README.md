@@ -6,15 +6,18 @@ The command builders remain available for existing applications.
 
 ## Native integration
 
-For this checkout, use the public package as a path dependency. Adjust
-the path relative to the consumer's manifest. The registry release of
-the native API is pending. The published 1.149.1 client only has
-command builders.
+The in-process API starts with version 2.0. The 1.x command builders
+are also available. To embed the engine with its bundled fonts and
+EPUB writer, use this dependency in your application's `Cargo.toml`.
 
 ```toml
 [dependencies]
-postext = { path = "packages/postext-rust", default-features = false, features = ["publication", "bundled-fonts"] }
+postext = { version = "2", default-features = false, features = ["publication", "bundled-fonts"] }
 ```
+
+To try an unreleased checkout, replace `version = "2"` with
+`path = "packages/postext-rust"`, adjusting the path relative to the
+application's manifest. The registry package includes the engine sources.
 
 ```rust
 use postext::{Edit, Engine, Format};
@@ -86,15 +89,17 @@ before switching production jobs.
 
 ## Formats and features
 
-State of 27 December 2026. "Yes" means that the engine writes it and that tests cover it, not that every file is the
-same as in 1.x. The last column says what is missing or was not checked.
+A “Yes” means that the writer has tests for that feature. File contents
+can differ across versions. See the [review against 1.x](https://github.com/drnachio/postext/blob/develop/rust/migration/REVIEW.md)
+and [desktop checks](https://github.com/drnachio/postext/blob/develop/rust/migration/desktop/README.md)
+for the inputs, consumer versions and remaining limits.
 
 | Format or feature | 1.x | Native | Checked with | Limits of the native engine |
 | --- | --- | --- | --- | --- |
-| PDF, tagged, with links and outlines | Yes | Yes | Poppler, PyMuPDF, veraPDF | Not tried in Acrobat or with a screen reader |
+| PDF, tagged, with links and outlines | Yes | Yes | Acrobat Pro, Poppler, PyMuPDF, veraPDF, Orca with Evince | [Mixed-direction speech and joined table cells](https://github.com/drnachio/postext/issues/2832) need review in the reader |
 | PDF/A-1a, 1b, 2a, 2b, 2u, 3a, 3b, 3u, 4 and 4f | Yes | Yes | veraPDF passed all 591 public books in 2u and in 4 | The other profiles were checked on one small book |
 | PDF/UA-1 and PDF/UA-2 | Yes | Yes | veraPDF passed all 591 books in each | A program cannot judge the reading order or the alternate texts |
-| PDF/X-1a:2003 and PDF/X-4 | Yes | Yes | The checker of this project | No outside PDF/X tool has read the files. Other PDF/X standards are refused |
+| PDF/X-1a:2003 and PDF/X-4 | Yes | Yes | Project checker, Acrobat Pro Preflight on a PDF/X-4 sample | External check limited to X-4. Other PDF/X standards are refused |
 | Marks, plates, special inks, ICC and preflight | Yes | Yes | Plates of one book separated with Ghostscript, stored ICC samples | |
 | Print masters (a PDF in the place of a picture) | Yes | Yes | Tests | A master that is encrypted or cannot be read prints its preview, with a warning |
 | PDF forms with calculations | Yes | Yes | Forms of 1.x | No scripts in PDF/A |
@@ -106,14 +111,14 @@ same as in 1.x. The last column says what is missing or was not checked.
 | HTML that reflows, from the command | No | Yes | Tests | |
 | EPUB, fixed and reflowable | Yes | Yes | EPUBCheck: 591 of 591 books in each | Not tried on reading devices |
 | Kindle panel view of comics | Option of the library | Option of the library | EPUBCheck | Not seen on a Kindle |
-| Word: semantic, formatted and facsimile | Yes | Yes | LibreOffice | Not opened in Microsoft Word. Word cannot hold a page over 22 inches, and the file says so with a warning |
-| Edits made in Word, back into the book | Yes | Yes | 248 books without edits, and random edits in 230 | Some edits of boxes, tables and stanzas give [another result](https://github.com/drnachio/postext/blob/develop/rust/migration/DECISIONS.md#403-the-import-of-a-word-file-changes-whole-paragraphs-of-the-source) |
-| IDML for InDesign, with versions | Yes | Yes | 19 files with the 10,189 parts of 1.x | [Not opened in InDesign](https://github.com/drnachio/postext/issues/2774). Text from right to left needs its direction set there |
+| Word: semantic, formatted and facsimile | Yes | Yes | LibreOffice, Microsoft Word for Windows on five files | A page over 22 inches gives a warning |
+| Edits made in Word, back into the book | Yes | Yes | 248 unchanged books, random edits in 230 and a tracked change and comment in Word | Some edits of boxes, tables and stanzas give [another result](https://github.com/drnachio/postext/blob/develop/rust/migration/DECISIONS.md#403-the-import-of-a-word-file-changes-whole-paragraphs-of-the-source) |
+| IDML for InDesign, with versions | Yes | Yes | 19 comparisons with 1.x, 13 round trips each in InDesign 21 and 22 including Arabic and vertical Japanese | Check [installed fonts](https://github.com/drnachio/postext/issues/2830). Export a separate [student edition](https://github.com/drnachio/postext/issues/2831) to hide answers |
 | IDML import, as a new book | Yes | Yes | 168 cases equal to 1.x | INDD files are refused |
 | JATS 1.3 and 1.4, BITS 2.1 and 2.2, with the PMC, SciELO, MECA and Crossref options | Yes | Yes | Official DTDs of JATS 1.4 and BITS 2.2 on the samples, and 1.x on 577 books | Comics and scores are left out, with a warning |
-| SCORM 1.2 and 2004 | Library | Library and command | Official schemas, and the player of 1.x in a test | Not tried in a real LMS |
+| SCORM 1.2 and 2004 | Library | Library and command | Schemas and four activities in [Moodle 4.5](https://github.com/drnachio/postext/blob/develop/rust/migration/sandbox/README.md#checking-attempts-in-moodle-2823) | Includes scoring, retry and resume. Full 2004 sequencing remains unverified |
 | Exercises answered on screen (HTML, EPUB, SCORM) | Yes | Yes | Tests | |
-| Braille, BRF and PEF: UEB, Spanish and French | Yes | Yes | 3,240 translations equal to 1.x | PEF not checked with its schema. Comics and scores are left out, with a warning |
+| Braille, BRF and PEF: UEB, Spanish and French | Yes | Yes | 3,240 translations equal to 1.x, [PEF validation](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md#pef-schema-and-page-limits) on 591 native and 67 web editions | Comics and scores are left out, with a warning |
 | Formulas in Nemeth braille | Yes, from a speech engine | Yes, from the code of 2022 | Every difference with 1.x has a rule | [No certified transcriber](https://github.com/drnachio/postext/issues/2773) has read the rules. A proof tree stays as TeX |
 | Comics in facsimile Word and in IDML | No | Yes | Tests | Sound effects are upright in both, and have no halo in Word |
 | SVG pictures with scripts | Written, without a notice | In PDF, images and fixed HTML | Tests | EPUB, courses and IDML stop with an error. Word leaves the picture out, with a warning |
@@ -123,7 +128,7 @@ and no file. In the settings of the book, an unknown PDF/A or PDF/UA profile is 
 PDF/X standard stops the export. For two profiles that exclude each other, the file follows the nearest one and gives a
 warning, as in 1.x. With `pdfGeneration.archive.onConflict` set to `"error"` the export stops in both cases.
 
-[Every refusal, limit and warning](https://github.com/drnachio/postext/blob/develop/rust/migration/STATUS.md#what-the-native-engine-refuses-or-leaves-to-1x) is listed
+[Every refusal, limit and warning](https://github.com/drnachio/postext/blob/develop/rust/migration/STATUS.md#limits-of-the-native-engine) is listed
 with its message, and so are the
 [differences with 1.x that are kept](https://github.com/drnachio/postext/blob/develop/rust/migration/STATUS.md#differences-with-1x-that-are-kept).
 

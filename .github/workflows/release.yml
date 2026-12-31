@@ -54,15 +54,11 @@
 #
 # crates.io setup (#1595; the crates job signs in with GitHub OIDC):
 #
-# 1. crates.io sets up trusted publishing only for a crate that exists, so
-#    the first version goes out by hand: with an API token from
-#    https://crates.io/settings/tokens (scope publish-new),
-#    then publish the standalone SDK prepared by postext-package-sdk.
-# 2. On https://crates.io/crates/postext/settings add a trusted publisher:
-#    GitHub, owner drnachio, repository postext, workflow release.yml,
-#    environment crates-io. Then delete the token.
-# 3. Until then the crates job fails on its own and blocks nothing; the
-#    next release publishes what is missing.
+# The SDK already exists as postext. Before 2.0, the owner publishes the
+# first postext-verovio version manually. See rust/migration/RELEASE.md.
+# Configure trusted publishing for both crates for drnachio/postext,
+# workflow release.yml, environment crates-io. A later change of the
+# Verovio version can then use the verovio-auth step in this job.
 #
 # Homebrew and Scoop setup (one-time, done for #1430):
 #
@@ -455,7 +451,7 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           cd packages/postext-cli/bin
-          NOTES="Command-line executables of postext $VERSION: no installation, no runtime. See readme.txt; \`npx postext-cli\` also works with Node.js."
+          NOTES="Postext $VERSION ships native Rust executables for macOS, Linux and Windows. See readme.txt for installation or use \`npx postext-cli\` with Node.js. [Release notes and upgrade guide](https://github.com/drnachio/postext/blob/v$VERSION/CHANGELOG.md)."
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release upload "v$VERSION" postext-* SHA256SUMS readme.txt --clobber
           else
