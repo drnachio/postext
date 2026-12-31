@@ -1,7 +1,7 @@
 // Compare in-process engines only. This is separate from tests against
 // the 1.x TypeScript coordinator and its published interchange formats.
 import {strict as assert} from 'node:assert';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {createRequire} from 'node:module';
@@ -22,12 +22,12 @@ import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 import {treeCases,checkTreeApi} from './tree/session-cases.mjs';
 import {scholarlyCases} from './session-scholarly.mjs';
-import {replayRust} from './session-rust.mjs';
+import {replayRust,requestsRust,repliesRust} from './session-rust.mjs';
 import {entry,SessionLibrary,SessionError} from './session-client.mjs';
 
 const require=createRequire(import.meta.url);
 const [wasmPath,addonPath,pythonPath,sharedPath,...flags]=process.argv.slice(2);
-if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--rust replay-program] [--browser] [--idml-import] [--mixed-pdf new-file.pdf]');
+if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--rust replay-program] [--browser] [--idml-import] [--mixed-pdf new-file.pdf] [--write-requests new-directory] [--check-replay directory]');
 const wasm=readFileSync(wasmPath);
 const module=await WebAssembly.compile(wasm);
 assert.deepEqual(WebAssembly.Module.imports(module),[]);
@@ -518,6 +518,24 @@ const python=spawnSync(resolve(pythonPath),[script,resolve(sharedPath)],{
 });
 if(python.status!==0) throw Error(python.error?.message??python.stderr);
 compare('Python',JSON.parse(python.stdout));
+
+// A second machine can run both clients without a JS installation.
+// Verify the exact inputs before comparing replies from that machine.
+for(const [i,flag] of flags.entries()){
+  if(flag!=='--write-requests' && flag!=='--check-replay')continue;
+  const dir=resolve(flags[i+1]);
+  const inputs=[['cases.json',Buffer.from(JSON.stringify(suite))],['requests.bin',requestsRust(suite,data)]];
+  if(flag==='--write-requests'){
+    mkdirSync(dir);
+    for(const [name,bytes] of inputs)writeFileSync(resolve(dir,name),bytes,{flag:'wx'});
+    continue;
+  }
+  for(const [name,bytes] of inputs){
+    assert.ok(readFileSync(resolve(dir,name)).equals(bytes),dir+' used different '+name);
+  }
+  compare(dir+' Rust',repliesRust(suite,readFileSync(resolve(dir,'rust.out'))));
+  compare(dir+' Python',JSON.parse(readFileSync(resolve(dir,'python.json'),'utf8')));
+}
 
 assert.throws(()=>new SessionLibrary({}),e=>e.code==='version');
 for(const library of [web,addon]){

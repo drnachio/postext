@@ -17623,3 +17623,65 @@ zero missing glyphs. Comparing the complete sets of print findings with
 the page-by-page checks found no differences (14,655 office, 15,580
 press and 16,513 CMYK findings). Other editorial warnings remain visible.
 An earlier recording with an absent sign now fails `--strict`.
+
+## Checking the same session calls on a second machine (#2451)
+
+The Linux ARM64 run on 31 December 2026 used a Debian 13 guest on a
+Mac, with two virtual CPUs, 3 GiB of RAM, no mounted host directory
+and no Node installation. The macOS reference was the 2.0.0 Node
+binding with IDML import. The same 1,729 sessions made 15,870 requests.
+Both the Rust example and the Python binding on Linux gave the same
+replies as on the Mac, including all 5,323,950 bytes of binary replies.
+The comparator omits the build name, reports statistical differences
+as failures, and compares binary values byte for byte. It checks the
+input files as well. A partial response, surplus data or an unexpected
+status fails the test.
+
+The Python package also passed 74 tests under Python 3.13.5 with
+pytest 8.3.5. Run them with the fixtures in the checkout. The first
+attempt with the Python package alone missed the test data, including
+the open bundle, two font families, the reading project, an IDML file
+and the stored VDT. The 42,278,000-byte ARM64 CLI regenerated all nine
+[desktop inputs](desktop/README.md) with the recorded digests. This
+tests a glibc build targeting 2.28. It does not cover musl or a
+different CPU architecture.
+
+On the first machine, use the same builds as for the local session test.
+Give `--write-requests` a new directory. It will refuse to overwrite one.
+
+```sh
+node --test rust/migration/session-rust.test.mjs
+node rust/migration/session-diff.mjs session.wasm session.node "$(command -v python3)" \
+  libpostext_session.dylib --idml-import --rust replay --write-requests arm64
+```
+
+Transfer `cases.json` and `requests.bin` to an `arm64` directory in
+another copy of this revision. Build for the second host there or
+cross-compile and copy the library, executable and example. On Linux
+the replay and the Python binding can run with an empty executable
+search path. The Python replay uses the local SDK and the standard library.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-session --features idml-import --lib --example replay
+cargo build --manifest-path packages/postext-rust/Cargo.toml --release --locked \
+  --features cli --bin postext-native
+export POSTEXT_SESSION_LIBRARY="$PWD/rust/target/release/libpostext_session.so"
+export POSTEXT_BIN="$PWD/packages/postext-rust/target/release/postext-native"
+export PYTHONPATH="$PWD/packages/postext-python/src"
+python=$(command -v python3)
+PATH='' rust/target/release/examples/replay <arm64/requests.bin >arm64/rust.out
+PATH='' "$python" rust/migration/session-ffi.py "$POSTEXT_SESSION_LIBRARY" \
+  <arm64/cases.json >arm64/python.json
+PATH='' "$python" rust/migration/desktop/replay.py "$POSTEXT_BIN" checks
+"$python" -m pytest -q packages/postext-python/tests
+```
+
+Return all four files from `arm64` together. The original host repeats
+its own checks and compares both sets of results. Extra
+`--check-replay` directories add other machines to the comparison.
+
+```sh
+node rust/migration/session-diff.mjs session.wasm session.node "$(command -v python3)" \
+  libpostext_session.dylib --idml-import --rust replay --check-replay arm64
+```
