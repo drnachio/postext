@@ -17643,8 +17643,20 @@ attempt with the Python package alone missed the test data, including
 the open bundle, two font families, the reading project, an IDML file
 and the stored VDT. The 42,278,000-byte ARM64 CLI regenerated all nine
 [desktop inputs](desktop/README.md) with the recorded digests. This
-tests a glibc build targeting 2.28. It does not cover musl or a
-different CPU architecture.
+tests a glibc build targeting 2.28. The musl build needs its own run.
+
+The second replay on 31 December used Windows x86-64, Python 3.14.11
+and pytest 9.2.0. Both clients matched the same 15,870 replies, including
+all 5,323,950 bytes of binary data. Python passed all 74 tests. The
+48,995,840-byte 2.0.0 command ran with an empty executable search path.
+It reproduced the five DOCX and four PDF files byte for byte. The checks
+allow the CLI to resolve missing fonts. The command and session DLL in
+this run target `x86_64-pc-windows-gnu`. Test the Windows MSVC release
+build separately.
+
+The replay on the host also ran in a browser window and a Web Worker.
+Both matched the same requests. These comparisons concern the native
+implementations. The [1.x review](REVIEW.md) is a separate check.
 
 On the first machine, use the same builds as for the local session test.
 Give `--write-requests` a new directory. It will refuse to overwrite one.
@@ -17677,11 +17689,26 @@ PATH='' "$python" rust/migration/desktop/replay.py "$POSTEXT_BIN" checks
 "$python" -m pytest -q packages/postext-python/tests
 ```
 
-Return all four files from `arm64` together. The original host repeats
+For Windows, copy the same two input files into a fresh `win64` directory.
+Give the example and library their actual paths. The helper opens both
+streams in binary mode, runs the two clients with an empty executable
+search path and refuses to replace replies from another run. This also
+avoids PowerShell converting a binary pipe to text.
+
+```powershell
+py -3 -B -X utf8 rust/migration/session-transfer.py win64 .\replay.exe .\postext_session.dll
+$env:POSTEXT_BIN = (Resolve-Path .\postext-native.exe).Path
+$env:POSTEXT_SESSION_LIBRARY = (Resolve-Path .\postext_session.dll).Path
+$env:PYTHONPATH = (Resolve-Path .\packages\postext-python\src).Path
+py -3 -B -X utf8 rust/migration/desktop/replay.py $env:POSTEXT_BIN checks
+py -3 -B -X utf8 -m pytest -q packages/postext-python/tests
+```
+
+Return all four files from each directory together. The original host repeats
 its own checks and compares both sets of results. Extra
 `--check-replay` directories add other machines to the comparison.
 
 ```sh
 node rust/migration/session-diff.mjs session.wasm session.node "$(command -v python3)" \
-  libpostext_session.dylib --idml-import --rust replay --check-replay arm64
+  libpostext_session.dylib --idml-import --rust replay --check-replay arm64 --check-replay win64
 ```

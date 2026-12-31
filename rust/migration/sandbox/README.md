@@ -530,8 +530,8 @@ image references, embedded data, companion files and condition visibility.
 
 | Delivery | Pages | Stories | Embedded pictures | Linked files | Font files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| All versions, linked, threaded, measured lines | 10,382 | 38,722 | 1,292 | 1,565 | 481 |
-| All versions, embedded, threaded, measured lines | 10,382 | 38,722 | 4,732 | 0 | 0 |
+| All versions, linked, threaded, measured lines | 10,382 | 38,766 | 1,292 | 1,565 | 481 |
+| All versions, embedded, threaded, measured lines | 10,382 | 38,766 | 4,732 | 0 | 0 |
 | Active version, embedded, separate frames, reflow | 10,380 | 85,487 | 4,749 | 0 | 0 |
 
 After [#2816](https://github.com/drnachio/postext/issues/2816), reflow

@@ -53,7 +53,10 @@ Check the versioned command on the target systems. The
 [desktop replay](desktop/README.md#recreate-the-word-and-acrobat-inputs)
 compares file hashes without installing Word or Acrobat. The
 [cross-host replay](CONFORMANCE.md#checking-the-same-session-calls-on-a-second-machine-2451)
-compares both the requests and the replies.
+compares both the requests and the replies. The development runs cover
+macOS ARM64, Linux ARM64 with glibc and Windows x86-64 with GNU. Repeat
+the checks with the exact binaries from the release job, including MSVC
+on Windows.
 
 ## First music crate, once only
 
