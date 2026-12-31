@@ -13,10 +13,16 @@ pub(super) struct Delivery {
     pub bytes: Vec<u8>,
     pub files: Vec<postext_engine::Companion>,
     pub diagnostics: Vec<postext_engine::Diagnostic>,
+    pub epub_report: Value,
 }
 impl From<Publication> for Delivery {
     fn from(file: Publication) -> Self {
-        Self { bytes: file.bytes, files: file.files, diagnostics: file.diagnostics }
+        Self {
+            bytes: file.bytes,
+            files: file.files,
+            diagnostics: file.diagnostics,
+            epub_report: file.weight.map_or(Value::Null, |report| report.to_json()),
+        }
     }
 }
 
@@ -178,6 +184,18 @@ pub fn export(
     }
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;
+    }
+    if let Some(settings) = req.get("epub") {
+        if !matches!(format, Format::Epub | Format::EpubFixed) {
+            return Err(bad("epub format"));
+        }
+        for (key, value) in settings.as_object().ok_or_else(|| bad("epub"))? {
+            match key.as_str() {
+                "coverFile" => options.cover = Some(session.document().file(text(settings, key)?)?),
+                "kindlePanelView" => options.kindle_panel_view = value.as_bool().ok_or_else(|| bad(key))?,
+                _ => return Err(bad(key)),
+            }
+        }
     }
     if let Some(settings) = req.get("pdf") {
         if *format != Format::Pdf && req["scholarly"]["withPdf"] != true {

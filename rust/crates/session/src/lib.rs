@@ -134,6 +134,8 @@ pub struct Host {
     word: Option<Box<postext_engine::publication::word::PreparedDocument>>,
     #[cfg(feature = "publication")]
     export_diagnostics: Vec<Diagnostic>,
+    #[cfg(feature = "publication")]
+    epub_report: serde_json::Value,
     held: Option<HeldTree>,
 }
 

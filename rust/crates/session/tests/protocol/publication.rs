@@ -1,0 +1,79 @@
+use super::*;
+
+#[test]
+fn logical_publications_do_not_require_fonts_and_preserve_findings() {
+    let mut h = Host::default();
+    let info = json(&mut h, json!({"op":"capabilities"}), b"");
+    for name in ["brf", "pef"] {
+        assert!(info["manuscriptFormats"].as_array().unwrap().iter().any(|v| v == name));
+    }
+    let source = br"An equation $x^2+1$ and $\unknown{x}$.";
+    json(&mut h, json!({"op":"open","name":"A & B"}), source);
+    let diagnostics = json!({"op":"exportDiagnostics"});
+    assert_eq!(json(&mut h, diagnostics.clone(), b""), json!([]));
+    let binary = call(&mut h, json!({"op":"export","format":"brf"}), b"");
+    assert_eq!(binary.status, BINARY);
+    assert!(binary.bytes.ends_with(b"\r\n\x0c"));
+    let warnings = json(&mut h, diagnostics.clone(), b"");
+    assert_eq!(warnings[0]["code"], "braille.mathFallback");
+    for opts in [json!({"grade":3}), json!({"code":"en"}), json!({"duplex":42})] {
+        err(call(&mut h, json!({"op":"export","format":"pef","braille":opts}), b""), "configuration");
+    }
+    err(call(&mut h, json!({"op":"export","format":"svg"}), b""), "layout");
+    assert_eq!(json(&mut h, diagnostics.clone(), b""), warnings);
+    let record = call(
+        &mut h,
+        json!({"op":"export","format":"pef","metadata":{"title":"Café & Co","date":"2026-03-01"},
+        "braille":{"duplex":true,"mathCode":"latex","cellsPerLine":23}}),
+        b"",
+    );
+    assert_eq!(record.status, BINARY);
+    let xml = std::str::from_utf8(&record.bytes).unwrap();
+    assert!(xml.contains("<dc:title>Café &amp; Co</dc:title>"));
+    assert!(xml.contains("<dc:date>2026-03-01</dc:date>"));
+    assert!(xml.contains("duplex=\"true\"") && xml.contains("cols=\"23\""));
+    assert_eq!(json(&mut h, diagnostics, b""), json!([]));
+}
+
+#[test]
+fn epub_covers_and_reports_belong_to_the_last_successful_publication() {
+    let h = &mut Host::default();
+    assert_eq!(json(h, json!({"op":"capabilities"}), &[])["epubReport"], true);
+    let report = json!({"op":"epubReport"});
+    let cover =
+        br#"<svg xmlns="http://www.w3.org/2000/svg" width="120" height="160"><rect width="100" height="100"/></svg>"#;
+    let manifest = br#"{"version":2,"name":"X","id":"x","chapters":[{"file":"a.md","title":"Test"}]}"#;
+    json(h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    for (name, data) in [("preset.json", manifest.as_slice()), ("a.md", b"# Test\n\nLights."), ("picture", cover)] {
+        json(h, json!({"op":"file","name":name}), data);
+    }
+    json(h, json!({"op":"open","kind":"project"}), &[]);
+    json(h, json!({"op":"compose"}), &[]);
+    assert!(json(h, report.clone(), &[]).is_null());
+    for name in ["epub", "epub-fixed"] {
+        let options = json!({"coverFile":"picture","kindlePanelView":false});
+        let file = call(h, json!({"op":"export","format":name,"epub":options}), &[]);
+        assert_eq!(file.status, BINARY, "{}", String::from_utf8_lossy(&file.bytes));
+        let path = b"OEBPS/images/cover.svg";
+        assert!(file.bytes.windows(path.len()).any(|w| w == path));
+        let weight = json(h, report.clone(), &[]);
+        assert_eq!(weight["totalBytes"], file.bytes.len());
+        assert!(weight["byKind"]["image"].as_u64().unwrap() > 0);
+        assert!(weight["delivery"]["marketplace"].is_string());
+        assert!(weight["heaviest"].is_array());
+        for (format, opts) in [("html", options), (name, json!({"name":"extra"})), (name, json!({"kindlePanelView":1}))]
+        {
+            err(call(h, json!({"op":"export","format":format,"epub":opts}), &[]), "configuration");
+        }
+        err(call(h, json!({"op":"export","format":name,"epub":{"coverFile":"missing"}}), &[]), "resource");
+        assert_eq!(json(h, report.clone(), &[]), weight);
+    }
+    assert_eq!(call(h, json!({"op":"export","format":"html"}), &[]).status, BINARY);
+    assert!(json(h, report.clone(), &[]).is_null());
+    let file = call(h, json!({"op":"export","format":"epub"}), &[]);
+    assert_eq!(file.status, BINARY);
+    assert_eq!(json(h, report.clone(), &[])["byKind"]["image"], 0);
+    json(h, json!({"op":"closeDocument"}), &[]);
+    json(h, json!({"op":"open"}), b"Another project");
+    assert!(json(h, report, &[]).is_null());
+}

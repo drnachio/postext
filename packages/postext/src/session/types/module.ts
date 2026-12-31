@@ -116,6 +116,8 @@ export interface Capabilities {
   braillePages?: boolean;
   /** The web build can attach the publication module to this instance. */
   writersPending?: boolean;
+  /** EPUB cover files and the size and delivery report. */
+  epubReport?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

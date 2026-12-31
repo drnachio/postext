@@ -12,7 +12,8 @@
 // renders), so numbering, footnotes, citations, cross-references, the TOC and
 // the index arrive resolved.
 
-import type { EpubDeliveryConfig, EpubDeliveryEstimate, EpubImagesConfig, SvgFontProvider, TdmReservation, VDTDocument } from 'postext';
+import type { EpubWeightReport } from 'postext/session';
+import type { EpubDeliveryConfig, EpubImagesConfig, SvgFontProvider, TdmReservation, VDTDocument } from 'postext';
 
 /** The two values of the EPUB 3 `rendition:layout` property, as the
  *  industry names them: a fixed layout (`pre-paginated`, FXL) reproduces
@@ -167,40 +168,7 @@ export type EpubImageEncoder = (
   request: EpubImageEncodeRequest,
 ) => Promise<{ bytes: Uint8Array; mediaType: string } | undefined>;
 
-/** What a file of the EPUB archive is. */
-export type EpubFileKind = 'image' | 'font' | 'text' | 'style' | 'script' | 'video' | 'other';
-
-/** One file of the archive. */
-export interface EpubWeightEntry {
-  path: string;
-  /** Bytes as stored in the archive (compressed). */
-  bytes: number;
-  /** Bytes once unpacked. */
-  size: number;
-  kind: EpubFileKind;
-}
-
-/** The weight of a written EPUB and what it costs to deliver (#1882). */
-export interface EpubWeightReport {
-  totalBytes: number;
-  fileCount: number;
-  /** The heaviest files, the heaviest first (`delivery.heaviest` of them). */
-  heaviest: EpubWeightEntry[];
-  /** Stored bytes by kind of file. */
-  byKind: Record<EpubFileKind, number>;
-  /** The pictures made lighter for the EPUB (`epubGeneration.images`). */
-  images: {
-    changed: number;
-    /** Of them, written in another format (WebP as JPEG or PNG). */
-    converted: number;
-    savedBytes: number;
-    changes: { fileId: string; before: number; after: number; fromType: string; toType: string }[];
-  };
-  /** The store's delivery fee and the royalty left at each list price. */
-  delivery: EpubDeliveryEstimate;
-  /** Over `delivery.warnAboveMb`. */
-  overLimit: boolean;
-}
+export type { EpubFileKind, EpubWeightEntry, EpubWeightReport } from 'postext/session';
 
 /** Options of `renderToEpub`: the layout, metadata, fonts, image bytes, cover
  *  and progress. */

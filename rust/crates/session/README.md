@@ -490,6 +490,7 @@ source geometry, including visual reordering.
 | `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
+| `epubReport` | When supported, read the weight and delivery report for the last successful EPUB export. Returns null for a different format or no publication |
 | `wordScores` | List score requests for the open manuscript before writing an editable document |
 | `wordDocument` | Write an editable DOCX with editor chapter and resource identities |
 | `wordMap` | Rebuild the private review map and XML parts without writing a ZIP |
@@ -517,6 +518,23 @@ The corresponding TypeScript and Python queries are
 `exportDiagnostics()` and `export_diagnostics()`. Always surface warnings
 about unavailable grades, unsupported symbols and formulas that require
 transcription. The BRF and PEF encoders receive explicit dates only.
+
+When `capabilities().epubReport` is true, the `epub` and `epub-fixed`
+formats accept an `epub` option. Set `coverFile` to a file staged in this
+project and `kindlePanelView` to request Kindle panel navigation in a
+fixed-layout comic. Omitting `coverFile` keeps the project thumbnail
+when present. A missing explicit file is an error. Read `epubReport()`
+after export for the compressed size by file type, largest entries,
+image changes and delivery estimate. The settings come from
+`epubGeneration` in the open project. Its report has the same lifetime
+as `exportDiagnostics()`.
+
+```ts
+// 'pictures/front.jpg' was included in session.openProject().
+const file = session.export('epub', { epub: { coverFile: 'pictures/front.jpg' } });
+const report = session.epubReport();
+console.log(file.byteLength, report?.byKind.image, report?.delivery.fee);
+```
 
 The web module also accepts `{"op":"braillePages","lang":"es","braille":{"grade":1}}`
 on an open document, with no fonts or print composition. Use the same

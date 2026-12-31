@@ -509,6 +509,7 @@ if (!isMainThread) {
         assert.equal(returned.chapters[0].markdown, chapters[0].markdown);
       }
       const formats = active.capabilities().formats;
+      assert.equal(active.capabilities().epubReport, true);
       assert.deepEqual(other.capabilities().formats, formats);
       assert.equal(detached.capabilities().writersPending, true);
       const expected = ['html', 'html-flow', 'jats', 'bits', 'svg', 'pdf', 'brf', 'pef', 'epub', 'epub-fixed',
@@ -517,6 +518,8 @@ if (!isMainThread) {
         assert.ok(formats.includes(format), format);
         const bytes = active.export(format);
         assert.ok(bytes instanceof Uint8Array && bytes.length > 10, format);
+        if (format.startsWith('epub')) assert.equal(active.epubReport().totalBytes, bytes.length);
+        else assert.equal(active.epubReport(), null);
         if (format === 'html-flow') assert.match(new TextDecoder().decode(bytes), /Northern/);
         if (format === 'pdf') assert.equal(Buffer.from(bytes).toString('ascii', 0, 5), '%PDF-');
       }

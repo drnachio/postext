@@ -68,7 +68,7 @@ pub(super) type Draft = Option<Box<postext_engine::publication::word::PreparedDo
 pub(super) fn supply(draft: &mut Draft, req: &Value, payload: &[u8]) -> Result<Delivery> {
     let pending = draft.as_mut().ok_or_else(|| bad("prepare Word first"))?;
     pending.supply(crate::commands::index(req, "index")?, payload)?;
-    Ok(Delivery { bytes: vec![], files: vec![], diagnostics: vec![] })
+    Ok(Delivery { epub_report: Value::Null, bytes: vec![], files: vec![], diagnostics: vec![] })
 }
 
 #[cfg(not(feature = "raster"))]
@@ -128,7 +128,7 @@ pub(super) fn deliver(
             }
             let bytes = serde_json::to_vec(&sizes).map_err(|e| Error::Export(e.to_string()))?;
             *draft = Some(Box::new(prepared));
-            return Ok(Delivery { bytes, files, diagnostics: vec![] });
+            return Ok(Delivery { epub_report: Value::Null, bytes, files, diagnostics: vec![] });
         }
     }
     if req["op"] == "wordDocument" {
@@ -145,5 +145,5 @@ pub(super) fn deliver(
     if bytes.len() > options.max_bytes {
         return Err(Error::Limit("publication bytes"));
     }
-    Ok(Delivery { bytes, files: vec![], diagnostics: review.diagnostics })
+    Ok(Delivery { epub_report: Value::Null, bytes, files: vec![], diagnostics: review.diagnostics })
 }

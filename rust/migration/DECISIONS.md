@@ -14638,3 +14638,21 @@ Compare decoded picture samples, masks, embedded profile, page geometry
 and renderings with the previous writer. Check the same book through
 the installed worker and use independent PDF readers. Measure time,
 memory and file size separately from package size.
+
+## 528. Return the EPUB report from the writer that produced the file
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Both EPUB layouts already calculate size by file type, image changes,
+delivery fees and royalties in Rust. Keep that report with the last
+successful publication, alongside its diagnostics and companion files.
+The session returns the same fields as the native command. Clear the
+report on a new document or a successful publication of another format.
+An invalid request must leave the previous result available.
+
+The host may supply cover art under a virtual project name. Resolve it
+in the same open document as all other assets. A missing or unreadable
+explicit cover must fail visibly. Without an override the writer retains
+its project thumbnail behaviour. Keep the report and options additive
+to protocol 1 and expose them through the `epubReport` capability.
+A host can still export an EPUB without reading the report.

@@ -1,6 +1,15 @@
 // Options of an export and the files that go with it.
 
+import type { EpubDeliveryEstimate } from '../../defaults/output/epubGeneration.js';
+
 export interface ExportOptions {
+  /** Overrides for EPUB generation. Check capabilities().epubReport first. */
+  epub?: {
+    /** Name of a cover image inside the opened project. */
+    coverFile?: string;
+    /** Request panel navigation in a fixed-layout comic. */
+    kindlePanelView?: boolean;
+  };
   /** IDML requires composed pages. Request standalone font companions with embedFonts. */
   idml?: {
     images?: 'embed' | 'link';
@@ -106,4 +115,39 @@ export interface Companion {
   name: string;
   mime: string;
   size: number;
+}
+
+/** What a file of the EPUB archive is. */
+export type EpubFileKind = 'image' | 'font' | 'text' | 'style' | 'script' | 'video' | 'other';
+
+/** One file of the archive. */
+export interface EpubWeightEntry {
+  path: string;
+  /** Bytes as stored in the archive (compressed). */
+  bytes: number;
+  /** Bytes once unpacked. */
+  size: number;
+  kind: EpubFileKind;
+}
+
+/** The weight of a written EPUB and what it costs to deliver (#1882). */
+export interface EpubWeightReport {
+  totalBytes: number;
+  fileCount: number;
+  /** The heaviest files, the heaviest first (`delivery.heaviest` of them). */
+  heaviest: EpubWeightEntry[];
+  /** Stored bytes by kind of file. */
+  byKind: Record<EpubFileKind, number>;
+  /** The pictures made lighter for the EPUB (`epubGeneration.images`). */
+  images: {
+    changed: number;
+    /** Of them, written in another format (WebP as JPEG or PNG). */
+    converted: number;
+    savedBytes: number;
+    changes: { fileId: string; before: number; after: number; fromType: string; toType: string }[];
+  };
+  /** The store's delivery fee and the royalty left at each list price. */
+  delivery: EpubDeliveryEstimate;
+  /** Over `delivery.warnAboveMb`. */
+  overLimit: boolean;
 }

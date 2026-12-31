@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, LineNotice, NameNotice, WrittenNotice, ContentsNotice, SettingNotice, Video,
-  BraillePageOptions, Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
+  BraillePageOptions, Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions, EpubWeightReport,
 } from './types.js';
 import type { BrailleResult, BraillePefResult } from '../braille/types.js';
 import type { PefOptions } from '../braille/pef.js';
@@ -409,6 +409,9 @@ export class NativeSession {
   }
   /** Findings from the most recent successful export of this revision. */
   exportDiagnostics() { return this.request<Diagnostic[]>('exportDiagnostics'); }
+  /** The written EPUB's report. Null before export or after a different
+   *  publication. A failed export keeps the last successful result. */
+  epubReport() { return this.request<EpubWeightReport | null>('epubReport'); }
   /** Sidecars belong to the last successful export and expire on edit. */
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }

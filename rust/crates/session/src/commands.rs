@@ -105,6 +105,7 @@ impl Host {
             self.word = None;
             self.companions.clear();
             self.export_diagnostics.clear();
+            self.epub_report = Value::Null;
         }
     }
 
@@ -340,6 +341,7 @@ impl Host {
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
+                "epubReport":cfg!(feature="publication"),
                 "formats":formats.0,"manuscriptFormats":formats.1,
                 "bundledFallbacks":cfg!(feature="bundled-fonts"),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
@@ -548,12 +550,15 @@ impl Host {
                 }
                 self.companions = publication.files;
                 self.export_diagnostics = publication.diagnostics;
+                self.epub_report = publication.epub_report;
                 Ok(if matches!(op, "scholarlyRecord" | "wordMap" | "wordPrepare") {
                     Reply { status: crate::JSON, bytes: publication.bytes }
                 } else {
                     Reply::binary(publication.bytes)
                 })
             }
+            #[cfg(feature = "publication")]
+            "epubReport" => Ok(Reply::json(self.epub_report.clone())),
             #[cfg(feature = "publication")]
             "exportDiagnostics" => Ok(Reply::json(inspect::diagnostics(&self.export_diagnostics))),
             #[cfg(feature = "publication")]
@@ -568,7 +573,7 @@ impl Host {
             ))),
             #[cfg(not(feature = "publication"))]
             "export" | "wordScores" | "wordMap" | "wordDocument" | "wordPrepare" | "wordPreview" | "wordFinish"
-            | "scholarlyRecord" | "exportDiagnostics" | "companion" | "companions" => {
+            | "scholarlyRecord" | "exportDiagnostics" | "epubReport" | "companion" | "companions" => {
                 Err(Error::Unsupported("session built without publication".into()))
             }
             "citedNames" => {
