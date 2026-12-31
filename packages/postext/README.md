@@ -82,7 +82,7 @@ default only the file, page count and findings return. Ask for
 call `result.readDocument()` when needed to decode that same revision.
 
 Use `worker.publish()` to write the same source as `'epub'` (reflowable),
-`'epub-fixed'` or `'pdf'`. A publication opens its own session on the
+`'epub-fixed'`, `'scorm'` or `'pdf'`. A publication opens its own session on the
 worker. The result includes `epubReport` for EPUB. Its total byte count,
 delivery estimate and image changes describe the returned file.
 
@@ -101,7 +101,7 @@ families licensed for redistribution in `redistributableFamilies`.
 A permitted replacement in `replacements` must match the fallback
 declared for the private family. Permissions last for this job only.
 
-If the cover depends on the number of printed pages, omit `cover` and
+For an EPUB whose cover depends on the number of pages, omit `cover` and
 pass `provideCover` in the second argument. That callback receives the
 page count and `firstPage()`, which decodes just one page on demand. The
 worker can lay out a jacket while the book waits. Return `undefined` to
@@ -109,6 +109,24 @@ use the project's usual cover, `{ bytes }` for a jacket, or
 `{ bytes, showsFirstPage: true }` for an image painted from page one.
 The latter keeps the catalogue image without repeating the first page
 in a fixed EPUB.
+
+For SCORM, send the complete source and select the learning units
+separately. Chapter indices start at zero. A range uses UTF-16 offsets
+in the original Markdown, including front matter. Omit `end` for the
+rest of that chapter. A group has `children` instead of a `doc`.
+
+```ts
+if (!worker.publish) throw new Error('This worker cannot publish a course');
+const course = await worker.publish({
+  format: 'scorm',
+  source: { chapters: [{ id: 'one', title: 'Plants', markdown: '# Plants\n\n## Roots\n\nRoots anchor the plant.' }] },
+  metadata: { title: 'Botany' },
+  scorm: {
+    version: '1.2', layout: 'reflowable', passingScore: 60,
+    items: [{ title: 'Plants', children: [{ title: 'Roots', doc: 0, range: { start: 10 } }] }],
+  },
+});
+```
 
 For an application that supplies its own module, use `fromWasm`.
 See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)

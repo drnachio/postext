@@ -424,7 +424,7 @@ export function createLayoutWorker(
   const publish: NonNullable<LayoutWorkerHandle['publish']> = (input, { signal, onComposed, provideCover } = {}) => {
     const id = nextId++;
     return new Promise<PublishedBook>((resolve, reject) => {
-      if (provideCover && (input.format === 'pdf' || input.cover)) {
+      if (provideCover && (input.format === 'pdf' || input.format === 'scorm' || input.cover)) {
         return reject(new Error('A cover provider requires an EPUB without a cover'));
       }
       if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));

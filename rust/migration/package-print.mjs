@@ -131,6 +131,24 @@ export async function checkPrinting(api, content, doc, lines) {
     assert.ok(cover.length);
   }
 
+  for (const version of ['1.2', '2004']) {
+    for (const layout of ['fixed', 'reflowable']) {
+      const input = {
+        source, format: 'scorm', metadata: { title: 'The walk', language: 'en' },
+        scorm: { version, layout, items: [{ title: 'Unit', children: [{ title: 'River', doc: 1 }] }] },
+      };
+      const course = await api.publish(input);
+      const zip = Buffer.from(course.bytes);
+      assert.ok(zip.includes('imsmanifest.xml'));
+      assert.ok(zip.includes(version === '1.2' ? 'imscp_rootv1p1p2.xsd' : 'imsss_v1p0.xsd'));
+      assert.equal(zip.includes('content/text/chapter-001.xhtml'), layout === 'reflowable');
+      assert.ok(!zip.includes('content/text/chapter-002.xhtml'));
+      assert.equal(course.epubReport, undefined);
+      assert.ok(!course.exportDiagnostics.some(w => w.code === 'missingImage'));
+      await assert.rejects(api.publish({ ...input, scorm: { ...input.scorm, items: [] } }), /selection/i);
+    }
+  }
+
   const archived = {
     source: { content: western }, config: { pdfGeneration: { archive: { attach: ['source', 'config', 'data'] } } },
     pdf: { conformance: ['pdfa-3u'], archiveSources: {

@@ -61,6 +61,11 @@ export interface ReaderInput extends PublicationSource {
 /** A publication uses its own native session and the worker's existing font bytes. */
 export type PublicationInput = (PrintPdfInput & { format: 'pdf' })
   | (ReaderInput & {
+      format: 'scorm';
+      scorm?: Omit<NonNullable<ExportOptions['scorm']>, 'coverFile'>;
+      cover?: Uint8Array;
+    })
+  | (ReaderInput & {
       format: 'epub' | 'epub-fixed';
       cover?: Uint8Array;
       /** Keep the cover image in the catalogue without repeating page one. */
@@ -161,12 +166,14 @@ function printAssets(request: PublicationInput) {
     };
     return resource;
   };
-  const options: ExportOptions = request.format === 'pdf'
-    ? { pdf: { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined } }
-    : { epub: {
-      coverFile: request.cover ? add(request.cover) : undefined, coverShowsFirstPage: request.coverShowsFirstPage,
-      kindlePanelView: request.kindlePanelView,
-    } };
+  const options: ExportOptions = {};
+  if (request.format === 'pdf') {
+    options.pdf = { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined };
+  } else {
+    const coverFile = request.cover ? add(request.cover) : undefined;
+    if (request.format === 'scorm') options.scorm = { ...request.scorm, coverFile };
+    else options.epub = { coverFile, coverShowsFirstPage: request.coverShowsFirstPage, kindlePanelView: request.kindlePanelView };
+  }
   return { files, originals, prepare, options };
 }
 
