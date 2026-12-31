@@ -1,0 +1,36 @@
+{
+ "commit": "fb4a89f74527f0f4b542c4aa3309eeea4fd48ab3",
+ "executable": "8e35b8214647ad5f",
+ "tools": [
+  "veraPDF 1.28.0",
+  "EPUBCheck v5.4.0"
+ ],
+ "books": 591,
+ "checks": {
+  "2u": {
+   "files": 591,
+   "passed": 591
+  },
+  "4": {
+   "files": 591,
+   "passed": 591
+  },
+  "fixed": {
+   "files": 591,
+   "passed": 591
+  },
+  "reflowable": {
+   "files": 591,
+   "passed": 591
+  },
+  "ua1": {
+   "files": 591,
+   "passed": 591
+  },
+  "ua2": {
+   "files": 591,
+   "passed": 591
+  }
+ },
+ "rules": {}
+}

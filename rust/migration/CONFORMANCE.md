@@ -17083,23 +17083,25 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 ### Validators on the native outputs (#2448)
 
 Executable built from 8243a84eb5 with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28
-(Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS. The layout and some writers have changed since that
-commit: only the recipes that CI checks are newer.
+(Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS. The [31 December results](results/validators/2026-12-31.json)
+use the native command built with `node packages/postext-cli/scripts/build-bin.mjs --current` on macOS arm64,
+with the tree changes of `a43cba4272` and the guide in `fb4a89f745`. All 591 books passed each check.
+The command ran offline with three workers. No previous results were reused.
 
 ```sh
-JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/validators /path/to/postext-native
+OFFLINE=1 JOBS=3 python3 rust/migration/native-validators.py "$(mktemp -d)" /path/to/postext-native
 ```
 
 The script writes each of the 591 public books that have chapters four times and keeps one line for each book. Run it again to go on. `ONLY`, `EVERY`, `CHECK`, `OFFLINE` and `KEEP` are explained at its head. The full run takes much longer than a minute; eight books take about one.
 
-| Check | Files | Pass, 26 December | Pass, 28 December |
-| --- | ---: | ---: | ---: |
-| PDF/A-2u | 591 | 570 | 590 |
-| PDF/UA-1 | 591 | 540 | 590 |
-| PDF/A-4 | 591 | 590 | 590 |
-| PDF/UA-2 | 591 | 538 | 590 |
-| EPUB fixed, no error or warning | 591 | 557 | 591 |
-| EPUB reflowable, no error or warning | 591 | 530 | 591 |
+| Check | Files | Pass, 26 December | Pass, 28 December | Pass, 31 December |
+| --- | ---: | ---: | ---: | ---: |
+| PDF/A-2u | 591 | 570 | 590 | 591 |
+| PDF/UA-1 | 591 | 540 | 590 | 591 |
+| PDF/A-4 | 591 | 590 | 590 | 591 |
+| PDF/UA-2 | 591 | 538 | 590 | 591 |
+| EPUB fixed, no error or warning | 591 | 557 | 591 | 591 |
+| EPUB reflowable, no error or warning | 591 | 530 | 591 | 591 |
 
 After #2776 (decisions 441 and 443), 590 books passed all six checks.
 The guide used U+25CF and U+25CB in a face that lacked them. The 1.x

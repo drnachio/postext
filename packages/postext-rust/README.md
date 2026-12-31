@@ -92,8 +92,8 @@ same as in 1.x. The last column says what is missing or was not checked.
 | Format or feature | 1.x | Native | Checked with | Limits of the native engine |
 | --- | --- | --- | --- | --- |
 | PDF, tagged, with links and outlines | Yes | Yes | Poppler, PyMuPDF, veraPDF | Not tried in Acrobat or with a screen reader |
-| PDF/A-1a, 1b, 2a, 2b, 2u, 3a, 3b, 3u, 4 and 4f | Yes | Yes | veraPDF: 590 of 591 public books in 2u and in 4, one small book in the others | One book uses signs that its font lacks |
-| PDF/UA-1 and PDF/UA-2 | Yes | Yes | veraPDF: 590 of 591 books in each | The same book. A program cannot judge the reading order or the alternate texts |
+| PDF/A-1a, 1b, 2a, 2b, 2u, 3a, 3b, 3u, 4 and 4f | Yes | Yes | veraPDF passed all 591 public books in 2u and in 4 | The other profiles were checked on one small book |
+| PDF/UA-1 and PDF/UA-2 | Yes | Yes | veraPDF passed all 591 books in each | A program cannot judge the reading order or the alternate texts |
 | PDF/X-1a:2003 and PDF/X-4 | Yes | Yes | The checker of this project | No outside PDF/X tool has read the files. Other PDF/X standards are refused |
 | Marks, plates, special inks, ICC and preflight | Yes | Yes | Plates of one book separated with Ghostscript, stored ICC samples | |
 | Print masters (a PDF in the place of a picture) | Yes | Yes | Tests | A master that is encrypted or cannot be read prints its preview, with a warning |
