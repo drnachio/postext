@@ -31,7 +31,11 @@ if (!isMainThread) {
     const items = ['two', 'one'].map(id => ({ id, type: 'book', title: 'Book ' + id }));
     const clusters = items.map(({ id }) => ({ items: [{ id }] }));
     const p = engine.createProcessor({ style: 'ieee', locale: 'en-US', items });
+    const { createCslProcessor } = await import('postext');
+    const direct = createCslProcessor({ style: 'ieee', locale: 'en-US', items });
+    assert.deepEqual(direct.cite(clusters), ['[1]', '[2]']);
     assert.deepEqual(p.cite(clusters), ['[1]', '[2]']);
+    assert.deepEqual(direct.bibliography(), p.bibliography());
     assert.deepEqual([...p.citationNumbers()], [['two', 1], ['one', 2]]);
     assert.deepEqual(p.bibliography(['one']).entries.map(e => e.id), ['one']);
     const xml = createCiteprocEngine({ styles: { paper: STYLES.ieee }, locales: {

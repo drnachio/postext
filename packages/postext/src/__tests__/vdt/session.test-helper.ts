@@ -41,4 +41,12 @@ export function recorder(reply: (op: string) => unknown) {
 
 export const tree = encodeCompactVdt({ pages: [], metadata: { title: 'T' } } as unknown as VDTDocument);
 /** What a session answers that takes everything. */
-export const answers = (op: string): unknown => ({ open: { revision: 0 }, compose: { revision: 0 }, edit: { revision: 1, reflow: 'paragraph' }, diagnostics: [], documentTree: tree, treeChanges: tree } as Record<string, unknown>)[op];
+export const answers = (op: string): unknown => ({
+  capabilities: {},
+  open: { revision: 0 },
+  compose: { revision: 0 },
+  edit: { revision: 1, reflow: 'paragraph', damage: [{ page: 0, bounds: [0, 0, 80, 16], block: [0, 0] }] },
+  diagnostics: [],
+  documentTree: tree,
+  treeChanges: tree,
+} as Record<string, unknown>)[op];

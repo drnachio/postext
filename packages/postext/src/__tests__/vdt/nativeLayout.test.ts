@@ -65,6 +65,18 @@ describe('NativeLayout', () => {
     expect(ops()).toEqual(['closeDocument', 'file', 'file', 'open', 'compose', 'diagnostics', 'documentTree']);
   });
 
+  it('reports the damaged paragraph of the last document and clears it on a fresh layout', () => {
+    const { library } = recorder(answers);
+    const layout = new NativeLayout(library);
+    layout.document({ markdown: 'One line of text.' });
+    layout.document({ markdown: 'One fine line of text.' });
+    expect(layout.reflow).toBe('paragraph');
+    expect(layout.changedBlock).toBe(0);
+    layout.document({ markdown: 'One fine line of text.' }, { page: { dpi: 96 } });
+    expect(layout.changedBlock).toBeUndefined();
+    layout.close();
+  });
+
   it('opens the document again when the session refuses the edit', () => {
     const { library, ops } = recorder((op) => {
       if (op === 'edit') throw new Error('no');
@@ -154,7 +166,7 @@ describe('the changes of a native tree', () => {
   it('asks for them against the reading before, and for the whole tree after a new one', () => {
     let revision = 0;
     const { library, calls } = recorder((op) => {
-      if (op === 'edit') return { revision: ++revision, reflow: 'region' };
+      if (op === 'edit') return { revision: ++revision, reflow: 'region', damage: [] };
       return op === 'treeChanges' ? tree : answers(op);
     });
     const layout = new NativeLayout(library);
@@ -185,7 +197,7 @@ describe('the scores of a native layout', () => {
       return op === 'scores' ? (waits ? [score] : []) : answers(op);
     });
     new NativeLayout(library).build({ markdown });
-    expect(ops().slice(-7)).toEqual(['compose', 'scores', 'engrave', 'compose', 'scores', 'diagnostics', 'documentTree']);
+    expect(ops().slice(-8)).toEqual(['compose', 'scores', 'capabilities', 'engrave', 'compose', 'scores', 'diagnostics', 'documentTree']);
     const [drawn] = calls.find((c) => c.op === 'engrave')!.scores as { title: string; systems: { width: number; svg: string }[] }[];
     expect(drawn).toMatchObject({ format: 'abc', source: score.source, width: 400, staffSize: 24, title: 'Air' });
     expect(drawn!.systems).toHaveLength(1);

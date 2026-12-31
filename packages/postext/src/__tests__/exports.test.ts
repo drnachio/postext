@@ -1227,6 +1227,7 @@ describe("package exports", () => {
       "citationSourceOf",
       "citationContextKey",
       "needsCitationContext",
+      "createCslProcessor",
       "parseLocator",
       "parseBibtex",
       "latexToText",
