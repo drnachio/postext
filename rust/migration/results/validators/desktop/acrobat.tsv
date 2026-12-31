@@ -1,0 +1,5 @@
+file	sha256	pages	wordsPage1	wordsPage2	acrobatSyntaxErrors	acrobatProfile	acrobatProfileErrors	veraPDFPass
+ua1.pdf	51d7c4390ca6c7ef7a9d5d2b49f8240ea4f9026dece9d379bb5d88b6b187c9bb	2	42	9	0	PDF/UA-1 syntax	0	ua1
+x4.pdf	596319c4cb02cf66f55ab3b80896cf99df02e5fdb3debf03d0dfa8c130d579ca	2	42	9	0	PDF/X-4:2010	0	n/a
+a2u.pdf	9b4840db9589e3238d789baec0aa650358783cc7386be9a12d9cb4c1f6041d93	2	42	9	0	PDF/A-2b (different level)	1	2u,2b
+a4-ua2.pdf	cd032c64df1422ab8d0547f4e57cd0eec021a4cc685e09934f507703aa5f5aac	2	42	9	0	PDF/A-4:2020	0	4,ua2

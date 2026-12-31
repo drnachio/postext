@@ -552,8 +552,11 @@ all 220 inner files from the corresponding installed job after accounting
 for the book title in `designmap.xml`. All 18 links and eight font files
 matched byte for byte. The teacher recipe produced three pages with 35
 conditional ranges for two audiences. Selecting only the version on
-screen produced two pages with no conditional ranges. Neither inspection
-establishes how InDesign recomposes the text. See the [desktop check](../CONFORMANCE.md#optional-indesign-round-trip).
+screen produced two pages with no conditional ranges. On a
+[separate desktop run](../desktop/README.md#adobe-indesign) both InDesign
+versions retained the teacher notes as switchable text. The exercise
+marks and edition label follow the version selected at export. Use the
+student version alone when distributing the learner file.
 
 ## Editable Word files from installed packages
 

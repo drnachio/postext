@@ -1,0 +1,126 @@
+# Desktop publication checks on 31 December 2026
+
+The [reports](../results/validators/desktop/) contain the names and hashes
+of the inputs, the application versions and the results. Only use fresh
+copies of trusted examples. Keep the documents, application-generated
+previews and review metadata outside the repository.
+
+## Recreate the Word and Acrobat inputs
+
+From the repository root, with the fonts of the public presets available,
+run the following against the native CLI. Choose a new output directory.
+
+```sh
+python3 -B rust/migration/desktop/replay.py /path/to/postext-native /tmp/postext-checks
+```
+
+This checks all nine input files against the hashes of the desktop run.
+It packs the two languages of *Señales* from the checkout, omitting cached
+layouts. The Word run used a fixed creation second on replay and the PDF
+run used the Unix epoch. All nine files made by the 2.0.0 build matched
+the native files used in the applications byte for byte. The replay
+program stops on the first mismatch. It never starts an application.
+
+### Microsoft Word for Windows
+
+[Word 16.0.20625](../results/validators/desktop/word.json) opened each
+of the five inputs, saved it under another name and reopened the copy.
+On both opens compare the main text, other stories, text frames, tables,
+images, paragraphs and pages. Export a PDF and check the first and last
+page. All comparisons passed. The three short files have two pages each.
+The editable and formatted Spanish magazine files have 50 and 69 pages
+respectively. The latter has eight blank pages before sections that start
+on a recto. The ordinary space in `24 €` permits a line break in Word.
+All three native writers preserve U+00A0 when given a nonbreaking space.
+
+The unedited returns gave no edits or comments on native import. On a
+separate semantic copy, turn on tracking, replace `proofword` with
+`revisedword`, comment on `cliff` and save. Word retained the revision
+and the exact comment anchor on reopening. The original and revised
+readings were verified using Word's revision ranges and the stored XML.
+The hidden window did not allow the separate Accept and Reject commands.
+
+```sh
+# Run in the disposable replay directory. The second command edits the copy.
+postext-native import-docx edited.docx source/proof.md --dry-run --json
+postext-native import-docx edited.docx source/proof.md --json
+postext-native import-docx edited.docx source/proof.md --json
+```
+
+The first application changed exactly the nine ASCII letters in
+`proofword`. The comment was returned against offsets 21 to 26 in the
+source. Repeating the import produced zero edits and identical Markdown.
+
+### Adobe Acrobat Pro
+
+[Preflight results](../results/validators/desktop/acrobat.tsv) use
+Acrobat Pro 26.003 on macOS, with all corrections disabled. Each of the
+four input files opened with two pages and 42 and 9 words. All passed the
+PDF syntax check. The PDF/X-4 and PDF/A-4 profiles and the PDF/UA-1
+syntax check reported no errors. The input hashes were unchanged.
+
+This installation lacked the PDF/A-2u and PDF/UA-2 profiles. Its separate
+PDF/A-2b check reported one discrepancy on the 2u file, the advertised
+conformance letter U where this profile expected B. veraPDF 1.28.0 passed
+2u and 2b on that file, UA-1 on the UA-1 document and both 4 and UA-2 on
+the combined file. Keep those validator results separate from Acrobat
+checks and from human reading order.
+
+## Adobe InDesign
+
+The [report](../results/validators/desktop/indesign.tsv) retains all 52
+observations from InDesign 21.6.1.79 and 22.0.1.10 on one Mac. Each
+application opened 13 native files, exported an IDML from each and then
+opened that IDML. In both passes recompose, check overset stories and
+cells, export a PDF proof and insert a character in the first nonempty
+story. Close without saving the edit. The counts before the edit were
+stable and the insertion worked on every pass. The local proof preset
+was PDF/X-3:2002. No story or cell overflowed.
+
+Use [roundtrip.jsx](../idml/roundtrip.jsx) with the absolute path of a
+fresh directory as argument one and `proof` as argument two. Put only
+the test IDMLs and their matching `Document fonts` folder in `input/`.
+Use separate directories for different versions of the same family.
+The script writes `report.tsv` and `roundtrip/` with the returned IDMLs,
+PDFs, story lines, direction, composer, font status and edit counts.
+The optional proof also reverses two conditions named `audience: …`
+and exports another PDF before discarding the change.
+
+Generate the input set with `postext-native idml FILE --fonts -o OUTPUT`.
+The font directory must contain faces the author may supply. Use
+`--offline --font-dir DIR` to select the exact faces for the language
+controls.
+
+| Files | Source and options |
+| --- | --- |
+| plain | [plain.md](plain.md) |
+| composed | English `magazine-threaded-frames` cookbook bundle |
+| arabic-reflow | [arabic.md](arabic.md), `--set direction=rtl --set locale=ar --lines reflow`, Noto Naskh Arabic body and Noto Kufi Arabic headings |
+| vertical-reflow | [vertical.md](vertical.md), `--set locale=ja --set layout.writingMode=vertical-rl --lines reflow`, Noto Serif JP body and Noto Sans JP headings |
+| japanese-keep, japanese-reflow | [punctuation.md](punctuation.md), same Japanese settings with `--lines keep` and `--lines reflow` |
+| ruby-keep, ruby-reflow | [ruby.md](ruby.md), same two Japanese settings |
+| versions | Spanish `teacher-and-student-textbook` cookbook bundle, original TrueType faces |
+| student-active, student-all, teacher-active, teacher-all | Same book with each combination of `--variant student` or `teacher` and `--conditions active` or `all`, using the CFF control below |
+
+The magazine kept the initial, the text around the pull quote and the
+last lines of the columns. The Arabic title and body used right-to-left
+paragraphs and stories. All 444 characters of the Japanese passage
+appeared in order in 13 columns on each proof with no isolated leading
+stop. The second IDML kept four ruby annotations, including per-character
+and grouped readings. Both proofs printed them.
+
+Two qualifications matter for the classroom book.
+
+- The original TrueType run reported two unavailable entries for
+  Source Serif 4 Regular on both opens. InDesign returned an unavailable
+  CFF record with the same PostScript name. The proof embedded the
+  supplied TrueType faces. With the [static Source Serif 4.004R OTFs](https://github.com/adobe-fonts/source-serif/releases/tag/4.004R)
+  and unchanged Source Sans 3 TTFs all four combinations had zero
+  missing fonts. This control does not resolve [#2830](https://github.com/drnachio/postext/issues/2830).
+- Switching the conditions hid and restored the teacher notes, including
+  after the second open. The edition variable and the exercise markings
+  stay with the initially composed edition. **For students, generate a
+  separate file with `--variant student --conditions active`.** The
+  two-page student file omits teacher notes and answer markings. An
+  all-conditions file is an editable master that contains teacher
+  material. See [#2831](https://github.com/drnachio/postext/issues/2831).

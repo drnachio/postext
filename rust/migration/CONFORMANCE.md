@@ -3062,13 +3062,17 @@ in `report.tsv`. Check each vector for overset text and uninstalled
 fonts even when the totals are stable. Inspect visual differences and
 reading order separately. This probe is never loaded by the SDK.
 
-The local Adobe InDesign 2026 invocation with host and native control
-files and the Lantern fixture timed out at the application event
-boundary (−1712) before creating output. The script passed a syntax
-check. There is no passing desktop result for that run. A later attempt with
-InDesign 2027 ended with the same error (#2774). Reopening in
-the two library readers and comparing all XML members remains a
-separate test of interchange.
+The first two attempts timed out before opening a file. On 31 December
+2026 the authorized desktop probe completed with InDesign 21.6.1 and
+22.0.1. The optional second argument `proof` stages document fonts,
+saves proofs, records story lines, changes the two classroom conditions
+when present and tests insertion without saving the edit. The
+[52 observations](results/validators/desktop/indesign.tsv) cover 13
+files opened twice per application. There were no overset stories or
+cells. The [desktop report](desktop/README.md#adobe-indesign) includes
+the two unavailable TrueType family entries in the original classroom
+control, the CFF control and the limits of changing audience in InDesign.
+The corrections and follow-ups are tracked under #2774 and #2825 to #2831.
 
 ### Checked materialization and streaming (#2473)
 
@@ -17215,12 +17219,20 @@ The same files were read with the engines of two common readers:
 | PDFKit of macOS 27.2.1 | Preview | The same text. In the Arabic book the number of the caption of the table comes on lines of its own |
 | PDFium 161 | Chrome and Edge | The same text in the English book. In the Arabic book PDFium reads the English paragraph backwards from 1.x and in order from the native file |
 
-Neither engine gives the vocalised Arabic words whole, from either writer. These readers extract text. No native file has been read in
-Acrobat or with a screen reader: the readers of #2417 had files of 1.x.
+Neither engine gives the vocalised Arabic words whole, from either writer.
+These readers extract text. The [separate Acrobat run](desktop/README.md#adobe-acrobat-pro)
+opened four native PDF files and checked syntax, PDF/X-4 and PDF/A-4.
+It did not test Arabic speech. The readers of #2417 had files of 1.x.
 
 ### JATS, BITS, PEF and Word
 
 `postext-native jats` on `packages/postext/src/jats/__fixtures__/article.md` in the tag sets publishing, archiving and authoring, and `bits` on the fixture book, are valid with `xmllint --noout --nonet --dtdvalid` against the JATS 1.4 (MathML 3) and BITS 2.2 DTDs that the CI job uses. The four files equal those of the 1.x command byte for byte.
+
+[Microsoft Word for Windows](desktop/README.md#microsoft-word-for-windows)
+opened, saved and reopened five native documents. The story text and
+counts persisted. A separate copy returned a tracked replacement and a
+comment. Applying it with the native command changed only the intended
+word. A second application left the source byte-identical.
 
 The Word file of `history-essay-chicago-notes` (en) was saved again by LibreOffice headless (1,127,660 to 24,021 bytes) and read with `import-docx FILE BOOK --dry-run`: 0 applied, 0 in conflict, 0 rejected. After one word was changed in the saved file, the import gave exactly that edit, in the right paragraph.
 

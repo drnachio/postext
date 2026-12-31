@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-31",
+  "application": "Microsoft Word for Windows",
+  "build": "16.0.20625",
+  "sourceDateEpoch": 1798718545,
+  "documents": [
+    {
+      "file": "proof-semantic.docx",
+      "sha256": "577058bbf6b176eca920a57260152c493223a6846cb5fb69bc8916ca28d85afd",
+      "reopened": true,
+      "countsOnBothOpens": {
+        "pages": 2,
+        "paragraphs": 19,
+        "tables": 1,
+        "pictures": 0,
+        "inlineShapes": 0,
+        "floatingShapes": 0,
+        "objectsTotal": 0,
+        "textFrames": 0,
+        "frameParagraphs": 0,
+        "frameTables": 0,
+        "comments": 0,
+        "revisions": 0,
+        "bodyCharacters": 273,
+        "frameCharacters": 0
+      },
+      "same": {
+        "countsExact": true,
+        "bodyTextExact": true,
+        "frameTextExact": true,
+        "otherStoriesExact": true,
+        "proofSourcePassed": true,
+        "proofCopyPassed": true
+      },
+      "pdfPages": 2,
+      "unrequestedEditsOnImport": 0
+    },
+    {
+      "file": "proof-formatted.docx",
+      "sha256": "125495760f442f44f85a4726b4c5996890efd819224d1ec79fd9f2b98beff074",
+      "reopened": true,
+      "countsOnBothOpens": {
+        "pages": 2,
+        "paragraphs": 21,
+        "tables": 1,
+        "pictures": 0,
+        "inlineShapes": 0,
+        "floatingShapes": 0,
+        "objectsTotal": 0,
+        "textFrames": 0,
+        "frameParagraphs": 0,
+        "frameTables": 0,
+        "comments": 0,
+        "revisions": 0,
+        "bodyCharacters": 275,
+        "frameCharacters": 0
+      },
+      "same": {
+        "countsExact": true,
+        "bodyTextExact": true,
+        "frameTextExact": true,
+        "otherStoriesExact": true,
+        "proofSourcePassed": true,
+        "proofCopyPassed": true
+      },
+      "pdfPages": 2,
+      "unrequestedEditsOnImport": 0
+    },
+    {
+      "file": "proof-facsimile.docx",
+      "sha256": "8c469b778260ece1727668f45995f4ce198bc8e804ad507509623092a564f524",
+      "reopened": true,
+      "countsOnBothOpens": {
+        "pages": 2,
+        "paragraphs": 13,
+        "tables": 1,
+        "pictures": 0,
+        "inlineShapes": 0,
+        "floatingShapes": 17,
+        "objectsTotal": 17,
+        "textFrames": 14,
+        "frameParagraphs": 14,
+        "frameTables": 0,
+        "comments": 0,
+        "revisions": 0,
+        "bodyCharacters": 50,
+        "frameCharacters": 254
+      },
+      "same": {
+        "countsExact": true,
+        "bodyTextExact": true,
+        "frameTextExact": true,
+        "otherStoriesExact": true,
+        "proofSourcePassed": true,
+        "proofCopyPassed": true
+      },
+      "pdfPages": 2,
+      "unrequestedEditsOnImport": 0
+    },
+    {
+      "file": "signals-review.docx",
+      "sha256": "a1dab118e06f2c4dd58e1f6ba4b65028f7bf078008b42a712ba80a9c4ffd75d6",
+      "reopened": true,
+      "countsOnBothOpens": {
+        "pages": 50,
+        "paragraphs": 585,
+        "tables": 32,
+        "pictures": 9,
+        "inlineShapes": 9,
+        "floatingShapes": 0,
+        "objectsTotal": 9,
+        "textFrames": 0,
+        "frameParagraphs": 0,
+        "frameTables": 0,
+        "comments": 0,
+        "revisions": 0,
+        "bodyCharacters": 105688,
+        "frameCharacters": 0
+      },
+      "same": {
+        "countsExact": true,
+        "bodyTextExact": true,
+        "frameTextExact": true,
+        "otherStoriesExact": true
+      },
+      "pdfPages": 50,
+      "unrequestedEditsOnImport": 0
+    },
+    {
+      "file": "signals.docx",
+      "sha256": "5a70f3b16517a37ea363d6aae42a5b989fba73412125067e74a26b295eab0233",
+      "reopened": true,
+      "countsOnBothOpens": {
+        "pages": 69,
+        "paragraphs": 651,
+        "tables": 32,
+        "pictures": 22,
+        "inlineShapes": 20,
+        "floatingShapes": 2,
+        "objectsTotal": 22,
+        "textFrames": 0,
+        "frameParagraphs": 0,
+        "frameTables": 0,
+        "comments": 0,
+        "revisions": 0,
+        "bodyCharacters": 105809,
+        "frameCharacters": 0
+      },
+      "same": {
+        "countsExact": true,
+        "bodyTextExact": true,
+        "frameTextExact": true,
+        "otherStoriesExact": true
+      },
+      "pdfPages": 69,
+      "unrequestedEditsOnImport": 0
+    }
+  ],
+  "edit": {
+    "from": "proofword",
+    "to": "revisedword",
+    "commentOn": "cliff",
+    "comment": "Postext review check.",
+    "saved": true,
+    "reopened": true,
+    "insertionExact": true,
+    "deletionExact": true,
+    "commentTextExact": true,
+    "commentAnchorExact": true,
+    "originalTextFromWordRevisionRangesExact": true,
+    "revisedTextFromWordRevisionRangesExact": true,
+    "docxMarkupVerified": true
+  },
+  "nativeImport": {
+    "firstEditCount": 1,
+    "repeatEditCount": 0,
+    "commentSpan": [
+      21,
+      26
+    ],
+    "markdownSha256": "b835c1803850cd0c719851218b4c2a8d0909c30b2ca94f247f88aebe71fcc5f5"
+  }
+}
