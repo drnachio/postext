@@ -7,6 +7,7 @@ import { readExportMap } from '../../anchors/exportMap.js';
 import type { ExportMap, MapFragment } from '../../anchors/types.js';
 import { validateDocxPackage } from '../../ooxml/validate.js';
 import { xmlProblems } from '../../ooxml/wellFormed.js';
+import { decodeEntities } from '../../xml.js';
 import { semanticDocx, type SemanticDocxOptions, type SemanticWarning } from '../index.js';
 import { bookmarkTexts, orderProblems } from '../inspect.js';
 
@@ -19,6 +20,37 @@ export interface Exported {
   warnings: SemanticWarning[];
   /** Fragment whose text is `text` (first match). */
   frag(text: string): MapFragment;
+}
+
+/** Whether the archive identifies the native writer in its review data. */
+export function nativeWord(e: Exported): boolean {
+  return e.map.engine.startsWith('postext-native-word-');
+}
+
+/** Word stores section properties at the end of each section. */
+export function sectionAt(e: Exported, anchor: string): string {
+  const pos = e.doc.indexOf(anchor);
+  if (pos < 0) throw new Error(`no content ${anchor} in document`);
+  return /<w:sectPr>.*?<\/w:sectPr>/.exec(e.doc.slice(pos))?.[0] ?? '';
+}
+
+/** Word applies the TOC style on field refresh. An entry can also set
+ * its tabs directly when it differs from the rest of the level. */
+export function tocEntry(e: Exported): string {
+  const name = 'TOC1';
+  const p = e.doc.split('<w:p>').find((p) => p.startsWith(`<w:pPr><w:pStyle w:val="${name}"/>`))?.split('</w:p>')[0] ?? '';
+  if (!p || p.includes('<w:tabs>')) return p;
+  return e.part('word/styles.xml').split(`w:styleId="${name}"`)[1]?.split('</w:style>')[0] ?? '';
+}
+
+/** The part a drawing references. A host may supply the same PNG for
+ * two different relationships after their ids have been reserved. */
+export function imagePart(e: Exported, id: string): string {
+  const rels = e.part('word/_rels/document.xml.rels').match(/<Relationship [^>]+>/g) ?? [];
+  const rel = rels.find((r) => r.includes(`Id="${id}"`));
+  const file = rel && /Target="(media\/[^"]+)"/.exec(rel)?.[1];
+  if (!file || !e.files[`word/${file}`]) throw new Error(`missing image ${id}`);
+  return `word/${file}`;
 }
 
 export const FIXED_DATE = '2026-11-04T00:00:00Z';
@@ -43,6 +75,12 @@ export async function exportDocx(markdown: string | string[], options: Partial<S
       return f;
     },
   };
+}
+
+/** Field instructions are character data. Both literal and escaped
+ * quotation marks have the same meaning in an XML text node. */
+export function instructions(xml: string): string[] {
+  return Array.from(xml.matchAll(/<w:instrText xml:space="preserve">([^<]*)<\/w:instrText>/g), m => decodeEntities(m[1]!));
 }
 
 /** Every problem found in an export (empty = sound). `markdown` gives the

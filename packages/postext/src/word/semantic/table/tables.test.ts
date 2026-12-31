@@ -11,7 +11,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.j
 import { exportDocx, exportProblems, type Exported } from '../fixtures/harness.js';
 import { columnFractions, visibleText } from './widths.js';
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+import { PNG } from '../fixtures/png.js';
 const SVG = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20"/>');
 const MD = 'Before.\n\n::resource{id="t1"}\n\nAfter.\n';
 const cfg = (c: Record<string, unknown>): PostextConfig => c as unknown as PostextConfig;

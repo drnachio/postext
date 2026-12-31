@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../../types.js';
-import { exportDocx, exportProblems, looseMarkup, sectionsOf } from './fixtures/harness.js';
+import { imagePart, instructions, nativeWord, exportDocx, exportProblems, looseMarkup, sectionsOf } from './fixtures/harness.js';
 import { orderProblems } from './inspect.js';
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+import { PNG } from './fixtures/png.js';
 const SVG = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>');
 
 const figure: Resource = { id: 'fig1', typeId: 'figure', kind: 'bitmap', caption: 'A *red* dot', note: 'Source: me', altText: 'Dot', createdAt: 0, updatedAt: 0, bitmap: { fileId: 'f1', format: 'png', width: 100, height: 50 } };
@@ -107,7 +107,7 @@ describe('semantic docx: text', () => {
     const md = 'The heart:index{term="Heart!valves" main} beats [here]{#beat} again.\n';
     const e = await exportDocx(md);
     expect(exportProblems(e, [md])).toEqual([]);
-    expect(e.doc).toContain('<w:instrText xml:space="preserve"> XE "Heart:valves" \\b </w:instrText>');
+    expect(instructions(e.doc)).toContain(' XE "Heart:valves" \\b ');
     expect(e.doc).toMatch(/<w:bookmarkStart w:id="\d+" w:name="beat"\/><w:bookmarkEnd w:id="\d+"\/><w:r><w:t xml:space="preserve">here/);
     expect(e.frag('The heart beats here again.').map[8]).toBe(md.indexOf(':index') - 1);
   });
@@ -201,7 +201,9 @@ describe('semantic docx: structures', () => {
       config: { calloutStyles: [{ id: 'note', name: 'Note', background: { hex: '#eef4ff', model: 'hex' }, border: { enabled: true, color: { hex: '#2244aa', model: 'hex' }, width: { value: 1, unit: 'pt' } } }] } as never,
     });
     expect(exportProblems(e, [md])).toEqual([]);
-    expect(e.doc).toMatch(/<w:sdt><w:sdtPr><w:alias w:val="\{&quot;type&quot;:&quot;note&quot;,&quot;title&quot;:&quot;My \*\*title\*\*&quot;\}"\/><w:tag w:val="ptx:box:note"\/>/);
+    // The control alias is a JSON object. Key order has no meaning in Word.
+    const alias = e.doc.match(/<w:sdt><w:sdtPr><w:alias w:val="([^"]*)"\/><w:tag w:val="ptx:box:note"\/>/);
+    expect(JSON.parse(alias![1]!.replaceAll('&quot;', '"'))).toEqual({ type: 'note', title: 'My **title**' });
     expect(e.doc).toContain('<w:shd w:val="clear" w:color="auto" w:fill="EEF4FF"/>');
     expect(e.doc).toContain('w:color="2244AA"');
     const title = e.frag('My **title**');
@@ -216,7 +218,7 @@ describe('semantic docx: structures', () => {
     expect(exportProblems(e, [md])).toEqual([]);
     expect(e.doc).toContain('<w:tag w:val="ptx:paragraphs:epigraph"/>');
     expect(e.doc).toContain('<w:pStyle w:val="PostextParaepigraph"/>');
-    expect(e.part('word/styles.xml')).toMatch(/<w:name w:val="Epigraph"\/>.*?<w:i\/>/);
+    expect(e.part('word/styles.xml')).toMatch(/<w:name w:val="Epigraph"\/>(?:(?!<\/w:style>).)*?<w:i(?: w:val="1")?\/>/);
     expect(e.frag('Foundations').role).toBe('attr:part:title');
     expect(e.frag('I').role).toBe('attr:part:number');
     expect(looseMarkup(e.doc)).toEqual([]);
@@ -246,21 +248,35 @@ describe('semantic docx: structures', () => {
     const e = await exportDocx(md, { resources, resourceBytes: bytes, rasterizeSvg });
     expect(exportProblems(e, [md], fields)).toEqual([]);
     expect(e.doc).toContain('<wp:docPr id="1" name="fig1" descr="Dot"/>');
-    expect(e.doc).toContain('<asvg:svgBlip r:embed="rIdImg2"/>');
+    const vectorId = /<asvg:svgBlip r:embed="([^"]+)"/.exec(e.doc)![1]!;
+    const bitmapIds = [...e.doc.matchAll(/<a:blip r:embed="([^"]+)"/g)].map((m) => imagePart(e, m[1]!));
+    expect(bitmapIds).toHaveLength(2);
+    expect(bitmapIds[1]).toBe(bitmapIds[0]);
+    expect(e.files[bitmapIds[0]!]).toEqual(PNG);
+    expect(e.files[imagePart(e, vectorId)]).toEqual(SVG);
     expect(e.doc).toContain('<w:instrText xml:space="preserve"> SEQ figure \\* ARABIC </w:instrText>');
     expect(e.frag('A red dot').target).toEqual({ kind: 'resource', resourceId: 'fig1', field: 'caption' });
     expect(e.frag('Source: me').target).toEqual({ kind: 'resource', resourceId: 'fig1', field: 'note' });
     const own = e.frag('Own words');
     expect(own.target).toEqual({ kind: 'markdown', chapter: 0 });
     expect(md.slice(own.range[0], own.range[1])).toBe('Own *words*');
-    expect(Object.keys(e.files).filter((p) => p.startsWith('word/media/'))).toEqual(['word/media/image1.png', 'word/media/image2.svg']);
+    expect(Object.keys(e.files).filter((p) => p.startsWith('word/media/')).sort()).toEqual([bitmapIds[0], imagePart(e, vectorId)].sort());
     expect(e.map.snapshot?.resources && Object.keys(e.map.snapshot.resources).sort()).toEqual(['fig1', 'vec']);
   });
 
-  it('warns about an SVG it cannot give a bitmap fallback', async () => {
+  it('uses its own SVG preview when available and otherwise warns about the missing fallback', async () => {
     const e = await exportDocx('::resource{id="vec"}\n', { resources, resourceBytes: bytes });
-    expect(e.warnings.map((w) => w.code)).toEqual(['svgWithoutFallback']);
-    expect(e.doc).not.toContain('<w:drawing>');
+    if (nativeWord(e)) {
+      expect(e.warnings).toEqual([]);
+      const preview = imagePart(e, /<a:blip r:embed="([^"]+)"/.exec(e.doc)![1]!);
+      const drawing = imagePart(e, /<asvg:svgBlip r:embed="([^"]+)"/.exec(e.doc)![1]!);
+      expect(e.files[drawing]).toEqual(SVG);
+      expect(e.files[preview]!.slice(0, 8)).toEqual(PNG.slice(0, 8));
+      expect(e.files[preview]!.length).toBeGreaterThan(32);
+    } else {
+      expect(e.warnings.map((w) => w.code)).toEqual(['svgWithoutFallback']);
+      expect(e.doc).not.toContain('<w:drawing>');
+    }
   });
 
   it('writes table resources as Word tables with spans, fills and cell targets', async () => {

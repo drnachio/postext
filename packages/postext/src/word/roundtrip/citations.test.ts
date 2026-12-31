@@ -59,7 +59,7 @@ describe('round trip: citations corrected in Word', () => {
     const e = await exportDocx(MD);
     expect(exportProblems(e, [MD])).toEqual([]);
     const styles = e.part('word/styles.xml');
-    const citation = /<w:style w:type="character" w:styleId="PostextCitation"[^>]*>.*?<\/w:style>/.exec(styles)?.[0] ?? '';
+    const citation = /<w:style w:type="character"(?: w:customStyle="1")? w:styleId="PostextCitation"[^>]*>.*?<\/w:style>/.exec(styles)?.[0] ?? '';
     expect(citation).toContain('<w:name w:val="Postext Citation"/>');
     expect(citation).not.toMatch(/<w:b\/>|<w:color /);
     // Cross-references keep their own look.

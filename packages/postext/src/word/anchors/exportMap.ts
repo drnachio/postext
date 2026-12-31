@@ -88,7 +88,13 @@ export function decodeExportMap(xml: string): ExportMap {
   const root = parseXml(xml);
   if (!isMapRoot(root)) throw new Error('decodeExportMap: not a postext export map part');
   const json = strFromU8(inflateSync(base64Decode(textOf(root))));
-  const stored = JSON.parse(json) as Omit<ExportMap, 'fragments'> & { fragments: StoredFragment[] };
+  return unpackExportMap(JSON.parse(json) as StoredMap);
+}
+
+/** Wire representation shared by the DOCX part and in-memory review. */
+export type StoredMap = Omit<ExportMap, 'fragments'> & { fragments: StoredFragment[] };
+
+export function unpackExportMap(stored: StoredMap): ExportMap {
   if (stored.version !== 1) throw new Error(`decodeExportMap: unsupported version ${String(stored.version)}`);
   return { ...stored, fragments: stored.fragments.map(unpackFragment) };
 }

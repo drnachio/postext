@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../../types.js';
 import { endsWithTable, joinBlocks } from './blocks.js';
-import { exportDocx, exportProblems } from './fixtures/harness.js';
+import { instructions, exportDocx, exportProblems } from './fixtures/harness.js';
 import { pPr } from './wml.js';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -94,6 +94,6 @@ describe('semantic docx: review fixes', () => {
     const md = 'Word:index{term="C: drive" see="Disk"} here.\n';
     const e = await exportDocx(md, { config: { locale: 'es' } as never });
     expect(exportProblems(e, [md])).toEqual([]);
-    expect(e.doc).toContain(' XE "C\\: drive" \\t "Véase Disk" ');
+    expect(instructions(e.doc)).toContain(' XE "C\\: drive" \\t "Véase Disk" ');
   });
 });

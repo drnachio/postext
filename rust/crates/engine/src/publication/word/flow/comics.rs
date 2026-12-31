@@ -47,12 +47,24 @@ impl Writer<'_> {
         self.control(if strip { "ptx:strip" } else { "ptx:comicPage" }, Some(b))?;
         s.groups.push(Group::plain(usize::MAX, s.boxes.len(), self.body.len()));
         self.places(track, id)?;
-        if strip {
+        let start = self.body.len();
+        let authored = script.panels.iter().any(|panel| {
+            panel.items.iter().any(spoken)
+                || panel.text.as_ref().is_some_and(|t| !t.is_empty())
+                || panel.properties.get("art").is_some_and(|key| s.source.document.resource(key).is_some())
+        });
+        if strip && !authored {
+            self.empty_page(s, super::empty::Page::Strip)?;
+            self.strip_caption(s, id, script, fence)?;
+        } else if strip {
             self.strip(s, track, id, script, fence, end)?;
         } else {
             let width = self.measure(s);
             for k in 0..script.panels.len() {
                 self.panel(s, track, (id, script, fence), k, (width, false), end)?;
+            }
+            if self.body.len() == start {
+                self.empty_page(s, super::empty::Page::Comic)?;
             }
         }
         self.close_group(s)?;

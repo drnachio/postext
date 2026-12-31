@@ -103,7 +103,7 @@ describe('semantic docx: text after the fourth review (#1444)', () => {
     const e = await exportDocx(md, { config });
     expect(exportProblems(e, [md])).toEqual([]);
     const toc1 = styleOf(e, 'TOC1');
-    expect(toc1).toContain('<w:i/>');
+    expect(toc1).toMatch(/<w:i(?: w:val="1")?\/>/);
     expect(toc1).toContain('w:after="300"');
     const entry = paraOf(e.doc, 'First poem');
     expect(entry).toMatch(/<w:tab w:val="right" w:pos="340"\/><w:tab w:val="left" w:pos="510"\/><w:tab w:val="right" w:leader="dot"/);
@@ -114,7 +114,8 @@ describe('semantic docx: text after the fourth review (#1444)', () => {
     expect(entry).toContain('w:after="0"');
     const sub = paraOf(e.doc, 'A. Poet');
     expect(sub).toContain('<w:pStyle w:val="PostextTOCsubtitle"/>');
-    expect(sub).toContain('<w:spacing w:after="300"/><w:ind w:left="510" w:firstLine="0"/>');
+    const props = sub.includes('<w:spacing ') ? sub : styleOf(e, 'PostextTOCsubtitle');
+    expect(props).toMatch(/<w:spacing [^>]*w:after="300"[^>]*\/><w:ind w:left="510" w:firstLine="0"\/>/);
     expect(styleOf(e, 'PostextTOCsubtitle')).toContain('<w:sz w:val="16"/>');
     unchanged(e, [md]);
   });
@@ -149,11 +150,11 @@ describe('semantic docx: text after the fourth review (#1444)', () => {
     // A level with numbered and unnumbered entries keeps no number column
     // in its style; each entry carries its own.
     const toc1 = styleOf(e, 'TOC1');
-    expect(toc1).toContain('<w:b/>');
+    expect(toc1).toMatch(/<w:b(?: w:val="1")?\/>/);
     expect(toc1).not.toContain('w:hanging');
     const plain = paraOf(e.doc, "Editorial");
-    expect(plain).toMatch(/<w:rPr>[^]*?<w:b w:val="0"\/>[^]*?<w:i\/>[^]*?<\/w:rPr><w:t[^>]*>Editorial/);
-    expect(paraOf(e.doc, 'Comets')).not.toContain('<w:i/>');
+    expect(plain).toMatch(/<w:rPr>[^]*?<w:b w:val="0"\/>[^]*?<w:i(?: w:val="1")?\/>[^]*?<\/w:rPr><w:t[^>]*>Editorial/);
+    expect(paraOf(e.doc, 'Comets')).not.toMatch(/<w:i(?: w:val="1")?\/>/);
     unchanged(e, [md]);
   });
 

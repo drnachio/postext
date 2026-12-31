@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { PostextConfig } from '../../types.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
-import { exportDocx, exportProblems, type Exported } from './fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, type Exported } from './fixtures/harness.js';
 
 const cfg = (c: Record<string, unknown>): PostextConfig => c as unknown as PostextConfig;
 
@@ -55,7 +55,8 @@ describe('semantic docx: styling (#1444)', () => {
     // Four leading spaces at the default step (half an em each, 80
     // twips) set the line 320 twips in, and its turnovers 320 further.
     expect(paraOf(e.doc, 'It will flame out')).toContain('<w:spacing w:before="0" w:after="0"/><w:ind w:left="640" w:hanging="320"/>');
-    expect(paraOf(e.doc, 'Crushed.')).toContain('<w:spacing w:before="0"/><w:ind w:left="320" w:hanging="320"/>');
+    const after = nativeWord(e) ? ' w:after="240"' : '';
+    expect(paraOf(e.doc, 'Crushed.')).toContain(`<w:spacing w:before="0"${after}/><w:ind w:left="320" w:hanging="320"/>`);
     expect(paraOf(e.doc, 'There lives')).toContain('<w:ind w:left="480" w:hanging="320"/>');
     // No spaces are written: the line end and the spaces after it are one
     // atom over the source; the stanza stays one fragment, its line ends
@@ -70,7 +71,12 @@ describe('semantic docx: styling (#1444)', () => {
     // The style's hanging indent keeps the first line at its indent.
     expect(styleOf(e, 'PostextParaverse')).toContain('<w:ind w:left="320" w:hanging="320"/>');
     // The second stanza opens a line below the first.
-    expect(paraOf(e.doc, 'And for all this')).toMatch(/<w:spacing w:before="[1-9]\d*" w:after="0"\/>/);
+    if (nativeWord(e)) {
+      // The preceding stanza carries the line of space.
+      expect(paraOf(e.doc, 'And for all this')).toContain('<w:spacing w:before="0" w:after="0"/>');
+    } else {
+      expect(paraOf(e.doc, 'And for all this')).toMatch(/<w:spacing w:before="[1-9]\d*" w:after="0"\/>/);
+    }
     unchanged(e, [md]);
     // A word edited on an indented line keeps the indent in the source.
     const r = applyDocxEdits(edit(e.bytes, (x) => x.replace('flame out', 'flame up')), { chapters: [{ id: 'ch1', markdown: md }] });
@@ -160,12 +166,18 @@ describe('semantic docx: styling (#1444)', () => {
     ] });
     const e = await exportDocx(md, { config });
     expect(exportProblems(e, [md])).toEqual([]);
-    expect(styleOf(e, 'PostextMark')).toContain('<w:color w:val="AA0000"/>');
     expect(paraOf(e.doc, '>blue<')).toMatch(/<w:color w:val="003399"\/><w:shd w:val="clear" w:color="auto" w:fill="CCE0FF"\/>|<w:shd w:val="clear" w:color="auto" w:fill="CCE0FF"\/>.*<w:color w:val="003399"\/>/);
     const runOf = (word: string): string => { const x = e.doc; const at = x.indexOf(`>${word}<`); return x.slice(x.lastIndexOf('<w:r>', at), at); };
     expect(runOf('blue')).toContain('<w:color w:val="003399"/>');
-    expect(runOf('plain')).toContain('<w:color w:val="auto"/>');
-    expect(runOf('first')).not.toContain('<w:color');
+    if (nativeWord(e)) {
+      expect(styleOf(e, 'PostextMark')).not.toContain('<w:color');
+      expect(runOf('first')).toContain('<w:color w:val="AA0000"/>');
+      expect(runOf('plain')).not.toContain('<w:color');
+    } else {
+      expect(styleOf(e, 'PostextMark')).toContain('<w:color w:val="AA0000"/>');
+      expect(runOf('plain')).toContain('<w:color w:val="auto"/>');
+      expect(runOf('first')).not.toContain('<w:color');
+    }
     unchanged(e, [md]);
   });
 

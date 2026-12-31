@@ -59,6 +59,79 @@ To rerun one edition against an existing installation use
 The source run with `--wasm` also instruments composition calls inside the
 worker. That instrumentation is unavailable through the public package.
 
+## Editable Word files from installed packages
+
+The installed `postext/word` writes a plain copy for review (`semantic`)
+and a flowing book (`formatted`) through the same Rust writer. The
+`facsimile` control uses the TypeScript writer for supplied pages.
+In each case `word-host.mjs` writes the same document twice, compares
+the bytes, reads the file and applies it to the original chapters. Run
+from the repository root with a built distribution. Set `WORD_CONSUMER`
+to an absolute consumer `package.json` path to use a separate installation.
+
+```sh
+out=$(mktemp -d)
+export POSTEXT_ENGINE=wasm
+node rust/migration/word-host.mjs "$out/book" >"$out/book.json"
+for group in media tables equations pipe rules cells placement turns spans
+do
+  node rust/migration/word-host.mjs "$out/$group" "--$group" >"$out/$group.json"
+done
+python3 rust/migration/word-edits.py "$out/book" "$out/book" "$out/revised"
+node rust/migration/word-review.mjs "$out/revised/candidate"
+```
+
+To check a transition from 1.x, use a 1.x run of `word-host.mjs` as
+the first directory argument to `word-edits.py`, then give
+`word-review.mjs` both `"$out/revised/host"` and `"$out/revised/candidate"`.
+The script changes the text of one visible Word run at a time, keeping
+the original map. The review check repeats the merge after removing
+the custom XML parts and their package relationships. It requires the
+expected Markdown in every chapter and checks the status of each edit.
+The broader [reader comparison](../word-read.mjs) also compares styles,
+including differences that do not affect editing.
+
+On 31 December the package made 333 files of each kind, all deterministic.
+Reading them back introduced no changes in 999 manuscripts. Compared with
+the checkout writer, the two editable variants each reported five extra
+warnings (two TeX expressions and two pipe tables preserved as source
+and one missing resource). Their combined archive sizes grew by 30,589
+and 41,083 bytes respectively. The 21 independent corrections in each
+editable design returned to the right chapters with the old and new
+files, both with and without the map (168 merges).
+
+In a browser, the Spanish Sandbox offered its two editable designs for
+the current chapter and whole book. From *Señales* all four downloads
+carried the Rust writer id. The formatted chapter had eleven embedded
+font files and the plain one had none. The complete files measured
+8,781,574 and 3,711,372 bytes. The browser fetched the additional
+3,686,446-byte writer module on the first download and reused it.
+Changing `Índice` to `Prueba Índice` in each chapter file, then removing
+the custom XML from the formatted copy, yielded one proposed insertion
+in chapter 2 on each import. The second showed the recovery notice.
+Applying and undoing restored the original Markdown both times.
+
+For a separate visual check, open the Japanese plate from
+[round 4b](../../../packages/postext/src/word/semantic/design/round4b.test.ts)
+in LibreOffice. The illustration fills a 127 × 188 mm page (4,572,000 ×
+6,768,000 EMU). On macOS with LibreOffice 26.8.2.2, convert this same
+DOCX twice, with a fresh profile for each driver.
+
+```sh
+for driver in aqua svp
+do
+  mkdir "$out/$driver"
+  SAL_USE_VCLPLUGIN=$driver soffice "-env:UserInstallation=file://$out/profile-$driver" \
+    --headless --norestore --convert-to pdf --outdir "$out/$driver" "$docx"
+  pdftotext -raw "$out/$driver/"*.pdf - | tr -d '[:space:]'
+done
+```
+
+The `aqua` PDF retained `1こころ本文。`. With `svp` the PDF contained only
+`1`. The second result persisted when the image was removed. Horizontal
+Japanese text survived both conversions. A headless conversion with
+`svp` alone cannot establish that vertical CJK text is missing in Word.
+
 ## Scholarly downloads from installed packages
 
 After recording the cases and building the native package, run either

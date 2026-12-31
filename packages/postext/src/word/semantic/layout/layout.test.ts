@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource } from '../../../types.js';
 import type { WordFontPlan } from '../../fonts/types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, type Exported, sectionsOf } from '../fixtures/harness.js';
+import { tocEntry, exportDocx, exportProblems, type Exported, sectionsOf } from '../fixtures/harness.js';
 
 const cfg = (c: Record<string, unknown>): PostextConfig => c as unknown as PostextConfig;
 
@@ -183,7 +183,7 @@ describe('semantic docx: page layout (#1444)', () => {
     expect(exportProblems(e, md)).toEqual([]);
     expect(e.doc).toContain('w:name="_Toc1_0"');
     expect(e.doc).toMatch(/<w:hyperlink w:anchor="_Toc1_0" w:history="1">.*?First.*?<w:tab\/>.*?PAGEREF _Toc1_0 \\h/);
-    expect(e.doc).toContain('<w:tab w:val="right" w:leader="dot"');
+    expect(tocEntry(e)).toContain('<w:tab w:val="right" w:leader="dot"');
     unchanged(e, md);
   });
 });

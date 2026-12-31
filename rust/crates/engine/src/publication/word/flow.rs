@@ -3,6 +3,7 @@
 pub(super) mod callout;
 mod comics;
 pub(super) mod composed;
+mod empty;
 mod equations;
 mod exercises;
 mod figures;
@@ -95,6 +96,7 @@ pub(super) struct Story<'a> {
 struct Track {
     anchors: BTreeMap<BlockId, Vec<String>>,
     scopes: BTreeMap<BlockId, usize>,
+    cited_notes: BTreeSet<BlockId>,
     placed: BTreeSet<Arc<str>>,
 }
 impl Story<'_> {
@@ -141,14 +143,16 @@ impl Writer<'_> {
         let mut folios = if self.plain { Folios::default() } else { Folios::book(&self.styles) };
         let mut anchors = BTreeMap::<BlockId, Vec<String>>::new();
         let mut scopes = BTreeMap::new();
+        let mut cited_notes = BTreeSet::new();
         for (id, name) in self.plan_contents(source, job.cancel)? {
             anchors.entry(id).or_default().push(name);
         }
         for (c, chapter) in source.document.chapters().enumerate() {
             let mut stack = Vec::new();
             job.cancel.check()?;
-            let name = self.reserve(&format!("chapter_{}", chapter.file));
-            self.anchors.insert(chapter.file.to_string(), name.clone());
+            let id = self.editor.map_or(chapter.file.as_ref(), |e| e.chapters[c].id.as_str());
+            let name = self.reserve(&format!("chapter_{id}"));
+            self.anchors.insert(id.to_owned(), name.clone());
             chapter_names.push(name);
             for (index, step) in source.outline.body(&source.chapters[c]) {
                 let b = match step {
@@ -160,6 +164,13 @@ impl Writer<'_> {
                         continue;
                     }
                 };
+                for span in b.text.spans.iter() {
+                    if let crate::Inline::Footnote(key) = &span.role
+                        && let Some(&note) = source.outline.notes.get(&(c, key.clone()))
+                    {
+                        cited_notes.insert(note);
+                    }
+                }
                 if b.footnote.is_some() {
                     continue;
                 }
@@ -221,14 +232,22 @@ impl Writer<'_> {
                     if !key.is_empty() && !self.anchors.contains_key(key) {
                         let name = self.reserve(key);
                         self.anchors.insert(key.into(), name.clone());
-                        anchors.entry(BlockId { chapter: c, index }).or_default().push(name);
+                        let id = BlockId { chapter: c, index };
+                        if matches!(b.kind, BlockKind::Paragraph | BlockKind::ListItem(..) | BlockKind::Heading(_))
+                            && let Some(range) = source.chapters[c].range(index)
+                        {
+                            let at = range.start.utf16 as i64 + a.anchor;
+                            self.inline_anchors.entry(id).or_default().push((at, name));
+                        } else {
+                            anchors.entry(id).or_default().push(name);
+                        }
                     }
                 }
             }
             numbering.push(folios);
             folios = folios.next();
         }
-        let mut track = Track { anchors, scopes, placed: BTreeSet::new() };
+        let mut track = Track { anchors, scopes, cited_notes, placed: BTreeSet::new() };
         let (mut styled, mut headed) = (None, None);
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
@@ -311,7 +330,22 @@ impl Writer<'_> {
             };
             last = index;
             // An ornament is kept once, as the marker its author wrote.
-            if index < next || b.footnote.is_some() || section_break::fence(b) {
+            if index < next || section_break::fence(b) {
+                continue;
+            }
+            if b.footnote.is_some() {
+                if !track.cited_notes.contains(&id) && !self.note_ids.contains_key(&id) {
+                    let mut range = source.chapters[chapter].range(index).unwrap();
+                    // A parsed definition starts at its text. Include
+                    // the source marker and indentation when retaining it.
+                    let file = &source.document.chapter(chapter).unwrap().source;
+                    let prefix = file.slice(0..range.start.utf8)?;
+                    let line = prefix.rfind(['\r', '\n']).map_or(0, |i| i + 1);
+                    if prefix[line..].trim_start().starts_with("[^") {
+                        range.start = file.at_byte(line)?;
+                    }
+                    self.raw_source(s, range, &[], "footnote")?;
+                }
                 continue;
             }
             if whole
@@ -322,7 +356,12 @@ impl Writer<'_> {
                 continue;
             }
             next = self.step(s, track, id, b)?;
-            if !s.nested() {
+            let continues_list = matches!(b.kind, BlockKind::ListItem(..))
+                && index + 1 < range.end
+                && source.chapters[chapter]
+                    .block(index + 1)
+                    .is_some_and(|next| matches!(next.kind, BlockKind::ListItem(..)));
+            if !s.nested() && !continues_list {
                 for (id, key) in std::mem::take(&mut s.later) {
                     if let Some(resource) = source.document.resource(&key) {
                         self.figure(s, id, resource, false)?;
@@ -433,7 +472,18 @@ impl Writer<'_> {
             self.close_callout(s)?;
             return Ok(0);
         }
-        if self.score(s, b)? {
+        if matches!(b.kind, BlockKind::Score(_)) {
+            if !self.score(s, b)? {
+                let targets = track.anchors.get(&id).map_or(&[][..], Vec::as_slice);
+                self.raw_source(s, r, targets, "score")?;
+                self.warnings.push(
+                    Diagnostic::warning(
+                        "scoreWithoutFallback",
+                        "Kept music notation because the score has no engraved systems.",
+                    )
+                    .at(r),
+                );
+            }
             return Ok(0);
         }
         if let Some(resource) = self.local(source.document, b)
@@ -450,13 +500,24 @@ impl Writer<'_> {
             self.literal_table(s, id, r, track.anchors.get(&id).map_or(&[], Vec::as_slice))?;
             return Ok(0);
         }
-        if let BlockKind::Resource(key) = &b.kind
-            && let Some(resource) = source.document.resource(key)
-            && self.can_show(resource)
-        {
-            s.last_list = None;
-            self.figure(s, id, resource, true)?;
-            return Ok(0);
+        if let BlockKind::Resource(key) = &b.kind {
+            if let Some(resource) = source.document.resource(key).filter(|r| self.can_show(r)) {
+                s.last_list = None;
+                self.figure(s, id, resource, true)?;
+                return Ok(0);
+            }
+            if b.model.as_deref().is_some_and(|m| m["kind"] == "figure") {
+                // A standalone Markdown file can name a figure without
+                // carrying the book's resources. Keep the entire fence and
+                // its labels in one editable source control.
+                s.last_list = None;
+                self.band(s, id, Piece::Flow(false))?;
+                let names = track.anchors.get(&id).map_or(&[][..], Vec::as_slice);
+                self.raw_source(s, r, names, "figure")?;
+                self.warnings
+                    .push(Diagnostic::warning("docxSource", format!("kept figure {key} as editable source")).at(r));
+                return Ok(0);
+            }
         }
         if let BlockKind::Directive(name) = &b.kind {
             match name.as_ref() {
@@ -511,8 +572,15 @@ impl Writer<'_> {
                 && track.placed.insert(key.clone())
             {
                 let columns = super::columns::crossed(&self.sheet(s).page);
-                let wide = !self.plain && resource.placement_in(source.document).spans_page(columns, true);
-                if wide && columns > 1 && s.nested() && s.boxes.is_empty() && s.sheets.is_empty() {
+                let placement = resource.placement_in(source.document);
+                // Keep the relative order of editable fragments identical
+                // in the book and its plain review copy.
+                let wide = placement.plate_area().is_some() || columns > 1 && placement.spans_page(columns, true);
+                // Keep a float outside a box or a list. A designed frame
+                // owns the picture and retains its local reading order.
+                if s.sheets.is_empty()
+                    && (!s.boxes.is_empty() || matches!(b.kind, BlockKind::ListItem(..)) || wide && s.nested())
+                {
                     s.later.push((id, key.clone()));
                     continue;
                 }
@@ -526,8 +594,10 @@ impl Writer<'_> {
         let Some(&id) = s.source.outline.notes.get(&(s.chapter, key.clone())) else {
             return Ok(None);
         };
-        if let Some(&number) = self.note_ids.get(&id) {
-            return Ok(Some(number));
+        // Reusing a footnote id creates a second empty note in
+        // LibreOffice. Leave subsequent calls in their source spelling.
+        if self.note_ids.contains_key(&id) {
+            return Ok(None);
         }
         self.notes_written += 1;
         let number = self.notes_written;
@@ -593,10 +663,10 @@ impl Writer<'_> {
         }
         match &b.kind {
             BlockKind::Heading(n) => {
-                role = format!("heading:{n}");
                 let tone = self.tone().clone();
                 let named =
                     crate::math::numbering::heading_style(b, &tone.settings).and_then(|(_, v)| v["id"].as_str());
+                role = named.map_or_else(|| format!("heading:{n}"), |name| format!("heading:{n}:{name}"));
                 let own = tone.of(b);
                 style = match named {
                     Some(name) => self.heading_base(*n, Some((name, &*own)))?,
@@ -617,6 +687,7 @@ impl Writer<'_> {
             }
             BlockKind::Paragraph if section_break::stands(b) => return self.section_break(s, r, b, anchors),
             BlockKind::Paragraph => {
+                self.body_tabs(&mut p, s, b)?;
                 let named = s.named().map(|n| &n.id);
                 if let Some(id) = named.or_else(|| s.boxes.last().map(|open| &open.design.body)) {
                     style = id.clone();
@@ -671,6 +742,7 @@ impl Writer<'_> {
                 };
                 let level = level.saturating_sub(1).min(8);
                 write!(p, r#"<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{list}"/></w:numPr>"#)?;
+                self.body_tabs(&mut p, s, b)?;
                 let local = region.filter(|o| o.design.known()).map(|o| &o.design.lists);
                 let settings = crate::style::ListSettings::new(&self.styles, ordered, local);
                 let em = region.map_or(self.styles.body.text.size, |o| o.design.paragraph.text.size);

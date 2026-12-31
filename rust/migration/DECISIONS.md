@@ -14276,3 +14276,47 @@ assembly and Crossref submission XML for caller-owned records in
 TypeScript. The session export API continues to offer Rust archives.
 [The browser and package checks](sandbox/README.md#scholarly-downloads-from-installed-packages)
 compare the entire record, including the bytes and order of media.
+
+## 513. Give the editable Word writer the manuscript and its editor identities
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+An editable Word export belongs to the source chapters and resources.
+The user can change text in several chapters in Word, delete the custom
+XML, ask the editor to rebuild the map, then merge the changes with
+a newer manuscript. This needs the original chapter ids, titles, file
+handles, timestamps and offsets as well as consistent fragment boundaries.
+
+Use the same Rust writer for the flowing book and its plain review copy.
+An optional [editor descriptor](../crates/engine/src/publication/word/editor.rs)
+binds the external identities and a host's font plan to the manuscript.
+Keep arbitrary media handles out of project paths. Recheck embedding rights
+on the prepared faces. Compare authored settings before filling in defaults.
+Preserve an empty draft without adding the scaffolding used to open it.
+Give the native writer its own version in the review trace. Preserve the
+existing map format for readers of earlier exports.
+
+One traversal yields the text, review fragments, styles and footnotes
+for map recovery. To make a file, also write the archive. An application
+that paints SVG previews can hold the prepared document, supply bounded
+PNG responses in any order and finish once. Reuse identical media bytes
+across drawing relationships, including those in running heads. Missing
+previews use the native renderer. Closing or changing the book invalidates
+the preparation. A host engraving music can supply rendered systems
+before either operation.
+
+In flowing documents, full-page plates and composed pages start a new
+section. Keep floats outside the list or box that cites them. Preserve
+the same fragment order in both review designs. Use the printed exercise
+key, including the answer text. Generated numbers remain separate from
+the source of a worked solution. Keep a drawing with a clickable play
+mark and QR code when a video lacks a poster. The old writer sometimes
+needed a link in its place. Keep unrenderable figure fences and orphan
+notes in editable source controls.
+
+The installed `postext/word` exports use this path for `semanticDocx`
+and `semanticExportMap`. Keep the old implementation in the checkout
+for comparisons. The facsimile API accepts caller-owned pages, and its
+adapter and the synchronous review importer still have separate work.
+The [Word checks](sandbox/README.md#editable-word-files-from-installed-packages)
+distinguish the three export modes.

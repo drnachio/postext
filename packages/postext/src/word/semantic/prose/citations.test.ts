@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerCitationEngine } from '../../../citations/registry.js';
 import type { CitationEngine } from '../../../citations/types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
 
 /** A numbered style: works numbered in the order they are first cited. */
 const numbered: CitationEngine = {
@@ -62,10 +62,16 @@ describe('semantic docx: citations', () => {
     expect(e.map.fragments.filter((f) => f.role === 'bibliography').map((f) => f.text)).toEqual(['[1]\tAlpha (work)']);
   });
 
-  it('keeps citations as written without a citation engine', async () => {
+  it('uses the bundled processor or preserves the source when no host processor is registered', async () => {
     registerCitationEngine(undefined);
     const e = await exportDocx(MD);
     registerCitationEngine(numbered);
-    expect(e.map.fragments.find((f) => f.role === 'body')!.text).toContain('[@a; @b]');
+    if (nativeWord(e)) {
+      const body = e.map.fragments.find((f) => f.role === 'body')!.text;
+      expect(body).toContain('Seen before (Alpha, n.d.; Beta, n.d.) and again (Beta, n.d.).');
+      expect(body).toContain('Unknown [@zz].');
+    } else {
+      expect(e.map.fragments.find((f) => f.role === 'body')!.text).toContain('[@a; @b]');
+    }
   });
 });

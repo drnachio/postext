@@ -8,7 +8,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
 import { designMediaIds, designPictures } from './pictures.js';
 
 function edit(bytes: Uint8Array, f: (xml: string) => string): Uint8Array {
@@ -144,10 +144,16 @@ describe('semantic docx: texts printed on one line share a paragraph', () => {
     expect(line).toContain('>Bright spells<');
     expect(line).toMatch(/<w:tabs><w:tab w:val="right" w:pos="\d+"\/><\/w:tabs>/);
     expect(line).toContain('<w:tab/>');
-    // The second text's look is a character style; italics it sets where
-    // the line's style does not.
-    const id = /<w:rStyle w:val="([^"]+)"\/>(?:(?!<\/w:r>)[^])*>90p</.exec(line)?.[1] ?? '';
-    expect(e.part('word/styles.xml')).toMatch(new RegExp(`w:type="character" w:styleId="${id}"(?:(?!</w:style>)[^])*<w:i/>`));
+    if (nativeWord(e)) {
+      const price = (line.match(/<w:r>.*?<\/w:r>/g) ?? []).find((r) => r.includes('>90p<'));
+      expect(price).toContain('<w:i w:val="1"/>');
+      expect(line.slice(0, line.indexOf('>Bright spells<'))).not.toContain('<w:i w:val="1"/>');
+    } else {
+      // The second text's look is a character style; italics it sets where
+      // the line's style does not.
+      const id = /<w:rStyle w:val="([^"]+)"\/>(?:(?!<\/w:r>)[^])*>90p</.exec(line)?.[1] ?? '';
+      expect(e.part('word/styles.xml')).toMatch(new RegExp(`w:type="character" w:styleId="${id}"(?:(?!</w:style>)[^])*<w:i/>`));
+    }
     expect(e.frag('90p').role).toBe('attr:heading:price');
     readsBack(e.bytes, md);
   });

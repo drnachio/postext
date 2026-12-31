@@ -17,6 +17,14 @@ enum Slot {
     BoldItalic,
 }
 impl Slot {
+    fn from_style(bold: bool, italic: bool) -> Self {
+        match (bold, italic) {
+            (false, false) => Self::Regular,
+            (true, false) => Self::Bold,
+            (false, true) => Self::Italic,
+            (true, true) => Self::BoldItalic,
+        }
+    }
     fn style(self) -> &'static str {
         match self {
             Self::Regular => "Regular",
@@ -56,6 +64,7 @@ struct Family {
 #[derive(Default)]
 pub(super) struct Plan {
     families: Vec<Family>,
+    bindings: Vec<super::FontBinding>,
     size: usize,
 }
 pub(super) struct Selection<'a> {
@@ -120,12 +129,73 @@ fn placement(name: &str, face: &FontFace, registered: &BTreeSet<String>) -> (Str
 }
 
 impl Plan {
+    /// A host plan contains the final named bytes. Validate the embedding
+    /// permissions and tables again, without renaming or subsetting twice.
+    pub(super) fn prepared(
+        editor: &super::Editor,
+        options: &super::ExportOptions,
+        cancel: &CancellationToken,
+    ) -> Result<Self> {
+        let mut plan = Plan { bindings: editor.bindings.clone(), ..Default::default() };
+        if !options.embed_fonts {
+            return Ok(plan);
+        }
+        for face in &editor.faces {
+            cancel.check()?;
+            let d = face.descriptor();
+            let slot = Slot::from_style(d.weight >= 600, d.italic);
+            let name = &*d.family;
+            let index = plan.families.iter().position(|f| f.name.eq_ignore_ascii_case(name)).unwrap_or_else(|| {
+                let original = editor.bindings.iter().find(|b| b.word_family == name).map_or(name, |b| &b.family);
+                plan.families.push(Family { original: original.into(), name: name.into(), slots: BTreeMap::new() });
+                plan.families.len() - 1
+            });
+            let slots = &mut plan.families[index].slots;
+            if slots.contains_key(&slot) {
+                return Err(Error::Configuration(format!("duplicate Word face {name} {}", slot.style())));
+            }
+            plan.size = plan
+                .size
+                .checked_add(face.bytes().len())
+                .filter(|n| *n <= options.max_bytes)
+                .ok_or(Error::Limit("Word font parts"))?;
+            let metadata = sfnt::prepared_metadata(face)?;
+            slots.insert(
+                slot,
+                Embedded {
+                    source: face.clone(),
+                    line_em: sfnt::line_em(face),
+                    extents: sfnt::extents(face),
+                    bytes: face.bytes().to_vec(),
+                    metadata,
+                },
+            );
+        }
+        Ok(plan)
+    }
+
     pub fn empty(&self) -> bool {
         self.families.is_empty()
     }
 
     pub fn select<'a>(&'a self, family: &'a str, weight: u16, italic: bool) -> Selection<'a> {
         let name = request(family);
+        if let Some(binding) = self
+            .bindings
+            .iter()
+            .filter(|b| b.family.eq_ignore_ascii_case(name))
+            .min_by_key(|b| (b.italic != italic, b.weight.abs_diff(weight), b.weight < weight))
+        {
+            let slot = Slot::from_style(binding.word_bold, binding.word_italic);
+            let face = self.families.iter().find(|f| f.name == binding.word_family).and_then(|f| f.slots.get(&slot));
+            return Selection {
+                name: &binding.word_family,
+                source: face.map(|f| &f.source),
+                extents: face.and_then(|f| f.extents),
+                bold: slot.bold(),
+                italic: slot.italic() || italic && !binding.italic,
+            };
+        }
         // Word has no name for an instance of a variable font.
         let fallback = Selection { name, source: None, extents: None, bold: weight >= 600, italic };
         let nearest = self
@@ -148,6 +218,10 @@ impl Plan {
     /// that a style names has no file of it. Word would draw one of its own.
     pub fn emphasis<'a>(&'a self, family: &'a str, own: (u16, bool), asked: (u16, bool)) -> Option<&'a str> {
         let base = self.select(family, own.0, own.1);
+        if !self.bindings.is_empty() {
+            let choice = self.select(family, asked.0, asked.1);
+            return (choice.name != base.name).then_some(choice.name);
+        }
         let slot = match (asked.0 > own.0 || base.bold, asked.1) {
             (false, false) => return None,
             (true, false) => Slot::Bold,

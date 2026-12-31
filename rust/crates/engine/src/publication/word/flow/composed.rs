@@ -127,6 +127,16 @@ impl Writer<'_> {
         let attr = |k: &str| b.attrs.get(k).map_or("", |v| v.trim());
         let key = attr("template").to_owned();
         let first = self.template(&key);
+        // A module outside a page without a template has no frames
+        // to interpret it. Keep the entire fence and its text editable.
+        if !page && s.sheets.is_empty() && first.is_none() {
+            let chapter = &s.source.chapters[id.chapter];
+            if let (Some(mut range), Some(close)) = (chapter.range(id.index), chapter.range(end)) {
+                range.end = close.end;
+                self.places(track, id)?;
+                return self.raw_source(s, range, &[], "module");
+            }
+        }
         let shown = |part: &str| first.as_ref().is_none_or(|t| t.settings()[part] != false);
         let heads = [shown("header"), shown("footer")];
         self.band(s, id, if page { Piece::Page(heads) } else { Piece::Flow(false) })?;
@@ -220,6 +230,7 @@ impl Writer<'_> {
         s.sheets.truncate(sheets);
         self.tone = before;
         if page && self.body.len() == start {
+            self.empty_page(s, super::empty::Page::Composed)?;
             let at = s.source.chapters[id.chapter].range(id.index).unwrap();
             self.warnings.push(Diagnostic::warning("docxEmptyPage", format!("no text for Word on page {key}")).at(at));
         }

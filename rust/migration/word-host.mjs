@@ -1,4 +1,4 @@
-// Exercise the public 1.x writers and their importer. A ZIP test alone
+// Exercise the installed writers and their importer. A ZIP test alone
 // cannot establish whether a file can still carry edits back to Markdown.
 import assert from 'node:assert/strict';
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {stories,variants} from './word-cases.mjs';
 
-const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
+const require=createRequire(process.env.WORD_CONSUMER || new URL('../../packages/postext-cli/package.json',import.meta.url));
 const load=id=>import(pathToFileURL(require.resolve(id)).href);
 const p=await load('postext'),shaping=await load('postext/shaping'),word=await load('postext/word');
 assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);

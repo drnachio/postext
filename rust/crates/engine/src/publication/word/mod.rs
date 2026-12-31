@@ -17,6 +17,7 @@ mod media;
 mod numbering;
 mod objects;
 mod package;
+pub use package::PreparedDocument;
 mod passages;
 mod read;
 pub use read::inspection;
@@ -24,6 +25,8 @@ pub use read::{
     Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, LeftAlone, Picture, ReadOptions,
     RecoveryNote, Revision, Table, WordDocument, WordVariant,
 };
+mod editor;
+pub use editor::{ChapterIdentity, Editor, FontBinding, ReviewParts};
 mod styles;
 use super::{ExportOptions, Format, Manuscript, Metadata, Publication};
 use crate::{
@@ -64,6 +67,7 @@ impl Default for Options {
 }
 
 struct Writer<'a> {
+    editor: Option<&'a Editor>,
     styles: Arc<Styles>,
     /// The pages as they are printed, of the book and of the styles of
     /// section that have their own.
@@ -109,6 +113,7 @@ struct Writer<'a> {
     links: Vec<String>,
     note_links: Vec<String>,
     anchors: BTreeMap<String, String>,
+    inline_anchors: BTreeMap<crate::BlockId, Vec<(i64, String)>>,
     bookmarks: BTreeSet<String>,
     // Each run points to a marker definition and keeps its own restart.
     list_starts: Vec<numbering::List>,
@@ -141,23 +146,7 @@ pub(super) fn publish(
     options: &ExportOptions,
     job: &mut Job<'_>,
 ) -> Result<Publication> {
-    let cited = source.printed(job.cancel)?;
-    let source = cited.as_ref().unwrap_or(source);
-    let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
-    let own = writer.plan_dresses(source)?;
-    writer.plan_fonts(source.document(), source.fonts, job.cancel)?;
-    writer.faces = source.fonts.cloned();
-    writer.drawings = flow::local::drawings(source, &mut writer.warnings, job.cancel)?;
-    writer.flow(source, &own, job)?;
-    let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
-    Ok(Publication {
-        format,
-        bytes,
-        files: vec![],
-        diagnostics: writer.warnings,
-        weight: None,
-        names: Default::default(),
-    })
+    editor::file(source, format, options, job, None)
 }
 
 /// Combine independently composed volumes into a single page-faithful
@@ -190,7 +179,7 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
             return Err(Error::Configuration("duplicate chapter file name in Word review".into()));
         }
     }
-    let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
+    let mut writer = Writer::new(first.document(), first.chapter(0), format, options, None)?;
     writer.review.qualify_figures = chapters.len() > 1;
     for view in volumes {
         writer.plan_fonts(view.document(), Some(view.fonts()), job.cancel)?;
@@ -208,7 +197,13 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
 }
 
 impl<'a> Writer<'a> {
-    fn new(doc: &Document, first: Option<&ParsedChapter>, format: Format, options: &'a ExportOptions) -> Result<Self> {
+    fn new(
+        doc: &Document,
+        first: Option<&ParsedChapter>,
+        format: Format,
+        options: &'a ExportOptions,
+        editor: Option<&'a Editor>,
+    ) -> Result<Self> {
         let fm = first.map(|c| &c.front.metadata).unwrap_or(&serde_json::Value::Null);
         let meta = options.metadata.for_document(doc, fm)?;
         let mut styles = doc.resolved_styles()?;
@@ -218,6 +213,7 @@ impl<'a> Writer<'a> {
             Arc::make_mut(&mut styles).page = page;
         }
         Ok(Self {
+            editor,
             papers: BTreeMap::from([(None, paper)]),
             slots: furniture::Slots::read(&styles.settings),
             styles,
@@ -255,6 +251,7 @@ impl<'a> Writer<'a> {
             links: vec![],
             note_links: vec![],
             anchors: BTreeMap::new(),
+            inline_anchors: BTreeMap::new(),
             bookmarks: BTreeSet::new(),
             list_starts: vec![],
             drawings: Default::default(),
@@ -263,7 +260,7 @@ impl<'a> Writer<'a> {
             chips: BTreeMap::new(),
             review: map::Log::new(options.word.include_source),
             settings: if options.word.include_source && format != Format::DocxFacsimile {
-                map::settings(doc)
+                map::settings(doc, editor.is_some())
             } else {
                 String::new()
             },

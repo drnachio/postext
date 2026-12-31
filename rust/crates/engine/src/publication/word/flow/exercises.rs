@@ -315,7 +315,7 @@ impl Writer<'_> {
                         _ => None,
                     });
                     let border = match shells.last() {
-                        Some(Shell::Bare(model)) => border(model),
+                        Some(Shell::Bare(model)) => border(model, self.plain),
                         _ => String::new(),
                     };
                     let (mut own, more) = match line.generated {
@@ -399,7 +399,7 @@ impl Writer<'_> {
             self.body.push_str(&runs);
             self.body.push_str("</w:p>");
         }
-        if !fence.attrs.contains_key("title") && border(model).is_empty() {
+        if !fence.attrs.contains_key("title") && border(model, self.plain).is_empty() {
             let size = self.styles.body.text.size;
             let dpi = self.styles.page.dpi;
             let room = twips(crate::style::dim(&model["marginTop"], dpi, size, 0.), dpi);
@@ -724,12 +724,13 @@ fn part(text: &Text, range: Range<usize>) -> Text {
     out.finish()
 }
 
-fn border(model: &Value) -> String {
+fn border(model: &Value, plain: bool) -> String {
     let border = &model["border"];
     if border["enabled"] != true {
         return String::new();
     }
-    let line = format!(r#"w:val="single" w:sz="6" w:space="4" w:color="{}""#, hex(&border["color"]));
+    let ink = if plain { "808080".to_owned() } else { hex(&border["color"]) };
+    let line = format!(r#"w:val="single" w:sz="6" w:space="4" w:color="{ink}""#);
     format!("<w:pBdr><w:top {line}/><w:left {line}/><w:bottom {line}/><w:right {line}/></w:pBdr>")
 }
 
@@ -742,6 +743,7 @@ fn role(s: &Story<'_>, p: &Printed) -> &'static str {
         "option" | "option-under" => "exercise:option",
         "statement" => "exercise:statement",
         "key" if p.generated.is_none() && kind == Some(Kind::Crossword) => "exercise:clue",
+        "key" if p.generated.is_none() => "exercise:worked",
         "key" => "exercise:key",
         "row" => "exercise:words",
         "item" if kind == Some(Kind::Scramble) => "exercise:scramble",

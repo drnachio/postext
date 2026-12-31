@@ -16,19 +16,16 @@
 import { resolveAllConfig } from '../../pipeline/config.js';
 import { CONFIG_VERSION } from '../../bundle/configVersion/rules.js';
 import { resolvedCodeStyle } from '../../defaults/text/codeStyle.js';
-import type { PostextConfig, Resource } from '../../types.js';
-import type { BookStart } from './context.js';
 import { hashText } from '../anchors/hash.js';
-import { exportTrace, traceProps, type ExportTrace } from '../anchors/trace.js';
+import { exportTrace, traceProps } from '../anchors/trace.js';
 import type { ExportMap } from '../anchors/types.js';
-import type { WordFontPlan } from '../fonts/types.js';
 import { initTexToOmml } from '../ommlWrite/index.js';
 import { hasMathMLInput } from '../../math/mathmlInput/pass.js';
 import { createDocxPackage } from '../ooxml/package.js';
 import type { DocxPackageInput } from '../ooxml/types.js';
 import { bookNumbers } from './engineNumbers.js';
 import { parseChapter, renderChapter } from './chapter.js';
-import type { SemanticWarning, WriterContext } from './context.js';
+import type { WriterContext } from './context.js';
 import { prepareMedia } from './media/figures.js';
 import { designMediaIds } from './design/pictures.js';
 import { composedMediaIds } from './media/pageOpener.js';
@@ -45,61 +42,21 @@ import { plainConfig, plainResourceTypes } from './plain/config.js';
 import { multiColumn, pageGeometry } from './sections.js';
 import { StyleRegistry } from './styles.js';
 import { tablePictureIds } from './tables.js';
-import type { WordChapterInput } from './types.js';
+import type { SemanticDocxOptions, SemanticExportMap } from './types.js';
+export type { SemanticDocxOptions, SemanticExportMap, SemanticDesign, WordChapterInput, SemanticWarning } from './types.js';
 import { px, type Units } from './wml.js';
 
-export type { WordChapterInput } from './types.js';
-export type { SemanticWarning } from './context.js';
 export { STYLE as SEMANTIC_STYLE } from './styles.js';
 export { preferredWordVariant } from './media/pages.js';
 
-/** Options of `semanticDocx`: the chapters, design, resources, fonts and
- *  metadata. */
-export interface SemanticDocxOptions {
-  chapters: WordChapterInput[];
-  config: PostextConfig;
-  /** How the document looks (#1458). `book` (default): the book's design
-   *  as far as Word allows: page, columns, fonts, openers, boxes, running
-   *  heads. `plain`: content only, a neutral page and neutral styles whose
-   *  names still say what each paragraph is, for correcting the words. */
-  design?: SemanticDesign;
-  resources?: Resource[];
-  resourceBytes?: (fileId: string) => Uint8Array | undefined;
-  rasterizeSvg?: (svg: string, widthPx: number, heightPx: number) => Promise<Uint8Array | undefined>;
-  fonts?: WordFontPlan;
-  title?: string;
-  author?: string;
-  /** ISO timestamp: a fixed value makes the output byte-identical. */
-  date?: string;
-  exportId?: string;
-  /** Where the book starts when it continues a longer one (`preset.json`'s
-   *  `start`): the heading counters its first chapter counts on from and
-   *  the page numbering in effect. */
-  start?: BookStart;
-  onWarning?: (w: SemanticWarning) => void;
-}
-
-/** The look of the flow document: the book's design, or content only. */
-export type SemanticDesign = 'book' | 'plain';
-
 /** The map's `engine`: the writer and the configuration version it reads. */
-export const SEMANTIC_ENGINE = `postext-word-semantic/1 config/${CONFIG_VERSION}`;
+export const SEMANTIC_ENGINE: string = `postext-word-semantic/1 config/${CONFIG_VERSION}`;
 
 /** Write a book as a `.docx` with native Word structures: styles, lists,
  *  tables, notes and fields. */
 export async function semanticDocx(options: SemanticDocxOptions): Promise<Uint8Array> {
   const written = await writeSemantic(options);
   return written.build();
-}
-
-/** What the writer leaves of an export besides the file: its map, and the
- *  trace the file's custom properties carry (`anchors/trace.ts`). */
-export interface SemanticExportMap {
-  map: ExportMap;
-  trace: ExportTrace;
-  /** The XML of the text parts as written: the body's content, each
-   *  note, the style definitions. */
-  parts: { body: string; footnotes: readonly string[]; styles: string };
 }
 
 /**

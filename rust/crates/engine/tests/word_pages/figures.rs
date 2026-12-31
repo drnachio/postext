@@ -198,3 +198,60 @@ fn the_parser_can_read_the_complete_caption_after_typing_a_delimiter() {
         }
     }
 }
+
+fn picture_book(source: &str, config: serde_json::Value, placement: serde_json::Value) -> Document {
+    let preset = json!({"id":"pictures","version":2,"name":"Illustrations","locale":"en",
+        "configVersion":CONFIG_VERSION, "config":config,
+        "chapters":[{"file":"chapter.md","title":"One"}],
+        "resources":[{"id":"art","typeId":"figure","kind":"bitmap","placement":placement,
+            "bitmap":{"width":1270,"height":1880,"fileId":"art.png","format":"png"},
+            "caption":"Plate caption.","createdAt":0,"updatedAt":0}]});
+    let files = std::collections::BTreeMap::<String, Arc<[u8]>>::from([
+        ("preset.json".into(), serde_json::to_vec(&preset).unwrap().into()),
+        ("chapter.md".into(), source.as_bytes().into()),
+        ("art.png".into(), PNG.into()),
+    ]);
+    OpenOptions::default().from_provider(Arc::new(files)).unwrap()
+}
+
+#[test]
+fn an_upright_vertical_cover_uses_both_physical_extents() {
+    let mm = |value| json!({"value":value,"unit":"mm"});
+    let config = json!({"page":{"sizePreset":"custom","width":mm(127),"height":mm(188)},
+    "layout":{"writingMode":"vertical-rl"},
+    "headingStyles":[{"id":"cover","breakBefore":true,"advancedDesign":{"enabled":true,"slot":{"elements":[
+        {"id":"photo","kind":"image","resourceId":"art","placement":{"anchor":{"to":"bleed","edge":"top-left"},
+            "size":{"width":mm(188),"height":"auto"}}},
+        {"id":"title","kind":"text","content":"{titleText}","placement":{"anchor":{"to":"page","edge":"top-left"},
+            "offset":{"x":mm(15),"y":mm(95)}}}
+    ]}}}]});
+    let doc = picture_book("# こころ {style=\"cover\"}\n\n本文。", config, json!({}));
+    let file = Package::new(&doc.manuscript().unwrap().export(Format::Docx).unwrap().bytes);
+    let xml = file.story();
+    assert!(xml.contains(r#"behindDoc="1""#));
+    assert!(xml.contains(r#"<wp:extent cx="4572000" cy="6768000"/>"#));
+    assert!(xml.contains(r#"<w:textDirection w:val="tbRl"/>"#));
+    assert!(xml.contains("こころ") && xml.contains("本文。"));
+}
+
+#[test]
+fn a_plate_and_its_caption_stand_between_a_whole_list_and_the_following_text() {
+    let source = "- First :ref{id=\"art\"}.\n- Last item.\n\nFollowing text.";
+    let config = json!({"layout":{"layoutType":"double"},"captionStyle":{"descriptionItalic":true}});
+    let doc = picture_book(source, config, json!({"plate":true}));
+    for format in [Format::Docx, Format::DocxSemantic] {
+        let file = Package::new(&doc.manuscript().unwrap().export(format).unwrap().bytes);
+        let xml = file.story();
+        let (before, after) = xml.split_once("ptx:figure:art").unwrap();
+        assert!(before.contains("Last item."));
+        let (plate, rest) = after.split_once("Following text.").unwrap();
+        assert!(plate.contains("Plate caption."));
+        if format == Format::Docx {
+            assert!(plate.contains(r#"<w:type w:val="nextPage"/>"#));
+            assert!(rest.contains(r#"<w:type w:val="nextPage"/>"#));
+            assert!(plate.contains(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#));
+        }
+        let rev = review(file, &doc, &[("Last item.", "New item.")]);
+        assert_eq!(rev.document.chapter(0).unwrap().source.text(), source.replace("Last item.", "New item."));
+    }
+}

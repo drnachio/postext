@@ -17,7 +17,7 @@ import { exportDocx, exportProblems, looseMarkup, sectionsOf, type Exported } fr
 
 const ROOT = new URL('../../../../../../', import.meta.url).pathname;
 const join = (...parts: string[]): string => parts.join('/').replace(/\/+/g, '/');
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+import { PNG } from '../fixtures/png.js';
 const DATE = '2026-11-04T00:00:00Z';
 
 export interface Book {

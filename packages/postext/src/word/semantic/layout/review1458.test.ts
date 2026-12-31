@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, levelSections, sectionsOf } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, levelSections, sectionsOf } from '../fixtures/harness.js';
 import { endsInTable } from './pageSpan.js';
 
 const gold = { hex: '#8f6408', model: 'hex', paletteId: 'band' };
@@ -119,10 +119,11 @@ describe('semantic docx: exercises and the plain design', () => {
       const e = await exportDocx(exercise, { design });
       expect(exportProblems(e, [exercise])).toEqual([]);
       expect(para(e.doc, 'Which one is a colour\\?')).toContain('<w:pStyle w:val="PostextExerciseinstruction"/>');
-      expect(para(e.doc, 'Blue')).toContain('<w:pStyle w:val="PostextExercise"/>');
+      const option = nativeWord(e) ? 'PostextExerciseoption' : 'PostextExercise';
+      expect(para(e.doc, 'Blue')).toContain(`<w:pStyle w:val="${option}"/>`);
       const styles = e.part('word/styles.xml');
-      expect(styles).toContain('<w:name w:val="Postext Exercise"/>');
-      expect(styles).toContain('<w:name w:val="Postext Exercise instruction"/>');
+      const names = nativeWord(e) ? ['Exercise option', 'Exercise instruction'] : ['Postext Exercise', 'Postext Exercise instruction'];
+      for (const name of names) expect(styles).toContain(`<w:name w:val="${name}"/>`);
       expect(applyDocxEdits(e.bytes, { chapters: [{ id: 'ch1', markdown: exercise }] }).edits).toEqual([]);
     }
   });

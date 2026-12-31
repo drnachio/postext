@@ -6,13 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup, type Exported } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, looseMarkup, type Exported } from '../fixtures/harness.js';
 import { bottomBoxesLast } from './bottomBoxes.js';
 import { panelShares } from './strip.js';
 import { buildTree } from '../blocks.js';
 import { parseMarkdownWithIssues } from '../../../parse/index.js';
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+import { PNG } from '../fixtures/png.js';
 const at = { createdAt: 0, updatedAt: 0 };
 const pic = (id: string, extra: Partial<Resource> = {}): Resource => ({ id, typeId: 'figure', kind: 'bitmap', ...at, bitmap: { fileId: 'f1', format: 'png', width: 2000, height: 1000 }, ...extra });
 const bytes = (id: string): Uint8Array | undefined => (id === 'f1' ? PNG : undefined);
@@ -57,19 +57,32 @@ describe('semantic docx round four: composed-page heads', () => {
     expect(exportProblems(e, [md])).toEqual([]);
     expect(looseMarkup(e.doc)).toEqual([]);
     const art = e.doc.indexOf('name="cover"');
-    const kicker = e.doc.indexOf('Unit 4 · Social science');
+    const kicker = e.doc.indexOf('>Unit 4 · Social science<');
     const title = e.doc.indexOf('>Our river<');
     expect(art).toBeGreaterThan(0);
     expect(kicker).toBeGreaterThan(art);
     expect(title).toBeGreaterThan(kicker);
-    // The kicker is the attribute printed: generated text.
-    expect(e.frag('Unit 4 · Social science').target).toEqual({ kind: 'generated' });
+    const unit = e.frag('Unit 4 · Social science');
+    if (nativeWord(e)) {
+      // The exact attribute value is editable, including its spaces.
+      expect(unit.target).toEqual({ kind: 'markdown', chapter: 0 });
+      expect(md.slice(...unit.range)).toBe(unit.text);
+    } else {
+      expect(unit.target).toEqual({ kind: 'generated' });
+    }
     // The title sits in a cell shaded the band's colour, the second page's
     // in its own palette's green.
     expect(e.doc.slice(e.doc.lastIndexOf('<w:tbl>', title), title)).toContain('w:fill="1B6AA0"');
     const topic = e.doc.indexOf('>Where a river is born<');
     expect(e.doc.slice(e.doc.lastIndexOf('<w:tbl>', topic), topic)).toContain('w:fill="336F27"');
-    expect(e.part('word/styles.xml')).toMatch(/on band[^]*?<w:color w:val="FFFFFF"\/>/);
+    if (nativeWord(e)) {
+      for (const name of ['unit', 'topic']) {
+        const titleStyle = e.part('word/styles.xml').split(`w:styleId="PostextPagetitle${name}1"`)[1]!.split('</w:style>')[0]!;
+        expect(titleStyle).toContain('<w:color w:val="FFFFFF"/>');
+      }
+    } else {
+      expect(e.part('word/styles.xml')).toMatch(/on band[^]*?<w:color w:val="FFFFFF"\/>/);
+    }
     unchanged(e, [md], resources);
   });
 
@@ -98,16 +111,33 @@ describe('semantic docx round four: strips and sound effects', () => {
     expect(exportProblems(e, [md])).toEqual([]);
     expect(looseMarkup(e.doc)).toEqual([]);
     const strip = e.doc.slice(e.doc.indexOf('ptx:strip'), e.doc.indexOf('After.'));
-    expect(strip.match(/<w:tc>/g)).toHaveLength(4);
-    expect(strip).toContain('<w:gridSpan w:val="3"/>');
+    if (nativeWord(e)) {
+      // Three panels at this column width take two rows. The last row
+      // is a single caption cell across the two columns.
+      const rows = strip.match(/<w:tr>.*?<\/w:tr>/g) ?? [];
+      expect(rows.map((r) => (r.match(/<w:tc>/g) ?? []).length)).toEqual([2, 2, 1]);
+      expect(rows[0]).toContain('The line runs over.');
+      expect(rows[0]).toContain('Tighten the paragraph.');
+      expect(rows[1]).toContain('flip');
+      expect(rows[2]).toContain('<w:gridSpan w:val="2"/>');
+    } else {
+      expect(strip.match(/<w:tc>/g)).toHaveLength(4);
+      expect(strip).toContain('<w:gridSpan w:val="3"/>');
+    }
     expect(strip.indexOf('A strip in three panels.')).toBeGreaterThan(strip.indexOf('flip'));
     expect(e.frag('The line runs over.').role).toBe('comic:speech');
     // In a narrow panel a speaker's words run on under the name, with no
     // hanging indent.
-    expect(e.part('word/styles.xml')).toMatch(/Comic speech in a panel[^]*?<w:ind w:left="0" w:firstLine="0"\/>/);
+    expect(e.part('word/styles.xml')).toMatch(/Comic speech in a panel[^]*?<w:ind(?: w:left="0")? w:firstLine="0"\/>/);
     expect(strip).not.toContain('w:hanging');
     // The sound in the sfx style's colour, larger than the lettering.
-    expect(e.part('word/styles.xml')).toMatch(/Comic sound[^]*?<w:caps\/>[^]*?<w:color w:val="B8322A"\/>/);
+    if (nativeWord(e)) {
+      const sound = e.part('word/styles.xml').split('w:styleId="PostextComicsound"')[1]!.split('</w:style>')[0]!;
+      expect(sound).toContain('<w:color w:val="B8322A"/>');
+      expect(sound).toContain('<w:sz w:val="36"/>');
+    } else {
+      expect(e.part('word/styles.xml')).toMatch(/Comic sound[^]*?<w:caps\/>[^]*?<w:color w:val="B8322A"\/>/);
+    }
     unchanged(e, [md]);
   });
 

@@ -415,11 +415,15 @@ impl Writer<'_> {
     pub(super) fn separators(&self) -> String {
         let (sep, page) = (&self.styles.settings["footnotes"], &self.styles.page);
         let line = &sep["separator"];
-        let paragraph = if line["enabled"] == false {
+        let paragraph = if self.plain {
+            // A neutral half-point rule above the note, independent of
+            // the colour, width and visibility of the print rule.
+            r#"<w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="80" w:lineRule="exact"/><w:ind w:left="0" w:right="6350" w:firstLine="0"/></w:pPr>"#.to_owned()
+        } else if line["enabled"] == false {
             r#"<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>"#.to_owned()
         } else {
             // The rule is a share of the column that the notes are set in.
-            let width = if self.plain { 9072 } else { twips(measure(page), page.dpi) };
+            let width = twips(measure(page), page.dpi);
             let indent = width as f64 * (1. - line["width"].as_f64().unwrap_or(0.3).clamp(0.02, 1.));
             let sz = self.border_width(&line["lineWidth"]).min(24);
             let ink = hex(if line["color"].is_null() { &sep["color"] } else { &line["color"] });

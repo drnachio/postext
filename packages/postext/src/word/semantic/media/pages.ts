@@ -15,8 +15,7 @@
 // out. A strip's caption stays mapped and editable. The plain design
 // (#1458) writes the same, without the page starts.
 
-import { extractFrontmatter } from '../../../parse/frontmatter.js';
-import { parseMarkdownWithIssues } from '../../../parse/index.js';
+import type { PageKind } from './choice.js';
 import type { ResolvedPageTemplate } from '../../../composed/types/resolved.js';
 import type { ContentBlock } from '../../../parse/types.js';
 import { headingParagraph, renderNodes, type BlockEnv, type Node } from '../blocks.js';
@@ -39,7 +38,7 @@ import { INDIC_PAGE_WORDS } from '../../../defaults/text/indicLanguageWords.js';
 import { SEA_PAGE_WORDS } from '../../../defaults/text/seaLanguageWords.js';
 import { stringsKeyOf } from '../../../hyphenation/locale.js';
 
-export type PageKind = 'composedPage' | 'comicPage' | 'strip';
+export { pageKindOf, preferredWordVariant, type PageKind } from './choice.js';
 
 interface PageWords {
   composedPage: string;
@@ -77,14 +76,6 @@ const WORDS: Record<string, PageWords> = {
  *  table lacks). */
 export function pageWords(locale: string | undefined): PageWords {
   return WORDS[stringsKeyOf(locale ?? 'en')] ?? WORDS[(locale ?? 'en').toLowerCase().split(/[-_]/)[0]!] ?? WORDS.en!;
-}
-
-/** The kind of page a block opens, if it is one. */
-export function pageKindOf(b: ContentBlock): PageKind | undefined {
-  if (b.type === 'containerStart' && b.containerName === 'composedPage') return 'composedPage';
-  if (b.type === 'directive' && b.directiveName === 'page' && b.comic) return 'comicPage';
-  if (b.type === 'directive' && b.directiveName === 'strip') return 'strip';
-  return undefined;
 }
 
 /** A comic page or strip: its panels, or a placeholder when none has
@@ -258,46 +249,4 @@ function stripCaption(ctx: WriterContext, fence: ContentBlock): string {
   f.push(text, Array.from({ length: text.length }, (_, k) => range.start + k));
   // The label and number go first, so their fragment is logged first.
   return stripCaptionParagraph(ctx, fence, () => ctx.log.wrap(textRuns(text, ''), f, { block: blockId(ctx), target: { kind: 'markdown', chapter: ctx.chapter.index }, range: [range.start, range.end], role: 'attr:strip:caption' }));
-}
-
-/**
- * The Word variant that suits a book (#1444): `formatted` when most of its
- * text is in composed or comic pages, whose design only the formatted
- * document keeps (the semantic one writes their text as flowing text);
- * `semantic` otherwise. A book with a
- * single composed page or strip among its chapters stays semantic.
- */
-export function preferredWordVariant(chapters: ReadonlyArray<{ markdown: string }>): 'semantic' | 'formatted' {
-  let total = 0;
-  let pages = 0;
-  for (const c of chapters) {
-    // Cheap test first: no page fence, nothing to parse.
-    if (!/^\s*:{3,}\s*(?:page|strip)\b/m.test(c.markdown)) {
-      total += c.markdown.length;
-      continue;
-    }
-    const body = c.markdown.slice(extractFrontmatter(c.markdown).contentOffset);
-    total += body.length;
-    const { blocks } = parseMarkdownWithIssues(body);
-    for (let i = 0; i < blocks.length; i++) {
-      const b = blocks[i]!;
-      const kind = pageKindOf(b);
-      if (!kind) continue;
-      if (kind !== 'composedPage') {
-        pages += b.sourceEnd - b.sourceStart;
-        continue;
-      }
-      const id = b.containerId;
-      let end = b.sourceEnd;
-      for (let k = i + 1; k < blocks.length; k++) {
-        end = Math.max(end, blocks[k]!.sourceEnd);
-        if (blocks[k]!.type === 'containerEnd' && blocks[k]!.containerId === id) {
-          i = k;
-          break;
-        }
-      }
-      pages += end - b.sourceStart;
-    }
-  }
-  return total > 0 && pages / total >= 0.5 ? 'formatted' : 'semantic';
 }

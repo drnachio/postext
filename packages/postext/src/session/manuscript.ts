@@ -8,10 +8,11 @@ import { nativeCitations } from '../vdt/nativeCitations.js';
 import { CONFIG_VERSION } from '../bundle/configVersion/rules.js';
 
 interface Source {
-  chapters: readonly { id: string; markdown: string }[];
+  chapters: readonly { id: string; title?: string; markdown: string }[];
   resources?: readonly Resource[];
   config?: PostextConfig;
   lang?: string;
+  start?: unknown;
 }
 
 // A caller can supply a citation processor. The session accepts its formatted
@@ -38,11 +39,12 @@ async function suppliedCitations(options: Source) {
 export async function manuscript(options: Source, name: string) {
   const citations = await suppliedCitations(options);
   const config = options.config ?? {};
-  const chapters = options.chapters.length ? options.chapters : [{ markdown: '' }];
+  const chapters = options.chapters.length ? options.chapters : [{ title: '', markdown: '' }];
   const manifest = {
     id: 'document', version: 2, name, locale: options.lang ?? config.locale ?? 'en',
     configVersion: CONFIG_VERSION, config, resources: options.resources ?? [],
-    chapters: chapters.map((_, i) => ({ file: `chapter-${i}.md`, title: '' })),
+    start: options.start,
+    chapters: chapters.map((c, i) => ({ file: `chapter-${i}.md`, title: c.title ?? '' })),
   };
   const encoder = new TextEncoder();
   function* files(): Iterable<readonly [string, Uint8Array]> {

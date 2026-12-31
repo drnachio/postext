@@ -1424,7 +1424,7 @@ impl<'a> Sheet<'a> {
             return Ok(());
         }
         let style = self.looks.paragraph("key").clone();
-        let mut line = Strip::detached();
+        let mut line = if self.flat { Strip::default() } else { Strip::detached() };
         if list.is_some() && !self.ex.number.is_empty() {
             line.say(&format!("{}{}", self.ex.number, self.suffix()), 0, self.number_bold());
             line.tab(0);
@@ -1438,7 +1438,13 @@ impl<'a> Sheet<'a> {
             worked.remove(0);
             let text = ctx.resolve(self.id(first), self.block(first));
             self.quote(&mut line, ctx, &style, (first, &text), 0..text.units(), false)?;
-            lead.push((at, line.finish(), Some(next(ordinals))));
+            // A flowing review can attach its generated number to
+            // the actual solution paragraph, even in a list of keys.
+            if self.flat {
+                lead.push((first, line.finish(), None));
+            } else {
+                lead.push((at, line.finish(), Some(next(ordinals))));
+            }
         } else if !key.is_empty() || !line.is_empty() {
             line.append(&key.finish());
             lead.push((at, line.finish(), Some(next(ordinals))));
@@ -1450,10 +1456,14 @@ impl<'a> Sheet<'a> {
             if self.block(index).kind == BlockKind::Paragraph {
                 let value = ctx.resolve(self.id(index), self.block(index));
                 if list.is_some() {
-                    let mut line = Strip::detached();
+                    let mut line = if self.flat { Strip::default() } else { Strip::detached() };
                     line.tab(0);
                     line.append(&value);
-                    text.push((at, line.finish(), Some(next(ordinals))));
+                    if self.flat {
+                        text.push((index, line.finish(), None));
+                    } else {
+                        text.push((at, line.finish(), Some(next(ordinals))));
+                    }
                 } else {
                     text.push((index, value, None));
                 }

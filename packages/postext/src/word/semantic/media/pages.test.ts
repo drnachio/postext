@@ -6,10 +6,10 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
+import { exportDocx, exportProblems, looseMarkup, nativeWord, sectionAt } from '../fixtures/harness.js';
 import { preferredWordVariant } from './pages.js';
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+import { PNG } from '../fixtures/png.js';
 
 const EXERCISES =
   '# Practice\n\n' +
@@ -40,13 +40,22 @@ describe('semantic docx: exercises', () => {
     // Numbers, options, blanks, the bank, the matching table, the lines.
     expect(text).toContain('1. ');
     expect(text).toContain('●○○');
-    expect(text).toMatch(/a\) \|The words of a heading/);
-    expect(text).toMatch(/A figure floats after its _{6,}\./);
+    if (nativeWord(e)) {
+      // The printed sheet uses a tab after the option label and puts
+      // the box after its letter, just as on the composed page.
+      expect(text).toContain('a)|The words of a heading');
+      expect(text).toContain('A figure floats after its |_________|.');
+      expect(text).toContain('1. |PDF/X| |______');
+      expect(text.match(/T\u00a0\|□\|\u2003F\u00a0\|□/g)).toHaveLength(2);
+    } else {
+      expect(text).toMatch(/a\) \|The words of a heading/);
+      expect(text).toMatch(/A figure floats after its _{6,}\./);
+      expect(text).toContain('1. PDF/X');
+      expect(text).toContain('□| T   |□| F');
+    }
     for (const w of ['mention', 'whole', 'margin', 'column']) expect(e.frag(e.map.fragments.find((f) => f.role === 'exercise:bank')!.text).text).toContain(w);
-    expect(text).toContain('1. PDF/X');
     expect(text).toContain('The printer');
     // Boxes in Arial, which every reader has: the body face may lack them.
-    expect(text).toContain('□| T   |□| F');
     expect(e.doc).toMatch(/<w:rFonts w:ascii="Arial"[^>]*\/>(?:(?!<\/w:r>)[^])*<w:t[^>]*>□<\/w:t>/);
     expect(e.doc.match(/<w:tag w:val="ptx:exercise"\/>/g)).toHaveLength(5);
     // The words written in the Markdown stay mapped to it.
@@ -73,7 +82,12 @@ describe('semantic docx: exercises', () => {
     const after = await exportDocx(EXERCISES, { config: { exercises: { solutions: { placement: 'after' } } } as never });
     expect(exportProblems(after, [EXERCISES])).toEqual([]);
     // Right after the exercise, no number: the box says which it is.
-    expect(after.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(['b)', '1 mention · 2 whole', expect.stringMatching(/^1 [abc]\) · 2 [abc]\) · 3 [abc]\)$/), '1 T · 2 F']);
+    const answers = ['b) The colour of the band', '1 mention · 2 whole', 'PDF/X – The printer · EPUB – An e-reader · SCORM – A learning platform', '1 T · 2 F'];
+    if (nativeWord(after)) {
+      expect(after.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(answers);
+    } else {
+      expect(after.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(['b)', '1 mention · 2 whole', expect.stringMatching(/^1 [abc]\) · 2 [abc]\) · 3 [abc]\)$/), '1 T · 2 F']);
+    }
     // The worked solution is the Markdown's own text.
     expect(after.frag('To hold the text and the thumbs.').target).toEqual({ kind: 'markdown', chapter: 0 });
     const chapterEnd = await exportDocx(EXERCISES, { config: { exercises: { solutions: { placement: 'chapterEnd' } } } as never });
@@ -82,8 +96,21 @@ describe('semantic docx: exercises', () => {
     expect(chapterEnd.frag('Solutions').role).toBe('exercise:solutions');
     // Listed at the end, each key under its number; the open question has
     // no key, so its worked solution takes the number's line.
-    expect(chapterEnd.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(['1. b)', '2. 1 mention · 2 whole', expect.stringMatching(/^3\. 1 [abc]\) · 2 [abc]\) · 3 [abc]\)$/), '4. 1 T · 2 F']);
-    expect(chapterEnd.map.fragments.filter((f) => f.role === 'exercise:worked:label').map((f) => f.text)).toEqual(['5. ']);
+    if (nativeWord(chapterEnd)) {
+      const keys = chapterEnd.map.fragments.filter((f) => f.role === 'exercise:key');
+      expect(keys.map((f) => f.text)).toEqual(answers.map((answer, i) => `${i + 1}.\t${answer}`));
+      expect(chapterEnd.frag('5.\t').role).toBe('exercise:worked:label');
+      const original = 'To hold the text and the thumbs.';
+      const revised = 'To hold a note and the thumbs.';
+      const worked = chapterEnd.frag(original);
+      expect(worked.role).toBe('exercise:worked');
+      expect(worked.target).toEqual({ kind: 'markdown', chapter: 0 });
+      const r = applyDocxEdits(edit(chapterEnd.bytes, (x) => x.replace(original, revised)), { chapters: [{ id: 'ch1', markdown: EXERCISES }] });
+      expect(r.chapters[0]!.markdown).toBe(EXERCISES.replace(original, revised));
+    } else {
+      expect(chapterEnd.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(['1. b)', '2. 1 mention · 2 whole', expect.stringMatching(/^3\. 1 [abc]\) · 2 [abc]\) · 3 [abc]\)$/), '4. 1 T · 2 F']);
+      expect(chapterEnd.map.fragments.filter((f) => f.role === 'exercise:worked:label').map((f) => f.text)).toEqual(['5. ']);
+    }
     expect(applyDocxEdits(chapterEnd.bytes, { chapters: [{ id: 'ch1', markdown: EXERCISES }] }).edits).toEqual([]);
   });
 
@@ -91,7 +118,13 @@ describe('semantic docx: exercises', () => {
     const e = await exportDocx(EXERCISES, { config: { exercises: { edition: 'teacher' } } as never });
     expect(exportProblems(e, [EXERCISES])).toEqual([]);
     expect(e.map.fragments.find((f) => f.role === 'exercise:gaps')!.text).toBe('A figure floats after its mention.');
-    expect(words(e.doc)).toContain(' ✓');
+    if (nativeWord(e)) {
+      expect(words(e.doc)).toContain('T\u00a0|✓|\u2003F\u00a0|□');
+      expect(words(e.doc)).toContain('T\u00a0|□|\u2003F\u00a0|✓');
+      expect(words(e.doc)).toContain('To hold the text and the thumbs.');
+    } else {
+      expect(words(e.doc)).toContain(' ✓');
+    }
   });
 
   it('numbers exercises on through the chapters', async () => {
@@ -119,7 +152,12 @@ describe('semantic docx: pages Word cannot hold', () => {
     // The composed page starts a page of its own, its frame's label a title.
     expect(e.doc).toContain('<w:tag w:val="ptx:composedPage:sheet"/>');
     expect(e.doc).toContain('<w:tag w:val="ptx:frame:card"/>');
-    expect(e.doc.slice(e.doc.indexOf('ptx:composedPage:sheet'))).toMatch(/^[^]*?<w:pageBreakBefore\/>/);
+    if (nativeWord(e)) {
+      expect(sectionAt(e, 'ptx:composedPage:sheet')).toContain('<w:type w:val="nextPage"/>');
+      expect(sectionAt(e, 'Every summer.')).toContain('<w:type w:val="nextPage"/>');
+    } else {
+      expect(e.doc.slice(e.doc.indexOf('ptx:composedPage:sheet'))).toMatch(/^[^]*?<w:pageBreakBefore\/>/);
+    }
     expect(e.frag('On one page').target).toEqual({ kind: 'markdown', chapter: 0 });
     expect(e.frag('Write').role).toBe('attr:frame:label');
     expect(e.frag('Plain Markdown.').target).toEqual({ kind: 'markdown', chapter: 0 });
@@ -135,14 +173,19 @@ describe('semantic docx: pages Word cannot hold', () => {
     expect(text).toContain('Editor|: |Hello.');
     // A comic page starts a page.
     const beforePage = e.doc.slice(0, e.doc.indexOf('ptx:comicPage'));
-    expect(beforePage.lastIndexOf('<w:pageBreakBefore/>')).toBeGreaterThan(beforePage.lastIndexOf('ptx:composedPage'));
+    if (nativeWord(e)) {
+      expect(sectionAt(e, 'ptx:comicPage')).toContain('<w:type w:val="nextPage"/>');
+      expect(beforePage.lastIndexOf('<w:sectPr>')).toBeGreaterThan(beforePage.lastIndexOf('ptx:composedPage'));
+    } else {
+      expect(beforePage.lastIndexOf('<w:pageBreakBefore/>')).toBeGreaterThan(beforePage.lastIndexOf('ptx:composedPage'));
+    }
     const caption = e.frag('A strip *lettered* here');
     expect(md.slice(caption.range[0], caption.range[1])).toBe('A strip *lettered* here');
     const chapters = [{ id: 'ch1', markdown: md }];
     const same = applyDocxEdits(e.bytes, { chapters });
     expect(same.edits).toEqual([]);
     expect(same.chapters[0]!.markdown).toBe(md);
-    const r = applyDocxEdits(edit(e.bytes, (x) => x.replace('lettered', 'drawn').replace('>Write<', '>Read<').replace('Hello.', 'Hello there.').replace('>Maya<', '>Lena<')), { chapters });
+    const r = applyDocxEdits(edit(e.bytes, (x) => x.replace('>A strip *lettered* here<', '>A strip *drawn* here<').replace('>Write<', '>Read<').replace('Hello.', 'Hello there.').replace('>Maya<', '>Lena<')), { chapters });
     expect(r.chapters[0]!.markdown).toBe(md.replace('lettered', 'drawn').replace('label="Write"', 'label="Read"').replace('editor: Hello.', 'editor: Hello there.').replace('Maya: Hi', 'Lena: Hi'));
     // A name made from the key is not the key: renaming it changes nothing.
     const renamed = applyDocxEdits(edit(e.bytes, (x) => x.replace('>Editor<', '>Writer<')), { chapters });

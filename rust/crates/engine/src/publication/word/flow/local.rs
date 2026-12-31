@@ -13,6 +13,28 @@ use crate::{
 };
 use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
+impl Manuscript<'_> {
+    /// Scores needed by an editable Word export, before pagination.
+    /// Hosts may provide the systems with [crate::Session::engrave].
+    pub fn word_scores(&self) -> Result<Vec<crate::ScoreRequest>> {
+        let styles = self.document.resolved_styles()?;
+        let page = &styles.page;
+        let width = page.frames(0, false).first().map_or(page.content_area(0).width, |r| r.width);
+        let mut scores = vec![];
+        for block in self.chapters.iter().flat_map(|c| c.blocks()) {
+            let (BlockKind::Score(_), Some(model)) = (&block.kind, block.model.as_deref()) else { continue };
+            let style = ScoreStyle::of(&styles, block.attrs.get("style").map(String::as_str));
+            if style.engraving(self.document, model, width).is_none()
+                && let Some(request) = style.request(model, width)
+                && !scores.contains(&request)
+            {
+                scores.push(request);
+            }
+        }
+        Ok(scores)
+    }
+}
+
 /// The diagrams of a book by their names.
 /// A blank one has no drawing.
 pub(in crate::publication::word) type Drawings = BTreeMap<Arc<str>, Option<DiagramDrawing>>;

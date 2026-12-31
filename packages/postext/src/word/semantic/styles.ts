@@ -20,31 +20,8 @@ import { boxBodyIndent, paragraphStyleLook, tocLevelLook, type TocLevelNumbering
 import { styleLeadings } from './prose/leading.js';
 import { firstFamily, halfPoints, hex, pPr, px, rPr, twips, type ParaProps, type RunProps, type Units } from './wml.js';
 
-/** Style ids the writer uses by name. */
-export const STYLE = {
-  normal: 'Normal',
-  quote: 'Quote',
-  caption: 'Caption',
-  list: 'ListParagraph',
-  footnoteText: 'FootnoteText',
-  footnoteRef: 'FootnoteReference',
-  hyperlink: 'Hyperlink',
-  header: 'Header',
-  footer: 'Footer',
-  source: 'PostextSource',
-  sourceChar: 'PostextSourceChar',
-  reference: 'PostextReference',
-  citation: 'PostextCitation',
-  mark: 'PostextMark',
-  chip: 'PostextChip',
-  code: 'PostextCode',
-  codeChar: 'PostextCodeChar',
-  math: 'PostextEquation',
-  figure: 'PostextFigure',
-  verse: 'PostextVerse',
-  part: 'PostextPart',
-  boxTitle: 'PostextBoxTitle',
-} as const;
+import { STYLE } from './design/names.js';
+export { STYLE };
 
 const JC: Record<TextAlign, ParaProps['jc']> = { left: 'left', justify: 'both', center: 'center', right: 'right' };
 

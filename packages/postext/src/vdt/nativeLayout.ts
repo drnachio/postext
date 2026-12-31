@@ -6,8 +6,8 @@ import { documentLanguageOf } from '../hyphenation/locale.js';
 import { chapterConfig } from '../defaults/chapterStyles.js';
 import { resolveDebugConfig } from '../defaults/output/debug.js';
 import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
-import { renderScore } from '../music/engine.js';
-import { contentHasScore, type ScoreFormat, type ScoreRenderOptions } from '../music/types.js';
+import { engraved, type WantedScore } from '../session/engraving.js';
+import { contentHasScore } from '../music/types.js';
 import type { FontFaceLike } from '../fonts/faces.js';
 import { knownConfigFingerprint, validateConfigCache } from '../pipeline/config.js';
 import { chapterRuns } from '../pipeline/build/bookChapters.js';
@@ -81,32 +81,6 @@ export function textEdit(before: string, after: string): { start: number; end: n
 
 const isHigh = (unit: number): boolean => unit >= 0xd800 && unit < 0xdc00;
 const isLow = (unit: number): boolean => unit >= 0xdc00 && unit < 0xe000;
-
-/** A score that waits for its notes, as the session describes it. */
-interface WantedScore {
-  format: ScoreFormat;
-  source: string;
-  width: number;
-  staffSize: number;
-  musicFont: ScoreRenderOptions['font'];
-  textFont: string;
-  spacing: number;
-  barNumbers: ScoreRenderOptions['barNumbers'];
-}
-
-/** The systems of `score`, or nothing when its notation does not load: it
- *  keeps its blank room. */
-function engraved(score: WantedScore): object[] {
-  const { format, source, width, staffSize } = score;
-  const render = renderScore(source, format, width, {
-    staffSizePx: staffSize, font: score.musicFont, textFont: score.textFont, spacing: score.spacing, barNumbers: score.barNumbers,
-    // Each system is a picture of its own: the layout puts them apart.
-    systemSpacing: 0,
-  });
-  if (render.systems.length === 0) return [];
-  const systems = render.systems.map((s) => ({ width: s.widthPx, height: s.heightPx, svg: s.svg }));
-  return [{ format, source, width, staffSize, systems, title: render.title, composer: render.composer }];
-}
 
 const encoder = new TextEncoder();
 

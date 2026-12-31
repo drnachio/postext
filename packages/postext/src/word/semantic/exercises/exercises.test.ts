@@ -5,7 +5,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems } from '../fixtures/harness.js';
 
 /** Unzip, change the document part, zip again. */
 function edit(bytes: Uint8Array, f: (xml: string) => string): Uint8Array {
@@ -35,7 +35,7 @@ describe('semantic docx: exercise numbers', () => {
     const md = ':::exercise\nPick.\n\n- [x] A\n- [ ] B\n:::\n\n:::exercise{type="truefalse"}\nTrue?\n\n- [x] Yes.\n- [ ] No.\n:::\n';
     const e = await exportDocx(md, { config: { numerals: 'arab' } as never });
     expect(labels(e)).toEqual(['١. ', '٢. ']);
-    expect(e.map.fragments.filter((f) => f.role === 'exercise:statement:label').map((f) => f.text)).toContain('١. ');
+    expect(e.map.fragments.filter((f) => f.role === 'exercise:statement:label').map((f) => f.text)).toContain(nativeWord(e) ? '١.\t' : '١. ');
   });
 });
 
@@ -47,17 +47,18 @@ describe('semantic docx: exercise keys', () => {
     const e = await exportDocx(md, { config: chapterEnd });
     expect(exportProblems(e, [md])).toEqual([]);
     const text = words(e.doc);
-    const firstKey = text.indexOf('1. a)');
+    const key = nativeWord(e) ? '1.a) A' : '1. a)';
+    const firstKey = text.indexOf(key);
     expect(firstKey).toBeGreaterThan(0);
     expect(firstKey).toBeLessThan(text.indexOf('Second'));
-    expect(text.lastIndexOf('1. a)')).toBeGreaterThan(text.indexOf('Second'));
+    expect(text.lastIndexOf(key)).toBeGreaterThan(text.indexOf('Second'));
     expect(applyDocxEdits(e.bytes, { chapters: [{ id: 'ch1', markdown: md }] }).edits).toEqual([]);
   });
 
   it('prints no line for an exercise with nothing to answer', async () => {
     const md = one + '\n:::exercise{type="open" lines=2}\nWhy?\n:::\n';
     const e = await exportDocx(md, { config: chapterEnd });
-    expect(e.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual(['1. a)']);
+    expect(e.map.fragments.filter((f) => f.role === 'exercise:key').map((f) => f.text)).toEqual([nativeWord(e) ? '1.\ta) A' : '1. a)']);
   });
 
   it("marks the right option of an inline choice in a teacher's edition", async () => {
@@ -66,7 +67,14 @@ describe('semantic docx: exercise keys', () => {
     expect(words(pupil.doc)).toContain('She (go / goes) home.');
     const teacher = await exportDocx(md, { config: { exercises: { edition: 'teacher' } } as never });
     // Only the right option is bold; the other stays plain beside it.
-    expect(teacher.doc).toMatch(/She \(go \/ <\/w:t><\/w:r><w:r><w:rPr><w:b\/><w:bCs\/>(?:<w:color [^>]*\/>)?<\/w:rPr><w:t[^>]*>goes<\/w:t>/);
+    expect(words(teacher.doc)).toContain('She (go / goes) home.');
+    if (nativeWord(teacher)) {
+      const runs = teacher.doc.match(/<w:r>.*?<\/w:r>/g) ?? [];
+      expect(runs.find((r) => r.includes('>go<'))).toMatch(/^<w:r><w:t /);
+      expect(runs.find((r) => r.includes('>goes<'))).toContain('<w:b/><w:bCs/>');
+    } else {
+      expect(teacher.doc).toMatch(/She \(go \/ <\/w:t><\/w:r><w:r><w:rPr><w:b\/><w:bCs\/>(?:<w:color [^>]*\/>)?<\/w:rPr><w:t[^>]*>goes<\/w:t>/);
+    }
   });
 });
 
@@ -75,7 +83,7 @@ describe('semantic docx: text around a gap', () => {
 
   it('stays mapped, and a correction to it lands in the source', async () => {
     const e = await exportDocx(md);
-    expect(e.frag('A figure floats after its __________.').target).toEqual({ kind: 'markdown', chapter: 0 });
+    expect(e.frag(nativeWord(e) ? 'A figure floats after its _________.' : 'A figure floats after its __________.').target).toEqual({ kind: 'markdown', chapter: 0 });
     const chapters = [{ id: 'ch1', markdown: md }];
     expect(applyDocxEdits(e.bytes, { chapters }).edits).toEqual([]);
     const fixed = applyDocxEdits(edit(e.bytes, (x) => x.replace('A figure floats', 'A figure moves')), { chapters });

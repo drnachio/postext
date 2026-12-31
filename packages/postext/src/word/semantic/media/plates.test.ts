@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems } from '../fixtures/harness.js';
+import { exportDocx, exportProblems, nativeWord, sectionAt } from '../fixtures/harness.js';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const at = { createdAt: 0, updatedAt: 0 };
@@ -51,8 +51,16 @@ describe('semantic docx: widths as lengths and full-page plates', () => {
     const e = await exportDocx(md, { config, resources: [pic('p', { plate: true })], resourceBytes: bytes });
     expect(exportProblems(e, [md])).toEqual([]);
     expect(extentMm(e.doc, 'p')).toBeCloseTo(146, 0);
-    expect(breakBeside(e.doc, 'p', 'before')).toBe(true);
-    expect(breakBeside(e.doc, 'p', 'after')).toBe(true);
+    if (nativeWord(e)) {
+      const plate = sectionAt(e, 'ptx:figure:p');
+      expect(plate).toContain('<w:type w:val="nextPage"/>');
+      expect(plate).toContain('<w:cols w:space="720"/>');
+      expect(sectionAt(e, 'The text runs on.')).toContain('<w:type w:val="nextPage"/>');
+      expect(e.doc.indexOf(plate)).toBeLessThan(e.doc.indexOf('The text runs on.'));
+    } else {
+      expect(breakBeside(e.doc, 'p', 'before')).toBe(true);
+      expect(breakBeside(e.doc, 'p', 'after')).toBe(true);
+    }
     const same = applyDocxEdits(e.bytes, { chapters: [{ id: 'ch1', markdown: md }], resources: [pic('p', { plate: true })] });
     expect(same.edits).toEqual([]);
     expect(same.chapters[0]!.markdown).toBe(md);

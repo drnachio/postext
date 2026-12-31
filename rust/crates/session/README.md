@@ -487,6 +487,12 @@ source geometry, including visual reordering.
 | `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
+| `wordScores` | List score requests for the open manuscript before writing an editable document |
+| `wordDocument` | Write an editable DOCX with editor chapter and resource identities |
+| `wordMap` | Rebuild the private review map and XML parts without writing a ZIP |
+| `wordPrepare` | Hold an editable document and return the preview dimensions and SVG companions |
+| `wordPreview` | Supply one PNG payload by zero-based `index` |
+| `wordFinish` | Consume the prepared document and return the DOCX bytes |
 | `scholarlyFigures` | Prepare the open manuscript and list referenced figure ids in first-use order |
 | `scholarlyFigure` | Supply original bytes or RGBA pixels for a zero-based `index` in the prepared list |
 | `scholarlyRecord` | Write `jats` or `bits` and return the structured record and companion media |
@@ -558,6 +564,41 @@ An optional `word.exportId` identifies a review copy. The native writer
 derives a deterministic identifier if omitted. The session rejects
 unknown Word options and misplaced privacy flags. Check `formats` before
 using an older library. All three designs return raw package bytes.
+
+For an editor with its own chapter identities, use `wordDocument` or
+`wordMap` after opening the manuscript and loading the writers. For example,
+to write one chapter with a persistent id, send
+
+```json
+{
+  "op": "wordDocument",
+  "format": "docx",
+  "word": {
+    "chapters": [{"id": "desk/one", "title": "Light"}],
+    "createdAt": "2026-03-08T10:12:34.125Z"
+  },
+  "metadata": {"modified": "2026-03-08T10:12:34Z"}
+}
+```
+
+Use `docx-semantic` for the plain design. Supply one id per chapter.
+If present, `createdAt` must agree with the UTC metadata to the second.
+For a project with opaque media handles, list them in `word.files` and
+stage the corresponding bytes as `word-art/0`, `word-art/1` and so on.
+A `word.fonts` plan can include `bindings` (family, weight, italic and
+their Word aliases) and `faces` (family, slot and redistribution permission).
+Stage prepared TrueType bytes under `word-fonts/0.ttf` and so on. See the
+[package adapter](../../../packages/postext/src/word/semantic/index.native.ts)
+for the complete exchange, including optional host engraving. Keep the
+result of `wordMap` private. Its JSON holds the source snapshot, body,
+styles, notes, media count and first fragment index of each chapter.
+
+Applications can also submit the same settings to `wordPrepare`. Read
+the SVG companions in the order of the returned `[width, height]` pixel
+sizes. An optional `{"op":"wordPreview","index":0}` with a PNG payload
+supplies that preview. The session rejects duplicate or malformed PNGs.
+Send `{"op":"wordFinish"}` once. The native renderer handles any previews
+left open. Prepare again after a document change.
 
 The book and facsimile designs use the session's resolved fonts. The
 top-level `"embedFonts":false` option leaves references to installed

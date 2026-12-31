@@ -131,6 +131,8 @@ pub struct Host {
     #[cfg(feature = "publication")]
     scholarly: Option<Box<postext_engine::publication::scholarly::Prepared>>,
     #[cfg(feature = "publication")]
+    word: Option<Box<postext_engine::publication::word::PreparedDocument>>,
+    #[cfg(feature = "publication")]
     export_diagnostics: Vec<Diagnostic>,
     held: Option<HeldTree>,
 }

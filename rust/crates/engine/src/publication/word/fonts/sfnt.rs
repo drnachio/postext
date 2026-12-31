@@ -125,7 +125,7 @@ fn write(tables: &Tables<'_>, slot: Slot, limit: usize) -> Result<Vec<u8>> {
     })
 }
 
-pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -> Result<(Vec<u8>, String)> {
+fn authorized_tables(face: &FontFace) -> Result<Tables<'_>> {
     if !face.descriptor().redistributable || !face.embedding().outlines {
         return Err(Error::Unsupported("restricted".into()));
     }
@@ -157,6 +157,18 @@ pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -
     if fs_type & 0x0202 != 0 {
         return Err(Error::Unsupported("restricted".into()));
     }
+    Ok(tables)
+}
+
+pub(super) fn prepared_metadata(face: &FontFace) -> Result<String> {
+    if face.descriptor().index != 0 || face.bytes().starts_with(b"ttcf") {
+        return Err(Error::Unsupported("a Word part holds a single face".into()));
+    }
+    properties(&authorized_tables(face)?)
+}
+
+pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -> Result<(Vec<u8>, String)> {
+    let mut tables = authorized_tables(face)?;
     let names = names::table(tables[b"name"], family, slot).ok_or_else(invalid)?;
     tables.insert(*b"name", &names);
     let metadata = properties(&tables)?;

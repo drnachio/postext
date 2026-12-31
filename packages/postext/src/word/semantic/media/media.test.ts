@@ -6,7 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.j
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const at = { createdAt: 0, updatedAt: 0 };
@@ -79,8 +79,17 @@ describe('semantic docx: composed-page frames', () => {
     expect(card.indexOf('name="p1"')).toBeLessThan(cardEnd);
     // The module's empty ruled frame: three rows of 8 mm, ruled.
     const module = e.doc.slice(e.doc.indexOf('ptx:module:q'));
-    expect((module.match(/<w:trHeight w:val="\d+" w:hRule="exact"\/>/g) ?? []).length).toBe(3);
-    expect(module).toContain('w:insideH w:val="single" w:sz="4" w:space="0" w:color="7E98AB"');
+    if (nativeWord(e)) {
+      const ruled = (module.match(/<w:p>.*?<\/w:p>/g) ?? []).filter((line) => line.includes('7E98AB'));
+      expect(ruled).toHaveLength(3);
+      for (const line of ruled) {
+        expect(line).toContain('w:line="454" w:lineRule="exact"');
+        for (const edge of ['bottom', 'between']) expect(line).toContain(`<w:${edge} w:val="single" w:sz="4" w:space="1" w:color="7E98AB"/>`);
+      }
+    } else {
+      expect((module.match(/<w:trHeight w:val="\d+" w:hRule="exact"\/>/g) ?? []).length).toBe(3);
+      expect(module).toContain('w:insideH w:val="single" w:sz="4" w:space="0" w:color="7E98AB"');
+    }
     // The badge's number goes before the title the frame takes.
     expect(e.frag('2 ').role).toBe('number');
     readsBack(e.bytes, md);
@@ -131,11 +140,15 @@ describe('semantic docx: code listings', () => {
     expect(e.frag('chapter.js').role).toBe('attr:code:title');
     expect(e.map.fragments.filter((f) => f.role === 'code:number').map((f) => f.text.trim())).toEqual(['1', '2', '3', '4']);
     expect(e.frag('const b = 2;').target).toEqual({ kind: 'markdown', chapter: 0 });
-    expect(e.doc).toMatch(/<w:shd w:val="clear" w:color="auto" w:fill="[0-9A-F]{6}"\/>(?:(?!<\/w:p>)[^])*const b = 2;/);
+    // Syntax highlighting can divide one code line among several runs.
+    const paras = e.doc.match(/<w:p>.*?<\/w:p>/g) ?? [];
+    const words = (xml: string): string => xml.replace(/<[^>]+>/g, '');
+    const highlighted = paras.find((line) => words(line).includes('const b = 2;'));
+    expect(highlighted).toMatch(/<w:shd w:val="clear" w:color="auto" w:fill="[0-9A-F]{6}"\/>/);
     // The numbers keep a column of their own: each numbered line hangs by
     // the number's width, and a tab after the number reaches the code, so
     // a wrapped line starts under the code, not under its number.
-    const lines = e.doc.split('<w:p>').filter((p) => p.includes('const a = 1;') || p.includes('export { a, b };'));
+    const lines = paras.filter((p) => words(p).includes('const a = 1;') || words(p).includes('export { a, b };'));
     expect(lines).toHaveLength(2);
     for (const p of lines) {
       const m = /<w:ind w:left="(\d+)" w:hanging="(\d+)"\/>/.exec(p);
@@ -143,7 +156,8 @@ describe('semantic docx: code listings', () => {
       expect(p).toContain('<w:tab/>');
     }
     readsBack(e.bytes, md);
-    const r = applyDocxEdits(edit(e.bytes, (x) => x.replace('const b = 2;', 'const b = 3;').replace('>chapter.js<', '>book.js<')), { chapters: [{ id: 'ch1', markdown: md }] });
+    const revised = highlighted!.replace('const b = 2;', 'const b = 3;').replace(/>2<\/w:t>(?=(?:(?!<w:tab\/>)[^])*>;<)/, '>3</w:t>');
+    const r = applyDocxEdits(edit(e.bytes, (x) => x.replace(highlighted!, () => revised).replace('>chapter.js<', '>book.js<')), { chapters: [{ id: 'ch1', markdown: md }] });
     expect(r.chapters[0]!.markdown).toBe(md.replace('const b = 2;', 'const b = 3;').replace('chapter.js', 'book.js'));
   });
 

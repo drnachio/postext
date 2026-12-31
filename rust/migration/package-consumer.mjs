@@ -423,6 +423,9 @@ if (!isMainThread) {
       assert.throws(() => active.export('pdf'), error => error.code === 'unsupported');
       assert.throws(() => active.request('scholarlyFigures'), error => error.code === 'unsupported');
       assert.throws(() => active.request('scholarlyRecord', { format: 'bits' }), error => error.code === 'unsupported');
+      for (const op of ['wordScores', 'wordMap', 'wordDocument', 'wordPrepare', 'wordPreview', 'wordFinish']) {
+        assert.throws(() => active.request(op), error => error.code === 'unsupported');
+      }
       await assert.rejects(active.loadWriters(new Uint8Array([0, 1, 2])), WebAssembly.CompileError);
       await assert.rejects(active.loadWriters(sessionWasm), error => error.code === 'version');
       assert.equal(active.capabilities().writersPending, true);
@@ -436,6 +439,21 @@ if (!isMainThread) {
       assert.match(article.xml, /<article-title>Aurora<\/article-title>/);
       assert.match(book.xml, /<book-title>Winter<\/book-title>/);
       assert.match(book.xml, /Northern lights/);
+      const word = await import('postext/word');
+      assert.match(word.SEMANTIC_ENGINE, /^postext-native-word-semantic\//);
+      const chapters = [{ id: 'editor://desk/../📘', markdown: '# Aurora\n\nNorthern **lights**.' }];
+      for (const design of ['book', 'plain']) {
+        const options = { config: {}, chapters, design, date: '2026-03-08T10:12:34.125Z' };
+        const [file, { map }] = await Promise.all([word.semanticDocx(options), word.semanticExportMap(options)]);
+        assert.equal(map.engine, word.SEMANTIC_ENGINE);
+        assert.equal(map.chapters[0].id, chapters[0].id);
+        assert.equal(map.createdAt, options.date);
+        assert.equal(word.isExportedDocx(file), true);
+        const returned = word.applyDocxEdits(file, { chapters });
+        assert.equal(returned.changed, false);
+        assert.deepEqual(returned.edits, []);
+        assert.equal(returned.chapters[0].markdown, chapters[0].markdown);
+      }
       const formats = active.capabilities().formats;
       assert.deepEqual(other.capabilities().formats, formats);
       assert.equal(detached.capabilities().writersPending, true);

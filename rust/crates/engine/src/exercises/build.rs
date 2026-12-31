@@ -21,7 +21,7 @@ pub(crate) fn resolve<'a>(
 ) -> Result<Exercises> {
     let mut result = Exercises::empty(styles, locale);
     let start = &styles.start;
-    let mut heads = start.headings.map_or([0; 2], |h| [h[0] as usize, h[1] as usize]);
+    let mut heads = start.headings.unwrap_or_default();
     let mut counters = BTreeMap::new();
     for (key, counter) in &start.statements {
         if let Some(name) = key.strip_prefix("exercise:") {
@@ -46,6 +46,7 @@ impl Exercises {
         Settings {
             style,
             cfg: config,
+            digits: styles.numerals,
             locale,
             teacher: self.digital.teacher,
             seed: config["exercises"]["seed"].as_f64().unwrap_or(1.).floor() as i64,
@@ -73,7 +74,7 @@ impl Exercises {
     /// access. A book snapshot also carries counters across chapter boundaries.
     pub fn read(chapter: &ParsedChapter, styles: &Styles, locale: &str, cancel: &CancellationToken) -> Result<Self> {
         let mut result = Self::empty(styles, locale);
-        result.append(chapter, styles, locale, cancel, &mut [0; 2], &mut BTreeMap::new())?;
+        result.append(chapter, styles, locale, cancel, &mut [0; 6], &mut BTreeMap::new())?;
         Ok(result)
     }
     fn append(
@@ -82,7 +83,7 @@ impl Exercises {
         styles: &Styles,
         locale: &str,
         cancel: &CancellationToken,
-        heads: &mut [usize; 2],
+        heads: &mut [u32; 6],
         counters: &mut BTreeMap<String, i64>,
     ) -> Result<()> {
         let config = &*styles.settings;
@@ -128,11 +129,8 @@ impl Exercises {
             if solved || matches!(b.kind, BlockKind::Heading(1)) && pending.iter().any(|p: &Deferred| p.on_heading) {
                 flush(&mut self.values, &mut pending, &mut area);
             }
-            if let BlockKind::Heading(n @ (1 | 2)) = b.kind {
-                heads[usize::from(n) - 1] += 1;
-                if n == 1 {
-                    heads[1] = 0;
-                }
+            if let BlockKind::Heading(n) = b.kind {
+                crate::math::numbering::advance_heading(heads, n, b, &styles.settings);
                 for (key, level) in &resets {
                     if n <= *level {
                         counters.remove(*key);

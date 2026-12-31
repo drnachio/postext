@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
-import { exportDocx, exportProblems, looseMarkup, sectionsOf } from './fixtures/harness.js';
+import { instructions, exportDocx, exportProblems, looseMarkup, sectionsOf } from './fixtures/harness.js';
 import { pageNumberFormat, pageNumberStart } from './directives.js';
 
 const BOOK = [
@@ -31,7 +31,7 @@ describe('semantic docx: directives', () => {
   it('writes the contents as a TOC field listing the book headings', async () => {
     const e = await exportDocx(BOOK, { config: CONFIG });
     expect(e.doc).toContain('<w:tag w:val="ptx:toc"/>');
-    expect(e.doc).toContain(' TOC \\o "1-1" \\h \\z \\u ');
+    expect(instructions(e.doc)).toContain(' TOC \\o "1-1" \\h \\z \\u ');
     expect(e.doc).toMatch(/<w:pStyle w:val="TOC1"\/>.*?Preface/);
     expect(e.part('word/styles.xml')).toContain('<w:name w:val="toc 1"/>');
   });
@@ -41,7 +41,7 @@ describe('semantic docx: directives', () => {
     expect(e.doc).toContain('<w:tag w:val="ptx:index"/>');
     // Letter heads and the book's two columns, which Word keeps when it
     // updates the field.
-    expect(e.doc).toContain(' INDEX \\h "A" \\c "2" </w:instrText>');
+    expect(instructions(e.doc)).toContain(' INDEX \\h "A" \\c "2" ');
     const result = e.doc.slice(e.doc.indexOf(' INDEX '));
     expect(e.doc).toMatch(/<w:pStyle w:val="IndexHeading"\/>.*? INDEX .*?>A<\/w:t>.*?Alpha.*?IndexHeading.*?>B<\/w:t>.*?Beta/);
     expect(e.part('word/styles.xml')).toContain('<w:name w:val="index heading"/>');

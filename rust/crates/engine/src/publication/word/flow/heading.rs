@@ -159,7 +159,7 @@ impl Writer<'_> {
             &face,
         )?;
         let outline = if s.source.outline.listed_heading(id) { level.saturating_sub(1).min(8) } else { 9 };
-        let role = format!("heading:{level}");
+        let role = named.map_or_else(|| format!("heading:{level}"), |name| format!("heading:{level}:{name}"));
         let h = Heading { id, block, range, anchors, outline, role, base, slot: String::new() };
         let plate = badge.map(|(b, _)| self.plate(b)).transpose()?;
         let number = badge.map(|(_, n)| n);

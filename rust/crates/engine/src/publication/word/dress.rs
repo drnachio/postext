@@ -148,6 +148,14 @@ impl Writer<'_> {
     /// Every style that the file defines. The chapters in a chapter style
     /// then name their own.
     pub(super) fn settle(&mut self) -> Result<String> {
+        let styles = self.settle_styles()?;
+        if self.notes_written > 0 && self.controls > 0 {
+            mark_noted_controls(&mut self.body);
+        }
+        Ok(styles)
+    }
+
+    fn settle_styles(&mut self) -> Result<String> {
         self.wear(0);
         let mut sheet = self.style_sheet()?;
         if self.worn.is_empty() {
@@ -177,6 +185,34 @@ impl Writer<'_> {
             }
         }
         Ok(super::styles::own_names(&sheet))
+    }
+}
+
+/// LibreOffice 26.8 rejects a block content control whose first paragraph
+/// contains a note reference unless the control identifies a document part.
+/// Apply this once after all chapter-relative edits (including nested controls).
+fn mark_noted_controls(body: &mut String) {
+    const END: &str = "</w:sdtPr><w:sdtContent>";
+    const PART: &str = r#"<w:docPartObj><w:docPartGallery w:val="Postext"/></w:docPartObj>"#;
+    let mut updated = String::new();
+    let mut base = 0;
+    let mut copied = 0;
+    for paragraph in body.split_inclusive("</w:p>") {
+        if let Some((before, _)) = paragraph.split_once("<w:footnoteReference") {
+            for (at, _) in before.match_indices(END) {
+                if copied == 0 {
+                    updated.reserve(body.len() + PART.len());
+                }
+                updated.push_str(&body[copied..base + at]);
+                updated.push_str(PART);
+                copied = base + at;
+            }
+        }
+        base += paragraph.len();
+    }
+    if copied != 0 {
+        updated.push_str(&body[copied..]);
+        *body = updated;
     }
 }
 

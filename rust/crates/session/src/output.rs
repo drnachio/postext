@@ -2,11 +2,23 @@ mod idml;
 #[cfg(feature = "pdf")]
 mod pdf;
 mod scholarly;
+mod word;
 use crate::commands::{bad, flag, integer, number, text, view};
 use postext_engine::{
     CancellationToken, Error, ExportOptions, Format, Metadata, Publication, Rect, Result, Session, publication::braille,
 };
 use serde_json::Value;
+
+pub(super) struct Delivery {
+    pub bytes: Vec<u8>,
+    pub files: Vec<postext_engine::Companion>,
+    pub diagnostics: Vec<postext_engine::Diagnostic>,
+}
+impl From<Publication> for Delivery {
+    fn from(file: Publication) -> Self {
+        Self { bytes: file.bytes, files: file.files, diagnostics: file.diagnostics }
+    }
+}
 
 pub(crate) fn pending() -> bool {
     #[cfg(all(feature = "deferred-writers", target_arch = "wasm32"))]
@@ -101,8 +113,11 @@ fn braille_options(v: &Value) -> Result<braille::Options> {
 
 // Word review copies contain the author's source by default. A misplaced
 // or misspelled privacy option must never silently select that default.
-fn word_options(req: &Value) -> Result<postext_engine::publication::word::Options> {
+fn word_options(req: &Value, editor: bool) -> Result<postext_engine::publication::word::Options> {
     for k in req.as_object().ok_or_else(|| bad("export"))?.keys() {
+        if editor && k == "suppliedCitations" {
+            continue;
+        }
         if !matches!(
             k.as_str(),
             "op" | "version" | "revision" | "format" | "word" | "metadata" | "embedFonts" | "maxBytes"
@@ -114,7 +129,8 @@ fn word_options(req: &Value) -> Result<postext_engine::publication::word::Option
     if let Some(settings) = req.get("word") {
         for k in settings.as_object().ok_or_else(|| bad("word"))?.keys() {
             match k.as_str() {
-                "includeSource" => options.include_source = flag(settings, k, options.include_source)?,
+                "chapters" | "createdAt" | "fonts" | "files" if editor => (),
+                "includeSource" if !editor => options.include_source = flag(settings, k, options.include_source)?,
                 "exportId" => options.export_id = Some(text(settings, k)?.to_owned()),
                 _ => return Err(bad(k)),
             }
@@ -130,13 +146,25 @@ pub fn export(
     session: &Session,
     req: &Value,
     prepared: &mut Option<Box<postext_engine::publication::scholarly::Prepared>>,
-) -> Result<Publication> {
+    draft: &mut word::Draft,
+    payload: &[u8],
+) -> Result<Delivery> {
+    if req["op"] == "wordFinish" {
+        return draft.take().ok_or_else(|| bad("prepare Word first"))?.write(&CancellationToken::new()).map(Into::into);
+    }
+    if req["op"] == "wordPreview" {
+        return word::supply(draft, req, payload);
+    }
     let name = text(req, "format")?;
     let (_, format) =
         FORMATS.iter().find(|f| f.0 == name).ok_or_else(|| Error::Unsupported(format!("export format {name}")))?;
     let mut options = ExportOptions::default();
+    let editor = matches!(req["op"].as_str(), Some("wordMap" | "wordDocument" | "wordPrepare"));
+    if editor && !matches!(*format, Format::Docx | Format::DocxSemantic) {
+        return Err(bad("editable Word format"));
+    }
     if matches!(format, Format::Docx | Format::DocxSemantic | Format::DocxFacsimile) {
-        options.word = word_options(req)?;
+        options.word = word_options(req, editor)?;
     } else if req.get("word").is_some() {
         return Err(bad("word format"));
     }
@@ -183,11 +211,14 @@ pub fn export(
     }
     options.max_bytes = integer(req, "maxBytes", options.max_bytes)?.min(super::MAX_OUTPUT);
     let token = CancellationToken::new();
+    if editor {
+        return word::deliver(session, *format, options, req, &token, draft);
+    }
     if req.get("scholarly").is_some() || req["op"] == "scholarlyRecord" {
-        return scholarly::export(session, *format, options, req, &token, prepared);
+        return scholarly::export(session, *format, options, req, &token, prepared).map(Into::into);
     }
     if format.supports_manuscript() && session.snapshot().is_none() {
-        return session.manuscript()?.export_with(*format, &options, &token, |_| {});
+        return session.manuscript()?.export_with(*format, &options, &token, |_| {}).map(Into::into);
     }
-    view(session)?.export_with(*format, &options, &token, |_| {})
+    view(session)?.export_with(*format, &options, &token, |_| {}).map(Into::into)
 }

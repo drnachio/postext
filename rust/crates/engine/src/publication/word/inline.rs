@@ -7,6 +7,8 @@ use crate::{
 };
 use std::fmt::Write;
 
+pub(super) const CITATION: &str = r#"<w:rStyle w:val="PostextCitation"/>"#;
+
 pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> {
     for chunk in text.split_inclusive(['\n', '\t', '\u{2028}']) {
         let raw = chunk.trim_end_matches(['\n', '\t', '\u{2028}']);
@@ -252,8 +254,21 @@ impl Writer<'_> {
             let block = s.source.chapters[id.chapter].range(id.index).map(|r| r.start.utf16..=r.end.utf16);
             let cell = matches!(kind, Some(BlockKind::Resource(_))) || !block.is_some_and(|r| r.contains(&base));
             let own = base as i64..=range.end.utf16 as i64;
-            let held = self.index_marks(s, id).into_iter().filter(|(at, _)| !cell || own.contains(at));
-            marks = held.collect::<Vec<_>>().into_iter().peekable();
+            let mut held = self.index_marks(s, id);
+            // Put a named inline destination at the first letter of its
+            // label, even inside a run shared with the preceding prose.
+            if !cell && let Some(list) = self.inline_anchors.remove(&id) {
+                for (at, name) in list {
+                    let mut bookmark = String::new();
+                    self.review.anchor(&name, &mut bookmark)?;
+                    held.push((at, bookmark));
+                }
+                held.sort_by_key(|item| item.0);
+            }
+            if cell {
+                held.retain(|(at, _)| own.contains(at));
+            }
+            marks = held.into_iter().peekable();
         }
         for (i, (span, raw)) in text.runs().enumerate() {
             let begins = text.original(span.range.start).map(|at| (base + at) as i64);
@@ -391,7 +406,7 @@ impl Writer<'_> {
                             )?;
                             f.atom("citation-note", &format!("{name}\u{fffc}"), source, None);
                         } else {
-                            let (runs, made) = self.words(s, text, r#"<w:rStyle w:val="PostextCitation"/>"#, false)?;
+                            let (runs, made) = self.words(s, text, CITATION, false)?;
                             xml.push_str(&runs);
                             f.cover("citation", made, source);
                         }
@@ -447,6 +462,18 @@ impl Writer<'_> {
             let (props, flags) =
                 properties(span, style, self.plain || !body, &local.as_ref().unwrap_or(&self.styles.body).text);
             let props = if ink.is_empty() { props } else { super::objects::arranged(&props, &ink) };
+            // The punctuation at either end of inline code belongs to
+            // the code even in an RTL paragraph. Direction marks are
+            // generated characters and must not consume source offsets.
+            let keep_ltr = matches!(span.role, Inline::Code) && self.styles.body.rtl;
+            let lrm = |xml: &mut String, f: &mut Fragment| -> Result<()> {
+                f.text.push('\u{200e}');
+                f.unit(None);
+                text_run(xml, "\u{200e}", "")
+            };
+            if keep_ltr {
+                lrm(&mut xml, &mut f)?;
+            }
             let start = f.units;
             let mut from = f.text.len();
             if let Some(kind) = atom {
@@ -516,6 +543,9 @@ impl Writer<'_> {
             }
             if matches!(span.role, Inline::Ruby(..)) {
                 xml.push_str("</w:rubyBase></w:ruby></w:r>");
+            }
+            if keep_ltr {
+                lrm(&mut xml, &mut f)?;
             }
             if link.is_some() {
                 xml.push_str("</w:hyperlink>");

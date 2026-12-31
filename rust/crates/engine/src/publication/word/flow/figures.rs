@@ -51,13 +51,13 @@ impl Slot {
         let width = match placement("span").as_str() {
             // A box has the width that its picture takes.
             span if inner.is_some() && span != Some("side") => inner.unwrap_or(column),
-            _ if place.spans_page(columns::crossed(page), true) => page_width,
+            _ if place.plate_area().is_some() || place.spans_page(columns::crossed(page), true) => page_width,
             Some("side") => page.side.map_or(column, |frac| page_width * frac),
             _ => column,
         }
         .max(1.);
         let measure = placement("width");
-        let share = if place.clockwise().is_some() {
+        let share = if place.plate_area().is_some() || place.clockwise().is_some() {
             1.
         } else if matches!(measure["unit"].as_str(), Some("mm" | "cm" | "in" | "pt"))
             && measure["value"].as_f64().is_some_and(|v| v > 0.)
@@ -152,6 +152,10 @@ impl Writer<'_> {
         if italic {
             props.push_str("<w:i/>");
             flags.push('i');
+        } else if !self.plain && settings["descriptionItalic"] == true {
+            // The description supplies the paragraph style. Its italic
+            // must not leak into the label or the SEQ field.
+            props.push_str(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#);
         }
         // A part can have the label in a colour of its own.
         let part = match &self.tone {
@@ -381,8 +385,13 @@ impl Writer<'_> {
         let settings = settings.as_ref();
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
-        let span = res.placement_in(doc).spans_page(columns::crossed(&sheet.page), true);
-        let crossing = self.band(s, id, super::Piece::Flow(span))?;
+        let placement = res.placement_in(doc);
+        let piece = if placement.plate_area().is_some() {
+            super::Piece::Page([true; 2])
+        } else {
+            super::Piece::Flow(placement.spans_page(columns::crossed(&sheet.page), true))
+        };
+        let crossing = self.band(s, id, piece)?;
         if let Some(name) = self.anchors.get(res.id())
             && (!explicit || s.source.outline.targets.get(res.id()).is_some_and(|t| t.block == id))
         {

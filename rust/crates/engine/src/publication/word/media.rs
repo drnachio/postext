@@ -25,6 +25,7 @@ type Drawing = (Arc<[u8]>, (u32, u32));
 #[cfg(feature = "raster")]
 struct Draft {
     part: usize,
+    source: Arc<[u8]>,
     tree: Box<resvg::usvg::Tree>,
     pixels: (u32, u32),
 }
@@ -47,6 +48,9 @@ pub(super) struct Part {
     pub ext: &'static str,
     pub mime: &'static str,
     pub data: Arc<[u8]>,
+    /// Part number for the bytes. A late preview may equal an image
+    /// already written into the story under a different relationship.
+    pub target: usize,
 }
 
 impl Catalog {
@@ -65,8 +69,8 @@ impl Catalog {
         let bytes =
             self.bytes.checked_add(key.1.len()).filter(|n| *n <= limit).ok_or(Error::Limit("Word picture parts"))?;
         self.bytes = bytes;
-        self.parts.push(Part { ext, mime, data: key.1.clone() });
-        let n = self.parts.len();
+        let n = self.parts.len() + 1;
+        self.parts.push(Part { ext, mime, data: key.1.clone(), target: n });
         self.by_content.insert(key, n);
         Ok(n)
     }
@@ -80,7 +84,7 @@ impl Catalog {
         (tree, pixels): (Box<resvg::usvg::Tree>, (u32, u32)),
         faces: Option<(&FontLibrary, &str)>,
     ) -> usize {
-        let known = self.drawn.entry((svg, pixels)).or_default();
+        let known = self.drawn.entry((svg.clone(), pixels)).or_default();
         let same = |d: &&Drawn| match (&d.faces, faces) {
             (Some((a, body)), Some((b, name))) => a.same_faces(b) && body == name,
             (None, None) => true,
@@ -89,11 +93,49 @@ impl Catalog {
         if let Some(d) = known.iter().find(same) {
             return d.part;
         }
-        self.parts.push(Part { ext: "png", mime: "image/png", data: Arc::default() });
-        let part = self.parts.len();
+        let part = self.parts.len() + 1;
+        self.parts.push(Part { ext: "png", mime: "image/png", data: Arc::default(), target: part });
         known.push(Drawn { faces: faces.map(|(f, body)| (f.clone(), body.to_owned())), part });
-        self.drafts.push(Draft { part, tree, pixels });
+        self.drafts.push(Draft { part, tree, pixels, source: svg });
         part
+    }
+
+    #[cfg(feature = "raster")]
+    pub(super) fn previews(&self) -> impl Iterator<Item = (&[u8], u32, u32)> {
+        self.drafts.iter().map(|d| (&*d.source, d.pixels.0, d.pixels.1))
+    }
+
+    #[cfg(feature = "raster")]
+    pub(super) fn supply(&mut self, index: usize, png: &[u8], limit: usize, max_pixels: u64) -> Result<()> {
+        let draft = self.drafts.get(index).ok_or_else(|| Error::Configuration("unknown Word preview".into()))?;
+        let part = &mut self.parts[draft.part - 1];
+        if !part.data.is_empty() || !png.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return Err(Error::Configuration("expected one PNG per Word preview".into()));
+        }
+        if png.len() > limit {
+            return Err(Error::Limit("Word picture parts"));
+        }
+        crate::publication::raster::codec::decode(png, max_pixels)?;
+        self.rendered(draft.part, png.into(), limit)
+    }
+
+    #[cfg(feature = "raster")]
+    fn rendered(&mut self, n: usize, data: Arc<[u8]>, limit: usize) -> Result<()> {
+        let key = ("image/png", data);
+        let part = &mut self.parts[n - 1];
+        if let Some(((.., bytes), &target)) = self.by_content.get_key_value(&key) {
+            part.target = target;
+            part.data = bytes.clone();
+        } else {
+            self.bytes = self
+                .bytes
+                .checked_add(key.1.len())
+                .filter(|v| *v <= limit)
+                .ok_or(Error::Limit("Word picture parts"))?;
+            part.data = key.1.clone();
+            self.by_content.insert(key, n);
+        }
+        Ok(())
     }
 
     /// Draw and compress what waits, a few large pictures at a time.
@@ -103,7 +145,8 @@ impl Catalog {
         /// Pixels in memory at the same time, unless one picture has more.
         const TOGETHER: u64 = 64 << 20;
         self.drawn.clear();
-        let drafts = std::mem::take(&mut self.drafts);
+        let mut drafts = std::mem::take(&mut self.drafts);
+        drafts.retain(|d| self.parts[d.part - 1].data.is_empty());
         let mut rest = &drafts[..];
         while !rest.is_empty() {
             cancel.check()?;
@@ -126,13 +169,7 @@ impl Catalog {
                 },
             );
             for (d, png) in now.iter().zip(made) {
-                let png = png?;
-                self.bytes = self
-                    .bytes
-                    .checked_add(png.len())
-                    .filter(|n| *n <= limit)
-                    .ok_or(Error::Limit("Word picture parts"))?;
-                self.parts[d.part - 1].data = png.into();
+                self.rendered(d.part, png?.into(), limit)?;
             }
         }
         Ok(())
@@ -207,6 +244,14 @@ impl Writer<'_> {
         page: Option<usize>,
     ) -> Result<Option<Picture>> {
         let label = image.file.as_deref().unwrap_or(&image.id);
+        let mut hosted;
+        let image = if let Some(path) = self.editor.and_then(|editor| editor.files.get(label)) {
+            hosted = image.clone();
+            hosted.file = Some(path.clone());
+            &hosted
+        } else {
+            image
+        };
         let mut warn = |fixed_code, flow_code, reason: &str| {
             let code = if self.fixed { fixed_code } else { flow_code };
             let mut warning = Diagnostic::warning(code, format!("Picture {label}: {reason}"));
@@ -267,7 +312,18 @@ impl Writer<'_> {
                     .map(|v| (v.fonts(), &*v.styles().body.text.family))
                     .or_else(|| Some((self.faces.as_ref()?, &*self.styles.body.text.family)));
                 #[cfg(feature = "raster")]
-                let png = match fallback(doc, image, &source.bytes, view, faces, dpi, self.options.max_pixels) {
+                let vector;
+                #[cfg(feature = "raster")]
+                let preview = if self.editor.is_some() && image.video.is_some() && image.file.is_none() {
+                    // Without a poster the whole picture is a drawing.
+                    // Give hosts the same optional preview as any SVG.
+                    vector = Image { video: None, ..image.clone() };
+                    &vector
+                } else {
+                    image
+                };
+                #[cfg(feature = "raster")]
+                let png = match fallback(doc, preview, &source.bytes, view, faces, dpi, self.options.max_pixels) {
                     Ok(png) => Some(png),
                     Err(e @ Error::Limit(_)) => return Err(e),
                     Err(e) => {

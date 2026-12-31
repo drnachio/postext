@@ -7,7 +7,10 @@ use std::sync::Arc;
 
 /// What the composed document waits for.
 pub(crate) fn requests(view: &Snapshot) -> Value {
-    let list = view.score_requests();
+    describe(&view.score_requests())
+}
+
+pub(crate) fn describe(list: &[postext_engine::ScoreRequest]) -> Value {
     Value::Array(
         list.iter()
             .map(|r| {

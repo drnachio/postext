@@ -359,6 +359,16 @@ impl Log {
     }
 }
 
+pub(super) struct MapData {
+    pub map: Value,
+    pub first: Vec<usize>,
+    id: String,
+    variant: &'static str,
+    engine: String,
+    props: Vec<(&'static str, String)>,
+    batches: Vec<String>,
+}
+
 pub(super) struct MapPart {
     pub xml: String,
     pub guid: String,
@@ -368,9 +378,12 @@ pub(super) struct MapPart {
 
 /// The digest of the settings of a book, as every writer of these files
 /// gives it, and of where the book goes on from.
-pub(super) fn settings(doc: &crate::Document) -> String {
+pub(super) fn settings(doc: &crate::Document, authored: bool) -> String {
     let mut text = String::new();
-    stable(&mut text, doc.config(), false);
+    // Browser editors compare the caller's settings before the project
+    // loader expands defaults, including the default locale.
+    let config = if authored { &doc.manifest()["config"] } else { doc.config() };
+    stable(&mut text, config, false);
     text.push('\u{1}');
     stable(&mut text, &doc.manifest()["start"], false);
     hash(&text)
@@ -409,7 +422,7 @@ fn stable(s: &mut String, v: &Value, resource: bool) {
 }
 
 impl Writer<'_> {
-    pub(super) fn map_part(&mut self, sources: &[&Chapter], job: &Job<'_>) -> Result<Option<MapPart>> {
+    pub(super) fn map_data(&mut self, sources: &[&Chapter], job: &Job<'_>) -> Result<Option<MapData>> {
         if !self.review.enabled {
             return Ok(None);
         }
@@ -418,13 +431,18 @@ impl Writer<'_> {
         let mut snapshot = vec![];
         let mut batches = vec![];
         let mut batch = String::new();
-        let date = &self.meta.modified;
+        // OPC stores whole UTC seconds. Review keys also account for the
+        // fractional part passed by the application.
+        let date = self.editor.and_then(|editor| editor.created_at.as_ref()).unwrap_or(&self.meta.modified);
+        let sources = self.editor.map_or(sources, |e| &sources[..e.chapters.len()]);
         let mut key = fold(fold(OFFSET, date), "\0");
         let mut all = OFFSET;
         let mut hashes = vec![];
         for (i, c) in sources.iter().enumerate() {
             job.cancel.check()?;
-            let id = c.file.as_ref();
+            let origin = self.editor.map(|e| &e.chapters[i]);
+            let (id, title) = origin
+                .map_or_else(|| (c.file.as_ref(), Some(c.title.as_ref())), |o| (o.id.as_str(), o.title.as_deref()));
             let text = c.source.text();
             let h = hash(&text);
             if self.fixed {
@@ -447,7 +465,12 @@ impl Writer<'_> {
                 }
                 batch.push_str(&item);
             }
-            chapters.push(json!({"id":id,"title":c.title.as_ref(),"hash":h}));
+            let mut chapter = json!({"id":id});
+            if let Some(title) = title {
+                chapter["title"] = json!(title);
+            }
+            chapter["hash"] = json!(h);
+            chapters.push(chapter);
             snapshot.push(json!({"id":id,"markdown":text}));
         }
         if !batch.is_empty() {
@@ -509,6 +532,13 @@ impl Writer<'_> {
             map["snapshot"]["resources"] = Value::Object(log.resources);
         }
         job.cancel.check()?;
+        Ok(Some(MapData { map, first: log.first, id, variant, engine, props, batches }))
+    }
+
+    pub(super) fn map_part(&mut self, sources: &[&Chapter], job: &Job<'_>) -> Result<Option<MapPart>> {
+        let Some(MapData { map, id, variant, engine, props, batches, .. }) = self.map_data(sources, job)? else {
+            return Ok(None);
+        };
         let data = serde_json::to_vec(&map).map_err(|e| Error::Export(e.to_string()))?;
         drop(map);
         let compressed = postext_compress::deflate_raw(&data, 6);

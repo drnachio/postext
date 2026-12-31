@@ -118,7 +118,7 @@ impl<'a> ScoreStyle<'a> {
             })
     }
 
-    fn request(&self, score: &Value, width: f64) -> Option<ScoreRequest> {
+    pub(crate) fn request(&self, score: &Value, width: f64) -> Option<ScoreRequest> {
         let text = |key: &str, default: &str| Arc::from(self.get(key).as_str().unwrap_or(default));
         Some(ScoreRequest {
             format: score["format"].as_str()?.into(),

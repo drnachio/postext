@@ -6,16 +6,26 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [{
-    name: 'packaged-jats', enforce: 'pre',
+    name: 'packaged-publishing', enforce: 'pre',
     resolveId(source, importer) {
-      if (importer?.replaceAll('\\', '/').includes('/src/jats/__tests__/') &&
+      const from = importer?.replaceAll('\\', '/');
+      // These cases use a stub in which a letter is exactly seven pixels
+      // wide to prepare a particular VDT for the formatted writer.
+      if (from?.endsWith('/word/formatted/formatted.test-helper.ts') && source === '../../pipeline/index.js')
+        return fileURLToPath(new URL('./src/pipeline/index.ts', import.meta.url));
+      if (from?.includes('/src/word/') && (/^(?:\.\.\/)+semantic\/index\.js$/.test(source)
+          || (from.endsWith('/word/semantic/fixtures/harness.ts') && source === '../index.js')))
+        return fileURLToPath(new URL('./dist/word/index.js', import.meta.url));
+      if (/^\.\.\/\.\.\/pipeline\/(?:build|index)\.js$/.test(source))
+        return fileURLToPath(new URL('./src/pipeline/build.native.ts', import.meta.url));
+      if (from?.includes('/src/jats/__tests__/') &&
           ['../document.js', '../bits/document.js', '../index.js'].includes(source))
         return fileURLToPath(new URL('./dist/jats/index.js', import.meta.url));
     },
   }],
   resolve: {
     alias: [{
-      find: /^\.\.\/\.\.\/citations\/registry\.js$/,
+      find: /^(?:\.\.\/){2,3}citations\/registry\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
     }, {
       find: /^(?:\.\.\/)+braille\/index\.js$/,
@@ -23,11 +33,6 @@ export default defineConfig({
     }, {
       find: /^(?:\.\.\/)+hyphenation\/hyphenate\.js$/,
       replacement: fileURLToPath(new URL('./src/hyphenation/hyphenate.native.ts', import.meta.url)),
-    }, {
-      // These tests call the private rule getters and the public build
-      // together. Load both adapters in the same JS module graph.
-      find: /^\.\.\/\.\.\/pipeline\/(?:build|index)\.js$/,
-      replacement: fileURLToPath(new URL('./src/pipeline/build.native.ts', import.meta.url)),
     }, {
       find: /^(?:(?:\.\.\/){3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)|(?:\.\.\/){2}bundle\/index)\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
@@ -42,6 +47,7 @@ export default defineConfig({
       'src/__tests__/hyphenation/*.test.ts',
       'src/__tests__/braille/*.test.ts',
       'src/jats/__tests__/*.test.ts',
+      'src/word/{integration,roundtrip,anchors,semantic}/**/*.test.ts',
     ],
     setupFiles: ['scripts/packaged-cells.mjs'],
     testTimeout: 30_000,

@@ -125,6 +125,10 @@ impl Package {
 }
 impl Writer<'_> {
     pub(super) fn pack(&mut self, chapters: &[&crate::Chapter], job: &Job<'_>) -> Result<Vec<u8>> {
+        self.prepare_package(chapters, job)?.finish(job)
+    }
+
+    pub(super) fn prepare_package(&mut self, chapters: &[&crate::Chapter], job: &Job<'_>) -> Result<PreparedDocument> {
         job.cancel.check()?;
         let mut pkg = Package::new(self.options.max_bytes)?;
         pkg.properties(&self.meta)?;
@@ -212,45 +216,140 @@ impl Writer<'_> {
                 pkg.archive.add("word/_rels/footnotes.xml.rels", rels.finish(), 6)?;
             }
         }
-        for (n, header) in self.headers.iter().enumerate() {
-            let i = n + 1;
-            pkg.part(&format!("Hdr{i}"), "header", &format!("header{i}.xml"), "hdr", header)?;
-        }
         if self.plain {
             pkg.part("Ftr1", "footer", "footer1.xml", "ftr", super::styles::PAGE_FIELD)?;
         }
-        for (n, footer) in self.footers.iter().enumerate() {
-            let i = n + 1;
-            pkg.part(&format!("Ftr{i}"), "footer", &format!("footer{i}.xml"), "ftr", footer)?;
-            // The foot of a coloured page has a picture of its colour.
-            let mut rels = Relationships::default();
-            let mut known = std::collections::BTreeSet::new();
-            for id in footer.split("rIdImg").skip(1) {
-                let id: String = id.chars().take_while(char::is_ascii_digit).collect();
-                let part = id.parse::<usize>().ok().and_then(|n| self.media.parts.get(n.checked_sub(1)?));
-                if let Some(part) = part.filter(|_| known.insert(id.clone())) {
-                    rels.add(&format!("Img{id}"), "image", &format!("media/image{id}.{}", part.ext))?;
+        // Every drawing resolves relationship ids relative to its own
+        // part, including rules on a margin note drawn in a header.
+        let mut running_images = vec![];
+        for (prefix, kind, tag, stories) in
+            [("Hdr", "header", "hdr", &self.headers), ("Ftr", "footer", "ftr", &self.footers)]
+        {
+            for (n, story) in stories.iter().enumerate() {
+                let i = n + 1;
+                let file = format!("{kind}{i}.xml");
+                pkg.part(&format!("{prefix}{i}"), kind, &file, tag, story)?;
+                let mut known = std::collections::BTreeSet::new();
+                for embedded in story.split("r:embed=\"rIdImg").skip(1) {
+                    let Some((id, _)) = embedded.split_once('"') else { continue };
+                    let n = id
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|n| (1..=self.media.parts.len()).contains(n))
+                        .ok_or_else(|| crate::Error::Export("missing Word running image".into()))?;
+                    known.insert(n);
+                }
+                if !known.is_empty() {
+                    running_images.push((file, known));
                 }
             }
-            if !known.is_empty() {
-                pkg.archive.add(&format!("word/_rels/footer{i}.xml.rels"), rels.finish(), 6)?;
-            }
         }
+        let format = if self.fixed {
+            super::Format::DocxFacsimile
+        } else if self.plain {
+            super::Format::DocxSemantic
+        } else {
+            super::Format::Docx
+        };
+        Ok(PreparedDocument {
+            pkg,
+            format,
+            media: std::mem::take(&mut self.media),
+            running_images,
+            links: std::mem::take(&mut self.links),
+            review: self.map_part(chapters, job)?,
+            diagnostics: vec![],
+            max_bytes: self.options.max_bytes,
+            #[cfg(feature = "raster")]
+            max_pixels: self.options.max_pixels,
+        })
+    }
+}
+
+/// A Word document awaiting optional host-rendered previews. Its text,
+/// fonts and review map are already written. No chapter will be parsed again.
+pub struct PreparedDocument {
+    pkg: Package,
+    format: super::Format,
+    media: super::media::Catalog,
+    running_images: Vec<(String, std::collections::BTreeSet<usize>)>,
+    links: Vec<String>,
+    review: Option<map::MapPart>,
+    pub(super) diagnostics: Vec<crate::Diagnostic>,
+    max_bytes: usize,
+    #[cfg(feature = "raster")]
+    max_pixels: u64,
+}
+impl PreparedDocument {
+    /// Distinct vector drawings and requested raster dimensions in pixels,
+    /// ordered by first use. Supply previews by zero-based position.
+    #[cfg(feature = "raster")]
+    pub fn previews(&self) -> impl Iterator<Item = (&[u8], u32, u32)> {
+        self.media.previews()
+    }
+
+    /// Supply one PNG computed by the application. Unsupplied images use
+    /// the built-in renderer. A failed submission leaves the slot open.
+    #[cfg(feature = "raster")]
+    pub fn supply(&mut self, index: usize, png: &[u8]) -> Result<()> {
+        self.media.supply(index, png, self.max_bytes, self.max_pixels)
+    }
+
+    /// Render any missing previews and finish the DOCX package.
+    pub fn write(mut self, cancel: &crate::CancellationToken) -> Result<super::Publication> {
+        let job = Job { cancel, report: &mut |_| {}, pass: 1 };
+        let format = self.format;
+        let diagnostics = std::mem::take(&mut self.diagnostics);
+        let max_bytes = self.max_bytes;
+        let result = super::Publication {
+            format,
+            bytes: self.finish(&job)?,
+            files: vec![],
+            diagnostics,
+            weight: None,
+            names: Default::default(),
+        };
+        result.check_size(max_bytes)?;
+        Ok(result)
+    }
+
+    fn finish(self, job: &Job<'_>) -> Result<Vec<u8>> {
+        let mut pkg = self.pkg;
+        let media = self.media;
         #[cfg(feature = "raster")]
-        self.media.settle(self.options.max_pixels, self.options.max_bytes, job.cancel)?;
+        let media = {
+            let mut media = media;
+            media.settle(self.max_pixels, self.max_bytes, job.cancel)?;
+            media
+        };
+        // Preview bytes can share a part with another image. Resolve
+        // both body and running relationships after that choice.
+        let target = |n: usize| {
+            let part = &media.parts[n - 1];
+            format!("media/image{}.{}", part.target, part.ext)
+        };
+        for (file, images) in self.running_images {
+            let mut rels = Relationships::default();
+            for id in images {
+                rels.add(&format!("Img{id}"), "image", &target(id))?;
+            }
+            pkg.archive.add(&format!("word/_rels/{file}.rels"), rels.finish(), 6)?;
+        }
         let mut types = std::collections::BTreeSet::new();
-        for (i, part) in self.media.parts.iter().enumerate() {
+        for (i, part) in media.parts.iter().enumerate() {
             job.cancel.check()?;
             let n = i + 1;
-            let file = format!("media/image{n}.{}", part.ext);
+            let file = target(n);
             if types.insert(part.ext) {
                 write!(pkg.types, r#"<Default Extension="{}" ContentType="{}"/>"#, part.ext, part.mime)?;
             }
             pkg.main.add(&format!("Img{n}"), "image", &file)?;
-            pkg.archive.add(&format!("word/{file}"), &part.data, 0)?;
+            if part.target == n {
+                pkg.archive.add(&format!("word/{file}"), &part.data, 0)?;
+            }
         }
         pkg.main.links(&self.links)?;
-        if let Some(part) = self.map_part(chapters, job)? {
+        if let Some(part) = self.review {
             pkg.review(part)?;
         }
         pkg.finish(job)

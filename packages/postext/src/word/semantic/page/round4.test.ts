@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems, sectionsOf, type Exported } from '../fixtures/harness.js';
+import { nativeWord, tocEntry, exportDocx, exportProblems, sectionsOf, type Exported } from '../fixtures/harness.js';
 
 const cfg = (c: Record<string, unknown>): PostextConfig => c as unknown as PostextConfig;
 const mm = (value: number) => ({ value, unit: 'mm' });
@@ -87,7 +87,7 @@ describe('semantic docx: pages, fourth review (#1444)', () => {
     const config = cfg({ layout: { layoutType: 'double' }, headingStyles: [{ id: 'contents', name: 'Contents', layout: { layoutType: 'single' } }] });
     const e = await exportDocx(md, { config });
     expect(exportProblems(e, md)).toEqual([]);
-    const tab = /<w:tab w:val="right" w:leader="dot" w:pos="(\d+)"\/>/.exec(e.doc)?.[1];
+    const tab = /<w:tab w:val="right" w:leader="dot" w:pos="(\d+)"\/>/.exec(tocEntry(e))?.[1];
     const width = /<w:pgSz w:w="(\d+)"/.exec(e.doc)![1];
     const m = /<w:pgMar w:top="\d+" w:right="(\d+)" w:bottom="\d+" w:left="(\d+)"/.exec(e.doc)!;
     expect(Math.abs(Number(tab) - (Number(width) - Number(m[1]) - Number(m[2])))).toBeLessThanOrEqual(2);
@@ -200,10 +200,20 @@ describe('semantic docx: pages, fourth review (#1444)', () => {
     const e = await exportDocx(md, { config });
     expect(exportProblems(e, md)).toEqual([]);
     const second = sectionsOf(e.doc, true).find((s) => e.doc.indexOf(s) > e.doc.indexOf('>Gazpacho<'))!;
-    // Its opener prints what any page of its side prints: no first-page
-    // footer, so Word picks the odd or even one by folio.
-    expect(second).not.toContain('<w:titlePg/>');
-    expect(second).not.toContain('w:type="first"');
+    if (nativeWord(e)) {
+      // This engine starts the section explicitly on an odd page.
+      // Its first footer must therefore be exactly the recto footer.
+      expect(second).toContain('<w:type w:val="oddPage"/>');
+      expect(second).toContain('<w:titlePg/>');
+      const first = partOf(e, second, 'footer', 'first');
+      expect(first).toBe(partOf(e, second, 'footer', 'default'));
+      expect(textOf(first)).toContain('Gazpacho');
+    } else {
+      // Its opener prints what any page of its side prints: no first-page
+      // footer, so Word picks the odd or even one by folio.
+      expect(second).not.toContain('<w:titlePg/>');
+      expect(second).not.toContain('w:type="first"');
+    }
     expect(textOf(partOf(e, second, 'footer', 'even'))).toContain('Verso');
     unchanged(e, md);
   });
@@ -222,7 +232,9 @@ describe('semantic docx: pages, fourth review (#1444)', () => {
     const colophon = sects.find((s) => e.doc.indexOf(s) > e.doc.indexOf('>Published by someone.<'))!;
     // Left 12 cm, one column; the top margin gives the text twice its 4 cm.
     expect(colophon).toContain('w:left="6803"');
-    expect(colophon).toContain('w:top="11338"');
+    // Two rounded twip offsets vs rounding their physical sum.
+    const top = Number(/w:top="(\d+)"/.exec(colophon)![1]);
+    expect(Math.abs(top - (200 * 1440) / 25.4)).toBeLessThan(1);
     expect(colophon).toContain('<w:cols w:space="720"/><w:vAlign w:val="bottom"/>');
     // The cover's own page and the chapter after it keep the book's.
     expect(sects[0]).toContain('w:left="1134"');

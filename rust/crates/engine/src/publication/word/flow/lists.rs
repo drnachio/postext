@@ -101,6 +101,50 @@ impl Writer<'_> {
         twips(columns::measure(page), page.dpi)
     }
 
+    /// Authored tabs take their positions from this column, including
+    /// inside a callout, a list or a narrower section of the book.
+    pub(super) fn body_tabs(&self, out: &mut String, s: &Story<'_>, block: &Block) -> Result<()> {
+        use crate::{TabAlign, TabPosition};
+        if !block.text.value.contains('\t') {
+            return Ok(());
+        }
+        let styles = self.tone();
+        let base = s
+            .named()
+            .map(|n| &n.paragraph)
+            .or_else(|| s.boxes.last().map(|o| &o.design.paragraph))
+            .unwrap_or(&styles.body);
+        let style = styles.of_in(block, base);
+        let Some(tabs) = &style.tabs else { return Ok(()) };
+        let width = self.measure(s);
+        let mut open = false;
+        for stop in tabs.stops.iter() {
+            let at = match stop.position {
+                TabPosition::End => width,
+                TabPosition::Length(len) => twips(len.pixels(style.text.size), style.dpi),
+                TabPosition::Percent(percent) => (width as f64 * percent / 100.).round() as i64,
+            }
+            .min(width);
+            if at <= 0 {
+                continue;
+            }
+            if !open {
+                out.push_str("<w:tabs>");
+                open = true;
+            }
+            let align = match stop.align {
+                TabAlign::Start => "left",
+                TabAlign::Center => "center",
+                TabAlign::End | TabAlign::Decimal => "right",
+            };
+            write!(out, r#"<w:tab w:val="{align}" w:pos="{at}"/>"#)?;
+        }
+        if open {
+            out.push_str("</w:tabs>");
+        }
+        Ok(())
+    }
+
     /// The type of a paragraph of a list. The style of that name is made of
     /// the first one, and the others say what they have of their own.
     pub(super) fn listed(&mut self, id: &str, name: &str, p: String, r: String) -> Result<(String, String)> {
@@ -180,7 +224,10 @@ impl Writer<'_> {
             part.encode_utf16().for_each(|_| log.unit(None));
             let href = span.hyperlink().filter(|href| links && !href.starts_with('#'));
             let link = href.and_then(|href| self.link(href, false, false));
-            let (props, flags) = properties(span, style, self.plain, &own.text);
+            // Emphasis in a bibliography title comes from the citation
+            // processor. Keep italics without borrowing the book's accent color.
+            let neutral = self.plain || base == super::super::inline::CITATION;
+            let (props, flags) = properties(span, style, neutral, &own.text);
             log.format(from, &flags, None);
             if let Inline::Math(tex) = &span.role
                 && let Ok(eq) = super::super::math::inline(
@@ -240,6 +287,20 @@ impl Writer<'_> {
         let empty = if listing.types.is_empty() { "TOC1" } else { "TableofFigures" };
         let mut lines = vec![];
         let mut counted = true;
+        // A TOC style also formats new entries when Word regenerates
+        // the field. Prefer the regular level to an unnumbered preface.
+        // On mixed levels only the numbered rows have a hanging indent.
+        let mut levels = BTreeMap::new();
+        if !self.plain && listing.types.is_empty() {
+            for row in &listing.rows {
+                let (regular, intro) = levels.entry(row.entry.level).or_insert((None, false));
+                if row.entry.numbered && !row.entry.number.is_empty() {
+                    regular.get_or_insert(row);
+                } else {
+                    *intro = true;
+                }
+            }
+        }
         for row in &listing.rows {
             s.cancel.check()?;
             let t = |px| twips(px, row.style.dpi);
@@ -276,10 +337,20 @@ impl Writer<'_> {
             if second.is_some() {
                 set.after = 0.;
             }
-            let face = self.face(&row.style)?;
+            let mut face = self.face(&row.style)?;
             // The style has the space of an entry without a second line.
-            let props = format!("{tabs}{}", self.setting(&row.style, (first, left)));
-            self.listed(&style, &name, props, face.clone())?;
+            if let Some((Some(regular), true)) = levels.get(&entry.level) {
+                let at = twips(regular.indent, regular.style.dpi);
+                let base = self.face(&regular.style)?;
+                let props = format!("<w:tabs>{edge}</w:tabs>{}", self.setting(&regular.style, (at, at)));
+                if face != base {
+                    face = self.formatted_face(&row.style.text, row.style.uppercase, row.style.small_caps)?;
+                }
+                self.listed(&style, &name, props, base)?;
+            } else {
+                let props = format!("{tabs}{}", self.setting(&row.style, (first, left)));
+                self.listed(&style, &name, props, face.clone())?;
+            }
             let props = format!("{tabs}{}", self.setting(&set, (first, left)));
             let (props, face) = self.listed(&style, &name, props, face)?;
             let mut runs = String::new();
@@ -550,7 +621,7 @@ impl Writer<'_> {
     ) -> Result<usize> {
         self.notes_written += 1;
         let number = self.notes_written;
-        let (runs, made) = self.words(s, text, r#"<w:rStyle w:val="PostextCitation"/>"#, false)?;
+        let (runs, made) = self.words(s, text, super::super::inline::CITATION, false)?;
         // The note stands for the citation, so what is written in it can go
         // back there.
         let mut log = Fragment::default();

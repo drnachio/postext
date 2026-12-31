@@ -34,7 +34,7 @@ impl Writer<'_> {
                     Diagnostic::warning("docxTexSource", format!("preserved display TeX as editable source: {error}"))
                         .at(range),
                 );
-                return self.raw_equation(s, range, &names);
+                return self.raw_source(s, range, &names, "math");
             }
         };
         let mut f = Fragment::default();
@@ -90,7 +90,14 @@ impl Writer<'_> {
         Ok(xml)
     }
 
-    fn raw_equation(&mut self, s: &mut Story<'_>, mut r: SourceRange, names: &[String]) -> Result<()> {
+    /// An editable copy of an otherwise unrepresented source range.
+    pub(super) fn raw_source(
+        &mut self,
+        s: &mut Story<'_>,
+        mut r: SourceRange,
+        names: &[String],
+        kind: &'static str,
+    ) -> Result<()> {
         let raw = s.source.document.chapter(r.chapter).unwrap().source.slice(r.bytes())?;
         let text = raw.trim_end_matches(['\n', '\r']);
         if text.is_empty() {
@@ -111,7 +118,7 @@ impl Writer<'_> {
         self.controls += 1;
         write!(
             self.body,
-            r#"<w:sdt><w:sdtPr><w:alias w:val="Postext source: math"/><w:tag w:val="ptx:raw:math"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent><w:p><w:pPr><w:pStyle w:val="PostextSource"/></w:pPr>"#,
+            r#"<w:sdt><w:sdtPr><w:alias w:val="Postext source: {kind}"/><w:tag w:val="ptx:raw:{kind}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent><w:p><w:pPr><w:pStyle w:val="PostextSource"/></w:pPr>"#,
             self.controls
         )?;
         for name in names {
@@ -119,7 +126,7 @@ impl Writer<'_> {
         }
         let mut runs = String::new();
         text_run(&mut runs, &f.text, "")?;
-        self.review.wrap(&mut self.body, &runs, f, s.origin(r, "raw:math", false))?;
+        self.review.wrap(&mut self.body, &runs, f, s.origin(r, &format!("raw:{kind}"), false))?;
         self.body.push_str("</w:p></w:sdtContent></w:sdt>");
         Ok(())
     }

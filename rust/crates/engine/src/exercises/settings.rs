@@ -197,6 +197,7 @@ impl DigitalSettings {
 pub(super) struct Settings<'a> {
     pub style: &'a Value,
     pub cfg: &'a Value,
+    pub digits: crate::DigitSystem,
     pub locale: &'a str,
     pub teacher: bool,
     pub seed: i64,
@@ -223,11 +224,15 @@ impl Settings<'_> {
     }
     pub fn local(&self, text: &str) -> String {
         let digits = self.cfg["digitSystem"].as_str().or_else(|| self.cfg["layout"]["digitSystem"].as_str());
-        let offset = match digits.unwrap_or(self.lang()) {
-            "ar" | "arab" | "arabic-indic" => 0x660,
-            "fa" | "arabext" | "persian" => 0x6f0,
-            _ => return text.to_owned(),
+        let offset = match digits {
+            Some("ar" | "arab" | "arabic-indic") => 0x660,
+            Some("fa" | "arabext" | "persian") => 0x6f0,
+            Some(_) => return text.to_owned(),
+            None => self.digits.zero() as u32,
         };
+        if offset == '0' as u32 {
+            return text.to_owned();
+        }
         text.chars()
             .map(|c| if c.is_ascii_digit() { char::from_u32(offset + c as u32 - '0' as u32).unwrap() } else { c })
             .collect()

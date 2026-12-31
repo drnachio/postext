@@ -272,6 +272,7 @@ impl Design<'_> {
             mm,
         };
         let mut pictures = BTreeSet::new();
+        let mut placements = std::collections::HashSet::new();
         let alone = !graph.steps.iter().any(|&i| {
             let item = &defs[i];
             item["kind"] == "text" || item["kind"] == "image" && item["decorative"] != true
@@ -358,8 +359,11 @@ impl Design<'_> {
                     if pic.file.is_none() && pic.svg.is_none() || pic.bounds.width <= 0. || pic.bounds.height <= 0. {
                         continue;
                     }
-                    let aspect = pic.bounds.height / pic.bounds.width;
-                    let width = p.width.or_else(|| p.height.map(|h| h / aspect)).unwrap_or(pic.bounds.width);
+                    // The design is measured in flow coordinates. Its
+                    // bitmap stays upright when a vertical page is turned.
+                    let inline = page.writing.measure(pic.bounds);
+                    let aspect = page.writing.depth(pic.bounds) / inline;
+                    let width = p.width.or_else(|| p.height.map(|h| h / aspect)).unwrap_or(inline);
                     let height = p.height.unwrap_or(width * aspect);
                     if width <= 0. || height <= 0. || !width.is_finite() || !height.is_finite() {
                         continue;
@@ -370,11 +374,18 @@ impl Design<'_> {
                         || (!alone
                             && e["decorative"] == true
                             && (e["placement"]["anchor"]["to"] == "bleed" || width.max(height) >= dpi * 150. / 25.4))
+                        // Pictures in the same design slot are layers of
+                        // one illustration, not successive paragraphs.
+                        || (e["placement"].is_object() && !placements.insert(&e["placement"]))
                         || !pictures.insert(key)
                     {
                         continue;
                     }
-                    pic.bounds = p.rect(width, width * aspect);
+                    pic.bounds = if page.writing.vertical() {
+                        p.rect(width * aspect, width)
+                    } else {
+                        p.rect(width, width * aspect)
+                    };
                     pic.crop = None;
                     Content::Image(Box::new(pic))
                 }

@@ -2,7 +2,7 @@
 
 [Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
-State of `develop` on 30 December 2026. **The 2.x distribution is under
+State of `develop` on 31 December 2026. **The 2.x distribution is under
 test.** The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
 records what each engine writes and who checked it. Rust runs as a
 [library](../crates/engine/README.md), through the [SDK](../../packages/postext-rust/README.md),
@@ -40,6 +40,12 @@ hashes, API and worker. Run the downstream suites with the same build before
 considering a release. On 30 December those suites caught regressions in
 editing, page selection and export that did not prevent previews from
 opening. A successful package check alone cannot clear the release.
+
+The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
+use the Rust manuscript in both book and plain mode. The facsimile writer
+for supplied pages, review importer and host font planning in
+`postext/word` are still in TypeScript. Direct Rust and session exports
+can produce all three variants.
 
 The public `jatsDocument` and `bitsDocument` calls use the Rust
 manuscript in the installed package. The [scholarly comparison](sandbox/README.md#scholarly-downloads-from-installed-packages)

@@ -2,7 +2,7 @@
 // fragment log, styles, numbering, notes, and the chapter being written.
 
 import type { ContentBlock } from '../../parse/types.js';
-import type { LayoutContinuation, OutlineEntry, PostextConfig, Resource, ResourceType } from '../../types.js';
+import type { OutlineEntry, PostextConfig, Resource, ResourceType } from '../../types.js';
 import type { ResolvedConfig } from '../../vdt.js';
 import type { WordFontPlan } from '../fonts/types.js';
 import type { DocxPackageBuilder } from '../ooxml/types.js';
@@ -14,16 +14,8 @@ import type { Units } from './wml.js';
 import type { BookNumbers } from './engineNumbers.js';
 import type { BookCitations } from './prose/citations.js';
 
-/** Where a book that continues a longer one starts: its heading counters
- *  and page numbering. */
-export type BookStart = Pick<LayoutContinuation, 'headings' | 'pageNumbering'>;
-
-/** Something `semanticDocx` had to set differently from the book. */
-export interface SemanticWarning {
-  code: string;
-  message: string;
-  chapter?: string;
-}
+import type { BookStart } from './types.js';
+export type { BookStart, SemanticWarning } from './types.js';
 
 export interface ChapterState {
   index: number;

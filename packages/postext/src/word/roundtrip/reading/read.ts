@@ -200,6 +200,9 @@ export function assign(tokens: Token[], map: ExportMap, foreign?: ReadonlySet<st
   const generated = new Set(map.fragments.filter((f) => f.target.kind === 'generated').map((f) => f.id));
   /** The table each fragment's bookmark opens in. */
   const tableOf = new Map<string, number>();
+  // The writer bookmarks the first non-empty cell of each generated
+  // puzzle. Other cells in that table are letters and clue numbers.
+  const puzzle = new Set(map.fragments.filter(f => f.role === 'exercise:grid' && f.target.kind === 'generated').map(f => f.id));
   const added: AddedParagraph[] = [];
   const strays: string[] = [];
   /** A section ended since the last bookmark (semantic: a chapter end), so
@@ -248,6 +251,7 @@ export function assign(tokens: Token[], map: ExportMap, foreign?: ReadonlySet<st
       const before = nextFid !== undefined && (!lastFid || o.afterSect);
       const fid = before ? nextFid : lastFid;
       const cell = o.tbl !== undefined && fid !== undefined && tableOf.get(fid) === o.tbl;
+      if (cell && fid && puzzle.has(fid)) continue;
       if (fid) added.push({ fid, side: before ? 'before' : 'after', chars: o.chars, ...(o.props ? { props: o.props } : {}), ...(nextFid !== undefined ? { next: nextFid } : {}), ...(cell ? { cell } : {}) });
     }
   };

@@ -1368,6 +1368,9 @@ mod scholarly;
 mod scores;
 #[path = "protocol/trees.rs"]
 mod trees;
+#[cfg(feature = "publication")]
+#[path = "protocol/word.rs"]
+mod word;
 
 #[test]
 fn standalone_key_review_does_not_replace_the_open_document_or_require_fonts() {

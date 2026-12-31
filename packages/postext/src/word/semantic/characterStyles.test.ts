@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { PostextConfig } from '../../types.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
 import { editDocx } from '../roundtrip/fixture.test-helper.js';
-import { exportDocx, exportProblems } from './fixtures/harness.js';
+import { nativeWord, exportDocx, exportProblems } from './fixtures/harness.js';
 
 const config = {
   markStyles: [
@@ -29,8 +29,19 @@ describe('character styles in the semantic .docx', () => {
     const styles = e.part('word/styles.xml');
     // The band of the highlight style it names: its yellow at half
     // strength over white.
-    expect(styles).toMatch(/<w:name w:val="Postext Style: Key term"\/>.*?<w:shd w:val="clear" w:color="auto" w:fill="FFF0A6"\/>/);
-    expect(styles).toMatch(/<w:name w:val="Postext Style: Corrección"\/>.*?<w:u w:val="wave"\/>/);
+    if (nativeWord(e)) {
+      // Word retains the named character styles, with the background
+      // and the underline applied to each actual run in the document.
+      expect(styles).toMatch(/w:styleId="PostextCharStyleterm"><w:name w:val="Postext Style: Key term"\/>.*?<w:b\/>/);
+      expect(styles).toMatch(/w:styleId="PostextCharStylesub"><w:name w:val="Postext Style: Corrección"\/>.*?<w:color w:val="AA0000"\/>/);
+      const marked = (e.doc.match(/<w:r>.*?<\/w:r>/g) ?? []).filter((run) => run.includes('w:val="PostextCharStyleterm"'));
+      expect(marked).toHaveLength(2);
+      for (const run of marked) expect(run).toContain('<w:shd w:val="clear" w:color="auto" w:fill="FFF0A6"/>');
+      expect(e.doc).toMatch(/<w:rStyle w:val="PostextCharStylesub"\/><w:u w:val="wave"\/><\/w:rPr><w:t[^>]*>otro</);
+    } else {
+      expect(styles).toMatch(/<w:name w:val="Postext Style: Key term"\/>.*?<w:shd w:val="clear" w:color="auto" w:fill="FFF0A6"\/>/);
+      expect(styles).toMatch(/<w:name w:val="Postext Style: Corrección"\/>.*?<w:u w:val="wave"\/>/);
+    }
     expect(e.doc).toContain('<w:rStyle w:val="PostextCharStyleterm"/>');
     // A style the book does not have sets as plain text.
     expect(styles).not.toContain('nadie');

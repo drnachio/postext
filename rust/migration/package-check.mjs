@@ -41,6 +41,8 @@ try {
     ['jats/prepare.js', 'reference scholarly writer'],
     ['jats/body/encode.js', 'reference scholarly writer'],
     ['jats/bits/structure.js', 'reference scholarly writer'],
+    ['word/semantic/styles.js', 'reference editable Word writer'],
+    ['word/semantic/media/pages.js', 'reference editable Word writer'],
     ['measure/plain/layout.js', 'reference paragraph composer'],
     ['measure/plain/prepare.js', 'reference paragraph composer'],
     ['measure/rich/measureWasm.js', 'reference paragraph composer'],

@@ -99,6 +99,7 @@ impl Host {
         #[cfg(feature = "publication")]
         {
             self.scholarly = None;
+            self.word = None;
             self.companions.clear();
             self.export_diagnostics.clear();
         }
@@ -287,6 +288,7 @@ impl Host {
                     | "preview"
                     | "diagramPreview"
                     | "scholarlyFigure"
+                    | "wordPreview"
                     | "placeInBook"
                     | "usesCjkCells"
                     | "wordListBreaks"
@@ -453,7 +455,9 @@ impl Host {
             }
             "engrave" => {
                 session.engrave(super::scores::read(command)?);
-                Ok(Reply::json(json!({"revision":session.document().revision()})))
+                let revision = session.document().revision();
+                self.clear_exports();
+                Ok(Reply::json(json!({"revision":revision})))
             }
             "compose" => Ok(Reply::json(inspect::summary(&session.compose()?))),
             "edit" | "preview" => {
@@ -492,9 +496,13 @@ impl Host {
             #[cfg(any(feature = "web", feature = "publication"))]
             "braillePages" => crate::braille::pages(session, command),
             #[cfg(feature = "publication")]
-            "export" | "scholarlyRecord" | "scholarlyFigures" | "scholarlyFigure" => {
+            "export" | "wordScores" | "wordMap" | "wordDocument" | "wordPrepare" | "wordPreview" | "wordFinish"
+            | "scholarlyRecord" | "scholarlyFigures" | "scholarlyFigure" => {
                 if output::pending() {
                     return Err(Error::Unsupported("load the publication module before exporting".into()));
+                }
+                if op == "wordScores" {
+                    return Ok(Reply::json(super::scores::describe(&session.manuscript()?.word_scores()?)));
                 }
                 if op == "scholarlyFigures" {
                     let book = session.manuscript()?;
@@ -516,10 +524,13 @@ impl Host {
                     book.supply(index(command, "index")?, text(command, "format")?, pixels, payload)?;
                     return Ok(Reply::json(Value::Null));
                 }
-                let publication = output::export(session, command, &mut self.scholarly)?;
+                let publication = output::export(session, command, &mut self.scholarly, &mut self.word, payload)?;
+                if op == "wordPreview" {
+                    return Ok(Reply::json(Value::Null));
+                }
                 self.companions = publication.files;
                 self.export_diagnostics = publication.diagnostics;
-                Ok(if op == "scholarlyRecord" {
+                Ok(if matches!(op, "scholarlyRecord" | "wordMap" | "wordPrepare") {
                     Reply { status: crate::JSON, bytes: publication.bytes }
                 } else {
                     Reply::binary(publication.bytes)
@@ -538,7 +549,8 @@ impl Host {
                 self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
             ))),
             #[cfg(not(feature = "publication"))]
-            "export" | "scholarlyRecord" | "exportDiagnostics" | "companion" | "companions" => {
+            "export" | "wordScores" | "wordMap" | "wordDocument" | "wordPrepare" | "wordPreview" | "wordFinish"
+            | "scholarlyRecord" | "exportDiagnostics" | "companion" | "companions" => {
                 Err(Error::Unsupported("session built without publication".into()))
             }
             "citedNames" => {

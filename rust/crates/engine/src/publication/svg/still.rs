@@ -35,13 +35,21 @@ pub(crate) fn still(doc: &Document, img: &Image, video: &Video, limit: usize) ->
             Brush::Fill(Video::FALLBACK, Winding::NonZero),
         )?;
     }
-    video.paint_controls(|shape, brush| {
-        path(&mut svg, shape, brush)?;
+    let draw = |svg: &mut String, shape: Path<'_>, brush: Brush| -> Result<()> {
+        path(svg, shape, brush)?;
         if svg.len() > limit {
             return Err(Error::Limit("publication bytes"));
         }
         Ok(())
-    })?;
+    };
+    video.plates(|shape, brush, _| draw(&mut svg, shape, brush))?;
+    if let Some(qr) = &video.qr {
+        // Keep the joins between adjacent QR modules opaque in Word
+        // and in hosts rendering this drawing at an arbitrary scale.
+        svg.push_str(r#"<g shape-rendering="crispEdges">"#);
+        qr.ink().paths(|shape, brush| draw(&mut svg, shape, brush))?;
+        svg.push_str("</g>");
+    }
     svg.push_str("</svg>");
     if svg.len() > limit {
         return Err(Error::Limit("publication bytes"));

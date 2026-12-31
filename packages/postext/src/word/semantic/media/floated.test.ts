@@ -5,7 +5,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.j
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { exportDocx, exportProblems } from '../fixtures/harness.js';
+import { exportDocx, exportProblems, imagePart, nativeWord } from '../fixtures/harness.js';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const at = { createdAt: 0, updatedAt: 0 };
@@ -81,10 +81,24 @@ describe('semantic docx: resources a :ref floats', () => {
     expect(e.doc).toMatch(/ptx:figure:v1.*<w:drawing>/);
     // The label the engine gives it, linked to the address, which stays
     // out of the text.
-    const link = e.frag('▶ Video\u00A02');
-    expect(link.target).toEqual({ kind: 'generated' });
+    if (nativeWord(e)) {
+      // Rust can paint the play mark and QR without an external
+      // renderer. Check the clickable fallback, including its target.
+      const figure = e.doc.split('ptx:figure:v2')[1]!.split('</w:sdt>')[0]!;
+      const id = /<a:hlinkClick r:id="([^"]+)"/.exec(figure)![1]!;
+      const link = e.part('word/_rels/document.xml.rels').split(`Id="${id}"`)[1]!.split('/>')[0]!;
+      expect(link).toContain('Target="https://youtu.be/xyz"');
+      const svg = e.part(imagePart(e, /<asvg:svgBlip r:embed="([^"]+)"/.exec(figure)![1]!));
+      expect(svg).toContain('fill="#1f1f1f"');
+      expect(svg).toContain('shape-rendering="crispEdges"');
+      expect((svg.match(/<rect /g) ?? []).length).toBeGreaterThan(80);
+      expect(e.doc).not.toContain('▶');
+    } else {
+      const link = e.frag('▶ Video\u00A02');
+      expect(link.target).toEqual({ kind: 'generated' });
+      expect(e.doc).toMatch(/<w:hyperlink r:id="[^"]+">(?:(?!<\/w:hyperlink>)[^])*▶ Video 2/);
+    }
     expect(e.doc).not.toContain('>▶ https://youtu.be/xyz<');
-    expect(e.doc).toMatch(/<w:hyperlink r:id="[^"]+">(?:(?!<\/w:hyperlink>)[^])*▶ Video 2/);
     expect(e.part('word/_rels/document.xml.rels')).toContain('Target="https://youtu.be/xyz"');
     expect(e.doc).not.toContain('ptx:raw');
   });

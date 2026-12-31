@@ -268,3 +268,29 @@ fn one_unavailable_family_still_needs_a_print_check_with_other_faces_embedded() 
     assert_eq!(warnings.iter().filter(|w| w.code == "unfitted-body-lines").count(), 1);
     assert!(review(pkg, &doc, &[]).changes.is_empty());
 }
+
+#[test]
+fn worked_answers_remain_editable_beside_generated_numbers() {
+    let source = "# Practice\n\n:::exercise{type=\"open\" lines=2}\nWhy?\n\n:::solution\nA printed answer.\n\nA second reason.\n:::\n:::\n\nAfter.";
+    for placement in ["after", "chapterEnd"] {
+        let config = json!({"exercises":{"solutions":{"placement":placement}}});
+        let doc = Document::book("Workbook", "en", vec![Chapter::new("one.md", "First", source)], config).unwrap();
+        for format in [Format::DocxSemantic, Format::Docx] {
+            let bytes = doc.manuscript().unwrap().export(format).unwrap().bytes;
+            let file = Package::new(&bytes);
+            for text in ["A printed answer.", "A second reason."] {
+                let map = file.map();
+                let fragment = map["fragments"].as_array().unwrap().iter().find(|f| f["text"] == text).unwrap();
+                assert_eq!(fragment["target"], json!({"kind":"markdown","chapter":0}));
+            }
+            let rev = review(file, &doc, &[("printed answer", "better answer"), ("second reason", "new reason")]);
+            let expected = source.replace("printed answer", "better answer").replace("second reason", "new reason");
+            assert_eq!(
+                rev.document.chapter(0).unwrap().source.text(),
+                expected,
+                "{format:?} {placement} {:?}",
+                rev.changes
+            );
+        }
+    }
+}
