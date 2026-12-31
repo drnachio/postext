@@ -286,6 +286,54 @@ do
 done
 ```
 
+## SCORM publication in the layout worker
+
+The course tab and WebMCP send the same ordered organization and the
+whole source to `publish`. The original chapters supply numbering and
+link targets. Only the selected learning units appear in the menu.
+For reflowable content the selected text ranges also limit missing
+picture warnings. In fixed layout a shared page can show a neighboring
+picture, so the warning follows the pages delivered to the student.
+
+Use the same installed package directory and recordings as for EPUB.
+Keep the full and partial results in separate, empty directories.
+
+```sh
+node rust/migration/sandbox/course.mjs --installed "$PKG" --save /tmp/postext-course
+python3 -B rust/migration/course-verify.py /tmp/postext-course
+node rust/migration/sandbox/course.mjs --installed "$PKG" --save /tmp/postext-part \
+  --partial senales.es made-exercises.en made-conditions.en kokoro.ja postext-guide.es hongloumeng.en
+python3 -B rust/migration/course-verify.py /tmp/postext-part
+```
+
+On 31 December 2026 both layouts in both SCORM versions passed for all
+67 editions. The 268 archives contained 3,692 units, 22,610 document
+references and 160 exercises. A second run selecting alternate leaves
+checked 24 archives, 740 units, 2,200 document references and eight
+exercises. The verifier checks ZIP integrity and inventory, validates
+the manifest offline, follows every unit to its launch data, compares
+the requested titles, parses the content and checks internal targets
+and exercise keys. The 1.2 schema itself emits the existing namespace
+warning described in [Conformance](../CONFORMANCE.md). A failed
+validation returns a nonzero status. The publication diagnostics for
+the full run include unavailable SVG faces in 20 archives, missing
+descriptions in 12 and withheld faces in four.
+
+In the 1.2 English Hongloumeng packages the original menu exceeded
+the schema's limit in twelve places. After [#2815](https://github.com/drnachio/postext/issues/2815)
+only the two manifests changed. The other 266 archives were byte
+identical. The full titles stay in the launch documents.
+
+In the Spanish Sandbox all four downloads of Señales had 14 launchable
+units. Clearing Agricultura intensiva in the 2004 reflowable tree
+replaced a chapter with the five remaining sections. The manifest had
+18 units and the removed section was absent from the course text.
+All five downloaded manifests validated. In a separate local browser
+run against scorm-again 3.9.4, all four exercise packages restored the
+chosen answer, both written answers and the score after termination
+and relaunch. Visiting the second page completed the two-page fixed
+unit. The LMS recorded no invalid calls. This tests that adapter only.
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)
@@ -717,7 +765,7 @@ TypeScript. The native worker supplies composed pages where the mode needs them.
 | PDF | Chapter and book previews loaded complete PDF files with the 1.x writer. | File sizes differed. See the [subsequent Rust worker checks](#pdf-publication-in-the-layout-worker). |
 | HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The HTML writer is still in TypeScript. |
 | EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | Both used TypeScript in this checkout comparison. The [installed worker](#epub-publication-in-the-layout-worker) now writes both in Rust. |
-| SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | The TypeScript packager builds both versions. Archives were not tested in an LMS. |
+| SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | This checkout comparison used the TypeScript packager. See the [subsequent worker and LMS tests](#scorm-publication-in-the-layout-worker). |
 | JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | In this earlier source check the writer ran in TypeScript. The installed package now writes both records in Rust. Checks, ZIP assembly and Crossref for edited records still run in TypeScript. |
 | Comics | The Japanese *Pepper & Carrot* book had eight pages. Two chapter canvases matched after navigation. | Opening pixels differed for the book. Panel interaction still needs a check. |
 | Composed pages | The illustrated timeline showed two pages and 15 findings. Both editor modes worked. | Pixel comparisons differed. |

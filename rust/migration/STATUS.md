@@ -60,6 +60,13 @@ the reader. The public `postext-epub` writer for supplied VDTs still
 runs in TypeScript. On 31 December the Sandbox reader opened 134 files
 from 67 editions. EPUBCheck reported no findings in those archives.
 
+The [SCORM tab and WebMCP](sandbox/README.md#scorm-publication-in-the-layout-worker)
+publish 1.2 and 2004 courses through the Rust worker in both layouts.
+All 268 complete and 24 partial packages passed the offline checks on
+31 December. The browser checks covered grading and resuming a unit
+in a local LMS test harness. The public `postext-scorm` adapter for
+supplied page trees still writes its own packages.
+
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
 for supplied pages, review importer and host font planning in
