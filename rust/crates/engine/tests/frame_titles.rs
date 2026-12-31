@@ -384,3 +384,62 @@ fn the_decoration_keeps_the_connector_caps_as_editable_markers() {
     assert_eq!(number(&caps[1]["sizePx"]), 12.);
     assert!(number(&caps[0]["y"]) < number(&caps[1]["y"]));
 }
+
+/// Read only the story, without marks or line breaks.
+fn letters(tree: &Value, page: usize) -> String {
+    held(tree, page, "a")
+        .into_iter()
+        .flat_map(|b| b["lines"].as_array().into_iter().flatten())
+        .flat_map(|l| l["text"].as_str().unwrap_or_default().chars())
+        .filter(|c| c.is_alphabetic())
+        .collect()
+}
+
+#[test]
+fn the_illustrations_and_their_mark_fit_before_the_break_in_a_vertical_frame() {
+    let body = format!(
+        ":::callout{{type=\"open\"}}\n::resource{{id=\"art\"}}\n\n::resource{{id=\"art\"}}\n:::\n\n\
+         :::columnbreak\n\n## A heading of words\n\n> {LONG}"
+    );
+    let frames = json!([{"name":"a","placement":at(20.),"width":px(300.),"height":px(150.),
+        "writingMode":"vertical-rl","columns":2,"columnGap":px(20.),
+        "fit":{"minScale":0.6,"imageMinScale":0.5},
+        "overflow":{"continueIn":"next-page","fromMark":"From {page}","mark":"To {page}"}}]);
+    let tree = compose(&body, frames, receiver(300., Value::Null));
+    let first = held(&tree, 0, "a");
+    assert_eq!(first.iter().filter(|b| b["type"] == "resource").count(), 2);
+    assert!(letters(&tree, 0).is_empty());
+    assert_eq!(printed(&tree, 0, "a"), ["To 2"]);
+    assert_eq!(printed(&tree, 1, "a")[0], "From 1");
+    let mut words = String::new();
+    for p in 0..tree["pages"].as_array().unwrap().len() {
+        let f = frame(&tree, p, "a");
+        assert_eq!(number(&f["overflowPx"]), 0., "page {p}");
+        if p > 0 {
+            assert!(held(&tree, p, "a").iter().all(|b| b["type"] != "resource"));
+            words.push_str(&letters(&tree, p));
+        }
+        if f["continuesTo"].is_null() {
+            break;
+        }
+        assert_eq!(f["continuesTo"], frame(&tree, p + 1, "a")["id"]);
+    }
+    let expected = format!("A heading of words{LONG}").chars().filter(|c| c.is_alphabetic()).collect::<String>();
+    assert_eq!(words, expected);
+}
+
+#[test]
+fn several_columns_share_a_frame_break_only_when_the_story_can_continue() {
+    let body = ":::columnbreak\n\nOne.\n\n:::columnbreak\n\nTwo.\n\n:::columnbreak";
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        let mut frames = json!([{"name":"a","placement":at(20.),"width":px(600.),"height":px(550.),
+            "writingMode":mode,"columns":2,"columnGap":px(20.)}]);
+        let tree = compose(body, frames.clone(), receiver(300., Value::Null));
+        assert_eq!(letters(&tree, 0), "OneTwo", "{mode}");
+        frames[0]["overflow"] = json!({"continueIn":"next-page"});
+        let tree = compose(body, frames, receiver(300., Value::Null));
+        assert_eq!(letters(&tree, 0), "One", "{mode}");
+        assert_eq!(letters(&tree, 1), "Two", "{mode}");
+        assert!(frame(&tree, 1, "a")["continuesTo"].is_null());
+    }
+}

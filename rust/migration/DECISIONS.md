@@ -14943,3 +14943,34 @@ The host supplies bytes without interpreting paths or parsing Markdown.
 Check both JATS and BITS with direct files and a host callback. Compare
 the graphic paths, alternative text and actual companion bytes, and keep
 the missing-file diagnostic when the callback cannot supply the source.
+
+## 544. Measure and place the same text before a frame break
+
+Status: accepted (2026-12-31), #2474 and #2821. Extends ADR 479.
+
+The measured height of a frame that can continue ends at an author's
+column break. The balancing pass across several columns used to take
+the rest of the story. It could also leave the first page empty when
+an upright illustration occupied the place of the continuation mark.
+
+Find the ordinary legal end first, so an earlier cut can keep a heading
+with the paragraph that follows. If that fragment crosses an explicit
+break, balance just the prefix. Limit the search to the measured window.
+Ignore controls before the first block and after the last. A terminal
+frame keeps its entire story. If even the first fragment cannot fit,
+retain the existing forced placement and overset diagnostic. Splitting
+an already oversized block and adding new marks increased overset in 19
+stress cases during development.
+
+In vertical text, upright objects in a box before a mandatory break can
+share the available depth when no deeper receiver exists. Try reserving
+the mark on the first page too. Leave the existing lower bound on
+picture size in force.
+
+A [two-paragraph example](https://github.com/drnachio/postext/issues/2821)
+printed sixteen empty pages followed by both paragraphs on page 17 in
+1.149.1. The earlier native build placed both on page 1. The new build
+prints the first paragraph on page 1 and the second on page 2 in
+horizontal and vertical text. The tests in `frame_titles.rs` also check
+the continuation addresses, marks, illustrations and remaining words.
+See [the corpus comparison](COMPOSITION.md#breaks-in-frames-with-several-columns).

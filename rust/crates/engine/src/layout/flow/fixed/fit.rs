@@ -452,14 +452,8 @@ impl BoxContent {
         room: f64,
         settings: &serde_json::Value,
     ) {
-        let whole = input.items;
-        let ends = |item: &Item| {
-            matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
-        };
-        let first = (at.item..whole.len()).find(|&i| count(&whole[i]) > 0).unwrap_or(whole.len());
-        let end = (first..whole.len()).find(|&i| ends(&whole[i])).map_or(whole.len(), |i| i + 1);
-        let goes = format.count == 1 && whole[end..].iter().any(|item| count(item) > 0);
-        let part = if goes { input.until(end) } else { input };
+        let end = if format.count == 1 { story_break(input.items, *at, input.items.len()) } else { None };
+        let part = end.map_or(input, |i| input.until(i + 1));
         self.place(part, at, format, room, true, settings);
     }
     /// `gap` is the one under the title, which stands over the text and not
@@ -1404,9 +1398,14 @@ pub(super) fn place(
     Ok(Set { spread: input.plan.template.spread(), pages })
 }
 
-/// A break of the author that ends the frame.
-fn column_break(item: &Item) -> bool {
-    matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+/// A break between two pieces of ink ends this frame. Only look for
+/// a break inside the measured window, even on a long continuation.
+pub(super) fn story_break(story: &[Item], from: Cursor, until: usize) -> Option<usize> {
+    let first = (from.item..until).find(|&i| count(&story[i]) > 0)?;
+    let cut = (first + 1..until).find(|&i| {
+        matches!(story[i].content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+    })?;
+    story[cut + 1..].iter().any(|item| count(item) > 0).then_some(cut)
 }
 
 pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
@@ -1414,16 +1413,10 @@ pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
     // What the author sends to the next frame takes no room in this one.
-    let mut seen = false;
-    let end = story.iter().skip(from.item).position(|item| {
-        seen |= count(item) > 0;
-        style.onward && seen && column_break(item)
-    });
-    // Without ink after it, the break sends nothing.
-    let end = end.filter(|n| story[from.item + n..].iter().any(|item| count(item) > 0));
+    let end = if style.onward { story_break(story, from, story.len()) } else { None };
     // The mark of continuation stands under what is left.
     let mark = if end.is_some() { style.sends } else { 0. };
-    let story = end.map_or(story, |n| &story[..from.item + n]);
+    let story = end.map_or(story, |n| &story[..n]);
     let depth = if style.count > 1 { columns::height(story, style, from) } else { remaining(story, from) };
     (depth + mark + style.title_depth()) * scale + style.padding.top + style.padding.bottom
 }

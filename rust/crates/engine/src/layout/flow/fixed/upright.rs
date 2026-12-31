@@ -446,7 +446,11 @@ impl Trials<'_, '_> {
             }
             // Several objects of one box share the last frame. They are not
             // made small for the text of the box.
-            if objects.len() > 1 && !room.goes && !room.deeper {
+            if objects.len() > 1
+                && !room.deeper
+                && (!room.goes
+                    || columns && super::fit::story_break(items, Cursor { item: i, line: row }, items.len()).is_some())
+            {
                 let stood = self::objects(&items[i], row);
                 let all: f64 = stood.iter().map(|&(_, w)| w).sum();
                 let over = depth(&items[i], row..count(&items[i])) - room.whole;

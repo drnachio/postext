@@ -127,6 +127,19 @@ pub(super) fn height(story: &[Item], format: &Format, from: Cursor) -> f64 {
 }
 
 fn divide(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bool) -> Vec<Cursor> {
+    let cuts = distribute(input, start, format, room, force);
+    // An earlier cut may keep a heading with its paragraph. Don't
+    // detach it by treating the heading as the end of the story.
+    if !force
+        && let Some(end) = cuts.last()
+        && let Some(i) = super::story_break(input.items, start, end.item)
+    {
+        return distribute(input.until(i + 1), start, format, room, false);
+    }
+    cuts
+}
+
+fn distribute(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bool) -> Vec<Cursor> {
     let n = format.count;
     let story = input.items;
     let mut end = input.limit(start, format, room, force);

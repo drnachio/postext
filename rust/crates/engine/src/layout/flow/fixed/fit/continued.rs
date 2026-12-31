@@ -260,7 +260,18 @@ impl Sizing {
         }
         let turn = self.turn.as_mut().unwrap();
         whole |= turn.start(k) == at;
-        if whole && came && !passes {
+        // With a compulsory cut the space for the mark is known on
+        // the first page too. Try it before sending an empty frame on.
+        let reserve = || {
+            format.count > 1
+                && format.body.writing.vertical()
+                && mark.is_some()
+                && input.obstacles.is_empty()
+                && turn.runs[&k].foot == 0.
+                && super::story_break(story, turn.start(k), story.len()).is_some()
+                && upright::makes_way(&[format], story, turn.start(k))
+        };
+        if whole && !passes && (came || reserve()) {
             // A receiver unable to take a legal piece must try the
             // remaining fit options. It must not forward itself forever.
             turn.leaving.remove(&k);

@@ -212,8 +212,6 @@ frames, where the two engines differ by design (454).
 Work to do:
 
 - The height of a vertical frame with automatic height is not looked for again when its text gets smaller.
-- A vertical frame of two columns with a `:::columnbreak` can keep its text at full size and print past the foot, where 1.x
-  sets it at 0.6 (479).
 - A heading that is a few thousandths of a pixel wider than its line has two lines in native and one in 1.x, and a cell
   of a table can divide a word that 1.x keeps whole. The tolerance belongs to the paragraph and table kernels.
 - After an edit, a mark as long as its line can stand some pixels from its place in a new composition (479).
@@ -222,6 +220,44 @@ A named jump together with a change of template, a spread and modules that flow 
 [`composed/combined.mjs`](composed/combined.mjs): 228 cases. 83 have the tree of 1.x and 134 have the same pages with other
 values in the tree. The other 11 are the modules with `overflowTemplate` and the page numbers of the table above. Before,
 none of the 144 cases about spreads had the tree of 1.x, and in 121 of them the pages were others.
+
+### Breaks in frames with several columns
+
+[ADR 544](DECISIONS.md#544-measure-and-place-the-same-text-before-a-frame-break)
+applies a manual break to the text actually placed. In `auv/6` of the
+fifth review 1.x printed 176 px beyond the frame at a scale of 0.6.
+The earlier native build printed 760 px beyond it at full size. The
+new result keeps both illustrations and the continuation mark on page
+one, continues the story at full size and has zero overflow in every
+frame. The [small reproduction](https://github.com/drnachio/postext/issues/2821)
+needs no external files or fonts.
+
+The comparison used 3,920 distinct saved inputs with page templates
+and column breaks from the frame reviews. Both builds rejected the
+same 11 invalid resource declarations. Of the 3,909 documents composed,
+47 trees changed. They retained all 33,550 non-spacing characters
+(excluding hyphens) and 101 resource placements. No document had more
+total overflow. Thirty-one used more pages and two used fewer. In
+parallel stories the order across pages can change when a block moves
+past a sibling. The comparison therefore checked character and resource
+counts for each document, with a separate in-order test for the story.
+
+Stored 1.x results were available for 2,924 inputs, including all 47
+changed trees. One exact 1.x match and two earlier visual matches
+changed. In
+`up` 244 the two paragraphs had equal depth in adjacent columns and
+1.149.1 kept both in the first frame across an explicit break. In
+`bigv/209` and `bun2/262` it also placed content after the break in the
+sending frame. The receiving frame now opens with that content.
+The earlier reference trees are unchanged.
+
+The same files went through `document_tree` with `WIDE=1 EDITS=12`.
+All 3,909 valid inputs agreed between incremental and fresh composition,
+including findings and the updated tree. The deltas kept 46,444 of
+60,636 page entries across those edits. The installed worker also
+produced byte-identical PDFs for the 67 recorded editions (10,380
+pages) before and after the frame changes. The five-book comparison
+kept all 90 export files byte-identical.
 
 ### Refused, or left as text
 
