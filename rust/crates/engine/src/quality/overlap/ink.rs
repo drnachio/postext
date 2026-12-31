@@ -138,7 +138,6 @@ pub(super) fn lettering(line: &PlacedLine) -> Option<Rect> {
 pub(super) fn frame(view: &Snapshot, page: &Page, frame: &ComposedFrame, to: Transform, designs: bool) -> Vec<Ink> {
     let mut pen = Pen { doc: view.document(), frame, to, out: vec![] };
     let map = frame.content_transform;
-    let mirrored = page.flow_axes(&view.styles().page).0[0] < 0.;
     if let Some(panel) = &frame.panel {
         for s in panel.surfaces.iter() {
             pen.paint(s.bounds, frame.transform, &s.paint);
@@ -191,12 +190,9 @@ pub(super) fn frame(view: &Snapshot, page: &Page, frame: &ComposedFrame, to: Tra
                 LineRole::Caption | LineRole::ResourceNote => Kind::Fixed,
                 _ => Kind::Line,
             };
-            // The check of 1.x reads a line from the start of its measure,
-            // however it is aligned there.
-            let mut r = l.bounds;
-            if mirrored && (l.line.rtl || l.role == LineRole::Body) {
-                r.x += l.line.measure - l.line.natural;
-            }
+            // The interchange box starts at the measure and has the
+            // natural width. Test the final aligned, justified line (#2755).
+            let r = l.advance_bounds();
             if !l.text().trim().is_empty() && r.width > 0. && r.height > 0. {
                 pen.add(r, map, kind, l.text(), true);
             }

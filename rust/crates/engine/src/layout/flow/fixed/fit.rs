@@ -119,7 +119,7 @@ fn rows(frame: &crate::layout::inset::Frame, range: Range<usize>) -> Range<usize
 /// a figure of the story, on its own or in a group of columns.
 pub(super) fn pictured(item: &Item, rows: Range<usize>) -> bool {
     match &item.content {
-        Content::Display(_) => true,
+        Content::Display(d) => d.picture_height().is_some_and(|h| h > 0.),
         Content::Inset(frame) if frame.is_group() => {
             frame.pieces(self::rows(frame, rows).into()).any(|p| pictured(p.item, p.rows.lines()))
         }
@@ -362,6 +362,15 @@ fn emptied(input: &Prepared, boxes: &[BoxContent], k: usize) -> bool {
 }
 
 impl BoxContent {
+    /// Only the receiver that shows a resizable image reports the scale
+    /// chosen for a chain. A table and a picture inside a callout keep
+    /// their size even when a sibling frame has a smaller image.
+    fn shows_picture(&self, stories: &[Vec<Item>]) -> bool {
+        self.story.is_some_and(|s| {
+            self.columns.iter().flat_map(|c| &c.pieces).any(|p| pictured(&stories[s][p.item], p.lines.clone()))
+        })
+    }
+
     fn faced<'a>(&self, format: &'a super::Format) -> Cow<'a, super::Format> {
         let mut out = self.face.map_or(Cow::Borrowed(format), |(begins, bare)| format.face(begins, bare));
         if self.title.is_some() {
@@ -1266,7 +1275,7 @@ impl SheetBuilder<'_> {
                     .get(&k)
                     .or(content.linked_pictures.as_ref())
                     .map(|p| p.0)
-                    .filter(|_| content.columns.iter().any(|c| !c.pieces.is_empty())),
+                    .filter(|_| content.shows_picture(self.stories)),
                 writing: mode,
                 transform,
                 layer: f["layer"].as_f64().unwrap_or(1.),

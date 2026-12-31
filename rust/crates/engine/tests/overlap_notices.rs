@@ -388,3 +388,39 @@ fn elements_that_ask_to_be_kept_apart() {
     let below = json!({"placement":{"offset":{"y":{"value":40. + 24. + 3. + 44.,"unit":"pt"}}}});
     assert_eq!(elements(2, avoid(), below), []);
 }
+
+#[test]
+fn the_seal_covers_the_justified_end_of_a_line_only_when_it_reaches_the_text() {
+    // #2755. Its third line ends in "comes". The natural measure is just
+    // under 56 mm, but its final advance fills the 60 mm column.
+    let river = "The river comes down from the hills and turns past the old mill before it reaches the town.";
+    let body = format!(
+        "::::page{{template=p}}\nThe keeper went up with oil for the long winter night and characteristically \
+         straightforward responsibilities came down before the first boats had left. {river} {river}\n\n\
+         :::frame{{slot=seal}}\nN\n:::\n::::"
+    );
+    let edges = |n| json!({"top":mm(n),"right":mm(n),"bottom":mm(n),"left":mm(n)});
+    for (offset, expected) in [(57., Some(10.2)), (54.5, Some(18.7)), (60., None)] {
+        let c = json!({
+            "page":{"sizePreset":"custom","width":mm(120.),"height":mm(120.),"margins":edges(12.)},
+            "layout":{"layoutType":"single"},
+            "calloutStyles":[{"id":"fill","backgroundEnabled":true}],
+            "bodyText":{"textAlign":"justify","hyphenation":{"enabled":false},"firstLineIndent":mm(0.)},
+            "pageTemplates":[{"id":"p","frames":[
+                {"name":"b","flow":true,"width":mm(60.),"height":mm(60.)},
+                {"name":"seal","layer":2,"style":"fill","width":mm(12.),"height":mm(3.4),
+                 "padding":edges(0.),"placement":{"anchor":{"to":"container","edge":"top-left"},
+                 "offset":{"x":mm(offset),"y":mm(8.9)}}}
+            ]}]
+        });
+        let v = compose(c, &body);
+        let lines = &v.page(0).unwrap().frame_content("b").unwrap()[0].lines;
+        assert!(lines[2].text().ends_with("comes"));
+        assert!(lines[2].advance_bounds().width > lines[2].bounds.width);
+        let all = v.overlap_notices();
+        assert_eq!(pair(&all, "b", "seal").map(area), expected, "{offset} mm");
+        let tree = v.document_tree();
+        let notice = tree["contentWarnings"].as_array().unwrap().iter().find(|w| w["kind"] == "frameCovered");
+        assert_eq!(notice.and_then(|w| w["overlapMm2"].as_f64()), expected);
+    }
+}

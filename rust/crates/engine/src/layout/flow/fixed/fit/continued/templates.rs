@@ -9,9 +9,10 @@ use super::{
     BTreeMap, BoxContent, Boxes, Cut, Geometry, Item, Job, Prepared, Run, Set, SheetBuilder, Sizing, Trials, Turn,
     empty, room,
 };
+use crate::layout::flow::fixed::Sheet;
 use crate::layout::flow::fixed::design::Dress;
 use crate::layout::flow::fixed::panels::Seated;
-use crate::layout::flow::fixed::routes::{Delivery, Origin};
+use crate::layout::flow::fixed::routes::{Delivery, Origin, link_sender};
 use crate::layout::flow::fixed::upright::{Room, makes_way, only_objects};
 use crate::{
     Diagnostic, Error, Result, Styles,
@@ -486,11 +487,6 @@ fn receive(
                     |u| u.depth + super::super::padding(format),
                 );
         }
-        // The page that sent it only guessed on which sheet it goes on.
-        let origin = input.received.get(&run.story).filter(|origin| origin.from == req.from);
-        if let Some(origin) = origin.filter(|origin| origin.leaf != generation) {
-            trials.routes.relink(origin, identifier(input.source.index, &req.slot, generation));
-        }
         turn.runs.insert(k, run);
         routes.insert(k, Route { chain, slot: req.slot, from: Some(req.from), chapter: req.chapter, target });
     }
@@ -518,7 +514,56 @@ fn receive(
     Ok(Sizing { heights, turn: Some(Box::new(turn)), first_module, final_module_turn, ..Default::default() })
 }
 
+/// Assign once per logical sheet, before either half of a spread is built.
+/// Several templates can receive stories in one generation. Reserve even
+/// the empty frames: they are addressable in the document tree too.
+fn addresses(
+    input: &Prepared,
+    turn: &Turn,
+    routes: &BTreeMap<usize, Route>,
+    used: &mut BTreeMap<Arc<str>, usize>,
+    pages: &mut [Sheet],
+    trials: &mut Trials<'_, '_>,
+) -> Result<Vec<Arc<str>>> {
+    let design = &input.plan.template;
+    let generation = turn.generation;
+    let mut ids = Vec::with_capacity(design.frames().len());
+    for k in 0..design.frames().len() {
+        if generation == 0 {
+            ids.push(super::id(input, k, 0));
+            continue;
+        }
+        let route = routes.get(&k);
+        // Keep the sending slot unless that takes a neighbour's address (#2753).
+        let slot = route
+            .map(|r| r.slot.as_ref())
+            .filter(|s| design.frame_index(s).is_none_or(|other| other == k))
+            .unwrap_or_else(|| name(design, k));
+        let mut id = identifier(input.source.index, slot, generation);
+        let count = used.entry(id.clone()).or_default();
+        *count += 1;
+        if *count > 1 {
+            id = format!("{id}.{count}").into();
+        }
+        if let Some(Route { from: Some(from), slot: predicted, .. }) = route {
+            let story = turn.runs.get(&k).ok_or(Error::InvalidPosition)?.story;
+            let renamed = *count > 1 || slot != predicted.as_ref();
+            // The sender could only guess which slot and sheet would be free.
+            if let Some(origin) = input.received.get(&story).filter(|o| o.leaf > 0 && o.from == *from) {
+                if renamed || origin.leaf != generation {
+                    trials.routes.relink(origin, id.clone());
+                }
+            } else if renamed {
+                link_sender(pages, from, id.clone())?;
+            }
+        }
+        ids.push(id);
+    }
+    Ok(ids)
+}
+
 struct PageFit<'a> {
+    ids: &'a [Arc<str>],
     input: &'a Prepared,
     sizing: &'a mut Sizing,
     layout: &'a mut Boxes,
@@ -604,7 +649,7 @@ impl PageFit<'_> {
             for (i, &k) in route.chain.iter().enumerate() {
                 job.cancel.check()?;
                 let last = i + 1 == route.chain.len();
-                let id = if i == 0 && generation > 0 { address(generation) } else { super::id(input, k, generation) };
+                let id = self.ids[k].clone();
                 if let Some(p) = previous {
                     let prior: &mut BoxContent = &mut self.content[p];
                     prior.to = Some(id.clone());
@@ -820,9 +865,6 @@ impl PageFit<'_> {
                 slot.linked_scale = search.scale();
                 slot.title = (sized || format.turned).then(|| format.titled()).flatten();
                 slot.linked_pictures = search.pictures().map(|s| (s, k));
-                if i == 0 && generation > 0 {
-                    slot.address = Some(id.clone());
-                }
                 slot.from = from.take();
                 slot.from_chapter = chapter.take();
                 let mut target = route.target.clone().filter(|_| send && at.item < story.len());
@@ -932,6 +974,7 @@ pub(super) fn paginate(
     let mut next = VecDeque::new();
     let mut waiting = waiting(input, geometry.styles)?;
     let mut generation = 0;
+    let mut used = BTreeMap::new();
     loop {
         job.cancel.check()?;
         if pages.len() >= geometry.max_pages {
@@ -943,8 +986,10 @@ pub(super) fn paginate(
         trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
         let mut turn = sizing.turn.take().ok_or(Error::InvalidPosition)?;
         let routes = turn.routes.take().ok_or(Error::InvalidPosition)?;
+        let ids = addresses(input, &turn, &routes, &mut used, &mut pages, trials)?;
         let content = empty(layout.rects.len());
         let mut fit = PageFit {
+            ids: &ids,
             input,
             sizing: &mut sizing,
             layout: &mut layout,
@@ -973,10 +1018,11 @@ pub(super) fn paginate(
             fit.outgoing.push_back(Request::Modules(Modules { first, target, stories: later }));
         }
         fit.outgoing.extend(waiting.drain(..));
-        for (k, slot) in fit.content.iter_mut().enumerate() {
-            super::check_overflow(input, fit.layout, k, slot);
+        let mut content = fit.content;
+        for (k, (slot, id)) in content.iter_mut().zip(ids).enumerate() {
+            slot.address = Some(id);
+            super::check_overflow(input, &layout, k, slot);
         }
-        let content = fit.content;
         let pair = input.plan.template.spread();
         spread |= pair;
         SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }
@@ -987,6 +1033,7 @@ pub(super) fn paginate(
             }
             std::mem::swap(&mut queue, &mut next);
             generation += 1;
+            used.clear();
         }
         if pages.len() >= geometry.max_pages {
             return Err(Error::Limit("pages"));

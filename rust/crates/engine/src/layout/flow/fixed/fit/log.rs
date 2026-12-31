@@ -248,11 +248,8 @@ pub(super) fn events(
         }
         let mut push = |change, cause| out.push(ReflowEvent { frame: motions.name(k), change, cause });
         let held = slot.columns.iter().any(|c| !c.pieces.is_empty());
-        // Of a chain, only the frames that show a picture say that it is smaller.
-        let pictures = slot.story.is_some_and(|s| {
-            slot.columns.iter().flat_map(|c| &c.pieces).any(|p| super::pictured(&stories[s][p.item], p.lines.clone()))
-        });
-        if let Some(&(scale, by)) = boxes.drawn.pictures.get(&k).or(slot.linked_pictures.as_ref()).filter(|_| pictures)
+        if let Some(&(scale, by)) =
+            boxes.drawn.pictures.get(&k).or(slot.linked_pictures.as_ref()).filter(|_| slot.shows_picture(stories))
         {
             push(ReflowChange::Pictures { scale }, (by != k).then(|| motions.name(by)));
         }

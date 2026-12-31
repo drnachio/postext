@@ -57,6 +57,21 @@ pub(super) struct Delivery {
     pub origin: Origin,
     pub story: usize,
 }
+/// Complete a provisional link once the receiving sheet has an address.
+/// A painted copy on the opposite side of the fold cannot send a story.
+pub(super) fn link_sender(pages: &mut [super::Sheet], from: &str, to: Arc<str>) -> Result<()> {
+    for sheet in pages.iter_mut().rev() {
+        let Some(i) = sheet.info.frames.iter().position(|f| f.id.as_ref() == from && f.facing.is_none()) else {
+            continue;
+        };
+        let page = Arc::get_mut(&mut sheet.info).ok_or(Error::InvalidPosition)?;
+        let frames = Arc::get_mut(&mut page.frames).ok_or(Error::InvalidPosition)?;
+        frames[i].continues_to = Some(to);
+        return Ok(());
+    }
+    Err(Error::InvalidPosition)
+}
+
 struct Incoming {
     name: String,
     indices: Vec<usize>,
@@ -179,21 +194,7 @@ impl Routes {
                 return Err(Error::InvalidPosition);
             };
             let set = Arc::get_mut(set).ok_or(Error::InvalidPosition)?;
-            let mut linked = false;
-            for sheet in &mut set.pages {
-                // The second view of a spread sends nothing.
-                let Some(i) = sheet.info.frames.iter().position(|f| f.id == from && f.facing.is_none()) else {
-                    continue;
-                };
-                let page = Arc::get_mut(&mut sheet.info).ok_or(Error::InvalidPosition)?;
-                let frames = Arc::get_mut(&mut page.frames).ok_or(Error::InvalidPosition)?;
-                frames[i].continues_to = Some(to.clone());
-                linked = true;
-                break;
-            }
-            if !linked {
-                return Err(Error::InvalidPosition);
-            }
+            link_sender(&mut set.pages, &from, to)?;
         }
         Ok(())
     }

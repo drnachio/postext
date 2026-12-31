@@ -362,3 +362,48 @@ found 75 edit histories that differed from a clean composition before this
 change. All 384 matched afterwards. The correction made no change to the
 22,397 separate initial-layout inputs described above. No stored outcome
 from 1.x was replaced.
+
+## Continuation addresses and fit diagnostics
+
+[Decision 555](DECISIONS.md#555-give-each-frame-of-an-added-sheet-a-distinct-address)
+covers [#2753](https://github.com/drnachio/postext/issues/2753).
+A continuation of the two-slot template now reads
+`cp0:a → cp0:b → cp0:a~1 → cp0:b~1 → cp0:a~2 → cp0:b~2`.
+The two views of a mark across a fold still refer to the same frame and
+print the same destination folio. The automatic stack and the short
+continuation both retain the text that fits.
+
+Run the additional checks on the live snapshot before serializing each
+successful input. Repeat after each edit. The last argument enables
+chapter-local ownership, cross-fold and forward and backward lookup
+checks. The same executable accepts a single case file or a stream.
+
+```sh
+document_tree cases.jsonl native.jsonl --check-frames
+WIDE=1 EDITS=12 document_tree cases.jsonl /dev/null --check-frames
+```
+
+Of the 22,397 inputs above, 1,343 changed in this step. Every one had
+a repeated address. The repair changed 2,095 frame ids and removed 2,970
+self-links. The differences were in addresses, references to them,
+and the derived layout keys. Of these cases 365 moved from exact to
+visual agreement with 1.x. No case lost visual agreement.
+
+[Decision 556](DECISIONS.md#556-check-the-line-and-pictures-that-a-frame-paints)
+covers [#2755](https://github.com/drnachio/postext/issues/2755).
+In a separate comparison against the same build with only the address
+repair, 1,688 inputs changed. The changes were in the checks, fit logs,
+image scale metadata and derived keys. They included 1,428 changed lists
+of steps tried and 165 frame scale fields. Another 149 cases moved from
+exact to visual agreement. No case lost visual agreement. The tests in
+`document_tree.rs` check both values of the specific differences in the
+six affected historical samples. The original trees are unchanged.
+
+With both repairs the 384 continuation sequences and the 3,909 valid
+explicit-break sequences still agree with a fresh layout. The latter
+retain 46,444 of 60,636 page entries, with the same counts per case.
+The eight focused reproductions and controls agreed between the Rust
+and web sessions on pages and findings. Web edits matched fresh layout
+and undo restored the original bytes. In the four examples from #2753
+all 6, 10, 30 and 40 repetitions of the test sentence survived in order.
+Both halves of the spread say `on page 4`.

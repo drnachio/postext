@@ -15211,3 +15211,39 @@ The [focused comparison](COMPOSITION.md#automatic-height-when-fitting-text)
 requires the same 322 trees as 1.x. Its edit controls use a fresh
 composition as an independent check. The earlier broad comparisons
 and their differences remain available.
+
+## 555. Give each frame of an added sheet a distinct address
+
+A chapter indexes a frame by its id and follows links in either direction.
+In #2753 the sender `b` named the next `a` after itself. Its neighbour `b`
+also used `cp0:b~1`. The index could skip one of the two and the first
+frame linked to itself. Two different receiving templates can also have
+a frame of the same name on separate sheets of one continuation.
+
+Assign addresses after choosing the receiving design and before fitting
+the story. Retain the sending slot when it is unambiguous. Where it
+would take another frame's name, use the receiving frame's own name.
+Distinguish further uses of one address in the same generation in sheet
+order. Use that single assignment for the sender, the receiver and each
+link in the chain, including empty frames. Both physical views of one
+frame across a fold still share its address.
+
+Treat ids as opaque within a chapter. The name of a slot, its manuscript
+range, its continuation number and its geometry remain separate fields.
+Keep the 1.x cases with duplicate ids as evidence of the difference.
+
+## 556. Check the line and pictures that a frame paints
+
+The width saved for line interchange precedes alignment and justification.
+It can end before the last painted word. Use the same advance bounds as
+the placed line for coverage, then map them through the frame transform.
+Do not justify again in the checker. A seal beginning at 57 mm on the
+60 mm justified measure in #2755 covers 10.2 mm². A seal starting at
+60 mm clears that line.
+
+A fit trial may scale a free picture in one frame of a linked story.
+The same factor may be available to the other frames while they contain
+only text. Report the factor and the log entry only where a resizable
+picture occurs in the retained pieces. A table or a picture nested in
+a callout does not qualify for that trial. Keep the overflow finding
+and the actual steps tried even when no picture can be reduced.

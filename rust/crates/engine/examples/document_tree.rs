@@ -4,6 +4,9 @@
 //! `migration/tree/compare.py` compares both. A third argument names the
 //! only case to write.
 //!
+//! With `--check-frames` verify chapter-local frame addresses and resolve
+//! the links against the live snapshot, including after edits.
+//!
 //! With `EDITS=n` each case is edited n times instead, and the tree that
 //! [HeldTree] brings up to date is compared with the one written whole.
 //! With `WIDE=1` too, the edits also remove, copy and repeat passages and
@@ -177,15 +180,48 @@ fn change(text: &str, all: bool, next: &mut dyn FnMut(usize) -> usize) -> (std::
     }
 }
 
+/// An id may occur in multiple chapters and in both views of one frame
+/// across the fold. A second owner within a chapter makes lookup ambiguous.
+fn check_frames(key: &str, view: &postext_engine::Snapshot) {
+    let mut owners = std::collections::BTreeMap::new();
+    for page in view.pages() {
+        let Some(sheet) = &page.composed else { continue };
+        let chapter = sheet.first.chapter;
+        for frame in sheet.frames.iter() {
+            if frame.facing.is_some() {
+                let (owner, original, _) = view.frame_owner(page.index, &frame.name).expect(key);
+                assert_ne!(owner.index, page.index, "{key}");
+                assert_eq!(frame.id, original.id, "{key}");
+                continue;
+            }
+            let here = (chapter, &frame.id);
+            let old = owners.insert(here, (page.index, &frame.name));
+            assert!(old.is_none(), "{key}: {here:?} on page {} was already at {old:?}", page.index);
+            for (id, other, target) in [
+                (&frame.continues_to, frame.continues_to_chapter, view.frame_successor(page.index, &frame.name)),
+                (&frame.continued_from, frame.continued_from_chapter, view.frame_predecessor(page.index, &frame.name)),
+            ] {
+                let expected = id.as_ref().map(|id| (other.unwrap_or(chapter), id));
+                assert_ne!(expected, Some(here), "{key}: self-link on page {}", page.index);
+                let found = target.map(|(p, f)| (p.composed.as_ref().unwrap().first.chapter, &f.id));
+                assert_eq!(found, expected, "{key}: {here:?} on page {}", page.index);
+            }
+        }
+    }
+}
+
 /// Edit each case `count` times at places that depend on its number only,
 /// and compare the tree brought up to date with the one written whole, and
 /// the edited pages and findings with those of a new composition.
-fn edits(engine: &Engine, case: &Value, doc: postext_engine::Document, count: usize) {
+fn edits(engine: &Engine, case: &Value, doc: postext_engine::Document, count: usize, frames: bool) {
     let key = case["key"].as_str().unwrap();
     let listed = case["edits"].as_array();
     let count = listed.map_or(count, Vec::len);
     let mut session = engine.session(doc).unwrap();
     let Ok(first) = session.compose() else { return };
+    if frames {
+        check_frames(key, &first);
+    }
     let mut held = HeldTree::new(&first);
     let mut tree = first.document_tree();
     let mut seed = key.bytes().fold(7u64, |n, b| n.wrapping_mul(31).wrapping_add(b.into()));
@@ -239,6 +275,9 @@ fn edits(engine: &Engine, case: &Value, doc: postext_engine::Document, count: us
         };
         if !back {
             done.push((chapter, at..at + put, old));
+        }
+        if frames {
+            check_frames(key, session.snapshot().unwrap());
         }
         // Now and then the reader misses a state.
         if listed.is_none() && next(5) == 0 && n + 1 < count {
@@ -338,6 +377,7 @@ fn print(_: postext_engine::Snapshot) -> postext_engine::Result<Vec<u8>> {
 fn main() {
     let mut args: Vec<_> = std::env::args().collect();
     let [scores, findings, pdf] = ["--scores", "--findings", "--pdf"].map(|name| args.iter().any(|a| a == name));
+    let frames = args.iter().any(|a| a == "--check-frames");
     args.retain(|a| !a.starts_with("--"));
     let input = std::fs::read_to_string(&args[1]).unwrap();
     let published = args[1].ends_with(".jsonl");
@@ -354,11 +394,14 @@ fn main() {
         let doc = document(case, pdf);
         if let Ok(count) = std::env::var("EDITS") {
             if let Ok(doc) = doc {
-                edits(&engine, case, doc, count.parse().unwrap());
+                edits(&engine, case, doc, count.parse().unwrap(), frames);
             }
             continue;
         }
         let book = doc.and_then(|doc| engine.compose(&doc));
+        if frames && let Ok(view) = &book {
+            check_frames(case["key"].as_str().unwrap(), view);
+        }
         if pdf {
             match book.and_then(print) {
                 Ok(bytes) => std::fs::write(format!("{}/{n}.pdf", args[2]), bytes).unwrap(),

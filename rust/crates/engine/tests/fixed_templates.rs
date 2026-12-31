@@ -89,7 +89,7 @@ fn the_receiving_template_owns_geometry_but_selections_follow_the_manuscript() {
 }
 
 #[test]
-fn prefer_flow_to_a_chain_tail_and_link_the_receiver_even_when_an_idle_id_repeats() {
+fn prefer_flow_to_a_chain_tail_and_do_not_reuse_an_idle_frame_id() {
     for first in [true, false] {
         let mut f = frame("body", 620, 126);
         f["next"] = json!("mid");
@@ -109,13 +109,79 @@ fn prefer_flow_to_a_chain_tail_and_link_the_receiver_even_when_an_idle_id_repeat
         let (p, r) = v.frame_successor(0, "mid").unwrap();
         assert_eq!(p.index, 1);
         assert_eq!(&*r.name, "column");
-        assert_eq!(r.id, at(&v, 1, "mid").id);
+        assert_ne!(r.id, at(&v, 1, "mid").id);
         assert!(v.frame_source(1, "mid").is_none());
         assert_eq!(v.frame_predecessor(1, "column").unwrap().1.name.as_ref(), "mid");
         assert!(v.frame_successor(1, "mid").is_none());
         assert_eq!(v.frame_predecessor(2, "column").unwrap().1.name.as_ref(), "column");
     }
 }
+#[test]
+fn a_repeated_chain_has_one_address_per_frame_in_both_directions() {
+    // #2753. The sender's slot also names the second frame of every new sheet.
+    let mut a = frame("a", 620, 126);
+    a["next"] = json!("b");
+    a["flow"] = json!(true);
+    let mut b = send("b", "next-page");
+    b["placement"] = place(76, 254);
+    let (book, text) = doc(&rows("Mill", 17), json!([{"id":"p","frames":[a,b]}]));
+    let mut session = engine().session(book).unwrap();
+    let original = session.compose().unwrap();
+    let offset = text.find("Mill 9").unwrap();
+    let edited = session.edit(Edit::new(&original, 0, offset..offset + 4, "Hill")).unwrap().snapshot;
+    assert!(edited.pages().eq(engine().compose(edited.document()).unwrap().pages()));
+    for v in [&original, &edited] {
+        assert_eq!(v.page_count(), 3);
+        let mut ids = std::collections::BTreeSet::new();
+        let mut previous = None;
+        for page in 0..3 {
+            for name in ["a", "b"] {
+                let frame = at(v, page, name);
+                assert!(ids.insert(&frame.id), "duplicate {}", frame.id);
+                if let Some((p, prior)) = previous {
+                    let before = at(v, p, prior);
+                    assert_eq!(before.continues_to.as_ref(), Some(&frame.id));
+                    assert_eq!(frame.continued_from.as_ref(), Some(&before.id));
+                    let (next, to) = v.frame_successor(p, prior).unwrap();
+                    assert_eq!((next.index, to.name.as_ref()), (page, name));
+                    let (prev, from) = v.frame_predecessor(page, name).unwrap();
+                    assert_eq!((prev.index, from.name.as_ref()), (p, prior));
+                }
+                previous = Some((page, name));
+            }
+        }
+        assert!(v.frame_predecessor(0, "a").is_none());
+        assert!(v.frame_successor(2, "b").is_none());
+    }
+}
+
+#[test]
+fn separate_sheets_of_one_generation_cannot_share_a_chain_tail() {
+    // Two stories take different templates on their first turn. Both
+    // receiving chains have a frame named "end" on a different sheet.
+    let mut column = frame("column", 620, 126);
+    column["next"] = json!("end");
+    let end = frame("end", 620, 126);
+    let body = format!("{}\n\n{}", story("left", &rows("A", 9)), story("right", &rows("B", 9)));
+    let (book, _) = doc(
+        &body,
+        json!([
+            {"id":"p","frames":[send("left","template:q"),send("right","template:r")]},
+            {"id":"q","frames":[column,end]},
+            {"id":"r","frames":[column,end]}
+        ]),
+    );
+    let v = engine().compose(&book).unwrap();
+    assert_eq!(v.page_count(), 3);
+    for p in [1, 2] {
+        let (page, frame) = v.frame_successor(p, "column").unwrap();
+        assert_eq!((page.index, frame.name.as_ref()), (p, "end"));
+        let (page, frame) = v.frame_predecessor(p, "end").unwrap();
+        assert_eq!((page.index, frame.name.as_ref()), (p, "column"));
+    }
+    assert_ne!(at(&v, 1, "end").id, at(&v, 2, "end").id);
+}
+
 #[test]
 fn queue_collisions_consume_pages_and_keep_peers_ahead_of_new_transfers() {
     let body = format!("{}\n\n{}", story("left", &rows("A", 9)), story("body", &rows("B", 8)));

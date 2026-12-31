@@ -110,7 +110,8 @@ pub(crate) enum Layer<'a> {
 /// Geometry uses document pixels at the page resolution, before zoom.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComposedFrame {
-    /// Identifier local to this chapter, including any continuation suffix.
+    /// Opaque identifier local to this chapter. Both views of a frame
+    /// across the fold have the same id. Use [Self::name] for its slot.
     pub id: Arc<str>,
     /// Effective name, including any module prefix or repeated grid index.
     pub name: Arc<str>,

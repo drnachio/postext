@@ -38,14 +38,25 @@ fn compose(markdown: &str, config: Value, resources: Value) -> Snapshot {
 
 /// The first field of the reference that the tree has otherwise.
 fn differs(path: &str, a: &Value, b: &Value) -> Option<String> {
+    compare_fields(path, a, b, &[])
+}
+
+// A field already asserted against both exact values needs no second comparison.
+// Keep the two trees intact, including every field of the original 1.x sample.
+fn compare_fields(path: &str, a: &Value, b: &Value, checked: &[String]) -> Option<String> {
+    if checked.iter().any(|field| field == path) {
+        return None;
+    }
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => {
             ((x.as_f64()? - y.as_f64()?).abs() > 0.02).then(|| format!("{path}: {x} is now {y}"))
         }
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
-            x.iter().zip(y).enumerate().find_map(|(i, (x, y))| differs(&format!("{path}/{i}"), x, y))
+            x.iter().zip(y).enumerate().find_map(|(i, (x, y))| compare_fields(&format!("{path}/{i}"), x, y, checked))
         }
-        (Value::Object(x), Value::Object(_)) => x.iter().find_map(|(k, x)| differs(&format!("{path}/{k}"), x, &b[k])),
+        (Value::Object(x), Value::Object(_)) => {
+            x.iter().find_map(|(k, x)| compare_fields(&format!("{path}/{k}"), x, &b[k], checked))
+        }
         _ => (a != b).then(|| format!("{path}: {a} is now {b}")),
     }
 }
@@ -77,7 +88,51 @@ fn a_composed_page_is_written_as_the_document_tree_of_1x() {
     let mut bad = vec![];
     for case in &cases {
         let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
-        bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &book.document_tree()));
+        let key = case["key"].as_str().unwrap();
+        let actual = book.document_tree();
+        let mut checked = Vec::new();
+        if matches!(
+            key,
+            "#2785 a linked frame that takes nothing"
+                | "#2785 a linked frame too short on the next page"
+                | "#2785 columns that go on to another page"
+        ) {
+            // The stored 1.x sample gave both receiving frames the id of b (#2753).
+            let pages = &actual["pages"];
+            assert_eq!(pages[1]["composed"]["frames"][0]["id"], "cp0:a~1", "{key}");
+            assert_eq!(pages[1]["composed"]["frames"][1]["id"], "cp0:b~1", "{key}");
+            let sender = "/0/composed/frames/1/continuesTo";
+            let tail = "/1/composed/frames/1/continuedFrom";
+            for field in [sender, tail] {
+                let old = case["tree"]["pages"].pointer(field);
+                let current = pages.pointer(field);
+                if key == "#2785 a linked frame too short on the next page" && field == tail {
+                    assert!(old.is_none() && current.is_none(), "{key}");
+                    continue;
+                }
+                let current = current.unwrap();
+                assert_eq!(old.unwrap(), "cp0:b~1", "{key}");
+                assert_eq!(current, "cp0:a~1", "{key}");
+                checked.push(format!("{key}/pages{field}"));
+            }
+        }
+        if matches!(
+            key,
+            "mixedfit.mjs/legend-linked-narrow"
+                | "mixedfit.mjs/picture-linked-narrow"
+                | "mixedfit.mjs/picture-linked-short"
+        ) {
+            // #2755. The resource is on the other side of the cut.
+            let frames = &actual["pages"][0]["composed"]["frames"];
+            let picture = case["markdown"].as_str().unwrap().find("::resource").unwrap();
+            assert!(frames[0]["sourceEnd"].as_u64().unwrap() < picture as u64);
+            assert_eq!(frames[1]["sourceStart"], picture);
+            assert!(frames[0].get("imageScale").is_none(), "{key}");
+            assert_eq!(frames[1]["imageScale"], 0.8, "{key}");
+            assert_eq!(case["tree"]["pages"][0]["composed"]["frames"][0]["imageScale"], 0.8);
+            checked.push(format!("{key}/pages/0/composed/frames/0/imageScale"));
+        }
+        bad.extend(compare_fields(key, &case["tree"], &actual, &checked));
     }
     assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
 }
@@ -1156,5 +1211,46 @@ fn the_opener_maps_a_reference_expanded_inside_an_edited_title() {
     assert_eq!(source_map.len(), expected.len());
     for word in ["The", "new", "edition", "today"] {
         assert_eq!(source_map[expected.find(word).unwrap()], source.find(word).unwrap(), "{word}");
+    }
+}
+
+#[test]
+fn fit_history_only_reports_images_that_the_frame_can_resize() {
+    // #2755. All three overrun the frame. Only the free figure can shrink.
+    let mm = |value| json!({"unit":"mm","value":value});
+    let config = json!({
+        "page":{"sizePreset":"custom","width":mm(120),"height":mm(120),
+            "margins":{"top":mm(12),"right":mm(12),"bottom":mm(12),"left":mm(12)}},
+        "layout":{"layoutType":"single"},
+        "calloutStyles":[{"id":"note"}],
+        "pageTemplates":[{"id":"p","frames":[{"name":"b","flow":true,"height":mm(22)}]}]
+    });
+    let image = json!({"id":"pic","typeId":"figure","kind":"svg","placement":{"position":"here"},
+        "svg":{"fileId":"pic.svg","width":400,"height":200}});
+    let table = json!({"id":"pic","typeId":"table","kind":"table","placement":{"position":"here"},
+    "table":{"model":{"headerRowCount":1,"rows":[
+        [{"content":"Month"},{"content":"Depth of the water"}],
+        [{"content":"March"},{"content":"Two metres and a half"}],
+        [{"content":"April"},{"content":"Three metres"}],
+        [{"content":"May"},{"content":"Two metres"}]
+    ]}}});
+    let picture = "::resource{id=\"pic\"}";
+    let boxed = format!(":::callout{{type=note}}\n{picture}\n:::");
+    for (resource, body, scaled) in [(&image, picture, true), (&image, boxed.as_str(), false), (&table, picture, false)]
+    {
+        let text = format!(
+            "::::page{{template=p}}\nThe river comes down from the hills and turns past the old mill \
+            before it reaches the town.\n\n{body}\n::::"
+        );
+        let v = compose(&text, config.clone(), json!([resource]));
+        let tree = v.document_tree();
+        let page = &tree["pages"][0]["composed"];
+        let factor = page["frames"][0].get("imageScale").and_then(Value::as_f64);
+        assert_eq!(factor, scaled.then_some(0.8), "{body}");
+        let log = page["log"].as_array().unwrap();
+        assert_eq!(log.iter().any(|e| e["kind"] == "imageScaled"), scaled, "{log:?}");
+        let notice = tree["contentWarnings"].as_array().unwrap().iter().find(|w| w["kind"] == "frameOverflow").unwrap();
+        let steps = notice["stepsTried"].as_array().unwrap();
+        assert_eq!(steps.iter().any(|s| s == "scaleImages"), scaled, "{body} {} {steps:?}", resource["kind"]);
     }
 }
