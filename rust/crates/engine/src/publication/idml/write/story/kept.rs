@@ -82,7 +82,7 @@ impl Writer<'_> {
                 attr(&mut attrs, "Justification", alignment)
             }
             if rtl {
-                attrs.push_str(r#" ParagraphDirection="RightToLeftDirection" Composer="$ID/HL Single Optyca""#)
+                super::right_to_left(&mut attrs, vertical);
             }
             if vertical {
                 attrs.push_str(r#" Composer="$ID/HL Single J" LeadingModel="LeadingModelRoman" AutoTcy="0" RotateSingleByteCharacters="false""#)

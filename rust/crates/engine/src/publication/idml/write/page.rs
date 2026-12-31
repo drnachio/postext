@@ -134,13 +134,12 @@ impl Writer<'_> {
         self.threaded = !thread.routes[n].columns.is_empty();
         let mut placed = false;
         let mut out = String::new();
-        let lines = page.items.iter().filter_map(Item::text).flat_map(|t| &t.lines);
-        if !self.keep() && (page.rtl || lines.clone().any(|l| l.rtl)) {
-            self.warn("text.rtl","Right-to-left text is written left to right, in horizontal stories: set the stories' direction in InDesign");
-        }
         if self.options.inline_objects
-            && lines
-                .clone()
+            && page
+                .items
+                .iter()
+                .filter_map(Item::text)
+                .flat_map(|t| &t.lines)
                 .any(|l| l.vertical && l.runs.iter().any(|r| r.inline.as_deref().is_some_and(|i| i.kind != "chip")))
         {
             self.warn("text.vertical.inline","Inline maths, music and swatches in vertical text are written as inline objects: check how they stand in their line");

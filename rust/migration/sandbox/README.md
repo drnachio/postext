@@ -410,6 +410,11 @@ image references, embedded data, companion files and condition visibility.
 | All versions, embedded, threaded, measured lines | 10,382 | 38,722 | 4,732 | 0 | 0 |
 | Active version, embedded, separate frames, reflow | 10,380 | 85,487 | 4,749 | 0 | 0 |
 
+After [#2816](https://github.com/drnachio/postext/issues/2816), reflow
+wrote explicit direction and a World-Ready composer for 15,511 Arabic
+paragraphs across three books. The text of every story stayed in the
+same order. The other 64 files remained byte-identical.
+
 A repeated link needs only one file. Inline artwork can remain embedded
 in a linked delivery. Writer warnings cover SVG, inline objects in
 vertical text, variable values that depend on the active version,

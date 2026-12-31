@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -39,13 +40,39 @@ def controls(displays, packages):
         yield name, trace, archive, read(manifest), flags, originals[0][name]
 
 
-def verify(dest, reference, manifest, observed, spec):
+def arabic_reflow(name, data):
+    """Apply only the four paragraph corrections and two measured indents in ADR 536."""
+    story = {
+        "Stories/Story_u100.xml": b"Heading 1",
+        "Stories/Story_u102.xml": b"Body",
+        "Stories/Story_u104.xml": b"Body",
+        "Stories/Story_u109.xml": b"Footer",
+    }.get(name)
+    if story:
+        tag = b'<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/' + story + b'"'
+        if data.count(tag + b">") != 1:
+            raise ValueError(f"unexpected 1.x story {name}")
+        attrs = b' ParagraphDirection="RightToLeftDirection" Composer="$ID/HL Single Optyca"'
+        if name == "Stories/Story_u104.xml":
+            attrs += b' FirstLineIndent="103.2252"'
+        return data.replace(tag + b">", tag + attrs + b">")
+    if name == "Resources/Styles.xml":
+        body = re.search(rb'<ParagraphStyle Self="ParagraphStyle/Body"[^>]+>', data)
+        if not body:
+            raise ValueError("missing 1.x body paragraph style")
+        return data[:body.end() - 1] + b' FirstLineIndent="12"' + data[body.end() - 1:]
+    return data
+
+
+def verify(dest, reference, manifest, observed, spec, rtl=False):
     # The frozen policies produce no companions. Require a byte-level
     # companion check before admitting a linked package to this corpus.
     if manifest["links"] or manifest["fonts"]:
         raise ValueError("unexpected external asset in the reference")
-    for key in ("pages", "warnings"):
-        yield from compare(spec[key], observed[key], key)
+    yield from compare(spec["pages"], observed["pages"], "pages")
+    if rtl and [w["code"] for w in spec["warnings"]] != ["text.rtl"]:
+        raise ValueError("unexpected RTL warning control")
+    yield from compare([] if rtl else spec["warnings"], observed["warnings"], "warnings")
     yield from compare([], observed["files"], "companions")
     with zipfile.ZipFile(dest) as result, zipfile.ZipFile(reference) as expected:
         names = result.namelist()
@@ -58,6 +85,8 @@ def verify(dest, reference, manifest, observed, spec):
             data = expected.read(name)
             if hashlib.sha256(data).hexdigest() != part["sha256"] or len(data) != part["length"]:
                 raise ValueError(f"mismatched reference part {name}")
+            if rtl:
+                data = arabic_reflow(name, data)
             if name in seen:
                 actual = result.read(name)
                 if data != actual:
@@ -72,6 +101,7 @@ def main():
     parser.add_argument("output", type=Path, help="new directory for native IDML")
     parser.add_argument("--program", type=Path, default=PROGRAM)
     parser.add_argument("--iterations", type=int, default=101)
+    parser.add_argument("--check-rtl", action="store_true", help="require the Arabic reflow corrections in ADR 536")
     args = parser.parse_args()
     if args.iterations < 1:
         parser.error("at least one observation is required")
@@ -97,10 +127,14 @@ def main():
         row["expanded"] = sum(p["length"] for p in manifest["parts"])
         results[name] = row
         count = 0
-        if row["sha256"] != frozen[name]["sha256"] or row["display"] != frozen[name]["display"]:
-            print(name, "Rust archive or trace digest changed", file=sys.stderr)
+        rtl = args.check_rtl and name == "arabic-reflow"
+        if rtl:
+            print(name, "verifying the ADR 536 changes against the original members", file=sys.stderr)
+        changed = row["sha256"] != frozen[name]["sha256"]
+        if changed != rtl or row["display"] != frozen[name]["display"]:
+            print(name, "unexpected Rust archive or trace digest", file=sys.stderr)
             count += 1
-        for message in verify(dest, archive, manifest, row, spec):
+        for message in verify(dest, archive, manifest, row, spec, rtl):
             if count < 4:
                 print(name, message, file=sys.stderr)
             count += 1
@@ -111,7 +145,7 @@ def main():
     if mismatches:
         raise SystemExit(f"{mismatches} mismatches, inspect {out}")
     print(json.dumps({"backend": "rust", "platform": platform.platform(), "iterations": args.iterations,
-                      "binaryBytes": program.stat().st_size, "fixtures": results}, separators=(",", ":")))
+                      "binaryBytes": program.stat().st_size, "checkRtl": args.check_rtl, "fixtures": results}, separators=(",", ":")))
 
 
 if __name__ == "__main__":

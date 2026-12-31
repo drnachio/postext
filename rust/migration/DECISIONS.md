@@ -14787,3 +14787,17 @@ must stay out. Keep the existing download name and outer ZIP wrapper
 in the Sandbox, including the bare IDML when there are no companions.
 An unrelated caller with already edited page trees keeps the public
 supplied-page API.
+
+## 536. Keep paragraph direction when InDesign recomposes the lines
+
+Status: accepted (2026-12-31), #2816.
+
+A story's writing direction alone does not determine the base direction
+of a paragraph. The reference export of Arabic stories sets the former
+and omits the latter on reflow. The reader then resolves a left-to-right
+paragraph. Keep the 1.x controls intact. The native writer should record
+the paragraph direction and the same World-Ready composer it uses for
+fixed Arabic lines. Reuse logical run order and the direction-aware
+indent calculation. Let vertical text select its own composer. Remove
+the obsolete manual correction warning only on the corrected path.
+Opening and recomposing in InDesign is a separate acceptance check.

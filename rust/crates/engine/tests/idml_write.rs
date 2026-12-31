@@ -149,6 +149,27 @@ fn vertical_and_rtl_stories_have_explicit_writing_axes() {
 }
 
 #[test]
+fn arabic_paragraphs_reopen_in_logical_order_with_both_line_modes() {
+    let source = "سلام 12 AB العالم";
+    let view = view(source, "ar", json!({"bodyText":{"fontFamily":"Amiri"},"direction":"rtl"}));
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    for text in [TextMode::Frames, TextMode::Thread] {
+        options.idml.text = text;
+        for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+            options.idml.line_breaks = breaks;
+            let file = write(&view, &options);
+            let d = check(&file.bytes, view.page_count());
+            let story = d.stories.values().find(|s| s.plain_text().contains("سلام")).unwrap();
+            assert!(story.plain_text().contains(source), "{:?}", story.plain_text());
+            let attrs = &story.paragraphs[0].props.attrs;
+            assert_eq!(attrs.get("ParagraphDirection").map(String::as_str), Some("RightToLeftDirection"), "{attrs:?}");
+            assert_eq!(attrs.get("Composer").map(String::as_str), Some("$ID/HL Single Optyca"));
+            assert!(file.diagnostics.iter().all(|w| w.code != "text.rtl"));
+        }
+    }
+}
+
+#[test]
 fn exported_fonts_require_redistribution_rights() {
     for allowed in [false, true] {
         let mut engine = Engine::new();

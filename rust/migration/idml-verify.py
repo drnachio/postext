@@ -76,9 +76,12 @@ def inspect(path, report):
                         applied.update(map(unquote, el.attrib["AppliedConditions"].split()))
                         counts["conditionedRuns"] += 1
                     if el.get("ParagraphDirection") == "RightToLeftDirection":
+                        require(el.get("Composer") == "$ID/HL Single Optyca", f"missing RTL composer in {name}")
                         counts["rtlParagraphs"] += 1
                     el.clear()
     require(counts["pages"] == report["pages"] > 0, "page count")
+    if report["name"].endswith(".ar"):
+        require(counts["rtlParagraphs"] and "text.rtl" not in report["codes"], "Arabic paragraph direction")
     require(parents <= stories, f"missing stories {parents - stories}")
     require(counts["contents"] == counts["embedded"], "embedded picture count")
     require(len(links) == report["links"] and links == companions(path.parent / "Links"), "companion images")

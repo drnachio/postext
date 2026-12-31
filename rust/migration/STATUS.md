@@ -263,7 +263,7 @@ feature to publish SCORM`, `enable the raster feature to encode images`, `enable
 | | A picture without a caption or a description, the labels on a picture, the pictures in the cells of a table, the title of a `:::frame`, the pictures in the design of a heading, a part or a page, or the words that a page takes from its attributes | `braille.skipped` | Left out |
 | | A formula without signs in Nemeth, a proof tree among them | `braille.mathFallback` | Its TeX in literary braille |
 | | Grade 2 in a language other than English | `braille.gradeUnavailable` | Grade 1 |
-| IDML | Text from right to left | `text.rtl` | Written from left to right. The direction is set in InDesign |
+| IDML | Reflow of Arabic paragraphs through the 1.x writer for supplied pages | `text.rtl` | The native writer preserves direction in both line modes ([#2816](https://github.com/drnachio/postext/issues/2816)) |
 | | Inline objects in stories that InDesign breaks, and kanbun marks | `text.inline`, `text.vertical.kunten` | Left out |
 | | A rounded table, a form field in turned text, or a table set vertically | `table.radius`, `field.rotated`, `text.vertical.table` | Square corners, a field that is not turned, and a turned table with horizontal cells |
 | Course | An exercise laid over a page, in a reflowable course | None ([ADR 373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page)) | Left out. The fixed course has it |

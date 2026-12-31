@@ -55,6 +55,15 @@ pub(super) fn story(id: &str, paras: &str, rtl: bool, vertical: bool) -> Part {
     xml.push_str("</Story></idPkg:Story>");
     Part { id: id.to_owned(), xml }
 }
+/// A story can contain paragraphs with different base directions.
+/// Vertical paragraphs already specify their own composer.
+fn right_to_left(attrs: &mut String, vertical: bool) {
+    attrs.push_str(r#" ParagraphDirection="RightToLeftDirection""#);
+    if !vertical {
+        attrs.push_str(r#" Composer="$ID/HL Single Optyca""#);
+    }
+}
+
 impl Writer<'_> {
     pub(super) fn emit_story(&mut self, id: &str, items: &[Entry<'_>], labelled: bool) -> String {
         let rtl = items.iter().any(|e| e.text.lines.iter().any(|l| l.rtl));
@@ -116,10 +125,14 @@ impl Writer<'_> {
             let Some((props, chars)) = dominant(&rows) else { continue };
             let head = &t.lines[0];
             let leading = head.line_height * self.k;
-            let align = alignment(&t.lines, false);
+            let reflow_rtl = !keep && t.lines.iter().any(|line| line.rtl);
+            let align = match alignment(&t.lines, false) {
+                Some("LeftJustified") if reflow_rtl => Some("RightJustified"),
+                other => other,
+            };
             let design = self.paragraph_design(t);
             let base = design.map(|s| (s.inset + s.indent) * e.scale);
-            let mut format = edge.indent(&t.lines, base, false, self.k);
+            let mut format = edge.indent(&t.lines, base, reflow_rtl, self.k);
             // Alone in its column, a paragraph does not show what it leaves
             // free at the end.
             let end = design.filter(|s| self.joins.is_some() && !s.rtl).and_then(|s| s.end_inset);
@@ -215,6 +228,9 @@ impl Writer<'_> {
             }
             if t.lines.iter().any(|l| l.added_hyphen) {
                 attr(&mut attrs, "Hyphenation", true)
+            }
+            if reflow_rtl {
+                right_to_left(&mut attrs, t.vertical());
             }
             if t.vertical() {
                 attrs.push_str(r#" Composer="$ID/HL Composer J" LeadingModel="LeadingModelRoman""#);

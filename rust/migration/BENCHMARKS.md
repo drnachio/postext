@@ -3754,12 +3754,18 @@ individual traces and archives for one host.
 (cd rust && cargo build --locked --release -p postext-engine --example idml_write_probe)
 run=$(mktemp -d)
 python3 -B rust/migration/idml/produce.py "$displays" "$packages" "$run/out" \
-  --iterations 101 > "$run/write-rust.json"
+  --iterations 101 --check-rtl > "$run/write-rust.json"
 for backend in wasm native; do
   POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 node --max-old-space-size=8192 \
     rust/migration/idml/verify-writer.mjs "$run/out" "$run/write-rust.json"
 done
 ```
+
+With `--check-rtl`, the check requires the specific corrections to the
+four Arabic paragraphs and their measured indents in [ADR 536](DECISIONS.md#536-keep-paragraph-direction-when-indesign-recomposes-the-lines).
+The original display, 1.x archives, complete authoring models and
+digests remain pinned. Omit the flag for the strict historical
+comparison. It reports the changed archive, warning and five members.
 
 Each Rust process has an empty PATH. It decodes the trace before
 timing, retains the first result and compares every repeated result

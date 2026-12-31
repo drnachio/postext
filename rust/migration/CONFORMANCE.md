@@ -2971,6 +2971,18 @@ stories and 13,287 paragraphs. The legacy reflow diagnostics for Arabic
 and vertical text remain part of this comparison. The wording of the
 RTL warning is misleading for stories that already carry RTL direction.
 
+The [Arabic reflow correction](DECISIONS.md#536-keep-paragraph-direction-when-indesign-recomposes-the-lines)
+on 31 December 2026 supersedes that warning in Rust. On the original
+nine inputs, 18 Rust archives stayed byte-identical. The 19th changed
+only the body style and four stories. The new paragraphs carry the
+right-to-left direction and World-Ready composer. The original geometry
+supplies a 12 pt first-line indent and a 103.2252 pt verse override.
+The obsolete `text.rtl` warning disappeared. Both 1.x reader hosts
+verified all 19 corrected deliveries, including all 33,997,748 bytes
+of model data, with explicit checks of the ten new attributes. To
+reproduce, pass `--check-rtl` to `produce.py`. Without it, the raw
+1.x comparison still reports all seven differences.
+
 The test uncovered an alphabetic note key in the rich fixture and
 first-use font and swatch ordering differences in two reflow jobs.
 The adapter accepts the authored note name. The reflow writer now
