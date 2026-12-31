@@ -150,8 +150,13 @@ function scanDeclarations(css: string, paint: (raw: string) => string | undefine
       const prop = segment.slice(0, colon).trim().toLowerCase();
       if (PAINT_PROPERTIES.has(prop)) {
         const raw = segment.slice(colon + 1);
-        const next = paint(raw);
-        if (next !== undefined) rewritten = `${segment.slice(0, colon + 1)}${next}`;
+        // The CSS priority belongs to the declaration. Leave its exact
+        // spelling and whitespace in place when replacing the paint.
+        const bang = raw.lastIndexOf('!');
+        const end = bang >= 0 && raw.slice(bang + 1).trim().toLowerCase() === 'important'
+          ? raw.slice(0, bang).trimEnd().length : raw.length;
+        const next = paint(raw.slice(0, end));
+        if (next !== undefined) rewritten = `${segment.slice(0, colon + 1)}${next}${raw.slice(end)}`;
       }
     }
     out += rewritten + (i < css.length ? c : '');

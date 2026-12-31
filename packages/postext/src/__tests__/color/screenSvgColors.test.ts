@@ -9,6 +9,14 @@ describe('screenSvgColors', () => {
     expect(screenSvgColors('<rect fill="rgb(1, 2, 3) icc-color(p, 0.1, 0.2, 0.3, 0)"/>')).toBe('<rect fill="rgb(1, 2, 3)"/>');
   });
 
+  it('keeps CSS priorities outside the paint in inline styles and style sheets', () => {
+    const svg = `<svg><style>.a { stroke: navy icc-named-color(P, "Accent!", 40) !important }</style>`
+      + `<rect class="a" style="fill:#e4002b icc-named-color(P, 'Ruby') !IMPORTANT;opacity:1"/></svg>`;
+    expect(screenSvgColors(svg)).toBe('<svg><style>.a { stroke: navy !important }</style>'
+      + '<rect class="a" style="fill:#e4002b !IMPORTANT;opacity:1"/></svg>');
+    expect(svgSpotInks(svg)).toEqual([{ name: 'Accent!', tint: 40 }, { name: 'Ruby' }]);
+  });
+
   it('rewrites the declarations of a style sheet, and nothing else in it', () => {
     const svg = '<svg><style>.a { fill: #e4002b icc-named-color(P, "PANTONE 185 C"); } .b::after { content: "red icc-color(p, 1)" }</style><rect class="a"/></svg>';
     expect(screenSvgColors(svg)).toBe('<svg><style>.a { fill: #e4002b; } .b::after { content: "red icc-color(p, 1)" }</style><rect class="a"/></svg>');
