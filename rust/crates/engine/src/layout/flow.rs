@@ -698,6 +698,7 @@ impl Flow {
         let (widow, orphan, slack) =
             (penalty("widowPenalty", 1000.), penalty("orphanPenalty", 1000.), penalty("slackWeight", 10.));
         let below_inline = (gap_below(plan), plan.styles.page.banded());
+        let mut note_head = None;
         let mut gap = None;
         // Rows that keep together go on with the title above them.
         let mut titled = false;
@@ -738,7 +739,13 @@ impl Flow {
             let below = if keeps { heading::space_after(plan, item, next) } else { 0. };
             let kept =
                 remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
-            let spaced = style.pull != 0.
+            let head_space = if matches!(item.role, Role::Note(_)) {
+                *note_head.get_or_insert_with(|| notes::head(plan.styles))
+            } else {
+                0.
+            };
+            let spaced = head_space > 0.
+                || style.pull != 0.
                 || carry.is_some()
                 || extra != 0.
                 || longer != 0.
@@ -746,7 +753,17 @@ impl Flow {
                 || below != 0.
                 || kept.is_some();
             if spaced {
-                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra, longer, skip, below, kept });
+                self.spaces.push(FlowSpace {
+                    block: i,
+                    pull: style.pull,
+                    carry,
+                    extra,
+                    longer,
+                    skip,
+                    below,
+                    head: head_space,
+                    kept,
+                });
             }
             let running = matches!(item.role, Role::Paragraph | Role::Quote);
             // The items of a list may part where a paragraph does not.
@@ -962,6 +979,14 @@ impl Flow {
             // The kernel sees a first part here. The snap of a list tail
             // belongs to a block that was never split.
             self.ints[1] &= !(BLK_FLAG_SNAP_TO_GRID | BLK_FLAG_SPACED);
+            // A new batch may begin in the middle of a note. Keep
+            // only the reservation that repeats on a new column.
+            let mut head = 0.;
+            if let Some(s) = self.spaces.first_mut().filter(|s| s.block == 0 && s.head > 0.) {
+                head = s.head;
+                *s = FlowSpace { head, ..Default::default() };
+                self.ints[1] |= BLK_FLAG_SPACED;
+            }
             self.dimensions[2] = items[0].style.after;
             // Do not invoke the kernel's emergency first-block split
             // when only an indivisible widow/orphan tail remains, unless no
@@ -969,7 +994,7 @@ impl Flow {
             let first = &items[0].style;
             let broken = events::lines(items, offset, turns.as_deref())(offset);
             let notes = seats.called_from(offset, broken, continuation);
-            if self.ints[0] as f64 * items[0].height() + notes <= config.col_height + FIT_EPS
+            if head + self.ints[0] as f64 * items[0].height() + notes <= config.col_height + FIT_EPS
                 && (self.ints[0] as usize) < first.orphans.max(1) + first.widows.max(1)
             {
                 self.ints[1] &= !BLK_FLAG_CAN_SPLIT;

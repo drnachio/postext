@@ -839,3 +839,38 @@ fn an_unquoted_opener_value_keeps_its_own_range_in_the_band_and_tree() -> Result
     }
     Ok(())
 }
+
+#[test]
+fn a_long_number_separator_keeps_one_number_and_the_source_of_the_first_letter() -> Result<()> {
+    let source = "# A title to look for\n\nBody.";
+    let e = engine()?;
+    for (span, design) in [(false, false), (true, false), (true, true)] {
+        let mut cfg = config();
+        cfg["page"]["width"]["value"] = json!(640);
+        let h = &mut cfg["headings"]["levels"][0];
+        h["numberingTemplate"] = json!("{1}");
+        h["numberSeparator"] = json!("     ");
+        if !span {
+            h.as_object_mut().unwrap().remove("span");
+        }
+        if !design {
+            h.as_object_mut().unwrap().remove("advancedDesign");
+        }
+        let v = e.compose(&Document::markdown(source).with_config(cfg)?)?;
+        let p = v.page(0).unwrap();
+        let f = &p.fragments[0];
+        if design {
+            assert_eq!(f.lines[1].text(), "A title to look for");
+        } else {
+            assert_eq!(f.lines[0].text(), "1 A title to look for");
+        }
+        let tree = v.document_tree();
+        let heading = &tree["pages"][0]["columns"][0]["blocks"][0];
+        assert_eq!(heading["plainPrefixLen"], 2, "span={span} design={design}");
+        assert_eq!(heading["sourceMap"], json!((2..21).collect::<Vec<_>>()));
+        assert_eq!(heading["lines"][0]["sourceEnd"], 21);
+        let letter = v.highlights(&[Selection::new(Position::new(0, 2), Position::new(0, 3))])?;
+        assert!(!letter.is_empty());
+    }
+    Ok(())
+}

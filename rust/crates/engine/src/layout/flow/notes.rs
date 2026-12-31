@@ -40,6 +40,32 @@ fn depth_to(mode: crate::WritingMode, frame: crate::Rect, part: crate::Rect) -> 
     }
 }
 
+struct Separator {
+    above: f64,
+    below: f64,
+    thickness: f64,
+    fraction: f64,
+}
+
+fn separator(styles: &Styles) -> Separator {
+    let cfg = &styles.settings["footnotes"];
+    let sep = &cfg["separator"];
+    let dpi = styles.page.dpi;
+    let size = styles.body.text.size;
+    let above = dim(&cfg["spaceAbove"], dpi, size, 0.).max(0.);
+    let below = dim(&cfg["spaceBelowRule"], dpi, size, 0.).max(0.);
+    let thickness = if sep["enabled"] != false { dim(&sep["lineWidth"], dpi, size, 0.).max(0.) } else { 0. };
+    let fraction = sep["width"].as_f64().unwrap_or(0.3).clamp(0., 1.);
+    Separator { above, below, thickness, fraction }
+}
+
+/// Each column of endnotes carries its own rule. Its space must
+/// survive even when a new column drops ordinary top margins.
+pub(super) fn head(styles: &Styles) -> f64 {
+    let s = separator(styles);
+    if s.thickness > 0. && s.fraction > 0. { s.above.max(s.thickness) + s.below } else { 0. }
+}
+
 pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragment]) -> Vec<NoteArea> {
     let mut areas = Vec::new();
     if !fragments.iter().any(|f| matches!(f.role, Role::Note(_))) {
@@ -47,13 +73,8 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
     }
     let cfg = &styles.settings["footnotes"];
     let sep = &cfg["separator"];
-    let dpi = styles.page.dpi;
     let mode = styles.page.writing;
-    let size = styles.body.text.size;
-    let above = dim(&cfg["spaceAbove"], dpi, size, 0.).max(0.);
-    let below = dim(&cfg["spaceBelowRule"], dpi, size, 0.).max(0.);
-    let thickness = if sep["enabled"] != false { dim(&sep["lineWidth"], dpi, size, 0.).max(0.) } else { 0. };
-    let fraction = sep["width"].as_f64().unwrap_or(0.3).clamp(0., 1.);
+    let Separator { above, below, thickness, fraction } = separator(styles);
     let color = Color::read(&sep["color"], styles.note.text.color);
     let mut i = 0;
     while i < fragments.len() {

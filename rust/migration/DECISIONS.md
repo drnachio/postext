@@ -15629,3 +15629,28 @@ reduced chapters now pin the four intended differences. One paragraph
 moves down a 20 px line after a formula. Three boxes and only their
 own lines move up by 8.5, 5.8667 and 8.5 px. All original recordings
 remain in place.
+
+## 571. Reserve the separator of each column of endnotes (#2742)
+
+The two dimensions of the gap are already resolved separately. With a
+single column both 1.41 mm and 4 pt above the line give the requested
+60 pt under it. A last-page cut can instead put the note at the head
+of the next column. Dropping the whole top margin there put the line
+at y = −15.86 px on a 300 dpi page in **both** units.
+
+Give the column packer a minimum head space for visible rules. The
+first note after text keeps its ordinary collapsed margin. Each fresh
+column of notes, including a continuation, keeps at least the thickness
+and the distance below the rule. Use the same dimensions to paint the
+rule. When a new run begins halfway through the note, carry over just
+that reservation. The example now draws the line at 250.79 or 250.80
+px in a column that starts at 236.22 px. No balancing option changes.
+
+[The endnote tests](../crates/engine/tests/notes.rs) cover the two
+units in one and two columns, plus 1,081 words including the number
+over multiple pages in horizontal text, vertical-rl and vertical-lr,
+both after the text and aligned to the foot. The
+[heading cases](../crates/engine/tests/heading_bands.rs) pin the same
+report's five-space separator. The collapsed number occupies two UTF-16
+units, the first letter remains selectable at offset 2, the line
+ends at 21 and the designed title contains just its authored words.

@@ -697,6 +697,9 @@ pub struct FlowSpace {
     /// Space asked for above the block, on top of its margins. It comes
     /// before the grid line and a column head drops it.
     pub skip: f64,
+    /// Minimum space above a block or continuation opening a column.
+    /// Unlike a margin this makes room for content such as a rule.
+    pub head: f64,
     /// Room a heading needs under itself for the space that follows it.
     pub below: f64,
     /// A heading that opens a column keeps the part of its space above
@@ -1057,6 +1060,9 @@ pub fn paginate_by_column(
                 }
             }
 
+            if is_first {
+                spacing_before = spacing_before.max(space.head);
+            }
             let first_opening = if part_idx == 0 { opening } else { None };
             if let Some(opener) = first_opening.filter(|o| o.rise > 0.5) {
                 let grid = cfg.baseline_grid;

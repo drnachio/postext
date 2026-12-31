@@ -260,3 +260,78 @@ fn a_note_written_between_two_items_does_not_end_their_list() {
     let view = session.edit(Edit::new(&view, 0, at..at + 2, "")).unwrap().snapshot;
     near(below(&view), gap);
 }
+
+#[test]
+fn the_chapter_end_rule_and_its_gap_fit_even_at_a_column_head() {
+    let source = "Text with a note.[^a]\n\nMore text.\n\n[^a]: The words of the note.";
+    let e = engine();
+    for columns in ["single", "double"] {
+        let mut positions = vec![];
+        for above in [json!({"value":1.41,"unit":"mm"}), json!({"value":4,"unit":"pt"})] {
+            let config = json!({"footnotes":{
+                "placement":"chapterEnd","chapterEndAlign":"text","spaceAbove":above,
+                "spaceBelowRule":{"value":60,"unit":"pt"}
+            },"layout":{"layoutType":columns}});
+            let view = e.compose(&book(source, config)).unwrap();
+            let p = view.page(0).unwrap();
+            let note = p.notes().next().unwrap();
+            let rule = p.note_areas[0].rule.unwrap().0;
+            let col = &p.columns[note.column];
+            assert!(rule.y >= col.bounds.y - 0.01, "{columns} {:?} starts above {:?}", rule, col.bounds);
+            near(note.bounds.y - rule.bottom(), 60. * view.styles().page.dpi / 72.);
+            assert!(note.bounds.bottom() <= col.flow_bounds.bottom() + 0.01);
+            if let Some(last) = p.fragments.iter().rev().find(|f| f.column == note.column && f.role == Role::Paragraph)
+            {
+                let separation = 64. * view.styles().page.dpi / 72.;
+                assert!((note.bounds.y - last.bounds.bottom() - separation).abs() < 0.1);
+                assert!(rule.y >= last.bounds.bottom());
+            }
+            positions.push((note.column, rule.y, note.bounds.y));
+        }
+        let [a, b] = positions[..] else { panic!() };
+        assert_eq!(a.0, b.0);
+        assert!((a.1 - b.1).abs() < 0.1 && (a.2 - b.2).abs() < 0.1);
+    }
+}
+
+#[test]
+fn the_separator_repeats_inside_the_frame_when_an_endnote_continues() {
+    let source = format!("Story.[^n]\r\n\r\n[^n]: {}", "one two three four five ".repeat(216));
+    let pt = |value| json!({"value":value,"unit":"pt"});
+    let e = engine();
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        for align in ["text", "foot"] {
+            let config = json!({
+                "page":{"dpi":72,"width":pt(310),"height":pt(340),
+                    "margins":{"top":pt(24),"bottom":pt(24),"left":pt(24),"right":pt(24)}},
+                "layout":{"layoutType":"double","writingMode":mode},
+                "footnotes":{"placement":"chapterEnd","chapterEndAlign":align,
+                    "separator":{"enabled":true,"lineWidth":pt(1)},
+                    "spaceAbove":pt(5),"spaceBelowRule":pt(12)},
+                "bodyText":{"hyphenation":{"enabled":false}}
+            });
+            let view = e.compose(&book(&source, config)).unwrap();
+            let (mut words, mut areas) = (0, 0);
+            for page in view.pages() {
+                for area in page.note_areas.iter() {
+                    let rule = area.rule.unwrap().0;
+                    let first = &page.fragments[area.fragments.start];
+                    let col = page.columns[area.column].bounds;
+                    let (above, below) = match mode {
+                        "vertical-rl" => (col.right() - rule.right(), rule.x - first.bounds.right()),
+                        "vertical-lr" => (rule.x - col.x, first.bounds.x - rule.right()),
+                        _ => (rule.y - col.y, first.bounds.y - rule.bottom()),
+                    };
+                    assert!(above >= 4. - 0.01, "{mode} {align} {areas} {above} {rule:?} {col:?}");
+                    near(below, 12.);
+                    areas += 1;
+                }
+                for n in page.notes() {
+                    words += n.lines.iter().map(|l| l.text().split_whitespace().count()).sum::<usize>();
+                }
+            }
+            assert!(areas > 2 && view.page_count() > 1, "{mode} {align}");
+            assert_eq!(words, 1081, "{mode} {align}");
+        }
+    }
+}
