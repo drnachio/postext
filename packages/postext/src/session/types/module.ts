@@ -122,6 +122,8 @@ export interface Capabilities {
   epubCoverData?: boolean;
   /** Emit a document with only the selected page. */
   pageDocument?: boolean;
+  /** The writer accepts the ordered selection and version of a course. */
+  courseOptions?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

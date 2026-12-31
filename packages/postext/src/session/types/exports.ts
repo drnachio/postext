@@ -2,7 +2,27 @@
 
 import type { EpubDeliveryEstimate } from '../../defaults/output/epubGeneration.js';
 
+/** One entry in a SCORM organization. A group has children. A leaf
+ *  refers to a zero-based chapter and optionally a section within it. */
+export interface ScormItem {
+  title: string;
+  doc?: number;
+  /** Half-open UTF-16 offsets in the original Markdown, including
+   *  front matter. Omit end to take the rest of the chapter. */
+  range?: { start: number; end?: number };
+  children?: ScormItem[];
+}
+
 export interface ExportOptions {
+  /** Check capabilities().courseOptions when supplying your own module. */
+  scorm?: {
+    version?: '1.2' | '2004';
+    layout?: 'reflowable' | 'fixed';
+    /** Defaults to one unit per chapter. An empty selection is an error. */
+    items?: readonly ScormItem[];
+    passingScore?: number;
+    coverFile?: string;
+  };
   /** Overrides for EPUB generation. Check capabilities().epubReport first. */
   epub?: {
     /** Name of a cover image inside the opened project. */

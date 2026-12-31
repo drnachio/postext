@@ -14731,3 +14731,21 @@ A jacket or an independent thumbnail still gets a separate cover page.
 Reflowable chapters do not preserve the print page, so a rendered page
 there gets a separate cover too. The default stays the same for callers
 that provide no flag.
+
+## 533. Publish the exact SCORM selection from the Sandbox
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Keep the user's selected sections, groups and order on the way to
+Rust. Pass the tree through the existing session export, using the
+same chapter numbers and half-open UTF-16 ranges as the public SCORM
+package. A missing end covers the rest of that chapter. A group can
+have children and a unit can have a chapter and range. Reject mixed
+nodes, bad offsets and unknown settings. A selection that yields no
+content must never silently become the complete book.
+
+Use the engine's existing 1.2 and 2004 writers and their existing
+fixed and reflowable course models. The host can keep chapter picking,
+progress and warnings. It supplies resources and the same permitted
+fonts as for an EPUB. The LMS adapter inside a course is an output
+asset. It never lays out the source manuscript.

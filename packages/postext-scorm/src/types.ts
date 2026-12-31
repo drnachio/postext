@@ -21,9 +21,9 @@ export type ScormVersion = '1.2' | '2004';
  *  the screen (`'reflowable'`), as in the EPUB writer. */
 export type ScormLayout = 'fixed' | 'reflowable';
 
-/** A part of one chapter: a range of its Markdown body (front matter
- *  excluded), from a heading line to the next heading of its level or
- *  above. */
+/** A half-open range in the original chapter Markdown, measured in UTF-16
+ *  code units including front matter. The outline runs from a heading
+ *  line to the next heading of its level or above. */
 export interface ScormRange {
   /** Source offset of the range's start. */
   start: number;

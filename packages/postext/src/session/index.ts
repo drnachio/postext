@@ -444,6 +444,9 @@ export class NativeSession {
     return this.request<BrailleResult | BraillePefResult>('braillePages', options);
   }
   export(format: Format, options: ExportOptions = {}) {
+    if (options.scorm && !this.capabilities().courseOptions) {
+      throw new Error('This engine cannot preserve the selected SCORM organization');
+    }
     if (options.epub?.cover !== undefined) {
       const { cover, ...epub } = options.epub;
       if (!this.capabilities().epubCoverData) throw new Error('This engine cannot accept a cover after layout');

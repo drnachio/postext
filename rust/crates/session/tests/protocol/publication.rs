@@ -125,3 +125,45 @@ fn the_bundled_copy_of_a_withheld_family_does_not_displace_its_registered_stand_
     assert_eq!(call(h, json!({"op":"export","format":"epub"}), &[]).status, BINARY);
     assert_eq!(json(h, json!({"op":"epubReport"}), &[])["byKind"]["font"], 0);
 }
+
+#[cfg(feature = "course")]
+#[test]
+fn the_course_keeps_the_selected_units_layout_and_version() {
+    let h = &mut Host::default();
+    json(h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    assert_eq!(json(h, json!({"op":"capabilities"}), &[])["courseOptions"], true);
+    let source = "a😀b\n\n## Unit\n\nText.\n\n:::pagebreak\n\nMore.";
+    json(h, json!({"op":"open"}), source.as_bytes());
+    json(h, json!({"op":"compose"}), &[]);
+    let request = |options: Value| json!({"op":"export","format":"scorm","scorm":options});
+    let chapter = |start| json!([{"title":"Topic","children":[{"title":"First","doc":0,"range":{"start":start}}]}]);
+    for (version, schema) in [("1.2", "imscp_rootv1p1p2.xsd"), ("2004", "imsss_v1p0.xsd")] {
+        for layout in ["reflowable", "fixed"] {
+            let options = json!({"version":version,"layout":layout,"items":chapter(6),"passingScore":75});
+            let file = call(h, request(options), &[]);
+            assert_eq!(file.status, BINARY, "{}", String::from_utf8_lossy(&file.bytes));
+            let member = |s: &str| file.bytes.windows(s.len()).any(|w| w == s.as_bytes());
+            assert!(member(schema), "{version}");
+            assert!(member("imsmanifest.xml"));
+            assert_eq!(member("content/text/chapter-001.xhtml"), layout == "reflowable");
+            assert_eq!(member("content/pages/page-0001.xhtml"), layout == "fixed");
+        }
+    }
+    for settings in [
+        json!({"version":"2"}),
+        json!({"layout":"print"}),
+        json!({"opt":0}),
+        json!({"passingScore":"75"}),
+        json!({"items":[{"title":"mixed","doc":0,"children":[]}]}),
+        json!({"items":[{"doc":0}]}),
+        json!({"items":[{"title":"none","range":{"start":0}}]}),
+        json!({"items":[{"title":"bad","doc":0,"range":{"start":0,"stop":1}}]}),
+    ] {
+        err(call(h, request(settings), &[]), "configuration");
+    }
+    for start in [2, 300] {
+        err(call(h, request(json!({"items":chapter(start)})), &[]), "invalid-position");
+    }
+    err(call(h, request(json!({"items":[]})), &[]), "export");
+    err(call(h, json!({"op":"export","format":"epub","scorm":{}}), &[]), "configuration");
+}

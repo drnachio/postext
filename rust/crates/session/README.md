@@ -544,6 +544,27 @@ const report = session.epubReport();
 console.log(file.byteLength, report?.byKind.image, report?.delivery.fee);
 ```
 
+For SCORM, check `capabilities().courseOptions` after `loadWriters()`.
+The session takes the selected organization in order. Pass the original
+chapter index (starting at zero) and optional half-open UTF-16 range,
+including front matter. Omit `end` to take the rest of the chapter.
+A nonempty group has only a title and children. Omitting `items` takes
+one unit per chapter. An empty selection is an error. The passing score
+is a percentage. Zero disables it.
+
+```ts
+const course = session.export('scorm', {
+  scorm: {
+    version: '1.2', layout: 'fixed', passingScore: 60,
+    items: [{ title: 'Plants', children: [{ title: 'Roots', doc: 0 }] }],
+  },
+});
+```
+
+SCORM 1.2 limits each menu label to 200 Unicode characters. The writer
+shortens longer labels at a grapheme boundary and adds an ellipsis. The
+launch data retains the original title. SCORM 2004 keeps both intact.
+
 The web module also accepts `{"op":"braillePages","lang":"es","braille":{"grade":1}}`
 on an open document, with no fonts or print composition. Use the same
 command with `"pef":{"identifier":"volume-1","date":"2026-03-01","duplex":true}`

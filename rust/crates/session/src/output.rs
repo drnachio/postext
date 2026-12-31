@@ -2,6 +2,7 @@ mod idml;
 #[cfg(feature = "pdf")]
 mod pdf;
 mod scholarly;
+mod scorm;
 mod word;
 use crate::commands::{bad, flag, integer, number, text, view};
 use postext_engine::{
@@ -184,6 +185,12 @@ pub fn export(
     }
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;
+    }
+    if let Some(settings) = req.get("scorm") {
+        if *format != Format::Scorm {
+            return Err(bad("scorm format"));
+        }
+        scorm::decode(session.document(), settings, &mut options)?;
     }
     if let Some(settings) = req.get("epub") {
         if !matches!(format, Format::Epub | Format::EpubFixed) {
