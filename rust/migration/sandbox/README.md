@@ -102,6 +102,13 @@ editions differed and the strict comparison failed.
 - The English, French and Italian guides broke lines differently on seven
   pages between them.
 
+After decision 525 all 12 guides agreed. Eight pages in the other six
+examples still differed. In a two-column regression a rejected page
+break in the first chapter shortened a later paragraph from 13 lines
+to 12. The test compares that second chapter with a control whose first
+chapter fits without a retry. The comparison above still uses the
+original recorded inputs for each individual chapter.
+
 The Spanish browser test opened the regular PDF tab with the packaged
 engine. The 56-page *Señales* download, the export of a copy in Books and
 the worker replay were identical (8,859,139 bytes). The current chapter
@@ -112,6 +119,12 @@ from Folio to PDF retained page 63. Both chapter downloads matched the
 preview bytes. The browser test used the first implementation with a
 deferred tree. Subsequent builds skip that transfer for books without a
 geometry check. A chapter still updates the editor's page index.
+
+In a second browser run, PDF/X-4 for *Señales* produced 112,408,739 bytes,
+20 CMYK images and a 122,152-byte output profile identical to the supplied
+FOGRA39 file. Selecting an ordinary PDF again reproduced the initial PDF
+byte for byte. This checks embedding and the return to RGB. It is not a
+certification of PDF/X compliance.
 
 A print job uses a separate native session with the worker's registered
 fonts. It reads a project or a chapter with its continuation. The same

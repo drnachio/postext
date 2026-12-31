@@ -575,13 +575,18 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// Keep or refuse the share of one segment in the round just placed.
     fn judge(&mut self, at: usize, trial: Trial, proposed: &BTreeMap<Key, f64>, next: Option<After<'_>>) -> bool {
         let Trial { lines, offered, won, failed } = trial;
-        for &(i, n) in &failed {
-            self.fail(i, n);
-        }
-        let s = &self.segments[at];
         // An earlier segment that changed its pages moved this one. The
         // round says nothing about its own levers.
         let aligned = next.as_ref().is_none_or(|n| n.found.len() > at && n.level);
+        if aligned {
+            // Remember a failed length only in a round that can judge
+            // this segment. Otherwise a rejected earlier page break
+            // changes which length this paragraph tries next.
+            for &(i, n) in &failed {
+                self.fail(i, n);
+            }
+        }
+        let s = &self.segments[at];
         let framed = s.frames(&lines);
         let only_frames = !lines.is_empty() && framed.len() == lines.len() && offered.is_empty();
         let mut divergent = None;

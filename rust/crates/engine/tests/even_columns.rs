@@ -49,18 +49,22 @@ fn rows(page: &Value) -> Vec<Row> {
     blank.into_iter().chain(out).collect()
 }
 
+fn book_of(case: &Value) -> postext_engine::Document {
+    let files: Vec<_> = case["chapters"].as_array().unwrap().iter().enumerate().collect();
+    let listed: Vec<_> = files.iter().map(|(n, _)| json!({"file":format!("{n}.md"),"title":"T"})).collect();
+    let manifest = json!({"id":"even","name":"Even","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":listed,"config":case["config"],"resources":case["resources"]});
+    let chapters = files.iter().map(|(n, text)| Chapter::new(format!("{n}.md"), "T", text.as_str().unwrap()));
+    OpenOptions::default().from_parts(manifest, chapters.collect(), Default::default()).unwrap()
+}
+
 #[test]
 fn small_books_have_their_lines_where_1x_sets_them() {
     let cases: Vec<Value> = serde_json::from_str(include_str!("even_columns/cases.json")).unwrap();
     let engine = engine();
     let mut wrong = vec![];
     for case in &cases {
-        let files: Vec<_> = case["chapters"].as_array().unwrap().iter().enumerate().collect();
-        let listed: Vec<_> = files.iter().map(|(n, _)| json!({"file":format!("{n}.md"),"title":"T"})).collect();
-        let manifest = json!({"id":"even","name":"Even","version":2,"locale":"en","configVersion":CONFIG_VERSION,
-            "chapters":listed,"config":case["config"],"resources":case["resources"]});
-        let chapters = files.iter().map(|(n, text)| Chapter::new(format!("{n}.md"), "T", text.as_str().unwrap()));
-        let book = OpenOptions::default().from_parts(manifest, chapters.collect(), Default::default()).unwrap();
+        let book = book_of(case);
         let tree = engine.compose(&book).unwrap().document_tree();
         let now: Vec<Vec<Row>> = tree["pages"].as_array().unwrap().iter().map(rows).collect();
         let read = |field: &str| -> Vec<Vec<Row>> { serde_json::from_value(case[field].clone()).unwrap() };
@@ -91,4 +95,40 @@ fn small_books_have_their_lines_where_1x_sets_them() {
         }
     }
     assert!(wrong.is_empty(), "{} of {}\n{}", wrong.len(), cases.len(), wrong.join("\n\n"));
+}
+
+#[test]
+fn rejection_on_an_earlier_page_leaves_the_next_chapters_line_breaks_alone() {
+    let cases: Vec<Value> = serde_json::from_str(include_str!("even_columns/cases.json")).unwrap();
+    let mut case =
+        cases.into_iter().find(|c| c["name"] == "a title offers its floating box the foot of the page again").unwrap();
+    case["config"]["headings"]["balancing"] = json!({
+        "fillShortColumns":true,"maxLinesBeforeLoose":1,"maxLooseParagraphs":4,
+        "trackParagraphs":true,"maxTracking":24,"trailing":true,"trailingStep":"lines","beforeSpan":true
+    });
+    case["config"]["bodyText"] = json!({"optimalLineBreaking":true});
+    let text = "The river rises in the hills and runs for many miles through a dry valley \
+        before it meets the sea at a wide mouth where boats wait for the evening tide";
+    let prose = |n| text.split_whitespace().cycle().take(n).collect::<Vec<_>>().join(" ") + ".";
+    let second = format!("## The shore\n\n{}\n\n{}\n\n{}\n\n## The shore", prose(70), prose(35), prose(97));
+    case["chapters"].as_array_mut().unwrap().push(json!(second));
+
+    // The title and floating box briefly spill onto page two. The trial
+    // fails and both chapters start on the same pages as in the control.
+    let engine = engine();
+    let compose = |c: &Value| {
+        let v = engine.compose(&book_of(c)).unwrap();
+        assert_eq!(v.page_count(), 3);
+        let page = v.page(1).unwrap();
+        assert!(page.fragments.iter().all(|f| f.block.chapter == 1));
+        page.fragments
+            .iter()
+            .map(|f| f.lines.iter().map(|l| l.text().to_string()).collect::<Vec<_>>())
+            .collect::<Vec<_>>()
+    };
+    let trial = compose(&case);
+    case["chapters"][0] = json!("The river.");
+    let control = compose(&case);
+    assert_eq!(control.last().unwrap().len(), 13);
+    assert_eq!(trial, control);
 }

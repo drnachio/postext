@@ -14569,3 +14569,22 @@ tables including tables not placed on the page, and reports missing
 inputs. There is no host file lookup. With no override, keep exporting
 the opened project's own files. Verify a chapter, a complete book, an
 empty source set and a target that forbids attachments.
+
+## 525. Forget a balance trial displaced by a previous chapter
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+Several segments try to fill their columns in one placement. When an
+earlier trial changes its page count, every following trial past that
+boundary loses its comparison with the previous placement. Undo the
+tentative lines and paragraph changes in those segments. Discard the
+list of failed paragraph lengths too. Otherwise the next attempt skips
+the longer paragraph it would have tried in the chapter alone and
+goes straight to a shorter setting. Keep the measured result in the
+cache so retrying the same length need not shape the paragraph again.
+
+In the English guide the last paragraph of the integration chapter
+triggered a trial that crossed a page break. Its rejection shortened
+a paragraph in each of the next two chapters, although their page
+ranges were unchanged. Compare a whole project with its chapter builds,
+including translated editions and edits that add or remove that paragraph.
