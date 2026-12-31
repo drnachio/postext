@@ -15410,6 +15410,14 @@ on the same 2,445 editions (3,479 chapters, 141,153 blocks) found no
 difference outside elapsed time. The 1.x corpus and parser recordings
 are unchanged.
 
+The [reduced chapter suite](../crates/engine/tests/chapter_rules.rs)
+also preserves its original inputs and results. Three glossary cases
+now print the one embedded tick in the code and drop two extra ticks.
+The index case prints both literal directives. Neither is an index
+marker, so the generated R heading and the entry for r disappear. The
+new checks require those four changes and compare the other fields
+against the original projections, including the native fence notice.
+
 ## 564. Keep repetition marks and readings attached to their own text
 
 The dictionary recognises a repetition mark after a Thai or Lao

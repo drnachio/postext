@@ -57,6 +57,36 @@ fn differs(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// Four older projections interpret a double backtick as two separate
+/// delimiters (#2743, decision 563). Keep all their other lines, source
+/// intervals, page numbers and measurements under the original check.
+fn literal_code(name: &str, expected: &mut Value) -> bool {
+    match name {
+        "lists-scope-chapter" | "lists-scope-book" | "lists-scope-none" => {
+            let line = &mut expected["body"][2][3];
+            let intro = if name == "lists-scope-chapter" { "active radiation (PAR)" } else { "PAR" };
+            assert_eq!(line["text"], format!("{intro} more ::gls{{par}} :gls{{par}} `a:gls{{par}}`` PAR x"));
+            line["text"] = format!("{intro} more ::gls{{par}} :gls{{par}} a`:gls{{par}} PAR x").into();
+            // The one backtick inside the code replaces three printed ticks.
+            line["frame"]["width"] = if name == "lists-scope-chapter" { json!(818.7) } else { json!(596.6) };
+        }
+        "index-marks-in-code-spans" => {
+            let body = expected["body"].as_array_mut().unwrap();
+            assert_eq!(body.len(), 3);
+            assert_eq!(body[0][3]["text"], "a `x:index{term=q} b yz` c");
+            assert_eq!(body[1][3]["text"], "R");
+            assert_eq!(body[2][3]["text"], "r, 1");
+            // Both markers are literal, so neither generates an index entry.
+            body.truncate(1);
+            body[0][3]["text"] = "a x:index{term=q} b y`:index{term=r}`z c".into();
+            body[0][3]["frame"]["width"] = json!(518.4667);
+            expected["columns"][0][3] = json!(50);
+        }
+        _ => return false,
+    }
+    true
+}
+
 /// 1.x gives the paragraphs it makes for an exercise the offset of the
 /// opening fence, or counts printed characters from there. This engine
 /// keeps the authored offsets. Either has to stay in the same exercise.
@@ -247,6 +277,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
                     *row = own.clone();
                 }
                 let found = differs("", &expected, &placed);
+                if literal_code(case["key"].as_str().unwrap(), &mut expected) {
+                    assert!(found.is_some(), "{} is back to the 1.x delimiters", case["key"]);
+                    failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
+                    continue;
+                }
                 if let Some(clear) = cut {
                     assert!(found.is_some(), "{} is back over its cut", case["key"]);
                     failed.extend(differs("", &clear, &placed).map(|d| format!("{} {d}", case["key"])));
