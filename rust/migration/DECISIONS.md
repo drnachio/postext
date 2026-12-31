@@ -15619,3 +15619,13 @@ needed corrections.
 
 The two corrected examples were also compared with the relevant option
 disabled. The comparison with 1.x keeps the recordings unchanged.
+
+Record the amount intended specifically for the foot of a box. The gap
+after a list or display can share its key. A column head which already
+suppressed the margin needs no further change. With the earlier, wider
+release, the code sample in “the cut of a closing band after balanced
+text” broke over two columns even though it fits whole. The 3,306
+reduced chapters now pin the four intended differences. One paragraph
+moves down a 20 px line after a formula. Three boxes and only their
+own lines move up by 8.5, 5.8667 and 8.5 px. All original recordings
+remain in place.

@@ -18,6 +18,7 @@ use std::collections::BTreeSet;
 #[derive(Default)]
 pub(super) struct Trial {
     pub lines: Vec<Key>,
+    pub boxes: Vec<(Key, f64)>,
     /// Paragraphs offered, tried or not, and the lines asked of each.
     pub offered: Vec<(usize, i8)>,
     pub won: Vec<(usize, i8)>,
@@ -57,13 +58,14 @@ impl Driver<'_, '_, '_, '_, '_> {
 
     /// A box that ends its column takes the exact room below it, less what
     /// the lines above it have already used.
-    fn frame(&self, gap: &Gap, used: f64, grid: f64, lines: &mut Lines) -> bool {
+    fn frame(&self, gap: &Gap, used: f64, grid: f64, lines: &mut Lines, boxes: &mut Vec<(Key, f64)>) -> bool {
         let mut took = false;
         for c in &gap.candidates {
             let Kind::Box(room) = c.kind else { continue };
             let px = room - used * grid;
             if px > grid * 0.1 && !self.refused.lines.contains(&c.key) {
                 *lines.entry(c.key).or_default() += px / grid;
+                boxes.push((c.key, px / grid));
                 took = true;
             }
         }
@@ -95,11 +97,11 @@ impl Driver<'_, '_, '_, '_, '_> {
     }
 
     /// The white that each gap takes before a paragraph is set again.
-    pub(super) fn spaces(&self, gaps: &[Gap], lines: &mut Lines, grid: f64) -> Vec<Run> {
+    pub(super) fn spaces(&self, gaps: &[Gap], lines: &mut Lines, grid: f64, boxes: &mut Vec<(Key, f64)>) -> Vec<Run> {
         let mut runs = Vec::with_capacity(gaps.len());
         for (index, gap) in gaps.iter().enumerate() {
             let mut remaining = gap.lines as f64;
-            if self.policy.boxes == Boxes::First && self.frame(gap, 0., grid, lines) {
+            if self.policy.boxes == Boxes::First && self.frame(gap, 0., grid, lines, boxes) {
                 remaining = 0.;
             }
             // Pictures go first, each by as much as its crop still allows.
@@ -135,16 +137,17 @@ impl Driver<'_, '_, '_, '_, '_> {
     }
 
     /// The lines that the paragraphs of a gap have to give.
-    pub(super) fn rest(&self, gap: &Gap, run: &Run, grid: f64, lines: &mut Lines) -> f64 {
-        let boxed = self.policy.boxes == Boxes::Last && self.frame(gap, gap.lines as f64 - run.remaining, grid, lines);
+    pub(super) fn rest(&self, gap: &Gap, run: &Run, grid: f64, lines: &mut Lines, boxes: &mut Vec<(Key, f64)>) -> f64 {
+        let boxed =
+            self.policy.boxes == Boxes::Last && self.frame(gap, gap.lines as f64 - run.remaining, grid, lines, boxes);
         if boxed { 0. } else { run.remaining }
     }
 
     fn offer(&mut self, gaps: &[Gap], lines: &mut Lines, grid: f64) -> Result<Trial> {
         let mut trial = Trial::default();
-        for run in self.spaces(gaps, lines, grid) {
+        for run in self.spaces(gaps, lines, grid, &mut trial.boxes) {
             let gap = &gaps[run.gap];
-            let remaining = self.rest(gap, &run, grid, lines);
+            let remaining = self.rest(gap, &run, grid, lines, &mut trial.boxes);
             if remaining <= 0. {
                 continue;
             }

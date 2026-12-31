@@ -196,10 +196,12 @@ impl Driver<'_, '_, '_, '_, '_> {
         let mut lines = lines.clone();
         let mut tasks = vec![];
         units = 0;
+        let mut boxes = Vec::new();
         for segment in open() {
-            for run in self.spaces(&segment.gaps, &mut lines, grid) {
+            boxes.clear();
+            for run in self.spaces(&segment.gaps, &mut lines, grid, &mut boxes) {
                 let gap = &segment.gaps[run.gap];
-                let remaining = self.rest(gap, &run, grid, &mut lines);
+                let remaining = self.rest(gap, &run, grid, &mut lines, &mut boxes);
                 if remaining <= 0. {
                     continue;
                 }

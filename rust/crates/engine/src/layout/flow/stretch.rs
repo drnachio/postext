@@ -180,6 +180,9 @@ struct Reset {
 #[derive(Default)]
 struct Applied {
     lines: BTreeMap<Key, f64>,
+    /// Part of `lines` earned by an inset at the foot of a column.
+    /// The same key can also hold the gap after a list or display.
+    boxes: BTreeMap<Key, f64>,
     loose: BTreeMap<usize, Reset>,
     /// Pictures set taller, as they were before, and their added lines.
     grown: BTreeMap<usize, (f64, Box<crate::layout::Display>)>,
@@ -398,19 +401,37 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// next neighbour in the same column disqualifies it. A float or
     /// a new band across the page does not.
     fn release_boxes(&mut self, placed: &Pagination) -> bool {
-        let lines = &mut self.applied.lines;
-        let inset = |i: usize| matches!(self.on.items[i].content, Content::Inset(_));
-        if !lines.keys().any(|&(i, _)| inset(i)) {
+        let Applied { lines, boxes, .. } = &mut self.applied;
+        if boxes.is_empty() {
             return false;
         }
-        let before = lines.len();
+        let mut changed = false;
         let body = placed.slices.iter().filter(|s| !s.floating);
         for (s, next) in body.clone().zip(body.skip(1)) {
-            if !s.wide && s.page == next.page && s.column == next.column && inset(s.item) && !placed.opens(next) {
-                lines.remove(&(s.item, placed.before(s)));
+            // At the head the placement already suppressed the top
+            // margin. Removing the offer there can split the box again
+            // across the very cut that kept it whole.
+            if s.wide
+                || s.before <= 0.
+                || s.page != next.page
+                || s.column != next.column
+                || placed.opens(next)
+                || !matches!(self.on.items[s.item].content, Content::Inset(_))
+            {
+                continue;
+            }
+            let key = (s.item, placed.before(s));
+            if let Some(award) = boxes.remove(&key)
+                && let Some(n) = lines.get_mut(&key)
+            {
+                *n -= award;
+                if *n <= f64::EPSILON {
+                    lines.remove(&key);
+                }
+                changed = true;
             }
         }
-        lines.len() != before
+        changed
     }
 
     fn finish(&mut self, placed: &mut Pagination) -> Result<()> {
@@ -601,7 +622,7 @@ impl Driver<'_, '_, '_, '_, '_> {
 
     /// Keep or refuse the share of one segment in the round just placed.
     fn judge(&mut self, at: usize, trial: Trial, proposed: &BTreeMap<Key, f64>, next: Option<After<'_>>) -> bool {
-        let Trial { lines, offered, won, failed } = trial;
+        let Trial { lines, boxes, offered, won, failed } = trial;
         // An earlier segment that changed its pages moved this one. The
         // round says nothing about its own levers.
         let aligned = next.as_ref().is_none_or(|n| n.found.len() > at && n.level);
@@ -627,6 +648,9 @@ impl Driver<'_, '_, '_, '_, '_> {
                 // a line, which the count does not see.
                 let settles = only_frames && new == old && divergent.is_none();
                 if new < old || settles && after.box_room() < s.box_room() - BOX_EPS {
+                    for (key, award) in boxes {
+                        *self.applied.boxes.entry(key).or_default() += award;
+                    }
                     for key in lines {
                         self.applied.lines.insert(key, proposed[&key]);
                     }

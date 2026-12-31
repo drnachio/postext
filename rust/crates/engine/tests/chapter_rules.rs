@@ -57,6 +57,43 @@ fn differs(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// The allocation after the final cut differs from 1.x in four cases
+/// (#2750). No line may move to another page, column or box. In
+/// particular the code at the head of the second column in "the cut
+/// of a closing band after balanced text" must still stay whole.
+fn balanced(name: &str, expected: &mut Value) -> bool {
+    let (rows, change, surface) = match name {
+        "#2680 two closing boxes follow each other down" => {
+            // The unspent line goes to the paragraph after the formula.
+            // Both columns now reach the same grid line.
+            assert_eq!(expected["columns"][0][3], 660);
+            assert_eq!(expected["columns"][1][3], 640);
+            expected["columns"][1][3] = 660.into();
+            (40..47, 20., None)
+        }
+        // A box that no longer closes its column gives back the extra
+        // space above it. Move just the box and its own lines.
+        "#2680 the last page of a box alone" => (24..27, -8.5, Some(0)),
+        "balance-box-closes-its-column" => (27..34, -88. / 15., Some(0)),
+        "#2680 list spacing under code 184" => (13..15, -8.5, Some(1)),
+        _ => return false,
+    };
+    let shift = |v: &mut Value| *v = json!(v.as_f64().unwrap() + change);
+    if let Some(i) = surface {
+        assert_eq!(expected["surfaces"][i][1], "box");
+        assert_eq!(expected["drawn"][i][1], "box");
+        shift(&mut expected["surfaces"][i][4]);
+        shift(&mut expected["drawn"][i][2]["y"]);
+    }
+    for i in rows {
+        let line = &mut expected["body"][i];
+        assert_eq!(line[1], 1);
+        shift(&mut line[3]["frame"]["y"]);
+        shift(&mut line[3]["baseline"]);
+    }
+    true
+}
+
 /// Four older projections interpret a double backtick as two separate
 /// delimiters (#2743, decision 563). Keep all their other lines, source
 /// intervals, page numbers and measurements under the original check.
@@ -279,6 +316,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
                 let found = differs("", &expected, &placed);
                 if literal_code(case["key"].as_str().unwrap(), &mut expected) {
                     assert!(found.is_some(), "{} is back to the 1.x delimiters", case["key"]);
+                    failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
+                    continue;
+                }
+                if balanced(case["key"].as_str().unwrap(), &mut expected) {
+                    assert!(found.is_some(), "{} is back to the 1.x spacing", case["key"]);
                     failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
                     continue;
                 }
