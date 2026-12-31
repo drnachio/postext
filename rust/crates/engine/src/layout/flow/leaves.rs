@@ -2,12 +2,13 @@
 //! cuts of its leaf and its stock.
 use super::{Content, Control, Settled};
 use crate::{
-    BlockId, Page,
+    BlockId, Page, PlacedLine, Rect, Transform,
     layout::{
         Plan,
         leaves::{Dice, Die, Punch, templates},
     },
-    vdt::{DieCut, Paper},
+    paint::outline,
+    vdt::{DieCut, DieHole, LineRole, Paper, Role},
 };
 use std::sync::Arc;
 
@@ -151,4 +152,76 @@ impl Leaves {
         page.die_cut = self.cuts.get(page.index).cloned().flatten();
         page.paper = self.papers.get(page.index).cloned().flatten();
     }
+}
+
+/// A picture can stand across a cut. Its caption and note have their own
+/// measure, often wider than their words. Keep them within it, once the cuts
+/// on both faces are known. The same applies to a heading when a narrow
+/// column breaks it again, leaving a short last line beside a cut.
+pub(super) fn clear_words(page: &mut Page) {
+    let Some(cut) = page.die_cut.as_deref().filter(|c| c.holes.iter().any(|h| h.clearance > 0.)) else { return };
+    for fragment in Arc::make_mut(&mut page.fragments) {
+        for i in 0..fragment.lines.len() {
+            let line = &fragment.lines[i];
+            let title = matches!(fragment.role, Role::Heading(_)) && line.role == LineRole::Body;
+            if (title || matches!(line.role, LineRole::Caption | LineRole::ResourceNote))
+                && let Some(dx) = clear(&cut.holes, fragment.transform, line)
+                && dx != 0.
+            {
+                let placed = &mut Arc::make_mut(&mut fragment.lines)[i];
+                Arc::make_mut(&mut placed.line).alignment += dx;
+            }
+        }
+    }
+}
+
+/// Find the nearest clear interval in the original line. Never move a
+/// caption outside its slot to hide a failure. Preflight reports a cut
+/// that leaves no room for the line.
+/// Zero means it already fits. None means there is no interval wide enough.
+pub(super) fn clear(holes: &[DieHole], transform: Transform, line: &PlacedLine) -> Option<f64> {
+    let turn = if line.line.writing.vertical() { Transform([0., 1., 1., 0., 0., 0.]) } else { Transform::IDENTITY };
+    let to_line = transform.inverse()?.then(turn);
+    let at = turn.bounds(line.advance_bounds());
+    let left = turn.bounds(line.bounds).x;
+    let right = left + line.line.measure;
+    if at.width <= 0. {
+        return Some(0.);
+    }
+    let slot = Rect::new(left, at.y, right - left, at.height).union(at);
+    let mut blocked = Vec::new();
+    for hole in holes.iter().filter(|h| h.clearance > 0.) {
+        let gap = hole.clearance * to_line.factor();
+        if !to_line.bounds(hole.bounds).expand(gap).intersects(slot) {
+            continue;
+        }
+        let path = outline::transformed(&hole.path, to_line);
+        let edge = outline::polygons(&path);
+        if let Some([a, b]) = outline::extent(&edge, (at.y - gap, at.bottom() + gap)) {
+            blocked.push((a - gap, b + gap));
+        }
+    }
+    shift(at, left, right, blocked)
+}
+
+/// The same inline choice for a lettered line in a trial or on the page.
+pub(super) fn shift(at: Rect, left: f64, right: f64, mut blocked: Vec<(f64, f64)>) -> Option<f64> {
+    if !blocked.iter().any(|&(a, b)| a < at.right() && b > at.x) {
+        return Some(0.);
+    }
+    // Merge overlaps, including the reflected cuts on the back of the leaf.
+    blocked.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let mut start = left;
+    let mut best: Option<f64> = None;
+    for (a, b) in blocked.into_iter().chain([(right, right)]) {
+        let end = right.min(a) - at.width;
+        if start <= end {
+            let dx = at.x.clamp(start, end) - at.x;
+            if best.is_none_or(|old| dx.abs() < old.abs()) {
+                best = Some(dx);
+            }
+        }
+        start = start.max(b);
+    }
+    best
 }

@@ -180,6 +180,28 @@ pub(super) enum Frame {
         height: f64,
     },
 }
+impl Display {
+    /// The physical frame shared by a trial of a float and its final placement.
+    pub(super) fn in_column(&self, mut bounds: Rect, writing: WritingMode, mirrored: bool) -> Rect {
+        match self.frame {
+            Some(Frame::Narrow { offset, width, .. }) => {
+                bounds.x += if mirrored { bounds.width - offset - width } else { offset };
+                bounds.width = width;
+            }
+            Some(Frame::Upright { offset, width, height, extent, share, .. }) => {
+                if writing == WritingMode::VerticalRl {
+                    bounds.x = bounds.right() - width;
+                }
+                bounds.y += offset + (extent - height).max(0.) * share;
+                bounds.width = width;
+                bounds.height = height;
+            }
+            _ => (),
+        }
+        bounds
+    }
+}
+
 impl Frame {
     fn narrow(
         slot: f64,

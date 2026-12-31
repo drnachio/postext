@@ -513,6 +513,14 @@ impl Flow {
                     (self.cursor.used_height, self.cursor.pending_spacing) = (foot, 0.);
                     self.cursor.exact_spacing = None;
                     continue;
+                } else if attempts < 4
+                    && self.live.room_for_rows(seats, (index, item), cursor.col_index, |space| {
+                        rest <= space + FIT_EPS || rows(space).is_some()
+                    })
+                {
+                    attempts += 1;
+                    self.page(PageBreak::Column, false, cols, out);
+                    continue;
                 }
             }
             // Objects can take the columns of many pages whole.

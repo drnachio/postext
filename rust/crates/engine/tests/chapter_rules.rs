@@ -2,6 +2,8 @@
 //! the public books need: grid snapping at the end of a container, the
 //! space given to a short column, the closing cut of a section and others.
 //! `migration/openers/chapter-rules.mjs` writes the reference from 1.x.
+#[path = "common/cut_places.rs"]
+mod cut_places;
 #[path = "../examples/support/placed.rs"]
 mod placed;
 use postext_engine::{
@@ -186,6 +188,7 @@ fn compare(cases: &[Value]) -> Vec<String> {
         }
         let chapter = Chapter::new("rules.md", "Rules", case["markdown"].as_str().unwrap());
         let mut covered = 0;
+        let mut cut = None;
         let placed = OpenOptions::default()
             .from_parts(manifest, vec![chapter], Default::default())
             .and_then(|doc| engine.compose(&doc))
@@ -193,6 +196,7 @@ fn compare(cases: &[Value]) -> Vec<String> {
                 let mut placed = placed::chapters(&book);
                 placed["titles"] = frame_titles(&book).into();
                 covered = over_holes(&book);
+                cut = cut_places::reviewed(case, &book);
                 (placed, float_findings(&book))
             });
         // Some cases set Chinese in Latin faces. Only this engine says so.
@@ -243,6 +247,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
                     *row = own.clone();
                 }
                 let found = differs("", &expected, &placed);
+                if let Some(clear) = cut {
+                    assert!(found.is_some(), "{} is back over its cut", case["key"]);
+                    failed.extend(differs("", &clear, &placed).map(|d| format!("{} {d}", case["key"])));
+                    continue;
+                }
                 // 1.x prints over a hole here. Ours has to differ, clear of it.
                 if case["overHole"] == true {
                     if found.is_none() || covered > 0 {

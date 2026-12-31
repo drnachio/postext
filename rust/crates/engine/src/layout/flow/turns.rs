@@ -120,7 +120,7 @@ pub(super) fn place(
         shaped: BTreeMap::new(),
         active: None,
         refused: None,
-        crowded: false,
+        crowded: None,
         sent: None,
         failure: None,
     };
@@ -204,11 +204,21 @@ pub(super) struct Turns<'a> {
     active: Option<Current>,
     /// The item and first line that go under an object, not beside it.
     refused: Option<(usize, usize)>,
-    /// That text has no room beside them at all.
-    crowded: bool,
+    /// First row without room for a word beside the objects.
+    crowded: Option<CrowdedLine>,
     /// The same, while the place under the object is looked at.
     sent: Option<(usize, usize)>,
     failure: Option<Error>,
+}
+
+/// The first line that cannot be set in the remaining measure.
+#[derive(Clone, Copy)]
+pub(super) struct CrowdedLine {
+    pub row: usize,
+    /// The actual start, after paragraph spacing in a pierced column.
+    pub top: Option<f64>,
+    pub leading: f64,
+    pub minimum: f64,
 }
 
 impl<'a> Turns<'a> {
@@ -263,8 +273,8 @@ impl<'a> Turns<'a> {
         self.sent.is_some()
     }
 
-    /// Whether it goes there for want of room.
-    pub fn crowded(&self) -> bool {
+    /// Which row of the unplaced text ran out of room.
+    pub fn crowded(&self) -> Option<CrowdedLine> {
         self.crowded
     }
 
@@ -432,6 +442,24 @@ impl<'a> Turns<'a> {
         lines.map_or_else(|| item.lines(), |n| n as usize)
     }
 
+    /// Measure a heading before testing it against the cuts of a
+    /// narrower column. Its word boundaries determine the actual depth.
+    pub fn heading_at(&mut self, item: &Item, index: usize, (page, column): (u32, u32)) -> Option<Arc<Item>> {
+        if self.uniform || !matches!(item.role, crate::vdt::Role::Heading(_)) {
+            return None;
+        }
+        let active = self.active.take();
+        let turn = ColumnTurn { block: 0, first_line: 0, page, column };
+        self.lines(std::slice::from_ref(item), index, 0, false, turn);
+        let measured = self.active.take();
+        self.active = active;
+        let measured = measured?;
+        let mut own = item.clone();
+        let Content::Text { paragraph, .. } = &mut own.content else { return None };
+        *paragraph = measured.paragraph;
+        Some(Arc::new(own))
+    }
+
     fn shape(&self, index: usize) -> floats::Insets {
         self.shaped.get(&index).cloned().unwrap_or_default()
     }
@@ -449,14 +477,14 @@ impl<'a> Turns<'a> {
         offset: usize,
         continuation: usize,
         record: bool,
-        t: ColumnTurn,
+        (t, top): (ColumnTurn, Option<f64>),
         insets: &[[f64; 2]],
     ) -> Option<u32> {
         if self.failure.is_some() {
             return Some(0);
         }
         let skip = if t.block == 0 { continuation } else { 0 };
-        match self.shorten((&items[t.block], offset + t.block), (t, skip), record, insets) {
+        match self.shorten((&items[t.block], offset + t.block), (t, skip), record, (insets, top)) {
             Ok(n) => n,
             Err(e) => {
                 self.failure = Some(e);
@@ -470,7 +498,7 @@ impl<'a> Turns<'a> {
         (item, index): (&Item, usize),
         (t, skip): (ColumnTurn, usize),
         record: bool,
-        insets: &[[f64; 2]],
+        (insets, top): (&[[f64; 2]], Option<f64>),
     ) -> Result<Option<u32>> {
         let first = t.first_line as usize + skip;
         let current = self.active.as_ref().filter(|c| c.index == index);
@@ -488,8 +516,13 @@ impl<'a> Turns<'a> {
         let width = self.width(t);
         // Holes at both sides of the column leave no room for a word.
         let room = insets.first().map_or(width, |[start, end]| width - start - end);
-        self.crowded = room < base.style.text.size;
-        if self.crowded && self.sent != Some((index, first)) {
+        // The entire unplaced paragraph starts again below the blockage.
+        // Leave room for the first-line indent or marker when it returns.
+        let indent = if first == 0 { base.style.first_indent } else { base.style.indent };
+        let minimum = base.style.text.size + if top.is_some() { indent.max(0.) } else { 0. };
+        let blocked = |row| CrowdedLine { row, top, minimum, leading: base.style.text.leading };
+        self.crowded = (room < base.style.text.size).then(|| blocked(0));
+        if self.crowded.is_some() && self.sent != Some((index, first)) {
             self.refused = Some((index, first));
             return Ok(Some(AGAIN));
         }
@@ -521,6 +554,19 @@ impl<'a> Turns<'a> {
                 }
             }
         };
+        // A hole and the one on the back of the leaf can close the
+        // measure further down. Only rows with actual words count. An
+        // empty strip below a short paragraph must not move that text.
+        if top.is_some()
+            && self.sent != Some((index, first))
+            && let Some(n) = next.lines.iter().skip(first).zip(insets).position(|(line, [start, end])| {
+                (*start > 0. || *end > 0.) && line.measure < base.style.text.size && line.natural > line.measure + 0.01
+            })
+        {
+            self.crowded = Some(blocked(n));
+            self.refused = Some((index, first));
+            return Ok(Some(AGAIN));
+        }
         rows.turn(&mut next, first, width, &base.style);
         let count = next.lines.len();
         if count <= first {

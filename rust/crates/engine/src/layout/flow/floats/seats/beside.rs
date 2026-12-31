@@ -91,6 +91,7 @@ impl Beside {
         let sides = if self.wrap.end { [0., own] } else { [own, 0.] };
         super::holes::Block {
             room: Rect::new(start, self.y, end - start, self.depth),
+            bands: self.bands.clone(),
             gap: self.wrap.gap,
             sides,
             across: width,

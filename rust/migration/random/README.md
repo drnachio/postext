@@ -109,3 +109,58 @@ four edits each (`KIND-edits.json`). They were taken from the working tree of 27
 those of `cjk-lines` on 28 December, and `holes.json` on 29 December: with decisions 467, 471 and 480 the native
 engine keeps text, titles and boxes off a hole where 1.x prints them over it, and fewer cases are equal.
 Those of `books` and `settings` have only the first chapter of each book, which is what was compared before decision 481.
+
+## Holes on both faces of a leaf
+
+From the repository root with a release executable, run
+
+```sh
+python3 -B rust/migration/random/check-holes.py "$POSTEXT" --controls
+(cd rust && cargo test --locked -p postext-engine --all-features \
+  --test die_cuts --test chapter_rules --test document_tree)
+```
+
+The [check](check-holes.py) writes a temporary project and calls
+`check --preflight --offline --json` with a 15-second deadline per
+chapter. Use `--seed 2468 --count 60` for one seed. The full run uses
+eight seeds, 60 chapters and three directions. Count a chapter once
+for any zero `distanceMm`, including distances rounded to zero. A
+positive proximity warning without contact is counted separately.
+A timeout or an incomplete layout fails the run. `--controls` repeats
+every chapter with wrapping disabled.
+
+On 31 December 2026 the native executable before decision 559 and the
+corrected one gave these results on the same inputs. Each row has 480
+chapters. No layout exceeded the deadline.
+
+| Direction | Earlier contacts | Contacts | Near only | Contacts with wrapping off | Earlier pages | Pages |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LTR | 46 | 0 | 1 | 386 | 1,492 | 1,507 |
+| RTL | 52 | 0 | 1 | 389 | 1,491 | 1,503 |
+| Vertical RL | 44 | 0 | 1 | 375 | 1,495 | 1,512 |
+
+All three positive findings are in seed 2468. The vertical chapter
+at index 0 gives 1.2 mm, RTL 19 gives 1.4 mm and LTR 28 gives 1.0 mm.
+Keep these findings. The opt-out permits the text to cross the holes.
+
+The 44 additional pages occur in 38 chapters. If the holes have to
+be cut on pages 1–3, they affect both faces of both leaves. A whole
+box can then need to wait for an uncut page. The layout probe found
+27 additional pages without text in total. The three instances with
+a textless page past the cuts already had a blank before a recto
+heading. Comparing the lines by source block and role in the 203
+inspected cases retained all letters. On 31 inputs the order of the
+lines relative to floating captions changed. The rest of the text
+remained in order. This check ignores whitespace and discretionary
+hyphens.
+
+Six of the 3,306 reduced chapters in `../openers/chapter-rules.json`
+require different positions. Three keep all text and geometry except
+the horizontal position of a caption. In the ellipse, rectangle and
+path cases the earlier line containing “wide”, “hive” or “bench”
+touched the cut. The [additional checks](../../crates/engine/tests/common/cut_places.rs)
+specify the replacement line ends, natural widths and bands and take
+the text from the original manuscript. All six must differ from the
+reference, keep their page counts and clear the holes. The unmodified
+whole-book control “die beside/title of a whole page” also requires
+the designed title to stay on its first page.

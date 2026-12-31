@@ -401,3 +401,201 @@ fn relief_measures_clearance_from_trim_and_crease_on_a_sheet_with_marks() {
         assert_eq!(out["distanceMm"], distance);
     }
 }
+
+/// A hole and the reflection of the hole on the other side can close
+/// the line in the middle of a paragraph (#2794).
+#[test]
+fn overlapping_cuts_leave_no_words_in_a_zero_width_line() {
+    let source = [STORY; 3].join(" ");
+    for direction in ["ltr", "rtl"] {
+        for prefix in ["", "- ", "> "] {
+            for width in [140., 210.] {
+                let config = json!({
+                    "direction":direction,
+                    "page":{"width":px(500.),"height":px(600.),
+                        "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+                    "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"textAlign":"justify"},
+                    "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(238.),"y":px(98.),"width":px(width),"height":px(80.),
+                        "wrap":{"gap":px(10.)}}],"pages":[{"pages":"1-2","die":"a"}]}});
+                let text = format!("{prefix}{source}\n\n:::pagebreak\n\nEnd.");
+                let v = view(&text, config, &[]);
+                let what = format!("{direction} '{prefix}' {width}");
+                assert!((2..=3).contains(&v.page_count()), "{what}");
+                let mut words = String::new();
+                for page in v.pages() {
+                    for (_, line) in page.lines() {
+                        if line.role == postext_engine::vdt::LineRole::Body {
+                            assert!(line.line.measure > 0., "{what} {:?}", line.text());
+                            words.push_str(line.text());
+                        }
+                    }
+                }
+                let letters = |s: &str| s.chars().filter(char::is_ascii_alphabetic).collect::<String>();
+                assert_eq!(letters(&words), letters(&format!("{source}End")), "{what}");
+                assert!(!v.preflight().unwrap().issues.iter().any(|i| i.kind() == "dieCutText"), "{what}");
+            }
+        }
+    }
+}
+
+/// A figure can cross the cut, while the words next to it can move
+/// within the width that the figure already reserves for them.
+#[test]
+fn a_caption_finds_room_in_its_slot_on_either_face_of_the_leaf() {
+    use postext_engine::vdt::LineRole;
+    let source = "::resource{id=\"f\"}\n\nAfter.\n\n:::pagebreak\n\nEnd.";
+    let caption = |v: &Snapshot| {
+        let (page, f, l) = v
+            .pages()
+            .find_map(|p| p.lines().find(|(_, l)| l.role == LineRole::Caption).map(|(f, l)| (p, f, l)))
+            .unwrap();
+        assert!(l.text().contains("Bees"));
+        let ink = f.transform.bounds(l.advance_bounds());
+        (page.index, f.bounds, ink, l.line.measure)
+    };
+    for (direction, writing) in [("ltr", "horizontal-tb"), ("rtl", "horizontal-tb"), ("ltr", "vertical-rl")] {
+        for position in ["here", "top", "bottom"] {
+            let resource = json!({"id":"f","typeId":"figure","kind":"svg","caption":"Bees.",
+                "svg":{"source":r#"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80"><rect width="300" height="80"/></svg>"#},
+                "placement":{"position":position}});
+            let own = json!({"direction":direction,"layout":{"layoutType":"single","writingMode":writing},
+              "page":{"width":px(680.),"height":px(650.),"margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+              "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)}});
+            let compose = |config| view(source, config, std::slice::from_ref(&resource));
+            let original = compose(own.clone());
+            let (page, frame, at, measure) = caption(&original);
+            let where_ = format!("{direction} {writing} {position}");
+            let trial = |enabled: bool| {
+                let mut config = own.clone();
+                let wrap = if enabled { json!({"gap":px(8.)}) } else { json!(false) };
+                let die = json!({"id":"a","shape":"rect","x":px(at.x+3.),"y":px(at.y),
+                    "width":px(10.),"height":px(at.height),"wrap":wrap});
+                config["dieCuts"] = json!({"shapes":[die],"pages":[{"pages":(page+1).to_string(),"die":"a"}]});
+                compose(config)
+            };
+            let over = |v: &Snapshot| {
+                v.preflight().unwrap().issues.iter().any(|i| {
+                    matches!(&i.check,
+                Check::DieCutText{text,..} if text.contains("Bees"))
+                })
+            };
+            let ordinary = trial(false);
+            assert!(over(&ordinary), "{where_} control");
+            assert_eq!(caption(&ordinary).2, at);
+            let kept = trial(true);
+            let (now, box_, moved, width) = caption(&kept);
+            assert!(!over(&kept), "{where_}");
+            assert_eq!((now, box_, moved.y, moved.width, width), (page, frame, at.y, at.width, measure), "{where_}");
+            assert!(moved.x >= frame.x - 0.01 && moved.right() <= frame.right() + 0.01, "{where_} {moved:?} {frame:?}");
+        }
+    }
+}
+
+/// The back of the first leaf is cut through the entire usable part of
+/// a caption. The next column has room for the figure and all its words.
+#[test]
+fn a_floating_caption_with_no_clear_interval_uses_another_slot() {
+    use postext_engine::vdt::LineRole;
+    let resource = json!({"id":"f","typeId":"figure","kind":"svg","caption":"The garden.",
+        "svg":{"width":300,"height":420,"source":r#"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420"><rect width="300" height="420"/></svg>"#},
+        "placement":{"position":"top"}});
+    let source = format!("{}As :ref{{id=\"f\"}} shows. {}", "Water flows. ".repeat(45), "Water flows. ".repeat(190));
+    for layout in ["oneAndHalf", "double"] {
+        let compose = |wrap: Value| {
+            let config = json!({
+              "layout":{"layoutType":layout,"writingMode":"vertical-rl","gutterWidth":px(24.)},
+              "page":{"width":px(900.),"height":px(600.),"margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.),"mirror":true}},
+              "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)},
+              "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(104.),"y":px(279.),"width":px(107.),"height":px(94.),"wrap":wrap}],
+                  "pages":[{"pages":"1","die":"a"}]}
+            });
+            view(&source, config, std::slice::from_ref(&resource))
+        };
+        let over = |v: &Snapshot| {
+            v.preflight()
+                .unwrap()
+                .issues
+                .iter()
+                .any(|i| matches!(&i.check, Check::DieCutText{text,..} if text.contains("garden")))
+        };
+        let plain = compose(json!(false));
+        assert!(over(&plain), "{layout} control");
+        let kept = compose(json!({"gap":px(20.)}));
+        let captions = kept
+            .pages()
+            .flat_map(|p| p.lines())
+            .filter(|(_, l)| l.role == LineRole::Caption && l.text().contains("garden"))
+            .count();
+        assert_eq!(captions, 1, "{layout}");
+        assert!(!over(&kept), "{layout}");
+        assert_eq!(kept.pages().count(), plain.pages().count(), "{layout}");
+    }
+}
+
+/// An inline picture can remain on its leaf if just the caption clears
+/// the foot of the cut. The picture itself can cover the opening.
+#[test]
+fn an_inline_figure_keeps_its_caption_under_a_window() {
+    use postext_engine::vdt::LineRole;
+    let resource = json!({"id":"f","typeId":"figure","kind":"svg","caption":"The garden.",
+        "svg":{"width":300,"height":420,"source":r#"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420"><rect width="300" height="420"/></svg>"#},
+        "placement":{"position":"here","wrap":"start","width":0.5}});
+    let source = "::resource{id=\"f\"}\n\nSome words.\n\n:::pagebreak\n\nEnd.";
+    for direction in ["ltr", "rtl"] {
+        let config = json!({
+            "direction":direction,
+            "page":{"width":px(500.),"height":px(600.),"margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.),"mirror":true}},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)},
+            "dieCuts":{"shapes":[{"id":"a","shape":"roundRect","x":px(368.),"y":px(248.),"width":px(60.),"height":px(172.),"wrap":{"gap":px(20.)}}],
+                "pages":[{"pages":"1-2","die":"a"}]}
+        });
+        let kept = view(source, config, std::slice::from_ref(&resource));
+        let page = kept.pages().next().unwrap();
+        let (f, caption) =
+            page.lines().find(|(_, l)| l.role == LineRole::Caption && l.text().contains("garden")).unwrap();
+        let at = f.transform.bounds(caption.advance_bounds());
+        assert!(at.y >= 440. - 0.01 && at.bottom() <= 550.01, "{direction} {at:?}");
+        assert!(!kept.preflight().unwrap().issues.iter().any(|i| i.kind() == "dieCutText"));
+    }
+}
+
+/// A word can fit in the unindented strip but the first line cannot.
+#[test]
+fn the_indent_and_the_first_word_both_need_room() {
+    let config = json!({
+        "page":{"width":px(500.),"height":px(600.),
+            "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"firstLineIndent":px(24.)},
+        "dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(50.),"y":px(50.),"width":px(370.),"height":px(87.),
+            "wrap":{"gap":px(10.)}}],"pages":[{"pages":"1","die":"a"}]}
+    });
+    let text = "The river runs for many miles.";
+    let v = view(text, config, &[]);
+    let page = v.pages().next().unwrap();
+    let (frame, line) = page.lines().next().unwrap();
+    let at = frame.transform.bounds(line.advance_bounds());
+    assert_eq!(line.text(), text);
+    assert!((at.x - 74.).abs() < 0.01 && (at.y - 147.).abs() < 0.01, "{at:?}");
+    assert!((line.line.measure - 376.).abs() < 0.01);
+}
+
+/// A round hole touches the padding under the last row, not the words.
+/// Skipping to another leaf would leave two needless empty pages.
+#[test]
+fn a_vertical_box_does_not_skip_a_leaf_for_its_padding() {
+    let config = json!({
+        "page":{"width":px(500.),"height":px(600.),
+            "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+        "layout":{"writingMode":"vertical-rl"},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.),"textAlign":"justify"},
+        "calloutStyles":[{"id":"note","label":{"enabled":false},"marginTop":px(12.),"marginBottom":px(12.)}],
+        "dieCuts":{"shapes":[{"id":"a","shape":"ellipse","x":px(127.),"y":px(324.),"width":px(132.),"height":px(110.),
+            "wrap":{"gap":px(4.)}}],"pages":[{"pages":"1-3","die":"a"}]}
+    });
+    let text = ":::callout{type=\"note\"}\nEvening tide the river rises in the hills and runs for many miles \
+        through a dry valley before it meets the sea at a wide mouth where boats wait for the evening tide the river.\n:::\n\nEnd.";
+    let v = view(text, config, &[]);
+    assert_eq!(v.page_count(), 1);
+    assert!(v.pages().next().unwrap().lines().any(|(_, l)| l.text().contains("Evening")));
+    assert!(!v.preflight().unwrap().issues.iter().any(|i| i.kind() == "dieCutText"));
+}

@@ -15288,3 +15288,36 @@ and the public synchronous `buildCover` helper. The 1.x inputs in
 `covers/covers.json` stay unchanged. For the two affected sheets the
 test also requests an explicit design and checks its complete historical
 drawing and notices.
+
+## 559. Keep the actual lines clear of the cuts through a leaf
+
+The contour comparison in decision 455 fixed mirroring and writing
+direction. A title rebroken in a narrower column, an indented first
+line and the label of a floated picture could still occupy a hole
+(#2794). On a leaf punched from both sides there can be no space
+between the two contours, including below an initially clear line.
+
+Use the actual position after paragraph spacing, the indentation,
+the column width and the first obstructed row with words. Move the
+unplaced text down past the obstruction, subject to the existing
+limit on retries. Test a heading at its new measure. A divided box
+needs space for a legal group of rows. A search for a clear column
+can look ahead four pages when the item itself meets the cut.
+Keeping a heading with its next paragraph, touching only a box’s
+bottom padding, or reserving a full page for a design anchored to
+the trim does not justify skipping a leaf.
+
+A picture may cross an opening. For its caption and note, merge the
+blocked intervals on the axes of the line, including the clearance
+of the reflected cuts. Prefer the closest clear position within the
+original measure. If a complete line has no such position, try a
+different slot for a float or the next clear band for an inline
+picture. Use the same column transform when testing and placing it.
+If the search fails, keep the content and its preflight finding.
+An explicit opt-out from wrapping still allows the overlap.
+
+The [reproduction](random/README.md#holes-on-both-faces-of-a-leaf)
+includes three directions and unwrapped controls. Keep the 1.x
+chapter file intact. In six cases also check the reviewed caption
+positions or the new text lines against the source, with the old
+comparison still active for the unaffected content.

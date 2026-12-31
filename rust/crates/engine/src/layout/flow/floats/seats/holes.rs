@@ -2,7 +2,7 @@
 //! known before anything stands on the page, and it takes the lines beside
 //! it as an object does, from the side of the column that it is nearer.
 use super::{
-    Content, FlowCursor, Item, Live, Seats,
+    Content, FlowCursor, Frame, Item, Live, Seats, Slot,
     beside::{Beside, undivided},
 };
 use crate::{
@@ -10,11 +10,11 @@ use crate::{
     layout::{
         Plan,
         beside::Wrap,
-        flow::panels,
+        flow::{leaves, panels, turns::CrowdedLine},
         leaves::{Dice, Die},
     },
     paint::outline,
-    vdt::DieHole,
+    vdt::{DieHole, LineRole, Role},
 };
 use std::sync::Arc;
 
@@ -115,6 +115,7 @@ impl Holes {
 /// The room of a hole in a column, with its gap around it.
 pub(super) struct Block {
     pub room: Rect,
+    pub bands: Option<Arc<[Rect]>>,
     pub gap: f64,
     /// What the lines beside it lose on each side of the column.
     pub sides: [f64; 2],
@@ -149,6 +150,37 @@ impl Block {
 pub(super) type Placed = (usize, Arc<Die>);
 
 impl Live {
+    /// The float can stand across a cut as long as all of its words fit
+    /// next to it. Try the same placement and inline clearance as the page.
+    /// A float on a fresh page can precede the first line and its holes.
+    pub(super) fn cuts_caption(&self, seats: &Seats<'_>, item: &Item, slot: Slot, y: f64) -> bool {
+        let (Some(holes), Some(page)) = (seats.holes, self.sheet.page) else { return false };
+        let Content::Display(d) = &item.content else { return false };
+        if !matches!(item.role, Role::Figure | Role::Table)
+            || matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)))
+        {
+            return false;
+        }
+        let mut words =
+            d.lines.iter().filter(|l| matches!(l.role, LineRole::Caption | LineRole::ResourceNote)).peekable();
+        if words.peek().is_none() {
+            return false;
+        }
+        let page = page as usize + holes.before;
+        let cut = holes.dice.holes(page, usize::MAX, self.sheet.dies.iter().cloned());
+        if cut.holes.is_empty() {
+            return false;
+        }
+        let columns = &holes.columns[page % 2];
+        let Some(frame) = columns.get(slot.from..slot.to).and_then(|v| v.iter().copied().reduce(Rect::union)) else {
+            return false;
+        };
+        let flow = Rect::new(frame.x, frame.y + y, frame.width, item.height());
+        let Some(bounds) = holes.axes.inverse().map(|t| t.bounds(flow)) else { return false };
+        let delta = d.in_column(bounds, item.style.writing, seats.mirrored).origin();
+        words.any(|line| leaves::clear(&cut.holes, Transform::IDENTITY, &line.on_resource(delta, None)).is_none())
+    }
+
     /// Item `index` comes to the open band. The first one of a page tells
     /// what cuts it, unless the pages of the die are listed.
     pub fn pierce(&mut self, seats: &Seats<'_>, index: usize) {
@@ -196,23 +228,26 @@ impl Live {
 
     /// The text goes on under the objects beside the cursor. If its next line
     /// has no room there, it goes down to the first foot after which the line
-    /// has it, and runs on beside what is deeper. `line` is the height of the
-    /// line and the room that it needs.
-    pub fn send_under(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor, line: Option<(f64, f64)>) {
+    /// has it, and runs on beside what is deeper. `line` gives the first
+    /// crowded row, the leading and the minimum room for one word.
+    pub fn send_under(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor, line: Option<CrowdedLine>) {
         let column = cursor.col_index as usize;
-        let Some((c, (leading, room))) = self.sheet.columns.get(column).zip(line) else {
+        let Some((c, CrowdedLine { row, top, leading, minimum })) = self.sheet.columns.get(column).zip(line) else {
             return self.clear_beside(seats, cursor, None);
         };
         let origin = self.sheet.top + c.head;
         let width = self.measure(seats, column);
         let has_room = |y: f64| {
             let [start, end] = self.insets(seats, cursor.col_index, y, leading).first().copied().unwrap_or_default();
-            width - start - end >= room
+            width - start - end >= minimum
         };
         // Where each object that takes room from the text begins and ends.
         let own = self.sheet.beside.iter().filter(|b| b.column() == column);
         let spans = own.filter_map(|b| b.span()).map(|(from, foot)| (from - origin, foot - origin)).collect::<Vec<_>>();
-        let mut y = cursor.used_height + cursor.owed(false);
+        let mut y = top.unwrap_or_else(|| cursor.used_height + cursor.owed(false)) + row as f64 * leading;
+        if row > 0 && y + leading > self.depth(seats, cursor.col_index, false) + 0.01 {
+            return;
+        }
         let mut fits = has_room(y);
         while !fits {
             let beside = spans.iter().filter(|(from, foot)| *from < y + leading - 0.01 && *foot > y + 0.01);
@@ -357,9 +392,28 @@ impl Live {
         let leaves = |run: &[Item], least: f64| {
             let (origin, depth) = self.span_of(seats, column);
             let at = (cursor.page_index, cursor.col_index);
-            !here.is_empty()
-                && holds(seats, (run, least), at, (&here, origin, depth), &other) == Holds::Pierced
-                && self.elsewhere(seats, index, (run, least), column, &other)
+            if here.is_empty() || holds(seats, (run, least), at, (&here, origin, depth), &other) != Holds::Pierced {
+                return false;
+            }
+            // A keep with the next paragraph alone is not a reason to
+            // skip an entire leaf. Look beyond the next page only if the
+            // current item itself cannot stand clear at the head.
+            let mut own = area(seats, item, self.measure(seats, column), origin);
+            // Do not skip a leaf just for the bottom padding of a box.
+            if let Content::Inset(frame) = &item.content
+                && !frame.turned
+            {
+                own.height -= frame.under_text(0..frame.rows()).max(0.);
+            }
+            let across_cut = match &item.content {
+                // A design may reserve the whole page and hang its title
+                // from the trim, entirely outside the flow rectangle.
+                Content::Designed(_) => false,
+                _ if worded(item) => here.iter().any(|h| covers(h, item, own, h.across)),
+                _ => below_caption(seats, item, own, &here).is_some(),
+            };
+            let pages = if run.len() == 1 && least == 0. && across_cut { 4 } else { 1 };
+            self.elsewhere(seats, index, (run, least), column, pages, &other)
         };
         leaves(run, least) || (run.len() > 1 || least > 0.) && leaves(&run[..1], 0.)
     }
@@ -380,7 +434,7 @@ impl Live {
         let run = std::slice::from_ref(item);
         !fits
             && used > cursor.used_height + 0.01
-            && !self.elsewhere(seats, index, (run, 0.), cursor.col_index as usize, &other)
+            && !self.elsewhere(seats, index, (run, 0.), cursor.col_index as usize, 1, &other)
     }
 
     /// The head of a column in its page, and its depth.
@@ -388,34 +442,78 @@ impl Live {
         (self.sheet.top + self.sheet.columns[column].head, self.depth(seats, column as u32, false))
     }
 
-    /// Whether a column after `column`, or one of the next page, holds some
-    /// blocks clear of holes.
+    /// Whether a later column has room for these blocks. The next page
+    /// alone may have the same pair of cuts.
     fn elsewhere(
         &self,
         seats: &Seats<'_>,
         index: usize,
         run: (&[Item], f64),
         column: usize,
+        pages: u32,
         other: &impl Fn(usize, (u32, u32)) -> Option<Arc<Item>>,
     ) -> bool {
+        self.later(seats, index, column, pages, |(page, col), blocks, (origin, depth)| {
+            holds(seats, run, (page, col as u32), (blocks, origin, depth), other) == Holds::Whole
+        })
+    }
+
+    /// A box already divided at another cut still needs space for a
+    /// valid group of rows. A column with a float can have neither room
+    /// for the first group above a window nor for the rest underneath it.
+    pub fn room_for_rows(
+        &self,
+        seats: &Seats<'_>,
+        (index, item): (usize, &Item),
+        column: u32,
+        fits: impl Fn(f64) -> bool,
+    ) -> bool {
+        self.later(seats, index, column as usize, 4, |(_, col), holes, (origin, depth)| {
+            let width = across(seats, col as u32, holes);
+            let [from, to] = extent(seats, item, width);
+            let area = Rect::new(from, origin, to - from, depth);
+            let mut edges = holes.iter().filter(|h| h.meets(area, h.gap)).map(|h| h.room).collect::<Vec<_>>();
+            edges.sort_unstable_by(|a, b| a.y.total_cmp(&b.y));
+            let mut at = origin;
+            for hole in edges {
+                if hole.y > at && fits(hole.y - at) {
+                    return true;
+                }
+                at = at.max(hole.bottom());
+            }
+            area.bottom() > at && fits(area.bottom() - at)
+        })
+    }
+
+    /// Test the following columns and at most two leaves ahead. The
+    /// paginator also bounds the number of short columns it can pass.
+    fn later(
+        &self,
+        seats: &Seats<'_>,
+        index: usize,
+        column: usize,
+        pages: u32,
+        whole: impl Fn((u32, usize), &[Block], (f64, f64)) -> bool,
+    ) -> bool {
         let (Some(holes), Some(open)) = (seats.holes, self.sheet.page) else { return false };
-        let whole = |at: (u32, usize), blocks: &[Block], (origin, depth): (f64, f64)| {
-            holds(seats, run, (at.0, at.1 as u32), (blocks, origin, depth), other) == Holds::Whole
-        };
         if (column + 1..seats.columns).any(|c| whole((open, c), &self.holes(seats, c), self.span_of(seats, c))) {
             return true;
         }
-        let page = open as usize + 1 + holes.before;
-        let mut dies = self.sheet.dies.clone();
-        dies.extend(holes.die(index).map(|die| (page, die.clone())));
-        dies.retain(|(at, die)| at / 2 + die.leaves > page / 2);
-        let mut found = vec![];
-        for hole in holes.dice.holes(page, usize::MAX, dies.into_iter()).holes.iter().filter(|h| h.clearance > 0.) {
-            holes.avoid(seats, (page, false), (0., seats.height), hole, &mut found);
-        }
-        (0..seats.columns).any(|c| {
-            let own = found.iter().filter(|b| b.column() == c).map(|b| b.block(seats.widths[c])).collect::<Vec<_>>();
-            whole((open + 1, c), &own, (0., seats.height))
+        (1..=pages).any(|ahead| {
+            let Some(next) = open.checked_add(ahead) else { return false };
+            let page = next as usize + holes.before;
+            let mut dies = self.sheet.dies.clone();
+            dies.extend(holes.die(index).map(|die| (page, die.clone())));
+            dies.retain(|(at, die)| at / 2 + die.leaves > page / 2);
+            let mut found = vec![];
+            for hole in holes.dice.holes(page, usize::MAX, dies.into_iter()).holes.iter().filter(|h| h.clearance > 0.) {
+                holes.avoid(seats, (page, false), (0., seats.height), hole, &mut found);
+            }
+            (0..seats.columns).any(|c| {
+                let own =
+                    found.iter().filter(|b| b.column() == c).map(|b| b.block(seats.widths[c])).collect::<Vec<_>>();
+                whole((next, c), &own, (0., seats.height))
+            })
         })
     }
 }
@@ -493,7 +591,7 @@ fn covers(hole: &Block, item: &Item, own: Rect, width: f64) -> bool {
             let step = own.height / paragraph.lines.len().max(1) as f64;
             paragraph.lines.iter().enumerate().any(|(n, line)| {
                 let line = Rect::new(own.x.max(line.offset), own.y + n as f64 * step, line.natural, step);
-                hole.meets(line, hole.gap)
+                hole.meets(line, 0.)
             })
         }
         _ => hole.meets(own, hole.gap),
@@ -528,6 +626,51 @@ fn worded(item: &Item) -> bool {
     !matches!(&item.content, Content::Display(_)) || matches!(item.role, crate::vdt::Role::Table)
 }
 
+/// A picture in the text may straddle a cut. If an entire caption or
+/// resource note will not fit to either side, move the picture just far
+/// enough for the line to reach the next clear band.
+fn below_caption(seats: &Seats<'_>, item: &Item, frame: Rect, holes: &[Block]) -> Option<f64> {
+    if holes.is_empty() || item.role != Role::Figure {
+        return None;
+    }
+    let Content::Display(d) = &item.content else { return None };
+    if matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_))) {
+        return None;
+    }
+    let axes = seats.holes?;
+    let physical = axes.axes.inverse()?;
+    // Only relative positions matter. The local origin of this column
+    // applies equally to the lines and to the contours of its holes.
+    let slot = Rect::new(0., frame.y, holes[0].across, item.height());
+    let delta = d.in_column(physical.bounds(slot), item.style.writing, seats.mirrored).origin();
+    for line in d.lines.iter().filter(|l| matches!(l.role, LineRole::Caption | LineRole::ResourceNote)) {
+        let placed = line.on_resource(delta, None);
+        let at = placed.advance_bounds();
+        let left = placed.bounds.x;
+        let right = left + line.line.measure;
+        let room = Rect::new(left, at.y, line.line.measure, at.height).union(at);
+        let start = axes.axes.bounds(at).y;
+        let mut blocked = vec![];
+        let mut below = f64::INFINITY;
+        for h in holes {
+            if h.room.bottom() <= start + 0.01 || !physical.bounds(h.room).intersects(room) {
+                continue;
+            }
+            for band in h.bands.as_deref().unwrap_or(std::slice::from_ref(&h.room)) {
+                let b = physical.bounds(*band);
+                if b.intersects(room) {
+                    blocked.push((b.x, b.right()));
+                    below = below.min(h.room.bottom());
+                }
+            }
+        }
+        if below.is_finite() && leaves::shift(at, left, right, blocked).is_none() {
+            return Some(below - start);
+        }
+    }
+    None
+}
+
 /// The cursor for a block that keeps clear of the holes of its column, and
 /// whether the column holds it there. A block goes under a hole that the
 /// cursor is beside, unless it is wrapped and stands clear of it.
@@ -546,10 +689,13 @@ fn stand(seats: &Seats<'_>, item: &Item, cursor: &FlowCursor, holes: &[Block], o
             beside && item.wrap().is_none_or(|w| h.meets(own, 0.) || under(w))
                 || worded(item) && covers(h, item, own, column.0)
         };
-        let Some(hole) = holes.iter().find(meets) else {
+        if let Some(hole) = holes.iter().find(meets) {
+            at.used_height = hole.room.bottom() - origin;
+        } else if let Some(down) = below_caption(seats, item, own, holes) {
+            at.used_height = y + down;
+        } else {
             return (at.used_height, y + own.height <= room + 0.01);
-        };
-        at.used_height = hole.room.bottom() - origin;
+        }
         (at.pending_spacing, at.exact_spacing) = (0., None);
     }
 }

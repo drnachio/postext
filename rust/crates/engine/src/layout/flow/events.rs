@@ -246,7 +246,13 @@ impl Events<'_, '_, '_> {
         if !self.seats.active() {
             return if turn.page == self.section { self.first } else { f64::INFINITY };
         }
-        let other = self.shown(turn.block, (turn.page, turn.column));
+        let here = (turn.page, turn.column);
+        let measured = self
+            .turns
+            .as_deref_mut()
+            .filter(|_| self.seats.pierced() && !self.wide && turn.first_line == 0)
+            .and_then(|turns| turns.heading_at(&self.items[turn.block], self.offset + turn.block, here));
+        let other = measured.or_else(|| self.shown(turn.block, here));
         let item = other.as_deref().unwrap_or(&self.items[turn.block]);
         if self.live.unread(turn.column) {
             // Counted for what comes before the text.
@@ -258,12 +264,8 @@ impl Events<'_, '_, '_> {
             let first = turn.first_line as usize + if turn.block == 0 { self.continuation } else { 0 };
             let under = self.turns.as_deref_mut().is_some_and(|t| t.under(self.offset + turn.block, first));
             if under {
-                let crowded = self.turns.as_deref().is_some_and(turns::Turns::crowded);
-                self.live.send_under(
-                    self.seats,
-                    cursor,
-                    crowded.then_some((item.style.text.leading, item.style.text.size)),
-                );
+                let crowded = self.turns.as_deref().and_then(turns::Turns::crowded);
+                self.live.send_under(self.seats, cursor, crowded);
             }
             let text = self.runs(turn.block);
             self.live.leave_beside(Some(turn.column as usize));
@@ -296,7 +298,9 @@ impl Events<'_, '_, '_> {
             let next = self.items.get(turn.block + run.len()).or(self.next);
             let titled = run.last().is_some_and(|i| matches!(i.role, Role::Heading(_)) && i.style.keep_next);
             let least = next.filter(|_| titled).map_or(0., begins);
-            let other = |n: usize, at| self.shown(turn.block + n, at);
+            let other = |n: usize, at| {
+                if n == 0 && at == here { other.clone() } else { self.shown(turn.block + n, at) }
+            };
             if self.live.yields(self.seats, self.offset + turn.block, (run, least), cursor, other) {
                 return 0.;
             }
@@ -340,7 +344,8 @@ impl ColumnEvents for Events<'_, '_, '_> {
         let item = &self.items[turn.block];
         let insets = self.live.insets(self.seats, turn.column, y, item.style.text.leading);
         let record = self.rewinds.is_some();
-        self.turns.as_deref_mut()?.beside(self.items, self.offset, self.continuation, record, turn, &insets)
+        let top = self.seats.pierced().then_some(y);
+        self.turns.as_deref_mut()?.beside(self.items, self.offset, self.continuation, record, (turn, top), &insets)
     }
 
     fn headed(&self, turn: ColumnTurn) -> bool {

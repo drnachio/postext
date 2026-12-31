@@ -332,6 +332,15 @@ enum Shown {
     },
 }
 
+impl Shown {
+    fn item<'a>(&'a self, measured: &'a Item) -> &'a Item {
+        match self {
+            Self::Whole => measured,
+            Self::Smaller(item) | Self::Part { item, .. } => item,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Default)]
 struct Column {
     head: f64,
@@ -1179,6 +1188,7 @@ impl Live {
                     if self.fits(seats, &item, slot, &seat, over_box)
                         && seat.need <= limit + 0.01
                         && !follows.is_some_and(|next| self.starves(seats, slot, &seat, (next, above), cursor))
+                        && !self.cuts_caption(seats, &item, slot, seat.y)
                     {
                         return Some((slot, seat, Shown::Smaller(item)));
                     }
@@ -1199,7 +1209,8 @@ impl Live {
                     (shown, seat) = less.or_else(|| self.head_of_table(seats, &w, slot))?;
                 }
                 (seat.need <= limit + 0.01
-                    && !follows.is_some_and(|next| self.starves(seats, slot, &seat, (next, above), cursor)))
+                    && !follows.is_some_and(|next| self.starves(seats, slot, &seat, (next, above), cursor))
+                    && !self.cuts_caption(seats, shown.item(item), slot, seat.y))
                 .then_some((slot, seat, shown))
             });
             self.space_above(column, used);
@@ -1446,7 +1457,10 @@ impl Live {
             slots.sort_by_key(|s| s.top != pin.top);
             slots.splice(0..0, named);
         }
-        for slot in slots {
+        let mut fallback = None;
+        let mut slots = slots.into_iter();
+        let mut alternatives = vec![];
+        while let Some(slot) = slots.next().or_else(|| alternatives.pop()) {
             let Some(slot) = self.wide_enough(seats, &w, slot) else { continue };
             let top = slot.top;
             let item = &*w.at(seats, slot, self.sheet.page);
@@ -1461,7 +1475,7 @@ impl Live {
             if let Some(item) = self.row_crop(seats, item, slot) {
                 let seat = self.seat_in(seats, &item, slot, false);
                 let text = if loaded { LEAST_TEXT * seats.grid } else { 0. };
-                if seat.need <= least - text + 0.01 && holds(&seat) {
+                if seat.need <= least - text + 0.01 && holds(&seat) && !self.cuts_caption(seats, &item, slot, seat.y) {
                     return Some(self.seat(seats, &w, slot, seat, Shown::Smaller(item)));
                 }
             }
@@ -1514,9 +1528,27 @@ impl Live {
             if !holds(&seat) {
                 continue;
             }
+            if self.cuts_caption(seats, shown.item(item), slot, seat.y) {
+                if fallback.is_none() {
+                    // The lightest column is not necessarily the clearest.
+                    // Each of its neighbours gets its own width and picture.
+                    if !slot.whole && n == 1 {
+                        for &top in edges.iter().rev() {
+                            for from in (after.map_or(0, |c| c + 1)..seats.columns).rev() {
+                                if from != slot.from || top != slot.top {
+                                    alternatives.push(Slot { from, to: from + 1, top, whole: false });
+                                }
+                            }
+                        }
+                    }
+                    fallback = Some((slot, seat, shown));
+                }
+                continue;
+            }
             return Some(self.seat(seats, &w, slot, seat, shown));
         }
-        None
+        // If no other column works, keep the figure and its diagnostic.
+        fallback.map(|(slot, seat, shown)| self.seat(seats, &w, slot, seat, shown))
     }
 
     /// The column for a box that is deeper than the empty one it was offered.
@@ -1580,10 +1612,7 @@ impl Live {
         let page = s.page.expect("an open page");
         let pending = &seats.queue[entry];
         let measured = w.at(seats, slot, Some(page));
-        let item: &Item = match &shown {
-            Shown::Whole => &measured,
-            Shown::Smaller(item) | Shown::Part { item, .. } => item,
-        };
+        let item = shown.item(&measured);
         let own = whole_sheet(item);
         let wide = if own { seats.columns > 1 } else { item.style.span && seats.banded };
         let floor = seats.height - s.columns[slot.from..slot.to].iter().map(|c| c.foot).fold(0., f64::max);

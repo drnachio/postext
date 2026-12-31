@@ -2344,22 +2344,11 @@ fn placed_fragment(
                 bounds = writing.physical(frame, 0., slice.y, writing.measure(frame), d.depth);
             }
             match d.frame {
-                Some(objects::Frame::Narrow { full_slot, offset, width }) => {
-                    if full_slot {
+                Some(objects::Frame::Narrow { .. } | objects::Frame::Upright { .. }) => {
+                    if matches!(d.frame, Some(objects::Frame::Narrow { full_slot: true, .. })) {
                         slot_bounds = Some(bounds);
                     }
-                    // The start of a page that reads from the right is its right.
-                    let mirrored = plan.styles.page.mirrored_flow;
-                    bounds.x += if mirrored { bounds.width - offset - width } else { offset };
-                    bounds.width = width;
-                }
-                Some(objects::Frame::Upright { offset, width, height, extent, share, .. }) => {
-                    if writing == crate::WritingMode::VerticalRl {
-                        bounds.x = bounds.right() - width;
-                    }
-                    bounds.y += offset + (extent - height).max(0.) * share;
-                    bounds.width = width;
-                    bounds.height = height;
+                    bounds = d.in_column(bounds, writing, plan.styles.page.mirrored_flow);
                 }
                 Some(objects::Frame::Turn { clockwise, height, full_slot, offset, extent }) => {
                     let width = d.depth;

@@ -260,10 +260,12 @@ impl Pages {
             if !style.recto(index) || total == Some(index + 1) {
                 for page in &mut self.ready[(style.leaf(index) * 2).saturating_sub(style.before)..] {
                     self.leaves.finish(Arc::make_mut(page));
+                    super::leaves::clear_words(Arc::make_mut(page));
                     job.page(page, total)?;
                 }
             }
         } else {
+            super::leaves::clear_words(&mut page);
             job.page(&page, total)?;
             self.ready.push(Arc::new(page));
         }
