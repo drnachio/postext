@@ -555,7 +555,7 @@ if (!isMainThread) {
     const typed = await api.build(writing, undefined, { tapesKey: 'chapter', ...options });
     assert.equal(typed.editing, true);
     assert.deepEqual(typed.blocks[0].lines[0].hangingSpaces, page.blocks[0].lines[0].hangingSpaces);
-    const { checkPrinting } = await import('./package-print.mjs');
+    const { checkPrinting, checkPublicationFonts } = await import('./package-print.mjs');
     await checkPrinting(api, content, doc, lines);
     const more = await api.build({ ...writing, markdown: writing.markdown + ' ' }, undefined, { tapesKey: 'chapter', ...options });
     assert.equal(more.blocks[0].lines[0].hangingSpaces.count, 3);
@@ -579,6 +579,7 @@ if (!isMainThread) {
         assert.equal(!!stats.at(-1).missingFonts?.includes(family), !isBundled);
         const buffer = Uint8Array.from(readFileSync(process.argv[2])).buffer;
         await api.registerFonts([{ family, weight: '400', style: 'normal', buffer }]);
+        await checkPublicationFonts(api, family, paragraph, settings, new Uint8Array(readFileSync(process.argv[2])));
         const loaded = await api.build(paragraph, settings, { cacheKey: 'face', ...options });
         assert.ok(!stats.at(-1).missingFonts?.includes(family));
         assert.notDeepEqual(lines(loaded), lines(fallback));

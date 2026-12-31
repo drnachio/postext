@@ -81,6 +81,26 @@ default only the file, page count and findings return. Ask for
 `document: true` to include the composed pages. With `document: 'deferred'`
 call `result.readDocument()` when needed to decode that same revision.
 
+Use `worker.publish()` to write the same source as `'epub'` (reflowable),
+`'epub-fixed'` or `'pdf'`. A publication opens its own session on the
+worker. The result includes `epubReport` for EPUB. Its total byte count,
+delivery estimate and image changes describe the returned file.
+
+```ts
+if (!worker.publish) throw new Error('This worker cannot publish a project');
+const result = await worker.publish({
+  format: 'epub-fixed',
+  source: { chapters: [{ id: 'one', title: 'One', markdown: '# One' }] },
+  metadata: { title: 'One' },
+  cover: coverBytes,
+});
+```
+
+Give `cover` the original image bytes. For custom fonts, list only
+families licensed for redistribution in `redistributableFamilies`.
+A permitted replacement in `replacements` must match the fallback
+declared for the private family. Permissions last for this job only.
+
 For an application that supplies its own module, use `fromWasm`.
 See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)
 for Node, browsers, workers and the current migration limits.

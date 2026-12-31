@@ -2,7 +2,7 @@ import type { PostextContent, PostextConfig } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from '../vdt.js';
 import type { FontFaceLike } from '../fonts/faces.js';
 import type { BuildPassInfo, BuildProgress, LayoutTapeStats } from '../pipeline/build.js';
-import type { PrintPdfInput, PrintReply } from './print.js';
+import type { PublicationInput, PrintReply } from './print.js';
 import type { DocumentPatch } from './docPatch.js';
 
 /** Where a build's time went (dev tooling; always attached, cheap). */
@@ -77,7 +77,7 @@ export interface FontPayload {
 }
 
 export type RequestMessage =
-  | { kind: 'printPdf'; id: number; input: PrintPdfInput }
+  | { kind: 'publish'; id: number; input: PublicationInput }
   | {
       kind: 'registerFonts';
       id: number;
@@ -164,7 +164,7 @@ export type RequestMessage =
     };
 
 export type ResponseMessage =
-  | { kind: 'printedPdf'; id: number; reply: PrintReply }
+  | { kind: 'published'; id: number; reply: PrintReply }
   | {
       kind: 'built';
       id: number;

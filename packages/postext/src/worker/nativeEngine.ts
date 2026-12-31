@@ -12,7 +12,7 @@ import { baseFontFamily } from '../fonts/figureStyle.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { layoutAbilities, missingAbilities, NativeLayout, nativeObstacle, type NativeBuild } from '../vdt/nativeLayout.js';
-import { printPdf, type PrintPdfInput, type PrintReply } from './print.js';
+import { publish, type PublicationInput, type ReaderInput, type PrintReply } from './print.js';
 import { keptFaces } from './fontFiles.js';
 import type { FontPayload, NativeDocumentMessage, SessionWasmSource } from './protocol.js';
 
@@ -111,10 +111,24 @@ function facesByFamily(faces: readonly Face[]): Map<string, Face[]> {
 
 /** Give a document the faces that came since its last build. Reading them
  *  is slow: all are given again only when one of them left or changed. */
-function giveFonts(desk: Desk): void {
+function giveFonts(desk: Desk, publication?: ReaderInput): void {
   const faces = keptFaces();
-  if (faces.length === desk.faces.length && faces.every((f, i) => f === desk.faces[i])) return;
+  if (!publication && faces.length === desk.faces.length && faces.every((f, i) => f === desk.faces[i])) return;
   const wanted = facesByFamily(faces);
+  // Only a publication desk receives this grant. Replacing a family
+  // removes all its original weights and script ranges from that desk.
+  const allowed = new Set(publication?.redistributableFamilies?.map(baseFontFamily));
+  const alternatives = facesByFamily((publication?.replacements ?? []).map(({ bytes, weight, family, standIn, ...face }) => {
+    if (standIn) {
+      // Rust aliases the declared fallback only in the absence of the
+      // private family. Never relabel one of its original files as open.
+      const declared = publication?.config?.customFonts?.find(f => f.name === family)?.fallback;
+      if (declared !== standIn || family === standIn) throw new Error(`Undeclared replacement for ${family}`);
+      wanted.delete(baseFontFamily(family));
+    }
+    return { bytes, face: { ...face, family: standIn ?? family, weight: String(weight) } };
+  }));
+  for (const [family, files] of alternatives) wanted.set(family, files);
   const held = (family: string): Face[] => desk.given.get(family) ?? [];
   if ([...desk.given].some(([family, given]) => !given.every((file, i) => { const now = wanted.get(family)?.[i]; return now && sameFile(file, now); }))) {
     desk.layout.clearFonts();
@@ -123,9 +137,13 @@ function giveFonts(desk: Desk): void {
   for (const [family, files] of wanted) {
     for (const { face, bytes } of files.slice(held(family).length)) {
       try {
-        desk.layout.registerFont(bytes, { family, weight: weightOf(face.weight), italic: isSlanted(face), ...(face.unicodeRange ? { unicodeRange: face.unicodeRange } : {}) }, face.weight);
+        desk.layout.registerFont(bytes, {
+          family, weight: weightOf(face.weight), italic: isSlanted(face),
+          ...(face.unicodeRange ? { unicodeRange: face.unicodeRange } : {}),
+          ...(allowed.has(family) ? { redistributable: true } : {}),
+        }, face.weight);
       } catch (err) {
-        if (stopped(err)) throw err;
+        if (stopped(err) || alternatives.has(family)) throw err;
         console.warn('[postext/worker] the native engine does not read the font', family, err);
       }
     }
@@ -232,15 +250,15 @@ function layOut(content: PostextContent, config: PostextConfig | undefined, edit
 
 // A publication must never replace a document for which the editor holds
 // a partial tree. Use the same faces and module on a short-lived handle.
-export async function nativePdf(
-  input: PrintPdfInput, cancelled: () => boolean, composed: Parameters<typeof printPdf>[4],
+export async function nativePublish(
+  input: PublicationInput, cancelled: () => boolean, composed: Parameters<typeof publish>[4],
 ): Promise<PrintReply> {
   if (packagedLayout && !module) await setNativeEngine(undefined);
-  if (!library || ended) throw new Error(ended ?? 'PDF publication requires a native session');
+  if (!library || ended) throw new Error(ended ?? 'Publication requires a native session');
   const layout = new NativeLayout(library, { bundledFonts: shared });
   try {
-    giveFonts({ layout, faces: [], given: new Map() });
-    return await printPdf(layout, input, shared, cancelled, composed);
+    giveFonts({ layout, faces: [], given: new Map() }, input.format === 'pdf' ? undefined : input);
+    return await publish(layout, input, shared, cancelled, composed);
   } catch (error) {
     if (stopped(error)) await restart();
     throw error;

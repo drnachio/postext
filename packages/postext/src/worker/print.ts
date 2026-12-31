@@ -5,7 +5,7 @@ import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, markdownHasScore } from '../music/index.js';
 import { engraveScores } from '../session/engraving.js';
 import { manuscript } from '../session/manuscript.js';
-import type { Diagnostic, ExportOptions } from '../session/index.js';
+import type { Diagnostic, EpubWeightReport, ExportOptions } from '../session/index.js';
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { ResolvedConfig, VDTDocument } from '../vdt.js';
 import { resolveDebugConfig } from '../defaults/output/debug.js';
@@ -14,7 +14,7 @@ import { chapterFiles, type NativeLayout } from '../vdt/nativeLayout.js';
 import { documentSettings, settingsWith } from '../vdt/nativeContext.js';
 
 /** Print a single chapter in its book context or compose a complete project. */
-export interface PrintPdfInput {
+interface PublicationSource {
   source: { content: PostextContent } | {
     chapters: readonly { id: string; title?: string; markdown: string }[];
     resources?: readonly Resource[];
@@ -25,16 +25,55 @@ export interface PrintPdfInput {
   resourceBytes?: ReadonlyMap<string, Uint8Array>;
   /** Alternatively, send the original under the screen ID and its preview here. */
   previewBytes?: ReadonlyMap<string, Uint8Array>;
-  outputProfile?: Uint8Array;
-  pdf?: Omit<NonNullable<ExportOptions['pdf']>, 'profileFile'>;
   metadata?: ExportOptions['metadata'];
   /** Include the printed revision for preflight. With `'deferred'` keep
    *  its compact bytes until `readDocument()` is called on the result. */
   document?: boolean | 'deferred';
 }
 
+/** A print job may also supply the target press profile. */
+export interface PrintPdfInput extends PublicationSource {
+  outputProfile?: Uint8Array;
+  pdf?: Omit<NonNullable<ExportOptions['pdf']>, 'profileFile'>;
+}
+
+/** A file supplied in place of a family that may not be distributed.
+ *  It is registered only for this publication, under the requested name. */
+export interface PublicationFace {
+  family: string;
+  /** When set, supply this face under the declared open fallback's name.
+   *  Only the fallback's redistribution permission can apply to it. */
+  standIn?: string;
+  weight: string | number;
+  style: string;
+  unicodeRange?: string;
+  bytes: Uint8Array;
+}
+
+export interface ReaderInput extends PublicationSource {
+  /** Registered families the host permits this file to redistribute.
+   *  Omit for none. Embedded font permissions still apply. */
+  redistributableFamilies?: readonly string[];
+  /** A nonempty replacement family takes precedence over registered faces. */
+  replacements?: readonly PublicationFace[];
+}
+
+/** A publication uses its own native session and the worker's existing font bytes. */
+export type PublicationInput = (PrintPdfInput & { format: 'pdf' })
+  | (ReaderInput & {
+      format: 'epub' | 'epub-fixed';
+      cover?: Uint8Array;
+      kindlePanelView?: boolean;
+    });
+
+export interface PublicationOptions {
+  signal?: AbortSignal;
+  /** Layout complete. The same revision now goes to the writer. */
+  onComposed?: (progress: BuildProgress) => void;
+}
+
 /** All findings and the file come from the same composed revision. */
-export interface PrintedPdf {
+interface PublicationResult {
   bytes: Uint8Array;
   pages: number;
   diagnostics: Diagnostic[];
@@ -44,7 +83,14 @@ export interface PrintedPdf {
   readDocument?: () => VDTDocument;
 }
 
-export interface PrintReply extends Omit<PrintedPdf, 'document' | 'readDocument'> {
+export type PrintedPdf = PublicationResult;
+
+export interface PublishedBook extends PublicationResult {
+  /** File size, image changes and the delivery estimate, for EPUB. */
+  epubReport?: EpubWeightReport;
+}
+
+export interface PrintReply extends Omit<PublishedBook, 'document' | 'readDocument'> {
   document?: {
     tree: Uint8Array;
     deferred?: boolean;
@@ -58,7 +104,7 @@ type Asset = readonly [string, Uint8Array];
 
 /** Never stage a file at a name controlled by the resource, even for an
  *  ID that looks like a path. Missing IDs stay missing in the project. */
-function printAssets(request: PrintPdfInput) {
+function printAssets(request: PublicationInput) {
   const files: Asset[] = [];
   const handles = new Map<string, string>();
   const originals = new Map<string, string>();
@@ -94,13 +140,19 @@ function printAssets(request: PrintPdfInput) {
       const master = pdfFileId && request.resourceBytes?.has(pdfFileId) ? file(pdfFileId) : undefined;
       return { ...resource, svg: { ...image, fileId: file(svg.fileId), ...(master ? { pdfFileId: master } : {}) } };
     }
-    if (video?.poster?.fileId) return {
-      ...resource, video: { ...video, poster: { ...video.poster, fileId: file(video.poster.fileId) } },
+    if (video) return {
+      ...resource, video: {
+        ...video,
+        ...(video.fileId ? { fileId: file(video.fileId) } : {}),
+        ...(video.poster?.fileId ? { poster: { ...video.poster, fileId: file(video.poster.fileId) } } : {}),
+      },
     };
     return resource;
   };
-  const profileFile = request.outputProfile ? add(request.outputProfile) : undefined;
-  return { files, originals, prepare, profileFile };
+  const options: ExportOptions = request.format === 'pdf'
+    ? { pdf: { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined } }
+    : { epub: { coverFile: request.cover ? add(request.cover) : undefined, kindlePanelView: request.kindlePanelView } };
+  return { files, originals, prepare, options };
 }
 
 /** Return host IDs, never the temporary project names, in findings. */
@@ -114,13 +166,13 @@ function findings(items: Diagnostic[], ids: Map<string, string>): Diagnostic[] {
   });
 }
 
-export async function printPdf(
-  layout: NativeLayout, request: PrintPdfInput, bundled: boolean, cancelled: () => boolean,
+export async function publish(
+  layout: NativeLayout, request: PublicationInput, bundled: boolean, cancelled: () => boolean,
   composed: (progress: BuildProgress) => void,
 ): Promise<PrintReply> {
   const { session } = layout;
   const { config, source } = request;
-  const { files, originals, prepare, profileFile } = printAssets(request);
+  const { files, originals, prepare, options } = printAssets(request);
   const chapter = 'content' in source;
   const content = chapter
     ? { ...source.content, resources: source.content.resources?.map(prepare) }
@@ -143,12 +195,18 @@ export async function printPdf(
   const summary = scores ? engraveScores(session) ?? first : first;
   const { parsedBlocks: blocks, passes } = summary.statistics;
   composed({ pages: summary.pages, pass: passes, blocks, totalBlocks: blocks });
-  const bytes = session.export('pdf', {
-    metadata: request.metadata, pdf: { ...request.pdf, profileFile },
-  });
+  const epub = request.format === 'epub' || request.format === 'epub-fixed';
+  if (epub && !session.capabilities().epubReport) throw new Error('This engine does not support EPUB covers and reports');
+  const bytes = session.export(request.format, { metadata: request.metadata, ...options });
   const exportDiagnostics = findings(session.exportDiagnostics(), originals);
   const diagnostics = findings(session.diagnostics(), originals);
   const reply: PrintReply = { bytes, pages: summary.pages, diagnostics, exportDiagnostics };
+  if (epub) {
+    const report = session.epubReport();
+    if (!report || report.totalBytes !== bytes.length) throw new Error('Missing or inconsistent EPUB report');
+    for (const change of report.images.changes) change.fileId = originals.get(change.fileId) ?? change.fileId;
+    reply.epubReport = report;
+  }
   if (request.document) {
     // Defer the joined text, needed only to resolve viewer settings.
     if (!chapter) content.markdown = source.chapters.map(c => c.markdown).join('\n\n');

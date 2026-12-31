@@ -37,8 +37,8 @@ function configText(config: PostextConfig): string | undefined {
   }
 }
 
-import type { PrintPdfInput, PrintedPdf, PrintReply } from './print.js';
-export type { PrintPdfInput, PrintedPdf } from './print.js';
+import type { PublicationInput, PublicationOptions, PublishedBook, PrintPdfInput, PrintedPdf, PrintReply } from './print.js';
+export type { PublicationInput, PublicationOptions, PublishedBook, PublicationFace, PrintPdfInput, PrintedPdf } from './print.js';
 export type { BuildStats, FontPayload } from './protocol.js';
 /** Fingerprint for cache keys. Undefined in the reference checkout. */
 export { packagedLayoutId };
@@ -84,11 +84,9 @@ export interface BuildOptions {
 export interface LayoutWorkerHandle {
   /** Compose and publish on a separate native handle with the worker's
    *  registered faces. No page tree crosses the boundary unless requested. */
-  printPdf?(input: PrintPdfInput, options?: {
-    signal?: AbortSignal;
-    /** Layout complete. The same revision now goes to the writer. */
-    onComposed?: (progress: BuildProgress) => void;
-  }): Promise<PrintedPdf>;
+  publish?(input: PublicationInput, options?: PublicationOptions): Promise<PublishedBook>;
+  /** Convenience form of `publish` for a PDF. */
+  printPdf?(input: PrintPdfInput, options?: PublicationOptions): Promise<PrintedPdf>;
   registerFonts(faces: FontPayloadInput[]): Promise<void>;
   /** Drop every face whose family matches one of `families` from the worker's
    *  face set so the next `registerFonts` for that family takes effect
@@ -317,7 +315,7 @@ export function createLayoutWorker(
           entry.reject(err);
         }
         return;
-      case 'printedPdf': {
+      case 'published': {
         pending.delete(msg.id);
         const { document, ...reply } = msg.reply;
         try {
@@ -406,29 +404,32 @@ export function createLayoutWorker(
     }, () => undefined);
   }
 
+  const publish: NonNullable<LayoutWorkerHandle['publish']> = (input, { signal, onComposed } = {}) => {
+    const id = nextId++;
+    return new Promise<PublishedBook>((resolve, reject) => {
+      if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+      const onAbort = () => {
+        if (!pending.delete(id)) return;
+        try { send({ kind: 'cancel', id }); } catch { /* disposed */ }
+        reject(new DOMException('Aborted', 'AbortError'));
+      };
+      const release = () => signal?.removeEventListener('abort', onAbort);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      pending.set(id, {
+        onProgress: onComposed,
+        resolve: (value) => { release(); resolve(value as PublishedBook); },
+        reject: (error) => { release(); reject(error); },
+      });
+      try { send({ kind: 'publish', id, input }); }
+      catch (error) { pending.delete(id); release(); reject(error); }
+    });
+  };
+
   return {
     measureWith,
     useEngine,
-    printPdf(input, { signal, onComposed } = {}) {
-      const id = nextId++;
-      return new Promise<PrintedPdf>((resolve, reject) => {
-        if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
-        const onAbort = () => {
-          if (!pending.delete(id)) return;
-          try { send({ kind: 'cancel', id }); } catch { /* disposed */ }
-          reject(new DOMException('Aborted', 'AbortError'));
-        };
-        const release = () => signal?.removeEventListener('abort', onAbort);
-        signal?.addEventListener('abort', onAbort, { once: true });
-        pending.set(id, {
-          onProgress: onComposed,
-          resolve: (value) => { release(); resolve(value as PrintedPdf); },
-          reject: (error) => { release(); reject(error); },
-        });
-        try { send({ kind: 'printPdf', id, input }); }
-        catch (error) { pending.delete(id); release(); reject(error); }
-      });
-    },
+    publish,
+    printPdf: (input, options) => publish({ ...input, format: 'pdf' }, options),
     registerFonts(faces) {
       const id = nextId++;
       return new Promise<void>((resolve, reject) => {

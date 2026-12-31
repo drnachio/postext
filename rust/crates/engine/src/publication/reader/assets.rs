@@ -351,10 +351,14 @@ impl Assets {
                     }
                     let id = book.view.fonts().registered(id);
                     if !desc.redistributable || !face.embedding().outlines || face.bytes().starts_with(b"ttcf") {
-                        diagnostics.push(Diagnostic::warning(
-                            "font-withheld",
-                            format!("{} {} omitted from publication", desc.family, desc.weight),
-                        ));
+                        diagnostics.push(
+                            Diagnostic::warning(
+                                "font-withheld",
+                                format!("{} {} omitted from publication", desc.family, desc.weight),
+                            )
+                            .with("family", desc.family.as_ref())
+                            .with("weight", desc.weight),
+                        );
                         continue;
                     }
                     let ext = if face.bytes().starts_with(b"OTTO") { "otf" } else { "ttf" };

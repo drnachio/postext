@@ -109,7 +109,10 @@ fn reproducible_without_script_and_host_font_redistribution() {
         assert!(file.files.is_empty());
         assert!(file.bytes == s.export(format).unwrap().bytes, "{format:?}");
         if matches!(format, Format::Epub | Format::HtmlReflowable) {
-            assert!(file.diagnostics.iter().any(|d| d.code == "font-withheld"));
+            let warning = file.diagnostics.iter().find(|d| d.code == "font-withheld").unwrap();
+            let details = warning.details.as_ref().unwrap();
+            assert_eq!(details["family"], "EB Garamond");
+            assert_eq!(details["weight"], 400);
         }
         if matches!(format, Format::Html | Format::HtmlReflowable) {
             let text = String::from_utf8(file.bytes).unwrap();

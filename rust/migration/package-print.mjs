@@ -73,6 +73,28 @@ export async function checkPrinting(api, content, doc, lines) {
   assert.equal(picture.svg.fileId, id);
   assert.ok(svg.length);
 
+  for (const format of ['epub', 'epub-fixed']) {
+    const input = {
+      source, format, cover: svg, resourceBytes: new Map([[id, svg]]),
+      metadata: { title: 'The walk', language: 'en', identifier: 'urn:book:park' },
+    };
+    const absent = await api.publish({ source, format });
+    assert.ok(absent.exportDiagnostics.some(w => w.code === 'missingImage' && w.details?.fileId === id));
+    await assert.rejects(api.publish(input, { signal: cancel.signal }), { name: 'AbortError' });
+    await assert.rejects(api.publish({ ...input, cover: Uint8Array.of(0) }), /cover/i);
+    const events = [];
+    const file = await api.publish(input, { onComposed: p => events.push(p) });
+    assert.equal(file.document, undefined);
+    assert.deepEqual(events.map(p => p.pages), [file.pages]);
+    assert.ok(file.pages >= 2);
+    assert.equal(file.epubReport.totalBytes, file.bytes.length);
+    assert.ok(file.epubReport.byKind.image > svg.length);
+    assert.ok(file.epubReport.heaviest.length);
+    assert.ok(Buffer.from(file.bytes).includes('OEBPS/images/cover.svg'));
+    assert.ok(!JSON.stringify(file.exportDiagnostics).includes('assets/'));
+    assert.ok(svg.length);
+  }
+
   const archived = {
     source: { content: western }, config: { pdfGeneration: { archive: { attach: ['source', 'config', 'data'] } } },
     pdf: { conformance: ['pdfa-3u'], archiveSources: {
@@ -87,4 +109,29 @@ export async function checkPrinting(api, content, doc, lines) {
   const empty = await api.printPdf({ ...archived, pdf: { ...archived.pdf, archiveSources: {} } });
   assert.equal(empty.exportDiagnostics.find(d => d.code === 'pdfaAttachmentMissing')?.details?.value, 'source, config, data');
   await assert.rejects(api.printPdf({ ...archived, pdf: { archiveSources: { markdown: [1] } } }), /archiveSources/);
+}
+
+// Permissions belong to a publication, never to the editor's registry.
+export async function checkPublicationFonts(api, family, content, config, bytes) {
+  const request = { source: { content }, config, format: 'epub' };
+  const shared = { ...request, redistributableFamilies: [family] };
+  const withheld = await api.publish(request);
+  assert.ok(withheld.exportDiagnostics.some(d => d.code === 'font-withheld' && d.message.includes(family)));
+  assert.equal(withheld.epubReport.byKind.font, 0);
+  const granted = await api.publish(shared);
+  assert.ok(granted.epubReport.byKind.font > 0);
+  const replacement = { family, weight: 400, style: 'normal', bytes };
+  const replaced = await api.publish({ ...shared, replacements: [replacement] });
+  assert.deepEqual(replaced.bytes, granted.bytes);
+  const standIn = 'Public substitute';
+  const privateBook = { ...request, config: { ...config, customFonts: [{ name: family, variants: [], redistributable: false, fallback: standIn }] } };
+  const usingStandIn = await api.publish({
+    ...privateBook, redistributableFamilies: [standIn], replacements: [{ ...replacement, standIn }],
+  });
+  assert.ok(usingStandIn.epubReport.byKind.font > 0, JSON.stringify({ family, warnings: [...usingStandIn.diagnostics, ...usingStandIn.exportDiagnostics] }));
+  assert.ok(usingStandIn.diagnostics.some(w => w.code === 'fontStandIn' && w.details?.family === family));
+  await assert.rejects(api.publish({ ...request, replacements: [{ ...replacement, standIn }] }), /Undeclared/);
+  await assert.rejects(api.publish({ ...shared, replacements: [{ ...replacement, bytes: Uint8Array.of(8) }] }));
+  assert.deepEqual((await api.publish(request)).bytes, withheld.bytes);
+  assert.ok(bytes.length);
 }

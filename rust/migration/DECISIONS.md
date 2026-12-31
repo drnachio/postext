@@ -14656,3 +14656,40 @@ explicit cover must fail visibly. Without an override the writer retains
 its project thumbnail behaviour. Keep the report and options additive
 to protocol 1 and expose them through the `epubReport` capability.
 A host can still export an EPUB without reading the report.
+
+## 529. Publish from the layout worker without changing the editable revision
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Use the same worker request for a supplied manuscript, virtual media,
+font registrations and style configuration across publication formats.
+Keep `printPdf` as a convenience call. Each request owns a separate
+native session. A publication error must leave the edited page tree and
+the editor's font permissions intact. Publication never selects a
+different engine on failure.
+
+For EPUB, the host provides the chosen cover and the list of registered
+families that may be redistributed. Permission is local to this one
+session. A private family without a permitted replacement remains private.
+If a fallback is provided, supply its own files under its open family
+name. Omit the private files from that publication. The document's
+declaration then names the fallback under the requested name. A bundled
+default must not preempt a supplied fallback just because the default
+and private families share a name. The host can still explicitly register
+a private original for proofing. Do not change the default PDF policy.
+Carry a screen image, poster and self-hosted film by project-local names
+and return opaque IDs in diagnostics and the delivery report.
+
+## 530. Order an EPUB outline by its actual reading units
+
+Status: accepted (2026-12-31), #2448.
+
+In a fixed-layout EPUB the spine consists of physical pages. A named
+frame may receive a heading from an earlier chapter across intervening
+pages. Order the links by their destination page before calculating
+the outline depth. Keep the existing order within a page, including a
+part that opens immediately before a heading. Apply the same order to
+the NCX and use the earliest physical heading for the body landmark.
+A reflowable EPUB reads chapter files in manuscript order, so its
+heading sequence must stay in source order. The two formats have
+different correct destinations in the same project.
