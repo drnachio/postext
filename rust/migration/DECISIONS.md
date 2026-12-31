@@ -15783,3 +15783,25 @@ dpi, including the switch back to 96. The native PDF and image give
 982 and 981 px of ink respectively at 300 dpi. The 3,765 retained
 Sandbox builds have the same review digest after adding the optional
 field. The 1.x recordings have not been edited.
+
+## 575. Report a variable axis that a named InDesign style loses (#2761)
+
+Status: accepted (2027-01-01). Extends decision 414.
+
+IDML requests the family in the font file and the nearest named
+instance. The layout can also request a continuous width, a grade or
+a weight between those instances. Naming the closest style alone
+left the editor unaware of the difference.
+
+Retain the coordinates found in the same lookup as the style name.
+Emit `idml.font.instance` once per resolved request if a requested
+axis differs by more than one 16.16 unit. The details identify the
+family, style, tags, requested values and coordinates of the named
+instance. A missing named coordinate is unknown. A document using
+ordinary and bold Roboto Flex alone produces no such warning.
+The export remains editable and its font and package bytes do not
+depend on the diagnostic.
+
+Tests cover an exact bold style and a narrower width, hidden bullets
+and inline and display formulas in both threaded and separate frames,
+and a continued book that starts on the verso of the 58–59 spread.

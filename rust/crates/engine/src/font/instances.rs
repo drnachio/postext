@@ -369,9 +369,9 @@ fn instance(face: &Face<'_>, name: &str) -> Option<Axes> {
     all.into_iter().find(|(names, _)| names.iter().any(|n| n.eq_ignore_ascii_case(name))).map(|(_, set)| set)
 }
 
-/// The name of the instance nearest to the axes of a face, for programs that
+/// The name and coordinates nearest to a face, for programs that
 /// know the instances of a font by their names.
-pub(crate) fn called(face: &FontFace) -> Option<String> {
+pub(crate) fn nearest_named(face: &FontFace) -> Option<(String, Axes)> {
     let open = face.open().ok()?;
     let set = &face.descriptor().axes;
     let axes: Vec<_> = open.variation_axes().into_iter().collect();
@@ -386,7 +386,7 @@ pub(crate) fn called(face: &FontFace) -> Option<String> {
         axes.iter().filter(|a| a.tag != Tag::from_bytes(b"opsz")).map(one).sum::<f32>()
     };
     let all = named_instances(&open)?.into_iter().filter(|(names, _)| !names.is_empty());
-    all.min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).and_then(|(names, _)| names.into_iter().next())
+    all.min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).and_then(|(names, at)| Some((names.into_iter().next()?, at)))
 }
 
 /// The range of weights that a face answers for, and its free axes.

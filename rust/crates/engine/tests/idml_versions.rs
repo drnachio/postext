@@ -331,3 +331,52 @@ fn switching_conditions_does_not_grade_an_exercise_again() {
         assert!(!warnings(&plain).iter().any(|w| w == code));
     }
 }
+
+#[test]
+fn list_markers_and_both_math_objects_stay_with_the_hidden_audience() {
+    let source = "Shown.\n\n:::when{audience=teacher}\n- Hidden item with $x^2$ formula\n- Second hidden\n\n$$z=3$$\n:::\n\nAfter.\n";
+    let mut config =
+        json!({"conditions":{"axes":{"audience":{"values":["student","teacher"]}},"active":{"audience":"student"}}});
+    assert!(every_version(&mut config));
+    let book = pages::view(source, config, &[]);
+    for mode in [TextMode::Thread, TextMode::Frames] {
+        let (bytes, _) = export(&book, mode, LineBreaks::Keep);
+        let runs = words(&files(&bytes).stories);
+        let teacher = &runs[&("Condition/audience%253a%20teacher".into(), true)];
+        let active = &runs[&(String::new(), false)];
+        assert!(teacher.contains("Hidden item") && teacher.contains("Second hidden"), "{runs:?}");
+        assert_eq!(teacher.matches('•').count(), 2, "{runs:?}");
+        assert_eq!(teacher.matches('◆').count(), 2, "{runs:?}");
+        assert!(active.contains("Shown.") && active.contains("After."), "{runs:?}");
+        assert!(!active.contains(['•', '◆']) && !active.contains("hidden"), "{runs:?}");
+    }
+}
+
+#[test]
+fn a_continuation_pairs_the_first_verso_with_its_recto() {
+    let start = json!({"pageIndexOffset":57,"pageNumbering":{"startAt":58}});
+    let config =
+        json!({"page":{"margins":{"mirror":true,"left":{"value":25,"unit":"mm"},"right":{"value":10,"unit":"mm"}}}});
+    let doc = pages::document(&"Page text, one line.\n\n".repeat(146), config, &[])
+        .with_start(postext_engine::BookStart::read(&start).as_ref());
+    let book = pages::engine().compose(&doc).unwrap();
+    let (bytes, _) = export(&book, TextMode::Thread, LineBreaks::Keep);
+    let entries = postext_compress::unzip(&bytes, 16 << 20).unwrap();
+    let mut found = false;
+    for entry in entries.iter().filter(|e| e.name.starts_with(b"Spreads/")) {
+        let s = std::str::from_utf8(&entry.data).unwrap();
+        let xml = roxmltree::Document::parse(s).unwrap();
+        let pages: Vec<_> = xml.descendants().filter(|n| n.has_tag_name("Page")).collect();
+        if pages.first().and_then(|n| n.attribute("Name")) != Some("58") {
+            continue;
+        }
+        let left = |i: usize| {
+            pages[i].attribute("ItemTransform").unwrap().split_whitespace().nth(4).unwrap().parse::<f64>().unwrap()
+        };
+        assert_eq!(pages.len(), 2, "{s}");
+        assert_eq!(pages[1].attribute("Name"), Some("59"));
+        assert!(left(0) < 0. && left(1) == 0.);
+        found = true;
+    }
+    assert!(found, "missing the first spread");
+}

@@ -157,3 +157,27 @@ fn the_canvas_knows_which_families_follow_the_size_in_css_pixels() {
     assert!(axes(&v).iter().flatten().any(|(tag, size)| tag == "opsz" && (*size - 53.3).abs() < 0.001));
     assert!(compose(96).document_tree().get("opticalFonts").is_none());
 }
+
+#[cfg(feature = "publication")]
+#[test]
+fn idml_reports_only_the_axes_that_the_named_style_cannot_represent() {
+    use postext_engine::Format;
+    let export = |family: &str, text: &str| compose(json!({"fontFamily":family}), text).export(Format::Idml).unwrap();
+    let narrow = export("Narrow", "some guns in a mist\n\nsome more");
+    let lost = narrow.diagnostics.iter().filter(|d| d.code == "idml.font.instance").collect::<Vec<_>>();
+    assert_eq!(lost.len(), 1, "{:?}", narrow.diagnostics);
+    let at = &lost[0].details.as_ref().unwrap();
+    assert_eq!(at["family"], "Roboto Flex");
+    assert_eq!(at["style"], "ExtraBlack");
+    assert_eq!(at["axes"], json!([{"tag":"wdth","requested":25.0,"exported":100.0}]));
+    let exact = export("Flex", "some guns in a **mist**");
+    assert!(!exact.diagnostics.iter().any(|d| d.code == "idml.font.instance"));
+    let parts = postext_compress::unzip(&exact.bytes, 16 << 20).unwrap();
+    let stories = parts
+        .iter()
+        .filter(|f| f.name.starts_with(b"Stories/"))
+        .map(|f| String::from_utf8_lossy(&f.data))
+        .collect::<String>();
+    assert!(stories.contains("FontStyle=\"Bold\""), "{stories}");
+    assert!(!stories.contains("Flex@"));
+}

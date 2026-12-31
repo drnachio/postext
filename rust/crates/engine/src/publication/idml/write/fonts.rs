@@ -109,6 +109,38 @@ fn names(face: &crate::FontFace) -> Option<(Arc<str>, Arc<str>, Details)> {
 }
 
 impl Fonts<'_> {
+    /// IDML selects an editable family and style. Report the coordinates
+    /// that this name cannot express, once per requested face (#2761).
+    fn named_style(&mut self, face: &crate::FontFace, family: &str, fallback: Arc<str>) -> Arc<str> {
+        let (style, coordinates) = match crate::font::instances::nearest_named(face) {
+            Some((name, at)) => (Arc::from(name), at),
+            None => (fallback, Default::default()),
+        };
+        let mut missing = Vec::new();
+        let mut labels = Vec::new();
+        for (tag, &requested) in &face.descriptor().axes {
+            let exported = coordinates.get(tag).copied();
+            if exported.is_some_and(|n| (n - requested).abs() <= 1. / 65536.) {
+                continue;
+            }
+            let tag = String::from_utf8_lossy(tag);
+            labels.push(format!("{tag}={requested}"));
+            missing.push(serde_json::json!({"tag":tag, "requested":requested, "exported":exported}));
+        }
+        if !missing.is_empty() {
+            self.diagnostics.push(
+                Diagnostic::warning(
+                    "idml.font.instance",
+                    format!("The IDML style {family} {style} cannot retain {}", labels.join(", ")),
+                )
+                .with("family", family)
+                .with("style", style.as_ref())
+                .with("axes", missing),
+            );
+        }
+        style
+    }
+
     pub fn face(&mut self, run: &Run) -> Face {
         let slot = usize::from(run.bold) * 2 + usize::from(run.italic);
         if let Some(result) = self.cache.get(&run.font_string).and_then(|r| r[slot].as_ref()) {
@@ -133,7 +165,7 @@ impl Fonts<'_> {
                 family = f;
                 // The names of a variable file are those of its ordinary instance.
                 if !face.descriptor().axes.is_empty() {
-                    style = crate::font::instances::called(face).map_or(style, Into::into);
+                    style = self.named_style(face, &family, style);
                 } else {
                     style = s;
                 }
