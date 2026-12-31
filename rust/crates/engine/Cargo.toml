@@ -15,7 +15,7 @@ press-profiles = []
 bundled-fonts = []
 # Interpret the existing CSL style and locale data without a host runtime.
 csl = []
-publication = ["dep:base64", "dep:uuid", "dep:quick-xml", "dep:serde", "dep:indexmap", "csl"]
+publication = ["dep:base64", "dep:uuid", "dep:quick-xml", "serde/rc", "dep:indexmap", "csl"]
 # PDF object writer, tagged text and font subsetting. Raster and variable
 # font instantiation can be selected independently by a client.
 pdf = ["publication", "dep:subsetter"]
@@ -28,8 +28,9 @@ raster = ["publication", "dep:resvg", "dep:svgtypes", "dep:simplecss", "dep:imag
 # IDML keeps both insertion order and lookup by InDesign Self. These
 # versions already occur in the workspace lockfile. No new XML runtime.
 indexmap = { version = "2", optional = true, features = ["serde"] }
-# Style ranges and joined endnotes share immutable source values.
-serde = { version = "1", optional = true, features = ["derive", "rc"] }
+# Diagrams already require derive. Add support for shared style ranges
+# and endnotes only through publication, also in the single Cargo package.
+serde = { version = "1", features = ["derive"] }
 # Identify complete XML subtrees in large Word returns. No filesystem,
 # asynchronous runtime, encoding tables or serialization support.
 quick-xml = { version = "0.42.0", default-features = false, optional = true }
