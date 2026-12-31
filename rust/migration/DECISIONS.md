@@ -14815,3 +14815,24 @@ preview. In WebMCP, a PDF needs neither a preview layout nor a canvas.
 An in-progress job belongs to the requesting panel and is cancelled
 when it closes. Keep the existing artwork, guide switches and image
 downloads in the host for now.
+
+## 538. Build the production site from this revision's Rust sources
+
+Status: accepted (2026-12-31), #2451.
+
+Keep the reference composer available in a developer checkout for
+comparisons. Its presence there must never select what the public
+site serves, even when building a revision with a 1.x version number.
+
+Run the same build command in site CI and on the hosting platform.
+Build the two web modules before Turbo resolves its cache keys. Use the
+pinned toolchain and Binaryen, with verified downloads on a clean Linux
+builder. A local build may reuse a pair from the same revision. Include
+both hashes in the package build and check the actual site after Next
+finishes. A missing compiler, a failed build or a mismatch stops the
+build. Do not fetch a published engine for a different revision or
+retry with the checkout composer.
+
+Keep the deployment branch policy unchanged. This check covers the
+static files and the server output. A successful local build provides
+no evidence of an actual production deployment.

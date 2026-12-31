@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "bash ../../rust/scripts/build-site.sh",
   "git": {
     "deploymentEnabled": {
       "develop": false

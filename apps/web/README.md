@@ -31,7 +31,26 @@ pnpm wiki <dir>     # regenerates the doc pages of the GitHub wiki from docs/*-e
 - `public/presets/` — the showcase books the Sandbox opens; `public/icc/` the print output profiles; `public/folio/` the Folio desk textures.
 - `src/lib/webmcp/` — the WebMCP tools the site gives an agent in the browser on every page.
 
-Pushes to `develop` deploy nothing (`vercel.json`); the site is deployed from `main`.
+## Production build
+
+The site is deployed from `main`. Pushes to `develop` deploy nothing
+([vercel.json](vercel.json)). CI and the hosted project run
+[build-site.sh](../../rust/scripts/build-site.sh) with the monorepo
+available. After installing workspace dependencies, reproduce it from
+the repository root with `bash rust/scripts/build-site.sh`.
+
+The script builds Rust for the browser even on a checkout with 1.x
+package versions. Use rustup with the [pinned toolchain](../../rust/rust-toolchain.toml)
+and Binaryen 133. On Linux x86-64 builders missing these tools, the
+script verifies the downloaded installers and uses a temporary tool
+directory. To reuse a local build from this revision, set
+`POSTEXT_WEB_WASM` to the primary file as in the
+[verification instructions](../../rust/migration/STATUS.md).
+The hosted build always compiles from source.
+
+After Next finishes, [site-check.mjs](../../rust/migration/site-check.mjs)
+checks both WASM files and the font subsetter against the package and
+rejects duplicate or stale engines.
 
 ## Private presets (local only)
 
