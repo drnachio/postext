@@ -14,6 +14,8 @@ export interface ScormItem {
 }
 
 export interface ExportOptions {
+  /** Place fixed HTML pages side by side when there is room. */
+  html?: { sideBySide?: boolean };
   /** Check capabilities().courseOptions when supplying your own module. */
   scorm?: {
     version?: '1.2' | '2004';

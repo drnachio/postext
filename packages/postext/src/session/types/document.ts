@@ -13,6 +13,10 @@ export interface FontOptions {
   unicodeRange?: string;
 }
 export interface OpenOptions {
+  /** Publish at least two declared variants on one HTML page, in order.
+   *  Compose the initial version, then call nextHtmlVersion() before
+   *  composing each subsequent one. This project remains read-only. */
+  htmlVersions?: readonly string[];
   /** Check top-level media files and posters on bundle or project input.
    * Check capabilities().bundleMedia first. Leave off for editor resources. */
   bundleMedia?: boolean;

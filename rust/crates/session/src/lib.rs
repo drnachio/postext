@@ -127,6 +127,8 @@ pub struct Host {
     files: BTreeMap<String, Arc<[u8]>>,
     file_bytes: usize,
     #[cfg(feature = "publication")]
+    html: Option<Box<output::html::Series>>,
+    #[cfg(feature = "publication")]
     companions: Vec<Companion>,
     #[cfg(feature = "publication")]
     scholarly: Option<Box<postext_engine::publication::scholarly::Prepared>>,

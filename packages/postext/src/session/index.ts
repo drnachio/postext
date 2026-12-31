@@ -139,7 +139,7 @@ export class NativeSession {
       if (status === 1) return output.slice() as T;
       const value = JSON.parse(decoder.decode(output));
       if (status === 2) throw new SessionError(value.code, value.message);
-      if (op === 'compose' || op === 'edit' || op === 'open' || op === 'placeInBook') this.#revision = value.revision;
+      if (op === 'compose' || op === 'edit' || op === 'open' || op === 'nextHtmlVersion' || op === 'placeInBook') this.#revision = value.revision;
       return value as T;
     } finally {
       this.#busy = false;
@@ -215,7 +215,14 @@ export class NativeSession {
   /** Use only when the supplied module includes the bundled-fonts feature. */
   bundledFonts() { return this.request<number>('bundledFonts'); }
 
+  #checkVersions(options: OpenOptions) {
+    if (options.htmlVersions !== undefined && !this.capabilities().htmlVersions) {
+      throw new Error('This engine cannot publish a sequence of HTML versions');
+    }
+  }
+
   open(input: string | Uint8Array, options: OpenOptions & {name?: string; kind?: 'markdown' | 'bundle'} = {}) {
+    this.#checkVersions(options);
     return this.request<DocumentInfo>('open', options, typeof input === 'string' ? utf8(input) : input);
   }
 
@@ -231,18 +238,26 @@ export class NativeSession {
   /** Open the converted book directly. Stage authorized links/name and fonts/name pairs only. */
   openIdml(input: Uint8Array, options: IdmlOpenOptions = {},
            files: Iterable<readonly [string, Uint8Array]> = []) {
+    this.#checkVersions(options);
     for (const [name, data] of files) this.request('file', { name }, data);
     return this.request<IdmlDocumentInfo>('open', { ...options, kind: 'idml' }, input);
   }
 
   /** Virtual project with an explicit preset.json, chapters, fonts and other assets. */
   openProject(files: Iterable<readonly [string, Uint8Array]>, options: OpenOptions = {}) {
+    this.#checkVersions(options);
     for (const [name, data] of files) this.request('file', { name }, data);
     return this.request<DocumentInfo>('open', { ...options, kind: 'project' });
   }
 
   /** Close the document and keep the registered fonts, to open another one. */
   closeDocument() { this.request<null>('closeDocument'); }
+
+  /** Retain the current snapshot and open the next requested HTML
+   *  version. Compose it before continuing or exporting. */
+  nextHtmlVersion() {
+    return this.request<{ name: string; revision: number }>('nextHtmlVersion', { revision: this.#revision });
+  }
 
   compose() { return this.request<Summary>('compose'); }
   /** Give the open document another `start` of its manifest and another
@@ -444,6 +459,9 @@ export class NativeSession {
     return this.request<BrailleResult | BraillePefResult>('braillePages', options);
   }
   export(format: Format, options: ExportOptions = {}) {
+    if (options.html && !this.capabilities().htmlVersions) {
+      throw new Error('This engine cannot configure HTML output');
+    }
     if (options.scorm && !this.capabilities().courseOptions) {
       throw new Error('This engine cannot preserve the selected SCORM organization');
     }

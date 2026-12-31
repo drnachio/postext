@@ -167,3 +167,59 @@ fn the_course_keeps_the_selected_units_layout_and_version() {
     err(call(h, request(json!({"items":[]})), &[]), "export");
     err(call(h, json!({"op":"export","format":"epub","scorm":{}}), &[]), "configuration");
 }
+
+#[test]
+fn html_versions_share_a_project_but_each_must_be_composed() {
+    let h = &mut Host::default();
+    json(h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    let source = b":::when{paper}\nPAPERONLY\n:::\n\n:::when{screen}\nSCREENONLY\n:::\n";
+    let config = json!({"conditions":{"axes":{"edition":{"values":["paper","screen"],
+        "labels":{"paper":"On paper","screen":"On screen"}}},"active":"paper",
+        "variants":{"paper":{"edition":"paper"},"screen":{"edition":"screen"}}}});
+    let open = |versions: Value| json!({"op":"open","kind":"markdown","config":config,"htmlVersions":versions});
+    let next = json!({"op":"nextHtmlVersion"});
+    let export = json!({"op":"export","format":"html"});
+    for names in [
+        json!([]),
+        json!(["paper"]),
+        json!(["paper", "screen", "paper"]),
+        json!(["screen", "other"]),
+        json!([1, "screen"]),
+    ] {
+        err(call(h, open(names), source), "configuration");
+    }
+    assert_eq!(json(h, json!({"op":"capabilities"}), &[])["htmlVersions"], true);
+    json(h, open(json!(["screen", "paper"])), source);
+    assert_eq!(call(h, next.clone(), &[]).status, FAILURE);
+    json(h, json!({"op":"compose"}), &[]);
+    err(call(h, export.clone(), &[]), "configuration");
+    err(call(h, json!({"op":"export","format":"epub"}), &[]), "configuration");
+    err(call(h, json!({"op":"edit","chapter":0,"start":0,"end":0}), b"insert"), "configuration");
+    assert_eq!(json(h, next.clone(), &[])["name"], "paper");
+    assert_eq!(call(h, export.clone(), &[]).status, FAILURE);
+    json(h, json!({"op":"compose"}), &[]);
+    err(call(h, next, &[]), "configuration");
+    for format in ["html", "html-flow"] {
+        let reply = call(h, json!({"op":"export","format":format,"html":{"sideBySide":true}}), &[]);
+        assert_eq!(reply.status, BINARY, "{}", String::from_utf8_lossy(&reply.bytes));
+        let html = String::from_utf8(reply.bytes).unwrap();
+        assert!(html.contains(r#""initial":"screen""#));
+        assert!(html.contains("On paper") && html.contains("On screen"));
+        let (first, rest) = html.split_once(r#"<template data-pt-version="paper">"#).unwrap();
+        assert!(first.contains("SCREENONLY") && !first.contains("PAPERONLY"));
+        assert!(rest.contains("PAPERONLY") && !rest.contains("SCREENONLY"));
+        if format == "html" {
+            assert!(first.contains(r#"data-mode="multi""#));
+        }
+    }
+    json(h, json!({"op":"closeDocument"}), &[]);
+    json(h, json!({"op":"open","kind":"markdown","config":config}), source);
+    json(h, json!({"op":"compose"}), &[]);
+    for opts in [json!({"typo":1}), json!({"sideBySide":0})] {
+        err(call(h, json!({"op":"export","format":"html","html":opts}), &[]), "configuration");
+    }
+    err(call(h, json!({"op":"export","format":"epub","html":{}}), &[]), "configuration");
+    let plain = String::from_utf8(call(h, export, &[]).bytes).unwrap();
+    assert!(plain.contains("PAPERONLY") && !plain.contains("SCREENONLY"));
+    assert!(!plain.contains("pt-versions-data") && plain.contains(r#"data-mode="single""#));
+}

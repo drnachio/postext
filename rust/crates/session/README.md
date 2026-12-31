@@ -544,6 +544,30 @@ const report = session.epubReport();
 console.log(file.byteLength, report?.byKind.image, report?.delivery.fee);
 ```
 
+For a switchable HTML file, check `capabilities().htmlVersions`, then
+open a project with an ordered list of at least two distinct, declared
+variants. The first opens in the reader. Compose the current version,
+engrave its scores if needed, then advance. A sequence is read-only.
+The session retains its snapshots until `closeDocument()` or `close()`.
+An incomplete sequence cannot be exported.
+
+```ts
+await session.loadWriters();
+session.openProject(files, { htmlVersions: ['teacher', 'student'] });
+try {
+  session.compose();
+  session.nextHtmlVersion();
+  session.compose();
+  const fixed = session.export('html', { html: { sideBySide: true } });
+  const fluid = session.export('html-flow');
+} finally {
+  session.closeDocument();
+}
+```
+
+For one HTML version, omit `htmlVersions`. The current composition
+supplies the content and the page has no version switcher.
+
 For SCORM, check `capabilities().courseOptions` after `loadWriters()`.
 The session takes the selected organization in order. Pass the original
 chapter index (starting at zero) and optional half-open UTF-16 range,

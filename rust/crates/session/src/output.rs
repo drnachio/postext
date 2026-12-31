@@ -1,3 +1,4 @@
+pub(crate) mod html;
 mod idml;
 #[cfg(feature = "pdf")]
 mod pdf;
@@ -154,8 +155,14 @@ pub fn export(
     req: &Value,
     prepared: &mut Option<Box<postext_engine::publication::scholarly::Prepared>>,
     draft: &mut word::Draft,
+    series: Option<&html::Series>,
     payload: &[u8],
 ) -> Result<Delivery> {
+    if (series.is_some() || req.get("html").is_some())
+        && (req["op"] != "export" || !matches!(req["format"].as_str(), Some("html" | "html-flow")))
+    {
+        return Err(bad("html format"));
+    }
     if req["op"] == "wordFinish" {
         return draft.take().ok_or_else(|| bad("prepare Word first"))?.write(&CancellationToken::new()).map(Into::into);
     }
@@ -185,6 +192,9 @@ pub fn export(
     }
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;
+    }
+    if let Some(settings) = req.get("html") {
+        html::decode(settings, &mut options)?;
     }
     if let Some(settings) = req.get("scorm") {
         if *format != Format::Scorm {
@@ -245,6 +255,9 @@ pub fn export(
     }
     if req.get("scholarly").is_some() || req["op"] == "scholarlyRecord" {
         return scholarly::export(session, *format, options, req, &token, prepared).map(Into::into);
+    }
+    if let Some(series) = series {
+        return series.write(session, *format, &options, &token).map(Into::into);
     }
     if format.supports_manuscript() && session.snapshot().is_none() {
         return session.manuscript()?.export_with(*format, &options, &token, |_| {}).map(Into::into);

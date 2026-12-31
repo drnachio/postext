@@ -124,6 +124,8 @@ export interface Capabilities {
   pageDocument?: boolean;
   /** The writer accepts the ordered selection and version of a course. */
   courseOptions?: boolean;
+  /** HTML exports accept a page layout and a sequence of variants. */
+  htmlVersions?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

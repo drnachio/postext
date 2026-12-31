@@ -14749,3 +14749,21 @@ fixed and reflowable course models. The host can keep chapter picking,
 progress and warnings. It supplies resources and the same permitted
 fonts as for an EPUB. The LMS adapter inside a course is an output
 asset. It never lays out the source manuscript.
+
+## 534. Publish a switchable HTML book in one isolated session
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Use the same HTML writer and version selector as the native command.
+Keep the Sandbox preview interactive. Export from the source project
+in the worker. Callers with edited page trees still own those trees.
+
+An optional ordered list of declared versions at open time chooses
+the first one as the reader's initial view. Share the resources and font
+permissions of that project. Compose each version independently and let
+the host engrave only the scores that appear there. Advance only after
+a successful composition. Preserve the earlier snapshots until the
+session closes so the writer can share faces and media in the result.
+Reject incomplete lists, duplicates, unknown names and edits that would
+mix two revisions in one download. Never substitute one version for a
+failed collection. The worker closes the private session on every exit.
