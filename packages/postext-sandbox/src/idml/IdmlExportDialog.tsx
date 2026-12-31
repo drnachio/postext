@@ -13,7 +13,6 @@ import { Dialog } from '@base-ui/react/dialog';
 import { AlertTriangle, X } from '../icons/index.js';
 import type { IdmlWarning } from 'postext-idml';
 import { useBookPlan, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
-import { layOutBookPrint } from '../book/printChain.js';
 import { ensureConfigFontsLoaded } from '../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { downloadBytes } from '../storage/persistence.js';
@@ -22,8 +21,8 @@ import { POPUP_SURFACE, POPUP_Z_INDEX } from '../ui/layout/surface.js';
 import { useLayoutWorker } from '../worker/useLayoutWorker.js';
 import { counted } from '../word/sandboxImport.js';
 import { isolate } from '../word/WordImportDialog.js';
-import { DEFAULT_IDML_CHOICES, buildIdmlExport, hasConditionAxes, idmlExportConfig, type IdmlExportChoices } from './idmlExport.js';
-import { idmlFontWithheld, sandboxIdmlFaces } from './idmlFonts.js';
+import { DEFAULT_IDML_CHOICES, hasConditionAxes, type IdmlExportChoices } from './idmlExport.js';
+import { publishIdml, type IdmlProgress as Progress } from './publish.js';
 
 export interface IdmlExportDialogProps {
   open: boolean;
@@ -38,9 +37,6 @@ export function IdmlExportDialog(props: IdmlExportDialogProps) {
     </Dialog.Root>
   );
 }
-
-/** Where an export stands: the chapters laid out, then the package. */
-type Progress = { phase: 'layout'; done: number; total: number } | { phase: 'fonts' } | { phase: 'write' };
 
 function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
   const labels = useSandboxLabels();
@@ -64,10 +60,12 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
   const [notes, setNotes] = useState<IdmlWarning[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const closedRef = useRef(false);
+  const pending = useRef<AbortController | null>(null);
   useEffect(() => {
     closedRef.current = false;
     return () => {
       closedRef.current = true;
+      pending.current?.abort();
     };
   }, []);
   useEffect(() => {
@@ -88,33 +86,15 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
     setProgress(null);
     const found: IdmlWarning[] = [];
     setWithheld([]);
+    const controller = new AbortController();
+    pending.current = controller;
     try {
       const effective = withHyphenationLocale(config, locale);
       await ensureConfigFontsLoaded(effective, chapters.map((c) => c.markdown));
-      // The whole book, as the PDF's book scope lays it out.
-      // A book with versions: every version's text, for InDesign's
-      // conditional text, unless the choices ask for the one on screen (#1985).
-      const laid = await idmlExportConfig(effective, choices.conditions);
-      const docs = await layOutBookPrint({
-        plan, chapters, resources, config: laid, build: layoutWorker.build,
-        onChapter: (index, count) => { if (!closedRef.current) setProgress({ phase: 'layout', done: index, total: count }); },
-      });
-      if (closedRef.current) return;
-      // The font files the Sandbox has: with them a face is named as its
-      // file names it, whether or not the files travel with the package.
-      setProgress({ phase: 'fonts' });
-      const faces = await sandboxIdmlFaces(docs);
-      if (closedRef.current) return;
-      setProgress({ phase: 'write' });
-      const file = await buildIdmlExport({
-        docs,
-        resources,
-        config: effective,
-        choices,
-        faces,
-        withheld: idmlFontWithheld,
-        ...(bookTitle ? { title: bookTitle } : {}),
-        onWarning: (w) => found.push(w),
+      const file = await publishIdml({
+        plan, chapters, resources, config: effective, build: layoutWorker.build, publish: layoutWorker.publish,
+        signal: controller.signal, title: bookTitle || undefined, choices, onWarning: w => found.push(w),
+        progress: value => { if (!closedRef.current) setProgress(value); },
       });
       if (closedRef.current) return;
       const name = file.name;
@@ -135,6 +115,7 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
       setError(message);
       announce(message);
     } finally {
+      if (pending.current === controller) pending.current = null;
       if (!closedRef.current) {
         setBusy(false);
         setProgress(null);

@@ -73,6 +73,14 @@ version selector. The interactive HTML preview still draws the supplied
 page trees in TypeScript. On 31 December all 67 fixed and 67 reflowable
 files passed the offline page, link and image checks.
 
+The [Manuscript IDML dialog and WebMCP](sandbox/README.md#idml-publication-in-the-layout-worker)
+publish the source through Rust. The host chooses the fonts it may
+send and packages companion files. On 31 December the public reader
+reopened 201 files from 67 editions. An independent XML check verified
+the parts, stories, pictures and condition references. Opening these
+files in Adobe InDesign remains [outstanding](https://github.com/drnachio/postext/issues/2774).
+The `postext-idml` API for supplied pages is still in TypeScript.
+
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
 for supplied pages, review importer and host font planning in

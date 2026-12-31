@@ -377,6 +377,55 @@ edition had two pages and no selector. Tests in an isolated npm
 installation also exported fixed and fluid switchers between edits
 and checked that the optional deferred tree was the opening edition.
 
+## IDML publication in the layout worker
+
+The Manuscript dialog and WebMCP send the same job. The Sandbox chooses
+the source, version policy, permitted font families and original or
+preview images. Rust composes the book and writes the IDML and companion
+files. The host transfers the buffers, presents any warnings, and wraps
+a delivery with companions in a ZIP. A job that fails in Rust fails
+the download. The checkout comparison can still supply its own page
+trees. The public `postext-idml` writer for supplied trees remains in
+TypeScript.
+
+Run with the same recordings as for EPUB and a fresh directory per job.
+
+```sh
+node rust/migration/sandbox/idml.mjs --installed "$PKG" --save /tmp/postext-links --linked --reopen
+node rust/migration/sandbox/idml.mjs --installed "$PKG" --save /tmp/postext-embedded --reopen
+node rust/migration/sandbox/idml.mjs --installed "$PKG" --save /tmp/postext-frames --active --frames --reopen
+for name in links embedded frames; do
+  python3 -B rust/migration/idml-verify.py "/tmp/postext-$name" || exit 1
+done
+```
+
+On 31 December 2026 all 67 editions in each run reopened through
+`readIdml` with the requested page count and no reader warnings. The
+independent XML check verifies the ZIP members, design map, story and
+image references, embedded data, companion files and condition visibility.
+
+| Delivery | Pages | Stories | Embedded pictures | Linked files | Font files |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All versions, linked, threaded, measured lines | 10,382 | 38,722 | 1,292 | 1,565 | 481 |
+| All versions, embedded, threaded, measured lines | 10,382 | 38,722 | 4,732 | 0 | 0 |
+| Active version, embedded, separate frames, reflow | 10,380 | 85,487 | 4,749 | 0 | 0 |
+
+A repeated link needs only one file. Inline artwork can remain embedded
+in a linked delivery. Writer warnings cover SVG, inline objects in
+vertical text, variable values that depend on the active version,
+restricted faces, and InDesign's vertical composition rules. The two
+extra pages come from composing alternate text. The installed-package
+test also grants and revokes a registered face's permission across
+three jobs and checks the actual bytes of every delivered copy.
+
+In the Spanish Sandbox both the bare IDML and ZIP for *Señales* matched
+all 220 inner files from the corresponding installed job after accounting
+for the book title in `designmap.xml`. All 18 links and eight font files
+matched byte for byte. The teacher recipe produced three pages with 35
+conditional ranges for two audiences. Selecting only the version on
+screen produced two pages with no conditional ranges. Neither inspection
+establishes how InDesign recomposes the text. See the [desktop check](../CONFORMANCE.md#optional-indesign-round-trip).
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)

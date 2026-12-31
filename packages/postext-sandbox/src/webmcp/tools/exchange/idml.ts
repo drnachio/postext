@@ -3,10 +3,9 @@
 // `sandbox_export` writes the IDML package of the book on screen with the
 // options of the Manuscript panel's export dialog (`exportIdmlFile`).
 
-import { layOutBookPrint } from '../../../book/printChain.js';
 import { ensureConfigFontsLoaded } from '../../../controls/fonts/fontLoader.js';
-import { buildIdmlExport, idmlExportConfig, type IdmlExportChoices } from '../../../idml/idmlExport.js';
-import { idmlFontWithheld, sandboxIdmlFaces } from '../../../idml/idmlFonts.js';
+import type { IdmlExportChoices } from '../../../idml/idmlExport.js';
+import { publishIdml } from '../../../idml/publish.js';
 import { convertIdml, describeIdmlImport, idmlBookBundle, mainPageSize, readIdmlFile, readIdmlPackage, readIdmlPackageDocument, type IdmlImportFile, type IdmlLayoutChoice, type IdmlLinkFile } from '../../../idml/sandboxIdmlImport.js';
 import { downloadBytes } from '../../../storage/persistence.js';
 import { bookPagesSummary, layoutConfig, whenSettled, type SandboxToolHost } from '../../host.js';
@@ -75,34 +74,18 @@ export async function exportIdmlFile(
   signal?.addEventListener('abort', cancel, { once: true });
   try {
     await ensureConfigFontsLoaded(config, s.chapters.map((c) => c.markdown)).catch(() => undefined);
-    // The whole book, as the PDF's book scope lays it out.
-    // A book with versions: every version's text, for conditional text (#1985).
-    const laid = await idmlExportConfig(config, choices.conditions);
-    const docs = await layOutBookPrint({
-      plan: host.store.getPlan(s),
-      chapters: s.chapters,
-      resources: s.resources,
-      config: laid,
+    const file = await publishIdml({
+      plan: host.store.getPlan(s), chapters: s.chapters, resources: s.resources, config,
+      publish: host.layout.publish, signal, optionalFaces: true,
       build: (content, cfg, opts) => host.layout.build({ clientId, priority: 'pdf', content, config: cfg, cacheKey: opts.cacheKey }),
-    });
-    // A face is named as its file names it wherever the Sandbox has the file.
-    const faces = await sandboxIdmlFaces(docs).catch(() => []);
-    const file = await buildIdmlExport({
-      docs,
-      resources: s.resources,
-      config,
-      ...(bookName ? { title: bookName } : {}),
-      choices,
-      faces,
-      withheld: idmlFontWithheld,
-      onWarning: (w) => notes.push(w.message),
+      ...(bookName ? { title: bookName } : {}), choices, onWarning: w => notes.push(w.message),
     });
     const answer = {
       format: 'idml',
       file: file.name,
       bytes: file.bytes.byteLength,
       mimeType: file.mime,
-      pages: docs.reduce((n, d) => n + d.pages.length, 0),
+      pages: file.pages,
       ...(file.zipped ? { holds: [file.name.replace(/\.zip$/, '.idml'), ...file.links, ...file.fonts] } : {}),
       ...(file.withheld.length > 0 ? { fontsWithheld: file.withheld } : {}),
       ...(notes.length > 0 ? { notes } : {}),

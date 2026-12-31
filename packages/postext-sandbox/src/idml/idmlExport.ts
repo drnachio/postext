@@ -1,9 +1,5 @@
-// The IDML export of the Sandbox (#1491): the whole book, laid out as the
-// PDF is, written by `postext-idml` as an InDesign Markup package. The
-// writer is loaded on the first export. The export dialog and the
-// `sandbox_export` tool use it. With linked pictures or the fonts
-// included, the package travels in a zip beside its `Links` and
-// `Document fonts` folders.
+// Shared IDML download names, choices and companion ZIP. Only callers
+// that supply their own page trees invoke the TypeScript document writer.
 
 import { baseFontFamily, documentFontFaces, type PostextConfig, type Resource, type VDTDocument } from 'postext';
 import type { IdmlWarning } from 'postext-idml';
@@ -27,10 +23,10 @@ export function idmlFileName(bookTitle: string): string {
  *  and their TIFF or Photoshop originals, video posters, SVG sources and
  *  their PDF print masters) and the pictures of its design (any `fileId`
  *  or `pdfFileId` in the configuration). */
-export function idmlFileIds(resources: readonly Resource[], config: PostextConfig): string[] {
+export function idmlFileIds(resources: readonly Resource[], config: PostextConfig, includeData = false): string[] {
   const ids = new Set<string>();
   const add = (id: unknown) => {
-    if (typeof id === 'string' && id && !id.startsWith('data:')) ids.add(id);
+    if (typeof id === 'string' && id && (includeData || !id.startsWith('data:'))) ids.add(id);
   };
   for (const r of resources) {
     if (r.kind === 'bitmap') {
@@ -45,7 +41,7 @@ export function idmlFileIds(resources: readonly Resource[], config: PostextConfi
     if (Array.isArray(value)) for (const v of value) walk(v);
     else if (value && typeof value === 'object') {
       for (const [k, v] of Object.entries(value)) {
-        if (k === 'fileId' || k === 'pdfFileId') add(v);
+        if (k === 'fileId' || k === 'printFileId' || k === 'pdfFileId') add(v);
         else walk(v);
       }
     }
@@ -214,25 +210,37 @@ export async function buildIdmlExport(input: IdmlExportInput): Promise<IdmlExpor
     sources: input.sources ?? input.docs.map(printSourceOf),
     ...(input.onWarning ? { onWarning: input.onWarning } : {}),
   });
-  const name = idmlFileName(input.title ?? '');
   const beside: { path: string; bytes: Uint8Array }[] = choices.images === 'link' ? [...result.links] : [];
   const withheld = new Set<string>();
-  const fonts: string[] = [];
   if (choices.fonts) {
     for (const f of result.fonts) {
       const family = faces.find((x) => x.bytes === f.bytes)?.family;
-      if (family && input.withheld?.(family)) {
-        withheld.add(family);
-        continue;
-      }
-      beside.push(f);
-      fonts.push(f.path);
+      if (family && input.withheld?.(family)) withheld.add(family);
+      else beside.push(f);
     }
   }
-  const about = { idml: result.bytes, links: choices.images === 'link' ? result.links.map((l) => l.path) : [], fonts, withheld: [...withheld] };
-  if (beside.length === 0) return { bytes: result.bytes, name, mime: IDML_MIME, zipped: false, ...about };
-  // The package is a zip already: stored as it is, beside its folders.
-  const files: Zippable = { [name]: [result.bytes, { level: 0 }] };
-  for (const f of beside) files[f.path] = f.bytes;
+  return idmlDelivery(input.title, result.bytes, beside, [...withheld]);
+}
+
+/** A bare package, or the same package and its authorized sidecars. */
+export function idmlDelivery(
+  title: string | undefined, idml: Uint8Array, beside: readonly { path: string; bytes: Uint8Array }[], withheld: string[],
+): IdmlExport {
+  const name = idmlFileName(title ?? '');
+  const links: string[] = [];
+  const fonts: string[] = [];
+  const about = { idml, links, fonts, withheld };
+  if (beside.length === 0) return { bytes: idml, name, mime: IDML_MIME, zipped: false, ...about };
+  // The IDML is already a ZIP. Store it without a second deflate pass.
+  const files: Zippable = { [name]: [idml, { level: 0 }] };
+  for (const { path, bytes } of beside) {
+    const [folder, leaf, ...extra] = path.split('/');
+    if (!leaf || leaf === '.' || leaf === '..' || extra.length || /[\\\0]/.test(leaf)
+      || (folder !== 'Links' && folder !== 'Document fonts') || Object.hasOwn(files, path)) {
+      throw new Error(`Unexpected IDML companion name: ${path}`);
+    }
+    (folder === 'Links' ? links : fonts).push(path);
+    files[path] = bytes;
+  }
   return { bytes: zipSync(files, { level: 6 }), name: name.replace(/\.idml$/, '.zip'), mime: ZIP_MIME, zipped: true, ...about };
 }
