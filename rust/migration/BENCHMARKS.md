@@ -157,6 +157,108 @@ retained the revision and the document tree. A fresh export in the split
 build passed veraPDF (PDF/A-2u and PDF/UA-1) and EPUBCheck (reflowable and
 fixed layout).
 
+## Transferring composed pages on 31 December 2026
+
+Compare `3bba4fade9` with decisions [514](DECISIONS.md#514-write-the-transferable-tree-one-page-at-a-time)
+and [515](DECISIONS.md#515-compute-the-ink-of-arabic-words-when-their-extents-meet).
+Apple M4, ten cores, 32 GiB, macOS arm64, Rust 1.99.0 and Node 24.22.1.
+Each pair used the same packed book and the supplied fonts. All four PVDT
+v1 frames matched byte for byte between both builds on **both** targets,
+including the warnings and the source mapping.
+
+### Native allocations
+
+The [counting example](../crates/engine/examples/tree_heap.rs) starts the
+counter immediately before the first `document_frame` call. The book has
+already been composed. The peak is the maximum increase in live allocation
+bytes, including the returned frame. A reallocation counts as a request for
+the new size. Neither the allocation sums nor the peaks measure process RSS.
+
+| Book | Pages | Frame bytes | Requests before / after | Requested bytes before / after | Additional peak bytes before / after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Señales | 56 | 1,149,911 | 250,260 / 217,697 | 49,943,848 / 39,110,073 | 33,926,245 / 5,747,035 |
+| Kokoro | 344 | 2,700,533 | 743,551 / 698,570 | 130,327,993 / 109,059,828 | 56,063,735 / 6,675,173 |
+| Dream of the Red Chamber | 2,030 | 8,876,713 | 1,140,839 / 992,943 | 266,037,758 / 211,450,325 | 180,074,351 / 21,539,195 |
+| A Thousand and One Nights | 2,700 | 54,527,968 | 12,930,976 / 11,063,796 | 5,515,822,518 / 2,385,718,456 | 1,491,880,151 / 114,352,312 |
+
+The largest book used 92.3% less additional live memory and requested
+56.7% fewer bytes. An intermediate version prepared all pages sequentially, which
+slowed native transfer. In the final version native producers prepare
+independent pages in parallel with a bounded queue. On the synthetic
+180-page English book in `tree_cost`, the best transfer of seven took
+127.4 and 130.2 ms in the two control runs and 74.1 and 73.0 ms with the
+bounded queue. The runs were in ABBA order. These figures describe an
+already composed document on a multi-core machine.
+
+### WebAssembly
+
+The [host measurement](measure-tree.mjs) starts a separate Node process
+for each book and build. It records linear memory after composition, after
+the first transfer and after all repetitions. Host peak RSS includes loading,
+composition and the JavaScript copies. Time includes moving the frame across
+the WASM boundary. Frame hashing and JS decoding are outside the timed call.
+
+Run twice in opposite orders, with five further transfers after each first
+one. The table shows the largest linear memory and process RSS across both
+runs, and the median of the ten further transfers. Repetitions never grew
+linear memory beyond the first request.
+
+| Book | After composition MiB | After transfer MiB before / after | Peak host MiB before / after | Median transfer ms before / after |
+| --- | ---: | ---: | ---: | ---: |
+| Señales | 57.9 | 86.9 / 57.9 | 335 / 292 | 39.4 / 33.0 |
+| Kokoro | 95.7 | 143.7 / 95.7 | 370 / 336 | 109.8 / 104.8 |
+| Dream of the Red Chamber | 233.8 | 350.8 / 233.8 | 611 / 499 | 234.0 / 210.0 |
+| A Thousand and One Nights | 759.9 | 2,064.0 / 1,048.0 | 2,265 / 1,292 | 3,657.7 / 2,252.6 |
+
+The two first transfers of the Arabic book went from 3,622 and 3,615 ms
+to 2,345 and 2,330 ms. This includes the Arabic mark check in decision
+515. The 1,048 MiB retained by WASM after the transfer and the 760 MiB
+already in use after composing the book still matter for small devices.
+Access individual pages in an interactive reader where possible.
+
+The web module was 24,043,429 bytes (8,449,328 Brotli) and the separate
+publication module 3,687,223 bytes (1,066,568 Brotli). The main npm package
+was 16,583,508 bytes packed. The 67 compressed chapter and book comparison
+files were byte-identical to the control (695,762,604 bytes, 3,765 builds).
+This is a check for regressions against the previous **Rust** build.
+[Differences from 1.x](sandbox/README.md#where-it-stands) remain.
+
+For the six Sandbox recordings from the web build comparison above, run
+`measure-wasm.py` in both argument orders. All 1,248 comparisons produced
+matching digests. Both rounds include 624 builds per module. The first
+module took 18,885 and 18,898 ms in total and peaked at 904 and 900 MiB.
+The new build took 18,496 and 18,569 ms and peaked at 875 and 876 MiB.
+The aggregate time difference was 1.9% on this machine. Median module
+loading time was between 26.0 and 26.4 ms in all four measurements.
+
+### Reproducing the transfer comparison
+
+Pack the sources once. For the control, copy only the measuring tools to
+the older checkout, including `examples/support/heap.rs`. Build the web
+module with the settings above. The native examples use the release profile
+with LTO off and 16 codegen units. The counting allocator is confined to
+the allocation example.
+
+```sh
+out=$(mktemp -d)
+for book in senales kokoro hongloumeng alf-layla
+do
+  packages/postext-cli/bin/postext-macos-arm64 pack "apps/web/public/presets/$book" -o "$out/$book.postext"
+done
+(
+  cd rust
+  CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+    cargo build --locked --release --no-default-features -p postext-engine --example tree_heap --example tree_cost
+)
+rust/target/release/examples/tree_cost 600 7 bytes
+for book in "$out"/*.postext
+do
+  rust/target/release/examples/tree_heap "$book" "$book.pvdt"
+  shasum -a 256 "$book.pvdt"
+  node rust/migration/measure-tree.mjs "$POSTEXT_WEB_WASM" "$book" 5
+done
+```
+
 ## Reproduce the reference
 
 Use the engine and packages at 658012a7a (1.149.1) with the harness in this directory.

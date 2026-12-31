@@ -92,8 +92,8 @@ impl Snapshot {
     /// and the settings, under the names and with the fields of 1.x. The
     /// reviews of contrast, references and reading order are apart.
     pub fn findings(&self) -> Vec<Finding> {
-        let pages: Vec<_> = marked(self, &super::block::Names::of(self)).collect();
-        let written = write(self, &pages).into_iter().map(|mut details| {
+        let names = super::block::Names::of(self);
+        let written = write(self, marked(self, &names)).into_iter().map(|mut details| {
             let chapter = details.as_object_mut().and_then(|d| d.shift_remove(CHAPTER));
             Finding { chapter: chapter.and_then(|n| usize::try_from(n.as_u64()?).ok()), details: details.into() }
         });
@@ -181,7 +181,7 @@ pub(super) fn boxes(book: &Snapshot) -> Vec<Value> {
     book.diagnostics().iter().enumerate().filter_map(found).collect()
 }
 
-pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
+pub(super) fn write(book: &Snapshot, pages: impl IntoIterator<Item = impl std::borrow::Borrow<Value>>) -> Vec<Value> {
     let mut out = boxes(book);
     for (n, page) in book.condition_notices() {
         let mut item = notice("condition", Some(n.source), page);

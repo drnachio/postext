@@ -225,10 +225,10 @@ impl HeldTree {
     /// the blocks, when a reference leads to another page, and after more than
     /// 1,024 edits.
     pub fn update(&mut self, now: &Snapshot) -> serde_json::Value {
-        self.changes(now).into()
+        self.changes(now).unwrap_or_else(|| now.tree()).into()
     }
 
-    fn changes(&mut self, now: &Snapshot) -> Value {
+    fn changes(&mut self, now: &Snapshot) -> Option<Value> {
         let edits = std::mem::take(&mut self.edits);
         let old = std::mem::replace(&mut self.shown, now.clone());
         let wide = std::mem::take(&mut self.wide);
@@ -245,7 +245,7 @@ impl HeldTree {
             || !same_kinds(&old, now)
             || leads_away(&old, now)
         {
-            return now.tree();
+            return None;
         }
         let mut touched: Vec<SourceRange> = vec![];
         for edit in &edits {
@@ -276,16 +276,16 @@ impl HeldTree {
             let owner = half.and_then(|_| page.facing_page()).and_then(|n| now.pages.get(n));
             alone(page) && owner.is_none_or(alone)
         };
-        let mut out = now.around(&super::notices::marked(now, &names).collect::<Vec<_>>(), &names);
+        let mut out = now.around(super::notices::marked(now, &names), &names);
         let pages: Vec<Value> =
             now.pages.iter().map(|p| if same(p) { p.index.into() } else { page::write(now, p, &names) }).collect();
         let moves: Vec<_> = edits.iter().map(|e| json!({"at":e.before.end.utf16,"delta":e.delta()})).collect();
         out.set("pages", pages).set("moves", moves);
-        out.into()
+        Some(out.into())
     }
 
     /// [Self::update] as a PVDT v1 frame.
     pub fn frame(&mut self, now: &Snapshot) -> Result<Vec<u8>> {
-        encode(&self.changes(now))
+        self.changes(now).map_or_else(|| now.document_frame(), |tree| encode(&tree))
     }
 }

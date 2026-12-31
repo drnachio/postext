@@ -63,8 +63,67 @@ pub(crate) fn map<T: Sync, W, R: Send>(
     done.into_iter().map(|(_, result)| result).collect()
 }
 
+/// Give a serial consumer the results of a parallel map in input order.
+/// Each producer owns a fixed set of indices, one queued result and the
+/// next result it is building. The consumer may finish early.
+pub(crate) fn ordered<T: Sync, R: Send, O>(
+    items: &[T],
+    workers: usize,
+    work: impl Fn(&T) -> R + Sync,
+    consume: impl FnOnce(&mut dyn ExactSizeIterator<Item = R>) -> O,
+) -> O {
+    // Reserve the calling thread for the serial part. In a web worker,
+    // construct and consume one result at a time without channels.
+    let count = workers.saturating_sub(1).min(items.len()).min(MOST);
+    if cfg!(target_family = "wasm") || count < 2 {
+        return consume(&mut items.iter().map(work));
+    }
+    std::thread::scope(|scope| {
+        let work = &work;
+        let lanes: Vec<_> = (0..count)
+            .map(|lane| {
+                let (send, receive) = std::sync::mpsc::sync_channel(1);
+                let run = move || {
+                    for item in items[lane..].iter().step_by(count) {
+                        if send.send(work(item)).is_err() {
+                            break;
+                        }
+                    }
+                };
+                std::thread::Builder::new().name("postext-work".into()).spawn_scoped(scope, run).ok().map(|_| receive)
+            })
+            .collect();
+        // Fall back to the caller for any thread the OS declined. Dropping
+        // the receivers before leaving the scope releases blocked senders.
+        let mut results = items.iter().enumerate().map(|(i, item)| match &lanes[i % count] {
+            Some(receiver) => receiver.recv().expect("a scoped worker stopped before returning its result"),
+            None => work(item),
+        });
+        consume(&mut results)
+    })
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn bounded_results_are_ordered_and_dropping_an_unread_tail_releases_producers() {
+        let items: Vec<_> = (0..79).collect();
+        for workers in [0, 1, 2, 3, 8, 2000] {
+            for take in [0, 1, 12, 79] {
+                let got = super::ordered(
+                    &items,
+                    workers,
+                    |x| x * 2,
+                    |results| {
+                        assert_eq!(results.len(), items.len());
+                        results.take(take).collect::<Vec<_>>()
+                    },
+                );
+                assert_eq!(got, items[..take].iter().map(|x| x * 2).collect::<Vec<_>>());
+            }
+        }
+        assert_eq!(super::ordered(&items[..0], 8, |x| *x, |results| results.count()), 0);
+    }
     #[test]
     fn results_keep_the_order_of_the_items() {
         let items: Vec<usize> = (0..1000).collect();

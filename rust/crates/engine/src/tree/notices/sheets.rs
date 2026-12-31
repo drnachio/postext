@@ -15,9 +15,14 @@ pub(super) fn designs(page: &Value) -> impl Iterator<Item = (&Value, Option<&Val
 
 /// What the designs of the pages show: pictures whose insets do not fit and
 /// words that had to be divided.
-pub(super) fn drawn(book: &Snapshot, pages: &[Value], out: &mut Vec<Value>) {
+pub(super) fn drawn(
+    book: &Snapshot,
+    pages: impl IntoIterator<Item = impl std::borrow::Borrow<Value>>,
+    out: &mut Vec<Value>,
+) {
     let mut seen = std::collections::BTreeSet::new();
     for page in pages {
+        let page = page.borrow();
         let own = page["index"].as_u64().and_then(|n| book.page(n as usize));
         let chapter = own.and_then(|p| p.fragments.iter().find(|f| f.generated.is_none())).map(|f| f.block.chapter);
         for (design, composed) in designs(page) {

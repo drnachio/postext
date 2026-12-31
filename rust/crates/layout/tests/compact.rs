@@ -1,6 +1,7 @@
 use postext_layout::vdt::{
     compact::{
         Encoder, Error, Frame, Limits, OwnedFrame, Value, decode, decode_into, decode_with_limits, encode, encode_into,
+        encode_pages,
     },
     vdt_delta_decode_i32, vdt_verify_frame,
 };
@@ -109,6 +110,29 @@ fn the_writer_selects_js_property_order_and_specializations() {
     assert_eq!(buffer, bytes);
     assert_eq!(encode_into(&Object(vec![("x", Null), ("x", Null)]), &mut buffer), Err(Error::DuplicateKey));
     assert!(buffer.is_empty());
+}
+
+#[test]
+fn streamed_pages_keep_the_dictionary_key_order_and_delta_across_page_boundaries() {
+    use Value::*;
+    let page = decode(HOST).unwrap();
+    // The same names can occur at the root and on every page. The second
+    // occurrence of an integer array continues the running delta.
+    let fields = [("title", String("same")), ("5", Null), ("2", Bool(true)), ("lines", Integers(vec![1, 4, 9, 12]))];
+    for count in [0, 1, 5] {
+        let pages = vec![page.clone(); count];
+        let mut full = fields.to_vec();
+        full.push(("pages", Array(pages.clone())));
+        let bytes = encode_pages(&fields, pages.into_iter()).unwrap();
+        assert_eq!(bytes, encode(&Object(full)).unwrap());
+        assert_eq!(Frame::open(&bytes).unwrap().page_count(), count);
+    }
+    let empty = std::iter::empty::<Value>();
+    assert_eq!(encode_pages(&[("pages", Null)], empty.clone()), Err(Error::DuplicateKey));
+    assert_eq!(encode_pages(&[("x", Null), ("x", Null)], empty), Err(Error::DuplicateKey));
+    assert_eq!(encode_pages(&fields, [Number(1.)].into_iter()), Err(Error::Malformed));
+    let invalid = Object(vec![("a", Null), ("a", Null)]);
+    assert_eq!(encode_pages(&fields, [page, invalid].into_iter()), Err(Error::DuplicateKey));
 }
 
 fn unsealed(tree: &[u8]) -> Vec<u8> {

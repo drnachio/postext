@@ -164,7 +164,7 @@ impl Snapshot {
 
     /// The members of [Self::document_tree] but its pages. `pages` has at
     /// least those whose designs the findings look into.
-    fn around(&self, pages: &[Value], names: &block::Names) -> Record {
+    fn around(&self, pages: impl IntoIterator<Item = impl std::borrow::Borrow<Value>>, names: &block::Names) -> Record {
         let mut out = Record::default();
         out.some("binding", (self.styles().settings["page"]["binding"] == "right").then_some("right"));
         // That of the settings that the first chapter is set with.

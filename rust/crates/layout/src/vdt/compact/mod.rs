@@ -9,9 +9,11 @@
 #![forbid(unsafe_code)]
 
 mod read;
+mod source;
 mod write;
 pub use read::{Frame, OwnedFrame, decode, decode_into, decode_with_limits};
-pub use write::{Encoder, encode, encode_into};
+pub use source::{ValueRef, ValueSource};
+pub use write::{Encoder, encode, encode_into, encode_pages, encode_source};
 
 use super::{PVDT_HEADER_LEN, PVDT_VERSION};
 use std::fmt;

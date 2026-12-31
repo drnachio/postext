@@ -14320,3 +14320,57 @@ for comparisons. The facsimile API accepts caller-owned pages, and its
 adapter and the synchronous review importer still have separate work.
 The [Word checks](sandbox/README.md#editable-word-files-from-installed-packages)
 distinguish the three export modes.
+
+## 514. Write the transferable tree one page at a time
+
+Status: accepted (2026-12-31), #2451 and #2805.
+
+A reader of a PVDT v1 frame expects its exact property order, shared
+symbol table, running integer delta and checksum. The old path held the
+whole book as editor values, translated that to a second complete tree
+for the codec, then assembled the frame. In a 2,700-page Arabic book
+the frame itself was about 52 MiB and the additional peak live memory
+during that call alone exceeded 1.3 GiB.
+
+Let the [codec](../crates/layout/src/vdt/compact/source.rs) borrow each
+node in the producer's representation. A page at a time can now pass
+through the same encoder as an existing `compact::Value`. A whole document
+keeps only distinct symbols across pages. Write the header first,
+visiting any drawings needed to compute warnings in reading order.
+Keep the numeric streams, finish the string table and reserve the final
+size once. Page requests and edit patches borrow their smaller trees
+directly. A full refresh requested through `treeChanges` uses the same
+stream as the initial document.
+
+In WebAssembly the producer and encoder alternate in one thread.
+Native builds can prepare pages while the preceding page is encoded.
+Give each producer one slot, always read in page order, and compute on
+the calling thread when a producer cannot start. Dropping the reader on
+error releases the producers. Keep the existing per-process worker limit.
+The immutable Rust view and the JSON API still have their original types.
+
+Test both the byte sequence and the live allocations. A successful decode
+alone would miss a change to the wire representation. See the [transfer
+measurements](BENCHMARKS.md#transferring-composed-pages-on-31-december-2026).
+
+## 515. Compute the ink of Arabic words when their extents meet
+
+Status: accepted (2026-12-31), #2444 and #2451.
+
+In a profile of the Arabic book in a scrolling view, checking the marks
+between adjacent lines accounted for 1,991 of 14,854 samples. This work
+belongs to the document warnings included in the transferred tree. It
+also runs when an application asks for the quality report directly.
+
+Keep the test of line heights, baselines and horizontal extents. A pair
+can contribute only where its words overlap and at least one carries a
+mark. Compute each word's ink on first use in such a pair and retain it
+for the other comparisons on these lines. Each worker reuses the space
+for the edges and pixel coverage of one word. Close each glyph in order,
+reset its winding rows and clear the previously used pixels before the
+next word. Retain the same coverage threshold, subpixel depths, emission
+order and cancellation checks.
+
+Compare the accumulated coverage with a complete scan, including a change
+of raster dimensions between uses. Check the encoded warnings along with
+the rest of the tree and compare the public editions against 1.x again.
