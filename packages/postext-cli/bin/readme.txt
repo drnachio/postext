@@ -1,5 +1,5 @@
-postext command line 1.149.1
-============================
+postext command line 2.0.0
+==========================
 
 Each file contains the Rust engine, the PDF, EPUB, HTML and Word writers,
 the page painter, default fonts and print colour profiles. Run it directly
@@ -21,7 +21,7 @@ Download the latest (every release of postext publishes them):
 
   e.g. https://github.com/drnachio/postext/releases/latest/download/postext-linux-x64
 
-or a given version: https://github.com/drnachio/postext/releases/tag/v1.149.1
+or a given version: https://github.com/drnachio/postext/releases/tag/v2.0.0
 SHA256SUMS lists the checksum of each file.
 
 Install
