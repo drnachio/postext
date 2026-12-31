@@ -65,6 +65,7 @@ impl<'a> Closings<'a> {
 fn scan(text: &str) -> Found {
     let mut found = Found::default();
     let mut closings = Closings { text, tag: 0, ends: None };
+    let mut code_fuel = text.len().saturating_mul(48);
     let mut fence: Option<&str> = None;
     let mut at = 0;
     while at < text.len() {
@@ -91,8 +92,7 @@ fn scan(text: &str) -> Found {
                 continue;
             }
             if rest.starts_with('`') {
-                let ticks = rest.len() - rest.trim_start_matches('`').len();
-                at += ticks + rest[ticks..].find(&rest[..ticks]).map_or(0, |n| n + ticks);
+                at += super::super::code::ticks(rest, &mut code_fuel).1;
                 continue;
             }
             let Some(name) = mathml::opens(&text[at..]) else {

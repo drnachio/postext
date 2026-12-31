@@ -15382,3 +15382,30 @@ cover references on each page with and without a later declaration,
 an edit moving a reference inside one paragraph and undo. A separate
 control checks the earlier footnote against a bottom reservation on
 one and two columns, for both full boxes and title badges.
+
+## 563. Match a full code delimiter and complete nested emphasis
+
+This revises the complete nested pair in decision 458 (#2743).
+For `***x** y*` the 1.x result is a bold `*x` followed by ` y*`.
+In 2.0 the first two closing asterisks finish the inner bold run
+and the last closes the surrounding italics. The reverse edge in
+`*Homo **sapiens***` closes the inner level first. Preserve the existing
+treatment of incomplete runs, literal asterisks and escaped signs.
+See [CommonMark example 413](https://spec.commonmark.org/0.31.2/#example-413).
+
+For [inline code](https://spec.commonmark.org/0.31.2/#code-spans),
+consume a complete backtick run and look for another of the same
+length. A longer run belongs to the code. For multi-tick delimiters
+or embedded ticks, remove one padding space at both ends when the
+content includes a non-space character. Ordinary single-tick spans
+retain their spaces and source mapping, including after a line break.
+Advance source positions by the width of the actual delimiters and
+padding. Bound the search on unpaired delimiters. Use the same
+matcher to protect code during inline and annotation processing.
+
+The [tests](../crates/engine/tests/markup.rs) cover the paragraphs and
+short-text reader separately, including supplementary characters
+before and within the spans. Comparing the two Rust parser projections
+on the same 2,445 editions (3,479 chapters, 141,153 blocks) found no
+difference outside elapsed time. The 1.x corpus and parser recordings
+are unchanged.

@@ -257,14 +257,7 @@ impl Reader<'_, '_> {
     pub(super) fn whole(&mut self, tail: &str, before: Option<char>) -> Option<usize> {
         match tail.chars().next()? {
             '\\' => Some(1 + tail[1..].chars().next().map_or(0, char::len_utf8)),
-            '\x60' => {
-                let run = tail.bytes().take_while(|&b| b == b'\x60').count();
-                if run > 2 {
-                    Some(run / 3 * 3)
-                } else {
-                    self.find(&tail[1..], '\x60').filter(|&i| i > 0).map(|i| i + 2)
-                }
-            }
+            '\x60' => Some(super::super::code::ticks(tail, &mut self.fuel).1),
             '$' if tail.starts_with("$$") => Some(2),
             '$' => self.formula(tail).map(|end| end + 1),
             '!' if tail.starts_with("![") => self.picture(tail),

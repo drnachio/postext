@@ -347,12 +347,12 @@ fn expand_from(
         }
         let mut last = 0;
         let mut pos = 0;
+        let mut code_fuel = raw.len().saturating_mul(48);
         while let Some(i) = raw[pos..].find([':', '\x60', '\\']) {
             pos += i;
             let rest = &raw[pos..];
             if rest.starts_with('\x60') {
-                let ticks = rest.len() - rest.trim_start_matches('\x60').len();
-                pos += ticks + rest[ticks..].find(&rest[..ticks]).map_or(0, |n| n + ticks);
+                pos += super::super::code::ticks(rest, &mut code_fuel).1;
                 continue;
             }
             if let Some(s) = rest.strip_prefix('\\') {

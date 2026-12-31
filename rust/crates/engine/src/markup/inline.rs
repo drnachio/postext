@@ -484,6 +484,12 @@ fn delimiter<'a>(
     if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !unspaced(c)) {
         return None;
     }
+    if first == '*'
+        && count != 2
+        && let Some((outer, end)) = nested_stars(s, count, pieces, budget)
+    {
+        return Some((&s[..outer], &s[outer..end - outer], end, 0));
+    }
     if count == 3
         && !rest.contains(&s[..count])
         && let Some(k) = rest.find(&s[..2])
@@ -494,6 +500,42 @@ fn delimiter<'a>(
     }
     let end = closing(rest, &s[..count], pieces.after(count), budget)?;
     Some((&s[..count], &rest[..end], 2 * count + end, 0))
+}
+
+/// An inner pair of asterisks can share an edge with a surrounding
+/// single one. In a triple opener the first *closing* run decides
+/// which level is outside. Return the width of the outer delimiter and
+/// the end of the whole span. Leave incomplete pairs to the usual rules.
+fn nested_stars(s: &str, open: usize, pieces: Within<'_>, budget: &mut usize) -> Option<(usize, usize)> {
+    let mut at = open;
+    let mut outer = if open == 3 { 0 } else { 1 };
+    let mut inner = false;
+    let mut nested = open == 3;
+    while let Some(next) = s[at..].find('*') {
+        let start = at + next;
+        let width = s[start..].bytes().take_while(|&b| b == b'*').count();
+        at = start + width;
+        *budget = budget.checked_sub(next + width)?;
+        let left = s[..start].chars().next_back();
+        if left == Some('\\') || pieces.holds(start) {
+            continue;
+        }
+        let right = s[at..].chars().next();
+        let closes = left.is_some_and(|c| !c.is_whitespace()) && flanks(right, left);
+        match (outer, inner, width) {
+            (0, _, 1 | 2) if closes => outer = 3 - width,
+            (1, false, 2) if right.is_some_and(|c| !c.is_whitespace()) && flanks(left, right) => {
+                inner = true;
+                nested = true;
+            }
+            (1, true, 2) if closes => inner = false,
+            (1, true, 3) if closes => return Some((1, at)),
+            (_, false, n) if n == outer && nested && closes => return Some((outer, at)),
+            _ => return None,
+        }
+    }
+    *budget = budget.saturating_sub(s.len() - at);
+    None
 }
 
 /// Emphasis that a run of asterisks opens with only some of them. The rest are
@@ -715,18 +757,24 @@ impl Reader<'_, '_> {
                         size = Some(n);
                     }
                     '\x60' => {
-                        // When block fences are disabled the inline reader
-                        // consumes each triple as a literal backtick enclosed
-                        // by two delimiters. Keep the first source positions,
-                        // as in the 1.x map for repeated punctuation.
-                        let triples = tail.bytes().take_while(|&b| b == b'\x60').count() / 3;
-                        if triples > 0 {
-                            self.emit(&tail[..triples], at, f);
-                            size = Some(3 * triples);
-                        } else if let Some(i) = self.find(&tail[1..], '\x60')
-                            && i > 0
-                        {
-                            let inner = &tail[1..1 + i];
+                        let (width, bytes) = super::code::ticks(tail, &mut self.fuel);
+                        size = Some(bytes);
+                        if width == bytes {
+                            self.emit(&tail[..width], at, f);
+                        } else {
+                            let content = &tail[width..bytes - width];
+                            // A space at each end lets the author quote
+                            // a backtick at the edge of a code span. Keep
+                            // the source spaces in ordinary single-tick
+                            // boxes, including those wrapped across lines.
+                            let pad = usize::from(
+                                (width > 1 || content.contains('`'))
+                                    && content.starts_with(' ')
+                                    && content.ends_with(' ')
+                                    && !content.bytes().all(|b| b == b' '),
+                            );
+                            let inner = &content[pad..content.len() - pad];
+                            let start = at + width + pad;
                             let mut attributes = f.attrs.clone();
                             if let Inline::Link(url) = &f.role {
                                 attributes.insert("href".into(), url.to_string());
@@ -734,11 +782,10 @@ impl Reader<'_, '_> {
                             let role = if self.opts.balloon { Inline::Text } else { Inline::Code };
                             // A cell or a caption keeps the spaces of its code.
                             if self.context == Context::Snippet && inner.trim().is_empty() {
-                                self.out.push(inner, at + 1, &f.marks, role, &attributes, None);
+                                self.out.push(inner, start, &f.marks, role, &attributes, None);
                             } else {
-                                self.out.code(inner, at + 1, &f.marks, &attributes, role);
+                                self.out.code(inner, start, &f.marks, &attributes, role);
                             }
-                            size = Some(i + 2);
                         }
                     }
                     // A pair at the start of a token is literal here. The
@@ -818,9 +865,10 @@ impl Reader<'_, '_> {
                             size = Some(len);
                         }
                     }
-                    // Emphasis has no other inside: the signs of an address in it
-                    // are its letters.
-                    '*' | '_' if base.marks.italic && !self.opts.balloon => {}
+                    // Only a strong pair can open inside italics. In
+                    // particular, underscores in an address stay literal.
+                    '*' | '_'
+                        if base.marks.italic && !self.opts.balloon && (base.marks.bold || !tail.starts_with("**")) => {}
                     '*' | '_' | '~' | '^' | '+' => {
                         // Each group of four script delimiters emits two
                         // marked literals. A final triple emits one. The
@@ -1312,10 +1360,12 @@ mod tests {
         let text = read(r"the **pOH\*** of");
         assert_eq!(&*text.value, "the pOH* of");
         assert!(text.spans.iter().any(|s| s.marks.bold && s.range == (4..8)));
-        // The bold words are read first, and the star beside them is text.
+        // The complete outer pair distinguishes this from `***a**`
+        // above. The former 1.x reading ("*x y*") left two markers.
         let text = read("***x** y*");
-        assert_eq!(&*text.value, "*x y*");
-        assert!(text.spans.iter().any(|s| s.marks.bold && s.range == (0..2)));
+        assert_eq!(&*text.value, "x y");
+        assert!(text.spans.iter().all(|s| s.marks.italic));
+        assert!(text.spans.iter().any(|s| s.marks.bold && s.range == (0..1)));
     }
 
     #[test]

@@ -449,3 +449,59 @@ fn a_wrapped_mark_cannot_cross_a_paragraph_or_escape_literal_code() {
         assert!(p.block(0).unwrap().annotations.is_empty(), "{source:?}");
     }
 }
+
+/// A shared edge needs one physical marker per level of emphasis.
+/// Check individual authored runs as well as the visible sentence.
+#[test]
+fn shared_asterisks_open_and_close_two_independent_levels() {
+    for (input, plain, strong) in [
+        ("***Homo** sapiens*", "Homo sapiens", "Homo"),
+        ("*Homo **sapiens***", "Homo sapiens", "sapiens"),
+        ("***x** y*", "x y", "x"),
+        ("*a **b** c*", "a b c", "b"),
+        ("*🦊 **café***", "🦊 café", "café"),
+    ] {
+        let chapter = Parser::new().read(0, &Source::new(input), &json!({})).unwrap();
+        for text in [&chapter.block(0).unwrap().text, &Parser::snippet(input, &json!({}))] {
+            assert_eq!(text.value.as_ref(), plain, "{input}");
+            let start = plain[..plain.find(strong).unwrap()].encode_utf16().count();
+            let bold = start..start + strong.encode_utf16().count();
+            for s in text.spans.iter() {
+                assert!(s.marks.italic, "{input} {s:?}");
+                assert_eq!(s.marks.bold, s.range == bold, "{input} {s:?}");
+            }
+            let original = input[..input.find(strong).unwrap()].encode_utf16().count();
+            assert_eq!(text.original_range(bold), Some(original..original + strong.encode_utf16().count()));
+        }
+    }
+    for input in ["***Homo** sapiens* and *Homo **sapiens***.", "***Homo* sapiens** and **Homo *sapiens***."] {
+        let text = Parser::snippet(input, &json!({}));
+        assert_eq!(text.value.as_ref(), "Homo sapiens and Homo sapiens.", "{input}");
+        assert!(text.spans.iter().any(|s| s.range.contains(&13) && !s.marks.bold && !s.marks.italic));
+    }
+}
+
+#[test]
+fn a_code_span_closes_only_on_a_complete_run_of_the_same_length() {
+    for (raw, inner) in [
+        ("`` a`b ``", "a`b"),
+        ("`` ```abc ``", "```abc"),
+        ("` ```abc `", "```abc"),
+        ("``` a``b ```", "a``b"),
+        ("````café`🦉````", "café`🦉"),
+        ("`` *a`b* :index[abc] [word]{#id} ``", "*a`b* :index[abc] [word]{#id}"),
+    ] {
+        let input = format!("🦉 {raw} done.");
+        let chapter = Parser::new().read(0, &Source::new(input.as_str()), &json!({})).unwrap();
+        for text in [&chapter.block(0).unwrap().text, &Parser::snippet(&input, &json!({}))] {
+            assert_eq!(&*text.value, format!("🦉 {inner} done."), "{input}");
+            let span = text.spans.iter().find(|s| s.role == Inline::Code).unwrap();
+            let start = input[..input.find(inner).unwrap()].encode_utf16().count();
+            let n = inner.encode_utf16().count();
+            assert_eq!(span.range, 3..3 + n);
+            assert_eq!(text.original_range(span.range.clone()), Some(start..start + n));
+        }
+    }
+    let literal = Parser::snippet("Two `` a`b`.", &json!({}));
+    assert_eq!(&*literal.value, "Two `` ab.");
+}

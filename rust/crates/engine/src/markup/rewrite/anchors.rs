@@ -79,14 +79,16 @@ fn read(t: &str, at: usize, prev: Option<char>) -> Option<Mark<'_>> {
 fn code_spans(line: &str) -> Vec<Range<usize>> {
     let mut spans = vec![];
     let mut at = 0;
-    while let Some(start) = line[at..].find('\x60').map(|n| at + n) {
-        match line[start + 1..].find('\x60') {
-            Some(0) => at = start + 1,
-            Some(n) => {
-                at = start + n + 2;
-                spans.push(start..at);
-            }
-            None => break,
+    let mut fuel = line.len().saturating_mul(48);
+    while let Some(start) = line[at..].find(['\\', '\x60']).map(|n| at + n) {
+        if line.as_bytes()[start] == b'\\' {
+            at = start + 1 + line[start + 1..].chars().next().map_or(0, char::len_utf8);
+            continue;
+        }
+        let (open, bytes) = super::super::code::ticks(&line[start..], &mut fuel);
+        at = start + bytes;
+        if bytes > open {
+            spans.push(start..at);
         }
     }
     spans

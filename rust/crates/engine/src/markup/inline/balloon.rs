@@ -76,10 +76,8 @@ fn stars(s: &str, before: Option<char>, fuel: &mut usize) -> Option<(usize, usiz
                 continue;
             }
         }
-        if c == '\x60'
-            && let Some(end) = part[1..].find('\x60')
-        {
-            i += end + 2;
+        if c == '\x60' {
+            i += super::super::code::ticks(part, fuel).1;
             continue;
         }
         if c != '*' {

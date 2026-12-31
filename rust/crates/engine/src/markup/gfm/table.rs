@@ -116,6 +116,7 @@ fn linked(text: &str, options: &Options<'_>) -> String {
     let mut out = String::with_capacity(text.len());
     let mut from = 0;
     let mut i = 0;
+    let mut code_fuel = text.len().saturating_mul(48);
     let close = |i: usize| {
         let mut fuel = text.len();
         inline::close(&text[i..], '[', ']', &mut fuel).map(|n| i + n)
@@ -128,9 +129,7 @@ fn linked(text: &str, options: &Options<'_>) -> String {
         if c == '\\' {
             i += text[i..].chars().next().map_or(0, char::len_utf8);
         } else if c == '\x60' {
-            let ticks = 1 + run(&text[i..], c);
-            i = open + ticks;
-            i += text[i..].find(&text[open..i]).map_or(0, |n| n + ticks);
+            i = open + super::super::code::ticks(&text[open..], &mut code_fuel).1;
         }
         let own = text[i..].starts_with(['^', '@', '[']) || text[i..].starts_with("-@");
         if c != '[' || own || text[..open].ends_with([':', '!', ']']) {
@@ -180,10 +179,6 @@ fn block_start(s: &str) -> bool {
     [">", "$$", "~~~", "\x60\x60\x60"].iter().any(|mark| s.starts_with(mark))
         || s.strip_prefix("::").is_some_and(named)
         || (1..=6).contains(&hashes) && s[hashes..].starts_with(edges::space)
-}
-
-fn run(s: &str, c: char) -> usize {
-    s.chars().take_while(|x| *x == c).count()
 }
 
 fn line<'a>(src: &'a str, lines: &[LineSpan], k: usize) -> Option<&'a str> {

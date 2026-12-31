@@ -8,6 +8,30 @@ use super::{
 use postext_parse::{arena::*, edges::is_blank_line, utf16::LineSpan};
 use serde_json::json;
 
+/// Width of a backtick run and total bytes through its matching close.
+/// For an unmatched run both lengths are equal. Never reopen halfway
+/// through a longer run. Bound the work on a succession of distinct,
+/// unmatched lengths by the caller's inline scanning budget.
+pub(super) fn ticks(s: &str, fuel: &mut usize) -> (usize, usize) {
+    debug_assert!(s.starts_with('\x60'));
+    let run = |t: &str| t.bytes().take_while(|&b| b == b'\x60').count();
+    let open = run(s);
+    let mut at = open;
+    while *fuel > 0 {
+        let Some(next) = s[at..].find('\x60') else {
+            *fuel = fuel.saturating_sub(s.len() - at);
+            break;
+        };
+        let width = run(&s[at + next..]);
+        at += next + width;
+        *fuel = fuel.saturating_sub(next + width);
+        if width == open {
+            return (open, at);
+        }
+    }
+    (open, open)
+}
+
 /// The marker that opens a listing, what follows it and its indentation.
 pub(super) fn fence(line: &str) -> Option<(&str, &str, usize)> {
     let trimmed = line.trim_start_matches(' ');
