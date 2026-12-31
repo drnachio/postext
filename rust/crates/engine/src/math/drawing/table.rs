@@ -3,8 +3,6 @@ use super::*;
 use strokes::{Dash, frame, segment};
 
 const LINE: f64 = 0.07;
-/// A top table takes its share of this measure, in em.
-const PAGE: f64 = 80.;
 
 struct Grid {
     /// Height and depth of each row, width of each column.
@@ -200,8 +198,7 @@ impl Style<'_> {
         let rows = n.children.len();
         let cols = n.children.iter().map(|r| r.children.len()).max().unwrap_or(0);
         let mut set = self.settings(n, rows, cols);
-        let page = self.page;
-        let inside = Self { page: false, ..self };
+        let inside = Self { measure: 0., ..self };
         let cells = inside.cells(n, rows, cols)?;
         let mut labels = vec![];
         for row in &n.children {
@@ -228,7 +225,10 @@ impl Style<'_> {
         if let Some(v) = asked {
             w = w.max(self.length(v, 0.) + 2. * set.edge);
             if share {
-                let whole = (side[0] + w + side[1]).max(if page { PAGE } else { 0. });
+                // Use local em for a table under a size command. Intrinsically
+                // wide contents still overflow and must be reported.
+                let available = if self.scale > 0. { self.measure / self.scale } else { 0. };
+                let whole = (side[0] + w + side[1]).max(available);
                 let whole = w.max(self.length(v, whole)) - if within { side[0] + side[1] } else { 0. };
                 set.wide = self.widths(&set, &shape, Some(whole));
                 w = total(&set, &shape)
@@ -395,7 +395,7 @@ fn place(set: &Settings, shape: &Grid, height: f64) -> (f64, f64) {
 // centered while the number keeps its right edge at the measure.
 pub(super) fn tagged(mut b: Boxed, em: f64, measure: Option<f64>) -> Result<MathLayout> {
     let numbers = std::mem::take(&mut b.labels);
-    let width = ex(b.w, em).max(measure.unwrap_or(0.));
+    let width = width_px(b.w, em, measure).max(measure.unwrap_or(0.));
     let height = ex(b.h + b.d, em);
     // As in unnumbered math, the public box retains the reported
     // total height when it is recovered from ascent and depth.

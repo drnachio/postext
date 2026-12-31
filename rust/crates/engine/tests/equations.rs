@@ -305,3 +305,25 @@ fn typed_formula_and_label_names_leave_the_author_offsets_alone() {
         }
     }
 }
+
+#[test]
+fn a_multline_uses_its_own_column_and_warns_only_when_the_content_is_too_wide() {
+    let equation = r"$$\begin{multline}a\\b\\c\end{multline}$$";
+    let widths = ["single", "double"].map(|kind| {
+        let config = json!({"layout":{"layoutType":kind}});
+        let doc = Document::book("Columns", "en", vec![Chapter::new("one.md", "", equation)], config).unwrap();
+        let snapshot = engine().compose(&doc).unwrap();
+        assert!(!snapshot.diagnostics().iter().any(|d| d.code == "math-overflow"), "{kind}");
+        let eq = formulas(&snapshot)[0];
+        let (_, line) = snapshot.page(0).unwrap().lines().next().unwrap();
+        near(eq.layout.width, line.line.measure);
+        near(line.line.runs[0].advance, eq.layout.width);
+        assert_eq!(eq.layout.path_count(), 3);
+        eq.layout.width
+    });
+    assert!(widths[1] < widths[0] / 2., "{widths:?}");
+    let long = equation.replace("a\\\\", &format!("{}\\\\", "a".repeat(512)));
+    let snapshot = view(&long, json!({}));
+    assert!(snapshot.diagnostics().iter().any(|d| d.code == "math-overflow"));
+    assert_eq!(formulas(&snapshot)[0].layout.scale, 1.);
+}

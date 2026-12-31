@@ -30,7 +30,9 @@ pub struct MathOptions {
     pub em: f64,
     /// Optional height cap on inline math. Display equations ignore it.
     pub line_height: Option<f64>,
-    /// Available measure for a tagged display.
+    /// Width available to a display, including its tag. A top-level
+    /// percentage table uses this width. Unconstrained formulas retain
+    /// the conventional 80 em reference measure.
     pub measure: Option<f64>,
 }
 impl MathOptions {
@@ -205,6 +207,18 @@ fn ex(v: f64, em: f64) -> f64 {
     if units.abs() < 0.001 { 0. } else { fixed(units, 1000.) * (em * 0.442) }
 }
 
+/// Standalone and parse-time geometry has no enclosing column.
+const DEFAULT_MEASURE: f64 = 80.;
+
+/// A full-width display already has a pixel measure. Rounding it to a
+/// thousandth of an ex could falsely put the last row over the edge.
+fn width_px(w: f64, em: f64, measure: Option<f64>) -> f64 {
+    match measure {
+        Some(available) if (w * em - available).abs() <= 1e-8 => available,
+        _ => ex(w, em),
+    }
+}
+
 /// More glyphs than any formula has. A row of delimiters is measured twice,
 /// which adds up when such rows are nested.
 const WORK: u32 = 400_000;
@@ -228,8 +242,9 @@ struct Style<'a> {
     asked: f64,
     variant: Option<Variant>,
     fill: MathFill,
-    /// Nothing but rows around it, so that a table can take the measure.
-    page: bool,
+    /// Measure in em of the root. Only a table reached through rows
+    /// and transparent wrappers can claim it. Zero inside a cell.
+    measure: f64,
     work: &'a Cell<u32>,
 }
 /// Widths of parts of a formula that is still being read. They are taken in
@@ -240,7 +255,8 @@ impl Measure {
     /// Width in em of the element itself.
     pub fn width(&self, n: &Node) -> Result<f64> {
         let fill = MathFill::Foreground;
-        let style = Style { em: 16., scale: 1., asked: 1., variant: None, fill, page: true, work: &self.0 };
+        let style =
+            Style { em: 16., scale: 1., asked: 1., variant: None, fill, measure: DEFAULT_MEASURE, work: &self.0 };
         style.child(n).map(|b| b.w)
     }
 }
@@ -273,8 +289,9 @@ impl Style<'_> {
             style.scale = style.size(n.tex.level)
         }
         let alone = n.children.len() == 1 && (n.name == "mstyle" || n.tex.is(Tex::ATOM));
-        let page = self.page && (alone || n.name == "mrow" && !n.tex.is(Tex::ATOM));
-        style.page = page || self.page && n.name == "mtable";
+        if !(alone || n.name == "mtable" || n.name == "mrow" && !n.tex.is(Tex::ATOM)) {
+            style.measure = 0.;
+        }
         let mut b = match n.name {
             _ if token => style.token(n, grow)?,
             "mrow" => style.atom(n, grow)?,
@@ -397,7 +414,7 @@ impl Formula {
             asked: 1.,
             variant: None,
             fill: if self.root.name == "mrow" { MathFill::Foreground } else { MathFill::Error },
-            page: true,
+            measure: measure.filter(|_| self.display).map_or(DEFAULT_MEASURE, |px| px / em),
             work: &work,
         };
         let mut b =
@@ -422,7 +439,7 @@ impl Formula {
         let scale = fit(height);
         let ascent = (height - ex(b.d, em)) * scale;
         Ok(MathLayout {
-            width: ex(w, em) * scale,
+            width: width_px(w, em, measure.filter(|_| self.display)) * scale,
             ascent,
             depth: height * scale - ascent,
             scale,

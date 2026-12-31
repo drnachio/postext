@@ -12081,7 +12081,7 @@ too. `math_reference` keeps the answers of 1.x for 854 cases, with their Word eq
 1.x takes 1,531 and 3,588 ms.
 
 **Cost.** Proof trees were refused until decision 442. Input that 1.x rejects, such as a bare `&` inside `\text`, is now rejected here too. The
-unnumbered `multline` keeps the width of 80 em of 1.x (#2781).
+unnumbered `multline` kept the width of 80 em of 1.x until decision 557 (#2781).
 
 ## 439. A long job is cancelled by ending its worker
 
@@ -15247,3 +15247,24 @@ only text. Report the factor and the log entry only where a resizable
 picture occurs in the retained pieces. A table or a picture nested in
 a callout does not qualify for that trial. Keep the overflow finding
 and the actual steps tried even when no picture can be reduced.
+
+## 557. Set a full-width equation to the width of its display
+
+The 80 em reference in decision 438 put two of three rows of a
+`multline` outside the first column (#2781). In a display, pass the
+available measure through transparent math groups to a table with
+a percentage width. Resolve the percentage in the local em and count
+the tag once. A nested array cell has no claim on the outer column.
+Keep 80 em for measuring a formula on its own without a width.
+
+Keep a filled measure in pixels. Converting that edge to thousandths
+of an ex and back can turn an exact fit into a spurious overflow.
+If the words, operators and tag need more space, keep their intrinsic
+width and the `math-overflow` diagnostic. The same layout feeds page
+paint, the native document tree and the web session.
+
+Preserve the 1.x drawing in `math_reference/formulas.ndjson`. Its
+unconstrained geometry is still checked. For the one affected input,
+also check the constrained width, path count and vertical coordinates
+against the original. The historical TypeScript implementation in the
+checkout remains available to reproduce the bug.

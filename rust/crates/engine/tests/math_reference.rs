@@ -28,7 +28,10 @@ fn cases() -> impl Iterator<Item = (String, bool, Vec<Value>)> {
     })
 }
 fn ink(f: &Formula) -> Option<([f64; 3], [f64; 3])> {
-    let options = MathOptions { em: 16., line_height: Some(20.), measure: Some(480.) };
+    ink_at(f, Some(480.))
+}
+fn ink_at(f: &Formula, measure: Option<f64>) -> Option<([f64; 3], [f64; 3])> {
+    let options = MathOptions { em: 16., line_height: Some(20.), measure };
     let b = f.layout(options).ok()?;
     let (mut n, mut sum) = (0, [0.; 2]);
     b.paths(|_, path| {
@@ -81,8 +84,22 @@ fn formulas_have_the_mathml_size_and_ink_of_the_reference() {
             continue;
         }
         let number = |v: &Value| [0, 1, 2].map(|i| v[i].as_f64().unwrap());
-        let (size, sums) = ink(&f).unwrap();
         let (a, b) = (number(&want[3]), number(&want[4]));
+        let measured = ink(&f).unwrap();
+        let (size, sums) = if display && tex == r"\begin{multline}a+b\\+c\\+d\end{multline}" {
+            // #2781. 1.x substituted 80 em for the requested 480 px.
+            // Compare that exact geometry without a column constraint.
+            // With a column, keep every path and vertical coordinate.
+            let (now, paths) = measured;
+            assert_eq!(now[0], 480.);
+            assert!(a[0] > 1279.);
+            assert!(now[1..].iter().zip(&a[1..]).all(|(x, y)| (x - y).abs() < 1e-5));
+            assert_eq!(paths[0], b[0]);
+            assert!((paths[2] - b[2]).abs() < 1e-5);
+            ink_at(&f, None).unwrap()
+        } else {
+            measured
+        };
         // A thousandth of an em for each point, and nothing for the size.
         let near = size.iter().zip(a).all(|(x, y)| (x - y).abs() < 1e-5)
             && sums[0] == b[0]

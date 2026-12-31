@@ -17722,3 +17722,37 @@ its own checks and compares both sets of results. Extra
 node rust/migration/session-diff.mjs session.wasm session.node "$(command -v python3)" \
   libpostext_session.dylib --idml-import --rust replay --check-replay arm64 --check-replay win64
 ```
+
+## Display equations in a column or frame (#2781)
+
+The default two-column PDF of `$$\begin{multline}a\\b\\c\end{multline}$$`
+placed the first paths of the rows at 50.8, 361.1 and 671.3 pt from
+the left on a 481.9 pt page. The column clips the two later rows.
+With decision 557, all three appear in the first column at 50.8, 135.0
+and 219.1 pt. Render the page as well as reading its vector paths.
+Clipped letters can still appear in the list of paths.
+
+The native `math_geometry` example ran on all 1,142 stored formulas,
+the six `math-rows.ndjson` inputs and eleven controls at each of the
+three sizes in `math-geometry-cases.py`. Of 3,477 pairs of results,
+30 changed. At each size these are the stored `multline` and nine
+full-width controls including `flalign`, `xalignat` and `xxalignat`.
+Only the path coordinates, view box and width changed. The ordinary
+`alignat` and a row wider than either measure keep their geometry.
+
+In the web session, the eleven controls were composed and edited in
+one and two columns, inside a callout, and in 206 and 260 px frames.
+All 55 edits matched opening the changed project afresh. Undo restored
+each original tree. At 33⅓ px per em the tagged `flalign` control
+needs 229.236 px. It keeps all 15 paths in the narrower frame and fills
+the wider frame. A Markdown pipe cell containing literal `$$` is not
+a display block and is outside this count.
+
+```sh
+cd rust
+cargo test --locked -p postext-engine --all-features --test math_geometry \
+  --test math_reference --test equations --test math --test mathml --test math_proofs
+printf '%s\n' '$$\begin{multline}a\\b\\c\end{multline}$$' > "$work/rows.md"
+"$cli" pdf "$work/rows.md" -o "$work/rows.pdf"
+pdftoppm -r 105 -W 710 -H 252 -singlefile -png "$work/rows.pdf" "$work/rows"
+```

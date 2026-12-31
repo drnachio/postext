@@ -144,3 +144,53 @@ fn nesting_keeps_ink_bounded_and_layout_replayable() {
         }
     }
 }
+
+#[test]
+fn full_width_alignments_fill_the_display_measure_without_losing_rows() {
+    for tex in [
+        r"\begin{multline}a\\b\\c\end{multline}",
+        r"\begin{multline*}a\\b\\c\end{multline*}",
+        r"\begin{multline}a\\b\\c\tag{7}\end{multline}",
+        r"\begin{flalign}a&=b&c&=d\\e&=f&g&=h\end{flalign}",
+        r"\begin{flalign*}a&=b&c&=d\\e&=f&g&=h\end{flalign*}",
+        r"\begin{flalign}a&=b&c&=d\\e&=f&g&=h\tag{7}\end{flalign}",
+        r"\begin{xalignat}{2}a&=b&c&=d\\e&=f&g&=h\end{xalignat}",
+        r"\begin{xxalignat}{2}a&=b&c&=d\\e&=f&g&=h\end{xxalignat}",
+    ] {
+        let f = Formula::parse(tex, true).unwrap();
+        let unconstrained = f.layout(MathOptions::new(16.)).unwrap();
+        assert!(unconstrained.width > 1279., "{tex}");
+        for (em, width) in [(16., 239.57), (16., 480.), (12., 1372.75)] {
+            let b = f.layout(MathOptions { em, line_height: None, measure: Some(width) }).unwrap();
+            assert!((b.width - width).abs() < 1e-8, "{tex} {em} {width} got {}", b.width);
+            assert_eq!(b.path_count(), unconstrained.path_count(), "{tex}");
+            if tex == r"\begin{multline}a\\b\\c\end{multline}" {
+                // Three glyphs, at the left, centre and right of the actual column.
+                let mut x = Vec::new();
+                b.paths(|_, p| {
+                    let PathElement::Move(a) = p[0] else { panic!("no glyph start") };
+                    x.push((a.x - b.view_box.x) / b.view_box.width);
+                });
+                assert_eq!(x.len(), 3);
+                assert!((0.0..0.2).contains(&x[0]) && (0.4..0.6).contains(&x[1]) && (0.8..1.).contains(&x[2]), "{x:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_percent_width_does_not_scale_down_the_contents_or_stretch_an_ordinary_row() {
+    let limits = MathOptions { em: 16., line_height: None, measure: Some(200.) };
+    let wide = Formula::parse(&format!(r"\begin{{multline}}{}\\b\end{{multline}}", "a".repeat(80)), true).unwrap();
+    let boxx = wide.layout(limits).unwrap();
+    assert!(boxx.width > 500.);
+    assert_eq!(boxx.scale, 1.);
+    for tex in [
+        r"\begin{flalign}a&=b\end{flalign}",
+        r"\begin{alignat}{2}x&=y&z&=t\end{alignat}",
+        r"\begin{matrix}a\\b\end{matrix}",
+    ] {
+        let f = Formula::parse(tex, true).unwrap();
+        assert_eq!(f.layout(limits).unwrap(), f.layout(MathOptions::new(16.)).unwrap(), "{tex}");
+    }
+}
