@@ -672,7 +672,7 @@ impl Flow {
         offset: usize,
         config: FlowRunConfig,
         after: Option<&Item>,
-    ) {
+    ) -> f64 {
         let grid = config.baseline_grid;
         self.ints.clear();
         self.dimensions.clear();
@@ -699,6 +699,7 @@ impl Flow {
             (penalty("widowPenalty", 1000.), penalty("orphanPenalty", 1000.), penalty("slackWeight", 10.));
         let below_inline = (gap_below(plan), plan.styles.page.banded());
         let mut note_head = None;
+        let mut foot_rule = 0.;
         let mut gap = None;
         // Rows that keep together go on with the title above them.
         let mut titled = false;
@@ -740,7 +741,15 @@ impl Flow {
             let kept =
                 remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
             let head_space = if matches!(item.role, Role::Note(_)) {
-                *note_head.get_or_insert_with(|| notes::head(plan.styles))
+                *note_head.get_or_insert_with(|| {
+                    let head = notes::head(plan.styles);
+                    if plan.styles.settings["footnotes"]["chapterEndAlign"] == "text" {
+                        head
+                    } else {
+                        foot_rule = head;
+                        0.
+                    }
+                })
             } else {
                 0.
             };
@@ -891,6 +900,7 @@ impl Flow {
             ]);
             debug_assert!(grid.is_finite());
         }
+        foot_rule
     }
 
     /// Whether a page-wide box fits under the band it closes, with the
@@ -966,7 +976,7 @@ impl Flow {
         let mut live = std::mem::take(&mut self.live);
         let deferred = !wide && std::mem::take(&mut self.deferred_cap);
         let visit = if deferred { balance::Visit::Late } else { balance::Visit::First };
-        self.pack(plan, items, offset, config, next);
+        let foot_rule = self.pack(plan, items, offset, config, next);
         // A box or a group of columns is a run of its own.
         let last = items.len() - 1;
         let boxed = next.filter(|n| matches!(n.content, Content::Inset(_)));
@@ -1201,6 +1211,7 @@ impl Flow {
                     wide,
                     first: if opening.is_some() { f64::INFINITY } else { config.col_height - self.top },
                     whole: config.col_height,
+                    foot_rule,
                     level: cut || opening.is_some(),
                     opener: self.opener_above,
                     blocks: &self.ints,

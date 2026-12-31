@@ -26,6 +26,8 @@ pub(super) struct Events<'e, 's, 't> {
     pub first: f64,
     /// Depth of a whole column.
     pub whole: f64,
+    /// Space above a group of endnotes aligned with the foot of the page.
+    pub foot_rule: f64,
     /// The columns of the first page end at a cut, as short as they should be.
     pub level: bool,
     /// The first column there holds the title across the page.
@@ -385,7 +387,21 @@ impl ColumnEvents for Events<'_, '_, '_> {
     }
 
     fn room(&mut self, turn: ColumnTurn, cursor: &mut FlowCursor) -> f64 {
-        let depth = self.offered(turn, cursor);
+        let mut depth = self.offered(turn, cursor);
+        // Notes that go down to the foot already leave room above them.
+        // Count their rule against the full column, not against the cut
+        // used to level the text. Do not spend that room a second time.
+        if self.foot_rule > 0.
+            && matches!(self.items[turn.block].role, Role::Note(_))
+            && turn
+                .block
+                .checked_sub(cursor.blocks_in_col as usize)
+                .is_some_and(|first| matches!(self.items[first].role, Role::Note(_)))
+        {
+            let full = if turn.page == self.section { self.first.min(self.whole) } else { self.whole };
+            let (_, free) = self.live.space(turn.page).area(turn.page, turn.column, full);
+            depth = depth.min((free - self.foot_rule).max(0.));
+        }
         self.lent.at.set((depth, cursor.used_height + cursor.owed(false)));
         let above = turn.first_line == 0 && cursor.blocks_in_col > 0;
         let skip = if above { self.items[turn.block].skip } else { 0. };

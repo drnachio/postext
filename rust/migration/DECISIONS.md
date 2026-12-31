@@ -15646,6 +15646,17 @@ rule. When a new run begins halfway through the note, carry over just
 that reservation. The example now draws the line at 250.79 or 250.80
 px in a column that starts at 236.22 px. No balancing option changes.
 
+When aligned to the foot, the notes already have the unused part
+of the column above them. Check the rule against the **full** free
+depth before the column cut. Charging it as a top margin as well
+would move the cut up one line in 23 of the 3,306 reduced chapters.
+The rule stays inside the column and those chapters, all small books
+and the stored tree fields keep their former positions. The additional
+sweep exercised 1,344 layouts (one or two columns, one to sixteen
+notes, four page depths, both alignments and all three writing modes).
+None of the 1,737 groups lost words, crossed a column edge or shortened
+the 27 pt gap below its rule.
+
 [The endnote tests](../crates/engine/tests/notes.rs) cover the two
 units in one and two columns, plus 1,081 words including the number
 over multiple pages in horizontal text, vertical-rl and vertical-lr,
