@@ -14994,3 +14994,23 @@ advances do not. Share the existing measurement of the separate mark
 with this path, including emergency cuts outside a slash-delimited word.
 The change concerns the break decision. It does not disable kerning
 when drawing the line.
+
+## 546. Revisit the space reserved for a continuation folio
+
+Status: accepted (2026-12-31), #2474. Extends ADR 479.
+
+The last revision predicts the physical position of each composed sheet.
+The final label pass can replace the lines of a continuation mark. It
+cannot enlarge or reduce a frame which has already reserved their depth.
+For instance “From page 10” needs another line in a 160 px frame after
+eight pages are inserted. Undoing that edit used to leave a 120 px frame
+in the editor where a fresh composition gave it 80 px.
+
+Use the existing bounded pagination loop when an endpoint has moved and
+a continuation reservation names a page. Either endpoint may carry the
+only printed mark, including a generated continuation on the next sheet.
+The positions recorded at the end of the pass then inform the next fit.
+Check the existing pages in order without building a second index.
+Ordinary edits that leave the positions alone and books with only literal
+marks have no additional pass for this reason. Keep the final label pass
+for restarts and non-decimal numerals.

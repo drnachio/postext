@@ -760,14 +760,28 @@ fn compose_pages(
         // Recto/verso patches and mirrored margins depend on the
         // physical sheet after preceding text and earlier continuations.
         let mut shifted = false;
+        let mut moved = false;
+        let mut moved_link = false;
+        let mut numbered_marks = false;
         for page in &pages {
-            if let Some(sheet) = page.composed.as_ref().filter(|s| s.continuation == 0 && s.half != Some(1)) {
+            let Some(sheet) = &page.composed else { continue };
+            if sheet.continuation == 0 && sheet.half != Some(1) {
                 let predicted = positions.insert(sheet.first, page.index).unwrap_or(sheet.index);
+                moved = predicted != page.index;
                 shifted |= sheet.half.is_none()
                     && predicted % 2 != page.index % 2
                     && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
             }
+            // Either end can print the other end's folio. Its new width
+            // can change the number of lines reserved before the cut.
+            if moved && !moved_link {
+                moved_link = sheet.frames.iter().any(|f| f.continues_to.is_some() || f.continued_from.is_some());
+            }
+            if !numbered_marks {
+                numbered_marks = sheet.reservations.iter().any(|m| m.template.is_some());
+            }
         }
+        shifted |= moved_link && numbered_marks;
         for page in &pages {
             let Some(f) = page.fragments.first().filter(|f| f.comic().is_some_and(|c| c.strip().is_none())) else {
                 continue;

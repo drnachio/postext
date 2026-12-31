@@ -212,7 +212,6 @@ frames, where the two engines differ by design (454).
 Work to do:
 
 - The height of a vertical frame with automatic height is not looked for again when its text gets smaller.
-- After an edit, a mark as long as its line can stand some pixels from its place in a new composition (479).
 
 A named jump together with a change of template, a spread and modules that flow is compared in
 [`composed/combined.mjs`](composed/combined.mjs): 228 cases. 83 have the tree of 1.x and 134 have the same pages with other
@@ -304,3 +303,19 @@ matched the lines and pages. Of the 3,920 inputs in the frame break set,
 Every previous exact or visual match still matched. The remaining 135
 changed cases differed before and after the correction. No comparison
 replaced a reference. The 630 public single-chapter trees were unchanged.
+
+## A continuation moves past page nine
+
+The regression in [ADR 546](DECISIONS.md#546-revisit-the-space-reserved-for-a-continuation-folio)
+adds eight page breaks before a two-paragraph frame and removes them again.
+The incoming mark “From page 2” takes 40 px and “From page 10” takes 80 px.
+The text after it needs another 40 px. The test checks both reservations,
+the frame height, the rebuilt tree and the one updated by the editor. It
+also runs without an outgoing mark. A literal mark has no extra folio pass.
+
+A sweep of 384 combinations of frame direction, width, target (next page,
+template or a named page) and marks (incoming, outgoing, both or literal)
+found 75 edit histories that differed from a clean composition before this
+change. All 384 matched afterwards. The correction made no change to the
+22,397 separate initial-layout inputs described above. No stored outcome
+from 1.x was replaced.

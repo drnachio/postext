@@ -443,3 +443,56 @@ fn several_columns_share_a_frame_break_only_when_the_story_can_continue() {
         assert!(frame(&tree, 1, "a")["continuesTo"].is_null());
     }
 }
+
+#[test]
+fn moving_a_mark_between_one_and_two_digits_reserves_the_same_room_as_a_fresh_book() {
+    let engine = engine();
+    let prefix = "Filler.\n\n:::pagebreak\n\n".repeat(8);
+    for (width, height, outgoing) in [(160., json!("auto"), true), (160., json!("auto"), false), (90., px(400.), true)]
+    {
+        let mark = if outgoing { json!("On page {page}") } else { json!(false) };
+        let frames = json!([{"name":"a","placement":at(20.),"width":px(width),"height":height,
+            "overflow":{"continueIn":"next-page","mark":mark,"fromMark":"From page {page}"}}]);
+        let doc = document("A.\n\n:::columnbreak\n\nB.", frames, receiver(300., Value::Null));
+        let mut session = engine.session(doc).unwrap();
+        let mut view = session.compose().unwrap();
+        let mut held = HeldTree::new(&view);
+        for (remove, add) in [(0, "Start.\n\n"), (0, prefix.as_str()), (prefix.len(), "")] {
+            let edit = session.edit(Edit::new(&view, 0, 0..remove, add)).unwrap();
+            held.edited(&edit);
+            view = edit.snapshot;
+            let fresh = engine.compose(view.document()).unwrap();
+            let index = if add == prefix { 10 } else { 2 };
+            let whole = fresh.document_tree();
+            let current = view.document_tree();
+            let depth = |tree: &Value| number(&frame(tree, index, "a")["rect"]["height"]);
+            assert_eq!(depth(&current), depth(&whole), "page {}, width {width}", index + 1);
+            assert!(view.statistics().converged);
+            if width == 160. {
+                let expanded = add == prefix;
+                assert_eq!(depth(&current), if expanded { 120. } else { 80. });
+                let sheet = view.page(index).unwrap().composed.as_ref().unwrap();
+                let reservation = &sheet.continuation_marks(0)[0];
+                assert!(reservation.incoming);
+                assert_eq!(reservation.bounds.height, if expanded { 80. } else { 40. });
+                assert_eq!(reservation.lines.len(), if expanded { 2 } else { 1 });
+            }
+            assert_eq!(current, whole);
+            assert_eq!(held.update(&view), whole);
+        }
+    }
+}
+
+#[test]
+fn literal_continuation_marks_do_not_need_a_folio_pass() {
+    let frames = json!([{"name":"a","placement":at(20.),"width":px(160.),"height":"auto",
+        "overflow":{"continueIn":"next-page","mark":"More","fromMark":"Earlier"}}]);
+    let doc = document("A.\n\n:::columnbreak\n\nB.", frames, receiver(300., Value::Null));
+    let engine = engine();
+    let mut session = engine.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    let prefix = "Filler.\n\n:::pagebreak\n\n".repeat(8);
+    let next = session.edit(Edit::new(&first, 0, 0..0, prefix.as_str())).unwrap().snapshot;
+    assert_eq!(next.statistics().passes, 1);
+    assert_eq!(next.document_tree(), engine.compose(next.document()).unwrap().document_tree());
+}
