@@ -13,9 +13,7 @@
 //     --replay          use one recorded reference, rejecting missing or modified data
 //     --keep            keep the documents of the native engine
 //     --check           alter recorded documents, to see that the comparison finds it
-import {createHash} from 'node:crypto';
-import {createReadStream} from 'node:fs';
-import {createGunzip} from 'node:zlib';
+import {verifyRecording} from './replay.mjs';
 import {spawn} from 'node:child_process';
 import {existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,matchesGlob,resolve} from 'node:path';
@@ -43,25 +41,7 @@ const {editions}=await import('./books.mjs');
 const names=select(editions(),positionals);
 if(!names.length)throw new Error(`no such edition: ${positionals.join(' ')}`);
 const infoOf=n=>join(work,'cases',n,'info.json');
-// A package comparison must be able to replay a fixed corpus even while
-// work on the next engine changes the source stamp. Never rewrite a
-// reference or silently keep only the editions still on disk in this mode.
-if(ask.replay){
-  const versions=new Set();
-  await each(names,async n=>{
-    const info=json(infoOf(n)),dir=join(work,'cases',n);
-    versions.add(info.stamp);
-    const input=createHash('sha256').update(readFileSync(join(dir,'cases.json.gz'))).digest('hex').slice(0,24);
-    if(info.edition!==n||!info.stamp||input!==info.inputs)throw new Error(`${n}: missing or changed recorded inputs`);
-    const sum=createHash('sha256');
-    const source=createReadStream(join(dir,'ref.jsonl.gz')),unzip=createGunzip();
-    source.on('error',e=>unzip.destroy(e));
-    for await(const bytes of source.pipe(unzip))sum.update(bytes);
-    if(sum.digest('hex').slice(0,16)!==info.sha)throw new Error(`${n}: changed 1.x reference`);
-  });
-  if(versions.size!==1)throw new Error('the selected recordings came from different source revisions');
-  console.log(`Replaying ${names.length} editions of ${[...versions][0]}`);
-}
+if(ask.replay)await verifyRecording(work,names,each);
 const stale=ask.replay?[]:names.filter(n=>ask.record||!existsSync(infoOf(n))||json(infoOf(n)).stamp!==stamp);
 let failed=0;
 await each(stale,async n=>{

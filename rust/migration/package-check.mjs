@@ -1,6 +1,6 @@
 // Pack the built libraries, then consume the actual files outside the
 // monorepo. The installed engine must work with no network or other code.
-//   node rust/migration/package-check.mjs [--all] [--edits] [--braille-report] [--scholarly-report] [--books ...sandbox comparison options]
+//   node rust/migration/package-check.mjs [--all] [--edits [--replay]] [--braille-report] [--scholarly-report] [--books ...sandbox comparison options]
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -128,7 +128,7 @@ try {
     const peer = realpathSync(join(root, 'packages/postext/node_modules/verovio'));
     assert.equal(read(join(peer, 'package.json')).name, 'verovio');
     cpSync(peer, join(work, 'node_modules/verovio'), { recursive: true, errorOnExist: true, force: false });
-    if (edits) replay('edits.mjs');
+    if (edits) replay('edits.mjs', process.argv.includes('--replay') ? ['--replay'] : []);
     if (books >= 0) replay('run.mjs', process.argv.slice(books + 1));
   }
 } finally {

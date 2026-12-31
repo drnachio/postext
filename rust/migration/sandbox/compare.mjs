@@ -1,6 +1,7 @@
 // The recorded builds of a book, laid out by the native engine through the
 // layout worker of the Sandbox.
 //   node compare.mjs EDITION OUT.jsonl.gz TARGET ROUNDS MODE     (run.mjs calls it)
+import {recordedFace} from './replay.mjs';
 import {createWriteStream,readFileSync,writeFileSync} from 'node:fs';
 import {createGzip,gunzipSync} from 'node:zlib';
 import {join} from 'node:path';
@@ -39,7 +40,7 @@ let given=0;
 for(const [i,b] of c.builds.entries()){
   // The faces that the page had sent before this build.
   const faces=c.faces.filter(f=>f.before<=i).slice(given);given+=faces.length;
-  if(faces.length)await handle.registerFonts(faces.map(({file,before,...f})=>({...f,buffer:buffer(join(work,'cases/fonts',file))})));
+  if(faces.length)await handle.registerFonts(faces.map(({file,before,...f})=>({...f,buffer:recordedFace(work,file)})));
   const selected=!wanted||b.rounds.some(r=>wanted.some(w=>r===w||r.startsWith(w+'-')));
   if(!selected&&!b.content.laterPageIds)continue;
   const resources=c.resources[b.resources];let stats,doc,error,content;

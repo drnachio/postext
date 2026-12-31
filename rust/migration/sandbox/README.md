@@ -37,6 +37,14 @@ agree with a fresh native build of that state. Cancellation and a foreground
 edit after another chapter are covered where applicable. Requesting the
 1.x engine must leave the worker on Rust. Skipping an edition fails the run.
 
+To repeat an edit comparison after changing the implementation, keep that
+corpus and run `node rust/migration/package-check.mjs --all --edits --replay`.
+As for a full replay, all selected recordings must come from the same
+source revision. The check reads the hashes of the recorded inputs and
+the reference results before running edits. Both paths check each recorded
+font against its file name before handing the bytes to the worker. A
+normal run without `--replay` still rejects a different source revision.
+
 The initial consumer has no optional peers. The edit test then copies the
 installed Verovio peer beside the tarballs. Its notation fixture must have
 an engraved system on opening and after undo. Matching empty placeholders

@@ -3,7 +3,7 @@
 // gives. Also what the worker does when builds pile up and when the engine
 // stops. Record first (run.mjs). See README.md.
 //   node edits.mjs [EDITION…] [--wasm FILE] [--require-native]
-//   node edits.mjs [EDITION…] --installed /path/to/node_modules/postext
+//   node edits.mjs [EDITION…] --installed /path/to/node_modules/postext [--replay]
 import {spawn} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -11,8 +11,9 @@ import {join,matchesGlob,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {here,stampOf,work,writeModules} from './modules.mjs';
+import {recordedFace,verifyRecording} from './replay.mjs';
 import {select} from './coverage.mjs';
-const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{installed:{type:'string'},wasm:{type:'string'},one:{type:'string'},'require-native':{type:'boolean'}}});
+const {values:ask,positionals}=parseArgs({allowPositionals:true,options:{replay:{type:'boolean'},installed:{type:'string'},wasm:{type:'string'},one:{type:'string'},'require-native':{type:'boolean'}}});
 if(ask.installed&&ask.wasm)throw new Error('the installed package already includes its engine');
 const wasm=resolve(ask.wasm??process.env.POSTEXT_SESSION_WASM??join(work,'session.wasm'));
 const recorded=n=>join(work,'cases',n,'cases.json.gz');
@@ -22,7 +23,8 @@ if(!ask.one){
   const {editions}=await import('./books.mjs');
   const names=select(editions(),positionals),stamp=stampOf();
   if(!names.length)throw new Error('no editions');
-  for(const name of names){
+  if(ask.replay)await verifyRecording(work,names);
+  else for(const name of names){
     if(!existsSync(recorded(name))||JSON.parse(readFileSync(join(work,'cases',name,'info.json'))).stamp!==stamp)
       throw new Error(`${name}: missing or stale recording, run run.mjs --only-record`);
   }
@@ -45,7 +47,7 @@ const {linesOf}=await import('./document.mjs');
 const {configFontUses,collectFontPayloadsForFamilies}=await load('postext-sandbox','controls/fonts/fontLoader');
 const c=JSON.parse(gunzipSync(readFileSync(recorded(ask.one)))),name=ask.one;
 const buffer=file=>{const b=readFileSync(file);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);};
-await handle.registerFonts(c.faces.map(({file,before,...f})=>({...f,buffer:buffer(join(work,'cases/fonts',file))})));
+await handle.registerFonts(c.faces.map(({file,before,...f})=>({...f,buffer:recordedFace(work,file)})));
 // The recording has the faces used in the original language. Like
 // LayoutService, also send custom families that a later edit needs (for
 // instance the French lettering of a Japanese comic). Only use this book's
