@@ -381,3 +381,30 @@ fn the_first_placement_owns_the_number_on_both_sides_of_a_reference() -> Result<
     assert!(unplaced.reference_page("#fig:map").is_none());
     Ok(())
 }
+
+#[test]
+fn an_inline_destination_belongs_to_the_text_even_if_it_calls_a_later_figure() -> Result<()> {
+    let source = "An introduction to our trip round the islands and the cliffs of the northern sea.\n\n:index{term=Maps}The :anchor{#topic}coast is shown in :ref{id=map}.\n\nMore text.\n\n:::index\n:::";
+    let pt = |n: u32| json!({"unit":"pt","value":n});
+    let config = json!({"layout":{"layoutType":"single"},
+        "page":{"dpi":72,"width":pt(230),"height":pt(196),
+            "margins":{"top":pt(16),"left":pt(16),"bottom":pt(16),"right":pt(16)}},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":pt(11),"lineHeight":pt(15),"snapToGrid":false},
+        "header":{"elements":[]},"footer":{"elements":[]}});
+    let manifest = json!({"id":"book","name":"Islands","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "config":config, "chapters":[{"file":"islands.md","title":""}],
+        "resources":[{"id":"map","kind":"svg","typeId":"figure","altText":"Sea","caption":"The coast",
+            "placement":{"position":"top","span":"page"},"svg":{"fileId":"coast.svg","width":120,"height":72}}]});
+    let chapter = Chapter::new("islands.md", "", source);
+    let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default())?;
+    let view = engine().compose(&doc)?;
+    let figure = view.reference_location("map").unwrap();
+    let mark = view.reference_location("index-mark-1-2").unwrap();
+    assert_eq!(view.fragment(figure).unwrap().block, view.fragment(mark).unwrap().block);
+    assert_eq!(view.fragment(figure).unwrap().role, postext_engine::vdt::Role::Figure);
+    assert_eq!(view.fragment(mark).unwrap().role, postext_engine::vdt::Role::Paragraph);
+    assert_eq!(view.reference_location("#topic"), Some(mark));
+    assert!(mark.page < figure.page, "{mark:?} and {figure:?}");
+    assert_eq!(view.document_tree()["indexMarks"][0]["pageIndex"], mark.page);
+    Ok(())
+}

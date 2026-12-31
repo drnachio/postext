@@ -116,12 +116,22 @@ impl Snapshot {
         if locations.len() < 2 {
             return None;
         }
-        let starts = |l: &&super::Location| {
-            let Some(f) = self.fragment(**l) else { return false };
-            let first = f.lines.first().and_then(|line| self.exchange_line_source(f, line));
-            first.is_some_and(|s| s.start.utf16 as i64 <= at)
-        };
-        locations.iter().rev().find(starts).copied()
+        // The text and a floating picture or table that it calls can
+        // share the block. The caption and cells use the block's start
+        // in the exchange, even when printed on a much later page.
+        let mut first = None;
+        for &location in locations.iter().rev() {
+            let Some(f) = self.fragment(location) else { continue };
+            if f.hidden || f.object.is_some() {
+                continue;
+            }
+            let Some(line) = f.lines.iter().find(|line| line.role.is_text()) else { continue };
+            first = Some(location);
+            if self.exchange_line_source(f, line).is_some_and(|s| s.start.utf16 as i64 <= at) {
+                break;
+            }
+        }
+        first
     }
     /// Borrow the destination page. Its zero-based index and printed label
     /// remain available even when a reference prints only the resource number.

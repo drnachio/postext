@@ -14468,3 +14468,18 @@ over multiple files does not gain an extra family. Keep the body's list for word
 chosen fallback when a glyph actually came from another font. Do not
 change shaping, color, line breaking or font selection. Check a book with
 both kinds of text, the guide translations and the recorded book suite.
+
+## 521. Keep a paragraph's index marks off its floating illustrations
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+A paragraph, a figure that it calls and the rows of a table it calls
+may all use the same source block. Their positions in reading order
+need not be adjacent. The number printed in an index already uses the
+actual line. Resolving the link took the last fragment that started
+before the mark. That could select the caption or cell of a later float.
+
+When finding a mark within text, consider the fragments of that text,
+just as the printed folio lookup does. A reference to the resource
+continues to use its own figure or table. Check a paragraph with both
+destinations and all index links in the paginated HTML guide editions.
