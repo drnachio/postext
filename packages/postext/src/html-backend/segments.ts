@@ -147,8 +147,9 @@ export function renderSegments(
   // text copies as written.
   const at = set.order ? orderedOffsets(segs, set.order, leadingGap, useJustify ? justifiedSpaceWidth : undefined) : undefined;
   const cjk = block.tocEntry !== undefined || hasCJK(line.text) || (line.tabbed === true && segs.some((sg) => sg.leader === 'text'));
-  const addedHyphenAt = addedHyphenIndex(segs, line);
-  const paintText = (seg: VDTLineSegment, at: number, inLink = false, isAddedHyphen = false): string => {
+  const added = segs[addedHyphenIndex(segs, line)];
+  const repeated = line.repeatedHyphen ? segs.find((s) => s.kind !== 'space') : undefined;
+  const paintText = (seg: VDTLineSegment, at: number, inLink = false): string => {
     const segTracking = tracking + (seg.tracking ?? 0);
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
@@ -157,12 +158,14 @@ export function renderSegments(
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
     let box = segmentBox(seg, rootDir, rootLang, segTracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
     if (opening) box = opening.inside(seg.text, at, seg.baselineShift ?? 0, box, seg.href);
-    // Break-added discretionary hyphen (#2285): painted, hidden from selection/copy
-    // so search and clipboard read the broken word whole.
-    if (isAddedHyphen && !box.html && seg.text.length > 1) {
-      const stem = seg.text.slice(0, -1);
-      const hy = seg.text.slice(-1);
-      box = { ...box, html: `${wordsHtml(stem, box.tracked)}<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">${esc(hy)}</span>` };
+    // A continuation mark belongs to the layout, at either end of a
+    // line (#2285, #2745). Keep the written hyphen on the previous line.
+    const head = seg === repeated && seg.text.startsWith('-');
+    const tail = seg === added && (!head || seg.text.length > 1);
+    if ((head || tail) && box.html === undefined) {
+      const mark = (hyphen: string) => `<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">${esc(hyphen)}</span>`;
+      const stem = seg.text.slice(head ? 1 : 0, tail ? -1 : undefined);
+      box = { ...box, html: (head ? mark('-') : '') + wordsHtml(stem, box.tracked) + (tail ? mark(seg.text.slice(-1)) : '') };
     }
     return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), box, tracking));
   };
@@ -228,7 +231,7 @@ export function renderSegments(
       i = group.end - 1;
       continue;
     }
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
     x += seg.width;
   }
   parts.push(links.end());

@@ -15805,3 +15805,25 @@ depend on the diagnostic.
 Tests cover an exact bold style and a narrower width, hidden bullets
 and inline and display formulas in both threaded and separate frames,
 and a continued book that starts on the verso of the 58–59 spread.
+
+## 576. Distinguish written separators from continuation marks in titles and HTML (#2745)
+
+A compound wider than a design row first takes a break at a written
+hyphen or an enabled slash between letters. Keep the separator on the
+first line. Only then try automatic hyphenation or a cut between
+graphemes. If the letters alone fill the row, leave a grapheme with the
+separator when possible. Keep the existing rules for tied spaces, joined
+scripts and words that fit intact. This applies to plain and marked text,
+including designs with automatic hyphenation disabled.
+
+Two former 1.x expectations in `title_text.rs` deliberately change.
+`well-known-hyphenated-word` can use both written hyphens without
+reporting an emergency split. In the address ending in
+`example.org/very/long/path`, the path separators take priority over a
+dictionary break after `am`. The two slashes in the scheme stay together.
+
+In the HTML adapter a Portuguese continuation hyphen is painted with
+the word but excluded from selection and assistive text. Only the line
+flag identifies that mark. A literal hyphen at the start of a line
+remains selectable. The written hyphen at the preceding line end stays
+in the text, as in native HTML, fixed EPUB and PDF.

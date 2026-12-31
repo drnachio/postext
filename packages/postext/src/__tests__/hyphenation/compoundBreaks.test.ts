@@ -327,14 +327,16 @@ describe('a hyphen repeated at the start of the next line (EF-186, Portuguese)',
     expect(seen).toBeGreaterThan(0);
   });
 
-  it('paints the repeated hyphen in HTML', () => {
+  it('paints the repeated hyphen outside the selected HTML text', () => {
+    const hidden = '<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">-</span>';
     let painted = 0;
     for (let width = 28; width <= 60; width += 4) {
       const doc = buildDocument({ markdown: PT }, config(width, { repeatHyphen: true }, 'pt'));
       const html = renderToHtml(doc);
       for (const line of doc.blocks.flatMap((b) => b.lines).filter((l) => l.repeatedHyphen)) {
         const word = line.segments![0]!.text;
-        expect(html, `${width} mm: ${word}`).toContain(word);
+        expect(word.startsWith('-')).toBe(true);
+        expect(html, `${width} mm: ${word}`).toContain(hidden + word.slice(1));
         painted++;
       }
     }

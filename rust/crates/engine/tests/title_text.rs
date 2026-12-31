@@ -112,16 +112,16 @@ fn narrow(text: &str, hyphenate: bool) -> Vec<(String, bool)> {
 }
 
 #[test]
-fn a_word_wider_than_its_title_is_cut_as_in_the_original_engine() {
+fn a_word_wider_than_its_title_prefers_a_written_break_to_a_dictionary_hyphen() {
     let check = |text: &str, expected: &[(&str, bool)]| {
         let expected: Vec<_> = expected.iter().map(|(t, d)| (t.to_string(), *d)).collect();
         assert_eq!(narrow(text, true), expected, "{text}");
     };
-    // The hyphens, dashes and slashes of the word are no places to cut.
-    check("well-known-hyphenated-word", &[("well-known-", true), ("hyphen-", true), ("ated-word", false)]);
+    // A written separator stays on the first row and costs no emergency cut.
+    check("well-known-hyphenated-word", &[("well-known-", false), ("hyphenated-", false), ("word", false)]);
     check(
         "https://example.org/very/long/path",
-        &[("https://ex-", true), ("am-", true), ("ple.org/very/", true), ("long/path", false)],
+        &[("https://ex-", true), ("ample.org/", false), ("very/long/", false), ("path", false)],
     );
     // A no-break space is, before any syllable.
     check(
@@ -171,6 +171,50 @@ fn the_last_letter_in_a_label_has_no_tracking_after_it() {
                     assert_eq!(row.text(), title);
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn narrow_plain_and_styled_titles_prefer_the_written_joint() {
+    for inline in [false, true] {
+        for hyphenate in [false, true] {
+            let item = json!({"id":"t","kind":"text","content":"{titleText}","fontFamily":"EB Garamond",
+                "fontSize":px(18.),"fontWeight":400,"align":"left","overflow":"wrap","hyphenate":hyphenate,
+                "inlineMarks":inline,"placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"width":px(59.)}}});
+            let config = json!({"headings":{"levels":[{"level":1,"advancedDesign":{"enabled":true,"slot":{"elements":[item]}}}]}});
+            let heading = if inline {
+                "A **well-known** *state-of-the-art* red/green"
+            } else {
+                "A well-known state-of-the-art red/green"
+            };
+            let doc = view(&format!("# {heading}\n\nText."), config, &[]);
+            let lines = rows(&doc);
+            let text: Vec<_> = lines.iter().map(|l| l.text().trim()).collect();
+            assert!(
+                text.contains(&"well-") && text.contains(&"known") && text.contains(&"red/"),
+                "{inline} {hyphenate}: {text:?}"
+            );
+            assert!(text.iter().all(|t| !t.starts_with(['-', '/'])), "{text:?}");
+            assert_eq!(text.concat().replace(' ', ""), "Awell-knownstate-of-the-artred/green");
+            assert!(lines.iter().all(|l| l.line.word_divided.is_none()), "{text:?}");
+        }
+    }
+}
+
+#[test]
+fn an_emergency_cut_keeps_a_written_hyphen_off_the_left_edge() {
+    // At some widths the letters before the hyphen fit exactly but
+    // their hyphen does not. Leave a whole grapheme with the joint.
+    for width in [58, 60, 62] {
+        let own = json!({"hyphenate":false,"placement":{"anchor":{"to":"container","edge":"top-left"},
+            "size":{"width":px(f64::from(width))}}});
+        for word in ["meadow-brook", "meadow‐brook", "meadow/brook"] {
+            let v = titled(own.clone(), word);
+            let lines = rows(&v);
+            let text: Vec<_> = lines.iter().map(|l| l.text().trim()).collect();
+            assert!(text.iter().all(|t| !t.starts_with(['-', '‐', '/'])), "{width}: {text:?}");
+            assert_eq!(text.concat(), word);
         }
     }
 }

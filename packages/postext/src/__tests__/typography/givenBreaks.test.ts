@@ -22,6 +22,20 @@ class StubCtx {
 const pt = (value: number) => ({ value, unit: 'pt' as const });
 
 describe('paragraphs with given line breaks (#2285)', () => {
+  it('keeps a repeated Portuguese hyphen visible but out of the copied text (#2745)', () => {
+    const hidden = '<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">-</span>';
+    for (const word of ['-ia', '**-ia**', '[-ia](https://example.org/)']) {
+      const doc = buildDocument({ markdown: word + ' sempre.' }, { locale: 'pt' }, createMeasurementCache());
+      const line = doc.pages[0]!.columns[0]!.blocks[0]!.lines[0]!;
+      expect(line.text.startsWith('-ia')).toBe(true);
+      expect(renderToHtml(doc)).not.toContain(hidden);
+      line.repeatedHyphen = true;
+      const html = renderToHtml(doc);
+      expect(html).toContain(hidden + 'ia');
+      expect(html.replaceAll(hidden, '').replace(/<[^>]*>/g, '')).not.toContain('-ia');
+    }
+  });
+
   it('breaks at given offsets with a forced discretionary hyphen and no hardBreak flag', () => {
     const prose = 'Students should construir conclusiones from the evidence they gather in class.';
     // Break inside "conclusiones" right after "con" (offset = indexOf("conclusiones") + 3)

@@ -20,8 +20,8 @@ type Syllable = (String, usize);
 impl Label {
     /// Rows of a text, each with its place, where a row has the width that
     /// its number tells. A word wider than its row starts one of its own and
-    /// is cut at a no-break space, at a syllable or where the row ends. A
-    /// hyphen, a dash or a slash of the word itself is no place to cut. With
+    /// is cut at a no-break space, a written joint, a syllable or a grapheme.
+    /// A word that fits on its own row stays whole, even at a hyphen. With
     /// `fill`, a row takes the syllables of the next word that it has room for.
     pub(in crate::layout) fn cut(
         &self,
@@ -74,6 +74,11 @@ impl Label {
                 if joined {
                     break;
                 }
+                if let Some(stop) = joint(&text[begin..end], style.slashes, |head| fits(worker, row, begin, head))? {
+                    rows.push((units(begin), text[begin..begin + stop].to_owned(), None));
+                    begin += stop;
+                    continue;
+                }
                 if style.hyphenate
                     && let Some((words, stop)) =
                         syllable(worker, style, text, (begin, begin, end), |w, words| fits(w, row, begin, words))?
@@ -97,7 +102,11 @@ impl Label {
                         high = middle - 1
                     }
                 }
-                let Some(&stop) = stops.get(low.max(1) - 1) else { break };
+                let Some(&limit) = stops.get(low.max(1) - 1) else { break };
+                // The letters may just fit without their separator. Move the
+                // last grapheme with it so it cannot start the next row.
+                let stop =
+                    if low > 1 && text[limit..end].starts_with(['-', '‐', '/']) { stops[low - 2] } else { limit };
                 rows.push((units(begin), text[begin..stop].to_owned(), Some(WordDivision::Character)));
                 begin = stop;
             }
@@ -118,6 +127,27 @@ fn tied(word: &str, mut fits: impl FnMut(&str) -> Result<bool>) -> Result<Option
         }
     }
     Ok(None)
+}
+
+/// Prefer a separator the author already wrote to a dictionary hyphen
+/// or a split between letters. Keep it with the head, also when the
+/// design disables automatic hyphenation. A ratio, a URL scheme and a
+/// non-breaking hyphen offer no joint here.
+fn joint(word: &str, slashes: bool, mut fits: impl FnMut(&str) -> Result<bool>) -> Result<Option<usize>> {
+    let mut best = None;
+    for (i, mark) in word.match_indices(['-', '\u{2010}', '/']) {
+        let end = i + mark.len();
+        let Some(left) = word[..i].graphemes(true).next_back().and_then(|g| g.chars().next()) else { continue };
+        let Some(right) = word[end..].chars().next() else { break };
+        if !left.is_alphabetic() || !right.is_alphabetic() || (mark == "/" && !slashes) {
+            continue;
+        }
+        if !fits(&word[..end])? {
+            break;
+        }
+        best = Some(end);
+    }
+    Ok(best)
 }
 
 /// The last syllable of the word `start..end` that a row from `begin` on has
