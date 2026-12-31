@@ -1,8 +1,9 @@
 //! Static CS6 package defaults shared with Postext 1.x. User content
 //! never enters these fragments.
-pub(super) const RESOURCES: &str = concat!(
-    r#"<idPkg:Graphic src="Resources/Graphic.xml"/>"#,
-    r#"<idPkg:Fonts src="Resources/Fonts.xml"/>"#,
+pub(super) const RESOURCES: &str =
+    concat!(r#"<idPkg:Graphic src="Resources/Graphic.xml"/>"#, r#"<idPkg:Fonts src="Resources/Fonts.xml"/>"#,);
+
+pub(super) const STYLE_RESOURCES: &str = concat!(
     r#"<idPkg:Styles src="Resources/Styles.xml"/>"#,
     r#"<idPkg:Preferences src="Resources/Preferences.xml"/>"#,
 );

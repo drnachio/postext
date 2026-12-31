@@ -44,6 +44,7 @@ impl Page {
 pub(super) struct Book {
     pub facing: bool,
     pub right_bound: bool,
+    pub kinsoku: std::collections::BTreeSet<&'static str>,
     pub pages: Vec<Page>,
     pub stories: Vec<Part>,
     pub masters: Vec<Part>,
@@ -144,6 +145,13 @@ impl Book {
         }
         write!(out,r#"" Name="{}" ZeroPoint="0 0" ActiveLayer="ulayer" CMYKProfile="$ID/" RGBProfile="$ID/" SolidColorIntent="UseColorSettings" AfterBlendingIntent="UseColorSettings" DefaultImageIntent="UseColorSettings" RGBPolicy="PreserveEmbeddedProfiles" CMYKPolicy="CombinationOfPreserveAndSafeCmyk" AccurateLABSpots="false">"#,Attr(title)).expect("String writer");
         out.push_str(defaults::RESOURCES);
+        // Declare the built-in sets before styles. A paragraph reference
+        // on its own is discarded when a non-Japanese installation opens it.
+        for name in &self.kinsoku {
+            write!(out, r#"<KinsokuTable Self="KinsokuTable/$ID/k{name}Name" Name="$ID/k{name}Name"/>"#)
+                .expect("String writer");
+        }
+        out.push_str(defaults::STYLE_RESOURCES);
         out.push_str(&self.variables);
         out.push_str(r#"<Layer Self="ulayer" Name="Postext" Visible="true" Locked="false" IgnoreWrap="false" ShowGuides="true" LockGuides="false" UI="true" Expendable="true" Printable="true"><Properties><LayerColor type="enumeration">LightBlue</LayerColor></Properties></Layer>"#);
         out.push_str(&self.layers);

@@ -149,6 +149,61 @@ fn vertical_and_rtl_stories_have_explicit_writing_axes() {
 }
 
 #[test]
+fn japanese_reflow_declares_the_selected_table_and_kept_lines_stay_fixed() {
+    for (level, table) in [
+        (None, Some("HardKinsoku")),
+        (Some("ja-strict"), Some("HardKinsoku")),
+        (Some("ja-loose"), Some("SoftKinsoku")),
+        (Some("none"), None),
+        (Some("gb"), None),
+    ] {
+        let mut config = json!({"bodyText":{"fontFamily":"Noto"},"layout":{"writingMode":"vertical-rl"}});
+        if let Some(level) = level {
+            config["cjk"] = json!({"lineBreak":level});
+        }
+        let v = view("中文日本語", "ja", config);
+        let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+        for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+            options.idml.line_breaks = breaks;
+            let file = write(&v, &options);
+            let opened = check(&file.bytes, 1);
+            assert!(words(&opened).contains("日本語"));
+            let data = xml(&file.bytes);
+            let chosen = if breaks == LineBreaks::Keep { Some("Nothing") } else { table };
+            assert_eq!(
+                data.matches("<KinsokuTable ").count(),
+                usize::from(chosen.is_some_and(|s| s != "Nothing")),
+                "{level:?} {breaks:?}"
+            );
+            if let Some(name) = chosen {
+                assert!(data.contains(&format!(r#"<KinsokuSet type="enumeration">{name}</KinsokuSet>"#)));
+                if name != "Nothing" {
+                    assert!(data.contains(&format!(
+                        r#"<KinsokuTable Self="KinsokuTable/$ID/k{name}Name" Name="$ID/k{name}Name"/>"#
+                    )));
+                }
+            } else {
+                assert!(!data.contains("<KinsokuSet "));
+            }
+        }
+    }
+}
+
+#[test]
+fn the_vertical_safety_margin_is_not_an_ending_inset() {
+    let v = view("中文日本語", "ja", json!({"bodyText":{"fontFamily":"Noto"},"layout":{"writingMode":"vertical-rl"}}));
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+        options.idml.line_breaks = breaks;
+        let file = write(&v, &options);
+        let data = xml(&file.bytes);
+        let inset = data.split_once("<InsetSpacing ").unwrap().1.split_once("</InsetSpacing>").unwrap().0;
+        let end = inset.split("<ListItem type=\"unit\">").nth(3).unwrap().split('<').next();
+        assert_eq!(end, Some("0"), "{inset}");
+    }
+}
+
+#[test]
 fn arabic_paragraphs_reopen_in_logical_order_with_both_line_modes() {
     let source = "سلام 12 AB العالم";
     let view = view(source, "ar", json!({"bodyText":{"fontFamily":"Amiri"},"direction":"rtl"}));

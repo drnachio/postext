@@ -129,7 +129,7 @@ impl Writer<'_> {
                 format,
                 before: if a == 0 { c.before } else { None },
                 ranges,
-                vertical,
+                kinsoku: vertical.then_some("Nothing"),
                 joins: false,
                 ending: None,
                 marks: common(rows[a..b].iter().flat_map(|r| &r.pieces)),

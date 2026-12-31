@@ -232,12 +232,24 @@ impl Writer<'_> {
             if reflow_rtl {
                 right_to_left(&mut attrs, t.vertical());
             }
+            let mut kinsoku = None;
             if t.vertical() {
                 attrs.push_str(r#" Composer="$ID/HL Composer J" LeadingModel="LeadingModelRoman""#);
-                self.warn("text.vertical.kinsoku","Vertical text left to InDesign's composer takes the document's line-breaking (kinsoku) and spacing (mojikumi) sets: choose them in InDesign");
+                let design = self.paragraph_design(t).unwrap_or(&self.design.body);
+                kinsoku = match design.cjk["lineBreak"].as_str() {
+                    Some("ja-very-strict" | "ja-strict") => Some("HardKinsoku"),
+                    Some("ja-loose") => Some("SoftKinsoku"),
+                    _ => None,
+                };
+                if let Some(name) = kinsoku {
+                    self.book.kinsoku.insert(name);
+                    self.warn("text.vertical.kinsoku","Japanese reflow uses InDesign's kinsoku rules and the document's character spacing (mojikumi). Check line endings after reflow.");
+                } else {
+                    self.warn("text.vertical.kinsoku","Vertical text left to InDesign's composer takes the document's line-breaking (kinsoku) and spacing (mojikumi) sets: choose them in InDesign");
+                }
             }
             let marks = common(rows[0].pieces.iter());
-            paras.push(Paragraph { style, attrs, format, before, ranges, joins, ending: None, vertical: false, marks });
+            paras.push(Paragraph { style, attrs, format, before, ranges, joins, ending: None, kinsoku, marks });
         }
         if next_page && let Some(last) = paras.last_mut() {
             last.ending = Some("NextPage")

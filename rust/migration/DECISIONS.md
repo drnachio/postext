@@ -15108,3 +15108,27 @@ the page and the restored body can overflow. Test both directions
 after a second export from the desktop application. Check the visible
 and hidden words separately from the active edition's variables and
 exercise shapes, which are composed before export.
+
+## 551. Leave room for vertical punctuation in the IDML frame
+
+Status: accepted (2026-12-31), #2829 and #2774.
+
+InDesign subtracts the ending inset from the vertical measure. If the
+extra room for a hanging stop also appears in that inset, a kept line
+can be too long for the frame. An unbreakable line then hides the rest
+of the story. Compute the inset from the intended measure before adding
+room to unpainted, upright frames. Allow the same room in automatic
+frames that InDesign will recompose. Leave fixed frames, alignment and
+explicit padding under author control.
+
+Keep the line breaks Postext chose in kept text. When reflowing Japanese,
+declare the built-in hard or soft kinsoku table in the design map and
+reference it on the paragraph. A paragraph property alone is ignored.
+Choose from the resolved line break setting. Do not select a Japanese
+table for other rules. Leave the host's character spacing (mojikumi)
+editable and warn that recomposing can change the line breaks.
+
+InDesign 21.6.1 and 22.0.1 set all 444 body characters of the long
+Japanese test in 13 columns with either option. The text extracted from
+each proof was identical to the input before and after the second open.
+No column began with an isolated stop or ended with an opening bracket.

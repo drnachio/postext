@@ -193,7 +193,7 @@ impl Writer<'_> {
     ) -> String {
         let mut b = spec.rect.unwrap_or(text);
         let angle = spec.rotate.unwrap_or(first.rotate);
-        let mut lines = entries.iter().flat_map(|e| &e.text.lines);
+        let lines = entries.iter().flat_map(|e| &e.text.lines);
         // The safety margin for text must not enlarge the painted surface.
         if self.keep() && spec.paint.is_none() && angle == 0. && !first.lines.is_empty() {
             if let Some(last) = lines.clone().next_back() {
@@ -205,21 +205,27 @@ impl Writer<'_> {
                     b.height = need - b.y
                 }
             }
-            if lines.clone().all(|l| l.align == "left" && !l.rtl) {
-                b.width += if vertical {
-                    lines.map(|l| l.line_height).fold(6. / self.k, f64::max)
-                } else if spec.thread {
-                    3. / self.k
-                } else {
-                    6. / self.k
-                }
+            if !vertical && lines.clone().all(|l| l.align == "left" && !l.rtl) {
+                b.width += if spec.thread { 3. / self.k } else { 6. / self.k }
             }
         } else if spec.rect.is_none() {
-            b.height += lines.next().map_or(0., |l| l.line_height * 0.5)
+            b.height += lines.clone().next().map_or(0., |l| l.line_height * 0.5)
         }
-        let (matrix, mut path) = self.space.geometry(if vertical { sheet_rect(b) } else { b }, angle);
         let left = ((text.x - b.x) * self.k).max(0.);
         let right = ((b.right() - text.right()) * self.k).max(0.);
+        // A hanging stop can extend past the vertical measure. InDesign
+        // subtracts the ending inset before fitting even a NoBreak range.
+        // Leave this extra space outside the authored measure and its insets.
+        if vertical
+            && spec.rect.is_none()
+            && spec.paint.is_none()
+            && angle == 0.
+            && !first.lines.is_empty()
+            && lines.clone().all(|l| l.align == "left" && !l.rtl)
+        {
+            b.width += lines.map(|l| l.line_height).fold(6. / self.k, f64::max);
+        }
+        let (matrix, mut path) = self.space.geometry(if vertical { sheet_rect(b) } else { b }, angle);
         let top = ((text.y - b.y) * self.k).max(0.);
         let offset = ((first.lines.first().map_or(text.y, |l| l.baseline) - text.y) * self.k).max(0.);
         let story_id = spec.story.map_or_else(|| self.ids.next(), str::to_owned);

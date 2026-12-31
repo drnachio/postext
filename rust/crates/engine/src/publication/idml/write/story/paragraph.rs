@@ -13,7 +13,7 @@ pub(super) struct Paragraph {
     pub ranges: String,
     pub joins: bool,
     pub ending: Option<&'static str>,
-    pub vertical: bool,
+    pub kinsoku: Option<&'static str>,
     /// The conditions of its text.
     pub marks: Common,
 }
@@ -38,10 +38,13 @@ impl Paragraph {
         }
         out.push('>');
         let tabs = self.format.tabs != s.format.tabs && self.format.tabs() != s.format.tabs();
-        if self.vertical || tabs {
+        if self.kinsoku.is_some() || tabs {
             out.push_str("<Properties>");
-            if self.vertical {
-                out.push_str(r#"<KinsokuSet type="enumeration">Nothing</KinsokuSet><Mojikumi type="enumeration">Nothing</Mojikumi>"#)
+            if let Some(name) = self.kinsoku {
+                write!(out, r#"<KinsokuSet type="enumeration">{name}</KinsokuSet>"#).expect("String writer");
+                if name == "Nothing" {
+                    out.push_str(r#"<Mojikumi type="enumeration">Nothing</Mojikumi>"#)
+                }
             }
             if tabs {
                 out.push_str(&self.format.tabs())
