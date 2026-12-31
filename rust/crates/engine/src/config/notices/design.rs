@@ -115,8 +115,18 @@ impl Review {
             self.view_box(element.get("viewBox"), format!("{path}.viewBox"));
             self.aspect(element, &path);
         }
-        for (path, element) in each() {
-            self.element_keys(element, &path);
+        for slot in &slots {
+            // In addition to running slots, page decorations, opening
+            // titles and part sheets can query the first physical page.
+            let first_page = slot.kind != Kind::Other
+                || slot.path.ends_with(".advancedDesign.slot")
+                || matches!(
+                    slot.path.trim_start_matches("htmlViewer.overrides."),
+                    "parts.design" | "parts.versoDesign"
+                );
+            for (path, element) in slot.each() {
+                self.element_keys(element, &path, first_page);
+            }
         }
         for (path, element) in each() {
             self.link(element.get("link"), format!("{path}.link"));
@@ -278,7 +288,7 @@ impl Review {
         self.position(end.get("at"), format!("{path}.at"), "center");
     }
 
-    fn element_keys(&mut self, element: &Value, path: &str) {
+    fn element_keys(&mut self, element: &Value, path: &str, first_page: bool) {
         const COMMON: &str = "kind id parity pages when unless pin";
         const PLACED: &str = "kind id parity pages when unless pin opacity blendMode rotate clip mask avoidOverlapWith \
             reserve placement link";
@@ -289,7 +299,7 @@ impl Review {
             }
             return;
         };
-        let known = match kind {
+        let mut known = match kind {
             "text" => format!(
                 "{PLACED} content fontFamily figureStyle fontSize fontWeight italic color align direction verticalAlign \
                  lineHeight letterSpacing overflow hyphenate textTransform box dropCap paragraphIndent inlineMarks \
@@ -306,7 +316,23 @@ impl Review {
             "cut" => format!("{COMMON} placement die d viewBox preserveAspectRatio leaves wrap process"),
             _ => return,
         };
+        if first_page {
+            known.push_str(" hideOnFirstPage");
+        }
         self.keys(element, path, &known);
+        // Connectors have endpoints, and inherited slot patches can
+        // change a single field without supplying a new element.
+        if kind != "connector" && element["id"].is_string() {
+            let at = &element["placement"];
+            if !at.is_object() {
+                self.bad(format!("{path}.placement"), string(at), "top-left of container");
+            } else if !at["anchor"].is_object() {
+                self.bad(format!("{path}.placement.anchor"), string(&at["anchor"]), "top-left of container");
+            }
+            if kind == "text" && !element["content"].is_string() {
+                self.bad(format!("{path}.content"), string(&element["content"]), "empty text");
+            }
+        }
         let placement = &element["placement"];
         let at = format!("{path}.placement");
         self.keys(placement, &at, "anchor offset size");
@@ -317,6 +343,11 @@ impl Review {
         for key in ["width", "height", "maxWidth", "minHeight"] {
             if size[key].get("to").is_some() {
                 self.keys(&size[key], &format!("{at}.size.{key}"), "to edge");
+            } else if let Some(unit) = size[key].get("unit")
+                && unit.as_str().is_none_or(|u| crate::style::length_px(1., u, 1., 1.).is_err())
+            {
+                let used = if unit.is_string() { "0px" } else { "px" };
+                self.bad(format!("{at}.size.{key}.unit"), string(unit), used);
             }
         }
         match kind {

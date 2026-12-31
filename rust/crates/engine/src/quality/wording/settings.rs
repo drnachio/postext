@@ -6,6 +6,8 @@ use serde_json::Value;
 pub(super) fn text(w: &Value) -> Option<String> {
     let (path, value, used) = (s(w, "path"), s(w, "value"), s(w, "used"));
     let rest = match w["kind"].as_str()? {
+        "unknownNumerals" => format!(r#"unknown numeral system "{value}" — using {used}"#),
+        "lineNumbersUnsupported" => "vertical text does not support line numbers — numbering is disabled".into(),
         "unknownNumberFormat" => format!(r#"unknown number format "{value}" — numbered as {used}"#),
         "fontFamilyStack" => format!(r#"font stack "{value}" — set in "{used}""#),
         "configTypeMismatch" => {
@@ -22,7 +24,10 @@ pub(super) fn text(w: &Value) -> Option<String> {
             format!("{value} is not a column count from 3 to 8 — the page is cut into {used} columns")
         }
         "unknownConfigValue" => unused(w, &path, &value, &used),
-        "pdfConformanceConflict" => conflict(&s(w, "suggestion"), &value, &used)?,
+        "pdfConformanceConflict" => conflict(&s(w, "suggestion"), &value, &used).unwrap_or_else(|| {
+            let action = if used.is_empty() { "left out".to_string() } else { format!("using {used}") };
+            format!(r#"incompatible PDF setting "{value}" — {action}"#)
+        }),
         "wrapUnsupported" => format!(
             "text wraps in horizontal text only — in this vertical document \"{value}\" is ignored and the \
              figures keep their bands whole"
@@ -85,6 +90,9 @@ pub(super) fn text(w: &Value) -> Option<String> {
 
 /// A value that nothing can use, and what applies in its place.
 fn unused(w: &Value, path: &str, value: &str, used: &str) -> String {
+    if path.ends_with(".unit") && path.contains(".placement.size.") {
+        return format!(r#"unknown unit "{value}" — {used} applies. Use px, pt, mm, cm, in, em or rem"#);
+    }
     let reason = match value {
         "badText" => "has a value of the wrong kind",
         "badNumber" => "has no number that can be used",

@@ -7,6 +7,7 @@ use serde_json::Value;
 pub(super) fn text(w: &Value) -> Option<String> {
     let f = |key| s(w, key);
     Some(match w["kind"].as_str()? {
+        "lineNumberOverlap" => format!("Line number {} overlaps a floating object", f("number")),
         "cjkLooseLine" => format!(
             "The justified line \"{}\" needs more space between its characters than the cap allows — it is set \
              short of the measure",

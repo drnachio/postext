@@ -15444,3 +15444,33 @@ and [line](../crates/engine/tests/tree_lines.rs) checks cover the break,
 grouping and width contracts. All 53 PDF controls were byte-identical
 to the preceding Rust build, including the three ellipsis positions,
 a clipped control, small capitals, pinyin, kanbun and verse.
+
+## 565. Report incomplete designs at the authored setting
+
+A named design element with no placement or anchor, an anchor written
+as a string and a text element with no content take the normal native
+defaults (#2754). Report the path and the value actually used. Exclude
+connectors with independent endpoints and remove instructions. Check
+the unit of a placed size with the same length reader that resolves
+measurements. A string such as `%` resolves to zero, which can make a
+box take the width of its container. Report that fallback and the
+permitted units. Accept `hideOnFirstPage` only in designs where the
+first page can affect visibility (#2759).
+
+A callout around a comic panel resolves its corner radii and border
+width against the body font size in pixels. The
+[panel checks](../crates/engine/tests/comic_art.rs) cover uniform and
+individual corners at 72 and 144 dpi. The
+[setting checks](../crates/engine/tests/furniture_notices.rs) exercise
+a header, a footer and a page template.
+
+Keep the structured finding as the contract. The SDK and executable
+describe it in Rust. The synchronous `formatWarning` helper can also
+receive a saved finding without a session. It formats the same fields
+without deciding what was ignored or how the book was composed.
+Compare both against the [ten messages](findings/native-wording.json)
+that used to print their own kind. The [original inputs and messages](findings/wording.json)
+are unchanged. Check production and PDF reason codes separately from
+spelling suggestions. A strict check of four invalid settings must
+name all four paths. A PDF with two missing pictures identifies each
+file, resource and page, and a converted table reports its placed page.

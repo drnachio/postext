@@ -6,6 +6,7 @@ import { isGenericFamily } from '../../fonts/faces.js';
 import { MAX_PIN_PAGE_OFFSET } from '../../defaults/layout.js';
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
 import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
+import { pdfConflictText, unusedSettingText } from './settingWarnings.js';
 import { gfmWarningText } from './gfmWarnings.js';
 import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal, decorationOverlapText } from '../../composed/reflowLog.js';
 import { diagramWarningText } from './diagramWarnings.js';
@@ -46,6 +47,24 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
   switch (w.kind) {
     case 'calloutOverflow':
       text = `A box fits no column and overflows its column by ${Math.round(w.overflowPx)}px`;
+      break;
+    case 'duplicateAnchor':
+      text = `Duplicate anchor "${w.anchorId}" — references go to the first occurrence`;
+      break;
+    case 'lineNumberOverlap':
+      text = `Line number ${w.number} overlaps a floating object`;
+      break;
+    case 'rotateIgnoredVertical':
+      text = `Resource "${w.resourceId}" stays upright in vertical text — rotation is ignored`;
+      break;
+    case 'videoWithoutPoster':
+      text = `Video "${w.resourceId}" has no poster — print shows a placeholder`;
+      break;
+    case 'videoWithoutUrl':
+      text = `Video "${w.resourceId}" needs an HTTP or HTTPS address for the printed link and QR code`;
+      break;
+    case 'videoUrlInvalid':
+      text = `Video "${w.resourceId}" has an invalid provider address "${w.url}" — the player is omitted`;
       break;
     case 'unknownResourceId':
       text = w.usage === 'embed'
@@ -454,6 +473,18 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
       break;
     case 'arabicMarksExceedLeading':
       text = `The vowel marks of "${w.text}" meet the next line: the two lines' ink takes ${w.neededEm} em, and their baselines are ${w.lineHeightEm} em apart; set the paragraph with more leading`;
+      break;
+    case 'unknownConfigValue':
+      text = `${w.path}: ${unusedSettingText(w)}`;
+      break;
+    case 'unknownNumerals':
+      text = `${w.path}: unknown numeral system "${w.value}" — using ${w.used}`;
+      break;
+    case 'lineNumbersUnsupported':
+      text = `${w.path}: vertical text does not support line numbers — numbering is disabled`;
+      break;
+    case 'pdfConformanceConflict':
+      text = `${w.path}: ${pdfConflictText(w)}`;
       break;
     case 'unknownNumberFormat':
       text = `${w.path}: unknown number format "${w.value}" — numbered as ${w.used}`;

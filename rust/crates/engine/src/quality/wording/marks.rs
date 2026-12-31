@@ -8,6 +8,19 @@ pub(super) fn text(w: &Value) -> Option<String> {
     let f = |key| s(w, key);
     let inside = if has(w, "inResource") { format!(r#" in resource "{}""#, f("inResource")) } else { String::new() };
     Some(match w["kind"].as_str()? {
+        "duplicateAnchor" => format!(r#"Duplicate anchor "{}" — references go to the first occurrence"#, f("anchorId")),
+        "rotateIgnoredVertical" => {
+            format!(r#"Resource "{}" stays upright in vertical text — rotation is ignored"#, f("resourceId"))
+        }
+        "videoWithoutPoster" => format!(r#"Video "{}" has no poster — print shows a placeholder"#, f("resourceId")),
+        "videoWithoutUrl" => {
+            format!(r#"Video "{}" needs an HTTP or HTTPS address for the printed link and QR code"#, f("resourceId"))
+        }
+        "videoUrlInvalid" => format!(
+            r#"Video "{}" has an invalid provider address "{}" — the player is omitted"#,
+            f("resourceId"),
+            f("url")
+        ),
         "unknownResourceId" => match w["usage"].as_str() {
             Some("embed") => {
                 format!(r#"Unknown resource id "{}" in ::resource — nothing is embedded"#, f("resourceId"))

@@ -23,12 +23,26 @@ fn of<'a>(list: &'a [Finding], kind: &str) -> Vec<&'a Finding> {
 fn every_kind_reads_as_in_1_x() {
     let samples: Vec<Value> = serde_json::from_str(WORDING).unwrap();
     assert!(samples.len() > 600);
-    // 1.x has no words for these settings: see ADR 377.
-    let worded = |s: &&Value| s["finding"]["kind"] != "unknownConfigValue";
+    // The ten unworded 1.x findings have their own checked messages.
+    // Keep every original input and compare the other messages as before.
+    let supplied: Value =
+        serde_json::from_str(include_str!("../../../migration/findings/native-wording.json")).unwrap();
+    let mut expanded = 0;
     // 1.x says that a frame cuts the rest, and both engines print it.
     let told = |s: &Value| s["text"].as_str().unwrap().replace("rest is cut at the", "rest is printed past the");
-    let found = samples.iter().filter(worded).filter(|s| describe(&s["finding"]) != told(s));
+    let found = samples.iter().filter(|s| {
+        let kind = s["finding"]["kind"].as_str().unwrap();
+        let actual = describe(&s["finding"]);
+        if let Some(message) = supplied[kind].as_str() {
+            assert!(told(s).starts_with(&format!("Warning \"{kind}\"")));
+            expanded += 1;
+            actual != message
+        } else {
+            actual != told(s)
+        }
+    });
     let wrong: Vec<_> = found.map(|s| describe(&s["finding"])).collect();
+    assert_eq!(expanded, 10);
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 

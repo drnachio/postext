@@ -106,3 +106,48 @@ fn two_pages_are_not_enough_to_judge() {
     let pages = [("shell", "foot=\"x\""), ("shell", "foot=\"x\""), ("shell", "")];
     assert_eq!(notices(&pages, vec![shell()]), []);
 }
+
+#[test]
+fn incomplete_designs_report_the_path_and_the_default_used() {
+    use postext_engine::config::setting_notices;
+    let elements = json!([
+        {"id":"a", "kind":"text", "content":"A"},
+        {"id":"b", "kind":"text", "content":"B", "placement":{}},
+        {"id":"c", "kind":"text", "content":"C", "placement":{"anchor":"top-left"}},
+        {"id":"d", "kind":"text", "placement":{"anchor":{"to":"page","edge":"top-left"}}},
+        {"id":"gone", "remove":true},
+    ]);
+    for (path, config) in [
+        ("header", json!({"header":{"elements":elements}})),
+        ("footer", json!({"footer":{"elements":elements}})),
+        ("pageTemplates[0].decoration", json!({"pageTemplates":[{"id":"a","decoration":{"elements":elements}}]})),
+    ] {
+        let warnings = setting_notices(&config);
+        for (i, key) in ["placement", "placement.anchor", "placement.anchor", "content"].iter().enumerate() {
+            let at = format!("{path}.elements[{i}].{key}");
+            assert!(warnings.iter().any(|w| w.kind == "unknownConfigValue" && w.path == at), "{warnings:?}");
+        }
+        assert_eq!(warnings.len(), 4, "{warnings:?}");
+    }
+}
+
+#[test]
+fn running_elements_know_the_first_page_and_measurement_units() {
+    use postext_engine::config::setting_notices;
+    let band = |unit: &str| {
+        json!({"id":"t","kind":"box","hideOnFirstPage":true,
+        "placement":{"anchor":{"to":"page","edge":"top-left"},
+        "size":{"width":{"value":50,"unit":unit},"height":{"value":8,"unit":"mm"}}}})
+    };
+    for unit in ["px", "pt", "mm", "cm", "in", "em", "rem"] {
+        let config = json!({"header":{"elements":[band(unit)]}, "footer":{"elements":[band(unit)]}});
+        assert_eq!(setting_notices(&config), [], "{unit}");
+    }
+    let warnings = setting_notices(&json!({"header":{"elements":[band("%")]}}));
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert_eq!(warnings[0].path, "header.elements[0].placement.size.width.unit");
+    let message = postext_engine::quality::describe(&warnings[0].exchange());
+    assert!(message.contains("mm") && message.contains("px") && message.contains('%'), "{message}");
+    let other = json!({"calloutStyles":[{"id":"c","design":{"slot":{"elements":[band("mm")]}}}]});
+    assert!(setting_notices(&other).iter().any(|x| x.path.ends_with(".hideOnFirstPage")));
+}

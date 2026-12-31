@@ -1,0 +1,12 @@
+{
+  "unknownConfigValue": "a.b: \"x\" cannot be used here — y applies",
+  "unknownNumerals": "a.b: unknown numeral system \"x\" — using y",
+  "lineNumbersUnsupported": "a.b: vertical text does not support line numbers — numbering is disabled",
+  "pdfConformanceConflict": "a.b: incompatible PDF setting \"x\" — using y",
+  "duplicateAnchor": "Duplicate anchor \"mapa\" — references go to the first occurrence (offset 5)",
+  "lineNumberOverlap": "Line number 12 overlaps a floating object (page 4)",
+  "rotateIgnoredVertical": "Resource \"t\" stays upright in vertical text — rotation is ignored",
+  "videoWithoutPoster": "Video \"v\" has no poster — print shows a placeholder",
+  "videoWithoutUrl": "Video \"v\" needs an HTTP or HTTPS address for the printed link and QR code",
+  "videoUrlInvalid": "Video \"v\" has an invalid provider address \"x\" — the player is omitted"
+}
