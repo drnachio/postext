@@ -97,6 +97,30 @@ fn shuffled_matching_columns_have_distinct_caret_maps_even_for_identical_labels(
 }
 
 #[test]
+fn word_search_maps_each_authored_entry_and_anchors_generated_text_to_the_exercise() {
+    let source = "Clue 🐝\n\n:::exercise{type=wordsearch size=12}\nFind.\n\n- **Café**\n- Bee\n- Co-op\n- Bee\n:::\n";
+    let at = |i| source[..i].encode_utf16().count();
+    let fence = at(source.find(":::").unwrap());
+    let mut bees = source.match_indices("Bee").map(|(i, _)| at(i));
+    let letters = |start, len| start..start + len;
+    let expected = letters(at(source.find("Café").unwrap()), 4)
+        .chain([fence])
+        .chain(letters(bees.next().unwrap(), 3))
+        .chain([fence; 6])
+        .chain(letters(bees.next().unwrap(), 3))
+        .collect::<Vec<_>>();
+    for editing in [false, true] {
+        let doc = Document::markdown(source).into_editing(editing);
+        let tree = engine().compose(&doc).unwrap().document_tree();
+        let blocks = tree["pages"][0]["columns"][0]["blocks"].as_array().unwrap();
+        let row = blocks.iter().find(|b| b["lines"][0]["text"] == "Café\u{2003}Bee\u{2003}Coop\u{2003}Bee").unwrap();
+        assert_eq!(row["sourceStart"], fence);
+        assert_eq!(row["sourceEnd"], fence);
+        assert_eq!(row["sourceMap"], json!(expected));
+    }
+}
+
+#[test]
 fn word_banks_keep_their_own_offsets_after_shuffling_and_keep_answer_copies_detached() {
     let source = "A page 👋\n\n:::exercise{bank}\nFill in.\n\n1. Liquid [[water]].\n\n::bank[stone | wind]\n\n::bank[stone | café  ]\n:::\n";
     let blocks = editing_blocks(source);

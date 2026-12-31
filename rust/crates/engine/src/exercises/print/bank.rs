@@ -43,6 +43,53 @@ impl Sources {
 }
 
 impl Sheet<'_> {
+    /// Words under a search grid form one plain paragraph. An unchanged
+    /// entry reads from its own list item. A separator or a spelling the
+    /// grid normalised belongs to the exercise, even beside a repeated word.
+    pub(super) fn search_words(&self, out: &mut Vec<Part>, items: &[usize], ordinals: &mut usize) {
+        let start = self.ex.start.index;
+        let origin = self.chapter.range(start).unwrap().start;
+        let mut words = String::new();
+        let mut places = Vec::new();
+        let mut editing = false;
+        for &index in items {
+            let item = self.block(index);
+            editing |= item.text.editing;
+            let mut word = visible_text(item);
+            if let Some(end) = word.find([':', '：']) {
+                word.truncate(end);
+            }
+            word.retain(|c| !c.is_whitespace() && !matches!(c, '-' | '‐'));
+            if word.is_empty() {
+                continue;
+            }
+            if !words.is_empty() {
+                words.push('\u{2003}');
+                places.push(0);
+            }
+            words.push_str(&word);
+            let count = word.utf16_len();
+            let text = &item.text;
+            if text.value.trim() == word {
+                let base = self.chapter.range(index).unwrap().start.utf16 - origin.utf16;
+                let from = text.units() - text.value.trim_start().utf16_len();
+                places.extend((from..from + count).map(|i| base + text.original(i).unwrap()));
+            } else {
+                places.resize(places.len() + count, 0);
+            }
+        }
+        let mut text = Text::plain(&words, 0);
+        text.set_map(places.into_iter());
+        text.editing = editing;
+        self.paragraphs(out, "row", vec![(start, text, Some(next(ordinals)))]);
+        if let Some(end) = items.last().and_then(|&i| self.chapter.range(i))
+            && let Some(Part::Text(printed)) = out.last_mut()
+        {
+            printed.bank_length =
+                Some(crate::Offset { utf8: end.end.utf8 - origin.utf8, utf16: end.end.utf16 - origin.utf16 });
+        }
+    }
+
     pub(super) fn word_bank(&self, out: &mut Vec<Part>, ordinals: &mut usize) {
         let mut words: Vec<String> = if self.ex.kind == Kind::Sort {
             self.body

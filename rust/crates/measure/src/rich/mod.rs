@@ -2084,6 +2084,37 @@ mod tests {
     }
 
     #[test]
+    fn only_a_retained_em_space_joins_its_word_in_the_same_span() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 12.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "CAT\u{2003}DOG".encode_utf16().collect();
+        let span = |start, len| SpanIn { start, len, bold: false, italic: false, font_slot: 0 };
+        let params = base_params(&fonts, &[180.], &[0.], 2.4);
+        for (fixed, split, expected) in [(true, false, 4), (true, true, 3), (false, false, 3)] {
+            let breaks = NativeBreaks {
+                points: &[],
+                fixed: if fixed { &[3] } else { &[] },
+                stacked: &[],
+                objects: &[],
+                costs: &[],
+                edges: None,
+                isolates: &[],
+                labels: &[],
+                rigid: &[],
+                label: None,
+                separate_pieces: false,
+            };
+            let paragraph = NativeParagraph { breaks, words: &[], retain_spaces: fixed, groups: &[] };
+            let layout = NativeLayout { paragraph, boundaries: &[], inline: &[] };
+            let spans = if split { vec![span(0, 3), span(3, 4)] } else { vec![span(0, 7)] };
+            let result = m.measure_layout(&mut reg, &mut cache, &text, &spans, &params, layout).unwrap();
+            assert_eq!(result.segments[0].text_len, expected, "fixed={fixed} split={split}");
+        }
+    }
+
+    #[test]
     fn inline_words_own_edges_at_breaks_but_share_them_on_a_line() {
         let mut reg = ShaperRegistry::new();
         let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 16.)];

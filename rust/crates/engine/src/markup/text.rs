@@ -182,7 +182,7 @@ impl Builder {
 }
 
 impl Text {
-    pub(super) fn set_map(&mut self, positions: impl Iterator<Item = usize>) {
+    pub(crate) fn set_map(&mut self, positions: impl Iterator<Item = usize>) {
         let mut jumps = Vec::new();
         let mut next = 0;
         for (display, original) in positions.enumerate() {

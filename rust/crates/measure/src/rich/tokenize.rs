@@ -600,6 +600,17 @@ pub(super) fn tokenize_prepared(
             while i < s_end && is_breaking_space_u16(text[i]) == is_sp {
                 i += 1;
             }
+            // A plain line retains an em space with its preceding word.
+            // Include the pair in shaping even when the face kerns spaces.
+            if !is_sp
+                && i < s_end
+                && text[i] == 0x2003
+                && native.is_some_and(|p| p.retain_spaces && p.breaks.fixed.binary_search(&(i as u32)).is_ok())
+            {
+                while i < s_end && text[i] == 0x2003 {
+                    i += 1;
+                }
+            }
             if is_sp || cfg.bidi_uniform {
                 sc.parts.push((run_start, i, is_sp));
             } else if let Some(levels) = cfg.bidi_levels {

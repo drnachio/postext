@@ -1299,20 +1299,7 @@ impl<'a> Sheet<'a> {
             }
             self.paragraphs(out, "key", lines);
         } else if self.ex.kind == Kind::WordSearch && !start.attrs.contains_key("hidden") {
-            let mut line = Strip::detached();
-            for &index in items {
-                let text = visible_text(self.block(index));
-                let word = text.split([':', '：']).next().unwrap_or("");
-                let word: String = word.chars().filter(|c| !c.is_whitespace() && !matches!(c, '-' | '‐')).collect();
-                if word.is_empty() {
-                    continue;
-                }
-                if !line.is_empty() {
-                    line.say("\u{2003}", 0, false);
-                }
-                line.say(&word, 0, false);
-            }
-            self.paragraphs(out, "row", vec![(items[0], line.finish(), Some(next(ordinals)))]);
+            self.search_words(out, items, ordinals);
         }
         Ok(())
     }

@@ -15132,3 +15132,26 @@ InDesign 21.6.1 and 22.0.1 set all 444 body characters of the long
 Japanese test in 13 columns with either option. The text extracted from
 each proof was identical to the input before and after the second open.
 No column began with an isolated stop or ended with an opening bracket.
+
+## 552. Give each word under a search grid its own source positions
+
+Status: accepted (2026-12-31), #2834.
+
+A word search prints a single plain paragraph beneath the grid. For each
+entry whose visible spelling survives, carry the original item’s UTF-16
+positions through the inline markup, including repeated entries. Use
+the opening fence for generated separators and normalised spellings,
+as in the shared word bank. The source range covers the exercise up
+through the last entry. Anchor it to the same point in both coordinates,
+including when a supplementary character precedes the exercise.
+
+Shape a retained, fixed em space (U+2003) with the preceding word inside
+one span. Atkinson Hyperlegible Next kerns these pairs. Measuring the
+space separately widened the English and Spanish workbook lists by
+0.50 and 0.75 CSS pixels respectively. Preserve span boundaries and
+independent breakable spaces.
+
+Both public workbooks now match the reference, including the source map.
+Replaying all 630 chapters changes only those two verdicts. A separate
+test covers a bold entry, two identical words and a normalised spelling
+in reading and editing mode.
