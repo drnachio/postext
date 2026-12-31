@@ -21,14 +21,18 @@ export interface ReaderJob {
 /** Pass original screen files. Never read a print master, or let a
  *  video whose ID resembles a path read a different project member. */
 export async function readerFiles(
-  resources: readonly Resource[], config: PostextConfig, options: RenderToEpubOptions,
+  resources: readonly Resource[], config: PostextConfig,
+  options: Pick<RenderToEpubOptions, 'fonts' | 'svgFonts' | 'resourceBytes' | 'onWarning' | 'onProgress' | 'signal'> & {
+    /** Standalone HTML serves the poster without copying the movie. */
+    postersOnly?: boolean;
+  },
 ): Promise<Map<string, Uint8Array>> {
   const { fonts, svgFonts, onWarning, resourceBytes, signal, onProgress } = options;
   const ids = new Set<string>();
   const pictures = new Set<string>();
   const unchanged = new Set<string>();
   for (const { bitmap, svg, video } of resources) {
-    for (const id of [bitmap?.fileId, svg?.fileId, video?.fileId, video?.poster?.fileId]) if (id) ids.add(id);
+    for (const id of [bitmap?.fileId, svg?.fileId, options.postersOnly ? undefined : video?.fileId, video?.poster?.fileId]) if (id) ids.add(id);
     if (svg?.fileId) (svg.inlineFonts === false ? unchanged : pictures).add(svg.fileId);
   }
   const provider = chainSvgFontProviders(epubFontProvider(fonts ?? []), svgFonts?.provider);
@@ -64,7 +68,7 @@ export async function readerFiles(
 
 /** Do not transfer a second copy of the book's registered faces. Only
  *  an open replacement may need a file the editor did not register. */
-export function readerFonts(config: PostextConfig, { fonts = [] }: RenderToEpubOptions, registered: readonly string[] = []) {
+export function readerFonts(config: PostextConfig, { fonts = [] }: Pick<RenderToEpubOptions, 'fonts'>, registered: readonly string[] = []) {
   const allowed = new Set(registered.filter(name => !config.customFonts?.some(f => f.name === name && f.redistributable === false)));
   const replacements: PublicationFace[] = [];
   for (const font of fonts) {

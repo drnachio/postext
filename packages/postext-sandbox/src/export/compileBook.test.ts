@@ -178,6 +178,48 @@ describe('compileBook (#1526)', () => {
     expect(layouts.put).not.toHaveBeenCalled();
   });
 
+  it.each([false, true])('publishes the HTML reader from source with all versions set to %s', async htmlVersions => {
+    const { host: h, service } = host();
+    const conditions = {
+      axes: { audience: { values: ['student', 'teacher'] } },
+      variants: { student: { audience: 'student' }, teacher: { audience: 'teacher' } }, active: 'teacher',
+    };
+    record.current = { ...book(), editions: undefined, config: { locale: 'es', conditions } };
+    const publish = vi.fn(async () => ({
+      bytes: new Uint8Array([60, 33]), pages: 18, diagnostics: [],
+      exportDiagnostics: [{ code: 'missing-image', message: 'A picture is missing.' }],
+    }));
+    Object.assign(service, { publish });
+    const output = await compileBook({
+      projectId: 'p1', format: 'html', uiLocale: 'es', epubLayout: 'fixed', profileBaseUrl: '', htmlVersions,
+    }, h);
+    expect(publish).toHaveBeenCalledOnce();
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({
+      format: 'html',
+      metadata: { title: 'Mi libro', language: 'es' },
+      source: expect.objectContaining({ chapters: [expect.objectContaining({ markdown: '# Uno' })] }),
+      config: expect.objectContaining({ conditions: expect.objectContaining({ active: 'teacher', output: 'html' }) }),
+      ...(htmlVersions ? { versions: ['teacher', 'student'] } : {}),
+    }), expect.anything());
+    if (!htmlVersions) expect(publish.mock.calls[0]?.at(0)).not.toHaveProperty('versions');
+    expect(output).toMatchObject({
+      bytes: new Uint8Array([60, 33]), pages: 18, fileName: 'Mi-libro.html', warnings: ['A picture is missing.'],
+    });
+    expect(service.build).not.toHaveBeenCalled();
+    expect(layouts.get).not.toHaveBeenCalled();
+    expect(service.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('reports an HTML writer error without building a replacement', async () => {
+    const { host: h, service } = host();
+    Object.assign(service, { publish: async () => { throw new Error('Empty HTML version'); } });
+    await expect(compileBook({
+      projectId: 'p1', format: 'html', uiLocale: 'es', epubLayout: 'fixed', profileBaseUrl: '',
+    }, h)).rejects.toThrow('Empty HTML version');
+    expect(service.build).not.toHaveBeenCalled();
+    expect(service.dispose).toHaveBeenCalledOnce();
+  });
+
   it('lays every variant out on its own for an HTML page with every version (#1986)', async () => {
     const { layOutBookPrint } = await import('../book/printChain.js');
     const { paginateBook } = await import('../book/paginate.js');

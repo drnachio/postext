@@ -11,19 +11,13 @@
 // layouts are never touched: setting another book's fonts on the page
 // would have the provider put the open book's back at its next render
 // (`fontsAndGc.ts`) and the open book's viewers lay out again with
-// foreign faces. The stored layout records are read (the contents print
-// the page numbers they settled) and never written.
+// foreign faces.
 //
-// The chain is the Sandbox's own: the chapters the records do not reach
-// paginated as the paginator does (`paginateBook`), the book laid out as
-// the PDF and EPUB tabs lay it out (`layOutBookPrint`), and written with
-// the options those tabs write with (`pdfWriterSettings`,
-// `epubWriterOptions`); the HTML is the command line's page
-// (`renderHtmlBook`). The EPUB's cover is the front of the book's print
-// cover when it has a print version (`cover/printedCover.ts`, #1669), laid
-// out on this worker's service; else its own picture; else its first page
-// painted here with the book's faces (`compileCover.ts`, #1548). The page is asked only for what a worker
-// cannot do: an SVG rasterized, for the PDF or for that cover.
+// For PDF, EPUB and HTML the installed worker composes the source book
+// in a private Rust session. The checkout comparison can still follow
+// stored chapter layouts and supply already composed pages. The EPUB
+// cover comes from the print jacket, a separate picture or the first
+// page. The host can rasterize it while the book waits.
 
 import { metadataText, htmlVersionLabel, type PostextConfig } from 'postext';
 import { renderToEpub, type EpubLayout } from 'postext-epub';
@@ -54,7 +48,7 @@ import { printedFrontCover } from '../cover/printedCover.js';
 import type { EngineNotice } from '../book/engineNotices.js';
 import { engineNoticesOf } from './compileEngine.js';
 import { compiledEdition } from './edition.js';
-import { compileHtmlPage, htmlVersionOrder, type HtmlCompileVersion } from './compileHtml.js';
+import { compileHtmlPage, htmlVersionOrder, publishHtml, type HtmlCompileVersion } from './compileHtml.js';
 import type { JatsWarning } from 'postext/jats';
 import { compileBits, compileJats } from './jats/compileJats.js';
 import { compileBraille } from './compileBraille.js';
@@ -209,6 +203,20 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       return { pages, locale: edition.locale, bytes, fileName: `${compiledBaseName(title)}.pdf`,
         mime: 'application/pdf', warnings: pdfNotices(fontChecks), fontChecks };
     }
+    const variants = request.format === 'html' && request.htmlVersions
+      ? htmlVersionOrder(Object.keys(effective.conditions?.variants ?? {}), effective.conditions?.active) : [];
+    if (request.format === 'html' && service.publish) {
+      if (!chapters.length) throw new Error('No chapters to compile');
+      host.onProgress({ phase: 'inputs', done: 0, total: 1 });
+      const result = await publishHtml({
+        publish: service.publish, chapters, resources, start, config: effective,
+        title: edition.name, language: effective.locale ?? edition.locale, variants,
+        onVersion: (done, total) => host.onProgress({ phase: 'layout', done, total }),
+      });
+      const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+      host.onProgress({ phase: 'documents', done: 1, total: 1 });
+      return { ...result, locale: edition.locale, fileName: `${compiledBaseName(title)}.html`, mime: 'text/html;charset=utf-8' };
+    }
     const build = (content: Parameters<LayoutService['build']>[0]['content'], cfg: PostextConfig, cacheKey: string) =>
       service.build({ clientId: 'compile', priority: 'pdf', content, config: cfg, cacheKey });
     const nativeEpub = request.format === 'epub' ? service.publish : undefined;
@@ -227,10 +235,9 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     // Every version on one HTML page (#1986): each variant laid out on its
     // own (the stored records are the version on screen's), the one the
     // book is set to first.
-    const variantNames = request.format === 'html' && request.htmlVersions ? Object.keys(effective.conditions?.variants ?? {}) : [];
     const engine = engineNoticesOf(chapters);
     const versions: HtmlCompileVersion[] = [];
-    for (const name of htmlVersionOrder(variantNames, effective.conditions?.active)) {
+    for (const name of variants) {
       const as = (c: PostextConfig): PostextConfig => ({ ...c, conditions: { ...c.conditions, active: name } });
       versions.push({ name, label: htmlVersionLabel(effective.conditions, name), docs: await layOutAs(as(config), as(effective), {}) });
       engine.gather();

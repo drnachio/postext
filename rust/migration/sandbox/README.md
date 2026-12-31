@@ -334,6 +334,49 @@ chosen answer, both written answers and the score after termination
 and relaunch. Visiting the second page completed the two-page fixed
 unit. The LMS recorded no invalid calls. This tests that adapter only.
 
+## HTML publication in the layout worker
+
+Books uses the native worker for both HTML menu entries. The fixed
+reader places pages in one column. The variants entry requests the
+active variant first and passes the other declared names in order.
+Rust composes each version with its own scores, shares fonts and
+images across the HTML file and writes the selector. The worker
+returns the initial page count and deduplicated diagnostics. A failed
+writer does not trigger a second layout. The interactive HTML tab
+still renders the current Rust page tree in TypeScript, as does the
+public API for externally composed pages.
+
+Run with the installed package and the same recordings as for EPUB.
+Use a fresh output directory for each run. These checks use the
+recorded font files and original screen media. They do not execute
+the downloaded scripts.
+
+```sh
+node rust/migration/sandbox/html.mjs --installed "$PKG" --save /tmp/postext-html
+python3 -B rust/migration/html-verify.py /tmp/postext-html
+node rust/migration/sandbox/html.mjs --installed "$PKG" --save /tmp/postext-flow --flow
+python3 -B rust/migration/html-verify.py /tmp/postext-flow
+```
+
+On 31 December 2026 the 67 fixed readers had 10,376 pages, 20,375
+internal links and 742 images. The 67 fluid readers had 19,145 links
+and 1,359 images. The page count differs from print by four. Both
+conditional output examples substitute four paragraphs for nine in
+the first chapter. The fixed reader uses a global fragment identifier
+and a chapter-local `data-page` value. The check verifies both.
+The original recordings include warnings for unavailable SVG fonts
+and missing image descriptions. Two fluid readers also withheld faces.
+
+In the Spanish Sandbox the downloaded Señales reader had 56 pages in
+14 chapters. The teacher and student cookbook download opened on the
+teacher edition. Switching to the student hid Pacing and let the reader
+reveal both correct answers in the second exercise. Switching back
+restored Pacing. The Spanish switcher showed both translated labels
+and all five student navigation targets resolved. A single Spanish
+edition had two pages and no selector. Tests in an isolated npm
+installation also exported fixed and fluid switchers between edits
+and checked that the optional deferred tree was the opening edition.
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)
@@ -763,7 +806,7 @@ TypeScript. The native worker supplies composed pages where the mode needs them.
 | Canvas | *Señales* had 56 pages. Its contents chapter matched in Design and Content, after a text edit and after undo. The Spanish guide had 114 pages. Double-page navigation and print proof worked. | Whole-book opening pixels differed in *Señales*. Two of three guide canvases matched in the sample. |
 | Folio | The contents chapter matched. Turning a spread went from pages 2–3 to 4–5. The 2D surfaces matched and the WebGL canvas was visible. | No automated WebGL pixel comparison. |
 | PDF | Chapter and book previews loaded complete PDF files with the 1.x writer. | File sizes differed. See the [subsequent Rust worker checks](#pdf-publication-in-the-layout-worker). |
-| HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The HTML writer is still in TypeScript. |
+| HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The interactive preview still uses TypeScript. See the [subsequent Books downloads](#html-publication-in-the-layout-worker). |
 | EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | Both used TypeScript in this checkout comparison. The [installed worker](#epub-publication-in-the-layout-worker) now writes both in Rust. |
 | SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | This checkout comparison used the TypeScript packager. See the [subsequent worker and LMS tests](#scorm-publication-in-the-layout-worker). |
 | JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | In this earlier source check the writer ran in TypeScript. The installed package now writes both records in Rust. Checks, ZIP assembly and Crossref for edited records still run in TypeScript. |

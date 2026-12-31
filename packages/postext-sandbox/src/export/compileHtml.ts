@@ -1,12 +1,12 @@
-// The HTML page of a compiled book (#1526): one self-contained file, the
-// pictures and fonts inside as data URIs, written by the command line's
-// writer (`renderHtmlBook`). With every version of a book with conditions
-// (#1986) the page carries each variant's pages and a switcher, the fonts
-// and pictures once (`renderHtmlBookVersions`).
+// The Books panel exports a self-contained HTML reader. The installed
+// worker takes original chapters and authorized screen assets. The
+// checkout comparator can supply chapters that are already laid out.
 
-import { htmlBookFiles, renderHtmlBook, renderHtmlBookVersions, type HtmlBookFontNote, type HtmlBookWarning, type PostextConfig, type Resource, type VDTDocument } from 'postext';
+import { fontNoteWarning, htmlBookFiles, renderHtmlBook, renderHtmlBookVersions, type HtmlBookFontNote, type HtmlBookWarning, type PostextConfig, type Resource, type VDTDocument } from 'postext';
 import { diagramInkHex } from 'postext/bundle';
-import { collectEpubFonts } from '../epub/inputs.js';
+import { collectEpubFonts, epubResourceBytes, epubSvgFonts } from '../epub/inputs.js';
+import { readerFiles, readerFonts, type ReaderJob } from '../epub/native.js';
+import { composeBookMemo } from '../book/compose.js';
 import { getBlob } from '../storage/blobStore.js';
 
 /** One version of the page: a variant's name, its label and its chapters
@@ -21,6 +21,40 @@ export interface HtmlCompileVersion {
  *  set to (`conditions.active`, when it names one) first. */
 export function htmlVersionOrder(names: readonly string[], active: unknown): string[] {
   return typeof active === 'string' && names.includes(active) ? [active, ...names.filter((n) => n !== active)] : [...names];
+}
+
+/** A single version, or a switchable file with the active version first.
+ *  Each layout uses the same book, resources and permissions. */
+export async function publishHtml(job: Pick<ReaderJob, 'publish' | 'chapters' | 'resources' | 'start' | 'config'> & {
+  title: string; language: string; variants: readonly string[];
+  onVersion?: (done: number, total: number) => void;
+}) {
+  const { chapters, resources, start, variants } = job;
+  const config = variants.length === 1
+    ? { ...job.config, conditions: { ...job.config.conditions, active: variants[0] } }
+    : job.config;
+  const { fonts, registered, withheld, stoodIn } = await collectEpubFonts(config, undefined, chapters.map(c => c.markdown));
+  const warnings = new Set<string>();
+  for (const note of [...stoodIn, ...withheld.map(family => ({ family }))]) warnings.add(fontNoteWarning(note).message);
+  const resourceBytes = await readerFiles(resources, config, {
+    fonts, resourceBytes: epubResourceBytes(), svgFonts: epubSvgFonts(), postersOnly: true,
+    onWarning: w => {
+      if ('family' in w && w.kind === 'fontWithheld') warnings.add(fontNoteWarning({ family: w.family }).message);
+      else if ('family' in w) warnings.add(`Could not embed "${w.family}" in an SVG picture.`);
+    },
+  });
+  const source = {
+    chapters: chapters.map(({ id, title }) => ({ id, title, markdown: composeBookMemo(chapters, id).markdown })),
+    resources, start,
+  };
+  let done = 0;
+  const { bytes, pages, exportDiagnostics } = await job.publish({
+    format: 'html', source, config, resourceBytes, ...readerFonts(config, { fonts }, registered),
+    metadata: { title: job.title, language: job.language },
+    ...(variants.length > 1 ? { versions: variants } : {}),
+  }, { onComposed: () => job.onVersion?.(++done, variants.length || 1) });
+  for (const finding of exportDiagnostics) warnings.add(finding.message);
+  return { bytes, pages, warnings: [...warnings] };
 }
 
 const bytesToBase64 = (bytes: Uint8Array): string => {

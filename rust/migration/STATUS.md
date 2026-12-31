@@ -67,6 +67,12 @@ All 268 complete and 24 partial packages passed the offline checks on
 in a local LMS test harness. The public `postext-scorm` adapter for
 supplied page trees still writes its own packages.
 
+The [Books HTML download](sandbox/README.md#html-publication-in-the-layout-worker)
+uses the Rust reader writer for a single edition or for a file with a
+version selector. The interactive HTML preview still draws the supplied
+page trees in TypeScript. On 31 December all 67 fixed and 67 reflowable
+files passed the offline page, link and image checks.
+
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
 for supplied pages, review importer and host font planning in
