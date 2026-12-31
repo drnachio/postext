@@ -384,6 +384,11 @@ impl Args {
         }
         Ok(out)
     }
+    /// For IDML, `--fonts` writes the document fonts beside the package.
+    pub fn loose_fonts(&self) -> Option<&str> {
+        self.get("fonts").filter(|_| self.command != "idml")
+    }
+
     pub fn word_design(&self) -> &str {
         self.get("variant").unwrap_or("formatted")
     }

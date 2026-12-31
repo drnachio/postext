@@ -218,7 +218,10 @@ pub fn open_original(args: &Args, review: Option<&mut crate::Report>) -> Result<
     if pack && archive {
         return Err(Failure::usage("The input is already a packed project"));
     }
-    if (archive || folder) && ["resources", "fonts", "name", "id", "thumbnail"].iter().any(|k| args.get(k).is_some()) {
+    if (archive || folder)
+        && (args.loose_fonts().is_some()
+            || ["resources", "name", "id", "thumbnail"].iter().any(|k| args.get(k).is_some()))
+    {
         return Err(Failure::usage("Specify loose inputs to override the source manifest or add files"));
     }
     let original = if archive { cached.clone() } else { None };

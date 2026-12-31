@@ -394,6 +394,25 @@ fn downloaded_families_are_read_from_the_cache() {
 }
 
 #[test]
+fn idml_fonts_are_output_files_for_packed_and_unpacked_books() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    report(dir, &["pack", "book", "-o", "river.postext"], 0);
+    for (input, dest) in [("book", "folder"), ("river.postext", "archive")] {
+        fs::create_dir(dir.join(dest)).unwrap();
+        let target = format!("{dest}/river.idml");
+        let out = report(dir, &["idml", input, "--fonts", "-o", &target], 0);
+        let faces = dir.join(dest).join("Document fonts");
+        assert!(dir.join(target).is_file());
+        assert!(faces.read_dir().unwrap().any(|entry| entry.unwrap().metadata().unwrap().len() > 0), "{out}");
+        report(dir, &["idml", input, "--fonts", "-o", "-"], 2);
+        report(dir, &["pdf", input, "--fonts", dest, "-o", "unused.pdf"], 2);
+    }
+    assert_eq!(fs::read(dir.join("folder/river.idml")).unwrap(), fs::read(dir.join("archive/river.idml")).unwrap());
+}
+
+#[test]
 fn an_indesign_document_holds_every_version() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();
