@@ -19,3 +19,11 @@ export function nextTask(): Promise<void> {
   }
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+/** Run a pass driver to completion synchronously. */
+export function drainPasses<R>(gen: Generator<void, R, void>): R {
+  for (;;) {
+    const step = gen.next();
+    if (step.done) return step.value;
+  }
+}

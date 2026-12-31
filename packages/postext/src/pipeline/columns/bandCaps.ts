@@ -21,7 +21,10 @@
  * then dropped — the block falls back to stage 1.
  */
 
+import { drainPasses } from '../build/schedule.js';
 import type { VDTColumn } from '../../vdt.js';
+
+export { drainPasses };
 
 /** Cap on the band that opens with content block `startContentIndex`
  *  (part `startPart` — a split paragraph's continuation can open a band
@@ -345,14 +348,6 @@ export function resolveBandCaps<T extends BandPassReport>(
   given?: () => string | number,
 ): { result: T; bandCaps: Map<number, BandCap>; passCount: number } {
   return drainPasses(resolveBandCapsGen(initial, runPass, given));
-}
-
-/** Run a pass driver to completion synchronously. */
-export function drainPasses<R>(gen: Generator<void, R, void>): R {
-  for (;;) {
-    const step = gen.next();
-    if (step.done) return step.value;
-  }
 }
 
 /** {@link resolveBandCaps} as a generator that yields after every pass it

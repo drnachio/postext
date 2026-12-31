@@ -12,7 +12,7 @@ import { hasTocDirective, hasIndexDirective, outlineFromDoc, sameOutline, comput
 import { outlineResourcesOf, type OutlineResources } from '../contents/resourceList.js';
 import { notesAsPrinted } from '../references/footnotes.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
-import { drainPasses } from '../columns/bandCaps.js';
+import { drainPasses } from './schedule.js';
 import { chapterConfig } from '../../defaults/chapterStyles.js';
 import { mergeRunDocuments, nextRunContinuation, runSource, type ChapterRun } from './bookChapters.js';
 import { continuationAfter } from '../continuation.js';

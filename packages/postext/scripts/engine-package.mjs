@@ -41,6 +41,26 @@ const selected = [
   ['knuthPlass/breakpoints', 'native'],
   ['knuthPlass/wasm/source', 'web'],
 ];
+// These modules initialize only the reference composer's tables, callbacks
+// and caches. A re-export can reach them without using any of their exports.
+// The package check below must still fail if a live import brings them back.
+const referenceState = new Set([
+  'measure/cjk/rubyLift.js',
+  'measure/rtl/joiningGroups.js',
+  'measure/rtl/kashidaBuiltins.js',
+  'measure/rtl/kashidaPatterns.js',
+  'pipeline/blocks/editingLines.js',
+  'pipeline/blocks/placement.js',
+  'pipeline/callouts/calloutLayout/inputs.js',
+  'pipeline/callouts/calloutLayout/layoutCallout.js',
+  'pipeline/columns/bandCaps.js',
+  'pipeline/contents/indexDirective/blocks.js',
+  'pipeline/contents/indexDirective/tree.js',
+  'pipeline/contents/toc.js',
+  'pipeline/floats/textWrap.js',
+  'pipeline/pages/headerFooter/designMeasure.js',
+  'pipeline/text/dropCap.js',
+]);
 const engine = 'knuthPlass/wasm/postext.wasm';
 const writers = 'knuthPlass/wasm/postext-writers.wasm';
 const reference = /^(?:hyphenation\/(?:patterns\/.*|liang|letterRuns|cyrillic)\.js|measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
@@ -76,6 +96,7 @@ async function inventory() {
     if (reference.test(file)) throw new Error(`reference engine in distribution: ${file}`);
   }
   for (const file of [...rendered, ...list]) {
+    if (referenceState.has(file)) throw new Error(`reference layout state in distribution: ${file}`);
     // A public type may refer to a declaration in one of these folders.
     // Only implementation modules contribute executable layout code.
     if (/^diagrams\/(?:paint|layout|mermaid|d2|dot|plantuml)\/.*\.js$/.test(file)) {
@@ -175,7 +196,8 @@ if (!values.verify) {
       copyFileSync(join(root, 'packages/postext-cli/fonts', file), join(dir, file));
     }
   }
-  run('scripts/bundle-dist.mjs', dir, '--keep', 'math/mathjax.js', ...(native ? ['--graph', graph] : []));
+  const options = native ? ['--graph', graph, ...[...referenceState].flatMap(file => ['--pure', file])] : [];
+  run('scripts/bundle-dist.mjs', dir, '--keep', 'math/mathjax.js', ...options);
   run('scripts/minify-dist.mjs', dir, '--dts-only');
 }
 if (values.verify) {

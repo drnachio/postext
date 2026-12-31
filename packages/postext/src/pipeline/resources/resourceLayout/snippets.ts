@@ -14,7 +14,7 @@ import { hyphenationFor } from '../../styles.js';
 import { linkSegments } from '../../../measure/links.js';
 import { sliceSpan } from '../../../parse/links.js';
 import { indentColumn } from '../../../parse/listNesting.js';
-import { FIT_EPS } from '../../blocks/placement.js';
+import { FIT_EPS } from '../../blocks/buildHelpers.js';
 import { renderMath } from '../../../math/index.js';
 
 /** Offset every line's bbox / baseline by `dy` (block-relative → block-relative

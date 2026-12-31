@@ -2,12 +2,13 @@ import { type VDTLine, createBoundingBox, type VDTPage, type ResolvedConfig, typ
 import { settleColumnWraps } from '../floats/textWrap.js';
 import type { HeadingBreakParity } from '../../types.js';
 import { computeColumnBboxes, hasFloatSideColumn } from '../config.js';
-import { contentAreaForPage, flowPageMirrored, type PageMetrics, pageMirrored, mirrorContentArea, sheetRectToFlow, widthLessEndIndent } from './buildHelpers.js';
+import { FIT_EPS, contentAreaForPage, flowPageMirrored, type PageMetrics, pageMirrored, mirrorContentArea, sheetRectToFlow, widthLessEndIndent } from './buildHelpers.js';
 import { dimensionToPx } from '../../units.js';
 import { measuringVertically } from '../../measure/vertical.js';
 import { shiftLineX } from '../../measure/rtl/bidiLines.js';
 import { passSideTable } from '../sideTables.js';
 
+export { FIT_EPS };
 export { bandColumns, sideColumnOf, sideColumns, sideUsedBottom, currentBand, isBandLevel, bandUsedBottom, closeBandAndInsertSpan, closeBandAt } from './placement/bands.js';
 
 export interface PlacementCursor {
@@ -332,13 +333,6 @@ export function enforcePageParity(
  * placement (collapsed against the previous block's bottom margin by the
  * caller). Returns the height actually reserved for the block.
  */
-/** Tolerance for "does this block fit" checks against a column's free
- *  height, absorbing floating-point drift between grid multiples: a line
- *  pitch that is no whole number of pixels (29 pt at 150 dpi is 60.41666…
- *  px) leaves the running sums of grid lines about 1e-13 px off (#635).
- *  Every comparison of a free height with a needed one takes it. */
-export const FIT_EPS = 0.01;
-
 export function placeAtomicBlock(
   block: VDTBlock,
   groupHeight: number,

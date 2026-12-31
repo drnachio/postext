@@ -48,13 +48,13 @@ function toPosix(p) {
 function parseArgs(argv) {
   let dir = null;
   let graph = null;
-  const keep = new Set();
+  const keep = new Set(), pure = new Set();
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--keep') {
+    if (arg === '--keep' || arg === '--pure') {
       const next = argv[++i];
-      if (!next) throw new Error('bundle-dist: --keep requires a relative path');
-      keep.add(next.replaceAll('\\', '/').replace(/^\.\//, ''));
+      if (!next) throw new Error(`bundle-dist: ${arg} requires a relative path`);
+      (arg === '--keep' ? keep : pure).add(next.replaceAll('\\', '/').replace(/^\.\//, ''));
     } else if (arg === '--graph') {
       graph = argv[++i];
       if (!graph) throw new Error('bundle-dist: --graph requires a path');
@@ -66,8 +66,8 @@ function parseArgs(argv) {
       throw new Error(`bundle-dist: unexpected argument ${arg}`);
     }
   }
-  if (!dir) throw new Error('usage: bundle-dist.mjs <dir> [--keep <relpath> ...]');
-  return { dir: resolve(dir), keep, graph };
+  if (!dir) throw new Error('usage: bundle-dist.mjs <dir> [--keep <relpath> ...] [--pure <relpath> ...]');
+  return { dir: resolve(dir), keep, pure, graph };
 }
 
 async function collectJsFiles(dir) {
@@ -148,7 +148,7 @@ async function pruneEmptyDirs(dir, rootDir) {
   }
 }
 
-const { dir: distDir, keep: explicitKeep, graph } = parseArgs(process.argv.slice(2));
+const { dir: distDir, keep: explicitKeep, pure, graph } = parseArgs(process.argv.slice(2));
 const exportEntries = await loadExportEntries(distDir);
 const allJsFiles = await collectJsFiles(distDir);
 
@@ -208,6 +208,9 @@ const beforeBytes = [...sourceByRel.values()].reduce((sum, src) => sum + Buffer.
 
 const build = await rolldown({
   input,
+  // Only for modules whose initialization the caller has explicitly audited.
+  // A live import of one of their exports still brings that module into the graph.
+  treeshake: pure.size ? { moduleSideEffects: id => !pure.has(toPosix(relative(distDir, id))) } : undefined,
   plugins: [
     {
       name: 'postext-keep-external',
