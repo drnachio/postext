@@ -2,6 +2,7 @@
 //! with the 1.x command. Reading them needs no network. With the `download`
 //! feature a cache can also fetch families from Google Fonts and Fontsource.
 mod licence;
+mod requests;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -156,25 +157,6 @@ impl FontCache {
         Some(CachedFamily { name: name.into(), dir, meta })
     }
 
-    /// Families of a document that neither the document nor the library has,
-    /// and that a catalogue may know. A family with a `fallback` in
-    /// `customFonts` is the book's own typeface, which no catalogue has.
-    pub fn missing(doc: &Document, library: &FontLibrary) -> Vec<String> {
-        let mut known: BTreeSet<_> = doc.fonts().iter().map(|f| f.family.to_lowercase()).collect();
-        known.extend(library.iter().map(|(_, face)| face.descriptor().family.to_lowercase()));
-        for font in doc.config()["customFonts"].as_array().into_iter().flatten() {
-            if let (Some(name), Some(_)) = (font["name"].as_str(), font["fallback"].as_str()) {
-                known.insert(name.trim().to_lowercase());
-            }
-        }
-        doc.font_families().into_iter().filter(|name| known.insert(name.to_lowercase())).collect()
-    }
-
-    /// Weights and slants to look for in each family of a document.
-    pub fn cuts(doc: &Document) -> Vec<Cut> {
-        doc.font_weights().into_iter().flat_map(|w| [(w, false), (w, true)]).collect()
-    }
-
     /// Register the downloaded faces of the families that a document names,
     /// and return how many. What the document and the library already have
     /// is left as it is. An EPUB, a web page or a Word file can carry the
@@ -183,10 +165,9 @@ impl FontCache {
     /// and on what each family ships, not on the other files of the cache. A
     /// file that cannot be read is left out.
     pub fn register(&self, doc: &Document, library: &mut FontLibrary) -> usize {
-        let cuts = Self::cuts(doc);
         let (varied, closed) = (doc.variable_families(), licence::closed(doc));
         let mut count = 0;
-        for name in Self::missing(doc, library) {
+        for (name, cuts) in Self::requests(doc, library) {
             let Some(family) = self.family(&name) else { continue };
             let add = |library: &mut FontLibrary, cut: Cut, bytes: Vec<u8>| {
                 let mut face = family.descriptor(cut, &bytes);
@@ -204,7 +185,7 @@ impl FontCache {
                     continue;
                 }
             }
-            let wanted = family.faces(cuts.iter().copied());
+            let wanted = family.faces(cuts);
             #[cfg(feature = "bundled-fonts")]
             let mut wanted = wanted;
             // The faces that come with the crate go first.

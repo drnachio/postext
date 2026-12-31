@@ -14903,3 +14903,23 @@ as colours or let them enter the colour cache of another picture. A
 raster fallback can use only the screen paints and needs a diagnostic.
 Test by reading both the PDF colour spaces and the actual fill and
 stroke instructions, including an ordinary shape with the same RGB.
+
+## 542. Ask the font cache for the faces a template needs
+
+Status: accepted (2026-12-31), #2444 and #2451. Refines ADR 423.
+
+The standard header and footer use one upright semibold. Combining that
+weight with every family and slant sends a plain manuscript to a font
+service for three unused faces, even when the executable already embeds
+the faces it needs.
+
+Keep the template's requests with their own family and slant. Keep both
+slants of weights authored by the book, including inherited text. Skip
+the catalogue and its local files for a fully covered family. Keep the
+existing handling of variable instances, other unbundled cuts, explicit
+font downloads and fonts supplied by the book or host. The engine
+describes the request. Only the optional host cache performs I/O.
+
+Test online and offline commands against an empty cache and one with
+unrelated cuts. Compare the actual pages and the printed glyphs. An
+unrelated file in the cache should leave the PDF unchanged.

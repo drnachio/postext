@@ -95,8 +95,8 @@ pub fn add(args: &Args, doc: &postext::Document, library: &mut FontLibrary) -> R
             let mut faces = bundled.iter().map(|(_, face)| face.descriptor());
             faces.any(|d| d.family.eq_ignore_ascii_case(name) && (d.weight, d.italic) == cut)
         };
-        let (cuts, varied) = (FontCache::cuts(doc), doc.variable_families());
-        let one = |name: &str| {
+        let varied = doc.variable_families();
+        let one = |name: &str, cuts: &BTreeSet<Cut>| {
             if varied.contains(&name.to_lowercase()) {
                 match fetch_variable(&cache, name) {
                     Ok(true) => return,
@@ -104,16 +104,17 @@ pub fn add(args: &Args, doc: &postext::Document, library: &mut FontLibrary) -> R
                     Err(failure) => failed(name, failure.message),
                 }
             }
-            let wanted = |f: &CachedFamily| f.faces(cuts.clone()).into_iter().filter(|cut| !has(name, *cut)).collect();
+            let wanted =
+                |f: &CachedFamily| f.faces(cuts.iter().copied()).into_iter().filter(|cut| !has(name, *cut)).collect();
             if let Err(failure) = fetch(&cache, name, wanted) {
                 failed(name, failure.message);
             }
         };
         // The time goes in waiting for the services.
         std::thread::scope(|scope| {
-            for name in FontCache::missing(doc, library) {
+            for (name, cuts) in FontCache::requests(doc, library) {
                 let one = &one;
-                scope.spawn(move || one(&name));
+                scope.spawn(move || one(&name, &cuts));
             }
         });
     }

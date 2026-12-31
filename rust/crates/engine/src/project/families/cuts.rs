@@ -273,6 +273,40 @@ fn drop_cap(style: &Value, heading: bool, styles: &Styles, asked: &mut Asked) {
 }
 
 impl Document {
+    /// A conservative request for each family used by the document, before
+    /// reading any font files. Each pair is a weight and an italic flag.
+    ///
+    /// The built-in template sets its folios in upright Open Sans 600.
+    /// That adds a face to Open Sans only. Explicit weights in the book
+    /// remain available in either slant, including in inherited styles.
+    ///
+    /// ```
+    /// let book = postext_engine::Document::markdown("An example.");
+    /// let faces = book.font_requests();
+    /// assert!(faces["Open Sans"].contains(&(600, false)));
+    /// assert!(!faces["EB Garamond"].contains(&(600, true)));
+    /// ```
+    pub fn font_requests(&self) -> std::collections::BTreeMap<String, BTreeSet<(u16, bool)>> {
+        let mut template = Asked::default();
+        template.weights(crate::style::defaults(), false);
+        let mut explicit = BTreeSet::new();
+        super::weights(self.config(), &mut explicit);
+        let mut authored = BTreeSet::from(STANDARD);
+        for weight in explicit {
+            authored.extend([(weight, false), (weight, true)]);
+        }
+        self.font_families()
+            .into_iter()
+            .map(|name| {
+                let mut requests = authored.clone();
+                if let Some((_, cuts)) = template.0.iter().find(|(family, _)| family.eq_ignore_ascii_case(&name)) {
+                    requests.extend(cuts);
+                }
+                (name, requests)
+            })
+            .collect()
+    }
+
     /// The families that this edition sets text in, first asked first, and
     /// the faces that it asks of each. This reads no font file.
     pub(crate) fn font_cuts(&self) -> Result<Vec<(String, Vec<Cut>)>> {
@@ -314,6 +348,26 @@ pub(crate) fn matching(asked: Cut, faces: &[Cut]) -> Option<Cut> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn template_weights_stay_with_their_own_family_and_slant() {
+        let book = Document::markdown("A paragraph.");
+        let requests = book.font_requests();
+        assert_eq!(requests["EB Garamond"], BTreeSet::from(STANDARD));
+        let mut open_sans = BTreeSet::from(STANDARD);
+        open_sans.insert((600, false));
+        assert_eq!(requests["Open Sans"], open_sans);
+        let weights: BTreeSet<_> = requests.values().flatten().map(|&(w, _)| w).collect();
+        assert_eq!(weights, book.font_weights());
+    }
+
+    #[test]
+    fn an_explicit_weight_can_be_inherited_and_emphasized() {
+        let doc = Document::markdown("A *slanted* word.").with_config(json!({"bodyText":{"fontWeight":600}})).unwrap();
+        for cuts in doc.font_requests().values() {
+            assert!(cuts.contains(&(600, false)) && cuts.contains(&(600, true)));
+        }
+    }
 
     #[test]
     fn asks_only_for_what_the_settings_set() {

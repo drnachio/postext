@@ -158,3 +158,26 @@ fn a_family_set_at_its_axes_takes_the_variable_file() {
     let alias = json!([{"name": "Narrow", "family": "Wide Sans", "axes": {"wdth": 80}}]);
     assert_eq!(faces(json!({"bodyText": {"fontFamily": "Narrow"}, "fontVariations": alias})), 1);
 }
+
+#[test]
+fn an_unrelated_cached_cut_does_not_change_the_default_library() {
+    let dir = tempfile::tempdir().unwrap();
+    let cache = FontCache::new(dir.path());
+    let family = cache.root().join("eb-garamond");
+    std::fs::create_dir_all(&family).unwrap();
+    let meta = json!({"available":true, "weights":[400,600,700],"styles":["normal","italic"]});
+    std::fs::write(family.join("meta.json"), meta.to_string()).unwrap();
+    std::fs::write(family.join("600-normal.ttf"), REGULAR).unwrap();
+
+    let mut library = FontLibrary::new();
+    let plain = Document::markdown("An ordinary page.");
+    assert_eq!(cache.register(&plain, &mut library), 0);
+    assert_eq!(library.iter().count(), 0);
+
+    let semi = plain.with_config(json!({"bodyText":{"fontWeight":600}})).unwrap();
+    assert_eq!(cache.register(&semi, &mut library), 1);
+    assert!(library.iter().any(|(_, face)| {
+        let d = face.descriptor();
+        d.family.as_ref() == "EB Garamond" && d.weight == 600 && !d.italic
+    }));
+}

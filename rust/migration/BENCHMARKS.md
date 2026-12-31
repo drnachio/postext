@@ -23505,3 +23505,47 @@ The npm archive shrank from 13,505,772 to 13,466,725 bytes and the
 JSR staging directory from 18,399,015 to 18,242,702. The package check
 also rejects the old paragraph composers in the graph and runs mixed
 face sizes, forced breaks and replay against installed packages offline.
+
+## CLI font requests on 31 December 2026 (#2444, ADR 542)
+
+On an Apple M4 with 32 GiB, compare two release builds of the native
+command. The baseline is the CLI before ADR 542 (a4e1ba0fe3). Set `OLD`
+and `NEW` to the two binaries. Use a disposable directory for the cache.
+The first command allows the old CLI to fetch fonts from Google Fonts.
+Omit it and both `--cached` and `--online` to run entirely offline.
+
+```sh
+work=$(mktemp -d)
+printf '# A short proof\n\nText with *emphasis* and **weight**.\n' > "$work/book.md"
+"$OLD" pdf "$work/book.md" --cache-dir "$work/downloaded" -o "$work/before.pdf"
+python3 rust/migration/cli-fonts.py "$NEW" --baseline "$OLD" --cached "$work/downloaded" --online
+```
+
+Each sample starts a process, composes one page, writes a PDF and exits.
+The script alternates run order, discards one warmup per case and checks
+the digest after stopping the clock. The fresh cache stays absent.
+
+| Build and font cache | Runs | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Before, empty and offline | 51 | 6.48 | 7.79 | 9.40 |
+| After, empty and offline | 51 | 6.50 | 8.34 | 8.85 |
+| Before, populated | 51 | 6.83 | 8.52 | 14.53 |
+| After, populated | 51 | 6.78 | 8.51 | 8.57 |
+| After, fresh with downloads allowed | 51 | 6.86 | 9.38 | 13.15 |
+
+A single first run before the change fetched three unused semibold
+faces and their catalogue records (856 KiB on disk). It took 1.30 s
+and peaked at 32,292,864 bytes RSS. The first run of the new binary
+took 0.80 s and peaked at 21,544,960 bytes with no requests. First
+launch and network time vary. The repeatable gains are avoiding the
+three downloads and obtaining identical PDF bytes with either cache.
+Warm process times are close. The release executable grew from
+41,126,944 to 41,144,320 bytes.
+
+The old cache changed font subset names in the sample PDF even though
+the rendered pixels matched. All three new cases match the old offline
+PDF (SHA-256 `59437f9377ce161bedfae1d36d674fcd8d3d4902987c6e6699cd4084db177b66`).
+An offline comparison with both caches on Señales, Don Quijote, Kokoro,
+OpenStax Física and Paradise Lost (1,066 pages total) kept each book's
+layout dump, warnings, PDF glyph positions and complete PDF bytes
+identical across both builds.
