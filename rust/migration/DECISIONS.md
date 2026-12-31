@@ -14693,3 +14693,41 @@ the NCX and use the earliest physical heading for the body landmark.
 A reflowable EPUB reads chapter files in manuscript order, so its
 heading sequence must stay in source order. The two formats have
 different correct destinations in the same project.
+
+## 531. Prepare a reader cover from the revision being exported
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+A print jacket needs the book's physical page count. In the absence
+of a jacket or an existing image a host may paint the first page. It
+should be able to do either without laying out every chapter again
+or moving an entire book into the UI.
+
+Keep the publication session alive while the host prepares a cover.
+Send its page count and at most one page with the document settings
+needed to paint it. A selected document frame retains the original
+page number and coordinates. It does not become an incremental
+baseline. Return the resulting image in the binary payload of that
+export. It is local to one request, cannot be combined with a project
+cover name and must pass the same image checks.
+
+Release the worker queue while the host prepares the cover. The host
+may have to lay out the jacket on that very worker. Cancellation,
+disposal and cover failures must release the publication session too.
+A late reply cannot be attached to a different revision or job.
+
+## 532. Use a painted first page as the fixed EPUB's catalogue image
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+A rendered snapshot of page one belongs in the EPUB for a library
+shelf. Its original page is already present in the fixed spine. Keep
+the image, manifest property and cover metadata, omit the extra XHTML
+wrapper and itemref and send the cover landmark to physical page one.
+The host knows whether it painted the first page. It must state this
+explicitly. Do not deduce that from file names, dimensions or hashes.
+
+A jacket or an independent thumbnail still gets a separate cover page.
+Reflowable chapters do not preserve the print page, so a rendered page
+there gets a separate cover too. The default stays the same for callers
+that provide no flag.

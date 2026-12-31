@@ -1550,6 +1550,12 @@ fn the_document_tree_is_a_frame_of_the_pages_that_were_composed() {
     let one = call(&mut h, json!({"op":"pageTree","page":1}), &[]);
     let one = decode(&one.bytes).unwrap();
     assert_eq!(one.get("contentArea"), pages[1].get("contentArea"));
+    let selected = call(&mut h, json!({"op":"documentTree","page":1,"revision":0}), &[]);
+    let selected = decode(&selected.bytes).unwrap();
+    assert_eq!(selected.get("pages").unwrap().as_array().unwrap(), &pages[1..]);
+    assert_eq!(selected.get("baselineGrid"), tree.get("baselineGrid"));
+    err(call(&mut h, json!({"op":"documentTree","page":2}), &[]), "invalid-position");
+    err(call(&mut h, json!({"op":"documentTree","page":null}), &[]), "configuration");
     err(call(&mut h, json!({"op":"pageTree","page":2}), &[]), "invalid-position");
     err(call(&mut h, json!({"op":"documentTree","revision":3}), &[]), "stale-revision");
 }

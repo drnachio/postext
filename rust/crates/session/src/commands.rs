@@ -283,6 +283,7 @@ impl Host {
             return self.archive.open(payload);
         }
         if !payload.is_empty()
+            && !(op == "export" && command["epub"]["coverData"] == true)
             && !matches!(
                 op,
                 "font"
@@ -341,7 +342,8 @@ impl Host {
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
-                "epubReport":cfg!(feature="publication"),
+                "epubReport":cfg!(feature="publication"),"pageDocument":true,
+                "epubCoverData":cfg!(feature="publication"),
                 "formats":formats.0,"manuscriptFormats":formats.1,
                 "bundledFallbacks":cfg!(feature="bundled-fonts"),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),

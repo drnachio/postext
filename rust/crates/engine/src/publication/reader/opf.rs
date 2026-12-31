@@ -199,7 +199,9 @@ impl Reader<'_> {
                 suffix(img.mime)?,
                 img.mime
             )?;
-            writeln!(opf, r#"<item id="cover" href="{}" media-type="application/xhtml+xml"/>"#, self.cover_path())?
+            if self.separate_cover_page() {
+                writeln!(opf, r#"<item id="cover" href="{}" media-type="application/xhtml+xml"/>"#, self.cover_path())?
+            }
         }
         for (i, r) in self.assets.files.iter().enumerate() {
             writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
@@ -235,7 +237,7 @@ impl Reader<'_> {
             }
         }
         writeln!(opf, "</manifest><spine toc=\"ncx\" page-progression-direction=\"{progression}\">")?;
-        if cover.is_some() {
+        if cover.is_some() && self.separate_cover_page() {
             let place = if self.fixed { " properties=\"rendition:page-spread-center\"" } else { "" };
             writeln!(opf, "<itemref idref=\"cover\"{place}/>")?
         }

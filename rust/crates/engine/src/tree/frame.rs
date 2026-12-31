@@ -51,6 +51,17 @@ impl Snapshot {
         .map_err(error)
     }
 
+    /// One page with the document header needed by a PVDT renderer.
+    /// The page keeps its original number and coordinates. Page-specific
+    /// design findings cover only the requested page.
+    pub fn page_document_frame(&self, index: usize) -> Result<Vec<u8>> {
+        let page = self.page(index).ok_or(Error::InvalidPosition)?;
+        let names = block::Names::of(self);
+        let one = page::write(self, page, &names);
+        let header = self.around(std::iter::once(&one), &names);
+        compact::encode_pages(header.0.fields(), std::iter::once(one)).map_err(error)
+    }
+
     /// [Self::page_tree] as a PVDT v1 frame.
     pub fn page_frame(&self, index: usize) -> Result<Vec<u8>> {
         encode(&self.sheet_tree(index).ok_or(Error::InvalidPosition)?)

@@ -118,6 +118,10 @@ export interface Capabilities {
   writersPending?: boolean;
   /** EPUB cover files and the size and delivery report. */
   epubReport?: boolean;
+  /** Accept image bytes with an EPUB export. */
+  epubCoverData?: boolean;
+  /** Emit a document with only the selected page. */
+  pageDocument?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];

@@ -192,6 +192,10 @@ pub fn export(
         for (key, value) in settings.as_object().ok_or_else(|| bad("epub"))? {
             match key.as_str() {
                 "coverFile" => options.cover = Some(session.document().file(text(settings, key)?)?),
+                "coverData" if value == true && !payload.is_empty() && settings.get("coverFile").is_none() => {
+                    options.cover = Some(payload.into());
+                }
+                "coverShowsFirstPage" => options.cover_shows_first_page = value.as_bool().ok_or_else(|| bad(key))?,
                 "kindlePanelView" => options.kindle_panel_view = value.as_bool().ok_or_else(|| bad(key))?,
                 _ => return Err(bad(key)),
             }

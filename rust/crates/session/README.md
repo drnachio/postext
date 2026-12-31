@@ -289,7 +289,7 @@ function html(session: NativeSession, config: PostextConfig): string {
 
 | Command | Arguments | Result |
 | --- | --- | --- |
-| `documentTree` | Optional `revision` | The book as one PVDT v1 value |
+| `documentTree` | Optional `revision` and, with `pageDocument`, a zero-based `page` | The book as one PVDT v1 value. For a selected page, its document header and just that page, with its original number and coordinates. Does not advance `treeChanges` |
 | `pageTree` | Zero-based `page`, optional `revision` | One page as a PVDT v1 value |
 | `treeChanges` | Optional `since`, optional `revision` | The book as `documentTree` writes it, where each page that is as in revision `since` is only its number |
 
@@ -522,8 +522,16 @@ transcription. The BRF and PEF encoders receive explicit dates only.
 When `capabilities().epubReport` is true, the `epub` and `epub-fixed`
 formats accept an `epub` option. Set `coverFile` to a file staged in this
 project and `kindlePanelView` to request Kindle panel navigation in a
-fixed-layout comic. Omitting `coverFile` keeps the project thumbnail
-when present. A missing explicit file is an error. Read `epubReport()`
+fixed-layout comic. With `epubCoverData`, pass `epub.cover` as a
+`Uint8Array` to supply a new image after composing. At the protocol
+level set `epub.coverData` to true and supply the image in the binary
+payload. The image applies only to this export and cannot be combined
+with `coverFile`. Omitting both keeps the project thumbnail when
+present. When the supplied image is a rendering of page one, set
+`coverShowsFirstPage` to true. A fixed EPUB keeps that catalogue image
+and links to page one without adding another reading page. A reflowable
+book keeps a separate cover. A missing explicit file is an error.
+Read `epubReport()`
 after export for the compressed size by file type, largest entries,
 image changes and delivery estimate. The settings come from
 `epubGeneration` in the open project. Its report has the same lifetime

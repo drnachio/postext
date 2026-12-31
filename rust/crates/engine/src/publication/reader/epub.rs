@@ -14,6 +14,10 @@ const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
 </container>"#;
 impl Reader<'_> {
+    pub(super) fn separate_cover_page(&self) -> bool {
+        !self.fixed || !self.options.cover_shows_first_page
+    }
+
     pub(super) fn cover(&self) -> Result<Option<Asset>> {
         let bytes = if let Some(v) = &self.options.cover {
             v.clone()
@@ -43,7 +47,7 @@ impl Reader<'_> {
         }
         let mut nav = self.root(&self.book.meta.title);
         nav.push_str("</head><body>");
-        self.navigation(&mut nav, cover.is_some())?;
+        self.navigation(&mut nav, cover.is_some() && self.separate_cover_page())?;
         nav.push_str("</body></html>");
         zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
         zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
@@ -61,7 +65,9 @@ impl Reader<'_> {
                 &asset.bytes,
                 if asset.mime == "image/svg+xml" { 6 } else { 0 },
             )?;
-            zip.add(&format!("OEBPS/{}", self.cover_path()), self.cover_page(asset)?.into_bytes(), 9)?
+            if self.separate_cover_page() {
+                zip.add(&format!("OEBPS/{}", self.cover_path()), self.cover_page(asset)?.into_bytes(), 9)?
+            }
         }
         for r in &self.assets.files {
             job.cancel.check()?;

@@ -27,7 +27,9 @@ fn view(locale: &str, chapters: &[&str], own: Value) -> Snapshot {
     engine.compose(&OpenOptions::default().from_parts(manifest, chapters, BTreeMap::new()).unwrap()).unwrap()
 }
 fn files(view: &Snapshot, format: Format) -> BTreeMap<String, String> {
-    let bytes = view.export(format).unwrap().bytes;
+    unpack(view.export(format).unwrap().bytes)
+}
+fn unpack(bytes: Vec<u8>) -> BTreeMap<String, String> {
     let text = |data: Vec<u8>| String::from_utf8_lossy(&data).into_owned();
     unzip(&bytes, 0).unwrap().into_iter().map(|m| (text(m.name), text(m.data))).collect()
 }
@@ -177,4 +179,36 @@ fn page_breaks_stand_where_the_lists_and_the_tables_let_them() {
         "let bee = hive.next();\n".repeat(12)
     );
     check_marks(&view("en", &[&text, &text], json!({})));
+}
+
+#[test]
+fn the_shelf_picture_of_page_one_does_not_repeat_the_page_in_a_fixed_book() {
+    use postext_engine::{CancellationToken, ExportOptions};
+    let book = view("en", &["# Title\n\nFirst.\n\n:::pagebreak\n\nSecond."], json!({}));
+    let cover =
+        br#"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120"><rect width="100" height="120"/></svg>"#;
+    for format in [Format::Epub, Format::EpubFixed] {
+        for same in [false, true] {
+            let options = ExportOptions {
+                cover: Some(cover.as_slice().into()),
+                cover_shows_first_page: same,
+                ..Default::default()
+            };
+            let files = unpack(book.export_with(format, &options, &CancellationToken::new(), |_| {}).unwrap().bytes);
+            assert_eq!(files["OEBPS/images/cover.svg"].as_bytes(), cover);
+            let fixed = format == Format::EpubFixed;
+            let separate = !fixed || !same;
+            let path = if fixed { "pages/cover.xhtml" } else { "text/cover.xhtml" };
+            assert_eq!(files.contains_key(&format!("OEBPS/{path}")), separate);
+            let opf = parse(&files["OEBPS/content.opf"]);
+            assert!(opf.descendants().any(|n| n.attribute("properties") == Some("cover-image")));
+            assert_eq!(opf.descendants().any(|n| n.attribute("id") == Some("cover")), separate);
+            let spine: Vec<_> = opf.descendants().filter_map(|n| n.attribute("idref")).collect();
+            assert_eq!(spine[0], if separate { "cover" } else { "s0" });
+            assert_eq!(spine.len(), if fixed { book.pages().count() } else { 1 } + usize::from(separate));
+            let nav = &files["OEBPS/nav.xhtml"];
+            let target = if separate { path } else { "pages/page-0001.xhtml" };
+            assert!(nav.contains(&format!(r#"epub:type="cover" href="{target}""#)));
+        }
+    }
 }

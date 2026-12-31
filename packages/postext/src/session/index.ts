@@ -198,6 +198,12 @@ export class NativeSession {
   /** The composed book as the document tree of 1.x, in a PVDT v1 frame.
    *  `nativeDocument` of `postext` makes a `VDTDocument` of it. */
   documentTree() { return this.request<Uint8Array>('documentTree', { revision: this.#revision }); }
+  /** A one-page document frame. Check capabilities().pageDocument before
+   *  using this against an independently supplied module. */
+  pageDocument(page: number) {
+    if (!this.capabilities().pageDocument) throw new Error('This engine cannot select one document page');
+    return this.request<Uint8Array>('documentTree', { page, revision: this.#revision });
+  }
   /** That tree with the number of each page that is as the reading of the
    *  revision `since` left it, in the place of the page. `moves` has what
    *  the edits since moved in the source. Without a reading of `since`, or
@@ -438,6 +444,11 @@ export class NativeSession {
     return this.request<BrailleResult | BraillePefResult>('braillePages', options);
   }
   export(format: Format, options: ExportOptions = {}) {
+    if (options.epub?.cover !== undefined) {
+      const { cover, ...epub } = options.epub;
+      if (!this.capabilities().epubCoverData) throw new Error('This engine cannot accept a cover after layout');
+      return this.request<Uint8Array>('export', { ...options, format, epub: { ...epub, coverData: true } }, cover);
+    }
     return this.request<Uint8Array>('export', { ...options, format });
   }
 }

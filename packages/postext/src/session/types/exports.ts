@@ -7,6 +7,10 @@ export interface ExportOptions {
   epub?: {
     /** Name of a cover image inside the opened project. */
     coverFile?: string;
+    /** Alternatively provide an image with this export, even after layout. */
+    cover?: Uint8Array;
+    /** A fixed EPUB already shows this image as its first page. */
+    coverShowsFirstPage?: boolean;
     /** Request panel navigation in a fixed-layout comic. */
     kindlePanelView?: boolean;
   };

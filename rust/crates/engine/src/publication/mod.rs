@@ -136,6 +136,9 @@ pub struct ExportOptions {
     pub embed_fonts: bool,
     /// Optional cover image bytes, overriding the project's thumbnail.
     pub cover: Option<std::sync::Arc<[u8]>>,
+    /// The cover image is a rendering of page one. A fixed EPUB keeps
+    /// its catalogue image and uses the original page in the spine.
+    pub cover_shows_first_page: bool,
     /// Zero-based physical page for single-page formats.
     pub page: usize,
     /// Optional visible area in document pixels for page formats.
@@ -181,6 +184,7 @@ impl Default for ExportOptions {
             course: Default::default(),
             embed_fonts: true,
             cover: None,
+            cover_shows_first_page: false,
             page: 0,
             region: None,
             paper: Color::WHITE,

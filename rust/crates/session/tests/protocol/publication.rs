@@ -54,6 +54,19 @@ fn epub_covers_and_reports_belong_to_the_last_successful_publication() {
         let options = json!({"coverFile":"picture","kindlePanelView":false});
         let file = call(h, json!({"op":"export","format":name,"epub":options}), &[]);
         assert_eq!(file.status, BINARY, "{}", String::from_utf8_lossy(&file.bytes));
+        let data = json!({"op":"export","format":name,"epub":{"coverData":true}});
+        let supplied = call(h, data.clone(), cover);
+        assert_eq!(supplied.status, BINARY, "{}", String::from_utf8_lossy(&supplied.bytes));
+        assert_eq!(supplied.bytes, file.bytes);
+        err(call(h, data, &[]), "configuration");
+        for (format, opts) in [
+            ("html", json!({"coverData":true})),
+            (name, json!({"coverFile":"picture","coverData":true})),
+            (name, json!({"coverData":false})),
+            (name, json!({})),
+        ] {
+            err(call(h, json!({"op":"export","format":format,"epub":opts}), cover), "configuration");
+        }
         let path = b"OEBPS/images/cover.svg";
         assert!(file.bytes.windows(path.len()).any(|w| w == path));
         let weight = json(h, report.clone(), &[]);
@@ -67,6 +80,13 @@ fn epub_covers_and_reports_belong_to_the_last_successful_publication() {
         }
         err(call(h, json!({"op":"export","format":name,"epub":{"coverFile":"missing"}}), &[]), "resource");
         assert_eq!(json(h, report.clone(), &[]), weight);
+        let same = json!({"coverData":true,"coverShowsFirstPage":true});
+        let file = call(h, json!({"op":"export","format":name,"epub":same}), cover);
+        assert_eq!(file.status, BINARY, "{}", String::from_utf8_lossy(&file.bytes));
+        let present = |name: &[u8]| file.bytes.windows(name.len()).any(|w| w == name);
+        assert!(present(path));
+        assert_eq!(present(b"/cover.xhtml"), name == "epub");
+        assert_eq!(json(h, report.clone(), &[])["totalBytes"], file.bytes.len());
     }
     assert_eq!(call(h, json!({"op":"export","format":"html"}), &[]).status, BINARY);
     assert!(json(h, report.clone(), &[]).is_null());
