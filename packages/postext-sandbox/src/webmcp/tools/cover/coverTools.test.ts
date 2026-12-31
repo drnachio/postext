@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { VDTDocument } from 'postext';
 import { chapter, harness } from '../testHarness.js';
 import { exportCoverProfiles, importCoverProfiles } from './coverTools.js';
 
@@ -167,6 +168,25 @@ describe('the cover tools', () => {
     expect((await call('sandbox_export', { format: 'cover', cover: { output: 'gif' } })).error).toMatch(/format/);
     expect((await call('sandbox_export', { format: 'cover', cover: { output: 'png', zone: 'nope' } })).error).toMatch(/zone/);
     expect((await call('sandbox_export', { format: 'cover', cover: { output: 'proof', dpi: 1.5 } })).error).toMatch(/dpi/);
+  });
+
+  it('writes a print sheet from its source without requesting a canvas preview', async () => {
+    const { call, host } = harness({ ...book(), config: withVersion as never });
+    const preview = vi.spyOn(host.layout, 'build');
+    const bytes = new TextEncoder().encode('%PDF-1.7\\nCover of The Book\\n%%EOF');
+    const print = vi.fn(async () => ({
+      bytes, pages: 1, diagnostics: [], exportDiagnostics: [],
+      document: { pages: [{}], config: { page: { cutLines: { enabled: false } } } } as VDTDocument,
+    }));
+    host.layout.printPdf = print;
+    const out = await call('sandbox_export', { format: 'cover', cover: { output: 'pdf' }, deliver: 'data' });
+    expect(out).toMatchObject({ version: 'pb', sheet: 'cover', file: 'pb-cover.pdf', mimeType: 'application/pdf' });
+    expect(atob(out.base64)).toContain('Cover of The Book');
+    expect(print).toHaveBeenCalledWith(
+      expect.objectContaining({ source: { content: expect.objectContaining({ markdown: expect.stringContaining('The Book') }) } }),
+      expect.anything(),
+    );
+    expect(preview).not.toHaveBeenCalled();
   });
 
   it('exports and imports custom cover binding and paper profiles', async () => {

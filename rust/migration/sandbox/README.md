@@ -199,9 +199,47 @@ and PDF/A-4f the editor can supply the original sources independently of
 the print version. The worker keeps host file IDs out of project paths
 and restores them in the returned tree and diagnostics. See decisions
 [523 and 524](../DECISIONS.md#523-publish-a-source-project-from-the-layout-worker).
-The TypeScript PDF writer still handles an arbitrary supplied page tree
-and the Sandbox cover sheet. The file inspector and Checks panel still
-use TypeScript.
+The TypeScript PDF writer still handles an arbitrary supplied page tree.
+The file inspector and Checks panel still use TypeScript.
+
+## Cover sheets in the layout worker
+
+The panel and WebMCP use the same Rust publication job, including
+the sheet's generated artwork, the book's print files and output ICC
+profile. The tree from that job supplies the preflight checks. WebMCP
+can print a sheet without building a preview. The current Sandbox still
+prepares the sheet design in TypeScript. Front cover JPEGs, proofs with
+guides and the other image downloads use Canvas.
+
+Run the paired deliveries with the same recordings as the PDF check.
+Use new output directories. The independent verification uses PyMuPDF
+and Poppler's `pdfinfo`. It checks geometry, text, image dimensions,
+color spaces and the exact embedded profile bytes. It does not certify
+full PDF/X conformance.
+
+```sh
+node rust/migration/sandbox/covers.mjs --installed "$PKG" --save /tmp/postext-sheets
+node rust/migration/sandbox/covers.mjs --installed "$PKG" --save /tmp/postext-press --fogra39
+python3 -B rust/migration/sandbox/covers.py /tmp/postext-sheets /tmp/postext-press
+```
+
+On 31 December 2026 the 43 editions with print versions yielded 56
+covers, three jackets and 60 endpapers. All 119 sheets matched the
+complete preview page in the ordinary run and again in PDF/X-4. The
+238 files reopened with the expected media, bleed and trim boxes.
+Every painted character retained its position and direction between
+profiles. Each FOGRA39 delivery contained the requested four-channel
+profile. The 53 RGB images became CMYK and the two gray ones stayed gray.
+
+The Spanish browser downloaded the same *Señales* sheet as the installed
+worker (1,359,980 bytes, SHA-256
+`d41a41956edcdec19757a0b65d80c75866678cb30a13fec27a0e3e17bd826268`).
+The earlier TypeScript export was 1,352,595 bytes. It used the same
+boxes and painted characters with two additional trailing spaces at
+line ends. The rasterizations are close but not identical. MuPDF at
+72 dpi found 0.067% of RGB samples differing by more than 20 levels.
+The panel also produced a 1,701 × 2,400 JPEG and a 4,093 × 2,870 PNG
+with the guides.
 
 ## EPUB publication in the layout worker
 

@@ -44,9 +44,11 @@ opening. A successful package check alone cannot clear the release.
 The installed [PDF worker](sandbox/README.md#pdf-publication-in-the-layout-worker)
 composes and exports a chapter or a source project in Rust. The Sandbox
 uses it for the PDF tab, the Books panel and the PDF inside a PMC package.
-The preflight panel and PDF inspection still use TypeScript. The cover
-sheet and `postext-pdf` for already composed or edited page trees still
-use the TypeScript writer. On 31 December the packaged worker at
+The [cover sheet PDF](sandbox/README.md#cover-sheets-in-the-layout-worker)
+also comes from Rust, including the corresponding WebMCP download.
+The preflight panel, PDF inspection, sheet design inputs, picture proofs
+and `postext-pdf` for supplied page trees still use TypeScript.
+On 31 December the packaged worker at
 `64057124a8` agreed on all 10,380 pages of the 67 Sandbox editions when
 printing the project and when following the current chapter planner.
 The comparison covers text, line boxes, widths and page links. Six

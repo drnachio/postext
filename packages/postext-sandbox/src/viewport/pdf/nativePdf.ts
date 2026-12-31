@@ -60,23 +60,43 @@ export interface NativePdfJob {
 }
 
 export async function publishPdf(job: NativePdfJob): Promise<PrintedPdf> {
-  const { chapters, config, authored, resources, chapter, profileBaseUrl } = job;
+  const { chapters, authored, resources, chapter } = job;
   if (!chapters.length) throw new Error('No chapters to compile');
   const source: PrintPdfInput['source'] = chapter ? { content: chapter.content } : {
     chapters: chapters.map(({ id, title }) => ({ id, title, markdown: composeBookMemo(chapters, id).markdown })),
     resources, start: job.start,
   };
-  const settings = await pdfWriterSettings(config, resources, { profileBaseUrl, native: true });
-  const { resourceBytes, outputProfile, pageNegative, outlines, accessible, colorSpace } = settings;
-  const texts = 'content' in source ? source.content.markdown : source.chapters.map(c => c.markdown);
-  await supplyPictureFonts(resources, resourceBytes, configFontUses(config, texts).keys());
   const archiveSources = pdfArchiveSources(chapters, authored, resources, chapter?.id);
   const title = metadataText((chapter?.content.metadata ?? bookMetadata(chapters)).title);
+  return printSourcePdf({ ...job, source, title, archiveSources });
+}
+
+interface SourcePdfJob extends Pick<NativePdfJob,
+  'print' | 'config' | 'resources' | 'document' | 'profileBaseUrl' | 'signal' | 'onComposed' | 'onWarning'> {
+  source: PrintPdfInput['source'];
+  title?: string;
+  archiveSources?: NonNullable<PrintPdfInput['pdf']>['archiveSources'];
+  files?: Readonly<Record<string, Uint8Array>>;
+}
+
+/** Cover sheets and books share output settings, press profiles and diagnostics.
+ *  Generated sheet artwork wins over a book resource of the same name. */
+export async function printSourcePdf(job: SourcePdfJob): Promise<PrintedPdf> {
+  const { config, resources, source, title, archiveSources, profileBaseUrl, signal } = job;
+  signal?.throwIfAborted();
+  const settings = await pdfWriterSettings(config, resources, { profileBaseUrl, native: true });
+  const { resourceBytes, outputProfile, pageNegative, outlines, accessible, colorSpace } = settings;
+  for (const [id, bytes] of Object.entries(job.files ?? {})) resourceBytes.set(id, bytes);
+  signal?.throwIfAborted();
+  const texts = 'content' in source ? source.content.markdown : source.chapters.map(c => c.markdown);
+  await supplyPictureFonts(resources, resourceBytes, configFontUses(config, texts).keys());
+  signal?.throwIfAborted();
   const result = await job.print({
     source, config, resourceBytes, outputProfile, document: job.document,
     ...(title ? { metadata: { title } } : {}),
     pdf: { pageNegative, outlines, accessible, colorSpace, ...(archiveSources ? { archiveSources } : {}) },
   }, { onComposed: job.onComposed, signal: job.signal });
+  signal?.throwIfAborted();
   for (const finding of result.exportDiagnostics) {
     const warning = pdfWarningOf(finding);
     if (warning) job.onWarning(warning);

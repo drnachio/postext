@@ -194,54 +194,70 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
       additionalProperties: false,
     },
     execute: async (args) => {
-      const { book, version, sheet } = built(host, args);
+      const { book, version, sheet, built: source } = built(host, args);
       const format = args.format as 'pdf' | 'jpeg' | 'png' | 'webp' | 'proof';
-      let clients = 0;
-      const laid = await layOutPrintedCover(book, {
-        build: (content, config) => host.layout.build({ clientId: `webmcp:cover:${++clients}`, priority: 'preview', content, config }),
-        fonts: async (config, markdown, doc) => { if (!doc) await ensureConfigFontsLoaded(config, markdown); },
-      }, { version: version.id, sheet });
-      if (!laid) throw new ToolError('The cover could not be laid out.');
+      const preview = async () => {
+        let clients = 0;
+        const laid = await layOutPrintedCover(book, {
+          build: (content, config) => host.layout.build({ clientId: `webmcp:cover:${++clients}`, priority: 'preview', content, config }),
+          fonts: async (config, markdown, doc) => { if (!doc) await ensureConfigFontsLoaded(config, markdown); },
+        }, { version: version.id, sheet });
+        if (!laid) throw new ToolError('The cover could not be laid out.');
+        return laid;
+      };
       let file: { name: string; bytes: Uint8Array; mime: string };
       let about: Record<string, unknown> = {};
       if (format === 'pdf') {
-        const worker = createPdfWorker();
-        try {
-          const { bytes, findings } = await writeCoverPdf(laid.built, laid.doc, worker, createPdfFontProvider());
-          file = { name: `${coverFileName(`${version.id}-${sheet}`)}.pdf`, bytes, mime: 'application/pdf' };
-          const { labels, locale } = store.getSnapshot();
-          about = { findings: findings.map((f) => ({ kind: f.payload.kind, title: titleFor(f.payload, labels), detail: detailFor(f.payload, labels, locale) })) };
-        } finally {
-          worker.dispose();
+        const print = host.layout.printPdf;
+        let result;
+        if (print) {
+          await ensureConfigFontsLoaded(source.config, source.content.markdown);
+          result = await writeCoverPdf(source, { print });
+        } else {
+          const { built, doc } = await preview();
+          const worker = createPdfWorker();
+          try {
+            result = await writeCoverPdf(built, { doc, worker, fontProvider: createPdfFontProvider() });
+          } finally {
+            worker.dispose();
+          }
         }
-      } else if (format === 'proof') {
-        const dpi = (args.dpi as number | undefined) ?? PROOF_DPI;
-        const families = familySwitches(args.guides as GuideFamily[] | undefined);
-        const canvas = paintCoverProof(laid.built, laid.doc, families, dpi);
-        const bytes = canvas ? await canvasPng(canvas) : null;
-        if (canvas) {
-          about = { widthPx: canvas.width, heightPx: canvas.height, dpi };
+        file = { name: `${coverFileName(`${version.id}-${sheet}`)}.pdf`, bytes: result.bytes, mime: 'application/pdf' };
+        const { labels, locale } = store.getSnapshot();
+        about = { findings: result.findings.map((f) => ({
+          kind: f.payload.kind, title: titleFor(f.payload, labels), detail: detailFor(f.payload, labels, locale),
+        })) };
+      } else {
+        const laid = await preview();
+        if (format === 'proof') {
+          const dpi = (args.dpi as number | undefined) ?? PROOF_DPI;
+          const families = familySwitches(args.guides as GuideFamily[] | undefined);
+          const canvas = paintCoverProof(laid.built, laid.doc, families, dpi);
+          const bytes = canvas ? await canvasPng(canvas) : null;
+          if (canvas) {
+            about = { widthPx: canvas.width, heightPx: canvas.height, dpi };
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+          if (!bytes) throw new ToolError('The proof could not be painted.');
+          file = { name: `${coverFileName(`${version.id}-${sheet}`)}-proof.png`, bytes, mime: 'image/png' };
+        } else {
+          const zone = (args.zone as string | undefined) ?? 'front';
+          const longSide = (args.longSide as number | undefined) ?? 2400;
+          const canvas = zone === 'sheet'
+            ? paintCoverSheet(laid.built, laid.doc, longSide)
+            : paintCoverZone(laid.built, laid.doc, zone, longSide);
+          if (!canvas) throw new ToolError(`The ${sheet} has no ${zone}. Its panels: ${[...laid.built.sheet.zones.map((z) => z.name), 'sheet'].join(', ')}.`);
+          const mime = format === 'png' ? 'image/png' : format === 'webp' ? 'image/webp' : 'image/jpeg';
+          const ext = format === 'png' ? 'png' : format === 'webp' ? 'webp' : 'jpg';
+          const quality = format === 'png' ? undefined : 0.9;
+          const bytes = await canvasImage(canvas, mime, quality);
+          about = { widthPx: canvas.width, heightPx: canvas.height };
           canvas.width = 0;
           canvas.height = 0;
+          if (!bytes) throw new ToolError('The picture could not be painted.');
+          file = { name: `${coverFileName(`${version.id}-${zone === 'sheet' ? sheet : zone}`)}.${ext}`, bytes, mime };
         }
-        if (!bytes) throw new ToolError('The proof could not be painted.');
-        file = { name: `${coverFileName(`${version.id}-${sheet}`)}-proof.png`, bytes, mime: 'image/png' };
-      } else {
-        const zone = (args.zone as string | undefined) ?? 'front';
-        const longSide = (args.longSide as number | undefined) ?? 2400;
-        const canvas = zone === 'sheet'
-          ? paintCoverSheet(laid.built, laid.doc, longSide)
-          : paintCoverZone(laid.built, laid.doc, zone, longSide);
-        if (!canvas) throw new ToolError(`The ${sheet} has no ${zone}. Its panels: ${[...laid.built.sheet.zones.map((z) => z.name), 'sheet'].join(', ')}.`);
-        const mime = format === 'png' ? 'image/png' : format === 'webp' ? 'image/webp' : 'image/jpeg';
-        const ext = format === 'png' ? 'png' : format === 'webp' ? 'webp' : 'jpg';
-        const quality = format === 'png' ? undefined : 0.9;
-        const bytes = await canvasImage(canvas, mime, quality);
-        about = { widthPx: canvas.width, heightPx: canvas.height };
-        canvas.width = 0;
-        canvas.height = 0;
-        if (!bytes) throw new ToolError('The picture could not be painted.');
-        file = { name: `${coverFileName(`${version.id}-${zone === 'sheet' ? sheet : zone}`)}.${ext}`, bytes, mime };
       }
       const answer = { format, version: version.id, sheet, file: file.name, bytes: file.bytes.byteLength, mimeType: file.mime, ...about, ...engineFallbacksOnScreen(host) };
       if (args.deliver === 'data') {

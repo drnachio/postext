@@ -1,10 +1,6 @@
 'use client';
 
-// The chosen sheet written as a PDF for the printer (#1669), the way the
-// PDF tab writes a book: its writer settings (print, colour space, output
-// profile, the pictures' bytes, the cover's own files beside them) on a
-// PDF worker of its own, with its progress and the preflight on the sheet.
-
+// Keep the panel's PDF download separate from its canvas proofs.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPdfWorker, type PdfWorkerHandle, type RenderProgress } from 'postext-pdf/worker';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
@@ -12,6 +8,7 @@ import { downloadBytes } from '../../storage/persistence/files.js';
 import { announce } from '../../ui/announcer.js';
 import { createPdfFontProvider } from '../../viewport/pdf/pdfFontProvider.js';
 import type { Warning } from '../../warnings/types.js';
+import { useLayoutWorker } from '../../worker/useLayoutWorker.js';
 import type { CoverState } from '../useCover.js';
 import { canvasJpeg, paintCoverZone } from '../paintCover.js';
 import { coverFileName as fileName, writeCoverPdf } from '../coverPdf.js';
@@ -37,8 +34,11 @@ export function useCoverExport(state: CoverState): CoverExport {
   const [error, setError] = useState<string | null>(null);
   const [findings, setFindings] = useState<readonly Warning[] | null>(null);
   const workerRef = useRef<PdfWorkerHandle | null>(null);
-  const providerRef = useRef(createPdfFontProvider());
+  const { printPdf } = useLayoutWorker('pdf');
+  const providerRef = useRef<ReturnType<typeof createPdfFontProvider> | null>(null);
+  const pending = useRef<AbortController | null>(null);
   useEffect(() => () => {
+    pending.current?.abort();
     workerRef.current?.dispose();
     workerRef.current = null;
   }, []);
@@ -51,21 +51,31 @@ export function useCoverExport(state: CoverState): CoverExport {
     setBusy(true);
     setError(null);
     setProgress(null);
+    const controller = new AbortController();
+    pending.current = controller;
     try {
-      workerRef.current ??= createPdfWorker();
-      const { bytes, findings: found } = await writeCoverPdf(built, doc, workerRef.current, providerRef.current, setProgress);
+      const writer = printPdf ? { print: printPdf, signal: controller.signal } : {
+        doc, worker: workerRef.current ??= createPdfWorker(),
+        fontProvider: providerRef.current ??= createPdfFontProvider(),
+      };
+      const { bytes, findings: found } = await writeCoverPdf(built, writer, setProgress);
+      if (controller.signal.aborted) return;
       setFindings(found);
       downloadBytes(bytes, `${base}.pdf`, 'application/pdf');
       announce(labels.coverExported);
     } catch (err) {
+      if (controller.signal.aborted) return;
       const message = err instanceof Error ? err.message : String(err);
       setError(message);
       announce(labels.coverExportFailed.replace('__error__', message));
     } finally {
-      setBusy(false);
-      setProgress(null);
+      if (pending.current === controller) pending.current = null;
+      if (!controller.signal.aborted) {
+        setBusy(false);
+        setProgress(null);
+      }
     }
-  }, [built, doc, busy, base, labels.coverExported, labels.coverExportFailed]);
+  }, [built, doc, busy, base, printPdf, labels.coverExported, labels.coverExportFailed]);
 
   const exportFront = useCallback(async () => {
     if (!built || !doc) return;

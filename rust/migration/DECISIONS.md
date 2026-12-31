@@ -14801,3 +14801,17 @@ fixed Arabic lines. Reuse logical run order and the direction-aware
 indent calculation. Let vertical text select its own composer. Remove
 the obsolete manual correction warning only on the corrected path.
 Opening and recomposing in InDesign is a separate acceptance check.
+
+## 537. Print a cover sheet through the project worker
+
+Status: accepted (2026-12-31), #2448 and #2805.
+
+Use the same sheet input as the cover preview. Include the cover's
+generated files alongside the book's print originals and screen
+alternatives, and use the PDF tab's output profile and generation
+settings. Give preflight the exact page tree returned by that print
+job. Do not recover from a failed native export by printing a cached
+preview. In WebMCP, a PDF needs neither a preview layout nor a canvas.
+An in-progress job belongs to the requesting panel and is cancelled
+when it closes. Keep the existing artwork, guide switches and image
+downloads in the host for now.
