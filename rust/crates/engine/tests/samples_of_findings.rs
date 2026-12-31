@@ -27,11 +27,22 @@ fn plain(finding: &Value) -> Value {
 }
 
 #[test]
-fn short_chapters_report_the_same_as_in_1_x() {
+fn short_chapters_match_1_x_except_for_five_missing_attribute_ranges() {
     let stored: Value = serde_json::from_str(SAMPLES).unwrap();
     let kinds: Vec<&str> = stored["kinds"].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
     let mut engine = Engine::new();
     engine.register_font("EB Garamond", ROMAN).unwrap();
+    // In these five 1.x records the range stops at the last letter
+    // of the title. Pin both ends of each reviewed difference (#2760).
+    // The correction reaches the end of the actual value, before the
+    // closing brace. Quoted values and inline anchors already match.
+    let mut headings = BTreeSet::from([
+        ("## Dos {#a}", 10, 16, 20),
+        ("## Tres {id=a}", 38, 45, 51),
+        ("# T {#c}", 27, 30, 34),
+        ("# T {#a}", 53, 56, 60),
+        ("# A {style=nope}", 0, 3, 15),
+    ]);
     let mut wrong = vec![];
     for sample in stored["samples"].as_array().unwrap() {
         let text = sample["text"].as_str().unwrap();
@@ -60,11 +71,23 @@ fn short_chapters_report_the_same_as_in_1_x() {
         let made = |f: &Value| matches!(f["construct"].as_str(), Some("table" | "image"));
         let own = book.findings().into_iter().map(|f| f.details);
         let own = own.filter(|f| f["kind"].as_str().is_some_and(|k| kinds.contains(&k)) && !made(f));
-        let (own, expected) = (sorted(own.collect()), sorted(sample["findings"].as_array().unwrap().clone()));
+        let own = sorted(own.collect());
+        let mut expected = sorted(sample["findings"].as_array().unwrap().clone());
+        for f in &mut expected {
+            if let Some((line, start, old, end)) = headings.iter().copied().find(|&(line, start, old, _)| {
+                f["sourceStart"] == start && f["sourceEnd"] == old && text[start..].starts_with(line)
+            }) {
+                assert!(matches!(f["kind"].as_str(), Some("duplicateAnchor" | "unknownHeadingStyle")));
+                assert_eq!(&text[end..=end], "}");
+                f["sourceEnd"] = json!(end);
+                headings.remove(&(line, start, old, end));
+            }
+        }
         if own != expected {
             let show = |list: &[Value]| list.iter().map(|f| format!("\n    {f}")).collect::<String>();
             wrong.push(format!("{text:?}\n  native:{}\n  1.x:{}", show(&own), show(&expected)));
         }
     }
+    assert!(headings.is_empty(), "unexercised changes: {headings:?}");
     assert!(wrong.is_empty(), "{} samples:\n{}", wrong.len(), wrong.join("\n\n"));
 }

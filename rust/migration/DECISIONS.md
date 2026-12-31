@@ -15506,6 +15506,13 @@ chapter. One paragraph is measured. Both edited trees and both undos
 agree with fresh composition. The [package tests](../../packages/postext/scripts/packaged-heading-sources.test.ts)
 cover quoted, bare, shorthand, repeated and flag attributes.
 
+Of the [158 short chapters](findings/samples.json) five have a longer
+range for one finding. Four duplicate-anchor reports now include the
+second ID, one unknown-style report the style name. The 1.x ranges
+stopped at the end of the visible heading. The [comparison](../crates/engine/tests/samples_of_findings.rs)
+checks each old end, new end and source line. All other fields and
+the recordings themselves stay unchanged.
+
 For #2748 the existing physical placement is correct. Keep that treatment
 under test. In the Arabic children's textbook example the x coordinate of
 the label for Molinar is 1275.591 px on one half of the spread and 35.433
