@@ -6,7 +6,8 @@ import { zipSync, type Zippable } from 'fflate';
 import { cutDocument, exerciseKey, ownedExercises } from './fragments.js';
 import { manifestXml, ncName, type ManifestSco } from './manifest.js';
 import { scormLeaves } from './outline.js';
-import { PLAYER_CSS, PLAYER_SCRIPT, scoPage, scormWords } from './player.js';
+import { PLAYER_SCRIPT, scormWords } from './player.js';
+import { PLAYER_CSS, scoPage } from './launch.js';
 import { scormSchemas } from './schemas.js';
 import type { RenderToScormOptions, ScoData, ScoExercise, ScormItem } from './types.js';
 
@@ -26,7 +27,7 @@ export const SCORM_EXERCISE_SCRIPT = `(function () {
   }
   function go() {
     var h = host();
-    runtime.attach(document, h && h.live ? { store: h.store, onResult: h.result } : {});
+    runtime.attach(document, h && (h.live || h.managed) ? { store: h.store, onResult: h.result } : {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();

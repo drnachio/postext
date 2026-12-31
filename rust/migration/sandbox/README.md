@@ -430,6 +430,34 @@ chosen answer, both written answers and the score after termination
 and relaunch. Visiting the second page completed the two-page fixed
 unit. The LMS recorded no invalid calls. This tests that adapter only.
 
+### Checking attempts in Moodle (#2823)
+
+On 31 December 2026 a browser learner used a fresh local Moodle 4.5.17+
+course. To repeat the check, generate the four `made-exercises.en` ZIPs
+above and add each as its own SCORM activity. Use the same learner,
+origin and browser profile for all launches. Check the activity reports
+after exiting as well as the visible answers.
+
+1. Complete Planets in 1.2 fixed. Pick Mercury, enter `keeper` and
+   `storm` and check the answers. The raw score is 100. The status
+   remains incomplete until page two is visited.
+2. Enter Planets in 2004 fixed. All three choices and both blanks must
+   be empty, with no score or interactions. Complete the same steps.
+   The raw score is three and the scaled score is one.
+3. Enter 2004 reflowable, choose Venus, check, then leave with a score
+   of zero. Complete 1.2 reflowable correctly. Return to 2004 reflowable.
+   Only Venus should be selected, with the original zero. Try again
+   and check all three correct responses.
+
+The 1.x player could start a different activity with full marks. After
+[decision 547](../DECISIONS.md#547-keep-exercise-answers-with-the-lms-attempt)
+each launch started empty. The LMS retained the wrong answer across the
+intervening activity and recorded both correct interactions after the
+retry. Its completion and grade records for the four activities matched
+the raw scores above. Moodle exposed the 2004 content as `SCORM_1.3`.
+This tests that particular player and LMS combination. Full 2004
+sequencing and assistive technology coverage remain separate checks.
+
 ## HTML publication in the layout worker
 
 Books uses the native worker for both HTML menu entries. The fixed

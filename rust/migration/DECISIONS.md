@@ -15014,3 +15014,25 @@ Check the existing pages in order without building a second index.
 Ordinary edits that leave the positions alone and books with only literal
 marks have no additional pass for this reason. Keep the final label pass
 for restarts and non-decimal numerals.
+
+## 547. Keep exercise answers with the LMS attempt
+
+Status: accepted (2026-12-31), #2823, #2448 and #2805.
+
+Two Moodle activities on the same origin can deliver the same content and
+therefore the same book and exercise keys. The player in 1.149.1 read from
+the offline store if the LMS had no answer for a key. On a first launch
+the exercises could then give the learner a score before any interaction.
+
+Use the current LMS attempt as the sole source of answers on a managed
+launch. A failed initialization must not turn it into an offline launch.
+Keep browser storage for standalone playback. When a large answer set
+would exceed the SCORM field, save a browser copy under a fresh opaque
+key and put that reference in this attempt's suspend data alongside the
+counts. No learner identifier is needed. A different browser or an old
+record with only counts can restore those counts, without reading the
+standalone answers. Discard the extra copy when the full data fits again.
+
+The player runs in an exported package and ships from a single maintained
+source. Regenerate the asset embedded in the Rust writer. The book layout
+and package writer remain in Rust.

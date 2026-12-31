@@ -609,8 +609,15 @@ tests cover all 19 assessment sentinels in both layouts, shared pages,
 independent SVG glyph definitions, invalid UTF-16 ranges, grouping,
 script escaping, omitted answers, cancellation and repeated archive
 identity. A keyless unit intentionally has neither a grading target
-nor a score. A live accessibility and interoperability matrix with real
-LMS products, browser interaction and assistive technology is still open.
+nor a score.
+
+The [Moodle run](sandbox/README.md#checking-attempts-in-moodle-2823)
+checks 1.2 and 2004, both layouts, a negative mark, a retry, suspending
+and reopening, and isolation between activities on the same origin.
+The player tests cover failed initialization and a quota failure during
+replacement of a long answer. The current attempt keeps its counts
+and drops the reference to the old value. Testing with other products
+and assistive technology remains open.
 
 ### Standalone Rust SDK
 

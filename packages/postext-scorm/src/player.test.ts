@@ -33,7 +33,14 @@ class El {
 
 /** Runs the player on `data` and returns its position readout and its
  *  "next" button. */
-function play(data: ScoData): { where: () => string; next: () => void } {
+type Visit = {
+  local?: Map<string, string>;
+  lms?: Map<string, string>;
+  init?: boolean;
+  id?: number;
+};
+
+function play(data: ScoData, visit: Visit = {}) {
   const all: El[] = [];
   const body = new El('body');
   const holder = new El('script');
@@ -46,10 +53,20 @@ function play(data: ScoData): { where: () => string; next: () => void } {
     querySelector: () => null,
     addEventListener: () => undefined,
   };
-  const store = new Map<string, string>();
+  const store = visit.local ?? new Map<string, string>();
+  let leave = () => {};
+  const initialize = () => String(visit.init !== false);
+  const get = (k: string) => visit.lms?.get(k) ?? '';
+  const set = (k: string, value: string) => {
+    visit.lms!.set(k, value);
+    return 'true';
+  };
   const win: any = {
     document: doc,
-    addEventListener: () => undefined,
+    addEventListener: (type: string, fn: () => void) => { if (type === 'pagehide') leave = fn; },
+    crypto: { getRandomValues: (v: Uint32Array) => v.fill(visit.id ?? 1) },
+    API: visit.lms && { LMSInitialize: initialize, LMSGetValue: get, LMSSetValue: set },
+    API_1484_11: visit.lms && { Initialize: initialize, GetValue: get, SetValue: set },
     setTimeout: () => 0,
     clearTimeout: () => undefined,
     innerWidth: 800,
@@ -66,7 +83,13 @@ function play(data: ScoData): { where: () => string; next: () => void } {
   runInNewContext(PLAYER_SCRIPT, { window: win, document: doc, JSON, Math, Date, String, parseInt, isNaN });
   const where = all.find((e) => e.className === 'pt-sco-where')!;
   const turns = all.filter((e) => e.className === 'pt-sco-turn');
-  return { where: () => where.textContent, next: () => turns[1]!.listeners.click![0]!() };
+  return {
+    where: () => where.textContent,
+    next: () => turns[1]!.listeners.click![0]!(),
+    managed: win.PostextScorm.managed as boolean,
+    answers: win.PostextScorm.store as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+    leave,
+  };
 }
 
 function sco(layout: ScoData['layout'], labels: string[]): ScoData {
@@ -101,5 +124,85 @@ describe('the player position (#1721)', () => {
     expect(p.where()).toBe('1 of 2');
     p.next();
     expect(p.where()).toBe('2 of 2');
+  });
+});
+
+describe.each(['1.2', '2004'] as const)('the SCORM %s answer store (#2823)', (version) => {
+  const data = { ...sco('fixed', ['1']), version };
+  const key = 'test:page:quiz';
+  const value = JSON.stringify({ v: { q1: [2] }, n: 1, checked: true });
+
+  it('keeps offline answers offline and reads only this attempt when launched by an LMS', () => {
+    const local = new Map<string, string>();
+    play(data, { local }).answers.setItem(key, 'offline');
+    const lms = new Map<string, string>();
+    const first = play(data, { local, lms });
+    expect(first.answers.getItem(key)).toBeNull();
+    first.answers.setItem(key, value);
+    first.leave();
+    expect(play(data, { local, lms }).answers.getItem(key)).toBe(value);
+    expect(play(data, { local, lms: new Map() }).answers.getItem(key)).toBeNull();
+    const failed = play(data, { local, lms, init: false });
+    expect(failed.managed).toBe(true);
+    expect(failed.answers.getItem(key)).toBeNull();
+    failed.answers.setItem(key, 'temporary');
+    expect(failed.answers.getItem(key)).toBe('temporary');
+    const standalone = play(data, { local });
+    expect(standalone.managed).toBe(false);
+    expect(standalone.answers.getItem(key)).toBe('offline');
+    expect(local.size).toBe(1);
+  });
+
+  it('keeps long answers for the same attempt, even after a different learner answers', () => {
+    const local = new Map<string, string>();
+    const limit = version === '1.2' ? 4096 : 64000;
+    const saved = [new Map<string, string>(), new Map<string, string>()];
+    const long = (i: number) => JSON.stringify({ v: { q1: String(i).repeat(limit) }, n: 2, checked: true });
+    for (const [i, lms] of saved.entries()) {
+      const current = play(data, { local, lms, id: i + 1 });
+      expect(current.answers.getItem(key)).toBeNull();
+      current.answers.setItem(key, long(i));
+      current.leave();
+      expect(lms.get('cmi.suspend_data')!.length).toBeLessThanOrEqual(limit);
+    }
+    for (const [i, lms] of saved.entries()) {
+      const otherBrowser = play(data, { lms: new Map(lms) }).answers.getItem(key);
+      expect(JSON.parse(otherBrowser!)).toMatchObject({ n: 2, checked: true });
+      expect(JSON.parse(otherBrowser!).v).toEqual({});
+      const resumed = play(data, { local, lms });
+      expect(resumed.answers.getItem(key)).toBe(long(i));
+      resumed.answers.removeItem(key);
+      resumed.leave();
+      expect(play(data, { local, lms }).answers.getItem(key)).toBeNull();
+    }
+    expect(local.size).toBe(0);
+  });
+
+  it('forgets a stale overflow copy if replacing it exceeds the browser quota', () => {
+    const local = new Map<string, string>();
+    const lms = new Map<string, string>();
+    const long = (n: number) => JSON.stringify({ v: { q1: String(n).repeat(65000) }, n, checked: true });
+    const first = play(data, { local, lms });
+    first.answers.setItem(key, long(1));
+    first.leave();
+    expect(local.size).toBe(1);
+    const resumed = play(data, { local, lms });
+    expect(resumed.answers.getItem(key)).toBe(long(1));
+    local.set = () => { throw new Error('QuotaExceededError'); };
+    resumed.answers.setItem(key, long(2));
+    resumed.leave();
+    expect(JSON.parse(lms.get('cmi.suspend_data')!)).not.toHaveProperty('b');
+    expect(local.size).toBe(0);
+    const answers = play(data, { local, lms }).answers.getItem(key);
+    expect(JSON.parse(answers!)).toMatchObject({ v: {}, n: 2, checked: true });
+  });
+
+  it('can read the saved counts of a legacy attempt without borrowing an offline answer', () => {
+    const counts = JSON.stringify({ n: 3, checked: true, c: 1 });
+    const lms = new Map([['cmi.suspend_data', JSON.stringify({ a: { 'page:quiz': counts } })]]);
+    const local = new Map([[key, value]]);
+    const restored = JSON.parse(play(data, { local, lms }).answers.getItem(key)!);
+    expect(restored).toMatchObject({ n: 3, checked: true });
+    expect(restored.v).toEqual({});
   });
 });

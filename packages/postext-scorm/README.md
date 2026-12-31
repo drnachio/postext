@@ -41,9 +41,9 @@ const zip = await renderToScorm(docs, {
 - **Success**: passed or failed against the passing score, the manifest's (`adlcp:masteryscore`, or a primary objective's `minNormalizedMeasure`) or the one the LMS hands back.
 - **Interactions**: one per check (SCORM 1.2) or one per exercise, updated (SCORM 2004), with the response, the right one, the result and a weighting.
 - **Rollup**: SCORM 2004 weighs each SCO by its graded slots; with SCORM 1.2 the LMS's grading method decides.
-- **Answers** and the checks and fresh starts used, in `cmi.suspend_data`, so the limits of an attempt (`exercises.digital.maxChecks`, `maxResets`, `showSolution`) hold across visits. Past SCORM 1.2's 4,096 characters, the answers stay in the browser and the counts still go to the LMS.
+- **Answers** and the checks and fresh starts used, in `cmi.suspend_data`, so the limits of an attempt (`exercises.digital.maxChecks`, `maxResets`, `showSolution`) hold across visits. The player reads only the current LMS attempt. When answers exceed the suspend data limit (4,096 characters for 1.2 or 64,000 for 2004), the player keeps a browser copy under a random key recorded in this attempt. If that copy is unavailable, the player restores the recorded counts. A launch where the LMS fails to initialize keeps the answers in memory for that visit.
 
-Opened without an LMS, the package reads the same and keeps the answers in the browser.
+Standalone playback keeps its answers separately in this browser.
 
 The package carries the IMS and ADL schemas its manifest names; the tests validate both versions' manifests against them with `xmllint`. Docs: [SCORM packages](https://postext.dev/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm).
 

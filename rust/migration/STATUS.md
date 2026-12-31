@@ -86,8 +86,8 @@ from 67 editions. EPUBCheck reported no findings in those archives.
 The [SCORM tab and WebMCP](sandbox/README.md#scorm-publication-in-the-layout-worker)
 publish 1.2 and 2004 courses through the Rust worker in both layouts.
 All 268 complete and 24 partial packages passed the offline checks on
-31 December. The browser checks covered grading and resuming a unit
-in a local LMS test harness. The public `postext-scorm` adapter for
+31 December. The browser checks covered grading, resuming a unit and
+[separate attempts in Moodle](sandbox/README.md#checking-attempts-in-moodle-2823). The public `postext-scorm` adapter for
 supplied page trees still writes its own packages.
 
 The [Books HTML download](sandbox/README.md#html-publication-in-the-layout-worker)
