@@ -403,6 +403,32 @@ fn the_widest_ordered_marker_can_occur_after_the_first_item() {
 }
 
 #[test]
+fn successive_exercises_align_each_run_to_its_widest_number_by_default() {
+    let source = ":::exercise\nFill in.\n\n1. A [[cat]].\n2. A [[dog]].\n:::\n\n\
+                  :::exercise{type=open area=lines lines=2}\nExplain.\n\n1. One.\n2. Two.\n:::";
+    let view = engine()
+        .compose(&book(
+            source,
+            json!({"layout":{"layoutType":"single"},
+                "orderedLists":{"numberFormat":"upper-roman","fontWeight":400}}),
+        ))
+        .unwrap();
+    let mut items = Vec::new();
+    for block in view.page(0).unwrap().fragments.iter() {
+        if let [number, body, ..] = &block.lines[..]
+            && number.role == LineRole::Marker
+        {
+            items.push((number.text(), number.bounds.right(), body.bounds.x));
+        }
+    }
+    assert_eq!(items.iter().map(|t| t.0).collect::<Vec<_>>(), ["I.", "II.", "I.", "II."]);
+    for list in items.as_chunks::<2>().0 {
+        assert!((list[0].1 - list[1].1).abs() < 1e-8);
+        assert!((list[0].2 - list[1].2).abs() < 1e-8);
+    }
+}
+
+#[test]
 fn ordered_runs_keep_their_parent_level_and_use_level_specific_overrides() {
     let source = "1. First\n  1. Sub\n  2. Next\n4. Fourth\n\nAgain.\n\n0. Zero";
     let view=engine().compose(&book(source,json!({"layout":{"layoutType":"single"},
