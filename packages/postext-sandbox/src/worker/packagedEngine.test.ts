@@ -7,7 +7,7 @@ vi.mock('postext/worker', async original => ({
   packagedLayoutModule: distribution.load,
 }));
 
-import { adoptLayoutEngine, configureLayoutEngine, layoutEngine, settledLayoutEngine } from './layoutEngine.js';
+import { adoptLayoutEngine, configureLayoutEngine, editorEngineReady, layoutEngine, prepareEditorEngine, settledLayoutEngine } from './layoutEngine.js';
 import { serviceEngine } from './LayoutService/engine.js';
 import { layoutEngineKey, takesRecordsOf } from '../book/layoutKeys.js';
 
@@ -42,5 +42,31 @@ it('accepts a compiled module only from the same package and retries a failed ne
   expect(distribution.load).toHaveBeenCalledTimes(2);
   adoptLayoutEngine({ engine: 'native', id: distribution.id, module: wasm });
   expect((await settledLayoutEngine()).module).toBe(wasm);
+  expect(distribution.load).toHaveBeenCalledTimes(2);
+});
+
+it('holds the initial chapter until synchronous language queries can use the engine', async () => {
+  let complete!: (wasm: WebAssembly.Module) => void;
+  distribution.load.mockReturnValueOnce(new Promise<WebAssembly.Module>(resolve => { complete = resolve; }));
+  const editor = prepareEditorEngine();
+  const worker = settledLayoutEngine();
+  const remount = prepareEditorEngine();
+  expect(layoutEngine()?.id).toBe(distribution.id);
+  expect(editorEngineReady()).toBe(false);
+  expect(distribution.load).toHaveBeenCalledOnce();
+  complete(wasm);
+  await Promise.all([editor, remount]);
+  expect(editorEngineReady()).toBe(true);
+  expect((await worker).module).toBe(wasm);
+  await prepareEditorEngine();
+  expect(distribution.load).toHaveBeenCalledOnce();
+});
+
+it('reports startup failure to the editor and permits a retry', async () => {
+  distribution.load.mockRejectedValueOnce(new TypeError('aborted'));
+  await expect(prepareEditorEngine()).rejects.toThrow('aborted');
+  expect(editorEngineReady()).toBe(false);
+  await prepareEditorEngine();
+  expect(editorEngineReady()).toBe(true);
   expect(distribution.load).toHaveBeenCalledTimes(2);
 });

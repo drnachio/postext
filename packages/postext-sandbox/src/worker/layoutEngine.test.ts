@@ -16,7 +16,7 @@ vi.mock('postext/session', () => ({
   },
 }));
 
-const { ENGINE_LOAD_LIMIT_MS, configureLayoutEngine, layoutEngine, moduleId, settledLayoutEngine } = await import('./layoutEngine.js');
+const { ENGINE_LOAD_LIMIT_MS, configureLayoutEngine, editorEngineReady, layoutEngine, moduleId, prepareEditorEngine, settledLayoutEngine } = await import('./layoutEngine.js');
 const { isNativeEngineKey, layoutEngineKey, takesRecordsOf } = await import('../book/layoutKeys.js');
 const { POSTEXT_VERSION } = await import('postext');
 
@@ -141,4 +141,11 @@ describe('a native engine that cannot be used', () => {
     await settled;
     expect(signal!.aborted).toBe(true);
   });
+});
+
+it('can start the checkout editor before the optional worker module', async () => {
+  configureLayoutEngine({ engine: 'native', sessionWasmUrl: '/optional.wasm', measure: 'harfbuzz' });
+  expect(editorEngineReady()).toBe(true);
+  await prepareEditorEngine();
+  expect(layoutEngine()).toBeNull();
 });

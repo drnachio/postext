@@ -3,6 +3,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PostextSandboxProps } from './types/index.js';
 import { SandboxProvider, useSandboxSelector, useSandboxDispatch, useSandboxProjects, useSandboxStore } from './context/SandboxContext.js';
+import { editorEngineReady, prepareEditorEngine } from './worker/layoutEngine.js';
 import { LayoutServiceProvider } from './worker/LayoutServiceContext.js';
 import { configFontFamilies } from 'postext';
 import { preloadConfigFonts } from './controls/fonts/fontLoader.js';
@@ -265,21 +266,11 @@ function SandboxLayout({
   // (#549): the boot waits for the answer, so the dialog is here too.
   if (!fontsReady || booting) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="flex h-full w-full flex-col items-center justify-center gap-3 text-xs outline-none"
-        style={{ backgroundColor: 'var(--background)', color: 'var(--slate)' }}
-      >
-        <h1 className="sr-only">{labels.sandboxHeading}</h1>
-        <div role="status" className="flex flex-col items-center gap-3">
-          <Spinner />
-          <span className="sr-only">{loadingLabel}</span>
-        </div>
+      <BootScreen labels={labels}>
         <PortalHost />
         <BundleReplaceDialog />
         <TextMigrationDialog />
-      </main>
+      </BootScreen>
     );
   }
 
@@ -389,6 +380,24 @@ function SandboxLayout({
   );
 }
 
+function BootScreen({ labels, children }: Pick<PostextSandboxProps, 'labels'> & { children?: React.ReactNode }) {
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex h-full w-full flex-col items-center justify-center gap-3 text-xs outline-none"
+      style={{ backgroundColor: 'var(--background)', color: 'var(--slate)' }}
+    >
+      <h1 className="sr-only">{labels?.sandboxHeading ?? DEFAULT_LABELS.sandboxHeading}</h1>
+      <div role="status" className="flex flex-col items-center gap-3">
+        <Spinner />
+        <span className="sr-only">{labels?.bookLoading ?? DEFAULT_LABELS.bookLoading}</span>
+      </div>
+      {children}
+    </main>
+  );
+}
+
 function Spinner() {
   return (
     <div
@@ -426,7 +435,8 @@ function SandboxWithLabels({
   homeUrl,
   homeLink,
   webmcp = true,
-}: PostextSandboxProps) {
+  engineReady,
+}: PostextSandboxProps & { engineReady: boolean }) {
   // Before any child asks for a profile.
   setOutputProfileBaseUrl(outputProfileBaseUrl);
   setDesignUrls(designUrls);
@@ -440,6 +450,7 @@ function SandboxWithLabels({
     <LargeTargetsProvider>
     <SandboxRoot className={className} direction={direction}>
       <SandboxGlobalStyles />
+      {engineReady ? (
       <LayoutServiceProvider engine={engine} sessionWasmUrl={sessionWasmUrl}>
       <SandboxProvider
         initialMarkdown={initialMarkdown}
@@ -469,6 +480,7 @@ function SandboxWithLabels({
         </PortalProvider>
       </SandboxProvider>
       </LayoutServiceProvider>
+      ) : <BootScreen labels={labels} />}
     </SandboxRoot>
     </LargeTargetsProvider>
     </DirectionProvider>
@@ -494,6 +506,20 @@ function SandboxRoot({ className, direction, children }: { className?: string; d
  * those are used as given, over the English defaults.
  */
 export function PostextSandbox(props: PostextSandboxProps) {
+  // Start the language engine alongside the UI translations. The first
+  // render of a stored book can already parse exercises and segment text.
+  const [engineReady, setEngineReady] = useState(editorEngineReady);
+  const [failure, setFailure] = useState<Error>();
+  useEffect(() => {
+    if (engineReady) return;
+    let live = true;
+    prepareEditorEngine().then(
+      () => { if (live) setEngineReady(true); },
+      (error: unknown) => { if (live) setFailure(error instanceof Error ? error : new Error(String(error))); },
+    );
+    return () => { live = false; };
+  }, [engineReady]);
+
   const pack = props.labels ? null : sandboxLabelLocale(props.locale);
   // The pack a load answered with (English when it failed).
   const [fetched, setFetched] = useState<{ pack: string; labels: SandboxLabels } | null>(null);
@@ -509,9 +535,10 @@ export function PostextSandbox(props: PostextSandboxProps) {
     return () => { live = false; };
   }, [pack]);
 
+  if (failure) throw failure;
   if (pack && !packLabels) {
     // The pack is on its way: the Sandbox's box, empty, for a moment.
     return <div className={props.className ?? 'h-full w-full'} data-postext-sandbox="" aria-busy="true" />;
   }
-  return <SandboxWithLabels {...props} labels={props.labels ?? packLabels} />;
+  return <SandboxWithLabels {...props} engineReady={engineReady} labels={props.labels ?? packLabels} />;
 }

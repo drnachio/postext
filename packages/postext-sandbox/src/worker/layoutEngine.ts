@@ -68,21 +68,36 @@ export function layoutEngine(): LayoutEngineInEffect | null {
   return inEffect;
 }
 
+/** The installed editor asks synchronous language questions as soon as it
+ *  reads a saved chapter. Knowing the build id is insufficient at that point.
+ *  A reference checkout does not have this main-thread dependency. */
+export function editorEngineReady(): boolean {
+  return !packaged || !!inEffect?.module;
+}
+
+/** Start the packaged engine on this thread. Concurrent mounts and the
+ *  worker setup share one request. A later mount can retry a network error. */
+export async function prepareEditorEngine(): Promise<void> {
+  if (!packaged || inEffect?.module) return;
+  const target = packaged;
+  settling ??= packagedLayoutModule().then(module => {
+    if (!module) throw new Error('postext: the installed layout module is unavailable');
+    return (inEffect = { ...target, module });
+  }).catch((error: unknown) => {
+    settling = undefined;
+    throw error;
+  });
+  await settling;
+}
+
 /** The engine in effect, once it is known. The first call loads the
  *  module. Never rejects. */
 export function settledLayoutEngine(): Promise<LayoutEngineInEffect> {
   if (packaged && !inEffect?.module) {
-    // One download and compilation per page. Structured cloning shares
-    // the code with workers, each of which keeps its own session state.
-    // If the host cannot load the asset, the worker can still load it.
-    settling ??= packagedLayoutModule().then(
-      module => (inEffect = { ...packaged, module }),
-      () => {
-        settling = undefined;
-        return packaged;
-      },
-    );
-    return settling;
+    // A worker can still fetch its own copy after a host network error.
+    // The editor must await its own successful start.
+    const target = packaged;
+    return prepareEditorEngine().then(() => inEffect ?? target, () => target);
   }
   if (inEffect) return Promise.resolve(inEffect);
   if (!settling) {
