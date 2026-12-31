@@ -1042,6 +1042,8 @@ def build_fonts():
         "geist": "Geist",
         "bricolagegrotesque": "Bricolage Grotesque",
         "geistmono": "Geist Mono",
+        "guidelevels": "Guide Levels",
+        "guidelevelsnarrow": "Guide Levels Narrow",
     }
     grouped = {name: [] for name in family_map.values()}
     for f in sorted(FONTS_DIR.glob("*.woff2")):
@@ -1150,6 +1152,7 @@ def build_config():
 
     return {
         "locale": "es",
+        "symbolFont": "Guide Levels",
         "page": {
             "sizePreset": "21x28",
             "width": mm(PAGE_W),
@@ -1641,7 +1644,7 @@ def main():
             "locale": loc,
             "locales": [loc],
             "license": "MIT",
-            "credits": "Postext · SIL Open Font License",
+            "credits": "Postext · SIL Open Font License, Guide Levels (MIT)",
             "coverMarkdown": cover_md,
             "view": {"canvasScope": "book"},
             "chapters": {loc: discover_chapters(loc)},
@@ -1712,7 +1715,7 @@ def main():
         "locale": primary,
         "locales": locs,
         "license": "MIT",
-        "credits": "Postext · Fraunces, Lora, Geist, Geist Mono & Bricolage Grotesque (SIL Open Font License)",
+        "credits": "Postext · Fraunces, Lora, Geist, Geist Mono & Bricolage Grotesque (SIL Open Font License), Guide Levels (MIT)",
         "coverMarkdown": primary_cover,
         "view": {"canvasScope": "book"},
         "chapters": chapters_map,

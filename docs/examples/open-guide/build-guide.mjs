@@ -22,7 +22,7 @@ const GUIDE_DIR = join(ROOT, 'guide');
 const WEB_OUT = join(ROOT, 'apps/web/public/bundles/postext-guide.postext');
 const SANDBOX_OUT = join(ROOT, 'packages/postext-sandbox/assets/postext-guide.postext');
 
-const require = createRequire(join(ROOT, 'packages/postext/package.json'));
+const require = createRequire(join(ROOT, 'packages/postext-sandbox/package.json'));
 const { unzipSync } = require('fflate');
 
 const STORED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'woff2', 'mp4', 'm4v', 'webm', 'ogv', 'mov']);

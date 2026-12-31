@@ -17101,7 +17101,31 @@ The script writes each of the 591 public books that have chapters four times and
 | EPUB fixed, no error or warning | 591 | 557 | 591 |
 | EPUB reflowable, no error or warning | 591 | 530 | 591 |
 
-590 books pass all six since #2776 was corrected (decisions 441 and 443). The other one is the guide: it sets U+25CF and U+25CB in a face that lacks them, and the PDF of 1.x has the same fault.
+After #2776 (decisions 441 and 443), 590 books passed all six checks.
+The guide used U+25CF and U+25CB in a face that lacked them. The 1.x
+command had the same fault.
+
+On 31 December the [guide](../../guide/build_preset.py) gained two original
+marker faces for its exercise levels (#2809). The faces in
+[build_levels.py](../../guide/build_levels.py) are generated once with
+fontTools and Brotli. Their advances are 600 and 472 units per thousand
+for the Latin and Arabic layouts respectively. Use the existing
+`symbolFont` option in the document. No reader needs a system font for the
+signs. Regenerating the font files is optional when building the book.
+
+The downloadable guide and the Sandbox asset match, 1,386 bytes larger
+including both font files. Its other 575 ZIP entries are unchanged. Compare
+the two PDFs with `--offline --pdfx none --pdfa 2u --pdfua 1` and
+`--set pdfGeneration.archive.onConflict=fix`, once per `--locale`.
+In the twelve editions the glyph origins and page counts were unchanged.
+The English edition has 207,444 glyphs. Nine missing glyphs became the
+two distinct signs in the three level indicators. Only pages 60 and 61
+changed when rendered at 144 dpi. The updated guide passed all four PDF
+and both EPUB checks in isolation.
+
+```sh
+ONLY=postext-guide OFFLINE=1 python3 rust/migration/native-validators.py "$(mktemp -d)" /path/to/postext-native
+```
 
 On 26 December 485 books passed. The other 106 were written with the 1.x command and validated in the same way ([counts](results/validators/1.x-same-books.json)). These were the faults:
 

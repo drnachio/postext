@@ -20,7 +20,7 @@
     "ru"
   ],
   "license": "MIT",
-  "credits": "Postext · Fraunces, Lora, Geist, Geist Mono & Bricolage Grotesque (SIL Open Font License)",
+  "credits": "Postext · Fraunces, Lora, Geist, Geist Mono & Bricolage Grotesque (SIL Open Font License), Guide Levels (MIT)",
   "coverMarkdown": "cover.en.md",
   "view": {
     "canvasScope": "book"
@@ -1061,6 +1061,7 @@
   },
   "config": {
     "locale": "en-us",
+    "symbolFont": "Guide Levels",
     "page": {
       "sizePreset": "21x28",
       "width": {
@@ -9443,6 +9444,26 @@
           "file": "fonts/geistmono-700-normal.woff2"
         }
       ]
+    },
+    {
+      "name": "Guide Levels",
+      "variants": [
+        {
+          "weight": 400,
+          "style": "normal",
+          "file": "fonts/guidelevels-400-normal.woff2"
+        }
+      ]
+    },
+    {
+      "name": "Guide Levels Narrow",
+      "variants": [
+        {
+          "weight": 400,
+          "style": "normal",
+          "file": "fonts/guidelevelsnarrow-400-normal.woff2"
+        }
+      ]
     }
   ],
   "localized": {
@@ -14162,6 +14183,7 @@
       "description": "النسخة العربية البديلة من دليل Postext: صياغة تعليمية واضحة، ورسوم متجهية جديدة، وتنضيد عربي متوازن من اليمين إلى اليسار بلا فراغات.",
       "config": {
         "locale": "ar",
+        "symbolFont": "Guide Levels Narrow",
         "page": {
           "margins": {
             "top": {

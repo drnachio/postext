@@ -177,6 +177,8 @@ def build_arabic_config(base_es_cfg: dict, loc_data: dict) -> dict:
     LEAD = 20.0  # 7.0556 mm -> 30 lines = 211.67 mm; M_TOP=34, M_BOTTOM=34 -> 212.0 mm (30.05 lines!)
 
     cfg = copy.deepcopy(base_es_cfg)
+    # Keep the original marker advance in the justified Arabic exercise headings.
+    cfg["symbolFont"] = "Guide Levels Narrow"
     w = loc_data["wording"]
 
     def col_ref(cid: str):

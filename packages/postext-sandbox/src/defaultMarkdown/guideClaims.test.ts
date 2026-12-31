@@ -38,6 +38,17 @@ describe('built-in guide configuration and engine invariants', () => {
     );
   }, 60_000);
 
+  it('ships the difficulty markers at the width of each edition’s exercise headings', () => {
+    for (const [lang, { config, fonts }] of editions) {
+      const expected = lang === 'ar' ? 'Guide Levels Narrow' : 'Guide Levels';
+      expect(config.symbolFont, lang).toBe(expected);
+      const variant = config.customFonts?.find((family) => family.name === expected)?.variants[0];
+      expect(variant?.format, lang).toBe('woff2');
+      const marker = fonts.find((font) => font.fileId === variant?.fileId);
+      expect(marker?.buffer.byteLength, lang).toBeGreaterThan(0);
+    }
+  });
+
   it('gives every edition valid body typography and matching Folio 3D settings', () => {
     for (const lang of BUILTIN_PRESET_LOCALES) {
       const { config } = editions.get(lang)!;
