@@ -252,23 +252,58 @@ visible even where the differences are listed.
   with the pinned fonts. A match after supplying a missing face leaves
   the original comparison intact.
 
+### Recorded endpapers after the measurement correction
+
+Decision 556 changed diagnostic distances on 26 of these 3,765
+requests. The source of a recorded endpaper already contains the
+cover lettering chosen by the old builder. The result on that exact
+input makes the overprint on the original sheet easier to detect.
+The [new sheet checks](sandbox/README.md#cover-sheets-in-the-layout-worker)
+exercise the builder as well. They show how decision 558 removes the
+unintended lettering from the two live endpapers of each edition.
+
+The [supplement](results/validators/sandbox-frames.json) records the
+new report separately. In the 12 editions of *Pepper & Carrot* and
+Arabic *One Thousand and One Nights*, the retained 2.0 runs before
+and after `3115caf579` agree on drawing, text, provenance and
+configuration. The [stream check](sandbox/review_frames.py) isolates
+the generated frame key, horizontal excess, overlap areas and distances
+of suggested moves. On each Arabic sheet three additional pairs occur
+in both the notices and the composition log. The title overlaps the
+spine title by 5.8 mm², and the volume line overlaps the blurb by
+285.3 mm² and the imprint by 61.3 mm². All other rows of those streams
+and all 54 other editions match the preceding 2.0 run byte for byte.
+
+Against 1.x the raw counts are now **1,170 equal, 553 listed and
+2,042 different**. Separating the version field gives **1,862 equal,
+1,591 listed and 312 different**. Four of the 26 requests already
+differed. All 22 additions have literal line text on the same pages
+in every category. The earlier analysis of the other 290 stands.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
 [the Sandbox instructions](sandbox/README.md). Keep the results even
 when the strict 1.x comparison returns differences. A missing,
 refused or stopped build fails the review. The optional `--before`
-checks bytes against an earlier **native** run from before the version
-change. The normal verification requires only the 1.x inputs and the
-candidate.
+checks the earlier 2.0 build against the last native run before
+the version change. For the current candidate use the full report
+digest in the supplement. It includes every per-edition stream digest.
+The normal verification requires only the 1.x inputs and the candidate.
 
 ```sh
 python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
-python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate \
-  --against rust/migration/results/validators/sandbox-review.json >review.json
+python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
+python3 -B rust/migration/sandbox/review_frames.py review.json \
+  --against rust/migration/results/validators/sandbox-frames.json
 ```
+
+With the preceding 2.0 streams still available, also pass
+`--streams "$POSTEXT_SANDBOX_WORK" previous candidate` to the last
+command to repeat the field-by-field isolation. The previous run must
+match `sandbox-review.json` exactly, including its 2.0 engine labels.
 
 Inspect the named editions on any mismatch. Do not copy a new digest
 over the reviewed record to make an unexpected change pass.

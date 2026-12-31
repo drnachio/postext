@@ -790,7 +790,10 @@ browser draws other edges, and so can tell a few more or a few less of them.
 The [2.0 review](../REVIEW.md#installed-sandbox-and-full-books)
 preserves both reports, including the version change in each cache
 record. It checks every edition against a digest and lists the first
-level at which the text of each component agrees.
+level at which the text of each component agrees. The
+[measurement supplement](../REVIEW.md#recorded-endpapers-after-the-measurement-correction)
+checks the 26 recorded endpapers separately from the fresh designs
+made by the cover builder.
 
 The pages, with the rules of `../tree/compare.py` and `../random/run.py`, and then what those rules leave out: the
 settings of the document, `blocks`, the three lists of warnings, what the paginator would keep, and the members that

@@ -1,0 +1,55 @@
+{
+  "currentSHA256": "44d99386918d48f0c9cbb9effa9da2e335da5d6a1aa371652f267b9e9f255cbe",
+  "excludingVersion": {
+    "different": 312,
+    "equal": 1862,
+    "listed": 1591
+  },
+  "nativeSHA256": {
+    "alf-layla.ar": "8662fb54c82ee9aaf43b75c3a173de4870c90cff5d3d1a3eab2941d3ff6ce7f8",
+    "pepper-carrot.ar": "c92189c6bb5f916759b756edc483a8150a383e2948428293436b326c206586f1",
+    "pepper-carrot.ca": "eac45c59a1dc6a63a40b58159b38542dcce258fb49145b6e1ae1b076057389b4",
+    "pepper-carrot.de": "ba543f75103fabc1a373477550dddb6df699badd13d4801ff91cd32a8c2a56e9",
+    "pepper-carrot.el": "6d3b07bac59c9bd1a77c41534b5547fa218381a5f42d6176fcfeb402bb64c1a6",
+    "pepper-carrot.en": "b3e9656db488502cfd77d90006727cd139ad86233dbb315618e188529977d043",
+    "pepper-carrot.es": "f26a66aebd3886abcf8ec7185ac1c258613566695b5f21ea6290eee0d48e2b0e",
+    "pepper-carrot.fr": "070698aedbd102ce6c7f0756a33d75776f14a04802a76f19e19b2ef812474953",
+    "pepper-carrot.it": "96492130c81e8d1d3a08448f23acc06c6ff06c702c20613451b16ef497f344e2",
+    "pepper-carrot.ja": "41e2c790314b342d8d83e444bda6a913769efdf42a8fc8f9cb09db4180ae4563",
+    "pepper-carrot.pt-BR": "2cf5286bf1dcd22e47cdc7e80dfc473dd699235304474810c9c3545a0bde5956",
+    "pepper-carrot.ru": "f6d900190125844c514afb4ebb57d2329296578d13dc8f6fec09b0c410f257fd",
+    "pepper-carrot.zh-Hans": "cfc80f0f0446aacfdf6ea51840b10d238b876f72a96eaf785605dcf7e4f9ab91"
+  },
+  "previousSHA256": "a5031aa98384516fd176c92d07e422c21f554fa70dd625bdc0814759b8da5639",
+  "raw": {
+    "different": 2042,
+    "equal": 1170,
+    "listed": 553
+  },
+  "sheets": [
+    "book/cover-hardcover-endpaperBack",
+    "book/cover-hardcover-endpaperFront"
+  ],
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 268,
+      "pages": 5,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "cuts": 3,
+      "literal": 296,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 294,
+      "pages": 2
+    }
+  }
+}
