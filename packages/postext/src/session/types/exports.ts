@@ -1,6 +1,18 @@
 // Options of an export and the files that go with it.
 
 import type { EpubDeliveryEstimate } from '../../defaults/output/epubGeneration.js';
+import type { PreflightIssue } from '../../checks/preflight.js';
+
+/** Check office margins only, a press job using RGB, or CMYK production. */
+export type PrintCheckScope = 'office' | 'press' | 'cmyk';
+
+/** Preflight in book coordinates. Subtract pageIndexOffset from a
+ *  finding's pageIndex to look up its printed number. */
+export interface PrintChecks {
+  issues: PreflightIssue[];
+  pageIndexOffset: number;
+  pageNumbers: number[];
+}
 
 /** One entry in a SCORM organization. A group has children. A leaf
  *  refers to a zero-based chapter and optionally a section within it. */

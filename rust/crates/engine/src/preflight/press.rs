@@ -28,10 +28,17 @@ impl Scan<'_> {
             self.used.insert(s.name.clone());
         }
         let mut external = vec![];
-        if let Some(names) = self.options.svg_inks {
+        {
             let mut found = HashSet::new();
             for (file, id) in &self.svg {
-                for name in names(file) {
+                let names = match self.options.svg_inks {
+                    Some(probe) => probe(file),
+                    None => {
+                        let Ok(bytes) = self.view.document().file(file) else { continue };
+                        crate::media::svg::spot_names(&bytes)
+                    }
+                };
+                for name in names {
                     let entry = print.entry(&name);
                     if entry.is_some_and(|e| e.process) {
                         continue;

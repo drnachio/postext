@@ -4,6 +4,7 @@ pub(crate) mod crop;
 mod density;
 #[cfg(all(feature = "pdf", feature = "raster"))]
 pub(crate) mod original;
+pub(crate) mod svg;
 pub use postext_layout::qr;
 pub(crate) mod video;
 use crate::color::{ColorSpace, IccProfile};

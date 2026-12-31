@@ -344,6 +344,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "diagnostic"=>Ok(findings::indexed(view,index(v,"index")?)),
         "scores"=>Ok(super::scores::requests(view)),
         "preflight"=>findings::preflight(view,flag(v,"includeContent",false)?),
+        "printChecks"=>findings::print_checks(view,v),
         "page"=>page(view,index(v,"page")?,glyphs,flag(v,"designs",false)?),
         "pageDesign"=>design::project(view,view.page(index(v,"page")?).ok_or(Error::InvalidPosition)?,glyphs),
         "contentInConfig"=>Ok(design::findings(view.content_in_config())),

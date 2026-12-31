@@ -70,3 +70,32 @@ fn legacy_switch_defaults_and_invalid_dimensions() {
     let invalid = json!({"page":{"cutLines":{"enabled":true,"bleed":-3}}});
     assert!(Styles::resolve(&invalid, "en").is_err());
 }
+
+#[test]
+fn a_fold_reports_only_the_nearest_line_on_each_trimmed_sheet() {
+    use postext_engine::{CancellationToken, PreflightOptions, preflight::Check};
+    let marks = json!({"enabled":true,"bleed":9,"markOffset":6,"markLength":12,"foldMarks":[45]});
+    let view = sheet(marks);
+    let cancel = CancellationToken::new();
+    let options = PreflightOptions { page_offset: 9, ..Default::default() };
+    let report = view.preflight_with(&options, &cancel, |_| {}).unwrap();
+    let folds: Vec<_> = report.issues.iter().filter(|i| matches!(i.check, Check::FoldText { .. })).collect();
+    let findings = view.tree_preflight(&options, false, &cancel).unwrap();
+    let printed: Vec<_> = findings.iter().filter(|v| v["kind"] == "foldText").collect();
+    assert_eq!(printed.len(), 2);
+    assert_eq!(folds.len(), printed.len());
+    for (page, (issue, wire)) in view.pages().zip(folds.into_iter().zip(printed)) {
+        let line = page.lines().next().unwrap().1;
+        assert_eq!(issue.page, 9 + page.index);
+        assert!(issue.source.is_some());
+        assert_eq!(issue.rect, Some(line.bounds));
+        let excerpt: String = line.text().chars().take(40).collect();
+        assert_eq!(issue.check, Check::FoldText { text: excerpt.clone(), distance: 0. });
+        assert_eq!(wire["pageIndex"], issue.page);
+        assert_eq!(wire["distanceMm"], 0.);
+        assert_eq!(wire["text"], excerpt);
+        assert!(wire["sourceStart"].is_number());
+    }
+    assert!(view.tree_preflight(&options, true, &cancel).unwrap().iter().all(|i| i["kind"] != "foldText"));
+    assert!(sheet(json!(true)).preflight().unwrap().issues.iter().all(|i| i.kind() != "foldText"));
+}

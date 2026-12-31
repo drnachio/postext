@@ -44,6 +44,9 @@ const compose=[{op:'compose'}];
 const config={layout:{layoutType:'single'},bodyText:{hyphenation:{enabled:false}}};
 const first=[{op:'page',page:0,glyphs:true}];
 const edit={op:'edit',chapter:0,start:0,end:3,unit:'utf16',revision:0};
+data.printText='Árbol and **bold**.\n\n:::pagebreak\n\nLast.';
+const printSettings={...config,page:{margins:{top:{value:2,unit:'mm'}}},
+  print:{preflight:{minOfficeMargin:{value:8,unit:'mm'}}}};
 const owl=data.example.indexOf('🦉');
 data.braille=String.raw`Read $x^2+1$ and $\unknown{x}$.`;
 data.article=fixture('packages/postext/src/jats/__fixtures__/article.md');
@@ -153,6 +156,9 @@ const cases={
     [{op:'export',format:'docx',word:{includeSource:false}}],
     [{op:'export',format:'docx',word:{includeSouce:false}}],
     [{op:'export',format:'docx',word:{exportId:'review-X'}}]],
+  checked:[font,[{op:'open',config:printSettings},'printText'],compose,
+    [{op:'placeInBook',revision:0,start:{pageIndexOffset:9,pageNumbering:{startAt:12}}}],
+    ...['office','press','cmyk'].map(scope=>[{op:'printChecks',scope,revision:1}])],
   press:[font,header,[{op:'open',config:sheet},'form'],compose,first,
     [{op:'export',format:'pdf',pdf:proof}],[{op:'exportDiagnostics'}],
     [{op:'export',format:'pdf',pdf:{conformance:['pdfa-4f','pdfua-2']}}],
@@ -400,6 +406,12 @@ assert.equal(reference.word[5].failure,'layout');
 assert.equal(decode(reference.word[9]).includes('customXml/'),false);
 assert.equal(reference.word[10].failure,'configuration');
 assert.deepEqual(decode(reference.word[4]),decode(reference.word[11]));
+const office=reference.checked[4];
+assert.deepEqual(office.pageNumbers,[12,13]);
+assert.equal(office.pageIndexOffset,9);
+assert.deepEqual(office.issues.map(i=>[i.kind,i.pageIndex]),[['officeMargin',9],['officeMargin',10]]);
+assert.ok(reference.checked[5].issues.length>=office.issues.length);
+assert.ok(reference.checked[6].issues.length>office.issues.length);
 assert.equal(reference.press[4].cropMarks.length,8);
 assert.notDeepEqual(reference.press[4].bounds,reference.press[4].trim);
 assert.equal(decode(reference.press[5]).subarray(0,8).toString(),'%PDF-1.7');

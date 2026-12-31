@@ -282,6 +282,12 @@ impl Snapshot {
         self.sheet_tree(index).map(Into::into)
     }
 
+    /// Project one page at a time with the same block identities as the book.
+    pub(crate) fn sheet_values(&self) -> impl Iterator<Item = (&Page, Value)> {
+        let names = block::Names::of(self);
+        self.pages().map(move |page| (page, page::write(self, page, &names)))
+    }
+
     pub(crate) fn sheet_tree(&self, index: usize) -> Option<Value> {
         Some(page::write(self, self.page(index)?, &block::Names::of(self)))
     }

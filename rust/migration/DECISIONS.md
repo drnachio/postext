@@ -14856,3 +14856,32 @@ memory. Reordering functions increased transfer as well. See the
 Check byte reproduction in two source directories, the publication
 link, all exported file contents and the recorded book layouts before
 switching. Leave non-web builds and the reference kernel untouched.
+
+## 540. Check the printed pages before releasing the worker session
+
+Status: accepted (2026-12-31), #2448 and #2451.
+
+A PDF made from a source project already has a composed revision,
+the original pictures and the output profile in the worker. Ask the
+Rust preflight for findings on that revision. Return their source
+positions, page indices, the page number sequence and the starting
+offset. Keep the existing document option independent, so a chapter
+can still update the editor and an explicit page-tree request still
+works. A whole book that needs only the checks should never have to
+serialize or transfer its tree.
+
+The host selects office, press or CMYK checks using the same scope as
+the panel. Keep its file IDs, inspection of placed PDF masters, warning
+order, font reports and interactive links. Leave the checks of separately
+supplied or edited page trees available. Exercise the same files through
+the earlier page-based interface and the new report, including chapter
+offsets and custom profiles, before selecting it in the Sandbox.
+
+The physical SDK report keeps its typed source ranges, including the
+measurements on a rotated page. For the panel project one page at a time
+through the Rust interchange fields. This keeps visible excerpts, generated
+lines, UTF-16 offsets, crop marks, fold and relief clearances and the 1.x
+ordering of warnings. Reuse the SDK thresholds and colour checks. For
+a placed raster check the preview dimensions and the print original's
+colour model. Read spot names only from placed SVGs unless the caller
+supplies a probe. Neither path requires a JavaScript page tree.

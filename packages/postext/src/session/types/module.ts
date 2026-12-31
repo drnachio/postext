@@ -122,6 +122,8 @@ export interface Capabilities {
   epubCoverData?: boolean;
   /** Emit a document with only the selected page. */
   pageDocument?: boolean;
+  /** Check a printed revision without exporting its document tree. */
+  printChecks?: boolean;
   /** The writer accepts the ordered selection and version of a course. */
   courseOptions?: boolean;
   /** HTML exports accept a page layout and a sequence of variants. */

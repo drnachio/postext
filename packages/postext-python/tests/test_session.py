@@ -926,3 +926,50 @@ def test_callout_title_and_label_survive_a_revision_as_separate_lines(library):
         assert s.line(0, 1, 0) == title
         assert s.line(0, 1, idx)["text"] == "Carte 🦉"
         assert label["text"] == "Plan A"
+
+
+def test_print_findings_keep_the_placed_revision_and_printed_numbers(library):
+    with library.session() as s:
+        assert s.capabilities()["printChecks"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Árbol and **bold**.\n\n:::pagebreak\n\nLast.", config={
+            "page": {"margins": {"top": {"value": 2, "unit": "mm"}}},
+            "print": {"preflight": {"minOfficeMargin": {"value": 8, "unit": "mm"}}},
+            "layout": {"layoutType": "single"},
+        })
+        assert s.compose()["pages"] == 2
+        start = {"pageIndexOffset": 9, "pageNumbering": {"startAt": 12}}
+        placed = s.request("placeInBook", start=start, revision=s.revision)
+        assert s.revision == placed["revision"] == 1
+        assert s.page_tree(0)
+        office = s.print_checks("office")
+        assert office["pageIndexOffset"] == 9
+        assert office["pageNumbers"] == [12, 13]
+        assert [i["pageIndex"] for i in office["issues"]] == [9, 10]
+        assert all(i["kind"] == "officeMargin" for i in office["issues"])
+        with pytest.raises(SessionError, match="profileFile"):
+            s.print_checks("office", profile_file="input.icc")
+        assert s.print_checks("office") == office
+        restored = s.place_in_book()
+        assert s.revision == restored["revision"] == 2
+        assert s.print_checks("press")["pageNumbers"] == [1, 2]
+
+
+def test_multiversion_html_uses_the_retained_snapshots(library):
+    with library.session() as s:
+        assert s.capabilities()["htmlVersions"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond", redistributable=True)
+        s.open(":::when{paper}\nPAPERONLY\n:::\n\n:::when{screen}\nSCREENONLY\n:::\n",
+               config={"conditions": {
+                   "axes": {"edition": {"values": ["paper", "screen"]}},
+                   "active": "paper",
+                   "variants": {"paper": {"edition": "paper"}, "screen": {"edition": "screen"}},
+               }}, htmlVersions=["screen", "paper"])
+        s.compose()
+        next_version = s.next_html_version()
+        assert next_version["name"] == "paper"
+        assert next_version["revision"] == s.revision
+        s.compose()
+        first, rest = s.export("html").split(b'<template data-pt-version="paper">', 1)
+        assert b"SCREENONLY" in first and b"PAPERONLY" not in first
+        assert b"PAPERONLY" in rest

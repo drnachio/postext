@@ -234,7 +234,7 @@ impl Host {
                 if output::pending() { (vec![], vec![]) } else { (output::formats(), output::manuscript_formats()) };
             #[cfg(not(feature = "publication"))]
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
-            let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
+            let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"printChecks":true,"idmlImport":cfg!(feature="idml-import"),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
                 "idmlConditions":cfg!(feature="publication"),"htmlVersions":cfg!(feature="publication"),"epubReport":cfg!(feature="publication"),"pageDocument":true,
                 "epubCoverData":cfg!(feature="publication"),"courseOptions":cfg!(feature="course"),

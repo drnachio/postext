@@ -2,6 +2,7 @@
 //! or serialization. Units and ordering follow the existing print report.
 mod artwork;
 mod dies;
+mod folds;
 mod model;
 mod page;
 mod press;
@@ -34,7 +35,8 @@ pub struct PreflightOptions<'a> {
     pub image: Option<&'a ImageProbe<'a>>,
     /// Resolve file data when an image probe does not supply it.
     pub read_files: bool,
-    /// Plate names in placed external SVGs.
+    /// Plate names in placed external SVGs. Overrides the built-in
+    /// inspection of paints and `data-spot` attributes in project files.
     pub svg_inks: Option<&'a InkProbe<'a>>,
     /// Include document-level column and note rules. The 1.x interchange
     /// contract checks only local column overrides and furniture.
@@ -127,11 +129,43 @@ impl Snapshot {
         let count = self.page_count();
         job.send(Stage::Preflight, 0, Some(count))?;
         options.page_offset.checked_add(count).ok_or(crate::Error::Limit("preflight page offset"))?;
-        let limits = Limits::new(self);
-        let print = self.styles.print();
-        let mut scan = Scan {
-            view: self,
-            options: *options,
+        let mut scan = Scan::new(self, *options);
+        let limits = scan.limits;
+        let mut mixed = None;
+        let base = self.page(0).map(|p| p.bounds);
+        for (i, p) in self.pages().enumerate() {
+            if limits.enabled {
+                scan.page(p, cancel)?;
+                scan.compare_size(p, base, &mut mixed);
+            } else {
+                for (transform, img) in p.image_placements() {
+                    scan.image(p, img, transform, None)?
+                }
+            }
+            job.send(Stage::Preflight, i + 1, Some(count))?;
+        }
+        if limits.enabled {
+            scan.finish_pages(mixed, cancel)?;
+            for page in self.pages() {
+                cancel.check()?;
+                scan.folds(page);
+            }
+            scan.report.issues.append(&mut scan.office);
+            if scan.cmyk {
+                scan.plates(cancel)?
+            }
+        }
+        job.send(Stage::Complete, count, Some(count))?;
+        Ok(scan.report)
+    }
+}
+impl<'a> Scan<'a> {
+    fn new(view: &'a Snapshot, options: PreflightOptions<'a>) -> Self {
+        let limits = Limits::new(view);
+        let print = view.styles.print();
+        Self {
+            view,
+            options,
             limits,
             print,
             cmyk: options.cmyk.unwrap_or(print.standard != "none"),
@@ -145,49 +179,36 @@ impl Snapshot {
             used: HashSet::new(),
             white: vec![],
             svg: vec![],
-        };
-        let mut mixed = None;
-        let base = self.page(0).map(|p| p.bounds);
-        for (i, p) in self.pages().enumerate() {
-            if limits.enabled {
-                scan.page(p, cancel)?;
-                if let Some(b) = base
-                    && mixed.is_none()
-                    && ((p.bounds.width - b.width).abs() > 0.5 || (p.bounds.height - b.height).abs() > 0.5)
-                {
-                    let size = |r: Rect| [limits.mm(r.width), limits.mm(r.height)];
-                    mixed = Some(PreflightIssue::new(
-                        Check::MixedPageSizes { page: size(p.bounds), document: size(b) },
-                        Level::Warning,
-                        i + options.page_offset,
-                    ));
-                }
-            } else {
-                for (transform, img) in p.image_placements() {
-                    scan.image(p, img, transform, None)?
-                }
-            }
-            job.send(Stage::Preflight, i + 1, Some(count))?;
         }
-        if limits.enabled {
-            if scan.cmyk {
-                scan.press()
-            }
-            scan.report.issues.extend(mixed);
-            scan.unknown_dies();
-            for p in self.pages() {
-                scan.dies(p, cancel)?
-            }
-            scan.report.issues.append(&mut scan.office);
-            if scan.cmyk {
-                scan.plates(cancel)?
-            }
-        }
-        job.send(Stage::Complete, count, Some(count))?;
-        Ok(scan.report)
     }
-}
-impl Scan<'_> {
+
+    fn compare_size(&self, p: &Page, base: Option<Rect>, mixed: &mut Option<PreflightIssue>) {
+        let limits = self.limits;
+        if let Some(b) = base
+            && mixed.is_none()
+            && ((p.bounds.width - b.width).abs() > 0.5 || (p.bounds.height - b.height).abs() > 0.5)
+        {
+            let size = |r: Rect| [limits.mm(r.width), limits.mm(r.height)];
+            *mixed = Some(PreflightIssue::new(
+                Check::MixedPageSizes { page: size(p.bounds), document: size(b) },
+                Level::Warning,
+                p.index + self.options.page_offset,
+            ));
+        }
+    }
+
+    fn finish_pages(&mut self, mixed: Option<PreflightIssue>, cancel: &CancellationToken) -> Result<()> {
+        if self.cmyk {
+            self.press()
+        }
+        self.report.issues.extend(mixed);
+        self.unknown_dies();
+        for p in self.view.pages() {
+            self.dies(p, cancel)?
+        }
+        Ok(())
+    }
+
     fn color(&mut self, c: Color, p: &Page, r: Option<Rect>) -> usize {
         let c = c.opaque();
         let page = self.options.page_offset + p.index;

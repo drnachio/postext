@@ -226,6 +226,31 @@ pub enum Check {
     DieCutGutter(String),
     /// A die that no shape defines. Nothing is cut there.
     DieCutUnknown(String),
+    /// The nearest text touching or approaching a fold.
+    FoldText {
+        /// Short line excerpt.
+        text: String,
+        /// Distance from the line to the fold.
+        distance: f64,
+    },
+    /// A relief die near the edge of the trimmed sheet.
+    ReliefTrim {
+        /// The kind of relief plate.
+        process: crate::vdt::Relief,
+        /// Id of the design element.
+        source: String,
+        /// Distance to trim. Negative for a die crossing the edge.
+        distance: f64,
+    },
+    /// A relief die near a fold.
+    ReliefFold {
+        /// The kind of relief plate.
+        process: crate::vdt::Relief,
+        /// Id of the design element.
+        source: String,
+        /// Distance to the fold, zero when touching or crossing it.
+        distance: f64,
+    },
     /// First page with different trim dimensions.
     MixedPageSizes {
         /// Actual width and height in millimeters.
@@ -298,6 +323,9 @@ impl PreflightIssue {
             Check::DieCutTrim { .. } => "dieCutTrim",
             Check::DieCutGutter(_) => "dieCutGutter",
             Check::DieCutUnknown(_) => "dieCutUnknown",
+            Check::FoldText { .. } => "foldText",
+            Check::ReliefTrim { .. } => "reliefTrim",
+            Check::ReliefFold { .. } => "reliefFold",
             Check::MixedPageSizes { .. } => "mixedPageSizes",
         }
     }
@@ -339,6 +367,14 @@ impl PreflightIssue {
             DieCutText { die, distance, text } => json!({"die":die,"distanceMm":distance,"text":text}),
             DieCutTrim { die, distance } => json!({"die":die,"distanceMm":distance}),
             DieCutGutter(die) | DieCutUnknown(die) => json!({"die":die}),
+            FoldText { text, distance } => json!({"text":text,"distanceMm":distance}),
+            ReliefTrim { process, source, distance } | ReliefFold { process, source, distance } => {
+                let name = match process {
+                    crate::vdt::Relief::Emboss => "emboss",
+                    crate::vdt::Relief::Deboss => "deboss",
+                };
+                json!({"process":name,"source":source,"distanceMm":distance})
+            }
             MixedPageSizes { page, document } => {
                 json!({"pageSizeMm":{"width":page[0],"height":page[1]},"documentSizeMm":{"width":document[0],"height":document[1]}})
             }

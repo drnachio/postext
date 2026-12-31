@@ -147,6 +147,21 @@ The method returns `None` if a broader pass is needed. See the
 [coordinate guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#preview-positioned-glyphs)
 for local glyphs, upright cells and code frames.
 
+Use `session.place_in_book(start, book_bytes)` after composition to
+replace the chapter's start and book context when `placeInBook` is
+available. Omit both to clear them. If `printChecks` is available,
+`session.print_checks("office")` returns the margin checks and
+`session.print_checks("press")` adds the press checks. For separations
+use `session.print_checks("cmyk", profile_file="press.icc")` with an
+optional ICC file in the project. Find the printed number of each
+finding with `report["pageNumbers"][issue["pageIndex"] - report["pageIndexOffset"]]`.
+These calls keep the page tree inside the session.
+
+For switchable HTML, check `session.capabilities().get("htmlVersions")`,
+then open a project with `htmlVersions=["teacher", "student"]`. After
+composing the first version call `session.next_html_version()` and
+`session.compose()` for each remaining one before `session.export("html")`.
+
 When `session.capabilities().get("wordDivisions")` is true, read
 a single finding with `session.diagnostic(index, revision=revision)`.
 Use `session.preflight(include_content=True)` to include content

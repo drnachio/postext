@@ -357,3 +357,47 @@ fn a_title_keeps_its_box_when_a_hole_takes_the_room() {
         }
     }
 }
+
+#[test]
+fn relief_measures_clearance_from_trim_and_crease_on_a_sheet_with_marks() {
+    let (text, mut settings) = template();
+    settings["page"] = pages::config(json!({}))["page"].clone();
+    settings["page"]["dpi"] = json!(96);
+    settings["page"]["cutLines"] = json!({"enabled":true,"foldMarks":[px(123.)]});
+    let plate = |id: &str, process: &str, x: f64| {
+        json!({
+            "kind":"cut","id":id,"process":process,
+            "placement":{"anchor":{"to":"container","edge":"top-left"},
+              "offset":{"x":px(x-60.),"y":px(120.)},"size":{"width":px(40.),"height":px(40.)}}
+        })
+    };
+    settings["pageTemplates"][0]["decoration"]["elements"] = json!([
+        plate("edge", "emboss", 4.),
+        plate("left", "deboss", 75.),
+        plate("across", "emboss", 110.),
+        plate("right", "deboss", 135.),
+        plate("outside", "deboss", 565.)
+    ]);
+    let v = view(text.split("\n\n").next().unwrap(), settings, &[]);
+    let report = v.preflight().unwrap();
+    let issues: Vec<_> = report.issues.iter().filter(|i| i.kind().starts_with("relief")).collect();
+    let wire = v.tree_preflight(&Default::default(), false, &CancellationToken::new()).unwrap();
+    let printed: Vec<_> =
+        wire.iter().filter(|v| matches!(v["kind"].as_str(), Some("reliefFold" | "reliefTrim"))).collect();
+    assert_eq!(issues.len(), 4, "{issues:#?}");
+    assert_eq!(printed.len(), issues.len());
+    for ((issue, out), (kind, source, process, distance, severity)) in issues.iter().zip(printed).zip([
+        ("reliefTrim", "edge", "emboss", 1.1, Level::Warning),
+        ("reliefFold", "left", "deboss", 2.1, Level::Warning),
+        ("reliefFold", "across", "emboss", 0., Level::Critical),
+        ("reliefTrim", "outside", "deboss", -1.3, Level::Critical),
+    ]) {
+        assert_eq!(issue.severity, severity);
+        assert_eq!(issue.kind(), kind);
+        assert!(issue.rect.is_some());
+        assert_eq!(issue.to_value(), *out);
+        assert_eq!(out["source"], source);
+        assert_eq!(out["process"], process);
+        assert_eq!(out["distanceMm"], distance);
+    }
+}

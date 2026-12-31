@@ -1,6 +1,6 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
-  SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
+  SessionABI, Capabilities, PrintChecks, PrintCheckScope, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, LineNotice, NameNotice, WrittenNotice, ContentsNotice, SettingNotice, Video,
   BraillePageOptions, Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions, EpubWeightReport,
 } from './types.js';
@@ -420,6 +420,12 @@ export class NativeSession {
   /** One zero-based finding or null past the end. Check capabilities().wordDivisions. */
   diagnostic(index: number, revision = this.revision) {
     return this.request<IndexedDiagnostic | null>('diagnostic', { index, revision });
+  }
+  /** Check the pages in this revision, with no transfer of the page tree.
+   *  For CMYK, supply the project file for the same ICC profile as the PDF. */
+  printChecks(scope: PrintCheckScope, profileFile?: string) {
+    if (!this.capabilities().printChecks) throw new Error('This engine cannot check printed pages');
+    return this.request<PrintChecks>('printChecks', { scope, profileFile });
   }
   /** Content review is optional. Only print checks affect the critical flag. */
   preflight(options: {includeContent?: boolean} = {}) {

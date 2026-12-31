@@ -1295,6 +1295,8 @@ mod divisions;
 mod places;
 #[path = "protocol/predictions.rs"]
 mod predictions;
+#[path = "protocol/print_checks.rs"]
+mod print_checks;
 #[cfg(feature = "publication")]
 #[path = "protocol/scholarly.rs"]
 mod scholarly;

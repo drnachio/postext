@@ -1,9 +1,10 @@
+mod printed;
 use super::{Check, Level, Limits, PreflightIssue, Scan};
 use crate::{
     CancellationToken, Color, Page, PlacedLine, Rect, Result, SourceRange, Transform,
     vdt::{Decoration, DecorationSource, Image, LineRole, Object, Role},
 };
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
 pub(super) fn excerpt(s: &str) -> String {
     let s = s.trim();
     let mut remaining = 40;
@@ -25,12 +26,12 @@ fn gaps(trim: Rect, r: Rect) -> [(f64, &'static str); 4] {
 fn closest(trim: Rect, r: Rect) -> (f64, &'static str) {
     gaps(trim, r).into_iter().min_by(|a, b| a.0.total_cmp(&b.0)).unwrap()
 }
-struct Margin<'a> {
+struct Margin<'a, S> {
     element: &'static str,
     part: &'static str,
     rect: Rect,
-    source: Option<SourceRange>,
-    text: Option<&'a str>,
+    source: S,
+    text: Option<Cow<'a, str>>,
     id: Option<&'a str>,
 }
 struct State<'a> {
@@ -38,11 +39,22 @@ struct State<'a> {
     number: usize,
     limits: Limits,
     small: HashSet<(Color, u64)>,
-    office: Vec<(f64, Margin<'a>, &'static str)>,
+    trim: Rect,
 }
-impl<'a> State<'a> {
-    fn margin(&mut self, hit: Margin<'a>) {
-        let t = self.page.bounds;
+/// Keep one nearest hit for each element and part in encounter order.
+/// The interchange and the typed document address their sources differently.
+struct Margins<'a, S> {
+    trim: Rect,
+    limits: Limits,
+    hits: Vec<(f64, Margin<'a, S>, &'static str)>,
+}
+impl<'a, S> Margins<'a, S> {
+    fn new(trim: Rect, limits: Limits) -> Self {
+        Self { trim, limits, hits: Vec::new() }
+    }
+
+    fn note(&mut self, hit: Margin<'a, S>) {
+        let t = self.trim;
         if self.limits.office <= 0. || !t.intersects(hit.rect) {
             return;
         }
@@ -50,29 +62,32 @@ impl<'a> State<'a> {
         if d >= self.limits.office - 1e-6 {
             return;
         }
-        if let Some(old) = self.office.iter_mut().find(|(_, m, _)| hit.element == m.element && hit.part == m.part) {
+        if let Some(old) = self.hits.iter_mut().find(|(_, m, _)| hit.element == m.element && hit.part == m.part) {
             if d < old.0 {
                 *old = (d, hit, edge)
             }
         } else {
-            self.office.push((d, hit, edge))
+            self.hits.push((d, hit, edge))
         }
     }
-    fn finish(self, out: &mut Vec<PreflightIssue>) {
-        for (d, hit, edge) in self.office {
-            let decorative = matches!(hit.element, "header" | "footer") && matches!(hit.part, "image" | "box" | "path");
+    fn finish(self, number: usize, mut emit: impl FnMut(PreflightIssue, S)) {
+        for (d, hit, edge) in self.hits {
+            let decorative =
+                matches!(hit.element, "header" | "footer" | "openerBand" | "lineNumbers" | "decoration" | "overlay")
+                    && matches!(hit.part, "image" | "box" | "path");
             let check = Check::OfficeMargin {
                 element: hit.element,
                 part: hit.part,
                 edge,
                 distance: self.limits.mm(d.max(0.)),
                 minimum: self.limits.mm(self.limits.office),
-                text: hit.text.map(excerpt),
+                text: hit.text.as_deref().map(excerpt),
                 id: hit.id.map(str::to_owned),
             };
-            out.push(
-                PreflightIssue::new(check, if decorative { Level::Info } else { Level::Warning }, self.number)
-                    .at(Some(hit.rect), hit.source),
+            emit(
+                PreflightIssue::new(check, if decorative { Level::Info } else { Level::Warning }, number)
+                    .at(Some(hit.rect), None),
+                hit.source,
             )
         }
     }
@@ -114,7 +129,7 @@ impl Scan<'_> {
         if l.snap <= 0. {
             return;
         }
-        let edges = gaps(s.page.bounds, r);
+        let edges = gaps(s.trim, r);
         for i in [3, 0, 1, 2] {
             let (d, edge) = edges[i];
             if d > l.dpi * 0.1 / 25.4 && d < l.snap {
@@ -168,7 +183,7 @@ impl Scan<'_> {
             }
             let rect = label.placement(origin).then(map).bounds(label.extent());
             let limits = self.limits;
-            let (d, _) = closest(s.page.bounds, rect);
+            let (d, _) = closest(s.trim, rect);
             if d < limits.safe - 1e-6 && d > -limits.safe {
                 let words: Vec<_> = label.lines.iter().map(PlacedLine::text).collect();
                 let check = Check::SafeZone {
@@ -182,13 +197,9 @@ impl Scan<'_> {
     }
     pub(super) fn page(&mut self, p: &Page, cancel: &CancellationToken) -> Result<()> {
         let limits = self.limits;
-        let mut s = State {
-            page: p,
-            number: p.index + self.options.page_offset,
-            limits,
-            small: HashSet::new(),
-            office: vec![],
-        };
+        let mut s =
+            State { page: p, number: p.index + self.options.page_offset, limits, small: HashSet::new(), trim: p.trim };
+        let mut office = Margins::new(p.trim, limits);
         for f in p.fragments.iter().filter(|f| !f.floating).chain(p.floats()) {
             cancel.check()?;
             if matches!(f.role, Role::Note(_)) && !self.options.all_rules {
@@ -205,16 +216,16 @@ impl Scan<'_> {
                 let absolute = !matches!(l.role, LineRole::Caption | LineRole::ResourceNote);
                 self.text(&mut s, l, source, absolute, false);
                 if absolute && f.object.is_none() {
-                    let (d, _) = closest(p.bounds, l.bounds);
+                    let (d, _) = closest(s.trim, l.bounds);
                     if d < limits.safe - 1e-6 && d > -limits.safe && worst.is_none_or(|(old, _)| d < old) {
                         worst = Some((d, l))
                     }
-                    s.margin(Margin {
+                    office.note(Margin {
                         element: "text",
                         part: "text",
                         rect: l.bounds,
                         source,
-                        text: Some(l.text()),
+                        text: Some(l.text().into()),
                         id: None,
                     });
                 }
@@ -255,7 +266,7 @@ impl Scan<'_> {
                     }
                     Object::Vector { .. } => ("image", f.anchor.as_deref()),
                 };
-                s.margin(Margin { element: "figure", part, rect: f.page_bounds(), source, text: None, id });
+                office.note(Margin { element: "figure", part, rect: f.page_bounds(), source, text: None, id });
             }
         }
         let mut columns = false;
@@ -317,9 +328,12 @@ impl Scan<'_> {
                     ("image", img.bounds, None)
                 }
             };
-            s.margin(Margin { element, part, rect, text, id, source: None });
+            office.note(Margin { element, part, rect, text: text.map(Cow::Borrowed), id, source: None });
         }
-        s.finish(&mut self.office);
+        office.finish(s.number, |mut issue, source| {
+            issue.source = source;
+            self.office.push(issue);
+        });
         Ok(())
     }
 }

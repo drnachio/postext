@@ -17397,6 +17397,25 @@ node rust/migration/session-diff.mjs session.wasm session.node "$(which python3)
 
 `POSTEXT_LETTER_DIST` can name another build of `packages/postext`. For this run the programs had no link-time optimization. The 47 tests of the session pass.
 
+### Press checks on the placed revision (#2448)
+
+On 31 December 2026 the added `checked` case put a two-page chapter
+after nine physical pages with printed numbers starting at 12. It
+requested office, press and CMYK findings from revision 1. The native
+Rust example, WASM in Node, Python 3.14.3, a browser window and a
+module worker each matched the native Node 24.22.1 add-on across 1,727
+sessions, 15,852 replies and 5,323,229 binary bytes. The browser test
+ran `session-cases.mjs` in the window and in a new module worker with
+the same compiled WebAssembly module and compared the responses with
+the same `compare` function. The three-step commands above include
+the new case. The WebAssembly variant had `idml-import` enabled.
+
+The separate Python binding suite (39 tests) starts with an empty PATH
+and rejects requests to start subprocesses. In particular it checks that
+`placeInBook` updates the revision used by `page_tree` and `print_checks`.
+Before the fix, the Python object still reported revision 0 after the
+session had moved to revision 1.
+
 ## Untidy manuscripts and MathML
 
 ```sh

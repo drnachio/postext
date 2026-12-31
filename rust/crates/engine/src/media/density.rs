@@ -27,10 +27,11 @@ fn png(mut b: &[u8]) -> Option<Pair> {
     None
 }
 
-// Only the first directory carries the requested density. Never follow
-// linked IFDs, offsets outside the current chunk, or a zero denominator.
-fn exif(b: &[u8]) -> Option<Pair> {
-    let b = b.strip_prefix(b"Exif\0\0").unwrap_or(b);
+type Read = fn(&[u8], usize) -> Option<u32>;
+
+/// The first TIFF directory, shared by EXIF density and the colour
+/// model of the original artwork. Never follow a linked directory.
+fn directory(b: &[u8]) -> Option<(Read, Read, &[[u8; 12]])> {
     let little = match b.get(..2)? {
         b"II" => true,
         b"MM" => false,
@@ -43,8 +44,42 @@ fn exif(b: &[u8]) -> Option<Pair> {
     }
     let dir = b.get(long(b, 4)? as usize..)?;
     let len = short(dir, 0)? as usize;
+    let entries = dir.get(2..)?.as_chunks::<12>().0;
+    Some((short, long, entries.get(..len)?))
+}
+
+impl ImageInfo {
+    /// Colour for print belongs to the original. The preview still
+    /// provides the dimensions against which to check a placement.
+    pub(crate) fn print_space(b: &[u8]) -> Option<super::ColorSpace> {
+        use super::ColorSpace::*;
+        if b.starts_with(b"8BPS") {
+            return match be16(b, 24)? {
+                1 | 8 => Some(Gray),
+                3 => Some(Rgb),
+                4 => Some(Cmyk),
+                _ => None,
+            };
+        }
+        if let Some((short, _, entries)) = directory(b) {
+            let tag = entries.iter().find(|e| short(*e, 0) == Some(262))?;
+            return Some(match short(tag, 8)? {
+                0 | 1 => Gray,
+                5 => Cmyk,
+                _ => Rgb,
+            });
+        }
+        Self::read(b)?.space
+    }
+}
+
+// Only the first directory carries the requested density. Never follow
+// linked IFDs, offsets outside the current chunk, or a zero denominator.
+fn exif(b: &[u8]) -> Option<Pair> {
+    let b = b.strip_prefix(b"Exif\0\0").unwrap_or(b);
+    let (short, long, entries) = directory(b)?;
     let (mut x, mut y, mut unit) = (None, None, 2);
-    for e in dir.get(2..)?.as_chunks::<12>().0.iter().take(len) {
+    for e in entries {
         let kind = short(e, 2)?;
         let tag = short(e, 0)?;
         if tag == 0x128 {

@@ -130,7 +130,7 @@ class Session:
             value = json.loads(raw)
             if status == 2:
                 raise SessionError(value["code"], value["message"])
-            if op in ("open", "compose", "edit"):
+            if op in ("open", "compose", "edit", "placeInBook", "nextHtmlVersion"):
                 self._revision = value["revision"]
             return value
         finally:
@@ -211,6 +211,14 @@ class Session:
         for name, data in files.items():
             self.request("file", data, name=name)
         return self.request("open", kind="project", **options)
+
+    def next_html_version(self) -> Record:
+        """Retain this snapshot and open the next requested HTML version. Compose it before export."""
+        return self.request("nextHtmlVersion", revision=self.revision)
+
+    def place_in_book(self, start: Optional[Record] = None, book: bytes = b"") -> Record:
+        """Replace the chapter start and book.json bytes. Omit both to clear its book context."""
+        return self.request("placeInBook", book, start=start, revision=self.revision)
 
     def compose(self) -> Record:
         """Compose and retain a VDT. Return page count, revision and work statistics."""
@@ -426,6 +434,11 @@ class Session:
     def diagnostic(self, index: int, *, revision: Optional[int] = None) -> Optional[Record]:
         """Read one zero-based finding with its line, or None past the end."""
         return self.request("diagnostic", index=index, revision=self.revision if revision is None else revision)
+
+    def print_checks(self, scope: str, *, profile_file: Optional[str] = None) -> Record:
+        """Check the printed revision for office, press or cmyk output without copying its page tree."""
+        fields = {} if profile_file is None else {"profileFile": profile_file}
+        return self.request("printChecks", scope=scope, revision=self.revision, **fields)
 
     def preflight(self, *, include_content: bool = False) -> Record:
         """Run press checks and optionally return editorial findings under content."""

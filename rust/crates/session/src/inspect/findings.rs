@@ -300,3 +300,42 @@ pub(super) fn preflight(view: &Snapshot, content: bool) -> Result<Value> {
     }
     Ok(report)
 }
+
+/// Check the retained print revision, keeping page indices in the same
+/// book coordinates as the tree. Never materialize its pages for the host.
+pub(super) fn print_checks(view: &Snapshot, request: &Value) -> Result<Value> {
+    use crate::commands::{bad, text};
+    use postext_engine::{
+        CancellationToken, PreflightOptions,
+        color::{IccProfile, OutputTransform},
+    };
+    let (press, cmyk) = match text(request, "scope")? {
+        "office" => (false, false),
+        "press" => (true, false),
+        "cmyk" => (true, true),
+        _ => return Err(bad("scope")),
+    };
+    let transform = if request.get("profileFile").is_some() {
+        if !cmyk {
+            return Err(bad("profileFile"));
+        }
+        let profile = view.document().file(text(request, "profileFile")?)?;
+        Some(OutputTransform::new(IccProfile::parse(profile)?, view.styles().print().options)?)
+    } else {
+        None
+    };
+    let page_offset = view.styles().start.pages.unwrap_or(0);
+    let options = PreflightOptions {
+        transform: transform.as_ref(),
+        cmyk: Some(cmyk),
+        page_offset,
+        read_files: press,
+        ..Default::default()
+    };
+    let issues = view.tree_preflight(&options, !press, &CancellationToken::new())?;
+    Ok(json!({
+        "pageIndexOffset":page_offset,
+        "pageNumbers":view.pages().map(|p| p.number).collect::<Vec<_>>(),
+        "issues":issues
+    }))
+}

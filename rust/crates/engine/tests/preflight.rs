@@ -220,3 +220,62 @@ fn cancellation_does_not_change_the_retained_snapshot() {
     assert_eq!(s.revision(), rev);
     assert_eq!(s.preflight().unwrap(), s.preflight().unwrap());
 }
+
+#[test]
+fn print_checks_measure_previews_but_inspect_the_placed_originals_and_spot_inks() {
+    let preview = include_bytes!("../../../../packages/postext/src/__tests__/raster/fixtures/src.png");
+    let press = include_bytes!("../../../../packages/postext/src/__tests__/raster/fixtures/cmyk.tif");
+    let rgb = include_bytes!("../../../../packages/postext/src/__tests__/raster/fixtures/rgb.psd");
+    let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+        <rect width="100" height="100" fill="#ac3434" data-spot="Press red"/>
+        <path d="M0 0H10V10Z" fill="#400 icc-named-color(P, 'Red, deep', 25%)"/>
+        </svg>"##;
+    let manifest = json!({"name":"Album","id":"a","version":2,"configVersion":postext_engine::CONFIG_VERSION,"locale":"en",
+        "config":{"print":{"standard":"pdfx4"},"layout":{"layoutType":"single"},"footer":{"elements":[]}},
+        "chapters":[{"file":"one.md","title":"Art"}],
+        "resources":[{"id":"photo","typeId":"figure","kind":"bitmap","placement":{"position":"here"},
+                  "bitmap":{"fileId":"preview.png","printFileId":"print","width":900,"height":450,"format":"png"}},
+             {"id":"logo","typeId":"figure","kind":"svg","placement":{"position":"here"},
+                  "svg":{"fileId":"logo.svg","width":100,"height":100}},
+             {"id":"unplaced","typeId":"figure","kind":"svg","svg":{"fileId":"other.svg","width":100,"height":100}}]});
+    let text = "::resource{id=\"photo\"}\n\n::resource{id=\"logo\"}\n\n::resource{id=\"logo\"}";
+    let cancel = CancellationToken::new();
+    for (original, expect_rgb) in [(&press[..], false), (&rgb[..], true)] {
+        let files = [
+            ("preview.png".into(), Arc::from(&preview[..])),
+            ("print".into(), Arc::from(original)),
+            ("logo.svg".into(), Arc::from(&svg[..])),
+            ("other.svg".into(), Arc::from(&b"<svg data-spot='unused'/>"[..])),
+        ]
+        .into();
+        let d = OpenOptions::default()
+            .from_parts(manifest.clone(), vec![Chapter::new("one.md", "Art", text)], files)
+            .unwrap();
+        let v = engine().compose(&d).unwrap();
+        let typed = v.preflight().unwrap().issues.iter().map(|i| i.to_value()).collect::<Vec<_>>();
+        let printed = v.tree_preflight(&Default::default(), false, &cancel).unwrap();
+        for issues in [typed, printed] {
+            let at = |kind: &str| issues.iter().filter(|v| v["kind"] == kind).collect::<Vec<_>>();
+            assert_eq!(at("rgbImage").len(), usize::from(expect_rgb), "{issues:?}");
+            let size = at("declaredPixelsMismatch")[0];
+            let (w, h) = ImageInfo::read(preview).unwrap().pixels.unwrap();
+            assert_eq!(size["actual"], json!({"width":w,"height":h}));
+            let inks = at("spotInks");
+            assert_eq!(inks.len(), 1, "{issues:?}");
+            assert_eq!(inks[0]["inks"], json!(["Press red", "Red, deep"]));
+            let undefined = at("spotInkUndefined");
+            assert_eq!(undefined.len(), 2);
+            assert!(undefined.iter().all(|v| v["resourceId"] == "logo" && v["fileId"] == "logo.svg"));
+        }
+        let count = Cell::new(0);
+        let probe = |id: &str| {
+            assert_eq!(id, "logo.svg");
+            count.set(count.get() + 1);
+            vec!["Host".to_string()]
+        };
+        let opts = PreflightOptions { svg_inks: Some(&probe), read_files: false, ..Default::default() };
+        let findings = v.tree_preflight(&opts, false, &cancel).unwrap();
+        assert_eq!(count.get(), 1);
+        assert!(findings.iter().any(|v| v["inks"] == json!(["Host"])));
+    }
+}
