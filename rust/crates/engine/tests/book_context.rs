@@ -195,6 +195,29 @@ fn an_explicit_list_overrides_a_book_scan_that_missed_the_directive() {
 }
 
 #[test]
+fn the_glossary_links_numbers_to_the_pages_of_the_book() {
+    let mark = |page, label| {
+        json!({"kind":"indexMark","pageIndex":page,"pageLabel":label,"pageFormat":"decimal",
+        "indexMark":{"index":"postext-glossary","path":["bees"]}})
+    };
+    let context = json!({
+        "glossary":{"entries":[{"id":"bees","term":"Bees","description":"Insects."}],"used":["bees"]},
+        "outline":[mark(Some(0), "1"),mark(Some(4), "5"),mark(None, "9")]
+    });
+    let view = compose(":::glossary\n", json!({}), context);
+    let doc = view.document_tree();
+    let line = &doc["pages"][0]["columns"][0]["blocks"][0]["lines"][0];
+    let links: Vec<_> = line["segments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|s| Some((s["text"].as_str()?, s["pageLink"].as_u64()?)))
+        .collect();
+    assert_eq!(text(&view), "Bees\u{2002}Insects, 1, 5.");
+    assert_eq!(links, [("1", 0), ("5", 4)], "{}", text(&view));
+}
+
+#[test]
 fn a_term_is_introduced_once_in_the_book() {
     let entry = json!({"id":"pdf","short":"PDF","long":"Portable Document Format"});
     let book = |used: Value| json!({"glossary":{"entries":[entry],"used":used}});

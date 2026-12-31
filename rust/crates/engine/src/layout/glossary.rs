@@ -299,10 +299,9 @@ impl Glossary {
                     runs.push(&self.words.between, &plain);
                 }
                 let label = l.label(&self.words.range, index["rangeFormat"] == "chicago");
-                let mark = &marks[l.mark];
-                // The pages of a longer book are only words here.
-                let target = (mark.block != BlockId::ELSEWHERE).then(|| mark.target());
-                runs.linked(&label, &plain, target.as_deref());
+                // Like the index, use the book page when the mark is
+                // outside this chapter. Unplaced marks have no locator.
+                runs.linked(&label, &plain, Some(&marks[l.mark].target()));
             }
             runs.push(stop, &plain);
         }
