@@ -194,6 +194,29 @@ for mode in file eager deferred deferred file eager eager deferred file; do
 done
 ```
 
+## Lossless PDF/X-4 pictures on 31 December 2026
+
+The same worker and machine printed the 56 pages of `senales.es` with
+the supplied FOGRA39 output profile. Run the [two-build check](sandbox/README.md#pdf-publication-in-the-layout-worker)
+three times per build in fresh processes, with no simultaneous builds
+or validators. The measurements below use the original order A B B A A B
+and report medians, including the process peak. The first run of A had
+a higher initial RSS (579.6 MiB). Each build produced one digest.
+
+| Packaged worker | PDF bytes | PDF ready (ms) | Initial RSS (MiB) | Peak RSS (MiB) | Compressed npm tarball (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · `6add188d54` | 112,408,739 | 6,686.6 | 351.5 | 843.4 | 16,583,016 |
+| B · `13e7b8386d` | 93,817,558 | 5,163.5 | 351.2 | 787.3 | 16,585,846 |
+
+On these photographs the output shrank by 16.5%, publication took
+22.8% less time and peak RSS fell by 56.1 MiB. The input retained all
+four ink values at every pixel. The size estimate uses three strips
+of each eligible picture and can misjudge other images. The default RGB
+path and JPEG originals that can be copied do not use the predictor.
+
+- A · `d3fd27836ab832c7267cc8805f95ee94813a34112bd36f1e2d40245a7dd21473`
+- B · `6cd5016378f9ea9a59df06d30c40c8524a6b81a62609d7567ff3a506bf2b73c2`
+
 ## Transferring composed pages on 31 December 2026
 
 Compare `3bba4fade9` with decisions [514](DECISIONS.md#514-write-the-transferable-tree-one-page-at-a-time)
