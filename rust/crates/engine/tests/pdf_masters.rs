@@ -112,14 +112,30 @@ fn a_turned_page_shows_the_part_that_readers_show() {
 }
 
 #[test]
+fn an_offset_master_starts_at_its_visible_origin_in_every_rotation() {
+    for (angle, matrix) in
+        [(0, "1 0 0 1 -5 -7"), (90, "0 -1 1 0 -7 205"), (180, "-1 0 0 -1 205 107"), (270, "0 1 -1 0 107 -5")]
+    {
+        let pdf = page("5 7 9 9 re f", "", &format!("/Rotate {angle}"), &[], "", "");
+        // Preserve the offsets in the cross-reference table.
+        let master = String::from_utf8(pdf).unwrap().replace("[0 0 200 100]", "[5 7 205 107]");
+        let (_, text, _) = placed(master.as_bytes(), json!({}));
+        assert!(text.contains(&format!("/BBox [5 7 205 107] /Matrix [ {matrix} ]")), "{angle}");
+    }
+}
+
+#[test]
 fn the_drawing_prints_when_the_master_cannot() {
     let secret = page("0 g", "", "", &[], "", "/Encrypt << /Filter /Standard >>");
     let lost = page("0 g", "", "/Contents 9 0 R", &[], "", "");
+    // A perfectly readable page can have no Contents key at all.
+    let blank = String::from_utf8(simple("0 g", "")).unwrap().replace("/Contents 4 0 R", "               ");
     for (master, why) in [
         (Some(&secret[..]), "it is encrypted"),
         (Some(b"%PDF-1.7 truncated"), "its objects cannot be read"),
         (Some(b"<svg/>"), "it is not a PDF"),
         (Some(&lost), "its page is empty or damaged"),
+        (Some(blank.as_bytes()), "its page is empty or damaged"),
         (None, "the file is not in the project"),
     ] {
         let p = book(master, FIGURE, json!({})).unwrap();
