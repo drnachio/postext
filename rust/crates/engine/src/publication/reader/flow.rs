@@ -74,7 +74,9 @@ fn list(
 impl Reader<'_> {
     pub(super) fn table(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
         let item = &self.book.items[i];
-        out.push_str("<div class=\"pt-wide\">");
+        out.push_str("<div");
+        self.assets.directives.at(i).attribute(out, "pt-wide")?;
+        out.push('>');
         write!(out, "<table id=\"{}\"", item.key)?;
         self.table_class(out, i)?;
         out.push('>');
@@ -156,7 +158,7 @@ impl Reader<'_> {
     pub(super) fn resource_note(&self, out: &mut String, i: usize) -> Result<()> {
         if let Some(note) = &self.book.items[i].read.first.resource_note {
             out.push_str("<p");
-            self.kind_class(out, i, "resource-note")?;
+            self.kind_class(out, i, "resource-note", Default::default())?;
             out.push('>');
             self.inline(out, i, note, &[], true)?;
             out.push_str("</p>\n");
@@ -189,7 +191,7 @@ impl Reader<'_> {
             _ => unreachable!(),
         };
         write!(out, "<figure id=\"{}\"", item.key)?;
-        self.kind_class(out, i, "")?;
+        self.kind_class(out, i, "", self.assets.directives.at(i))?;
         out.push('>');
         let above = self.caption_above(i);
         if above {
@@ -310,6 +312,15 @@ impl Reader<'_> {
         Ok(())
     }
     pub(super) fn attributes(&self, out: &mut String, i: usize) -> Result<()> {
+        self.text_attributes(out, i, self.assets.directives.at(i))
+    }
+
+    pub(super) fn text_attributes(
+        &self,
+        out: &mut String,
+        i: usize,
+        classes: super::directives::Classes,
+    ) -> Result<()> {
         let item = &self.book.items[i];
         write!(out, " id=\"{}\"", item.key)?;
         let b = item.read.block;
@@ -319,7 +330,6 @@ impl Reader<'_> {
         if let Some(dir) = b.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto")) {
             write!(out, " dir=\"{dir}\"")?
         }
-        let classes = self.assets.directives.at(i);
         let heading = self.assets.outline.classes(i, &self.book);
         let cap = item.read.initial();
         let frame = item.read.first.callout.as_ref();
@@ -485,10 +495,13 @@ impl Reader<'_> {
                 continue;
             }
             let mut end = "";
+            let mut boundary = self.assets.directives.at(i);
             let tag = match f.role {
                 Role::Heading(level) => self.assets.outline.tag(i, level, &t.value),
                 Role::Quote => {
-                    out.push_str("<blockquote>");
+                    out.push_str("<blockquote");
+                    std::mem::take(&mut boundary).attribute(out, "")?;
+                    out.push('>');
                     end = "</blockquote>";
                     "p"
                 }
@@ -517,7 +530,7 @@ impl Reader<'_> {
                 _ => "p",
             };
             write!(out, "<{tag}")?;
-            self.attributes(out, i)?;
+            self.text_attributes(out, i, boundary)?;
             out.push('>');
             if let Some(tex) = super::formulas::source(&self.book, i) {
                 item.breaks.iter().try_for_each(|&(_, page)| self.page_mark(out, page))?;

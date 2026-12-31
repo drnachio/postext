@@ -333,15 +333,18 @@ impl Reader<'_> {
         self.look(i).is_some_and(|l| l.above)
     }
     /// Classes of an object whose captions follow its type.
-    pub(super) fn kind_class(&self, out: &mut String, i: usize, first: &str) -> Result<()> {
+    pub(super) fn kind_class(
+        &self,
+        out: &mut String,
+        i: usize,
+        first: &str,
+        classes: super::directives::Classes,
+    ) -> Result<()> {
         let kind = self.look(i).and_then(|l| l.kind.as_deref());
-        if first.is_empty() && kind.is_none() {
-            return Ok(());
-        }
+        let Some(kind) = kind else { return classes.attribute(out, first) };
         write!(out, " class=\"{first}")?;
-        if let Some(kind) = kind {
-            token(out, if first.is_empty() { "pt-type-" } else { " pt-type-" }, kind)?;
-        }
+        token(out, if first.is_empty() { "pt-type-" } else { " pt-type-" }, kind)?;
+        classes.write(out, true)?;
         out.push('"');
         Ok(())
     }
@@ -359,7 +362,7 @@ impl Reader<'_> {
         if let Some(id) = self.look(i).and_then(|l| l.table.as_deref()) {
             token(&mut name, "-", id)?;
         }
-        self.kind_class(out, i, &name)
+        self.kind_class(out, i, &name, Default::default())
     }
     /// Widths of the columns that the author gives.
     pub(super) fn columns(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
@@ -434,7 +437,8 @@ impl Reader<'_> {
         let tabbed = styles.settings["codeStyle"]["label"].is_object();
         let tab = title("label").or_else(|| title("title").filter(|_| tabbed));
         let head = title("title").filter(|_| !tabbed);
-        out.push_str("<div class=\"pt-code-box\"");
+        out.push_str("<div");
+        self.assets.directives.at(i).attribute(out, "pt-code-box")?;
         if let Some(name) = title("title").or(tab) {
             write!(out, " role=\"figure\" aria-label=\"{}\"", Xml(name))?;
         }
@@ -445,7 +449,7 @@ impl Reader<'_> {
             }
         }
         out.push_str("<pre dir=\"ltr\"");
-        self.attributes(out, i)?;
+        self.text_attributes(out, i, Default::default())?;
         out.push_str("><code");
         if let BlockKind::Code(name) = &block.kind {
             let name: String = name.chars().filter(|c| c.is_ascii_alphanumeric() || "+#.-_".contains(*c)).collect();

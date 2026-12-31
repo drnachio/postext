@@ -408,10 +408,11 @@ impl Reader<'_> {
         let scale = 96. / view.styles().page.dpi;
         let em = view.styles().body.text.size;
         let r = t.bounds;
+        write!(out, r#"<div id="{}""#, self.book.items[i].key)?;
+        self.assets.directives.at(i).attribute(out, "pt-answer pt-ex-box")?;
         write!(
             out,
-            r#"<div id="{}" class="pt-answer pt-ex-box" data-pt-box="{}" data-pt-ex="{}" data-pt-w="{}" data-pt-h="{}" style="width:{}em;aspect-ratio:{}/{}">"#,
-            self.book.items[i].key,
+            r#" data-pt-box="{}" data-pt-ex="{}" data-pt-w="{}" data-pt-h="{}" style="width:{}em;aspect-ratio:{}/{}">"#,
             a.id,
             e.id,
             N(r.width * scale),

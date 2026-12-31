@@ -102,7 +102,8 @@ impl Reader<'_> {
         let strip = board.strip();
         let above = strip.is_some_and(|s| s.caption_above);
         let tag = if strip.is_some() { "figure" } else { "section" };
-        write!(out, r#"<{tag} id="{}" class="pt-comic""#, item.key)?;
+        write!(out, r#"<{tag} id="{}""#, item.key)?;
+        self.assets.directives.at(i).attribute(out, "pt-comic")?;
         if strip.is_none() {
             // The comic is a group, and each of its panels a figure.
             out.push_str(" role=\"group\"");

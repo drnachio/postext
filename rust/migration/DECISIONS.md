@@ -15547,3 +15547,24 @@ already matched the frame in all 32 cases. The group differed in 28,
 by up to 497.75 px. All 32 now match at the precision of the HTML.
 The test for a 20° turn with a 0.7 fit checks both the field and the
 enclosing rectangle.
+
+## 568. Keep authored breaks on the block a reader encounters (#2752)
+
+Only the first primary fragment owns an authored boundary. Let the VDT
+make that choice for every kind of item, including pictures set at the
+head of a column. A picture that merely shares its citation's address
+does not acquire the paragraph's boundary.
+
+Apply the classes once to the enclosing element. This puts a title and
+the first line of a listing on the same side of the break, and keeps a
+figure, its caption and its note together. A space between list items
+belongs to the item that follows. A block quote and a wide table own
+the space outside their content. HTML, reflowable EPUB and the reading
+writer in a course share this path. Physical page marks remain landmarks,
+with no forced CSS from implicit pagination.
+
+The [reader tests](../crates/engine/tests/reader.rs) check both classes,
+both picture placements, two kinds of list, a quotation, a formula,
+a listing and a table. The old test for automatic pagination also
+requested an explicit space before a list. Expect exactly that space
+on its first item and still exclude every forced page break.

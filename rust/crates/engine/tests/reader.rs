@@ -525,7 +525,7 @@ fn a_callout_carries_its_first_boundary_without_duplicating_internal_space() {
 }
 
 #[test]
-fn implicit_pagination_and_list_metadata_do_not_add_forced_css() {
+fn a_list_takes_the_author_space_without_forcing_implicit_page_breaks() {
     let lines = ["Sea."; 12].join("\\\n");
     let s = reading_flow(&format!("{lines}\n\nNext.\n\n:::space\n\n- North\n- South"));
     assert!(s.page_count() >= 2);
@@ -534,7 +534,10 @@ fn implicit_pagination_and_list_metadata_do_not_add_forced_css() {
     let book = archive(&s, Format::Epub);
     graph(&book, s.page_count());
     let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
-    assert!(!css.contains("pt-space-") && !css.contains("pt-break-before"));
+    assert!(css.contains(".pt-space-1{margin-block-start:1.5rem}") && !css.contains("pt-break-before"));
+    let doc = xml(&book["OEBPS/text/chapter-001.xhtml"]);
+    let items = doc.descendants().filter(|n| n.has_tag_name("li")).map(|n| n.attribute("class")).collect::<Vec<_>>();
+    assert_eq!(items, [Some("pt-space-1"), None]);
     assert!(!css.contains(".page-break{"));
     assert!(css.contains(".chapter+.chapter{break-before:page}"));
 }
@@ -756,4 +759,51 @@ fn the_pages_of_a_fixed_book_share_the_files_of_their_pictures() {
         assert!(package.contains(&if n < 3 { format!("{item} properties=\"svg\"/>") } else { format!("{item}/>") }));
         assert!(!page.contains("data:image"));
     }
+}
+
+#[test]
+fn the_author_break_moves_with_the_reading_block_and_its_caption() {
+    // The title of a listing belongs after the break. Neither the title
+    // nor a picture's note should receive a second copy of the space.
+    for (body, tag, base) in [
+        ("- North\n- South", "li", ""),
+        ("3. North\n4. South", "li", ""),
+        ("> Said.", "blockquote", ""),
+        ("$$E=mc^2$$", "div", ""),
+        ("```rust {title=\"Sample\"}\nlet a = 1;\n```", "div", "pt-code-box"),
+        ("| A | B |\n| --- | --- |\n| C | D |", "div", "pt-wide"),
+    ] {
+        let s = reading_flow(&format!("First.\n\n:::pagebreak\n\n:::space{{lines=3}}\n\n{body}\n\nLast."));
+        assert_boundary_on(&s, tag, base, body);
+    }
+    for position in ["here", "top"] {
+        let data = json!({"version":2,"id":"t","name":"T","locale":"en","configVersion":postext_engine::CONFIG_VERSION,
+            "config":{"layout":{"layoutType":"single"}},"chapters":[{"title":"One","file":"1.md"}],
+            "resources":[{"id":"a","kind":"bitmap","typeId":"figure","altText":"Road","file":"a.png",
+                "note":"From the atlas.","width":64,"height":84,"placement":{"position":position}}]});
+        let text = "First.\n\n:::pagebreak\n\n:::space{lines=3}\n\n::resource{id=\"a\"}\n\nLast.";
+        let files = [("1.md", text.as_bytes()), ("a.png", PNG), ("preset.json", data.to_string().as_bytes())]
+            .map(|(name, s)| (name.to_owned(), Arc::<[u8]>::from(s)));
+        let doc = postext_engine::OpenOptions::default().from_provider(Arc::new(BTreeMap::from(files))).unwrap();
+        let mut engine = Engine::new();
+        engine.register_font("EB Garamond", ROMAN).unwrap();
+        let s = engine.compose(&doc).unwrap();
+        assert_boundary_on(&s, "figure", "", position);
+    }
+}
+
+fn assert_boundary_on(s: &Snapshot, tag: &str, base: &str, label: &str) {
+    let book = archive(s, Format::Epub);
+    graph(&book, s.page_count());
+    let doc = xml(&book["OEBPS/text/chapter-001.xhtml"]);
+    let mut marked = doc
+        .descendants()
+        .filter(|n| n.attribute("class").is_some_and(|s| s.contains("pt-break-before") || s.contains("pt-space-")));
+    let n = marked.next().unwrap_or_else(|| panic!("missing boundary before {label}"));
+    assert_eq!(n.tag_name().name(), tag, "{label}");
+    assert!(marked.next().is_none(), "{label}");
+    let classes = n.attribute("class").unwrap();
+    assert!(classes.contains(base) && classes.contains("pt-break-before pt-space-3"), "{label}: {classes}");
+    let web = String::from_utf8(s.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert_eq!(web.matches(&format!("class=\"{classes}\"")).count(), 1, "{label}");
 }

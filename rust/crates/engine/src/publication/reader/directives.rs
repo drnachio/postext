@@ -1,6 +1,6 @@
 //! Present the author's boundaries independently of printed page markers.
 use super::{Book, N};
-use crate::{Result, vdt::Role};
+use crate::Result;
 use std::fmt::Write;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -12,6 +12,17 @@ pub(super) struct Classes {
 impl Classes {
     pub fn any(self) -> bool {
         self.page || self.tier != 0
+    }
+
+    /// The boundary belongs on the outside of a grouped block, before
+    /// any caption, title or label that the group contains.
+    pub fn attribute(self, out: &mut String, base: &str) -> Result<()> {
+        if !base.is_empty() || self.any() {
+            write!(out, " class=\"{base}")?;
+            self.write(out, !base.is_empty())?;
+            out.push('"');
+        }
+        Ok(())
     }
 
     pub fn write(self, out: &mut String, mut more: bool) -> Result<()> {
@@ -43,11 +54,8 @@ pub(super) struct Directives {
 impl Directives {
     pub fn record(&mut self, book: &Book<'_>, i: usize, previous: Option<usize>) {
         let item = &book.items[i].read;
-        // Match the existing reading writer's paragraph and heading
-        // path. Lists retain their boundary on the VDT.
-        if !matches!(item.first.role, Role::Paragraph | Role::Heading(_)) {
-            return;
-        }
+        // The VDT selects the first primary fragment. A picture cited
+        // by a paragraph may share its block ID but not its boundary.
         let Some(boundary) = book.view.fragment_boundary(item.location) else { return };
         let page = boundary.page_break();
         let tier = if boundary.space_lines > 0. {
