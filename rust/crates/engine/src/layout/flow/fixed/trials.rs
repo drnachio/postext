@@ -4,6 +4,21 @@ use super::{Content, Format, Item, Job, Prepared};
 use crate::{Composer, Measures, Result, Statistics, Styles, layout::reuse::Working};
 use serde_json::Value;
 
+/// The story, its measure and the placement have to win the scale
+/// search together, including when a later trial divides a word.
+struct ScaleTrial {
+    scale: f64,
+    measure: f64,
+    chosen: Vec<Item>,
+    next: Option<super::groups::Boxes>,
+    natural: f64,
+    height: f64,
+    turned: Option<f64>,
+    mark: Option<super::marks::Mark>,
+    title: Option<crate::Paragraph>,
+    split: bool,
+}
+
 pub(in crate::layout) struct Trials<'a, 'b> {
     pub(super) plan: &'a super::Plan<'a>,
     pub(super) originals: Option<super::pictures::Originals>,
@@ -355,7 +370,6 @@ impl Trials<'_, '_> {
             }
             let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let shrink = fit["shrinkText"] != false && budget > 0 && self.shrinks(story, start.item);
-            let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
             if !shrink {
                 if lacks && can_continue {
                     pictures.release(input, k, sizing, boxes, em);
@@ -386,6 +400,7 @@ impl Trials<'_, '_> {
             let mut hi = candidates.len() - 1;
             let mut lo = 0;
             let mut best = None;
+            let mut last_resort = None;
             // The largest text that fits, while a smaller one is sought.
             let mut kept = None;
             let mut index = hi;
@@ -398,17 +413,34 @@ impl Trials<'_, '_> {
                 || responsive && (f["height"] == "auto" || moving_rows || !sizing.redistribute.is_empty());
             loop {
                 let scale = candidates[index];
+                // For text running across the page's writing direction,
+                // the available line length is itself a result of fitting.
+                let mut next = None;
+                let mut mark = None;
+                let turned = if format.turned {
+                    mark = sizing.turn.as_ref().and_then(|t| t.head_mark(k)).cloned();
+                    let h = self.turned(input, story, start, (format, r, scale), mark.as_ref(), job)?;
+                    sizing.heights[k] = base;
+                    next = Some(sizing.trial_bounds(input, em, k, Some(h)));
+                    Some(h)
+                } else {
+                    None
+                };
+                let r = next.as_ref().map_or(r, |layout| layout.rects[k]);
+                let measure = format.own_measure(r, scale, true);
+                let mark = self.resized(mark, format, measure)?;
+                let top = mark.as_ref().map_or(top, |p| p.paragraph.depth);
                 // The story can come from a frame of another depth.
                 self.facing = Some(format.facing(scale));
                 let mut candidate = if start == super::fit::Cursor::default() {
-                    self.try_width(story, measure(scale), job)?
+                    self.try_width(story, measure, job)?
                 } else {
                     let mut next = story.to_vec();
-                    self.reflow(&mut next, start, measure(scale), job)?;
+                    self.reflow(&mut next, start, measure, job)?;
                     next
                 };
                 self.facing = None;
-                let title = format.rewrap_title(measure(scale), self)?;
+                let title = format.rewrap_title(measure, self)?;
                 let left = format.limited(r, input.area(), scale, base) - top - format.title_change(&title);
                 let room = super::upright::Room {
                     whole: left,
@@ -419,11 +451,11 @@ impl Trials<'_, '_> {
                     fresh: false,
                     search: false,
                 };
-                self.stand(&mut candidate, start, (format, measure(scale), scale), room, job)?;
+                self.stand(&mut candidate, start, (format, measure, scale), room, job)?;
                 // The pictures keep the size on the page that they already have.
                 if let Some(&(by, _)) = sizing.pictures.get(&k) {
                     let items = &mut candidate[start.item..];
-                    super::pictures::reduce(items, self.plan.doc, measure(scale), input.page.mirrored_flow, by);
+                    super::pictures::reduce(items, self.plan.doc, measure, input.page.mirrored_flow, by);
                 }
                 if let Some(band) = input.band(k, r, scale) {
                     self.wrap(&band, &mut candidate, start, top, job)?;
@@ -438,15 +470,35 @@ impl Trials<'_, '_> {
                     natural - super::pictures::picture_depth(&candidate[start.item..]) * scale * (1. - by)
                 });
                 sizing.heights[k] = height;
-                let next = (refit && height != base).then(|| sizing.resolve(input, em));
+                if refit && height != base {
+                    next = Some(sizing.trial_bounds(input, em, k, turned));
+                }
                 let bounds = next.as_ref().unwrap_or(boxes);
                 let fits = bounds.missing(k) <= 0.5
                     && height - mode.depth(bounds.rects[k]) <= 0.5
                     && !sizing.turn.as_ref().is_some_and(|t| t.squeezes(input, k, bounds))
                     && (!whole || !divides(&candidate[start.item..]));
                 let split = fits && !whole && divides(&candidate[start.item..]);
-                if fits || (best.is_none() && lacks && !whole && !can_continue) {
-                    best = Some((scale, candidate, next, (natural, height), title, split));
+                if fits
+                    || (best.is_none() && lacks && !whole && (!can_continue || format.turned && sizing.turn.is_some()))
+                {
+                    let trial = ScaleTrial {
+                        scale,
+                        measure,
+                        chosen: candidate,
+                        next,
+                        natural,
+                        height,
+                        turned,
+                        mark,
+                        title,
+                        split,
+                    };
+                    if !fits && can_continue {
+                        last_resort = Some(trial);
+                    } else {
+                        best = Some(trial);
+                    }
                 }
                 let mut done = !fits && index == hi;
                 if fits {
@@ -460,7 +512,7 @@ impl Trials<'_, '_> {
                 if done
                     && !whole
                     && budget > 0
-                    && let Some((scale, .., true)) = best
+                    && let Some(ScaleTrial { scale, split: true, .. }) = best
                 {
                     candidates.retain(|&s| s < scale);
                     if !candidates.is_empty() {
@@ -476,8 +528,29 @@ impl Trials<'_, '_> {
                 }
                 index = (lo + hi) / 2;
             }
+            if best.is_none() && kept.is_none() && lacks && can_continue {
+                sizing.heights[k] = base;
+                pictures.release(input, k, sizing, boxes, em);
+                if let Some(s) = owner {
+                    fitter.enlarge(format, (k, start, top), &mut stories[s], sizing);
+                }
+                // A receiver may be unable to pass even one word on. Keep
+                // the smallest trial on that sheet, with its own limits.
+                if self.send_on(input, k, stories, sizing, boxes, job)? {
+                    continue;
+                }
+                best = last_resort;
+            }
             let smaller = kept.is_some() && best.is_some();
-            if let Some((scale, chosen, next, (natural, height), title, _)) = best.or(kept) {
+            if let Some(ScaleTrial { scale, measure, chosen, next, natural, height, turned, mark, title, .. }) =
+                best.or(kept)
+            {
+                if let Some(h) = turned {
+                    sizing.turned.insert(k, h);
+                }
+                if let (Some(turn), Some(mark)) = (&mut sizing.turn, mark) {
+                    turn.replace_head_mark(k, mark);
+                }
                 pictures.resized(input, k, natural, super::pictures::picture_depth(&chosen[start.item..]) * scale);
                 stories[owner.ok_or(crate::Error::InvalidPosition)?] = chosen;
                 sizing.heights[k] = height;
@@ -488,19 +561,12 @@ impl Trials<'_, '_> {
                     // height moves bottom-aligned frames and their dependants.
                     *boxes = sizing.resolve(input, em);
                 }
-                input.formats[k].measure = measure(scale);
+                input.formats[k].measure = measure;
                 input.formats[k].scale = scale;
                 input.formats[k].whole = smaller;
                 input.formats[k].apply_title(title);
-            } else {
+            } else if !(lacks && can_continue) {
                 sizing.heights[k] = base;
-                if lacks && can_continue {
-                    pictures.release(input, k, sizing, boxes, em);
-                    if let Some(s) = owner {
-                        fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
-                    }
-                    self.send_on(input, k, stories, sizing, boxes, job)?;
-                }
             }
         }
         if pictures.place(&mut fitter, input, stories, sizing) && !template.pushes().is_empty() {

@@ -135,7 +135,10 @@ fn frame(
     let drawn = inner.place(frame.rect);
     let mut out = Record::default();
     out.set("id", frame.id.as_ref()).set("name", frame.name.as_ref()).set("rect", place);
-    out.some("declaredRect", frame.declared.map(|r| rect(outer.bounds(r))));
+    out.some(
+        "declaredRect",
+        frame.declared.map(|r| rect(frame.exchange_about(style, page.trim, r.center()).0.bounds(r))),
+    );
     out.set("rotate", rotate).set("layer", frame.layer).set("scale", frame.scale).set("overflowPx", frame.overflow);
     out.some("repeat", repeated(&frame.name)).some("imageScale", frame.picture_scale);
     if frame.writing != style.writing {
@@ -357,9 +360,9 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
         if let Some(first) = panel.title.first() {
             let title: Vec<_> = panel.title.iter().collect();
             let mut bounds = title.iter().fold(first.bounds, |r, l| r.union(l.bounds));
-            // Its box reaches the end of the column under it.
-            let column = composed.and_then(|_| sheet.page.columns.get(frame.columns.start));
-            if let Some(column) = column.map(|c| c.bounds) {
+            // The title spans all columns, even when the story uses only the first.
+            let columns = composed.and_then(|_| sheet.page.columns.get(frame.columns.clone()));
+            if let Some(column) = columns.and_then(|cols| cols.iter().map(|c| c.bounds).reduce(Rect::union)) {
                 if first.line.writing.vertical() {
                     bounds.height = column.bottom() - bounds.y;
                 } else if axes.0[0] < 0. {

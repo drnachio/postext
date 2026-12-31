@@ -95,8 +95,16 @@ impl Turn {
     pub fn start(&self, k: usize) -> Cursor {
         self.runs.get(&k).map_or_else(Cursor::default, |r| r.start)
     }
+    pub fn head_mark(&self, k: usize) -> Option<&Mark> {
+        self.runs.get(&k)?.top.as_ref()
+    }
     pub fn inset(&self, k: usize) -> f64 {
-        self.runs.get(&k).and_then(|r| r.top.as_ref()).map_or(0., |p| p.paragraph.depth)
+        self.head_mark(k).map_or(0., |p| p.paragraph.depth)
+    }
+    pub fn replace_head_mark(&mut self, k: usize, mark: Mark) {
+        if let Some(run) = self.runs.get_mut(&k) {
+            run.top = Some(mark);
+        }
     }
     fn keep_foot(&mut self, k: usize, foot: f64) {
         if let Some(run) = self.runs.get_mut(&k) {

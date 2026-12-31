@@ -15181,3 +15181,33 @@ Thai breaks. Pin the pair of literal sequences per affected page. Keep
 the original 1.x trees and comparison thresholds unchanged. The review
 of published chapters has its own scope. The tests for whole books,
 edited documents, glyph positions and exported files remain separate.
+
+## 554. Fit an automatic frame at the scale that will be printed
+
+Status: accepted on 31 December 2026 for #2474. Supersedes the
+automatic-height limitation in decision 479.
+
+A frame whose writing runs across that of its page uses the height of
+the template slot as the length of its lines. Reducing the type can
+shorten that height. With a 37 px slot and “First words.” the original
+trial kept 1,528.82 px of a page for a story that fits in 129.02 px.
+The surplus also moved every frame anchored below it.
+
+For each scale, search again for the shortest sufficient line length.
+Resolve anchors for that candidate and restore the preceding trial's
+height before trying another one. Keep the chosen lines, placement,
+title, incoming mark, height and scale together. A title which fit on
+one line can wrap in a shorter trial. Its box reaches across all the
+columns. The declared minimum and actual box turn about their own
+centers in the exchange tree.
+
+An empty sender gives up its depth on the page and retains the other
+axis. When a receiver cannot pass any text onward and no scale fits,
+keep the smallest trial on that sheet and report the remaining
+overflow. On the three-paragraph control the excess is 37 px at 0.6
+instead of 85 px at full size. The text remains available.
+
+The [focused comparison](COMPOSITION.md#automatic-height-when-fitting-text)
+requires the same 322 trees as 1.x. Its edit controls use a fresh
+composition as an independent check. The earlier broad comparisons
+and their differences remain available.

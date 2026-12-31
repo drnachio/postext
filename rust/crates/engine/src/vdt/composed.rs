@@ -229,10 +229,13 @@ impl ComposedFrame {
     /// The second result is the rotation of the exchange frame. Native
     /// renderers already have physical axes and use the fragments directly.
     pub fn exchange_axes(&self, page: crate::WritingMode) -> (Transform, f64) {
+        self.axes_about(page, self.rect.center())
+    }
+
+    fn axes_about(&self, page: crate::WritingMode, c: Point) -> (Transform, f64) {
         if self.writing.vertical() == page.vertical() {
             return (Transform::IDENTITY, self.rotate);
         }
-        let c = self.rect.center();
         let sign = if self.writing.vertical() { 1. } else { -1. };
         let map = Transform([0., -sign, sign, 0., c.x - sign * c.y, c.y + sign * c.x]);
         (map, self.rotate + sign * 90.)
@@ -241,11 +244,15 @@ impl ComposedFrame {
     /// vertical or mirrored page and any independent frame turn.
     /// Use the actual trim of the containing sheet for foldouts.
     pub fn exchange_on(&self, style: &crate::PageStyle, trim: Rect) -> (Transform, f64) {
+        self.exchange_about(style, trim, self.rect.center())
+    }
+
+    /// The declared box and the fitted box each turn about their own center.
+    pub(crate) fn exchange_about(&self, style: &crate::PageStyle, trim: Rect, c: Point) -> (Transform, f64) {
         let flow = style.page_to_flow(trim);
-        let (axes, angle) = self.exchange_axes(style.writing);
+        let (axes, angle) = self.axes_about(style.writing, c);
         if style.mirrored_flow && self.writing.vertical() {
             // The mirror moves a vertical frame but never reverses its lines.
-            let c = self.rect.center();
             return (axes.then(Transform::translation(flow.apply(c) - c)), angle);
         }
         (axes.then(flow), angle)

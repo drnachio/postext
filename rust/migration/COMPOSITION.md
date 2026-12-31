@@ -147,9 +147,9 @@ not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-i
 
 3,000 random documents with frames (the kinds `frames`, `frame-content`, `frame-stories`, `frame-columns` and
 `frame-titles` of [`random/documents.py`](random/documents.py), seeds 1, 2 and 3) were compared with 1.x. 1,919 have the
-same tree, 576 more look the same, and 505 differ. Except for the open point at the end, the differences have the
-causes below. In them 1.x breaks a rule of its own (479), except for upright objects and automatic heights in vertical
-frames, where the two engines differ by design (454).
+same tree, 576 more look the same, and 505 differ. These counts describe the original review (479).
+The list below distinguishes the fixes to 1.x from the rules for upright objects and automatic heights in vertical
+frames (454). The later [scale comparison](#automatic-height-when-fitting-text) covers the open point in that review.
 
 - **Groups of `:::columns` in linked frames.** 1.x does not end a frame right after a group, and does not divide a group
   that fits whole. It leaves the frame empty, adds empty pages, makes the text smaller or prints past the foot (392, 457).
@@ -198,8 +198,7 @@ frames, where the two engines differ by design (454).
   can be less than the gaps between the columns, or than an object needs: then the columns or the object are 1 px or a
   few pixels long in both. An object alone under a mark has a real size in both. On a vertical page the frame, and what stands upright in it,
   goes at most to the foot of the page area. With several columns native can find a lower height than 1.x, because upright
-  objects go into narrower columns. When its text gets smaller, the frame keeps in native the height that it had at full
-  size.
+  objects go into narrower columns. When its text gets smaller, each scale gets its own height search (554).
 - **The gap between columns.** A story that goes on in a frame of several columns has in 1.x the gap of the frame that sent
   it, and in native that of its own frame. A paragraph can have one line more or less.
 - **Frames from right to left.** The order of the columns, the place of the marks and that of captions follow the direction
@@ -208,10 +207,6 @@ frames, where the two engines differ by design (454).
   and heights offered for a frame that is too small (390), `columnsTooNarrow` in frames, the page of `slotEmpty`, and the
   source of a ragged line in an exercise.
 - **Line numbers** in frames with smaller or vertical text (454), and **Arabic** in a font that does not have it (391).
-
-Work to do:
-
-- The height of a vertical frame with automatic height is not looked for again when its text gets smaller.
 
 A named jump together with a change of template, a spread and modules that flow is compared in
 [`composed/combined.mjs`](composed/combined.mjs): 228 cases. 83 have the tree of 1.x and 134 have the same pages with other
@@ -255,6 +250,54 @@ including findings and the updated tree. The deltas kept 46,444 of
 produced byte-identical PDFs for the 67 recorded editions (10,380
 pages) before and after the frame changes. The five-book comparison
 kept all 90 export files byte-identical.
+
+### Automatic height when fitting text
+
+[Decision 554](DECISIONS.md#554-fit-an-automatic-frame-at-the-scale-that-will-be-printed)
+covers automatic frames, a title across columns, the height of a
+continuation and a sibling anchored below the frame. Use a checkout
+with the 1.x comparison build and pinned faces used by
+[`tree/public.py`](tree/public.py). The case directory must be new.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --features csl --example document_tree
+export POSTEXT_ENGINE=native POSTEXT_THREADS=1
+python3 -B rust/migration/composed/turned.py "$WORK/turned" \
+  rust/target/release/examples/document_tree --edits
+node rust/migration/composed/turned.mjs "$WORK/turned" session.wasm session.node
+```
+
+The [generator](composed/turned.py) includes 24 reduced cases, 10
+anchor controls and 288 combinations of page axes, widths, stories,
+columns and fitting options. Before the fix 176 matched, 38 had the
+same appearance and 108 differed. All 322 match after the fix, and
+all 322 edit sequences agree with fresh layout. The [session
+check](composed/turned.mjs) compares the decoded pages with the Rust
+example and checks the binary tree after all 48 title edits and undos.
+
+For the wider comparison keep the 3,920 inputs with explicit breaks
+and the other 18,477 frame cases. Compare the earlier and current
+Rust trees against the same 1.x recording. Of 22,397 inputs, 20,379
+gave the same raw Rust output. Among the 2,018 changed outputs, 305
+more match 1.x and another 48 now have the same appearance. No match
+or visual match regressed. Six changed cases have no usable 1.x
+result. They count in the comparison between native builds only.
+
+No changed case gained or lost a page or increased its total overflow.
+One had less overflow. The order and count of 558,450 non-spacing
+body characters after removing possible hyphens, 2,980 resource
+placements and the characters of titles were checked independently.
+This count does not establish equality of glyphs, object sizes or
+source positions. A new review of the 630 published chapters gave the
+same results as before, including the recorded hashes of the pages.
+
+With `EDITS=12 WIDE=1` the 3,909 valid inputs from the explicit break
+set all agreed with fresh layout. They reused 46,444 of 60,636 page
+entries, the same count as before. Compare the sequence of inputs in
+file order. Names such as `frame-content 8/55` can recur in separate
+runs with different Markdown or settings. The 3,920 inputs are distinct
+even after removing the names.
 
 ### Refused, or left as text
 

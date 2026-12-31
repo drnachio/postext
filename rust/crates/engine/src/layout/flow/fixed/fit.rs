@@ -1065,7 +1065,9 @@ impl SheetBuilder<'_> {
             let mut r = self.placement.rects[k];
             let empty_sender = emptied(input, boxes, k);
             if empty_sender {
-                if input.formats[k].body.writing.vertical() {
+                // Collapse the depth of the template slot on the page. A
+                // quarter turn of its text must not erase the other axis.
+                if input.page.writing.vertical() {
                     r.width = 0.;
                 } else {
                     r.height = 0.;

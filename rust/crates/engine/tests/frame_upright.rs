@@ -318,6 +318,16 @@ fn a_title_goes_across_the_columns_of_its_frame() {
         let more = json!({"style":"again","writingMode":mode,"columns":3,"columnGap":px(20.)});
         let tree = compose(&text(body), json!([slot("a", 50., (600., 600.), more)]), json!([]));
         assert_eq!(printed(&tree, 0, "a"), ["Several words of a title"], "{mode}");
+        // A consumer selects the title across all three columns, with 10 px
+        // of padding on either side of the frame.
+        let title = held(&tree, 0, "a")[0]["designOverlay"]["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["attr"] == "title")
+            .unwrap();
+        let width = number(&title["bbox"]["width"]);
+        assert!((width - 580.).abs() < 0.01, "{mode}: {width}");
     }
 }
 
@@ -347,6 +357,131 @@ fn a_turned_frame_is_as_high_as_its_lines_need() {
     // Five lines go into its width, and the tree tells its height as a width.
     let lines = held(&tree, 0, "a").iter().map(|b| b["lines"].as_array().unwrap().len()).max();
     assert!(lines == Some(5) && number(&rect["width"]) < 700. && spills(&tree) == 0., "{lines:?} {rect}");
+}
+
+#[test]
+fn the_automatic_height_of_a_turned_frame_follows_its_winning_text_scale() {
+    // At 37 px across, a 40 px line cannot fit at full size, however
+    // tall its frame. At 92.5% it needs only the length of the words.
+    for (width, cap, body, scale, height) in [
+        (37., Value::Null, "First words.", 0.925, 129.02),
+        (37., px(500.), "First words.", 0.925, 129.02),
+        (37., px(100.), "First words.", 0.7, 97.92),
+        (75., Value::Null, "First words.\n\nSecond.", 0.925, 129.02),
+        (32., Value::Null, "A.", 0.8, 32.),
+    ] {
+        let one = auto("a", 20., width, json!({"maxHeight":cap,"fit":{"minScale":0.6}}));
+        let tree = compose(&text(body), json!([one]), json!([]));
+        let own = frame(&tree, 0, "a");
+        assert!((number(&own["scale"]) - scale).abs() < 1e-8, "{own}");
+        assert!((number(&own["rect"]["width"]) - height).abs() < 1., "{own}");
+        assert_eq!(spills(&tree), 0.);
+    }
+}
+
+#[test]
+fn the_turn_keeps_the_declared_minimum_under_the_height_of_the_story() {
+    let one = auto("a", 20., 35., json!({"minHeight":px(210.),"columns":2,"columnGap":px(20.),"fit":{"minScale":0.6}}));
+    let tree = compose(&text("First words."), json!([one]), json!([]));
+    let own = frame(&tree, 0, "a");
+    assert!((number(&own["rect"]["width"]) - 261.6).abs() < 1., "{own}");
+    assert!((number(&own["declaredRect"]["width"]) - 210.).abs() < 0.01, "{own}");
+    let drawn = &own["declaredRect"];
+    let actual = &own["rect"];
+    // Both heights start at the same edge of the template and turn
+    // around their own centers when written to the exchange tree.
+    let inset = (number(&actual["width"]) - 210.) / 2.;
+    assert!((number(&drawn["x"]) - number(&actual["x"]) - inset).abs() < 0.01, "{own}");
+    assert!((number(&drawn["y"]) - number(&actual["y"]) + inset).abs() < 0.01, "{own}");
+}
+
+#[test]
+fn a_turned_frame_that_sends_every_word_keeps_its_width_on_the_page() {
+    for (page, writing) in [("horizontal-tb", "vertical-rl"), ("vertical-rl", "horizontal-tb")] {
+        let one = slot(
+            "a",
+            20.,
+            (35., 0.),
+            json!({"height":"auto","writingMode":writing,"maxHeight":px(380.),
+            "fit":{"minScale":0.6,"preferContinue":false},"overflow":{"continueIn":"next-page","fromMark":"From {page}","mark":"To {page}"}}),
+        );
+        let tree = set(page, &text("Word.\n\nSecond.\n\nThird."), json!([one]), json!([]));
+        let own = frame(&tree, 0, "a");
+        assert_eq!(own["collapsed"], true, "{own}");
+        assert!(own["continuesTo"].is_string());
+        assert_eq!(number(&own["rect"]["width"]), 0., "{own}");
+        assert!((number(&own["rect"]["height"]) - 35.).abs() < 0.01, "{own}");
+        let last = frame(&tree, 1, "a");
+        assert_eq!(number(&last["scale"]), 0.6, "{last}");
+        assert!((number(&last["overflowPx"]) - 37.).abs() < 0.01, "{last}");
+    }
+}
+
+#[test]
+fn the_title_must_fit_the_shorter_lines_of_a_shrunken_turned_frame() {
+    let one = auto("a", 20., 180., json!({"style":"again","fit":{"minScale":0.6}}));
+    let tree =
+        compose(&text("title=\"Several words of a long title\"\nWord.\n\nSecond.\n\nThird."), json!([one]), json!([]));
+    let own = frame(&tree, 0, "a");
+    assert!(number(&own["scale"]) < 1., "{own}");
+    let title = held(&tree, 0, "a")[0]["designOverlay"]["blocks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["attr"] == "title")
+        .unwrap();
+    let width = number(&title["bbox"]["width"]);
+    for line in title["lines"].as_array().unwrap() {
+        assert!(number(&line["width"]) <= width + 0.01, "{width} {line}");
+    }
+}
+
+#[test]
+fn the_automatic_height_of_a_shrunken_frame_includes_both_columns() {
+    let one = auto("a", 20., 35., json!({"columns":2,"columnGap":px(20.),"fit":{"minScale":0.6}}));
+    let tree = compose(&text("First words.\n\n:::columnbreak\n\nSecond."), json!([one]), json!([]));
+    let own = frame(&tree, 0, "a");
+    assert!((number(&own["scale"]) - 0.875).abs() < 1e-8, "{own}");
+    assert!((number(&own["rect"]["width"]) - 261.6).abs() < 1., "{own}");
+    assert_eq!(spills(&tree), 0.);
+    let blocks = held(&tree, 0, "a");
+    let printed: Vec<_> = blocks.iter().filter_map(|b| b["lines"][0]["text"].as_str()).collect();
+    assert_eq!(printed, ["First words.", "Second."]);
+}
+
+#[test]
+fn editing_a_reduced_automatic_frame_moves_its_dependant_in_both_page_directions() {
+    let source = text("First words.").replacen("\n::::\n", "\n\n:::frame{slot=b}\nAfter.\n:::\n::::\n", 1);
+    let at = source.find("First words").unwrap();
+    let short = source.replacen("First words", "A", 1);
+    for (page, direction) in [("horizontal-tb", "vertical-rl"), ("vertical-rl", "horizontal-tb")] {
+        let one = auto("a", 20., 37., json!({"writingMode":direction,"fit":{"minScale":0.6}}));
+        let next = slot(
+            "b",
+            0.,
+            (188., 110.),
+            json!({
+                "placement":{"anchor":{"to":"#a","edge":"below"},"offset":{"x":px(0.),"y":px(8.)}}
+            }),
+        );
+        let frames = json!([one, next]);
+        let (engine, document) = book(page, &source, frames.clone(), json!([]));
+        let mut session = engine.session(document).unwrap();
+        let original = session.compose().unwrap();
+        let updated = session.edit(Edit::new(&original, 0, at..at + 11, "A")).unwrap().snapshot;
+        let tree = original.document_tree();
+        let edited = updated.document_tree();
+        let fresh = set(page, &short, frames, json!([]));
+        assert!(edited == fresh, "{page}");
+        let delta = |name, field: &str| {
+            number(&frame(&tree, 0, name)["rect"][field]) - number(&frame(&edited, 0, name)["rect"][field])
+        };
+        let shift = delta("a", "width");
+        assert!((shift - 97.).abs() < 1., "{page} {shift}");
+        assert!((delta("b", "y") - shift).abs() < 1e-8, "{page}");
+        let restored = session.edit(Edit::new(&updated, 0, at..at + 1, "First words")).unwrap().snapshot;
+        assert!(restored.document_tree() == tree, "{page}");
+    }
 }
 
 #[test]

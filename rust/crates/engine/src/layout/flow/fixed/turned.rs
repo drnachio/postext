@@ -6,6 +6,28 @@ use super::{Format, Item, Job, Prepared, Trials, fit::Cursor, groups::Sizing, ma
 use crate::{Rect, Result};
 use std::borrow::Cow;
 
+impl Sizing {
+    /// Resolve a candidate without assigning its automatic height to the
+    /// next trial or a continuation that might keep the original text.
+    pub(super) fn trial_bounds(
+        &mut self,
+        input: &Prepared,
+        em: f64,
+        k: usize,
+        height: Option<f64>,
+    ) -> super::groups::Boxes {
+        let Some(height) = height else { return self.resolve(input, em) };
+        let original = self.turned.insert(k, height);
+        let boxes = self.resolve(input, em);
+        if let Some(original) = original {
+            self.turned.insert(k, original);
+        } else {
+            self.turned.remove(&k);
+        }
+        boxes
+    }
+}
+
 impl Format {
     /// The length of the lines in the rectangle that the frame has now, or
     /// the one that its text was measured at.

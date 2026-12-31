@@ -116,12 +116,11 @@ impl Format {
         }
         Cow::Owned(out)
     }
-    // The title goes across the columns, each `measure` wide. A single line
-    // already fits at the original width. A wider trial
-    // can save a whole line of title and free space for the story.
+    // A wider trial can save a whole line. A turned auto frame can
+    // also get narrower as the height search shortens its lines.
     pub(super) fn rewrap_title(&self, measure: f64, trials: &mut Trials<'_, '_>) -> Result<Option<crate::Paragraph>> {
         let Some(t) = self.shown() else { return Ok(None) };
-        if t.set.lines.len() < 2 {
+        if !self.turned && t.set.lines.len() < 2 {
             return Ok(None);
         }
         trials.stats.measured += 1;

@@ -34,9 +34,15 @@ impl Sizing {
         let design = &input.plan.template;
         let axes = input.page.page_to_flow(input.page.trim());
         let mut heights = self.heights.clone();
-        for (height, f) in heights.iter_mut().zip(design.frames()) {
+        let mut turned = Vec::new();
+        for (k, (height, f)) in heights.iter_mut().zip(design.frames()).enumerate() {
             if f["minHeight"].is_object() {
                 *height = 0.;
+                // A turned frame takes its measured height from this map
+                // before looking at the ordinary heights.
+                if let Some(h) = self.turned.remove(&k) {
+                    turned.push((k, h));
+                }
             }
         }
         std::mem::swap(&mut heights, &mut self.heights);
@@ -51,6 +57,7 @@ impl Sizing {
         let rects = design::boxes_with(&input.page, design, input.at, em, self, Some(&spine)).rects;
         self.settled = None;
         self.heights = heights;
+        self.turned.extend(turned);
         self.grown = grown;
         self.redistribute = given;
         Drawn { rects, spine: spine.into_inner(), pictures: std::mem::take(&mut self.pictures) }
