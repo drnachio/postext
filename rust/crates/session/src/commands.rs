@@ -220,7 +220,7 @@ impl Host {
         // document gets only the bundled families missing from that set.
         if flag(command, "bundledFallbacks", false)? {
             #[cfg(feature = "bundled-fonts")]
-            engine.add_font_fallbacks(&postext_engine::FontLibrary::bundled()?);
+            engine.add_bundled_fallbacks(&document)?;
             #[cfg(not(feature = "bundled-fonts"))]
             return Err(Error::Unsupported("this build has no bundled fonts".into()));
         }

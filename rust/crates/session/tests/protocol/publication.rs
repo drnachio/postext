@@ -77,3 +77,31 @@ fn epub_covers_and_reports_belong_to_the_last_successful_publication() {
     json(h, json!({"op":"open"}), b"Another project");
     assert!(json(h, report, &[]).is_null());
 }
+
+#[cfg(feature = "bundled-fonts")]
+#[test]
+fn the_bundled_copy_of_a_withheld_family_does_not_displace_its_registered_stand_in() {
+    let h = &mut Host::default();
+    json(h, json!({"op":"font","family":"Open","redistributable":true}), ROMAN);
+    let config = json!({
+        "bodyText":{"fontFamily":"EB Garamond"},
+        "customFonts":[{"name":"EB Garamond","variants":[],"redistributable":false,"fallback":"Open"}]
+    });
+    let text = b"The lamp in the shop window.";
+    json(h, json!({"op":"open","bundledFallbacks":true,"config":config}), text);
+    json(h, json!({"op":"compose"}), &[]);
+    let epub = call(h, json!({"op":"export","format":"epub"}), &[]);
+    assert_eq!(epub.status, BINARY);
+    assert!(json(h, json!({"op":"epubReport"}), &[])["byKind"]["font"].as_u64().unwrap() > 0);
+    let news = json(h, json!({"op":"diagnostics"}), &[]);
+    assert!(news.as_array().unwrap().iter().any(|d| d["code"] == "fontStandIn" && d["details"]["fallback"] == "Open"));
+
+    // An actual private file must keep its permission even if the host
+    // registered it as shareable before opening this document.
+    json(h, json!({"op":"closeDocument"}), &[]);
+    json(h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    json(h, json!({"op":"open","bundledFallbacks":true,"config":config}), text);
+    json(h, json!({"op":"compose"}), &[]);
+    assert_eq!(call(h, json!({"op":"export","format":"epub"}), &[]).status, BINARY);
+    assert_eq!(json(h, json!({"op":"epubReport"}), &[])["byKind"]["font"], 0);
+}
