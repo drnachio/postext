@@ -89,3 +89,23 @@ fn the_closest_drawing_is_chosen_and_a_wide_one_is_reduced() {
     let reduced = choose(&[960.]);
     assert!((reduced.width - 480.).abs() < 1e-6 && (reduced.height - 25.).abs() < 1e-6, "{reduced:?}");
 }
+
+/// With three short paragraphs the heading leaves room for one system.
+/// A minimum of two moves the heading with the first group.
+#[test]
+fn the_title_goes_with_the_first_group_of_systems() {
+    let source = format!("Text.\n\nText.\n\nText.\n\n### River\n\n```abc\n{TUNE}\n```\n\nAfter.");
+    for least in [1, 2] {
+        let doc = document(&source, json!({
+            "headings":{"fontFamily":"Open Sans","fontWeight":600,"balancing":{"enabled":false}},
+            "scoreStyle":{"staffSize":px(20.),"systemGap":px(10.),"marginTop":px(6.),"marginBottom":px(6.),"minSystemsAtBreak":least}
+        }), &[]).with_engravings(vec![drawn(TUNE, 4, 480.)]);
+        let v = engine().compose(&doc).unwrap();
+        let title = v.pages().position(|page| page.lines().any(|(_, l)| l.text().contains("River"))).unwrap();
+        let systems = per_page(&v);
+        assert_eq!(systems.iter().sum::<usize>(), 4);
+        assert_eq!(title, least - 1);
+        assert_eq!(systems[0], usize::from(least == 1));
+        assert!(systems[title] >= least, "{systems:?}");
+    }
+}
