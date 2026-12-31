@@ -437,7 +437,6 @@ impl ChapterParser {
                     let blob = &raw_content[blob_start_rel..blob_end_rel];
                     let blob_abs_u16 = content_abs_u16 + utf16_len(&raw_content.as_bytes()[..blob_start_rel]);
                     attr_start = arena.attr_count();
-                    let mut has_quoted = false;
                     let mut has_slot = false;
                     let mut last_slot_idx: Option<usize> = None;
                     for (tidx, tok) in self.attr_tokens.iter().enumerate() {
@@ -467,7 +466,6 @@ impl ChapterParser {
                         };
                         if tok.quoted {
                             aflags |= AFLAG_QUOTED;
-                            has_quoted = true;
                         }
                         if tok.flag {
                             aflags |= AFLAG_FLAG;
@@ -484,7 +482,9 @@ impl ChapterParser {
                         arena.push_attr(ka, kb, abs_vs, abs_ve, abs_vs, abs_ve, aflags);
                         attr_count += 1;
                     }
-                    if has_quoted {
+                    // The value coordinates also cover unquoted values,
+                    // shorthand ids (without '#') and the names of flags.
+                    if attr_count > 0 {
                         bflags |= BFLAG_HAS_ATTR_SOURCES;
                     }
                     if has_slot {

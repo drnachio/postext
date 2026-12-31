@@ -232,8 +232,8 @@ export interface ContentBlock {
    *  `# Title {author="I. Zango"}`). The braces and their content are
    *  removed from `text`. Absent when the heading carries no attributes. */
   attrs?: DirectiveAttrs;
-  /** Absolute source range of each quoted attribute value, so editors can
-   *  map text rendered from `{attr.<key>}` back to the markdown. */
+  /** Absolute UTF-16 ranges for `{attr.<key>}` in the Markdown. Each range
+   *  covers the value without quotes or a shorthand `#`. A flag covers its name. */
   attrSources?: Record<string, { start: number; end: number }>;
   /** Plain-text indices of forced title breaks (`\\` in the source). */
   titleBreaks?: number[];

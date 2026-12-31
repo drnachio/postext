@@ -304,7 +304,6 @@ function decodeParsedArena(
         attrsBase,
         attrStart,
         attrCount,
-        (flags & BFLAG_HAS_ATTR_SOURCES) !== 0,
         (flags & BFLAG_HAS_SLOT) !== 0,
       );
       if ((flags & BFLAG_PLAIN_IDENTITY) !== 0) {

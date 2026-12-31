@@ -27,7 +27,6 @@ import {
   AFLAG_FLAG,
   AFLAG_IS_ID_SHORTHAND,
   AFLAG_IS_SLOT,
-  AFLAG_QUOTED,
   ATTR_STRIDE,
   SFLAG_BOLD,
   SFLAG_ITALIC,
@@ -92,12 +91,13 @@ export function decodeHeadingAttrs(
   attrsBase: number,
   attrStart: number,
   attrCount: number,
-  wantSources: boolean,
   wantSlot: boolean,
 ): { attrs?: DirectiveAttrs; attrSources?: Record<string, { start: number; end: number }>; slot?: BlockSlot } {
   if (attrCount === 0) return {};
   const attrs: DirectiveAttrs = {};
-  let attrSources: Record<string, { start: number; end: number }> | undefined;
+  // Older native addons mark a heading as having sources only if
+  // a value was quoted. The ABI stores a range on every attribute.
+  const attrSources: Record<string, { start: number; end: number }> = {};
   let slot: BlockSlot | undefined;
   for (let k = 0; k < attrCount; k++) {
     const o = attrsBase + (attrStart + k) * ATTR_STRIDE;
@@ -105,10 +105,7 @@ export function decodeHeadingAttrs(
     const key = (flags & AFLAG_IS_ID_SHORTHAND) !== 0 ? 'id' : markdown.slice(u32View[o]!, u32View[o + 1]!);
     const val = (flags & AFLAG_FLAG) !== 0 ? '' : markdown.slice(u32View[o + 2]!, u32View[o + 3]!);
     attrs[key] = val;
-    if (wantSources && (flags & AFLAG_QUOTED) !== 0) {
-      attrSources ??= {};
-      attrSources[key] = { start: u32View[o + 4]!, end: u32View[o + 5]! };
-    }
+    attrSources[key] = { start: u32View[o + 4]!, end: u32View[o + 5]! };
     if (wantSlot && (flags & AFLAG_IS_SLOT) !== 0) {
       slot = { name: val.trim(), sourceStart: u32View[o + 4]!, sourceEnd: u32View[o + 5]! };
     }

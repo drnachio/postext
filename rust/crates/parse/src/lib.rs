@@ -21,6 +21,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn headings_point_to_all_values_including_flags_and_short_ids() {
+        let mut parser = ChapterParser::new();
+        let mut arena = ChapterArena::new();
+        for (attr, expected) in [("#d", "d"), ("draft", "draft"), ("author=Doe", "Doe"), ("x=\"李 明\"", "李 明")] {
+            let input = format!("## 🦉 {{{attr}}}");
+            assert!(parser.parse(&input, OPT_FENCES | OPT_GFM, &mut arena));
+            assert_ne!(arena.blocks_u32[1] & BFLAG_HAS_ATTR_SOURCES, 0, "{attr}");
+            assert_eq!(arena.attr_count(), 1);
+            let start = arena.attrs_u32[4] as usize;
+            let end = arena.attrs_u32[5] as usize;
+            let units: Vec<_> = input.encode_utf16().collect();
+            assert_eq!(String::from_utf16(&units[start..end]).unwrap(), expected);
+        }
+        assert!(parser.parse("# Title", OPT_FENCES | OPT_GFM, &mut arena));
+        assert_eq!(arena.blocks_u32[1] & BFLAG_HAS_ATTR_SOURCES, 0);
+    }
+
+    #[test]
     fn parses_arabic_chapter_with_heading_attrs_paragraphs_and_bayt_verse() {
         let md = concat!(
             ":::numbering{format=\"decimal\" startAt=1}\n\n",
