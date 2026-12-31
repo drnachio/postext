@@ -211,7 +211,8 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     }
     const build = (content: Parameters<LayoutService['build']>[0]['content'], cfg: PostextConfig, cacheKey: string) =>
       service.build({ clientId: 'compile', priority: 'pdf', content, config: cfg, cacheKey });
-    const stored = await getChapterLayouts(chapters.map((c) => c.id)).catch(() => ({}));
+    const nativeEpub = request.format === 'epub' ? service.publish : undefined;
+    const stored = nativeEpub ? {} : await getChapterLayouts(chapters.map((c) => c.id)).catch(() => ({}));
     const layOutAs = async (cfg: PostextConfig, eff: PostextConfig, layouts: typeof stored) => {
       const { plan } = await paginateBook({
         chapters, config: cfg, effective: eff, resources, ...(start ? { start } : {}), layouts, build,
@@ -234,8 +235,8 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       versions.push({ name, label: htmlVersionLabel(effective.conditions, name), docs: await layOutAs(as(config), as(effective), {}) });
       engine.gather();
     }
-    const docs = versions[0]?.docs ?? await layOutAs(config, effective, stored);
-    if (docs.length === 0) throw new Error('No chapters to compile');
+    const docs = nativeEpub ? [] : versions[0]?.docs ?? await layOutAs(config, effective, stored);
+    if (!(nativeEpub ? chapters : docs).length) throw new Error('No chapters to compile');
     const pages = docs.reduce((n, d) => n + d.pages.length, 0);
     const metadata = composeBookMemo(chapters).metadata;
     const title = metadataText(metadata.title) || edition.name;
@@ -266,13 +267,13 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
 
     if (request.format === 'epub') {
       const { note, notices } = epubNotices();
-      const { options, metadata: meta } = await epubWriterOptions({
-        docs, chapters, config: effective, layout: request.epubLayout,
+      const { options, metadata: meta, registered, provideCover } = await epubWriterOptions({
+        docs: nativeEpub ? undefined : docs, chapters, config: effective, layout: request.epubLayout,
         identity: { kind: 'project', id: record.id, name: edition.name },
         locale: request.uiLocale,
         // The front of the print cover first (#1669), laid out on this
         // worker's service and painted here with the book's faces.
-        cover: async (coverTitle) => (await printedFrontCover(
+        cover: async (coverTitle, pages, first) => (await printedFrontCover(
           { config: effective, chapters, resources, coverMarkdown: edition.content.coverMarkdown, bookPages: {}, pages },
           coverTitle,
           {
@@ -282,14 +283,14 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
           },
         ))
           ?? (await epubOwnCover(coverTitle, record.thumbnail ? { projectThumbnail: record.thumbnail } : {}))
-          ?? compiledBookCover(docs[0]!, { config: effective, resources, markdown: chapters[0]?.markdown ?? '' }, coverTitle, host.rasterizeSvg),
+          ?? compiledBookCover(first(), { config: effective, resources, markdown: chapters[0]?.markdown ?? '' }, coverTitle, host.rasterizeSvg),
         note,
       });
       options.onProgress = p => host.onProgress({ phase: p.phase, done: p.done, total: p.total });
-      const bytes = service.publish
-        ? (await publishEpub({ publish: service.publish, chapters, resources, start, config: effective, options })).bytes
-        : await renderToEpub(docs, options);
-      return { ...base, bytes, fileName: epubFileName(meta.title), mime: 'application/epub+zip', warnings: [], epubNotices: notices, ...engine.result() };
+      const result = nativeEpub
+        ? await publishEpub({ publish: nativeEpub, chapters, resources, start, config: effective, options, registered, provideCover })
+        : { bytes: await renderToEpub(docs, options), pages };
+      return { ...base, pages: result.pages, bytes: result.bytes, fileName: epubFileName(meta.title), mime: 'application/epub+zip', warnings: [], epubNotices: notices, ...engine.result() };
     }
 
     // HTML: one self-contained page, the pictures and fonts inside.

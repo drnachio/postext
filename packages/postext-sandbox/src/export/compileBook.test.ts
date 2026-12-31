@@ -125,6 +125,28 @@ describe('compileBook (#1526)', () => {
     expect(service.dispose).toHaveBeenCalledOnce();
   });
 
+  it.each(['fixed', 'reflowable'] as const)('publishes the %s EPUB in one layout', async epubLayout => {
+    const { host: h, service } = host();
+    const publish = vi.fn(async () => ({
+      bytes: new Uint8Array([80, 75]), pages: 18, diagnostics: [], exportDiagnostics: [],
+      epubReport: { totalBytes: 2 },
+    }));
+    Object.assign(service, { publish });
+    const output = await compileBook({
+      projectId: 'p1', format: 'epub', locale: 'en', uiLocale: 'fr', epubLayout, profileBaseUrl: '',
+    }, h);
+    expect(publish).toHaveBeenCalledOnce();
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({
+      format: epubLayout === 'fixed' ? 'epub-fixed' : 'epub',
+      source: expect.objectContaining({ chapters: [{ id: 'en-1', title: 'en-1', markdown: '# One' }] }),
+    }), expect.objectContaining({ provideCover: expect.any(Function) }));
+    expect(service.build).not.toHaveBeenCalled();
+    expect(layouts.get).not.toHaveBeenCalled();
+    expect(output.pages).toBe(18);
+    expect(output.mime).toBe('application/epub+zip');
+    expect(service.dispose).toHaveBeenCalledOnce();
+  });
+
   it('passes a native publishing error back to the Books panel unchanged', async () => {
     const { host: h, service } = host();
     const error = new Error('incompatible PDF targets');

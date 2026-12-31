@@ -1,6 +1,8 @@
 // Check the worker and the Sandbox reader together, offline.
-//   node epub.mjs [--installed DIR] [--save DIR] [EDITION ...]
+//   node epub.mjs [--installed DIR] [--save DIR] [--layout fixed|reflowable]
+//     [--cover supplied|chapters|preview|first] [EDITION ...]
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -12,7 +14,11 @@ import { recordedFace } from './replay.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   installed: { type: 'string' }, save: { type: 'string' },
+  cover: { type: 'string', default: 'supplied' }, layout: { type: 'string' },
 } });
+assert.ok(['supplied', 'chapters', 'preview', 'first'].includes(values.cover));
+const layouts = ['reflowable', 'fixed'];
+assert.ok(!values.layout || layouts.includes(values.layout));
 writeModules();
 const { open, editions } = await import('./books.mjs');
 const { load } = await import('./host.mjs');
@@ -34,7 +40,7 @@ function inspect(bytes, layout, metadata) {
     assert.equal(epub.metadata.language, metadata.language);
     assert.ok(epub.metadata.identifier);
     assert.ok(epub.coverPath && epub.files.has(epub.coverPath), 'cover');
-    assert.ok(epub.spine.length > 1, 'content');
+    assert.ok(epub.spine.length > (values.cover === 'first' && layout === 'fixed' ? 0 : 1), 'content');
     if (layout === 'fixed') assert.ok(epub.viewport?.width && epub.viewport?.height, 'fixed viewport');
     for (const { path } of epub.spine) {
       assert.ok(epub.files.get(path)?.length, path);
@@ -64,18 +70,46 @@ for (const name of names) {
     const metadata = epubMetadataOf(meta, config, { kind: 'preset', id: name, name, locale: book.locale }, book.locale);
     const redistributableFamilies = recorded.faces.map(f => f.family)
       .filter(f => !(config.customFonts ?? []).some(custom => custom.name === f && custom.redistributable === false));
-    for (const layout of ['reflowable', 'fixed']) {
+    for (const layout of layouts) {
+      if (values.layout && layout !== values.layout) continue;
       const format = layout === 'fixed' ? 'epub-fixed' : 'epub';
       try {
         const start = performance.now();
-        const file = await handle.publish({ source, config, resourceBytes, cover, metadata, format, redistributableFamilies });
+        const earlier = [];
+        if (values.cover === 'chapters') {
+          // Reproduce the old tab's additional pass over the already
+          // planned chapters. Keep the results alive until the export.
+          for (const b of parts) {
+            earlier.push(await handle.build({ ...b.content, resources: recorded.resources[b.resources] }, recorded.configs[b.config]));
+          }
+        }
+        let length;
+        const prepare = values.cover === 'preview' || values.cover === 'first';
+        const file = await handle.publish({
+          source, config, resourceBytes, cover: prepare ? undefined : cover, metadata, format, redistributableFamilies,
+        }, prepare ? {
+          provideCover: async ({ pages, firstPage }) => {
+            assert.equal(length, undefined);
+            length = pages;
+            const doc = firstPage();
+            assert.equal(doc.pages.length, 1);
+            assert.equal(doc, firstPage());
+            return { bytes: cover, ...(values.cover === 'first' ? { showsFirstPage: true } : {}) };
+          },
+        } : {});
         const ms = performance.now() - start;
+        const publishKiB = process.resourceUsage().maxRSS;
+        if (prepare) assert.equal(length, file.pages);
+        if (earlier.length) assert.equal(earlier.reduce((n, d) => n + d.pages.length, 0), file.pages);
+        const sha256 = createHash('sha256').update(file.bytes).digest('hex');
         if (values.save) writeFileSync(join(values.save, name + '.' + layout + '.epub'), file.bytes);
         assert.equal(file.document, undefined);
         assert.equal(file.epubReport.totalBytes, file.bytes.length);
         const info = inspect(file.bytes, layout, metadata);
+        if (layout === 'fixed') assert.equal(info.documents, file.pages + (values.cover === 'first' ? 0 : 1));
         const codes = [...new Set(file.exportDiagnostics.map(d => d.code))];
-        console.log(JSON.stringify({ name, layout, ...info, ms, length: file.bytes.length, codes, peakKiB: process.resourceUsage().maxRSS }));
+        console.log(JSON.stringify({ name, layout, ...info, ms, length: file.bytes.length, codes,
+          cover: values.cover, publishKiB, sha256, peakKiB: process.resourceUsage().maxRSS }));
         totals.files++;
         totals.documents += info.documents;
       } catch (e) {

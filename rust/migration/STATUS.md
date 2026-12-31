@@ -53,6 +53,13 @@ The comparison covers text, line boxes, widths and page links. Six
 editions reported missing glyphs. The separate comparison against the
 1.x requests retains the old chapter inputs.
 
+The [EPUB worker](sandbox/README.md#epub-publication-in-the-layout-worker)
+writes both fixed and reflowable books in Rust, in the preview and in
+the Books panel. TypeScript supplies media, prepares covers and draws
+the reader. The public `postext-epub` writer for supplied VDTs still
+runs in TypeScript. On 31 December the Sandbox reader opened 134 files
+from 67 editions. EPUBCheck reported no findings in those archives.
+
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
 use the Rust manuscript in both book and plain mode. The facsimile writer
 for supplied pages, review importer and host font planning in

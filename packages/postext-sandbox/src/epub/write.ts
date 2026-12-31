@@ -5,6 +5,7 @@
 // writes.
 
 import type { PostextConfig, VDTDocument } from 'postext';
+import type { PublicationOptions } from 'postext/worker';
 import type { EpubCover, EpubLayout, EpubMetadata, EpubWarning, RenderToEpubOptions } from 'postext-epub';
 import { composeBookMemo } from '../book/compose.js';
 import type { Chapter } from '../book/types.js';
@@ -48,8 +49,9 @@ export function epubNotices(): { note: (n: EpubNotice) => void; notices: EpubNot
 }
 
 export interface EpubWriteInput {
-  /** The chapters as laid out (`layOutBookPrint`). */
-  docs: VDTDocument[];
+  /** The checkout writer needs chapter trees. The native writer asks
+   *  for its cover only after the book has been composed. */
+  docs?: VDTDocument[];
   chapters: readonly Chapter[];
   /** The configuration the layout ran with. */
   config: PostextConfig;
@@ -58,24 +60,33 @@ export interface EpubWriteInput {
   /** The interface language (the book's when it names none). */
   locale: string;
   /** The cover, given the package's title. */
-  cover: (title: string) => Promise<EpubCover | null>;
+  cover: (title: string, pages: number, first: () => VDTDocument | undefined) => Promise<EpubCover | null>;
   note: (n: EpubNotice) => void;
 }
 
 /** The writer's options (without progress and signal) and the package
  *  metadata: the fonts the pages are set in, the families left out of
  *  them said through `note`. */
-export async function epubWriterOptions(input: EpubWriteInput): Promise<{ options: RenderToEpubOptions; metadata: EpubMetadata }> {
+export async function epubWriterOptions(input: EpubWriteInput): Promise<{
+  options: RenderToEpubOptions;
+  metadata: EpubMetadata;
+  registered?: string[];
+  provideCover?: PublicationOptions['provideCover'];
+}> {
   const { docs, chapters, config, note } = input;
   const metadata = epubMetadataOf(composeBookMemo(chapters).metadata, config, input.identity, input.locale);
-  const [{ fonts, withheld, stoodIn }, cover] = await Promise.all([
+  const [{ fonts, registered, withheld, stoodIn }, cover] = await Promise.all([
     collectEpubFonts(config, docs, chapters.map((c) => c.markdown)),
-    input.cover(metadata.title),
+    docs ? input.cover(metadata.title, docs.reduce((n, d) => n + d.pages.length, 0), () => docs[0]) : undefined,
   ]);
   for (const family of withheld) note({ kind: 'fontWithheld', family });
   for (const stood of stoodIn) note({ kind: 'fontStoodIn', ...stood });
   return {
-    metadata,
+    metadata, registered,
+    provideCover: docs ? undefined : async ({ pages, firstPage }) => {
+      const prepared = await input.cover(metadata.title, pages, firstPage);
+      return prepared ? { bytes: prepared.bytes, showsFirstPage: prepared.showsFirstPage } : undefined;
+    },
     options: {
       layout: input.layout,
       metadata,

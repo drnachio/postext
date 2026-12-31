@@ -113,7 +113,7 @@ export function EpubViewport() {
       await ensureConfigFontsLoaded(snapshot.config, snapshot.chapters.map((c) => c.markdown));
       signal.throwIfAborted();
       // The whole book, always: an EPUB is the book, not a chapter.
-      const docs: VDTDocument[] = await layOutBookPrint({
+      const docs: VDTDocument[] = layoutWorker.publish ? [] : await layOutBookPrint({
         plan,
         chapters: snapshot.chapters,
         resources: snapshot.resources,
@@ -122,7 +122,7 @@ export function EpubViewport() {
         onChapter: (index, count) => setProgress({ phase: 'layout', done: index, total: count }),
       });
       signal.throwIfAborted();
-      if (docs.length === 0) throw new Error('No chapters to write');
+      if (!(layoutWorker.publish ? snapshot.chapters : docs).length) throw new Error('No chapters to write');
 
       setProgress({ phase: 'inputs', done: 0, total: 1 });
       const state = getState();
@@ -133,8 +133,8 @@ export function EpubViewport() {
         : preset
           ? { kind: 'preset', id: preset.id, locale: state.presetApplied?.locale ?? state.locale, name: preset.name }
           : null;
-      const { options: written, metadata } = await epubWriterOptions({
-        docs,
+      const { options: written, metadata, registered, provideCover } = await epubWriterOptions({
+        docs: layoutWorker.publish ? undefined : docs,
         chapters: snapshot.chapters,
         config: snapshot.config,
         layout: snapshotLayout,
@@ -142,11 +142,11 @@ export function EpubViewport() {
         locale,
         // The front of the print cover first, as the command line's EPUB
         // (#1669); else the book's picture, else its first page painted.
-        cover: async (title) => (await printedFrontCover(
-          { ...snapshot, coverMarkdown: state.coverMarkdown, bookPages: {}, pages: docs.reduce((n, d) => n + d.pages.length, 0) },
+        cover: async (title, pages, first) => (await printedFrontCover(
+          { ...snapshot, coverMarkdown: state.coverMarkdown, bookPages: {}, pages },
           title,
           { build: (content, cfg) => layoutWorker.build(content, cfg), fonts: async (cfg, md, doc) => { if (!doc) await ensureConfigFontsLoaded(cfg, md); } },
-        )) ?? epubCoverOf(docs[0]!, snapshot, title, { projectThumbnail: project?.thumbnail, presetThumbnailUrl: preset?.thumbnailUrl }),
+        )) ?? epubCoverOf(first, snapshot, title, { projectThumbnail: project?.thumbnail, presetThumbnailUrl: preset?.thumbnailUrl }),
         note,
       });
       const { fonts, cover } = written;
@@ -163,7 +163,7 @@ export function EpubViewport() {
       let bytes: Uint8Array | null = null;
       if (layoutWorker.publish) {
         bytes = (await publishEpub({
-          publish: layoutWorker.publish, ...snapshot, start: plan.chapters[0]?.continuation, options,
+          publish: layoutWorker.publish, ...snapshot, start: plan.chapters[0]?.continuation, options, registered, provideCover,
         })).bytes;
       } else if (typeof Worker !== 'undefined') {
         try {
@@ -185,7 +185,7 @@ export function EpubViewport() {
       }
       write.end({ kb: Math.round(bytes.byteLength / 1024) });
       signal.throwIfAborted();
-      total.end({ kb: Math.round(bytes.byteLength / 1024), chapters: docs.length });
+      total.end({ kb: Math.round(bytes.byteLength / 1024), chapters: snapshot.chapters.length });
       setGenerated({ bytes, layout: snapshotLayout, title: metadata.title });
       setNotices(found);
       setReport(weight);

@@ -54,6 +54,18 @@ const config = (family: string) => ({ bodyText: { fontFamily: family } });
 const urlOf = (file: { bytes: Uint8Array }) => new TextDecoder().decode(file.bytes);
 
 describe('the fonts of an EPUB for a family that may not be handed on (#993)', () => {
+  it('only reads replacement files for the native publication session', async () => {
+    loader.setCustomFonts([{ name: 'Licensed Serif', variants: [], redistributable: false, fallback: SERIF }]);
+    const plan = await inputs.collectEpubFonts(config('Licensed Serif'), undefined, ['# One']);
+    expect(plan.registered).not.toContain('Licensed Serif');
+    expect(plan.stoodIn).toEqual([{ family: 'Licensed Serif', standIn: SERIF }]);
+    expect(plan.fonts.length).toBeGreaterThan(0);
+    expect(plan.fonts.every(f => f.family === 'Licensed Serif')).toBe(true);
+    const open = await inputs.collectEpubFonts(config(SERIF), undefined, ['# One']);
+    expect(open.registered).toContain(SERIF);
+    expect(open.fonts).toEqual([]);
+  });
+
   it('embeds the fallback\'s faces under the family\'s name, never the family\'s own files', async () => {
     loader.setCustomFonts([{ name: 'Licensed Serif', variants: [], redistributable: false, fallback: SERIF }]);
     const { fonts, withheld, stoodIn } = await inputs.collectEpubFonts(config('Licensed Serif'), []);

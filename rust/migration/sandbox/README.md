@@ -203,6 +203,50 @@ The TypeScript PDF writer still handles an arbitrary supplied page tree
 and the Sandbox cover sheet. The file inspector and Checks panel still
 use TypeScript.
 
+## EPUB publication in the layout worker
+
+The packaged worker's `publish` method accepts `epub` and `epub-fixed`.
+Both the tab and the Books panel supply source chapters, continuation,
+metadata, the book's screen media and font permissions. Rust lays out
+the book, writes the EPUB and reports actual ZIP weights, image changes
+and the delivery estimate. The host chooses the cover, inlines SVG
+fonts and displays the reader. A publication cannot replace the editor
+session or widen its font permissions. The reference build and
+`postext-epub` for externally supplied page trees retain their TypeScript
+writers. An error in the Rust writer is reported to the caller.
+
+Use the same recording and installed package as for PDF above.
+
+```sh
+node rust/migration/sandbox/epub.mjs --installed "$PKG" --save /tmp/postext-epub
+node rust/migration/sandbox/epub.mjs --installed "$PKG" --cover preview
+node rust/migration/sandbox/epub.mjs --installed "$PKG" --cover first --layout fixed senales.es
+```
+
+The offline check registers the recorded faces in a fresh worker per
+edition and uses the Sandbox's `openViewerBook` on every file. It checks
+metadata, the cover, spine, page viewport where applicable, each reader
+document and the writer's total byte count. It uses a small known SVG
+for the cover. `--cover supplied` gives the image in advance. With
+`--cover preview` the host receives the page count, reads one page and
+supplies that same image after layout. With `--cover first` the host
+marks the image as a rendering of page one, so only the fixed edition
+omits the extra cover document. `--cover chapters` reproduces the earlier
+extra chapter layouts from the recorded requests. It excludes planning,
+cover painting and UI time. Run one edition and layout per fresh process
+for time and peak RSS. `publishKiB` is the process peak before opening
+the viewer and `peakKiB` includes the reader.
+
+On 31 December, 67 editions yielded 134 EPUBs with supplied covers.
+The reader resolved 10,447 fixed and 990 reflowable spine documents.
+Each set had 10,380 page-list entries. EPUBCheck found a single NAV-011
+in the first run. A heading jumped across another chapter in the fixed
+edition of `made-jump.en`. After ordering fixed links by actual page
+([decision 530](../DECISIONS.md#530-order-an-epub-outline-by-its-actual-reading-units)),
+only that file's navigation XHTML and NCX changed. All 134 files passed
+EPUBCheck. Missing alternative text, withheld fonts and other host
+warnings are separate from archive validation.
+
 ## Editable Word files from installed packages
 
 The installed `postext/word` writes a plain copy for review (`semantic`)
@@ -631,9 +675,9 @@ TypeScript. The native worker supplies composed pages where the mode needs them.
 | --- | --- | --- |
 | Canvas | *Señales* had 56 pages. Its contents chapter matched in Design and Content, after a text edit and after undo. The Spanish guide had 114 pages. Double-page navigation and print proof worked. | Whole-book opening pixels differed in *Señales*. Two of three guide canvases matched in the sample. |
 | Folio | The contents chapter matched. Turning a spread went from pages 2–3 to 4–5. The 2D surfaces matched and the WebGL canvas was visible. | No automated WebGL pixel comparison. |
-| PDF | Chapter and book previews loaded complete PDF files with the 1.x writer. | Different file sizes in both samples. No claim of identical PDFs. |
+| PDF | Chapter and book previews loaded complete PDF files with the 1.x writer. | File sizes differed. See the [subsequent Rust worker checks](#pdf-publication-in-the-layout-worker). |
 | HTML | Paged and scrolling chapter text matched. Scrolling books had 15 sections. | Whole-book text differed. Paged *Señales* had 57 and 58 pages at this window size. The HTML writer is still in TypeScript. |
-| EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | The fixed writer consumes pages. Reflowable output uses the 1.x content writer. |
+| EPUB 3 | Fixed and reflowable books opened and advanced. The reflowable book had 15 documents. | Both used TypeScript in this checkout comparison. The [installed worker](#epub-publication-in-the-layout-worker) now writes both in Rust. |
 | SCORM | Both 1.2 and 2004 built fixed and fluid packages with 14 SCOs. The download controls worked. | The TypeScript packager builds both versions. Archives were not tested in an LMS. |
 | JATS | Article and book (BITS) XML and reading views showed matching text and the same metadata warnings. | In this earlier source check the writer ran in TypeScript. The installed package now writes both records in Rust. Checks, ZIP assembly and Crossref for edited records still run in TypeScript. |
 | Comics | The Japanese *Pepper & Carrot* book had eight pages. Two chapter canvases matched after navigation. | Opening pixels differed for the book. Panel interaction still needs a check. |

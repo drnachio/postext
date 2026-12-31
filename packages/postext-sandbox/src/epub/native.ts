@@ -2,7 +2,7 @@
 // supplies the same cover, permission decisions and media as the editor.
 import { chainSvgFontProviders, inlineSvgFontsDetailed, type PostextConfig, type PostextContent, type Resource } from 'postext';
 import { epubFontProvider, type EpubWarning, type RenderToEpubOptions } from 'postext-epub';
-import type { LayoutWorkerHandle, PublicationFace, PublishedBook } from 'postext/worker';
+import type { LayoutWorkerHandle, PublicationFace, PublicationOptions, PublishedBook } from 'postext/worker';
 import { composeBookMemo } from '../book/compose.js';
 import type { Chapter } from '../book/types.js';
 
@@ -13,6 +13,8 @@ export interface ReaderJob {
   config: PostextConfig;
   start?: PostextContent['continuation'];
   options: RenderToEpubOptions;
+  registered?: readonly string[];
+  provideCover?: PublicationOptions['provideCover'];
 }
 
 /** Pass original screen files. Never read a print master, or let a
@@ -61,8 +63,8 @@ export async function readerFiles(
 
 /** Do not transfer a second copy of the book's registered faces. Only
  *  an open replacement may need a file the editor did not register. */
-export function readerFonts(config: PostextConfig, { fonts = [] }: RenderToEpubOptions) {
-  const allowed = new Set<string>();
+export function readerFonts(config: PostextConfig, { fonts = [] }: RenderToEpubOptions, registered: readonly string[] = []) {
+  const allowed = new Set(registered.filter(name => !config.customFonts?.some(f => f.name === name && f.redistributable === false)));
   const replacements: PublicationFace[] = [];
   for (const font of fonts) {
     if (font.redistributable === false) continue;
@@ -105,10 +107,11 @@ export async function publishEpub(job: ReaderJob): Promise<PublishedBook> {
     resources, start,
   };
   const result = await job.publish({
-    source, config, metadata, resourceBytes, ...readerFonts(config, options),
+    source, config, metadata, resourceBytes, ...readerFonts(config, options, job.registered),
     format: layout === 'fixed' ? 'epub-fixed' : 'epub', cover: cover?.bytes, kindlePanelView,
+    ...(cover?.showsFirstPage ? { coverShowsFirstPage: true } : {}),
   }, {
-    signal,
+    signal, provideCover: job.provideCover,
     onComposed: p => onProgress?.({ phase: 'documents', done: 0, total: layout === 'fixed' ? p.pages : chapters.length }),
   });
   signal?.throwIfAborted();

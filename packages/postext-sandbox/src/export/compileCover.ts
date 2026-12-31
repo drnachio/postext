@@ -34,11 +34,12 @@ const PAINT = { width: RENDERED_COVER_WIDTH, trimmed: true } as const;
  *  the book's own faces; null where nothing can be painted (no offscreen
  *  canvas or font set, an empty book). */
 export async function compiledBookCover(
-  first: VDTDocument,
+  first: VDTDocument | undefined,
   book: { config: PostextConfig; resources: Resource[]; markdown: string },
   title: string,
   rasterizeSvg: SvgRasterizer,
 ): Promise<EpubCover | null> {
+  if (!first) return null;
   const page = first.pages[0];
   const scale = page ? coverPaintScale(page, first, PAINT) : null;
   if (!page || scale === null) return null;

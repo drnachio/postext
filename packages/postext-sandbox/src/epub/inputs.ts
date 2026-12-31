@@ -28,19 +28,26 @@ export function exportStandIn(family: string): string | undefined {
  *  the reading system. */
 export async function collectEpubFonts(
   config: PostextConfig,
-  docs: readonly VDTDocument[],
+  /** Without documents, the native worker already holds the regular
+   *  files. Collect only replacements and the names it may embed. */
+  docs: readonly VDTDocument[] | undefined,
   /** The book's text: it names faces too (comic lettering, a comic
    *  line's own `font=`, #696). */
   markdown?: readonly string[],
-): Promise<{ fonts: EpubFontFile[]; withheld: string[]; stoodIn: { family: string; standIn: string }[] }> {
+): Promise<{ fonts: EpubFontFile[]; registered?: string[]; withheld: string[]; stoodIn: { family: string; standIn: string }[] }> {
   const families = getConfigFontFamilies(config, markdown);
   const notHanded = families.filter((f) => getCustomFontFamily(f)?.redistributable === false);
-  const codePoints = documentCodePoints(docs);
+  const registered = docs ? undefined : families.filter(f => !notHanded.includes(f));
+  if (!docs && !notHanded.length) return { fonts: [], registered, withheld: [], stoodIn: [] };
+  const codePoints = documentCodePoints(docs ?? []);
+  if (!docs) {
+    for (const text of markdown ?? []) for (const ch of text) codePoints.add(ch.codePointAt(0)!);
+  }
   // A feature family (a style's figures, #1237) is set in the EPUB as its
   // base family with `font-variant-numeric`: its base family's files.
   const uses = [
     ...[...configFontUses(config, markdown)].flatMap(([family, list]) => list.map((use) => ({ family, ...use }))),
-    ...docs.flatMap((doc) => documentFontFaces(doc)),
+    ...(docs ?? []).flatMap((doc) => documentFontFaces(doc)),
   ].map((face) => ({ ...face, family: baseFontFamily(face.family) }));
   const asked = uses.filter((face) => !notHanded.includes(face.family));
   // The faces of the families left out, asked of their stand-ins.
@@ -50,7 +57,7 @@ export async function collectEpubFonts(
   }));
   const standAsked = uses.filter((face) => standOf.has(face.family)).map((face) => ({ family: standOf.get(face.family)!, weight: face.weight, style: face.style }));
   const [payloads, standPayloads] = await Promise.all([
-    collectFontPayloadsForFaces(asked, codePoints),
+    docs ? collectFontPayloadsForFaces(asked, codePoints) : Promise.resolve([]),
     standAsked.length > 0 ? collectFontPayloadsForFaces(standAsked, codePoints) : Promise.resolve([]),
   ]);
   const toFile = (p: (typeof payloads)[number], family: string): EpubFontFile => {
@@ -77,7 +84,7 @@ export async function collectEpubFonts(
       stoodIn.push({ family, standIn });
     }
   }
-  return { fonts, withheld, stoodIn };
+  return { fonts, withheld, stoodIn, ...(registered ? { registered } : {}) };
 }
 
 /** The pictures' bytes from the blob store, as stored: the EPUB writer

@@ -68,10 +68,13 @@ export async function epubPaintedCover(
  *  picture in the same way and paints the page in its worker
  *  (`export/compileBook.ts`). */
 export async function epubCoverOf(
-  first: VDTDocument,
+  first: () => VDTDocument | undefined,
   snapshot: { config: PostextConfig; resources: Resource[] },
   title: string,
   source: Parameters<typeof bookCoverPicture>[0],
 ): Promise<EpubCover | null> {
-  return (await epubOwnCover(title, source)) ?? epubPaintedCover(first, snapshot, title);
+  const picture = await epubOwnCover(title, source);
+  if (picture) return picture;
+  const doc = first();
+  return doc ? epubPaintedCover(doc, snapshot, title) : null;
 }

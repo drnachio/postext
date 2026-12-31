@@ -508,13 +508,25 @@ export function createLayoutService(options?: {
     };
     await Promise.all([engine.ready(), hold(ensureFonts(input.config ?? {}, content), () => [])]);
     guard();
-    return exclusive(() => askWorker('publish', async () => {
+    const { done } = await exclusive(async () => {
       guard();
-      const session = worker();
-      if (session.publish) return session.publish(input, options);
-      if (input.format === 'pdf' && session.printPdf) return session.printPdf(input, options);
-      throw new Error(`This layout worker does not support native ${input.format} publication`);
-    }));
+      // Once the manuscript is composed its fonts are fixed. Release the
+      // queue before drawing the cover, which may need this same service.
+      let unlock!: () => void;
+      const ready = new Promise<void>(resolve => { unlock = resolve; });
+      const prepare = options?.provideCover;
+      const done = askWorker('publish', async () => {
+        const session = worker();
+        if (session.publish) return session.publish(input, prepare ? {
+          ...options, provideCover: book => { unlock(); guard(); return prepare(book); },
+        } : options);
+        if (input.format === 'pdf' && session.printPdf) return session.printPdf(input, options);
+        throw new Error(`This layout worker does not support native ${input.format} publication`);
+      });
+      await Promise.race([ready, done]);
+      return { done };
+    });
+    return done;
   };
 
   return {
