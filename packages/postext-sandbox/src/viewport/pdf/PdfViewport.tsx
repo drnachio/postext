@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  metadataText,
   type LayoutContinuation,
   type PostextConfig,
   type Resource,
@@ -19,6 +18,7 @@ import { withHyphenationLocale } from '../../controls/language/hyphenation.js';
 import { useLayoutWorker, type BuildProgress } from '../../worker/useLayoutWorker.js';
 import { onLateFonts } from '../../worker/LayoutService.js';
 import { perfMark, perfSpan } from '../../perf/marks.js';
+import { pdfFileName } from './pdfFileName.js';
 import { previewPdf } from './previewPdf.js';
 import { pdfWarnings } from './pdfWriterOptions.js';
 import { PdfPreview, generationFraction } from './PdfPreview.js';
@@ -36,14 +36,6 @@ import { conformanceStatus } from './conformanceData.js';
 import { openPdfSetting, useConformanceReport } from './useConformanceReport.js';
 import { AUTO_GENERATE_INITIAL, Generations, autoGenerateStep } from '../autoGenerate.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
-
-/** The PDF's file name, from the book's title. */
-function pdfFileName(book: ComposedBook): string {
-  // Typed YAML (`title: 1984`) names the file too.
-  const metaTitle = metadataText(book.metadata.title) || undefined;
-  const title = metaTitle ?? book.markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? 'document';
-  return `${title.replace(/[^a-z0-9-_]+/gi, '-')}.pdf`;
-}
 
 /** The PDF tab is the one place the whole book can be rendered as one
  *  continuous document; by default it shows the active chapter continued
