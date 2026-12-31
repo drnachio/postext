@@ -137,6 +137,44 @@ fn stand(text: &str, byte: usize, unit: usize) -> usize {
     unit + after.len() - after.trim_start_matches([' ', '\t', '\r', '\n']).len()
 }
 
+/// An index mark or anchor crossing a soft line ending was incomplete
+/// when the individual source lines were read. Try the same grammar on
+/// the joined paragraph. Keep offsets here in its UTF-16 coordinates
+/// until the inline reader maps all marks back to the original source.
+pub(in crate::markup) fn wrapped(text: &str, starts: &[usize]) -> Vec<(usize, Annotation)> {
+    if starts.len() < 2 {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    let (mut byte, mut unit) = (0, 0);
+    for m in scan(text) {
+        let start = unit + units(&text[byte..m.whole.start]);
+        let raw = &text[m.whole.clone()];
+        byte = m.whole.end;
+        unit = start + units(raw);
+        let next = starts.partition_point(|&s| s <= start);
+        if starts.get(next).is_none_or(|&line| line >= unit) || raw.contains('\u{2028}') {
+            continue;
+        }
+        let anchor = if m.label.is_empty() {
+            let at = stand(text, m.whole.start, start);
+            if at < start { at } else { unit + text[byte..].len() - text[byte..].trim_start_matches([' ', '\t']).len() }
+        } else {
+            start + m.prefix
+        };
+        let mark = Annotation {
+            name: m.kind.into(),
+            label: m.label.into(),
+            attrs: m.attrs,
+            range: start as i64..unit as i64,
+            anchor: anchor as i64,
+        };
+        found.push((raw.len(), mark));
+    }
+    found.reverse();
+    found
+}
+
 pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
     let mut out = Writer::default();
     let mut pending = Vec::new();

@@ -311,6 +311,7 @@ fn append_line(
         opts,
         context,
         starts,
+        wrapped: super::rewrite::wrapped(raw, starts),
         fuel,
         links: None,
         pieces: Default::default(),
@@ -337,6 +338,8 @@ struct Reader<'a, 'b> {
     context: Context,
     /// Where the lines of a joined text start.
     starts: &'a [usize],
+    /// In reverse order, for taking the next wrapped anchor during the scan.
+    wrapped: Vec<(usize, Annotation)>,
     fuel: usize,
     /// The links of a text whose emphasis crosses them.
     links: Option<crossing::Links>,
@@ -642,6 +645,26 @@ impl Reader<'_, '_> {
             let leading = matches!(self.context, Context::Body | Context::Heading)
                 && (depth == 0 && pos == 0 || self.starts.binary_search(&at).is_ok());
             let mut size = if leading { self.numbered(tail, at, f) } else { None };
+            if !self.wrapped.is_empty() && matches!(c, '[' | ':') && size.is_none() {
+                // A surrounding code span, formula or escaped marker can
+                // already have consumed the opening of a candidate.
+                while self.wrapped.last().is_some_and(|(_, m)| m.range.start < at as i64) {
+                    self.wrapped.pop();
+                }
+                if let Some((n, mark)) = self.wrapped.last()
+                    && mark.range.start == at as i64
+                    && tail.get(..*n).is_some()
+                {
+                    let (n, mark) = self.wrapped.pop().unwrap();
+                    let label = mark.label.clone();
+                    let inner = mark.anchor;
+                    self.annotations.push(mark);
+                    if !label.is_empty() {
+                        self.scan(&label, inner as usize, f, depth + 1);
+                    }
+                    size = Some(n);
+                }
+            }
             if self.fuel > 0 && size.is_none() {
                 match c {
                     '\\' if self.context == Context::Design => {

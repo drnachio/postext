@@ -128,6 +128,11 @@ impl<'a> Projection<'a> {
                     mark.anchor -= base as i64;
                     marks.push(mark);
                 }
+                // One-line marks were projected out before reading the block.
+                // Reunite them with the entries read after joining its lines.
+                if block.annotations.iter().any(|m| matches!(&*m.name, "anchor" | "index")) {
+                    marks.sort_by_key(|m| m.range.start);
+                }
                 block.annotations = marks.into();
             }
         }
@@ -145,6 +150,7 @@ fn is_text(kind: &BlockKind) -> bool {
     matches!(kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
 }
 mod anchors;
+pub(super) use anchors::wrapped;
 pub(crate) mod faults;
 pub(crate) mod glossary;
 pub(crate) mod mathml;

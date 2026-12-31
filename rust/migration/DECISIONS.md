@@ -15321,3 +15321,22 @@ includes three directions and unwrapped controls. Keep the 1.x
 chapter file intact. In six cases also check the reviewed caption
 positions or the new text lines against the source, with the old
 comparison still active for the unaffected content.
+
+## 560. Keep wrapped index entries and anchors in source order
+
+Decision 432 described index entries and anchors crossing a soft line
+ending. The one-line projection still left their syntax in the text
+when the closing delimiter was on a later line (#2778).
+
+Keep that projection for complete marks, including invisible ones
+before a new block. On a joined paragraph use the same grammar to
+find marks spanning its line starts. Consume them only when the inline
+reader reaches their opening, so escaped text and code stay literal.
+A hard break and a new paragraph terminate the search. Reuse the
+joined paragraph’s map to restore the initial UTF-16 ranges, including
+CRLF and earlier supplementary characters. Merge projected and wrapped
+marks in source order.
+
+The focused parser tests also check the existing treatment of a code
+span over a soft break and the `gfmInlineImage` diagnostic with the
+source range and address of an unsupported picture in a sentence.

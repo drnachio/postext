@@ -383,3 +383,69 @@ fn addresses_that_are_not_well_formed_leave_the_words() {
         assert_eq!(first(md), (text.into(), said.map(str::to_owned).into_iter().collect()), "{md}");
     }
 }
+
+/// A soft break in the spelling of a mark belongs to its source range.
+/// The index entry or the destination must survive joining the paragraph.
+#[test]
+fn wrapped_index_entries_and_anchors_keep_their_wording_and_source() {
+    for (form, kind) in
+        [(":index[two words]", "index"), (":index{term=\"two words\"}", "index"), ("[two words]{#id}", "anchor")]
+    {
+        let single = Document::markdown(format!("One {form} four.")).parse(0).unwrap();
+        let plain = single.block(0).unwrap();
+        let [expected] = &*plain.annotations else { panic!("{form}") };
+        assert_eq!(&*expected.name, kind);
+        for end in ["\n", "\r\n"] {
+            let mark = form.replace("two words", &format!("two{end}words"));
+            let md = format!("One {mark} four.");
+            let parsed = Document::markdown(md.as_str()).parse(0).unwrap();
+            let block = parsed.block(0).unwrap();
+            assert_eq!(block.text.value, plain.text.value, "{md:?}");
+            let [got] = &*block.annotations else { panic!("{md:?}") };
+            assert_eq!(got.name, expected.name);
+            assert_eq!(got.label, expected.label);
+            assert_eq!(got.attrs, expected.attrs);
+            assert_eq!(got.range, 4..4 + mark.encode_utf16().count() as i64);
+            let at = block.text.value.find("four").unwrap();
+            assert_eq!(block.text.original(at), md.find("four"), "{md:?}");
+        }
+    }
+}
+
+/// A projected one-line entry and one resolved inside the paragraph
+/// still follow their source order. The first symbol takes two UTF-16 units.
+#[test]
+fn one_line_and_wrapped_marks_keep_source_order() {
+    let source = "🪴 :index[First] and [second\nwords]{#second}, :index{term=\"third\nentry\"} then :index[Last].";
+    let p = Document::markdown(source).parse(0).unwrap();
+    let b = p.block(0).unwrap();
+    let values: Vec<_> = b.annotations.iter().map(|m| (m.name.as_ref(), m.label.as_ref())).collect();
+    assert_eq!(values, [("index", "First"), ("anchor", "second words"), ("index", ""), ("index", "Last")]);
+    let units: Vec<_> = source.encode_utf16().collect();
+    for (m, raw) in b.annotations.iter().zip([
+        ":index[First]",
+        "[second\nwords]{#second}",
+        ":index{term=\"third\nentry\"}",
+        ":index[Last]",
+    ]) {
+        assert_eq!(String::from_utf16(&units[m.range.start as usize..m.range.end as usize]).unwrap(), raw);
+    }
+    assert_eq!(b.annotations[1].attrs["id"], "second");
+    assert_eq!(b.annotations[2].attrs["term"], "third entry");
+    assert_eq!(units[b.annotations[2].anchor as usize], u16::from(b','));
+}
+
+#[test]
+fn a_wrapped_mark_cannot_cross_a_paragraph_or_escape_literal_code() {
+    for source in [
+        "One :index[two\n\nwords] four.",
+        "One `:index[two\nwords]` four.",
+        "One \\:index[two\nwords] four.",
+        "One `[two\nwords]{#id}` four.",
+        "One :index[two\\\nwords] four.",
+        "One :index[two\nwords four.",
+    ] {
+        let p = Document::markdown(source).parse(0).unwrap();
+        assert!(p.block(0).unwrap().annotations.is_empty(), "{source:?}");
+    }
+}
