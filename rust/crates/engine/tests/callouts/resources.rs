@@ -186,3 +186,36 @@ fn a_box_with_a_single_line_uses_the_same_tolerance_as_a_split_box() {
         }
     }
 }
+
+/// A float bypasses the inline row cutter. If its keep prevents any
+/// split, report the actual excess on the face where the box landed.
+#[test]
+fn an_unsplittable_float_reports_its_excess_and_an_edit_clears_it() {
+    let e = engine();
+    let src = input("One.\n\nTwo.\n\nThree.");
+    // The text frame runs from y=20 to y=73. The bottom slot also
+    // reserves five points between the box and the foot of the column.
+    for (placement, y, excess) in [("top", 20., 4.), ("auto", 20., 4.), ("bottom", 11., 9.)] {
+        let mut cfg = settings();
+        cfg["page"]["height"]["value"] = json!(93);
+        cfg["calloutStyles"][0]["placement"] = json!(placement);
+        cfg["calloutStyles"][0]["splitMinLines"] = json!(500);
+        let mut session = e.session(book(&src, cfg)).unwrap();
+        let initial = session.compose().unwrap();
+        let on = initial.pages().find(|p| p.fragments.iter().any(|f| f.callout.is_some())).unwrap();
+        let placed = on.fragments.iter().find(|f| f.callout.is_some()).unwrap();
+        assert!(placed.floating, "{placement} {on:?}");
+        assert_eq!(placed.bounds.height, 57.);
+        assert_eq!(placed.bounds.y, y);
+        overflow(&initial, &src, on.index, excess);
+        let last = "\n\nThree.";
+        let at = src.find(last).unwrap();
+        let next = session.edit(Edit::new(&initial, 0, at..at + last.len(), "")).unwrap().snapshot;
+        assert_eq!(next.diagnostic_count(), 0, "{placement} {:?}", next.diagnostics());
+        assert_eq!(next.diagnostics(), e.compose(next.document()).unwrap().diagnostics());
+        let again = session.edit(Edit::new(&next, 0, at..at, last)).unwrap().snapshot;
+        overflow(&again, &src, on.index, excess);
+        assert_eq!(initial.diagnostics(), again.diagnostics());
+        assert!(initial.pages().eq(again.pages()));
+    }
+}

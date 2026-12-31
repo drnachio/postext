@@ -2989,7 +2989,17 @@ fn publish(
             unwrapped::tell(plan, (placed, from - 1), items, &piece, diagnostics);
             if let Content::Inset(inset) = &item.content {
                 if s.lines.end == inset.rows()
-                    && let Some(&overflow_px) = placed.callout_excess.get(&s.item)
+                    && let Some(overflow_px) = placed.callout_excess.get(&s.item).copied().or_else(|| {
+                        // Floats bypass the inline cutter. Measure the actual
+                        // slice in its final slot, including a bottom float
+                        // whose top can be above the head of the column.
+                        if !s.floating || inset.floating.is_none() {
+                            return None;
+                        }
+                        let depth = style.writing.depth(piece.bounds);
+                        let excess = (s.y + depth - style.writing.depth(frame)).max(-s.y);
+                        (excess > FIT_EPS).then_some(excess)
+                    })
                 {
                     let mut d = Diagnostic::warning(
                         "calloutOverflow",

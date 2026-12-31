@@ -15340,3 +15340,24 @@ marks in source order.
 The focused parser tests also check the existing treatment of a code
 span over a soft break and the `gfmInlineImage` diagnostic with the
 source range and address of an unsupported picture in a sentence.
+
+## 561. Measure overflow in the final slot of a floated box
+
+An unsplittable callout retains its authored minimum line counts. An
+inline placement already records the excess when it cannot cut the
+box. The float path can defer that box to another column or page and
+bypasses the inline cutter (#2758).
+
+At publication, prefer the existing measurement. If the last piece
+is a float, compare its actual head and foot with the receiving
+frame along the block axis. A bottom float can project above the
+head even when its foot stays inside. Use the same fit tolerance and
+the existing `calloutOverflow` diagnostic with the source, page,
+column and excess. This preserves the placement and makes an
+impossible keep visible to strict checks.
+
+The [callout tests](../crates/engine/tests/callouts/resources.rs)
+set a 57-point box in a 53-point column. The top and automatic slots
+project four points below it. The bottom slot leaves five points at
+the foot and projects nine points above. A shortening edit clears the
+warning, and undo restores its location and measurement.
