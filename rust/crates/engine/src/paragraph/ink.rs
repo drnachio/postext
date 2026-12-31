@@ -800,9 +800,15 @@ impl Ink {
                 }
                 let logical_part = &logical[part.text.clone()];
                 let (paint, inserted) = elongate(logical_part, part.unit, &p.kashida);
-                // A tab advances to the requested stop without asking
-                // the font for a usually missing control glyph.
-                let visible = if paint == "\t" { " " } else { paint.as_ref() };
+                // Keep the tab's cluster and stop. A font split by
+                // unicode-range can have its space in another file than
+                // the default for an unsupported control character.
+                let visible = if paint == "\t" {
+                    part.font = ctx.faces.choose(worker, p.slot, " ");
+                    " "
+                } else {
+                    paint.as_ref()
+                };
                 let shaped = self.shape(worker, ctx, p, &part, visible)?;
                 let run_start = glyphs.len();
                 let run_pen = pen;

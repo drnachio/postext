@@ -168,6 +168,26 @@ fn the_rule_uses_the_body_size_even_with_extra_leading_and_small_type() {
 }
 
 #[test]
+fn the_tab_uses_the_file_with_the_word_space_and_keeps_its_source() {
+    let mut engine = Engine::new();
+    for range in ["U+0020", "U+0021-007E"] {
+        let face = postext_engine::FontDescriptor::new("EB Garamond").unicode_range(range);
+        engine.register_font(face, ROMAN).unwrap();
+    }
+    let mut config = settings();
+    config["bodyText"]["tabStops"] = json!([{"position":"4em"}]);
+    let v = engine.compose(&book("a\t12", config)).unwrap();
+    let row = &line(&v).line;
+    assert_eq!(&*row.text, "a\t12");
+    let [stop] = row.tabs() else { panic!() };
+    close(stop.end, 128.);
+    let tab = row.glyphs.iter().find(|g| g.cluster == 1 && g.cluster_end == 2).unwrap();
+    assert_eq!(tab.source(), 1..2);
+    assert_ne!(tab.id, 0);
+    assert_eq!(row.missing_glyphs(), 0);
+}
+
+#[test]
 fn consecutive_literal_tabs_have_one_logical_character_and_distinct_leaders() {
     let mut c = settings();
     c["bodyText"]["tabStops"] = json!([{"position":"4em","align":"end","leader":"."},
