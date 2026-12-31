@@ -157,6 +157,43 @@ retained the revision and the document tree. A fresh export in the split
 build passed veraPDF (PDF/A-2u and PDF/UA-1) and EPUBCheck (reflowable and
 fixed layout).
 
+## Returning a PDF from the packaged layout worker on 31 December 2026
+
+At `f0bf9284ba` the Sandbox skips the page transfer for a whole book
+when the caller needs only the PDF. For checks that read the page
+geometry it keeps the compact tree until the caller asks for it. A
+chapter preview also supplies a page record for the editor.
+
+On an Apple M4 with 10 cores, 32 GiB of RAM, macOS arm64, Rust 1.99.0
+and Node 24.22.1, the three requests printed the same 2,700 pages of
+`alf-layla.ar`. Nine outputs had 43,901,170 bytes each and SHA-256
+`45ee5771504835a2ec6dd0b26c81ac29be1535aca9881c10be179e029aed43e1`.
+The following are medians of three fresh processes per request, with
+no concurrent builds. The clock starts after loading the input and
+registering fonts. RSS is for the process including the worker, the
+preparation of its inputs and both WASM instances.
+
+| Request | PDF ready (ms) | Initial RSS (MiB) | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: |
+| Translate all pages into host objects | 9,979.5 | 571.4 | 1,923.7 |
+| Return the tree and defer translation | 9,703.7 | 570.2 | 1,519.4 |
+| File and diagnostics alone | 7,351.8 | 571.4 | 1,428.2 |
+
+Omitting the unused transfer saved 2.63 seconds and 495.5 MiB at the
+median. The three file-only peaks were 1,635, 1,428 and 1,427 MiB. The
+first process started higher than the others. These are measurements
+of one large book in Node. Browser timings, the cost of opening Checks
+afterwards and interactive edit latency are separate questions.
+
+After [building and recording the Sandbox](sandbox/README.md), run
+
+```sh
+for mode in file eager deferred deferred file eager eager deferred file; do
+  node --expose-gc --max-old-space-size=8000 rust/migration/sandbox/print.mjs \
+    --measure "$mode" alf-layla.ar
+done
+```
+
 ## Transferring composed pages on 31 December 2026
 
 Compare `3bba4fade9` with decisions [514](DECISIONS.md#514-write-the-transferable-tree-one-page-at-a-time)
