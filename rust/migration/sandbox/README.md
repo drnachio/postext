@@ -138,6 +138,23 @@ wrong note, affecting pages 3 and 5. The old request for page 9 of
 observable without `--live`. The current planner supplies the necessary
 counts and exercise records.
 
+The installed replay at `64057124a8` took all 3,765 builds through
+Rust. Of these, 1,884 matched exactly, 1,591 had only listed differences
+and 290 differed. Comparing all results with `f0bf9284ba` gives 31
+changed trees in five synthetic editions and zero changed public books.
+
+- Twelve builds (the final chapter of three citation styles in four
+  modes) now show one heading and three entries under *Works*. The 1.x
+  request placed the same bibliography twice. All twelve are still
+  counted as different.
+- Thirteen more builds of `made-cite-notes.en` differ only by the
+  additional `citationFootnotes` count on the tree or its copy in
+  the chapter record. All thirteen also count as different.
+- Six already differing glossary builds (two examples in three modes)
+  now link page numbers across chapters. There were no further changes
+  in the saved results. The two page-count differences remain confined
+  to paged HTML of the Spanish *Señales*.
+
 The Spanish browser test opened the regular PDF tab with the packaged
 engine. The 56-page *Señales* download, the export of a copy in Books and
 the worker replay were identical (8,859,139 bytes). The current chapter
