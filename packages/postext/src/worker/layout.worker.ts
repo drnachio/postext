@@ -30,7 +30,8 @@ import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
 import { nextTask } from '../pipeline/build/schedule.js';
 import type { NativeBuild } from '../vdt/nativeLayout.js';
-import { nativeBuild, nativePublish, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
+import { cancelPublication, runPublication, type PublicationRequest } from './publicationJobs.js';
+import { nativeBuild, nativeEngineOn, nativeMessage, refusalEnded, setNativeEngine } from './nativeEngine.js';
 import { packagedLayout } from '../knuthPlass/wasm/target.js';
 import { encodeCompactVdt } from '../vdt/compact.js';
 
@@ -294,7 +295,7 @@ type BuildRequest = Extract<RequestMessage, { kind: 'build' }>;
 // Builds run one at a time, in the order they arrived: the build itself
 // yields between passes (so a cancel can land), and two builds interleaved
 // on the same measurement cache and hyphenator would step on each other.
-type Job = BuildRequest | Extract<RequestMessage, { kind: 'publish' }>;
+type Job = BuildRequest | PublicationRequest;
 const queue: Job[] = [];
 let pumping = false;
 
@@ -395,12 +396,8 @@ async function buildNative(msg: BuildRequest, cacheKey: string | undefined): Pro
 async function runBuild(msg: Job): Promise<void> {
   currentBuildId = msg.id;
   try {
-    if (msg.kind === 'publish') {
-      const { id, input } = msg;
-      const reply = await nativePublish(input, () => cancelRequestedFor === id, progress => post({ kind: 'progress', id, progress }));
-      const transfer = [reply.bytes.buffer, ...(reply.document ? [reply.document.tree.buffer] : [])] as ArrayBuffer[];
-      if (cancelRequestedFor === id) post({ kind: 'cancelled', id });
-      else post({ kind: 'published', id, reply }, transfer);
+    if (msg.kind !== 'build') {
+      await runPublication(msg, () => cancelRequestedFor === msg.id, post);
       return;
     }
     const content = msg.content;
@@ -569,6 +566,7 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
       return;
     }
     case 'publish':
+    case 'supplyCover':
     case 'build': {
       try {
         queue.push(msg.kind === 'build' ? withHeld(msg) : msg);
@@ -584,12 +582,13 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
         cancelRequestedFor = msg.id;
         return;
       }
-      // Still waiting its turn: never started, so nothing to interrupt.
+      // Remove any queued reply before releasing its parked session.
       const at = queue.findIndex((q) => q.id === msg.id);
       if (at >= 0) {
         queue.splice(at, 1);
         post({ kind: 'cancelled', id: msg.id });
       }
+      await cancelPublication(msg.id);
       return;
     }
     case 'dispose': {

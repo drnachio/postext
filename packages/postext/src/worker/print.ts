@@ -63,13 +63,25 @@ export type PublicationInput = (PrintPdfInput & { format: 'pdf' })
   | (ReaderInput & {
       format: 'epub' | 'epub-fixed';
       cover?: Uint8Array;
+      /** Keep the cover image in the catalogue without repeating page one. */
+      coverShowsFirstPage?: boolean;
       kindlePanelView?: boolean;
     });
+
+export interface PublicationCover {
+  bytes: Uint8Array;
+  /** True when the image is a rendering of the book's first page. */
+  showsFirstPage?: boolean;
+}
 
 export interface PublicationOptions {
   signal?: AbortSignal;
   /** Layout complete. The same revision now goes to the writer. */
   onComposed?: (progress: BuildProgress) => void;
+  /** Supply an EPUB cover once the book's length is known. The worker
+   *  remains available to lay out a jacket. Use instead of input.cover.
+   *  Calling firstPage() decodes just that page, once, for painting. */
+  provideCover?: (book: { pages: number; firstPage: () => VDTDocument | undefined }) => Promise<PublicationCover | undefined>;
 }
 
 /** All findings and the file come from the same composed revision. */
@@ -151,7 +163,10 @@ function printAssets(request: PublicationInput) {
   };
   const options: ExportOptions = request.format === 'pdf'
     ? { pdf: { ...request.pdf, profileFile: request.outputProfile ? add(request.outputProfile) : undefined } }
-    : { epub: { coverFile: request.cover ? add(request.cover) : undefined, kindlePanelView: request.kindlePanelView } };
+    : { epub: {
+      coverFile: request.cover ? add(request.cover) : undefined, coverShowsFirstPage: request.coverShowsFirstPage,
+      kindlePanelView: request.kindlePanelView,
+    } };
   return { files, originals, prepare, options };
 }
 
@@ -166,10 +181,17 @@ function findings(items: Diagnostic[], ids: Map<string, string>): Diagnostic[] {
   });
 }
 
-export async function publish(
+export interface CoverPreview {
+  pages: number;
+  document?: PrintReply['document'];
+}
+
+export type PublicationJob = AsyncGenerator<CoverPreview, PrintReply | undefined, PublicationCover | undefined>;
+
+export async function* publish(
   layout: NativeLayout, request: PublicationInput, bundled: boolean, cancelled: () => boolean,
-  composed: (progress: BuildProgress) => void,
-): Promise<PrintReply> {
+  composed: (progress: BuildProgress) => void, prepareCover: boolean,
+): PublicationJob {
   const { session } = layout;
   const { config, source } = request;
   const { files, originals, prepare, options } = printAssets(request);
@@ -197,6 +219,24 @@ export async function publish(
   composed({ pages: summary.pages, pass: passes, blocks, totalBlocks: blocks });
   const epub = request.format === 'epub' || request.format === 'epub-fixed';
   if (epub && !session.capabilities().epubReport) throw new Error('This engine does not support EPUB covers and reports');
+  const read = (first: boolean) => {
+    // Defer the joined text, needed only to resolve viewer settings.
+    if (!chapter) content.markdown = source.chapters.map(c => c.markdown).join('\n\n');
+    return {
+      tree: first ? session.pageDocument(0) : session.documentTree(), deferred: request.document === 'deferred',
+      config: chapter ? documentSettings(session, content, config) : settingsWith(session, content, config),
+      ...(resolveDebugConfig(config?.debug).warnings.missingFont ? { faces: layout.composedFaces() } : {}),
+      ...(originals.size ? { originals } : {}),
+    };
+  };
+  if (prepareCover) {
+    if (!options.epub || options.epub.coverFile) throw new Error('Expected an EPUB without a cover');
+    const cover = yield { pages: summary.pages, document: summary.pages ? read(true) : undefined };
+    if (cover) {
+      options.epub.cover = cover.bytes;
+      options.epub.coverShowsFirstPage = cover.showsFirstPage;
+    }
+  }
   const bytes = session.export(request.format, { metadata: request.metadata, ...options });
   const exportDiagnostics = findings(session.exportDiagnostics(), originals);
   const diagnostics = findings(session.diagnostics(), originals);
@@ -207,15 +247,6 @@ export async function publish(
     for (const change of report.images.changes) change.fileId = originals.get(change.fileId) ?? change.fileId;
     reply.epubReport = report;
   }
-  if (request.document) {
-    // Defer the joined text, needed only to resolve viewer settings.
-    if (!chapter) content.markdown = source.chapters.map(c => c.markdown).join('\n\n');
-    reply.document = {
-      tree: session.documentTree(), deferred: request.document === 'deferred',
-      config: chapter ? documentSettings(session, content, config) : settingsWith(session, content, config),
-      ...(resolveDebugConfig(config?.debug).warnings.missingFont ? { faces: layout.composedFaces() } : {}),
-      ...(originals.size ? { originals } : {}),
-    };
-  }
+  if (request.document) reply.document = read(false);
   return reply;
 }

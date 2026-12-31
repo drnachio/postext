@@ -93,6 +93,42 @@ export async function checkPrinting(api, content, doc, lines) {
     assert.ok(Buffer.from(file.bytes).includes('OEBPS/images/cover.svg'));
     assert.ok(!JSON.stringify(file.exportDiagnostics).includes('assets/'));
     assert.ok(svg.length);
+
+    // A printed jacket needs the page count. It must be possible to use
+    // this same worker while the book waits for the image.
+    const { cover, ...ready } = input;
+    const calls = [];
+    const prepared = await api.publish(ready, {
+      provideCover: async ({ pages, firstPage }) => {
+        calls.push(pages);
+        const first = firstPage();
+        assert.equal(first, firstPage());
+        assert.equal(first.pages.length, 1);
+        assert.equal(first.pages[0].pageLabel, book.document.pages[0].pageLabel);
+        assert.equal(JSON.stringify(first.pages).includes('assets/1'), false);
+        const jacket = await api.build({ markdown: '# Printed jacket' });
+        assert.equal(jacket.pages.length, 1);
+        return { bytes: cover };
+      },
+    });
+    assert.deepEqual(calls, [file.pages]);
+    assert.deepEqual(prepared.bytes, file.bytes);
+    assert.deepEqual(prepared.epubReport, file.epubReport);
+    const painted = await api.publish(ready, { provideCover: async () => ({ bytes: cover, showsFirstPage: true }) });
+    assert.ok(Buffer.from(painted.bytes).includes('OEBPS/images/cover.svg'));
+    assert.equal(Buffer.from(painted.bytes).includes('/cover.xhtml'), format === 'epub');
+    assert.equal(painted.epubReport.totalBytes, painted.bytes.length);
+    assert.deepEqual(painted.bytes, (await api.publish({ ...input, coverShowsFirstPage: true })).bytes);
+    await assert.rejects(api.publish(input, { provideCover: async () => ({ bytes: svg }) }), /cover/i);
+    await assert.rejects(api.publish(ready, { provideCover: async () => { throw new Error('paint failed'); } }), /paint failed/);
+    const stop = new AbortController();
+    await assert.rejects(api.publish(ready, {
+      signal: stop.signal,
+      provideCover: async () => { stop.abort(); return { bytes: cover }; },
+    }), { name: 'AbortError' });
+    const bare = await api.publish(ready, { provideCover: async () => undefined });
+    assert.deepEqual(bare.bytes, (await api.publish(ready)).bytes);
+    assert.ok(cover.length);
   }
 
   const archived = {

@@ -38,7 +38,7 @@ function configText(config: PostextConfig): string | undefined {
 }
 
 import type { PublicationInput, PublicationOptions, PublishedBook, PrintPdfInput, PrintedPdf, PrintReply } from './print.js';
-export type { PublicationInput, PublicationOptions, PublishedBook, PublicationFace, PrintPdfInput, PrintedPdf } from './print.js';
+export type { PublicationInput, PublicationOptions, PublishedBook, PublicationCover, PublicationFace, PrintPdfInput, PrintedPdf } from './print.js';
 export type { BuildStats, FontPayload } from './protocol.js';
 /** Fingerprint for cache keys. Undefined in the reference checkout. */
 export { packagedLayoutId };
@@ -159,6 +159,7 @@ interface Pending {
   resolve: (value: unknown) => void;
   reject: (err: unknown) => void;
   onAbort?: () => void;
+  provideCover?: PublicationOptions['provideCover'];
   onProgress?: (progress: BuildProgress) => void;
   onStats?: (stats: BuildStats) => void;
   /** The name of the document being edited the build was sent under. */
@@ -315,6 +316,22 @@ export function createLayoutWorker(
           entry.reject(err);
         }
         return;
+      case 'coverRequired': {
+        const { id, preview: { pages, document } } = msg;
+        const firstPage = document ? deferredPages(document) : () => undefined;
+        void (async () => {
+          try {
+            if (!entry.provideCover) throw new Error('Unexpected request for a cover');
+            const cover = await entry.provideCover({ pages, firstPage });
+            if (pending.has(id)) send({ kind: 'supplyCover', id, cover });
+          } catch (error) {
+            if (!pending.delete(id)) return;
+            try { send({ kind: 'cancel', id }); } catch { /* disposed */ }
+            entry.reject(error);
+          }
+        })();
+        return;
+      }
       case 'published': {
         pending.delete(msg.id);
         const { document, ...reply } = msg.reply;
@@ -404,9 +421,12 @@ export function createLayoutWorker(
     }, () => undefined);
   }
 
-  const publish: NonNullable<LayoutWorkerHandle['publish']> = (input, { signal, onComposed } = {}) => {
+  const publish: NonNullable<LayoutWorkerHandle['publish']> = (input, { signal, onComposed, provideCover } = {}) => {
     const id = nextId++;
     return new Promise<PublishedBook>((resolve, reject) => {
+      if (provideCover && (input.format === 'pdf' || input.cover)) {
+        return reject(new Error('A cover provider requires an EPUB without a cover'));
+      }
       if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
       const onAbort = () => {
         if (!pending.delete(id)) return;
@@ -416,11 +436,11 @@ export function createLayoutWorker(
       const release = () => signal?.removeEventListener('abort', onAbort);
       signal?.addEventListener('abort', onAbort, { once: true });
       pending.set(id, {
-        onProgress: onComposed,
+        onProgress: onComposed, provideCover,
         resolve: (value) => { release(); resolve(value as PublishedBook); },
         reject: (error) => { release(); reject(error); },
       });
-      try { send({ kind: 'publish', id, input }); }
+      try { send({ kind: 'publish', id, input, prepareCover: !!provideCover }); }
       catch (error) { pending.delete(id); release(); reject(error); }
     });
   };

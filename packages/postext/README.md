@@ -101,6 +101,15 @@ families licensed for redistribution in `redistributableFamilies`.
 A permitted replacement in `replacements` must match the fallback
 declared for the private family. Permissions last for this job only.
 
+If the cover depends on the number of printed pages, omit `cover` and
+pass `provideCover` in the second argument. That callback receives the
+page count and `firstPage()`, which decodes just one page on demand. The
+worker can lay out a jacket while the book waits. Return `undefined` to
+use the project's usual cover, `{ bytes }` for a jacket, or
+`{ bytes, showsFirstPage: true }` for an image painted from page one.
+The latter keeps the catalogue image without repeating the first page
+in a fixed EPUB.
+
 For an application that supplies its own module, use `fromWasm`.
 See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)
 for Node, browsers, workers and the current migration limits.
