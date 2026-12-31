@@ -526,7 +526,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .ci-passed
-          key: passed-web-build-${{ steps.hash.outputs.hash }}
+          key: passed-web-build-${{ steps.hash.outputs.hash }}-${{ hashFiles('rust/migration/site-check.mjs', '.github/actions/web-engine/action.yml') }}
           lookup-only: true
 
       - if: steps.passed.outputs.cache-hit != 'true'
@@ -537,7 +537,12 @@ jobs:
           restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - if: steps.passed.outputs.cache-hit != 'true'
+        uses: ./.github/actions/web-engine
+      - if: steps.passed.outputs.cache-hit != 'true'
         run: pnpm turbo run build --filter=web
+      - name: Check the published engine in the production site
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: node rust/migration/site-check.mjs
 
       - if: steps.passed.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -551,7 +556,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .ci-passed
-          key: passed-web-build-${{ steps.hash.outputs.hash }}
+          key: passed-web-build-${{ steps.hash.outputs.hash }}-${{ hashFiles('rust/migration/site-check.mjs', '.github/actions/web-engine/action.yml') }}
 
   # Types, lint and the command line's executable. This job builds every
   # package and saves Turbo's cache for the next runs.

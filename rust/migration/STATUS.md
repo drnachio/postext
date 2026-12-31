@@ -32,7 +32,23 @@ pnpm turbo run build --filter='!web'
 pnpm --filter postext run test:packaged
 node rust/migration/package-check.mjs --all
 node .github/scripts/jsr-publish.mjs --dry-run
+pnpm turbo run build --filter=web
+node rust/migration/site-check.mjs
 ```
+
+The [site check](site-check.mjs) verifies the package receipt, the native
+build ID and the browser URLs. It requires exactly one copy of each
+shipped WASM file, including the optional writers and HarfBuzz subsetter.
+It also checks for inline copies of the 1.x kernel and sample language
+tables. It ignores local development and build caches.
+
+On 31 December the production build stopped tracing 27,976,174 bytes of
+WASM from five Markdown and `llms.txt` route handlers. They only need the
+guide URL. All 10,991 prerendered `.body` files matched the preceding
+build byte for byte. This removes server assets, with no change in browser
+transfer. In a production preview, `?engine=typescript` still opened the
+native 56-page Spanish *Señales*. Folio advanced from pages 2–3 to 4–5,
+and the cover PDF matched the installed package's 1,359,980 bytes.
 
 The [package check](package-check.mjs) unpacks the real tarballs into a
 temporary consumer with no workspace imports and checks the shipped file
