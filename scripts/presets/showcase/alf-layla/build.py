@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import _common  # noqa: E402
+import _signs  # noqa: E402
 import markup  # noqa: E402
 import ornaments  # noqa: E402
 import plates as platekit  # noqa: E402
@@ -545,6 +546,7 @@ def config() -> dict:
     lead = pt(g.lead_pt)
     return {
         "locale": LANG,
+        "symbolFont": "Postext Arrows",
         "page": g.page(),
         "layout": {"layoutType": "single"},
         "bodyText": {
@@ -984,6 +986,9 @@ SIL Open Font License 1.1 (licence texts in `fonts/`): Amiri 1.003 (Khaled
 Hosny), Aref Ruqaa (Abdullah Aref, Khaled Hosny). Subset to the Arabic block,
 Latin-1 and the characters of the text.
 
+Postext Arrows (MIT) supplies the two directions of the arrow used in
+the Arabic credits.
+
 ## Build
 
 `scripts/presets/showcase/alf-layla/` in the Postext repository: `fetch.py`
@@ -1018,6 +1023,8 @@ def main() -> None:
     chapters = write_chapters(out, data, max_words)
     shared = resources(out, plates)
     fonts = old_fonts if keep_fonts else build_fonts(out, bundle_text(out))
+    fonts = [face for face in fonts if face["name"] != "Postext Arrows"]
+    fonts.append(_signs.arrows(out))
     add_spine(out, shared)
     write_manifest(out, chapters, shared, fonts)
     write_credits_md(out, plates)

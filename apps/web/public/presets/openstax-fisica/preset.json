@@ -4078,7 +4078,8 @@
       }
      ]
     },
-    "locale": "es"
+    "locale": "es",
+    "symbolFont": "Source Sans 3"
    },
    "resources": [
     {

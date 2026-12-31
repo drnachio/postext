@@ -1168,6 +1168,7 @@ def en_config() -> dict:
     front = {"numbered": False, "span": "page", "breakBefore": {"enabled": True, "parity": "odd"}, "advancedDesign": en_front_opener(), "header": en_front_heads(), "marginBottom": pt(0)}
     return {
         "locale": "en",
+        "symbolFont": KAI_TC,
         "page": g.page(),
         "layout": {"layoutType": "single"},
         "cjk": {},

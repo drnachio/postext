@@ -7489,7 +7489,8 @@
      }
     }
    ]
-  }
+  },
+  "symbolFont": "Postext Arrows"
  },
  "localized": {
   "ar": {}
@@ -8836,6 +8837,16 @@
      "weight": 700,
      "style": "normal",
      "file": "fonts/ArefRuqaa-Bold.ttf"
+    }
+   ]
+  },
+  {
+   "name": "Postext Arrows",
+   "variants": [
+    {
+     "weight": 400,
+     "style": "normal",
+     "file": "fonts/PostextArrows-Regular.woff2"
     }
    ]
   }

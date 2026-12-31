@@ -43,8 +43,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
+import _signs  # noqa: E402
 import figures  # noqa: E402
-from _common import PRESETS_ROOT, bundle_size, copy_thumbnail, layer_configs, register, write_fingerprint  # noqa: E402
+from _common import PRESETS_ROOT, REPO, bundle_size, copy_thumbnail, layer_configs, register, write_fingerprint  # noqa: E402
 from fetch import book_pdf, check, private_dir  # noqa: E402
 
 PRESET_ID = "bioquimica-feduchi"
@@ -322,6 +323,7 @@ def build_fonts(manifest: dict, files: dict[tuple[str, int, bool], str]) -> list
                 font.close()
             variants.append({"weight": v["weight"], "style": v["style"], "file": f"fonts/{name}"})
         out.append({"name": family["name"], "variants": variants, "redistributable": False})
+    out.append(_signs.reactions(OUT, os.path.join(REPO, "packages", "postext-cli", "fonts")))
     return out
 
 
@@ -367,6 +369,7 @@ def public_config(config: dict) -> dict:
     headings = out.setdefault("headings", {})
     headings["balancing"] = {**headings.get("balancing", {}), "fillShortColumns": True}
     out["folio"] = FOLIO
+    out["symbolFont"] = "Postext Reactions"
     return out
 
 

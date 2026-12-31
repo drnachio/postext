@@ -368,7 +368,11 @@ def shared_config(chapters: dict[str, list[dict]], images: dict[str, dict]) -> d
 
 
 def localized_config(lang: str) -> dict:
-    return {"locale": "es" if lang == "es" else "en-us", "bodyText": body_text(lang), "header": running_heads(lang), "resourceTypes": resource_types(lang)}
+    config = {"locale": "es" if lang == "es" else "en-us", "bodyText": body_text(lang), "header": running_heads(lang), "resourceTypes": resource_types(lang)}
+    if lang == "es":
+        # The source uses U+01C1 in subscripts. Keep the character intact.
+        config["symbolFont"] = SANS
+    return config
 
 
 # --- content ------------------------------------------------------------------------

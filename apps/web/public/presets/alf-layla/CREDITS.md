@@ -123,6 +123,9 @@ SIL Open Font License 1.1 (licence texts in `fonts/`): Amiri 1.003 (Khaled
 Hosny), Aref Ruqaa (Abdullah Aref, Khaled Hosny). Subset to the Arabic block,
 Latin-1 and the characters of the text.
 
+Postext Arrows (MIT) supplies the two directions of the arrow used in
+the Arabic credits.
+
 ## Build
 
 `scripts/presets/showcase/alf-layla/` in the Postext repository: `fetch.py`

@@ -17548,3 +17548,49 @@ The two new session cases ran with the existing corpus on Rust, Node,
 Python, WASM, a browser window and its worker. All 1,729 sessions agreed
 on 15,870 replies and 5,323,497 bytes of binary data. The five-book
 comparison kept all 90 previous writer outputs byte-identical.
+
+## Printed symbols in six public editions (#2818)
+
+The 1.149.1 CLI reported 57 missing glyphs across the Arabic credits of
+*Alf layla*, the English and Spanish *Bioquímica* chapter and the
+English credits of *Hongloumeng*. A clean web recording also found the
+four double bars in the Spanish physics book and three arrows in the
+Russian guide. Reading the glyph indices from the six printed PDFs
+gave 64 occurrences of glyph zero across 4,088 pages.
+
+The Arabic credits and the guide now carry original arrows. The reaction
+signs in the biochemistry chapter share a small font with four letters
+from the bundled italic Open Sans. Its OFL text is in the font. The other
+two editions select a second face already in each book. No chapter text
+changed. The four generated WOFF2 files reproduce byte for byte with
+fontTools 4.63.0 and Brotli. Both guide archives changed only in the
+regular Guide Levels face, which grew from 484 to 560 bytes.
+
+Run the recording in a fresh directory, with a staged npm installation
+in `$installed`. Keep earlier recordings for comparison.
+
+```sh
+export POSTEXT_SANDBOX_WORK="$(mktemp -d)"
+node rust/migration/sandbox/run.mjs --only-record --jobs 2
+node --max-old-space-size=8000 rust/migration/sandbox/print.mjs \
+  --installed "$installed" --live --strict --save "$POSTEXT_SANDBOX_WORK/pdf"
+for profile in office press cmyk
+do
+  node --max-old-space-size=8000 rust/migration/sandbox/print.mjs \
+    --installed "$installed" --checks "$profile" --strict
+done
+```
+
+All six PDFs kept their page counts and had zero missing glyphs. The
+glyph traces changed on 14 pages, including pages 46 and 68 of the
+Russian guide where the arrow already had a fallback. The production
+Sandbox loaded Postext Reactions and downloaded the same 2,886,016-byte
+PDF as the installed package for the Spanish chapter. The 1.149.1 CLI
+also printed the updated sources without missing glyphs.
+
+Across all 67 editions and 10,380 pages, the chapter and whole-book
+page counts agreed. All three profiles reported zero missing images and
+zero missing glyphs. Comparing the complete sets of print findings with
+the page-by-page checks found no differences (14,655 office, 15,580
+press and 16,513 CMYK findings). Other editorial warnings remain visible.
+An earlier recording with an absent sign now fails `--strict`.

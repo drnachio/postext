@@ -44,6 +44,14 @@ a project built from this bundle leaves the font files — and their `fonts[]`
 entries — out. They remain the publisher's licensed faces; the flag is a
 safeguard, not a licence.
 
+## Additional symbols
+
+Postext Reactions supplies the two reaction arrows and the four italic
+Greek letters missing from the faces used here. The letters come from
+Open Sans Italic, copyright 2020 The Open Sans Project Authors. This
+additional face is distributed under the SIL Open Font License 1.1.
+Its name table carries the full licence and copyright notice.
+
 ## Build
 
 `scripts/presets/showcase/bioquimica-feduchi/` in the Postext repository.

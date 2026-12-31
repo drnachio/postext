@@ -23009,7 +23009,8 @@
      }
     }
    ]
-  }
+  },
+  "symbolFont": "Postext Reactions"
  },
  "localized": {
   "es": {
@@ -25858,6 +25859,16 @@
     }
    ],
    "redistributable": false
+  },
+  {
+   "name": "Postext Reactions",
+   "variants": [
+    {
+     "weight": 400,
+     "style": "normal",
+     "file": "fonts/PostextReactions-Regular.woff2"
+    }
+   ]
   }
  ],
  "coverMarkdown": "cover.md"

@@ -75,7 +75,10 @@ planner and checks every chapter of its print pass against a complete
 project. The third replays individual 1.x requests with their original
 continuations. Use `--installed PATH` to change the worker package, or
 `--save DIR` to inspect the PDFs and diagnostics. The planner is the
-one built in the checkout.
+one built in the checkout. In PDF comparisons, `--strict` fails on
+changed pagination, a missing image or a missing glyph. Record a fresh
+case after a change to the book's fonts. Keep the old recording in its
+own work directory for the comparison.
 
 ```sh
 node rust/migration/package-check.mjs --all

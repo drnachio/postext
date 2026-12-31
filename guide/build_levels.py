@@ -1,4 +1,4 @@
-"""Rebuild the guide's two exercise signs with fontTools and Brotli.
+"""Rebuild the guide's exercise signs and the arrow in the Russian edition with fontTools and Brotli.
 
 The drawings are original to this project. The markers occupy the
 same 0.6 em as in the original guide, or 0.472 em in its Arabic edition.
@@ -27,8 +27,11 @@ def circle(pen, center, radius, clockwise):
 def build(family, advance):
     face = FontBuilder(1000, isTTF=True)
     names = [".notdef", "blackcircle", "whitecircle"]
-    face.setupGlyphOrder(names)
-    face.setupCharacterMap({0x25CF: names[1], 0x25CB: names[2]})
+    cmap = {0x25CF: names[1], 0x25CB: names[2]}
+    if family == "Guide Levels":
+        cmap[0x2192] = "arrowright"
+    face.setupGlyphOrder([".notdef", *cmap.values()])
+    face.setupCharacterMap(cmap)
     shapes = {names[0]: TTGlyphPen(None).glyph()}
     radius = round(advance * 5 / 12)
     center = advance // 2
@@ -38,8 +41,18 @@ def build(family, advance):
         if name == "whitecircle":
             circle(pen, center, round(radius * 0.7), False)
         shapes[name] = pen.glyph()
+    metrics = {name: (advance, 0 if name == ".notdef" else center - radius) for name in names}
+    if 0x2192 in cmap:
+        pen = TTGlyphPen(None)
+        pen.moveTo((48, 332))
+        for point in [(818, 332), (624, 518), (660, 555), (952, 306),
+                      (660, 57), (624, 94), (818, 280), (48, 280)]:
+            pen.lineTo(point)
+        pen.closePath()
+        shapes["arrowright"] = pen.glyph()
+        metrics["arrowright"] = (1000, 48)
     face.setupGlyf(shapes)
-    face.setupHorizontalMetrics({name: (advance, 0 if name == ".notdef" else center - radius) for name in names})
+    face.setupHorizontalMetrics(metrics)
     face.setupHorizontalHeader(ascent=800, descent=-200)
     compact = family.replace(" ", "")
     face.setupNameTable({

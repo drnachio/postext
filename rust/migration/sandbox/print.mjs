@@ -72,7 +72,7 @@ async function liveChapters(book, source, config, handle, collect) {
   docs.forEach(collect);
 }
 
-const totals = { books: 0, pages: 0, changed: [], missing: [], failed: [] };
+const totals = { books: 0, pages: 0, changed: [], missing: [], missingGlyphs: [], failed: [] };
 for (const name of names) {
   const { handle, fresh, finish } = await installed(pkg);
   try {
@@ -192,10 +192,12 @@ for (const name of names) {
     totals.pages += result.pages;
     if (different) totals.changed.push(name);
     if (missing.length) totals.missing.push(name);
+    if (detail.warnings.includes('missingGlyph')) totals.missingGlyphs.push(name);
   } catch (err) {
     console.error(name, err);
     totals.failed.push(name);
   } finally { await finish(); }
 }
 if (!mode) console.log(JSON.stringify(totals));
-if (totals.failed.length || (values.strict && (totals.changed.length || totals.missing.length))) process.exitCode = 1;
+const incomplete = totals.changed.length || totals.missing.length || totals.missingGlyphs.length;
+if (totals.failed.length || (values.strict && incomplete)) process.exitCode = 1;
