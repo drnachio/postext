@@ -101,7 +101,7 @@ pub(crate) fn paint(model: &Sequence, ctx: &Context<'_>, title: Option<&str>) ->
         .max(title.as_ref().map_or(0., |t| t.width + 2. * margin))
         .max(most(rows.frames.iter().map(|f| f.right + fs * 1.5 + margin)));
 
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, width, height);
     if let Some(t) = &title {
         draw_lines(&mut dr, t, width / 2., margin, Anchor::Middle, &st.text, &title_face);

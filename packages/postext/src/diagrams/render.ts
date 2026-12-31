@@ -3,11 +3,11 @@
 // the same style at the same width is drawn once per font generation.
 import type { ResolvedDiagramsConfig } from '../types/resources/diagrams.js';
 import type { DiagramModel, ParsedDiagram } from './model.js';
-import type { DiagramNodeBox, DiagramNudge, DiagramRender, DiagramWarning } from './types.js';
+import type { DiagramNodeBox, DiagramRenderOptions, DiagramRender, DiagramWarning } from './types.js';
 import { parseDiagram, type DiagramFormat } from './parse.js';
-import { diagramPaintStyle, type DiagramBook, type DiagramPaintStyle } from './style.js';
+import { diagramPaintStyle, type DiagramPaintStyle } from './style.js';
 import { MERMAID_THEME_NAMES } from './themes.js';
-import { measureWith, type Measure } from './text.js';
+import { measureWith } from './text.js';
 import { paintGraph, type PaintContext } from './paint/graph.js';
 import { paintSequence } from './paint/sequence.js';
 import { paintPie, paintQuadrant, paintXyChart } from './paint/charts.js';
@@ -23,20 +23,7 @@ import { dimensionToPx } from '../units.js';
 
 export type { DiagramFormat } from './parse.js';
 
-export interface DiagramRenderOptions {
-  diagrams: ResolvedDiagramsConfig;
-  book: DiagramBook;
-  /** A theme the fence or resource picks (`theme=…`). */
-  theme?: string;
-  /** The column the diagram is set in, px: charts are drawn at it. */
-  width: number;
-  /** The document's language, for numbers and made alt text. */
-  lang?: string;
-  measure?: Measure;
-  /** Layout hints (#1972): graph nodes moved by hand, in em of the node
-   *  labels, by node id. */
-  nudge?: Readonly<Record<string, DiagramNudge>>;
-}
+export type { DiagramRenderOptions } from './types.js';
 
 const cache = new Map<string, DiagramRender>();
 const MAX_CACHE = 400;

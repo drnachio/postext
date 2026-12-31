@@ -78,7 +78,7 @@ pub(crate) fn pie(model: &Pie, ctx: &Context<'_>) -> Painted {
     let title = model.title.as_deref();
     let legend_h = legend.iter().fold(0., |a, (_, room)| a + room + fs * 0.25);
     let h = title_room(ctx, title, w, st.font.weight) + across.max(legend_h) + fs;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let top = head(ctx, &mut dr, title, w, fs * 0.3);
     let r = across / 2.;
@@ -219,7 +219,7 @@ pub(crate) fn xy(model: &XyChart, ctx: &Context<'_>) -> Painted {
         + side_h
         + legend_h
         + fs * 1.2;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let top = head(ctx, &mut dr, title, w, fs * 0.3);
     let plot_y = top + fs * 0.3 + over_h;
@@ -332,7 +332,7 @@ pub(crate) fn quadrant(model: &Quadrant, ctx: &Context<'_>) -> Painted {
     let w = x0 + side + fs * 1.2;
     let title = model.title.as_deref();
     let h = title_room(ctx, title, w, st.font.weight) + side + fs * 3.2;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let y0 = head(ctx, &mut dr, title, w, fs * 0.3) + fs * 0.2;
     let half = side / 2.;

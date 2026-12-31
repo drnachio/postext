@@ -81,6 +81,19 @@ fn plain(body: &ParagraphStyle, face: &Face) -> ParagraphStyle {
     style
 }
 
+impl Composer {
+    /// One natural label width for both document and standalone diagrams.
+    pub(crate) fn diagram_label_width(&mut self, body: &ParagraphStyle, text: &str, face: &Face) -> f64 {
+        let style = plain(body, face);
+        let mut natural = |s: &str| {
+            let p = self.plain(s, &style, 1e7);
+            p.map_or(0., |p| p.lines.iter().map(|l| l.natural).fold(0., f64::max))
+        };
+        // White space at the end of a line has no width of its own.
+        if text.trim().is_empty() { natural(&format!("n{text}n")) - natural("n") * 2. } else { natural(text) }
+    }
+}
+
 fn draw(plan: &Plan<'_>, worker: &mut Composer, key: &Value, format: Format, width: f64) -> Arc<Render> {
     let settings = &plan.styles.settings;
     let (diagrams, themes) = (&settings["diagrams"], &settings["diagramThemes"]);
@@ -106,14 +119,7 @@ fn draw(plan: &Plan<'_>, worker: &mut Composer, key: &Value, format: Format, wid
             if let Some(width) = known.get(text) {
                 return *width;
             }
-            let style = plain(body, face);
-            let mut natural = |s: &str| {
-                let p = worker.plain(s, &style, 1e7);
-                p.map_or(0., |p| p.lines.iter().map(|l| l.natural).fold(0., f64::max))
-            };
-            // White space at the end of a line has no width of its own.
-            let width =
-                if text.trim().is_empty() { natural(&format!("n{text}n")) - natural("n") * 2. } else { natural(text) };
+            let width = worker.diagram_label_width(body, text, face);
             known.insert(text.into(), width);
             width
         };

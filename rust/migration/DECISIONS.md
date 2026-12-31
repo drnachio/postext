@@ -14428,3 +14428,27 @@ empty lists and closing a band. Do not feed another block to the packer.
 Check the first row of a filled index with and without a later title
 and the existing empty-index comparison. Compare both HTML layouts
 of the published guide and the recorded book collection.
+
+## 518. Give the public diagram renderer the same painters as a book
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+Fences, resources and previews already use the native diagram library.
+The synchronous `renderDiagram` API also promises editable drawing items
+and accepts an application function for measuring labels. Shipping the
+reference painters to handle those two details pulls their entire layout
+implementation into an installed application.
+
+Keep full-precision items only on request, as each native painter writes
+the same strokes and labels it would put in its SVG. Apply the print
+minimum to both forms. Measure labels in registered faces with the same
+worker as a book. For a caller with a custom measure, ask for the missing
+labels together, then draw again with the answers. Wrapping can reveal
+new labels. Keep the answers local to that call, and distinguish measure
+functions and font revisions in the result cache. This keeps the main
+module free of host imports and the callback synchronous.
+
+Compare complete drawings against the checkout for every diagram
+language and theme, including custom measures, hints, links, warnings
+and failures. Test the public function on an installed package and
+reject the reference painters and graph layout in its module list.

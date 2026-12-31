@@ -9,6 +9,10 @@ export default defineConfig({
     name: 'packaged-publishing', enforce: 'pre',
     resolveId(source, importer) {
       const from = importer?.replaceAll('\\', '/');
+      if (from?.includes('/src/__tests__/diagrams/') && [
+        '../../diagrams/render.js', '../../pipeline/resources/diagramStandalone.js', '../../pipeline/index.js',
+      ].includes(source))
+        return fileURLToPath(new URL('./dist/index.js', import.meta.url));
       if (from?.includes('/src/__tests__/music/') && [
         '../../music/index.js', '../../parse/index.js', '../../pipeline/index.js', '../../html-backend/html-backend.js',
       ].includes(source))
@@ -38,7 +42,10 @@ export default defineConfig({
       find: /^(?:\.\.\/)+hyphenation\/hyphenate\.js$/,
       replacement: fileURLToPath(new URL('./src/hyphenation/hyphenate.native.ts', import.meta.url)),
     }, {
-      find: /^(?:(?:\.\.\/){3}(?:pipeline\/build|bundle\/index|index|measure\/index|composed\/sourceMap)|(?:\.\.\/){2}bundle\/index)\.js$/,
+      find: /^(?:\.\.\/){2,3}bundle\/index\.js$/,
+      replacement: fileURLToPath(new URL('./dist/bundle/index.js', import.meta.url)),
+    }, {
+      find: /^(?:\.\.\/){3}(?:pipeline\/build|index|measure\/index|composed\/sourceMap)\.js$/,
       replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
     }],
   },
@@ -50,6 +57,7 @@ export default defineConfig({
       'scripts/packaged-*.test.ts',
       'src/__tests__/hyphenation/*.test.ts',
       'src/__tests__/music/*.test.ts',
+      'src/__tests__/diagrams/*.test.ts',
       'src/__tests__/braille/*.test.ts',
       'src/jats/__tests__/*.test.ts',
       'src/word/{integration,roundtrip,anchors,semantic}/**/*.test.ts',

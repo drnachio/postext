@@ -72,7 +72,7 @@ fn across(model: &Timeline, ctx: &Context<'_>, column: f64, title: Option<&str>)
     let section_h = if model.sections.is_empty() { 0. } else { highest(words.sections.iter()) + fs * 0.6 };
     let line_gap = fs * 1.2;
     let h = title_h + section_h + period_h + line_gap * 2. + events_h + fs * 0.6;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let mut y = head(ctx, &mut dr, title, w, fs * 0.3);
     let x_at = |i: usize| fs * 0.2 + i as f64 * column;
@@ -165,7 +165,7 @@ fn down(model: &Timeline, ctx: &Context<'_>, title: Option<&str>) -> (Drawing, f
         body += row_h(i) + fs * 0.6;
     }
     let h = title_room(ctx, title, w, st.font.weight) + body + fs * 0.6;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let mut y = head(ctx, &mut dr, title, w, fs * 0.3);
     dr.path(

@@ -1,6 +1,7 @@
 //! The paths and words of a diagram, kept until its size and the thinnest
 //! stroke that prints are known, then written as one SVG document.
 use crate::text::{is_space, num, trim};
+use serde_json::{Value, json};
 use std::fmt::Write;
 
 /// How a path is filled and stroked. A stroke is one pixel wide unless it
@@ -48,7 +49,18 @@ enum Part {
     Rest,
 }
 
+/// The optional item list for the Postext drawing interchange format.
+/// A path with both a fill and a stroke gives two items, fill first.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DrawingItems {
+    /// Family of every text item without its own `family`.
+    pub family: String,
+    /// `path` and `text` items in pixels, with top-left origin.
+    pub items: Vec<Value>,
+}
+
 pub(crate) struct Drawing {
+    items: Option<Vec<Value>>,
     family: String,
     parts: Vec<Part>,
     thinnest: f64,
@@ -93,8 +105,26 @@ fn families(list: &str) -> String {
 }
 
 impl Drawing {
-    pub fn new(family: &str) -> Self {
-        Self { family: family.into(), parts: vec![], thinnest: f64::INFINITY, smallest: f64::INFINITY }
+    pub fn new(ctx: &crate::Context<'_>) -> Self {
+        Self {
+            family: ctx.style.font.family.to_string(),
+            items: ctx.capture.then(Vec::new),
+            parts: vec![],
+            thinnest: f64::INFINITY,
+            smallest: f64::INFINITY,
+        }
+    }
+
+    pub fn take_items(&mut self, least: f64) -> DrawingItems {
+        let mut items = self.items.take().unwrap_or_default();
+        if least > 0. {
+            for item in &mut items {
+                if item["strokeWidth"].as_f64().is_some_and(|w| w < least) {
+                    item["strokeWidth"] = least.into();
+                }
+            }
+        }
+        DrawingItems { family: std::mem::take(&mut self.family), items }
     }
 
     /// What follows belongs to step `n` of a drawing shown step by step,
@@ -117,6 +147,33 @@ impl Drawing {
         let stroke = ink.stroke.filter(|s| !s.is_empty());
         let drawn = stroke.filter(|_| width > 0.);
         let fill = ink.fill.filter(|s| !s.is_empty());
+        if let Some(items) = &mut self.items {
+            let mut add = |color: &str, fill: bool| {
+                let mut part = json!({"type":"path","d":d,"fill":fill,"color":color});
+                if !fill {
+                    part["strokeWidth"] = width.into();
+                    if let Some(cap) = ink.cap {
+                        part["lineCap"] = cap.into();
+                    }
+                    if let Some(join) = ink.join {
+                        part["lineJoin"] = join.into();
+                    }
+                    if let Some(dash) = ink.dash.as_ref().filter(|d| !d.is_empty()) {
+                        part["dash"] = json!(dash);
+                    }
+                }
+                if let Some(alpha) = ink.opacity.filter(|a| *a < 1.) {
+                    part["opacity"] = alpha.into();
+                }
+                items.push(part);
+            };
+            if let Some(color) = fill {
+                add(color, true);
+            }
+            if let Some(color) = drawn {
+                add(color, false);
+            }
+        }
         let mut head = format!("d=\"{d}\" fill=\"{}\"", escape(fill.unwrap_or("none")));
         if let Some(stroke) = drawn {
             self.thinnest = self.thinnest.min(width);
@@ -147,6 +204,22 @@ impl Drawing {
             return;
         }
         self.smallest = self.smallest.min(t.size);
+        if let Some(items) = &mut self.items {
+            let weight = t.weight.unwrap_or(400);
+            let mut part = json!({
+                "type":"text","x":x,"y":y,"text":text,"sizePx":t.size,"bold":weight >= 600,
+                "italic":t.italic,"color":t.color,"weight":weight,
+            });
+            if let Some(family) = t.family.filter(|f| !f.is_empty() && *f != self.family) {
+                part["family"] = family.into();
+            }
+            match t.anchor {
+                Anchor::Start => {}
+                Anchor::Middle => part["anchor"] = "middle".into(),
+                Anchor::End => part["anchor"] = "end".into(),
+            }
+            items.push(part);
+        }
         let mut out = format!(
             "<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-size=\"{}\"",
             num(x),

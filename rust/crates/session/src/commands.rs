@@ -76,6 +76,7 @@ const FEATURES: &[&str] = &[
     "musicScores",
     "scoreSystem",
     "diagramPreview",
+    "diagramRender",
     "printedExerciseStyles",
     "citedNames",
     "formatCsl",
@@ -288,6 +289,7 @@ impl Host {
                     | "edit"
                     | "preview"
                     | "diagramPreview"
+                    | "diagramRender"
                     | "scoreSystem"
                     | "scholarlyFigure"
                     | "wordPreview"
@@ -370,7 +372,7 @@ impl Host {
             let fonts = self.active.as_ref().map_or_else(|| self.engine.fonts(), Session::fonts);
             return Ok(Reply::json(crate::scores::draw(fonts, command, utf8(payload)?)?));
         }
-        if op == "measureParagraph" {
+        if op == "measureParagraph" || op == "diagramRender" {
             let bundled = flag(command, "bundledFallbacks", false)?;
             if self.paragraphs.as_ref().is_none_or(|(has, _)| *has != bundled) {
                 let mut engine = self.engine.clone();
@@ -386,6 +388,10 @@ impl Host {
                 self.paragraphs = Some((bundled, Box::new(session)));
             }
             let (_, desk) = self.paragraphs.as_mut().expect("paragraph worker was initialized");
+            if op == "diagramRender" {
+                let input = serde_json::from_slice(payload).map_err(|_| bad("diagram"))?;
+                return Ok(Reply::json(desk.render_diagram(&input)?));
+            }
             return Ok(Reply { status: super::JSON, bytes: desk.measure_bytes(command, self.word_rules.clone())? });
         }
         if op == "hyphenate" {

@@ -102,7 +102,7 @@ fn size<'a>(root: &'a Topic, ctx: &'a Context<'_>, gap: f64) -> Vec<Placed<'a>> 
 pub(crate) fn paint(model: &Mindmap, ctx: &Context<'_>, title: Option<&str>) -> Painted {
     let st = &ctx.style;
     let fs = st.font.size;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     let Some(root) = &model.root else {
         ctx.warn_once(Notice::new(Problem::ChartDataMissing));
         ground(&mut dr, st, fs * 4., fs * 2.);

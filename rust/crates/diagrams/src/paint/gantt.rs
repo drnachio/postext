@@ -79,7 +79,7 @@ pub(crate) fn paint(model: &Gantt, ctx: &Context<'_>, title: Option<&str>) -> Pa
         .unwrap_or_else(|| Step::fitting(lo, hi, plot_w, sample, fs * 0.9, model.has_time));
     let place = |t: f64| x0 + ((t - lo) / (hi - lo)) * plot_w;
 
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     let title = model.title.as_deref().or(title);
     let axis_h = label.size * 1.9;
     let body_h = rows.iter().fold(0., |a, r| a + r.h);

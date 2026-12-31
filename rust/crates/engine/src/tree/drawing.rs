@@ -189,7 +189,8 @@ pub(crate) fn diagram(image: &Image, styles: &crate::Styles) -> Option<Value> {
         if info.steps > 0 {
             about.set("steps", info.steps);
         }
-        out.flag("reveal", info.reveal).set("diagram", about);
+        about.flag("reveal", info.reveal);
+        out.set("diagram", about);
     } else {
         out.set("diagram", json!({"scale":1,"failed":true,"warnings":[],"minStrokePx":0,"minTextPx":0}));
     }

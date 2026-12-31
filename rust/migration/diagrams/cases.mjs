@@ -10,6 +10,7 @@
 // POSTEXT_DIST names another build of packages/postext.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { measure } from './metrics.mjs';
 
 const built = process.env.POSTEXT_DIST ?? fileURLToPath(new URL('../../../packages/postext/dist', import.meta.url));
 const { parseDiagram } = await import(`${built}/diagrams/parse.js`);
@@ -28,13 +29,6 @@ function hash(text) {
   let h = 0xcbf29ce484222325n;
   for (const b of Buffer.from(text)) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
   return h.toString(16);
-}
-
-/** Widths that depend on the letters, the weight and the slope only. */
-function measure(text, face) {
-  let units = 0;
-  for (let i = 0; i < text.length; i++) units += ((text.charCodeAt(i) % 7) + 4) / 12;
-  return units * face.size * (face.weight >= 600 ? 1.1 : 1) * (face.italic ? 0.98 : 1);
 }
 
 const book={dpi:300,bodyFamily:'EB Garamond',bodySizePx:41.5,monoFamily:'Fira Code',textHex:'#101820',inkHex:'#1f3a93'};

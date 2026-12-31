@@ -348,6 +348,35 @@ if (!isMainThread) {
       assert.equal(renderDiagramFor(input, config, { fit: 'natural' }).scale, 1);
     }
   }
+  // The synchronous public renderer accepts arbitrary host metrics.
+  // They may call back into Postext and must not poison another measure.
+  {
+    const { renderDiagram, clearDiagramCache, resolveDiagramsConfig } = await import('postext');
+    const book = { dpi: 96, bodyFamily: 'EB Garamond', bodySizePx: 16, monoFamily: 'Mono', textHex: '#123456', inkHex: '#123456' };
+    const opts = { book, width: 260, diagrams: resolveDiagramsConfig(undefined, undefined) };
+    const source = 'flowchart LR\nA[Repeated] --> B[Repeated]\nclick A "#start" "Return"';
+    const render = measure => renderDiagram(source, 'mermaid', { ...opts, measure });
+    const direct = render();
+    assert.equal(direct.nodes[0].link, '#start');
+    assert.ok(direct.drawing.items.some(i => i.type === 'text' && i.text === 'Repeated'));
+    let seen = 0;
+    const narrow = text => {
+      if (text === 'Repeated') {
+        seen++;
+        assert.equal(renderDiagram('digraph { z -> x }', 'dot', opts).kind, 'flowchart');
+      }
+      return text.length * 4;
+    };
+    const one = render(narrow);
+    assert.equal(render(narrow), one);
+    assert.equal(seen, 1);
+    assert.ok(render(text => text.length * 12).drawing.widthPx > one.drawing.widthPx);
+    assert.throws(() => render(() => NaN), RangeError);
+    clearDiagramCache();
+    assert.deepEqual(render(narrow), one);
+    assert.equal(seen, 2);
+    assert.deepEqual(render(), direct);
+  }
   const writing = { markdown: 'Hi 👋  ', editing: true };
   const page = buildDocument(writing);
   assert.equal(page.editing, true);
@@ -417,6 +446,7 @@ if (!isMainThread) {
       // The offline document session owns the font metrics. Drawing a
       // label neither loads the writers nor requires a canvas.
       assert.equal(active.capabilities().scoreSystem, true);
+      assert.equal(active.capabilities().diagramRender, true);
       const label = new TextEncoder().encode('<svg viewBox="0 0 100 30"><text font-size="8" text-anchor="middle" x="0" y="12">4</text></svg>');
       const options = { width: 200, textFont: 'Open Sans', items: true };
       const fitted = active.request('scoreSystem', options, label);

@@ -86,7 +86,7 @@ pub(crate) fn paint(model: &Journey, ctx: &Context<'_>, title: Option<&str>) -> 
     let scale_h = size * 1.6;
     let body_h = rows.iter().fold(0., |a, r| a + r.h);
     let h = title_room(ctx, title, w, st.font.weight) + key_h + scale_h + body_h + fs * 0.6;
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let mut y = head(ctx, &mut dr, title, w, fs * 0.3);
     let actor_color = |name: &str| color_at(ctx, model.actors.iter().position(|a| a == name).map_or(0, |i| i + 1));

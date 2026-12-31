@@ -8,6 +8,7 @@ use serde_json::Value;
 use std::sync::Arc;
 
 mod capture;
+mod diagram;
 mod input;
 pub(super) use capture::Capture;
 mod settings;

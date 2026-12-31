@@ -143,42 +143,6 @@ fn the_viewer_can_read_the_used_exercise_styles_without_laying_out_the_grids_aga
 }
 
 #[test]
-fn diagram_preview_uses_the_book_slot_without_replacing_the_editable_page() {
-    let mut h = Host::default();
-    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
-    json(&mut h, json!({"op":"open","editing":true}), b"My paragraph.");
-    let before = json(&mut h, json!({"op":"compose"}), &[]);
-    let page = call(&mut h, json!({"op":"pageTree","page":0}), &[]);
-    assert_eq!(page.status, BINARY);
-    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["diagramPreview"], true);
-    let mut command = json!({"op":"diagramPreview","width":120.0,"revision":before["revision"]});
-    let resource = json!({"typeId":"figure","caption":"A map","diagram":{"source":"flowchart LR\n A[First] --> B[Second]\n B --> C[Third]", "format":"mermaid","nudge":{"Gone":{"x":1,"y":1}}}});
-    let data = resource.to_string();
-    let preview = json(&mut h, command.clone(), data.as_bytes());
-    assert_eq!(preview["diagram"]["type"], "flowchart");
-    assert_eq!(preview["diagram"]["nodes"].as_array().unwrap().len(), 3);
-    let width = preview["systems"][0]["system"]["widthPx"].as_f64().unwrap();
-    let scale = preview["diagram"]["scale"].as_f64().unwrap();
-    assert!(width > 120. && (width * scale - 120.).abs() < 1e-6);
-    assert!(
-        preview["diagram"]["warnings"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|d| d["problem"] == "staleHint" && d["name"] == "Gone")
-    );
-    command["fit"] = false.into();
-    assert_eq!(json(&mut h, command.clone(), data.as_bytes())["diagram"]["scale"], 1.0);
-    err(call(&mut h, command.clone(), b"{}"), "configuration");
-    command["width"] = 0.into();
-    err(call(&mut h, command.clone(), data.as_bytes()), "configuration");
-    command["revision"] = (before["revision"].as_u64().unwrap() + 1).into();
-    err(call(&mut h, command, data.as_bytes()), "stale-revision");
-    assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), before);
-    assert_eq!(call(&mut h, json!({"op":"pageTree","page":0}), &[]).bytes, page.bytes);
-}
-
-#[test]
 fn rejects_stale_edits_and_broken_offsets_without_invalidating_a_snapshot() {
     let mut h = Host::default();
     let src = "One word here.\n\nA naïve example with 🦉.";
@@ -1355,6 +1319,8 @@ mod braille;
 mod columns;
 #[path = "protocol/content.rs"]
 mod content;
+#[path = "protocol/diagrams.rs"]
+mod diagrams;
 #[path = "protocol/divisions.rs"]
 mod divisions;
 #[path = "protocol/places.rs"]

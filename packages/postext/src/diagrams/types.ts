@@ -1,6 +1,24 @@
 // What drawing a diagram gives back (#1958).
 import type { ScoreSystem } from '../music/types.js';
 import type { DiagramKind } from './model.js';
+import type { ResolvedDiagramsConfig } from '../types/resources/diagrams.js';
+import type { DiagramBook } from './style.js';
+import type { Measure } from './text.js';
+
+export interface DiagramRenderOptions {
+  diagrams: ResolvedDiagramsConfig;
+  book: DiagramBook;
+  /** A theme the fence or resource picks (`theme=…`). */
+  theme?: string;
+  /** The column the diagram is set in, px: charts are drawn at it. */
+  width: number;
+  /** The document's language, for numbers and made alt text. */
+  lang?: string;
+  measure?: Measure;
+  /** Layout hints (#1972): graph nodes moved by hand, in em of the node
+   *  labels, by node id. */
+  nudge?: Readonly<Record<string, DiagramNudge>>;
+}
 
 /** A problem met while reading or drawing a diagram. */
 export interface DiagramWarning {

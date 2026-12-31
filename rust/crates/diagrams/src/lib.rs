@@ -23,6 +23,7 @@ mod style;
 mod tests;
 mod text;
 
+pub use drawing::DrawingItems;
 pub use model::Kind;
 pub use style::Book;
 pub use text::{Face, Measure};
@@ -204,6 +205,7 @@ pub struct Render {
 
 /// What every painter needs.
 pub(crate) struct Context<'a> {
+    capture: bool,
     pub style: Style,
     pub measure: &'a Measure<'a>,
     pub class_defs: &'a model::ClassDefs,
@@ -294,6 +296,19 @@ fn apply_variables(style: &mut Style, vars: &BTreeMap<String, String>) {
 
 /// Read a source, lay it out and draw it.
 pub fn render(source: &str, format: Format, options: &Options<'_>) -> Render {
+    render_into(source, format, options, None)
+}
+
+/// As [render], also returning the paths and text in drawing order.
+/// The text positions and stroke widths retain their full precision,
+/// even though the SVG writes lengths to two decimal places.
+pub fn render_with_items(source: &str, format: Format, options: &Options<'_>) -> (Render, DrawingItems) {
+    let mut items = DrawingItems::default();
+    let result = render_into(source, format, options, Some(&mut items));
+    (result, items)
+}
+
+fn render_into(source: &str, format: Format, options: &Options<'_>, items: Option<&mut DrawingItems>) -> Render {
     let parsed = match read(source, format) {
         Ok(parsed) => parsed,
         Err(failure) => {
@@ -302,10 +317,10 @@ pub fn render(source: &str, format: Format, options: &Options<'_>) -> Render {
             return Render { notices: vec![notice], ..Render::default() };
         }
     };
-    draw(&parsed, options)
+    draw(&parsed, options, items)
 }
 
-pub(crate) fn draw(parsed: &model::Parsed, options: &Options<'_>) -> Render {
+fn draw(parsed: &model::Parsed, options: &Options<'_>, items: Option<&mut DrawingItems>) -> Render {
     let mut notices: Vec<Notice> = parsed
         .skipped
         .iter()
@@ -354,6 +369,7 @@ pub(crate) fn draw(parsed: &model::Parsed, options: &Options<'_>) -> Render {
     }
     let em = style.font.size;
     let ctx = Context {
+        capture: items.is_some(),
         style,
         measure: options.measure,
         class_defs: &parsed.class_defs,
@@ -364,7 +380,7 @@ pub(crate) fn draw(parsed: &model::Parsed, options: &Options<'_>) -> Render {
     };
     let title = parsed.title.as_deref().filter(|t| !t.is_empty());
     let graph = matches!(parsed.model, Model::Graph(_));
-    let out = match &parsed.model {
+    let mut out = match &parsed.model {
         Model::Graph(m) => paint::graph::paint(m, &ctx, title),
         Model::Sequence(m) => paint::sequence::paint(m, &ctx, title),
         Model::Pie(m) => paint::charts::pie(m, &ctx),
@@ -385,6 +401,9 @@ pub(crate) fn draw(parsed: &model::Parsed, options: &Options<'_>) -> Render {
     let alt = if said.is_empty() { made } else { said.join(". ") };
     let name = parsed.acc_title.as_deref().unwrap_or(&alt);
     let least = least_stroke(options, out.width);
+    if let Some(items) = items {
+        *items = out.drawing.take_items(least);
+    }
     let document = out.drawing.finish(out.width, out.height, name, &description, least);
     Render {
         svg: document.svg,

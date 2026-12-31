@@ -148,7 +148,7 @@ pub(crate) fn paint(model: &GitGraph, ctx: &Context<'_>, title: Option<&str>) ->
     } else {
         title_h + head_h + length + room + margin
     };
-    let mut dr = Drawing::new(&st.font.family);
+    let mut dr = Drawing::new(ctx);
     ground(&mut dr, st, w, h);
     let top = head(ctx, &mut dr, title, w, fs * 0.3) + head_h;
     let grid = Grid {

@@ -37,6 +37,8 @@ try {
     ['measure/wordLists/segment.js', 'reference engine'],
     ['hyphenation/liang.js', 'reference engine'],
     ['hyphenation/patterns/core/ca.js', 'reference engine'],
+    ['diagrams/paint/sequence.js', 'reference diagram renderer'],
+    ['diagrams/layout/layered.js', 'reference diagram renderer'],
     ['braille/walk.js', 'reference Braille writer'],
     ['jats/prepare.js', 'reference scholarly writer'],
     ['jats/body/encode.js', 'reference scholarly writer'],
