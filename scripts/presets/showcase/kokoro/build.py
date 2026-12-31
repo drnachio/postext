@@ -524,6 +524,9 @@ def toc_config() -> dict:
     matter; the instalments are not listed. Page numbers in kanji at the
     foot of each column, a dotted leader down to them."""
     lead = pt(G.pitch_pt * 2)
+    # 下　先生と遺書 is the longest part label. Allow its seven cells,
+    # the six tracking gaps and one more cell before the leader.
+    leader_from = 2 * G.em + pt_to_mm(8 * 10.5 + 6 * 2)
     return {
         "levels": [
             {
@@ -547,8 +550,7 @@ def toc_config() -> dict:
             "design": {
                 "elements": [
                     ftext("toc-part", "{number}　{titleText}", anchor=at("container", "top-left"), x=2 * G.em, y=0, length=G.col_len * 0.6, across=2 * G.pitch, size_pt=10.5, weight=700, letterSpacing=pt(2)),
-                    ftext("toc-part-page", "{pageNumber}", anchor=at("container", "top-left"), x=G.col_len - 4 * G.em, y=0, length=4 * G.em, across=2 * G.pitch, size_pt=10.5, align="right"),
-                    ftext("toc-part-leader", "…" * 30, anchor=at("container", "top-left"), x=2 * G.em + 6 * pt_to_mm(10.5) + 4, y=0, length=G.col_len - 12 * G.em - 6 * pt_to_mm(10.5) - 2, across=2 * G.pitch, size_pt=10.5, align="right"),
+                    ftext("toc-part-page", "{leader}{pageNumber}", anchor=at("container", "top-left"), x=leader_from, y=0, length=G.col_len - leader_from, across=2 * G.pitch, size_pt=10.5, align="right"),
                 ]
             },
         },

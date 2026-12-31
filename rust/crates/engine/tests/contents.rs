@@ -297,3 +297,72 @@ fn the_leader_ends_before_a_folio_wider_than_its_room() {
     let step = dots[1].origin.x - dots[0].origin.x;
     assert!(dots.last().unwrap().origin.x + step <= folio[0].origin.x + 0.01);
 }
+
+#[test]
+fn a_vertical_part_row_fits_the_leader_between_title_and_full_folio() {
+    use postext_engine::vdt::PartContent;
+    let e = engine();
+    for mode in ["vertical-rl", "vertical-lr"] {
+        let mut axis = None;
+        for token in ["{numberDecimal} {titleText}{leader}{pageNumber}", "{leader}{pageNumber}", "{leader}"] {
+            let mut cfg = designed();
+            cfg["layout"]["writingMode"] = json!(mode);
+            cfg["page"]["pageNumbering"]["startAt"] = json!(12345);
+            cfg["toc"]["parts"]["design"]["elements"][1]["content"] = json!(token);
+            cfg["toc"]["leader"] = json!({"gap":px(18),"char":"."});
+            let v = e.compose(&book(PART, cfg)).unwrap();
+            let list = entries(&v);
+            let row = list[0].first;
+            let design = row.contents_design().unwrap();
+            let PartContent::Text { leader: Some(leader), cut, .. } = &design.elements[1].content else {
+                panic!("{mode} {token}: missing leader")
+            };
+            assert!(cut.is_none());
+            assert!(leader.text.len() >= 3 && leader.text.chars().all(|c| c == '.'));
+            let line = &design.lines[0].line;
+            assert!(line.writing.vertical());
+            assert!(!line.text.contains('.'));
+            let at = line.runs.iter().position(|r| r.is_leader()).unwrap();
+            let dots = line.run_glyphs(&line.runs[at]).unwrap();
+            assert!(dots.iter().all(|g| g.cluster == g.cluster_end && g.source_start == g.source_end));
+            let x = dots[0].origin.x;
+            let with_title = *axis.get_or_insert(x);
+            assert!((x - with_title).abs() < 0.01, "{mode} {token}: {x} vs {with_title}");
+            let folio = row.contents_entry().unwrap().label.as_deref().unwrap();
+            if token.contains("{pageNumber}") {
+                assert!(folio.len() >= 5 && line.text.ends_with(folio), "{mode} {token} {:?}", line.text);
+                let number = line.run_glyphs(&line.runs[at + 1]).unwrap();
+                let last = dots.last().unwrap();
+                assert!(last.pen + last.advance + 18. <= number[0].pen + 0.01, "{mode} {token}");
+                assert!(last.origin.y + 18. <= number[0].origin.y + 0.01);
+            }
+            if token.contains("{titleText}") {
+                assert!(line.text.starts_with("4 Upstream"));
+            }
+            assert!((line.advance - design.elements[1].bounds.height).abs() < 0.01);
+        }
+    }
+}
+
+#[test]
+fn the_entire_folio_fits_a_one_em_setting_in_both_writing_directions() {
+    let e = engine();
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let mut cfg = config();
+        cfg["layout"]["writingMode"] = json!(mode);
+        cfg["page"]["pageNumbering"]["startAt"] = json!(12345);
+        cfg["toc"]["pageNumber"]["width"] = json!({"value":1,"unit":"em"});
+        let v = e.compose(&book(":::toc\n\n# Beginning\n\nText.", cfg)).unwrap();
+        let item = entries(&v)[0].first;
+        let l = &item.lines.iter().find(|l| l.role == LineRole::Generated).unwrap().line;
+        let dots = l.runs.iter().rposition(|r| r.is_leader()).unwrap();
+        let glyphs: Vec<_> = l.runs[dots + 1..].iter().flat_map(|r| l.run_glyphs(r).unwrap()).collect();
+        assert_eq!(glyphs.len(), 5);
+        let end = glyphs.last().unwrap();
+        assert!((end.pen + end.advance - l.measure).abs() < 0.01, "{mode}");
+        let last = l.run_glyphs(&l.runs[dots]).unwrap().last().unwrap();
+        assert!(last.pen + last.advance <= glyphs[0].pen + 0.01);
+        assert!(l.accessible_text().contains("Beginning"));
+        assert!(!l.accessible_text().contains('.'));
+    }
+}

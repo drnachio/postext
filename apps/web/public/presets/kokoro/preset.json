@@ -2536,7 +2536,7 @@
         },
         "offset": {
          "x": {
-          "value": 124.001,
+          "value": 40.569,
           "unit": "mm"
          },
          "y": {
@@ -2546,7 +2546,7 @@
         },
         "size": {
          "width": {
-          "value": 13.406,
+          "value": 96.838,
           "unit": "mm"
          },
          "height": {
@@ -2555,54 +2555,7 @@
          }
         }
        },
-       "content": "{pageNumber}",
-       "fontFamily": "Shippori Mincho B1",
-       "fontSize": {
-        "value": 10.5,
-        "unit": "pt"
-       },
-       "fontWeight": 400,
-       "italic": false,
-       "align": "right",
-       "verticalAlign": "middle",
-       "lineHeight": 1.2,
-       "overflow": "clip",
-       "color": {
-        "hex": "#1d1916",
-        "model": "hex",
-        "paletteId": "main-color"
-       }
-      },
-      {
-       "kind": "text",
-       "id": "toc-part-leader",
-       "placement": {
-        "anchor": {
-         "to": "container",
-         "edge": "top-left"
-        },
-        "offset": {
-         "x": {
-          "value": 32.928,
-          "unit": "mm"
-         },
-         "y": {
-          "value": 0,
-          "unit": "mm"
-         }
-        },
-        "size": {
-         "width": {
-          "value": 72.965,
-          "unit": "mm"
-         },
-         "height": {
-          "value": 11.994,
-          "unit": "mm"
-         }
-        }
-       },
-       "content": "………………………………………………………………………………",
+       "content": "{leader}{pageNumber}",
        "fontFamily": "Shippori Mincho B1",
        "fontSize": {
         "value": 10.5,

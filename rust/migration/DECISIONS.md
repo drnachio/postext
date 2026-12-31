@@ -15654,3 +15654,32 @@ both after the text and aligned to the foot. The
 report's five-space separator. The collapsed number occupies two UTF-16
 units, the first letter remains selectable at offset 2, the line
 ends at 21 and the designed title contains just its authored words.
+
+## 572. Keep the leader and the folio on the same writing axis (#2742, #2749)
+
+A vertical page already lays out the row along the direction of its
+text. Let the part design use the regular contents leader, including
+an empty title when a separate label supplies it. That empty field
+needs the same half-line baseline as a visible vertical title. At
+37 px the dots otherwise move by 13.32 px across the line. Measure
+clipping and ellipses with the same width as alignment, excluding
+tracking after the last letter. A one-pixel shortfall must still
+produce a notice for both positive and negative tracking.
+
+The 1914-style contents of *Kokoro* used a fixed run of thirty
+ellipses and a 13.406 mm cell for a number up to 14.8 mm long.
+The [preset generator](../../scripts/presets/showcase/kokoro/build.py)
+now allows the full seven cells of 下　先生と遺書, their six gaps and
+one more cell, then fits `{leader}{pageNumber}` into the remaining
+96.84 mm. The three numbers end at the foot of the column. The dots
+take no place in the source or the extracted text. The 1.x layout
+recording is unchanged.
+
+At 72 dpi the rendered pages agreed on 343 of 344 sheets. The sole
+difference was page 9, also checked at 144 dpi. Poppler's default,
+raw and layout modes returned the six titles and numbers without
+the leader dots. The design report loses two real cuts on that page
+and four false ones on the cover and title page. The
+[contents tests](../crates/engine/tests/contents.rs) also fit folios
+wider than the authored one-em allowance on horizontal and both
+vertical pages.

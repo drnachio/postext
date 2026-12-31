@@ -259,6 +259,12 @@ impl TextBox {
     }
 }
 
+/// Empty fields used before a contents leader need the same axis
+/// as the label which will hold the assembled runs.
+fn baseline(vertical: bool, leading: f64) -> f64 {
+    leading * if vertical { 0.5 } else { 0.8 }
+}
+
 /// Place resolved lines inside a design box. Relative glyphs remain in
 /// writing-mode coordinates. Project the rectangles, never the outlines.
 pub(super) fn position(
@@ -290,7 +296,7 @@ pub(super) fn position(
         let space = (width - row.lead - area.width(l)).max(0.);
         l.alignment = pad.left + row.lead + align.offset(right, space);
         l.measure = width;
-        l.baseline = leading * if l.writing.vertical() { 0.5 } else { 0.8 };
+        l.baseline = baseline(l.writing.vertical(), leading);
         l.height = leading;
         let depth = i as f64 * leading;
         let rect = Rect::new(bounds.x, top + depth, l.natural, leading);
@@ -358,13 +364,15 @@ impl Label {
         overflow: &str,
     ) -> Result<(Arc<Line>, bool)> {
         let line = self.row(worker, style, &self.text, 0, width)?;
-        let cut = line.natural > width;
+        let area = TextBox { tracking: style.text.tracking, ..Default::default() };
+        let excess = area.width(&line) - width;
+        let cut = excess > 1e-6;
         if cut && overflow.starts_with("ellipsis") {
             shorten(self, overflow, width, style, worker)?;
             return Ok((self.row(worker, style, &self.text, 0, width)?, true));
         }
         // A fraction of a pixel over the edge is no loss.
-        let lost = overflow == "clip" && line.natural > width + 0.5;
+        let lost = overflow == "clip" && excess > 0.5;
         Ok((line, lost))
     }
     fn measured(
@@ -389,7 +397,7 @@ impl Label {
             return Ok(line);
         }
         let height = style.text.leading;
-        Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
+        Ok(Arc::new(Line::spacer(style, 0., height, baseline(style.writing.vertical(), height))))
     }
 }
 fn breaking(c: char) -> bool {
@@ -455,7 +463,10 @@ fn cuts(s: &str, stops: &[usize], mut head: usize, mut tail: usize, middle: bool
 }
 
 fn shorten(label: &mut Label, kind: &str, width: f64, style: &ParagraphStyle, worker: &mut Composer) -> Result<()> {
-    let ellipsis = mark(worker, style, "…", width)?.natural;
+    // The advance of the candidate includes its gap to the mark.
+    // The mark itself is the final letter.
+    let area = TextBox { tracking: style.text.tracking, ..Default::default() };
+    let ellipsis = area.width(mark(worker, style, "…", width)?.as_ref());
     if width < ellipsis {
         *label = Label::default();
         return Ok(());

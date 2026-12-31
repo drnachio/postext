@@ -139,3 +139,38 @@ fn a_thai_title_ends_its_lines_where_its_words_end() {
     assert!(rows.len() > 1 && rows.iter().all(|r| !r.1), "{rows:?}");
     assert!(rows.iter().all(|(t, _)| words.iter().any(|w| t.ends_with(w))), "{rows:?}");
 }
+
+#[test]
+fn the_last_letter_in_a_label_has_no_tracking_after_it() {
+    let title = "ATOM";
+    let plain = rows(&titled(json!({"overflow":"clip"}), title))[0].line.natural;
+    for tracking in [6., -2.] {
+        let measure = plain + 3. * tracking;
+        for extra in [0., -1.] {
+            for overflow in ["clip", "ellipsis-end"] {
+                let v = titled(
+                    json!({"overflow":overflow,"letterSpacing":px(tracking),
+                    "placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"width":px(measure+extra)}}}),
+                    title,
+                );
+                let lines = rows(&v);
+                let row = &lines[0];
+                if overflow == "clip" {
+                    assert!(
+                        (row.line.natural - tracking - measure).abs() < 0.01,
+                        "{} / {} / {measure}",
+                        row.text(),
+                        row.line.natural
+                    );
+                }
+                let lost = !v.design_text_notices().is_empty();
+                assert_eq!(lost, extra < 0., "{tracking} {extra} {overflow} {}", row.text());
+                if overflow == "ellipsis-end" && lost {
+                    assert!(row.text().ends_with('…'));
+                } else {
+                    assert_eq!(row.text(), title);
+                }
+            }
+        }
+    }
+}

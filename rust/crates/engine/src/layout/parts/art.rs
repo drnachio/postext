@@ -167,8 +167,8 @@ impl Opening<'_> {
             result.escaped(before, None);
             match field {
                 "leader}" if self.row.is_some() => {
-                    // Vertical and turned text use the ordinary label
-                    // path and discard the fill marker.
+                    // Only the divided row knows the length available
+                    // between the ends. Keep the token out of the label.
                     if divided {
                         result.leader.get_or_insert(result.text.len());
                     }
@@ -262,7 +262,7 @@ impl Opening<'_> {
         worker: &mut Composer,
     ) -> Result<Option<(Placed, PartLeader)>> {
         let styles = self.plan.styles;
-        let down = styles.page.writing.vertical() || v["writingMode"] == "vertical-rl";
+        let down = !styles.page.writing.vertical() && v["writingMode"] == "vertical-rl";
         if self.row.is_none() || v["kind"] != "text" || down {
             return Ok(None);
         }
