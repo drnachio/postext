@@ -14500,3 +14500,25 @@ When finding a mark within text, consider the fragments of that text,
 just as the printed folio lookup does. A reference to the resource
 continues to use its own figure or table. Check a paragraph with both
 destinations and all index links in the paginated HTML guide editions.
+
+## 522. Place a floating resource at the first citation across chapters
+
+Status: accepted (2026-12-31), #2444 and #2805.
+
+The [document format](../../docs/document-format-resources-en.mdx#first-reference-numbering)
+numbers a picture on its first mention. A float claims the first free
+slot following that mention. A later directive for the same picture
+must not give it a second place. The per-chapter Sandbox already carries
+that fact forward to the following chapters. A single native book lost
+it at the chapter boundary and moved the river illustration in the
+five-chapter outline example from the Lamps chapter to Rivers. The
+change also moved the Wicks chapter and the final index two pages.
+
+Retain the first eligible mention through the book. When a later
+chapter declares such a float, leave the destination with that earlier
+mention and consume the redundant directive. Within a chapter keep
+the owning block and the existing queue reservation. Keep authored
+inline placements, headings with the same spelling as a resource,
+and references that do not place a float independent. Compare the
+chapters, destinations, captions and repeated edits with and without
+the redundant directive.

@@ -14,11 +14,15 @@ fn engine() -> Engine {
     e
 }
 fn book(sources: &[&str]) -> Result<Document> {
+    placed_book(sources, "here")
+}
+
+fn placed_book(sources: &[&str], position: &str) -> Result<Document> {
     let chapters = sources.iter().enumerate().map(|(i, s)| Chapter::new(format!("{i}.md"), "", *s)).collect::<Vec<_>>();
     let manifest = json!({"id":"test","name":"Test","version":2,"locale":"en","configVersion":CONFIG_VERSION,
         "chapters":chapters.iter().map(|c|json!({"file":c.file.as_ref(),"title":""})).collect::<Vec<_>>(),
         "resources":[{"id":"map","kind":"bitmap","typeId":"figure","altText":"Original alt","caption":"Catalog",
-            "note":"Credit","listCaption":"Short","placement":{"position":"here"},
+            "note":"Credit","listCaption":"Short","placement":{"position":position},
             "anchors":[{"id":"sea","x":0.2,"y":0.5}],"bitmap":{"fileId":"map.png","width":120,"height":60,
             "resolution":150,"format":"png"}}]});
     OpenOptions::default().from_parts(manifest, chapters, Default::default())
@@ -406,5 +410,37 @@ fn an_inline_destination_belongs_to_the_text_even_if_it_calls_a_later_figure() -
     assert_eq!(view.reference_location("#topic"), Some(mark));
     assert!(mark.page < figure.page, "{mark:?} and {figure:?}");
     assert_eq!(view.document_tree()["indexMarks"][0]["pageIndex"], mark.page);
+    Ok(())
+}
+
+#[test]
+fn the_first_citation_places_a_float_even_when_a_later_chapter_names_it() -> Result<()> {
+    let source = "# Coast\n\nSee :ref{id=\"fig:map\"}.";
+    let next = "# Islands\n\n::resource{id=\"map\"}\n\nSome islands.";
+    let engine = engine();
+    let mut session = engine.session(placed_book(&[source, next], "top")?)?;
+    let mut view = session.compose()?;
+    let owner = |view: &postext_engine::Snapshot| {
+        let loc = view.reference_location("map").unwrap();
+        let fragment = view.fragment(loc).unwrap();
+        assert_eq!(fragment.role, postext_engine::vdt::Role::Figure);
+        assert_eq!(
+            view.pages().flat_map(|p| p.fragments.iter()).filter(|f| f.anchor.as_deref() == Some("map")).count(),
+            1
+        );
+        fragment.block.chapter
+    };
+    assert_eq!(owner(&view), 0);
+    assert_eq!(owner(&engine.compose(&book(&[source, next])?)?), 1);
+    let at = source.find("See").unwrap();
+    let mut end = source.len();
+    for (replacement, expected) in [("A walk.", 1), (&source[at..], 0)] {
+        view = session.edit(postext_engine::Edit::new(&view, 0, at..end, replacement))?.snapshot;
+        end = at + replacement.len();
+        let clean = engine.compose(view.document())?;
+        assert_eq!(owner(&clean), expected);
+        assert_eq!(owner(&view), expected);
+        assert!(view.pages().eq(clean.pages()));
+    }
     Ok(())
 }

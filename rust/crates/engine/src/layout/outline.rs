@@ -150,7 +150,7 @@ struct Reader<'a> {
     resources: ResourceCounters<'a>,
     /// References whose destinations are still to be known.
     refs: Vec<(&'a str, &'a BTreeMap<String, String>)>,
-    /// Where the chapter first names each resource that floats.
+    /// Where the book first names each resource that floats.
     cited: BTreeMap<Arc<str>, (BlockId, usize)>,
     /// The notes stand after the text of the chapter.
     gathered: bool,
@@ -370,7 +370,6 @@ impl Outline {
             let mut ends = reader.gathered.then(|| ends::Ends::new(chapter));
             let mut part_depth = 0usize;
             let mut outer_part = None;
-            reader.cited.clear();
             reader.groups = None;
             out.fences.chapter(c);
             for (index, b) in chapter.blocks().enumerate() {
@@ -537,8 +536,14 @@ impl Outline {
                     }
                     BlockKind::Resource(key) => {
                         let spec = doc.block_resource(b);
-                        if out.elsewhere(key) && spec.as_deref().is_some_and(|v| !super::objects::inline(doc, key, v)) {
-                            // A float of the book before this one.
+                        // An earlier chapter already queued this float. Leave
+                        // its destination at the first citation, as when the
+                        // preceding chapters arrive as a continuation.
+                        let earlier = reader.cited.get(key).is_some_and(|(at, _)| at.chapter < c)
+                            && out.cited_float(doc, key).is_some();
+                        if (out.elsewhere(key) || earlier)
+                            && spec.as_deref().is_some_and(|v| !super::objects::inline(doc, key, v))
+                        {
                             continue;
                         }
                         // Only the first declaration can supersede an earlier
