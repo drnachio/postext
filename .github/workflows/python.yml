@@ -1,15 +1,14 @@
 name: Python package
 
-# The Python package (packages/postext-python, #1443) on Linux, macOS and
-# Windows: its tests run the real executable of the package's version,
-# downloaded from that GitHub Release (as `pip install postext` users get
-# it), so they need no build of the command line.
+# Use the proposed CLI on each runner. The release workflow also checks
+# the published download in a fresh Python installation.
 
 on:
   pull_request:
     branches: [main, develop]
     paths:
       - packages/postext-python/**
+      - .github/actions/test-cli/**
       - .github/workflows/python.yml
   workflow_dispatch:
 
@@ -37,22 +36,41 @@ jobs:
       run:
         working-directory: packages/postext-python
     env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_INCREMENTAL: 0
       POSTEXT_CACHE_DIR: ${{ github.workspace }}/.postext-cache
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: packages/postext-python
+          sparse-checkout: |
+            .github/actions/test-cli
+            packages/postext-python
+            packages/postext-rust
+            packages/postext-verovio
+            packages/postext-cli/fonts
+            packages/postext/icc
+            packages/postext-idml/src/__fixtures__
+            packages/postext-idml/corpus/pictures
+            packages/postext-pdf/src/__tests__/fixtures/cjk
+            docs/examples/open-bundle
+            rust
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - id: version
+      - uses: ./.github/actions/test-cli
+      - name: Build the in-process session for Python
         shell: bash
-        run: echo "version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/postext/_version.py)" >> "$GITHUB_OUTPUT"
-      # The 200 MB executable, once per version and system
-      - uses: actions/cache@v4
-        with:
-          path: .postext-cache/bin
-          key: postext-bin-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}
+        run: |
+          cd ../postext-rust
+          cargo build --locked --manifest-path ../../rust/Cargo.toml -p postext-session --features idml-import --lib --target-dir target
+          case "$RUNNER_OS" in
+            Linux) lib="$PWD/target/debug/libpostext_session.so" ;;
+            macOS) lib="$PWD/target/debug/libpostext_session.dylib" ;;
+            Windows) lib=$(cygpath -m "$PWD/target/debug/postext_session.dll") ;;
+          esac
+          test -f "$lib"
+          echo "POSTEXT_SESSION_LIBRARY=$lib" >> "$GITHUB_ENV"
       - run: python -m pip install --quiet ".[test]"
       - run: python -m pytest -q -p no:cacheprovider --import-mode=importlib
       - name: Lint and types

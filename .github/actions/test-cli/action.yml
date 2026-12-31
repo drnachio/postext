@@ -1,0 +1,16 @@
+name: Build the native CLI for compatibility tests
+description: Exercise the executable from this checkout before a release exists
+runs:
+  using: composite
+  steps:
+    - name: Compile the CLI used by the command clients
+      shell: bash
+      working-directory: packages/postext-rust
+      run: |
+        cargo build --locked --features cli --bin postext-native --target-dir target
+        bin="$PWD/target/debug/postext-native"
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          bin=$(cygpath -m "$bin.exe")
+        fi
+        "$bin" --version
+        echo "POSTEXT_BIN=$bin" >> "$GITHUB_ENV"
