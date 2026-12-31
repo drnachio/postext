@@ -27,6 +27,7 @@ pub use edit::{merge_cells, move_divider, split_cell};
 pub use grid::{Cell, Direction, Divider, Edge, Edges, Geometry, Grid};
 pub use measure::{Dimension, Shape, Strip, StripPosition, StripWidth, panel_padding, parse_aspect};
 pub use picture::{Picture, PictureKind, PlacedPicture};
+pub(crate) use polygon::{corners, shared_area};
 pub use polygon::{point_in_polygon, polygon_bounds};
 pub use read::balloon_text;
 pub use script::{Kind, Panel, Placement, Properties, Role, Script, Utterance, Writing, parse_point};

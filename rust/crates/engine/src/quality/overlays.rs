@@ -1,7 +1,7 @@
 //! Exercises laid over a composed page: where each response goes, and the
 //! places that cannot be used.
 use crate::{
-    BlockId, BlockKind, Page, Rect, Snapshot, SourceRange, Transform,
+    BlockId, BlockKind, Page, Point, Rect, Snapshot, SourceRange, Transform,
     exercises::Exercise,
     vdt::{ComposedFrame, ComposedPage},
 };
@@ -156,9 +156,38 @@ struct Sides<'a> {
     book: &'a Snapshot,
     placed: Vec<(&'a Page, &'a ComposedPage)>,
     frames: Vec<(&'a Page, &'a ComposedFrame)>,
-    taken: Vec<(usize, Rect, Arc<str>)>,
+    taken: Vec<(usize, Footprint, Arc<str>)>,
     dpi: f64,
     em: f64,
+}
+
+/// An axis-aligned field only needs its bounds. For an oblique field
+/// the empty corners of those bounds must not count as shared area.
+struct Footprint {
+    bounds: Rect,
+    oblique: Option<[Point; 4]>,
+}
+
+impl Footprint {
+    fn new(flow: Rect, turn: Option<Transform>) -> Self {
+        let map = turn.unwrap_or(Transform::IDENTITY);
+        let [a, b, c, d, ..] = map.0;
+        let straight = (b == 0. && c == 0.) || (a == 0. && d == 0.);
+        let oblique = (!straight).then(|| crate::comics::corners(flow).map(|p| map.apply(p)));
+        Self { bounds: map.bounds(flow), oblique }
+    }
+
+    fn shared(&self, other: &Self) -> f64 {
+        let Some(r) = self.bounds.intersection(other.bounds) else { return 0. };
+        if r.width <= 0.5 || r.height <= 0.5 {
+            return 0.;
+        }
+        if self.oblique.is_none() && other.oblique.is_none() {
+            return r.width * r.height;
+        }
+        let corners = |f: &Self| f.oblique.unwrap_or_else(|| crate::comics::corners(f.bounds));
+        crate::comics::shared_area(&corners(self), &corners(other))
+    }
 }
 
 /// A place in the axes of 1.x and on the sheet.
@@ -208,7 +237,7 @@ impl<'a> Sides<'a> {
         };
         let scale = Transform::scale_about(outer.origin(), frame.scale);
         let turned = angle % 360. != 0.;
-        let turn = if turned { scale.then(Transform::rotation(angle, outer.center())) } else { scale };
+        let turn = if turned { scale.then(Transform::rotation(angle.to_radians(), outer.center())) } else { scale };
         let back = frame.exchange_content_on(style, page.trim).inverse().unwrap_or(Transform::IDENTITY);
         let turn = (turned || frame.scale != 1.).then_some(turn);
         Some(Some(Place { page, flow, turn, bounds: back.bounds(flow), transform: frame.content_transform }))
@@ -217,7 +246,10 @@ impl<'a> Sides<'a> {
         self.frames.iter().map(|(_, f)| f.name.clone()).collect()
     }
     /// Notes a region, and what it does to the others.
-    fn take(&mut self, page: &Page, flow: Rect, slot: &Arc<str>) -> Vec<OverlayConcern> {
+    fn take(&mut self, place: &Place<'_>, slot: &Arc<str>) -> Vec<OverlayConcern> {
+        let page = place.page;
+        let field = Footprint::new(place.flow, place.turn);
+        let flow = field.bounds;
         let mut out = vec![];
         let trim = self.trim(page);
         let mm = self.dpi / 25.4;
@@ -227,14 +259,13 @@ impl<'a> Sides<'a> {
             out.push(OverlayConcern::OutOfPage { slot: slot.clone(), excess_mm: round(excess / mm) });
         }
         for (_, other, with) in self.taken.iter().filter(|(n, ..)| *n == page.index) {
-            let w = other.right().min(flow.right()) - other.x.max(flow.x);
-            let h = other.bottom().min(flow.bottom()) - other.y.max(flow.y);
-            if w > 0.5 && h > 0.5 && w * h > 4. {
-                let area_mm2 = round(w * h / (mm * mm));
+            let area = field.shared(other);
+            if area > 4. {
+                let area_mm2 = round(area / (mm * mm));
                 out.push(OverlayConcern::Shared { slot: slot.clone(), with: with.clone(), area_mm2 });
             }
         }
-        self.taken.push((page.index, flow, slot.clone()));
+        self.taken.push((page.index, field, slot.clone()));
         out
     }
     fn place(&mut self, ex: &'a Exercise, notices: &mut Vec<OverlayNotice>) -> Option<PlacedOverlay<'a>> {
@@ -276,7 +307,7 @@ impl<'a> Sides<'a> {
                 self.sheet(first, flow)
             };
             target = place.page;
-            for concern in self.take(target, place.flow, &slot) {
+            for concern in self.take(&place, &slot) {
                 tell(concern, target.index);
             }
             regions.push(OverlayRegion {
@@ -292,7 +323,12 @@ impl<'a> Sides<'a> {
         }
         // The buttons of the exercise: around its responses, or where the
         // author asks for them.
-        let mut held = regions.iter().map(|r| r.flow);
+        // The group is axis aligned and has no matrix of its own.
+        // Each page gets only its own responses.
+        let mut held = regions
+            .iter()
+            .filter(|r| r.page == target.index)
+            .map(|r| r.turn.map_or(r.flow, |turn| turn.bounds(r.flow)));
         let around = held.next().map(|r| held.fold(r, Rect::union));
         let around = around.map(|r| Rect::new(r.x, r.y, r.width.max(1.), r.height.max(1.)));
         let mut place = self.sheet(target, around.unwrap_or_else(|| self.trim(target)));
@@ -308,7 +344,9 @@ impl<'a> Sides<'a> {
         {
             place = self.sheet(target, flow);
         }
-        Some(PlacedOverlay { exercise: ex, page: place.page.index, flow: place.flow, bounds: place.bounds, regions })
+        let flow = place.turn.map_or(place.flow, |turn| turn.bounds(place.flow));
+        let bounds = place.transform.bounds(place.bounds);
+        Some(PlacedOverlay { exercise: ex, page: place.page.index, flow, bounds, regions })
     }
 }
 
@@ -356,5 +394,25 @@ impl Snapshot {
             out.extend(list.into_iter().filter_map(|ex| sides.place(ex, &mut notices)));
         }
         (out, notices)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rotated_field_leaves_the_corners_of_its_bounds_clear() {
+        let area = Rect::new(-5., -5., 10., 10.);
+        let turn = Transform::rotation(45_f64.to_radians(), Point::ZERO);
+        let diamond = Footprint::new(area, Some(turn));
+        let corner = Footprint::new(Rect::new(5., 5., 2., 2.), None);
+        let half = Footprint::new(Rect::new(0., -10., 10., 20.), None);
+        assert!(diamond.bounds.intersection(corner.bounds).is_some());
+        assert_eq!(diamond.shared(&corner), 0.);
+        assert!((half.shared(&diamond) - 50.).abs() < 1e-8);
+        let smaller = Footprint::new(area, Some(turn.then(Transform::scale_about(Point::ZERO, 0.7))));
+        assert!((diamond.shared(&smaller) - 49.).abs() < 1e-8);
+        assert!((smaller.shared(&diamond) - 49.).abs() < 1e-8);
     }
 }

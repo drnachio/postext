@@ -276,7 +276,18 @@ fn an_exercise_over_a_page_prints_nothing_and_answers_on_its_regions() {
     let text = |s: &Snapshot| s.pages().map(|p| (p.fragments.len(), p.columns.len())).collect::<Vec<_>>();
     assert_eq!(text(&plain), text(&over));
     assert_eq!(over.exercises().all().len(), 3);
-    assert!(over.overlays().1.is_empty(), "{:?}", over.overlays().1);
+    // After its quarter turn, c covers x = 85..95 and y = 85..125 mm.
+    // It overlaps b by 10 x 5 mm and the ruled area by 10 x 15 mm. The
+    // old test missed both intersections by checking the unturned box.
+    use postext_engine::quality::OverlayConcern::Shared;
+    let notices = over.overlays().1.into_iter().map(|n| n.concern).collect::<Vec<_>>();
+    assert_eq!(
+        notices,
+        [
+            Shared { slot: "c".into(), with: "b".into(), area_mm2: 50. },
+            Shared { slot: "t1".into(), with: "c".into(), area_mm2: 150. },
+        ]
+    );
 
     let files = course(&over, &opts(CourseLayout::Fixed));
     let page = files.iter().find(|(_, b)| String::from_utf8_lossy(b).contains("class=\"pt-exercises\"")).unwrap().1;
@@ -297,7 +308,12 @@ fn an_exercise_over_a_page_prints_nothing_and_answers_on_its_regions() {
     assert_eq!(list[0]["slots"][0]["accept"], json!(["oxygen", "Oxygen"]));
     near(&list[0]["slots"][1]["region"], [700., 800., 400., 100.]);
     assert!(list[0]["slots"][1]["region"].get("matrix").is_none());
-    assert!(list[0]["slots"][2]["region"]["matrix"].is_array());
+    let matrix = list[0]["slots"][2]["region"]["matrix"].as_array().unwrap();
+    // In the exchange tree the matrix takes page coordinates.
+    assert_eq!(matrix.len(), 6);
+    for (actual, expected) in matrix.iter().zip([0., 1., -1., 0., 1950., 150.]) {
+        assert!((actual.as_f64().unwrap() - expected).abs() < 1e-6, "{matrix:?}");
+    }
     assert_eq!(list[1]["slots"][0]["correct"], json!([2]));
     near(&list[1]["slots"][0]["regions"]["q1o2"], [360., 960., 80., 80.]);
     let lines = list[2]["slots"][0]["linePt"].as_f64().unwrap();
@@ -321,4 +337,88 @@ fn an_exercise_over_a_page_prints_nothing_and_answers_on_its_regions() {
     let flow = course(&over, &opts(CourseLayout::Reflowable));
     assert!(flow.values().all(|b| !String::from_utf8_lossy(b).contains("oxygen")));
     assert!(launch(&flow, 1)["exercises"].as_array().unwrap().is_empty());
+}
+
+/// A turned response and its controls occupy one printed footprint. The
+/// region record itself keeps the pre-transform box and the page matrix.
+#[test]
+fn turned_answer_groups_and_writing_areas_follow_the_printed_frame() {
+    for kind in ["gaps", "open"] {
+        let item = if kind == "gaps" { "[[river]]" } else { "Place" };
+        for bar in ["", " bar=\"#turned\""] {
+            let text = format!(":::exercise{{overlay type={kind}{bar}}}\n- {item} {{at=\"#turned\"}}\n:::\n");
+            let book = sheet(&text, "include");
+            let (placed, notices) = book.overlays();
+            assert!(notices.is_empty(), "{notices:?}");
+            let r = &placed[0].regions[0];
+            let painted = r.transform.bounds(r.bounds);
+            assert!((painted.x - 850.).abs() < 1e-6 && (painted.y - 850.).abs() < 1e-6, "{painted:?}");
+            assert_eq!(placed[0].bounds, painted);
+            assert_eq!(placed[0].flow, r.turn.unwrap().bounds(r.flow));
+            let files = course(&book, &opts(CourseLayout::Fixed));
+            let page = files
+                .values()
+                .filter_map(|v| std::str::from_utf8(v).ok())
+                .find(|s| s.contains("class=\"pt-exercises\""))
+                .unwrap();
+            assert!(page.contains("left:850px;top:850px;width:100px;height:400px"), "{kind}{bar}");
+            assert!(page.contains("transform:matrix(0,1,-1,0,250,-150)"), "{kind}{bar}");
+        }
+    }
+}
+
+#[test]
+fn overlay_conflicts_follow_the_field_after_the_turn() {
+    use postext_engine::quality::OverlayConcern;
+    let text = ":::exercise{overlay type=gaps}\n- a: [[first]] {at=\"#turned\"}\n- b: [[clear]] {rect=\"71mm 101mm 5mm 5mm\"}\n- c: [[inside]] {rect=\"86mm 86mm 5mm 5mm\"}\n:::\n";
+    let book = sheet(text, "include");
+    let (_, notices) = book.overlays();
+    assert_eq!(notices.len(), 1, "{notices:?}");
+    let OverlayConcern::Shared { slot, with, area_mm2 } = &notices[0].concern else { panic!("{notices:?}") };
+    assert_eq!((slot.as_ref(), with.as_ref(), *area_mm2), ("c", "a", 25.));
+}
+
+#[test]
+fn the_box_of_a_scaled_and_turned_answer_fits_the_frame() {
+    let mm = |n: f64| json!({"unit":"mm","value":n});
+    let config = json!({
+        "page":{"sizePreset":"custom","width":mm(120.),"height":mm(120.),"dpi":300,
+            "margins":{"top":mm(12.),"left":mm(12.),"bottom":mm(12.),"right":mm(12.)}},
+        "pageTemplates":[{"id":"p","frames":[
+            {"name":"body","flow":true,"height":mm(20.)},
+            {"name":"t","rotate":20,"width":mm(40.),"height":mm(15.),
+                "fit":{"shrinkText":true,"minScale":0.55},
+                "placement":{"anchor":{"to":"container","edge":"top-left"},
+                    "offset":{"x":mm(40.),"y":mm(50.)}}}
+        ]}]
+    });
+    let text = r##"::::page{template=p}
+First frame.
+
+:::frame{slot=t}
+Turned.
+:::
+
+:::exercise{overlay type=gaps}
+Name: [[river]]{at="#t"}
+:::
+::::"##
+        .replace("Turned.", &"Set. ".repeat(55));
+    let book = compose(&text, config);
+    let (placed, notices) = book.overlays();
+    assert!(notices.is_empty(), "{notices:?}");
+    let answer = &placed[0].regions[0];
+    let [a, b, ..] = answer.transform.0;
+    assert!(a.hypot(b) < 0.99);
+    let r = answer.transform.bounds(answer.bounds);
+    let m = 300. / 25.4;
+    let (sin, cos) = 20_f64.to_radians().sin_cos();
+    assert!((r.width - (40. * cos + 15. * sin) * m).abs() < 1e-6);
+    assert!((r.height - (40. * sin + 15. * cos) * m).abs() < 1e-6);
+    assert!((r.center().x - 72. * m).abs() < 1e-6);
+    assert!((r.center().y - 69.5 * m).abs() < 1e-6);
+    for outer in [placed[0].flow, placed[0].bounds] {
+        assert!(outer.origin().distance_squared(r.origin()) < 1e-12);
+        assert!(outer.center().distance_squared(r.center()) < 1e-12);
+    }
 }

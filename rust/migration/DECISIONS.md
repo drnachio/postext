@@ -15514,3 +15514,29 @@ Only that label moves, compared with allowing all labels to cross the
 fold. In the asymmetric 100 mm test spread only the first of three labels
 moves. The horizontal 1914—1915 label in Noto Serif SC is 292.308 px wide
 with a baseline 53.667 px from its top on both page orientations.
+
+## 567. Measure exercise controls on the sheet (#2756)
+
+A field and a writing area each keep their own origin and transform.
+The HTML writer already accounts for that origin. The enclosing
+`.pt-ex-box` has no transform. Take the union of the transformed
+regions on the particular page, or the transformed frame of an explicit
+answer bar. In the layout and diagnostics, convert the frame angle from
+degrees to radians before building the matrix. Apply the fit scale once.
+
+Use the same footprints to detect overlaps. Reject disjoint bounding
+boxes first. Two straight controls need only the rectangle intersection.
+For oblique ones clip the quadrilaterals, since the corners of the
+bounding box are empty. Keep the existing size thresholds. In the
+[quarter-turn test](../crates/engine/tests/course.rs) the third field
+occupies x 85–95 mm and y 85–125 mm. The previous assertion of no
+overlap missed two intersections, 10 × 5 and 10 × 15 mm. Check those
+areas explicitly, as well as an empty corner and two nested diamonds.
+
+Export the 120 mm page of #2756 at 300 dpi with 0°, 20°, 90° and −32°
+turns, normal size and a 0.7 fit, fields and open responses, with and
+without an explicit bar on the same frame. All four painted corners
+already matched the frame in all 32 cases. The group differed in 28,
+by up to 497.75 px. All 32 now match at the precision of the HTML.
+The test for a 20° turn with a 0.7 fit checks both the field and the
+enclosing rectangle.
