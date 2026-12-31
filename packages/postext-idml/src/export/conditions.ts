@@ -30,6 +30,10 @@ export interface CondMark {
   hidden: boolean;
 }
 
+// The ID is escaped once for Self. A space-separated list of references
+// escapes that ID again (see native IDML decision 550).
+const identifier = (name: string): string => name.replace(/%/g, '%25').replace(/:/g, '%3a');
+
 interface ConditionDef {
   self: string;
   name: string;
@@ -163,7 +167,7 @@ export class ConditionPlan {
       if (values.length > 0) defs = values.map((v) => this.valueCondition(axis, v));
     }
     defs ??= [this.compound(terms, holds, named[0]!)];
-    const applied = defs.map((d) => d.self.replace(/ /g, '%20')).join(' ');
+    const applied = defs.map((d) => d.self.replace(/%/g, '%25').replace(/ /g, '%20')).join(' ');
     let mark = this.marks.get(applied);
     if (!mark) this.marks.set(applied, (mark = { applied, hidden: !defs.some((d) => d.shows(this.active)) }));
     return mark;
@@ -174,7 +178,7 @@ export class ConditionPlan {
     if (known) return known;
     let unique = name;
     for (let n = 2; this.conditions.has(unique); n++) unique = `${name} (${n})`;
-    const def = make(`Condition/${unique}`, unique);
+    const def = make(`Condition/${identifier(unique)}`, unique);
     this.conditions.set(unique, def);
     this.byKey.set(key, def);
     return def;
@@ -219,7 +223,7 @@ export class ConditionPlan {
     }
     let activeSet = 'n';
     for (const [name, values] of this.variantValues()) {
-      const self = `ConditionSet/${name}`;
+      const self = `ConditionSet/${identifier(name)}`;
       if (name === this.rc.variant) activeSet = self;
       const pairs = defs.map((d) => `<ListItem type="list"><ListItem type="object">${escapeAttr(d.self)}</ListItem><ListItem type="boolean">${d.shows(values)}</ListItem></ListItem>`).join('');
       xml += `<ConditionSet${attr('Self', self)}${attr('Name', name)}><Properties><SetConditions type="list">${pairs}</SetConditions></Properties></ConditionSet>`;

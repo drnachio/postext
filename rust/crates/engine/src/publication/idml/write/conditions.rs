@@ -15,6 +15,15 @@ use indexmap::IndexMap;
 use serde_json::Value;
 use std::{collections::HashMap, fmt::Write, ops::Range, sync::Arc};
 
+/// InDesign quotes a name once in Self, and the identifier again
+/// when it is a member of a space-separated list of references.
+fn identifier(name: &str) -> String {
+    name.replace('%', "%25").replace(':', "%3a")
+}
+fn member(id: &str) -> String {
+    id.replace('%', "%25").replace(' ', "%20")
+}
+
 /// The conditions of a range of text.
 #[derive(Debug, PartialEq)]
 pub(super) struct Mark {
@@ -48,6 +57,7 @@ pub(super) struct Cut {
 }
 
 struct Condition {
+    id: String,
     name: String,
     color: String,
     labels: Vec<(&'static str, String)>,
@@ -132,6 +142,7 @@ impl<'a> Reader<'a> {
             n += 1;
         }
         let condition = Condition {
+            id: format!("Condition/{}", identifier(&unique)),
             name: unique,
             color: review::color(self.config, axis).to_owned(),
             labels,
@@ -184,8 +195,7 @@ impl<'a> Reader<'a> {
             found.push(self.add(format!("when:{source}"), source, axis, labels, holds));
         }
         let of = |i: &usize| &self.plan.conditions[*i];
-        let applied =
-            found.iter().map(|i| format!("Condition/{}", of(i).name).replace(' ', "%20")).collect::<Vec<_>>().join(" ");
+        let applied = found.iter().map(|i| member(&of(i).id)).collect::<Vec<_>>().join(" ");
         let hidden = !found.iter().any(|i| of(i).shown);
         let mark = self
             .plan
@@ -327,7 +337,8 @@ impl Plan {
         }
         for c in self.conditions.values() {
             let name = Attr(&c.name);
-            out.push_str(&format!(r#"<Condition Self="Condition/{name}" Name="{name}" IndicatorMethod="UseHighlight" UnderlineIndicatorAppearance="Wavy" Visible="{}"><Properties><IndicatorColor type="list">"#, c.shown));
+            let id = Attr(&c.id);
+            out.push_str(&format!(r#"<Condition Self="{id}" Name="{name}" IndicatorMethod="UseHighlight" UnderlineIndicatorAppearance="Wavy" Visible="{}"><Properties><IndicatorColor type="list">"#, c.shown));
             for part in Self::colour(&c.color) {
                 write!(out, r#"<ListItem type="double">{part}</ListItem>"#).expect("String writer");
             }
@@ -339,19 +350,21 @@ impl Plan {
         }
         for (i, set) in self.sets.iter().enumerate() {
             let name = Attr(set);
+            let id = identifier(set);
+            let id = Attr(&id);
             write!(
                 out,
-                r#"<ConditionSet Self="ConditionSet/{name}" Name="{name}"><Properties><SetConditions type="list">"#
+                r#"<ConditionSet Self="ConditionSet/{id}" Name="{name}"><Properties><SetConditions type="list">"#
             )
             .expect("String writer");
             for c in self.conditions.values() {
-                write!(out, r#"<ListItem type="list"><ListItem type="object">Condition/{}</ListItem><ListItem type="boolean">{}</ListItem></ListItem>"#, Attr(&c.name), c.sets[i]).expect("String writer");
+                write!(out, r#"<ListItem type="list"><ListItem type="object">{}</ListItem><ListItem type="boolean">{}</ListItem></ListItem>"#, Attr(&c.id), c.sets[i]).expect("String writer");
             }
             out.push_str("</SetConditions></Properties></ConditionSet>");
         }
         out.push_str(r#"<ConditionalTextPreference ShowConditionIndicators="ShowIndicators""#);
         match self.active.and_then(|i| self.sets.get(i)) {
-            Some(name) => attr(out, "ActiveConditionSet", format_args!("ConditionSet/{}", Attr(name))),
+            Some(name) => attr(out, "ActiveConditionSet", format_args!("ConditionSet/{}", Attr(&identifier(name)))),
             None => attr(out, "ActiveConditionSet", "n"),
         }
         out.push_str("/>");

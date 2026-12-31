@@ -90,7 +90,7 @@ def inspect(path, report):
     if report["name"] in ("made-conditions.en", "made-conditions-teacher.en"):
         teacher = "teacher" in report["name"]
         if report["conditions"] == "all":
-            require(visible == {"Condition/audience: student": not teacher, "Condition/audience: teacher": teacher}
+            require(visible == {"Condition/audience%3a student": not teacher, "Condition/audience%3a teacher": teacher}
                     and applied == visible.keys(), "wrong version visibility")
         else:
             require(not visible and not applied, "unexpected alternate versions")

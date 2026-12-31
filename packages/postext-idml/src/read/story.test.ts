@@ -53,7 +53,7 @@ describe('story walk', () => {
         `<Change ChangeType="InsertedText"><${CSR}><Content>new </Content></${CSR}></Change>` +
         `<${CSR}><Content>kept </Content><Change ChangeType="DeletedText"><Content>gone </Content></Change>` +
         `<XMLElement Self="x2" MarkupTag="XMLTag/term"><Content>term</Content></XMLElement></${CSR}>` +
-        `<Change ChangeType="MovedText"><${CSR} AppliedConditions="Condition/A Condition/B%20C"><Content> moved</Content></${CSR}></Change>` +
+        `<Change ChangeType="MovedText"><${CSR} AppliedConditions="Condition/A Condition/B%20C Condition/Level%253a%2050%2525"><Content> moved</Content></${CSR}></Change>` +
         `<${CSR}><Properties><AppliedConditions type="list"><ListItem type="object">Condition/D E</ListItem></AppliedConditions></Properties><Content>!</Content></${CSR}>` +
         `</${PSR}></XMLElement>`,
     );
@@ -63,7 +63,7 @@ describe('story walk', () => {
       ['kept ', undefined, 'chapter', ''],
       ['gone ', 'deleted', 'chapter', ''],
       ['term', undefined, 'chapter/term', ''],
-      [' moved', 'moved', 'chapter', 'Condition/A|Condition/B C'],
+      [' moved', 'moved', 'chapter', 'Condition/A|Condition/B C|Condition/Level%3a 50%25'],
       ['!', undefined, 'chapter', 'Condition/D E'],
     ]);
   });

@@ -76,7 +76,7 @@ impl Scope {
     fn conditions(&self) -> Vec<String> {
         let p = &self.character;
         if let Some(list) = p.attrs.get("AppliedConditions") {
-            list.split_whitespace().filter_map(reference).map(|s| s.replace("%20", " ")).collect()
+            list.split_whitespace().filter_map(reference).map(|s| s.replace("%20", " ").replace("%25", "%")).collect()
         } else if let Some(list) = p.properties.get("AppliedConditions") {
             list.named("ListItem").map(Element::text).filter(|s| reference(s).is_some()).collect()
         } else {

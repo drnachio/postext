@@ -15086,3 +15086,25 @@ Use the top of the frame to measure the offset if the top of the em
 box extends above the frame. Keep the original reading
 order, the links between frames and the editable text. Test the first
 and last words of each column and review the proof after reopening.
+
+## 550. Encode IDML condition references at each boundary
+
+Status: accepted (2026-12-31), #2827 and #2774.
+
+InDesign 21.6.1.79 opened the teacher edition, kept the two audience
+names, then wrote back no condition assignments. The teacher notes
+stayed visible after switching to the student. The same application
+assigned a condition to a range on a test copy and exported it. The
+condition's identifier quotes a colon as `%3a` and a percent sign as
+`%25`. Its name is plain text. A space-separated list of references
+quotes the percent signs of the identifiers again, and spaces as `%20`.
+Use InDesign's spelling at these two boundaries and decode one level
+in the reader. Retain the reader for the original unquoted colons.
+
+In a hidden range, include the paragraph style, spacing, indents and
+other overrides InDesign will reinstate on showing the text. Without
+them the first anchor can move the entire paragraph to the top of
+the page and the restored body can overflow. Test both directions
+after a second export from the desktop application. Check the visible
+and hidden words separately from the active edition's variables and
+exercise shapes, which are composed before export.

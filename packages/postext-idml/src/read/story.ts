@@ -75,7 +75,7 @@ const NO_PROPS: Props = { attrs: {}, properties: {} };
  *  condition's own name is written `%20` there) or a list property. */
 function conditionsOf(p: Props): string[] {
   const attr = p.attrs.AppliedConditions;
-  if (attr !== undefined) return attr.split(/\s+/).filter((s) => s && s !== 'n').map((s) => s.replace(/%20/gi, ' '));
+  if (attr !== undefined) return attr.split(/\s+/).filter((s) => s && s !== 'n').map((s) => s.replace(/%20/g, ' ').replace(/%25/g, '%'));
   const list = p.properties.AppliedConditions;
   return list ? listTexts(list).filter((s) => s && s !== 'n') : [];
 }

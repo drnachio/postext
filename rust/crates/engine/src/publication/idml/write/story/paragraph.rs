@@ -3,7 +3,7 @@ use super::super::{
     runs::{Common, NO_CHARACTER},
     style::{Format, Style},
 };
-use std::{fmt::Write, sync::Arc};
+use std::{fmt::Write, ops::Range, sync::Arc};
 
 pub(super) struct Paragraph {
     pub style: Arc<Style>,
@@ -17,8 +17,18 @@ pub(super) struct Paragraph {
     /// The conditions of its text.
     pub marks: Common,
 }
+/// When a condition becomes visible InDesign uses the paragraph inside
+/// HiddenText. Omitting that paragraph resets the spacing to its defaults.
+fn open_hidden(out: &mut String, head: Range<usize>) {
+    write!(out, r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}"><HiddenText>"#).expect("String writer");
+    out.extend_from_within(head);
+}
+
+const CLOSE_HIDDEN: &str = "</ParagraphStyleRange></HiddenText></CharacterStyleRange>";
+
 impl Paragraph {
     pub fn render(&self, out: &mut String, end: bool) {
+        let start = out.len();
         let s = &self.style;
         write!(out, r#"<ParagraphStyleRange AppliedParagraphStyle="{}"{}"#, Attr(&s.id), self.attrs)
             .expect("String writer");
@@ -38,7 +48,19 @@ impl Paragraph {
             }
             out.push_str("</Properties>");
         }
-        out.push_str(&self.ranges);
+        let head = start..out.len();
+        // These are paired delimiters from the run and anchor writers.
+        // Authored text is already escaped. Copy ordinary text in one go.
+        let mut rest = self.ranges.as_str();
+        while let Some((visible, hidden)) = rest.split_once("<HiddenText>") {
+            let (inner, after) = hidden.split_once("</HiddenText>").expect("paired hidden range");
+            out.push_str(visible);
+            open_hidden(out, head.clone());
+            out.push_str(inner);
+            out.push_str(CLOSE_HIDDEN);
+            rest = after;
+        }
+        out.push_str(rest);
         if !end {
             if let Some(kind) = self.ending {
                 write!(out,r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}" ParagraphBreakType="{kind}"><Br/></CharacterStyleRange>"#).expect("String writer");
@@ -46,14 +68,18 @@ impl Paragraph {
                 // A paragraph whose whole text is conditional ends under its
                 // conditions. One with some conditional words does not.
                 let mark = self.marks.mark.as_deref();
-                let (open, close) =
-                    if mark.is_some_and(|m| m.hidden) { ("<HiddenText>", "</HiddenText>") } else { ("", "") };
-                write!(out, r#"{open}<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#)
-                    .expect("String writer");
+                let hidden = mark.is_some_and(|m| m.hidden);
+                if hidden {
+                    open_hidden(out, head);
+                }
+                write!(out, r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#).expect("String writer");
                 if let Some(mark) = mark {
                     mark.attr(out)
                 }
-                write!(out, "><Br/></CharacterStyleRange>{close}").expect("String writer");
+                out.push_str("><Br/></CharacterStyleRange>");
+                if hidden {
+                    out.push_str(CLOSE_HIDDEN);
+                }
             } else if out.ends_with("</CharacterStyleRange>") {
                 out.truncate(out.len() - "</CharacterStyleRange>".len());
                 out.push_str("<Br/></CharacterStyleRange>");

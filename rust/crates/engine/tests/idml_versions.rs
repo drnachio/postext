@@ -116,7 +116,7 @@ fn words(stories: &[String]) -> BTreeMap<(String, bool), String> {
                     "Content" => text.push_str(&part.text().unwrap_or_default().replace(['\u{a0}', '\u{2028}'], " ")),
                     "TextVariableInstance" => text.push_str(part.attribute("ResultText").unwrap()),
                     "Br" => text.push('¶'),
-                    "Properties" => (),
+                    "Properties" | "HiddenText" => (),
                     _ => text.push('◆'),
                 }
             }
@@ -138,14 +138,14 @@ fn each_version_stands_under_its_conditions() {
                 assert!(!words.contains_key(&(name.into(), !hidden)), "{name}");
                 words.get(&(name.into(), hidden)).cloned().unwrap_or_default()
             };
-            assert_eq!(under("Condition/Region:%20eu", false), "900 123 456");
-            assert_eq!(under("Condition/Region:%20us", true), "1-800-555-0100");
-            let student = under("Condition/Audience:%20Student", false);
+            assert_eq!(under("Condition/Region%253a%20eu", false), "900 123 456");
+            assert_eq!(under("Condition/Region%253a%20us", true), "1-800-555-0100");
+            let student = under("Condition/Audience%253a%20Student", false);
             assert!(student.contains("Try the exercise") && !student.contains("diagram"), "{student}");
             let both = under("Condition/audience=teacher%20and%20region=us", true);
             assert!(both.contains("Grade the answers"), "{both}");
             // The mark of an item, a heading and a formula go with their text.
-            let teacher = under("Condition/Audience:%20Teacher", true);
+            let teacher = under("Condition/Audience%253a%20Teacher", true);
             for part in ["diagram before", "only", "•", "A point of theirs", "Notes for teachers", "Keep the key", "◆"]
             {
                 assert!(teacher.contains(part), "{part}: {teacher}");
@@ -271,6 +271,43 @@ fn the_background_disappears_only_if_the_whole_box_is_conditional() {
                 ));
             }
         }
-        assert_eq!(boxes, [("Condition/Audience:%20Teacher".into(), true), ("".into(), false)]);
+        assert_eq!(boxes, [("Condition/Audience%253a%20Teacher".into(), true), ("".into(), false)]);
     }
+}
+
+#[test]
+fn indesign_can_reopen_labels_with_a_colon_a_percent_sign_and_a_space() {
+    let mut c = config();
+    c["conditions"]["axes"]["audience"]["labels"]["teacher"] = "Équipe: 50%".into();
+    assert!(every_version(&mut c));
+    let view = pages::view(TEXT, c, &[]);
+    let (data, _) = export(&view, TextMode::Thread, LineBreaks::Keep);
+    let made = files(&data);
+    let id = "Condition/Audience%3a Équipe%3a 50%25";
+    let map = roxmltree::Document::parse(&made.map).unwrap();
+    let cond = map
+        .descendants()
+        .find(|n| n.has_tag_name("Condition") && n.attribute("Name") == Some("Audience: Équipe: 50%"))
+        .unwrap();
+    assert_eq!(cond.attribute("Self"), Some(id));
+    assert!(map.descendants().any(|n| n.has_tag_name("ListItem") && n.text() == Some(id)));
+    let token = "Condition/Audience%253a%20Équipe%253a%2050%2525";
+    let mut count = 0;
+    for s in &made.stories {
+        let doc = roxmltree::Document::parse(s).unwrap();
+        for r in doc.descendants().filter(|n| n.attribute("AppliedConditions") == Some(token)) {
+            let paragraph = r.ancestors().find(|n| n.has_tag_name("ParagraphStyleRange")).unwrap();
+            let hidden = paragraph.parent().unwrap();
+            assert!(hidden.has_tag_name("HiddenText"), "{s}");
+            let outer = hidden.ancestors().find(|n| n.has_tag_name("ParagraphStyleRange")).unwrap();
+            for key in ["AppliedParagraphStyle", "SpaceBefore", "LeftIndent"] {
+                assert_eq!(paragraph.attribute(key), outer.attribute(key));
+            }
+            count += 1;
+        }
+    }
+    assert!(count > 3);
+    let doc = idml::Document::read(&data).unwrap();
+    let runs = doc.stories.values().flat_map(|story| &story.paragraphs).flat_map(|p| &p.runs);
+    assert!(runs.into_iter().any(|r| r.conditions.iter().any(|c| c == id)));
 }

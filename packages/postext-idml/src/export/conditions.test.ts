@@ -95,24 +95,24 @@ describe('conditional text', () => {
   });
 
   it('marks each phrase and block with the conditions it is shown under', () => {
-    expect(wordsUnder(f, 'Condition/Region:%20eu')).toContain('900 123 456');
-    expect(wordsUnder(f, 'Condition/Region:%20us')).toContain('1-800-555-0100');
-    expect(wordsUnder(f, 'Condition/Audience:%20Teacher')).toContain('diagram');
-    expect(wordsUnder(f, 'Condition/Audience:%20Student')).toContain('exercise');
+    expect(wordsUnder(f, 'Condition/Region%253a%20eu')).toContain('900 123 456');
+    expect(wordsUnder(f, 'Condition/Region%253a%20us')).toContain('1-800-555-0100');
+    expect(wordsUnder(f, 'Condition/Audience%253a%20Teacher')).toContain('diagram');
+    expect(wordsUnder(f, 'Condition/Audience%253a%20Student')).toContain('exercise');
     // Text every version shows carries none.
     expect(stories(f)).toMatch(/Everyone/);
-    expect(wordsUnder(f, 'Condition/Audience:%20Teacher')).not.toContain('Everyone');
+    expect(wordsUnder(f, 'Condition/Audience%253a%20Teacher')).not.toContain('Everyone');
   });
 
   it('keeps the text the active version leaves out hidden, its paragraph return with it', () => {
     const all = stories(f);
-    expect(all).toMatch(/<HiddenText><CharacterStyleRange [^>]*AppliedConditions="Condition\/Region:%20us"/);
-    expect(all).not.toMatch(/<HiddenText>(?:(?!<\/HiddenText>).)*AppliedConditions="Condition\/Region:%20eu"/s);
+    expect(all).toMatch(/<HiddenText><ParagraphStyleRange [^>]+><CharacterStyleRange [^>]*AppliedConditions="Condition\/Region%253a%20us"/);
+    expect(all).not.toMatch(/<HiddenText>(?:(?!<\/HiddenText>).)*AppliedConditions="Condition\/Region%253a%20eu"/s);
     // In a thread, a paragraph all of whose text is hidden ends hidden.
     const thread = stories(conditionsIdml(idmlLayoutConfig(CONDITIONS_CONFIG), { text: 'thread' }));
-    expect(thread).toMatch(/<HiddenText><CharacterStyleRange [^>]*AppliedConditions="Condition\/Audience:%20Teacher"[^>]*><Br\/><\/CharacterStyleRange><\/HiddenText>/);
+    expect(thread).toMatch(/<HiddenText><ParagraphStyleRange [^>]+><CharacterStyleRange [^>]*AppliedConditions="Condition\/Audience%253a%20Teacher"[^>]*><Br\/><\/CharacterStyleRange><\/ParagraphStyleRange><\/HiddenText>/);
     // One with some conditional words ends in a range of none.
-    expect(thread).toMatch(/Condition\/Region:%20us"[^>]*>(?:(?!<Br\/>).)*?<CharacterStyleRange AppliedCharacterStyle="CharacterStyle\/\$ID\/\[No character style\]"><Br\/>/s);
+    expect(thread).toMatch(/Condition\/Region%253a%20us"[^>]*>(?:(?!<Br\/>).)*?<CharacterStyleRange AppliedCharacterStyle="CharacterStyle\/\$ID\/\[No character style\]"><Br\/>/s);
   });
 
   it('writes a condition set per variant and makes the active one current', () => {
@@ -125,8 +125,8 @@ describe('conditional text', () => {
         return [c, v];
       }));
     };
-    expect(pairs('teacher-us')).toMatchObject({ 'Condition/Audience: Teacher': 'true', 'Condition/Region: us': 'true', 'Condition/Region: eu': 'false', 'Condition/audience=teacher and region=us': 'true' });
-    expect(pairs('student-eu')).toMatchObject({ 'Condition/Audience: Teacher': 'false', 'Condition/Audience: Student': 'true', 'Condition/audience=teacher and region=us': 'false' });
+    expect(pairs('teacher-us')).toMatchObject({ 'Condition/Audience%3a Teacher': 'true', 'Condition/Region%3a us': 'true', 'Condition/Region%3a eu': 'false', 'Condition/audience=teacher and region=us': 'true' });
+    expect(pairs('student-eu')).toMatchObject({ 'Condition/Audience%3a Teacher': 'false', 'Condition/Audience%3a Student': 'true', 'Condition/audience=teacher and region=us': 'false' });
     expect(attr(children(map, 'ConditionalTextPreference')[0]!, 'ActiveConditionSet')).toBe('ConditionSet/student-eu');
   });
 
@@ -164,8 +164,8 @@ describe('kept lines and threads', () => {
   it('marks the lines of a thread and of reflowed paragraphs', () => {
     for (const opts of [{ text: 'thread' as const }, { lineBreaks: 'reflow' as const }]) {
       const f = conditionsIdml(idmlLayoutConfig(CONDITIONS_CONFIG), opts);
-      expect(wordsUnder(f, 'Condition/Audience:%20Teacher')).toContain('diagram');
-      expect(wordsUnder(f, 'Condition/Region:%20us')).toContain('1-800-555-0100');
+      expect(wordsUnder(f, 'Condition/Audience%253a%20Teacher')).toContain('diagram');
+      expect(wordsUnder(f, 'Condition/Region%253a%20us')).toContain('1-800-555-0100');
     }
   });
 

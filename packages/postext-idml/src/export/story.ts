@@ -200,7 +200,14 @@ function paraXml(p: StoryPara, end: boolean): string {
       : p.ranges.endsWith('</CharacterStyleRange>')
         ? p.ranges.replace(/<\/CharacterStyleRange>$/, '<Br/></CharacterStyleRange>')
         : `${p.ranges}<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Br/></CharacterStyleRange>`;
-  return `<ParagraphStyleRange${attr('AppliedParagraphStyle', p.style.self)}${p.attrs}${local}${attr('SpaceBefore', p.spaceBefore)}>${props}${ranges}</ParagraphStyleRange>`;
+  const head = `<ParagraphStyleRange${attr('AppliedParagraphStyle', p.style.self)}${p.attrs}${local}${attr('SpaceBefore', p.spaceBefore)}>${props}`;
+  // A range that becomes visible takes its spacing from the paragraph
+  // inside HiddenText. Only tags from the writer can occur here.
+  const body = ranges.includes('<HiddenText>')
+    ? ranges.replace(/<HiddenText>/g, () => `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><HiddenText>${head}`)
+        .replace(/<\/HiddenText>/g, '</ParagraphStyleRange></HiddenText></CharacterStyleRange>')
+    : ranges;
+  return `${head}${body}</ParagraphStyleRange>`;
 }
 
 /** A story: one paragraph per text item. A list item's marker joins its
