@@ -312,7 +312,8 @@ function chipCacheKey(chip: NonNullable<InlineSpan['chip']>): string {
 function mathCacheKey(span: InlineSpan): string {
   const render = span.mathRender;
   // With the book's macros (#1959) the render's TeX is the expanded one.
-  return `|m:${span.math!.tex}${render ? `|${render.widthPx}x${render.heightPx}${render.tex !== span.math!.tex ? `|${render.tex}` : ''}` : ''}`;
+  return `|m:${JSON.stringify([span.math!.tex, render?.tex, render?.displayMode, render?.widthPx,
+    render?.heightPx, render?.ascentPx, render?.depthPx, render?.scale])}`;
 }
 
 /** The Chinese and Japanese annotations of a span (#193–#195, #421, #430):
@@ -345,7 +346,9 @@ function annotationCacheKey(s: InlineSpan): string {
 function singleSpanKey(s: InlineSpan): string {
   let key = s.text + (s.bold ? (s.italic ? '|true|true|' : '|true|false|') : (s.italic ? '|false|true|' : '|false|false|'));
   if (s.ref !== undefined) {
-    key += `${s.ref.resourceId ?? ''}${s.ref.anchor ? `@a${s.ref.pageIndex ?? ''}` : ''}${s.ref.breakable ? '@b' : ''}`;
+    // Page zero, an absent page and an identifier ending in "@a0"
+    // are different targets, including on an already resolved label.
+    key += `|ref:${JSON.stringify([s.ref.resourceId, !!s.ref.anchor, s.ref.pageIndex, !!s.ref.breakable])}`;
   }
   if (s.footnote !== undefined) {
     key += `|fn:${s.footnote.id}${s.footnote.scale !== undefined ? `@${s.footnote.scale}` : ''}${s.footnote.place ? `:${s.footnote.place}` : ''}`;
@@ -474,10 +477,33 @@ function current(cache: MeasurementCache): MeasurementCache {
  *  while preventing unbounded multi-chapter or multi-book heap growth (#2342). */
 const MAX_CACHE_BLOCKS = 4_000;
 
+/** Formula geometry is part of the key. Its potentially large drawing
+ *  belongs to this request, even when only the ink or accessible SVG
+ *  changed. Segments are in logical order (including on bidi lines).
+ *  Replace only the caller's copies of formula segments. */
+function bindDrawings(block: MeasuredBlock, spans: readonly InlineSpan[]): void {
+  let index = 0;
+  for (const { segments } of block.lines) {
+    if (!segments) continue;
+    for (let i = 0; i < segments.length; i++) {
+      const segment = segments[i]!;
+      if (!segment.mathRender) continue;
+      while (index < spans.length && !(spans[index]!.math && spans[index]!.mathRender)) index++;
+      const mathRender = spans[index++]?.mathRender;
+      if (mathRender && segment.mathRender !== mathRender) {
+        const updated = { ...segment, mathRender };
+        segments[i] = Object.isFrozen(segment) ? Object.freeze(updated) : updated;
+      }
+    }
+  }
+}
+
 /** The cached block under `key`, or `measure()` kept under it: a copy
  *  either way. `started` is when the caller began building the key, read
  *  only when a benchmark listens (`util/perfTap.ts`). */
-function throughCache(cache: MeasurementCache, key: string, started: number, measure: () => MeasuredBlock): MeasuredBlock {
+function throughCache(
+  cache: MeasurementCache, key: string, started: number, measure: () => MeasuredBlock, spans?: readonly InlineSpan[],
+): MeasuredBlock {
   const tap = perfTap();
   const blocks = current(cache)._blocks;
   const cached = blocks.get(key);
@@ -488,6 +514,7 @@ function throughCache(cache: MeasurementCache, key: string, started: number, mea
     blocks.delete(key);
     blocks.set(key, cached);
     const copy = cloneMeasuredBlock(cached);
+    if (spans?.some(s => s.mathRender)) bindDrawings(copy, spans);
     tap?.('measure.hit', perfNow() - found);
     return copy;
   }
@@ -535,7 +562,7 @@ export function cachedMeasureRichSnippet(
 ): MeasuredBlock {
   const started = perfTap() ? perfNow() : 0;
   const key = `S${buildRichCacheKey(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options)}`;
-  return throughCache(cache, key, started, () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options));
+  return throughCache(cache, key, started, () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options), spans);
 }
 
 export function cachedMeasureRichBlock(
@@ -551,5 +578,5 @@ export function cachedMeasureRichBlock(
 ): MeasuredBlock {
   const started = perfTap() ? perfNow() : 0;
   const key = buildRichCacheKey(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options);
-  return throughCache(cache, key, started, () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options));
+  return throughCache(cache, key, started, () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options), spans);
 }

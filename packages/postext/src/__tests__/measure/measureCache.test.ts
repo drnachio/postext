@@ -145,6 +145,41 @@ describe('cached measurement', () => {
   const FONTS = ['12px serif', 'bold 12px serif', 'italic 12px serif', 'italic bold 12px serif'] as const;
   const spans: InlineSpan[] = [{ text: RUNT, bold: false, italic: false }];
 
+  it('distinguishes a literal resource id from an anchor and keeps a changing destination (#2848)', () => {
+    const cache = createMeasurementCache();
+    for (const ref of [
+      { resourceId: 'diagram', pageIndex: 0 }, { resourceId: 'diagram', pageIndex: 3 },
+      { resourceId: 'fig@a3' }, { resourceId: 'fig', anchor: true as const, pageIndex: 3 },
+    ]) {
+      const spans = [{ text: 'Fig. 1', bold: false, italic: false, ref }];
+      const actual = cachedMeasureRichBlock(spans, ...FONTS, 300, 14, OPTIONS, cache);
+      expect(actual).toEqual(measureRichBlock(spans, ...FONTS, 300, 14, OPTIONS));
+    }
+  });
+
+  it('reuses geometry for an updated drawing without retaining the previous ink (#2848)', () => {
+    const cache = createMeasurementCache();
+    function line(color: string) {
+      const spans: InlineSpan[] = [{
+        text: '\ufffc', bold: false, italic: false,
+        math: { tex: 'a', sourceStart: 0, sourceEnd: 3 },
+        mathRender: {
+          tex: 'a', displayMode: false, svg: `<svg fill="${color}"/>`, paths: [{ d: 'M0 0L1 0', fill: color }],
+          viewBox: { minX: 0, minY: 0, width: 10, height: 10 }, widthPx: 10, heightPx: 10,
+          ascentPx: 8, depthPx: 2, scale: 1,
+        },
+      }];
+      const actual = cachedMeasureRichBlock(spans, ...FONTS, 300, 14, OPTIONS, cache);
+      expect(actual).toEqual(measureRichBlock(spans, ...FONTS, 300, 14, OPTIONS));
+      return actual.lines[0]!.segments![0]!;
+    }
+    const first = line('#ff0000');
+    expect(line('#0000ff').mathRender?.paths[0]?.fill).toBe('#0000ff');
+    expect(first.mathRender?.paths[0]?.fill).toBe('#ff0000');
+    expect(cache._blocks.size).toBe(1);
+    expect([...cache._blocks.keys()][0]).not.toContain('<svg');
+  });
+
   it('a plain block keeps every field of the uncached measure, on a miss and a hit', () => {
     const uncached = measureBlock(RUNT, '12px serif', 300, 14, OPTIONS);
     expect(uncached.lastLineRunt).toBe(true);
