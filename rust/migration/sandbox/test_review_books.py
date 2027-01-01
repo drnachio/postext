@@ -24,6 +24,7 @@ spec = spec_from_file_location("sandbox_review_balance", Path(__file__).with_nam
 balance = module_from_spec(spec)
 spec.loader.exec_module(balance)
 highlights = balance.sibling('review_highlights')
+advances = balance.sibling('review_advances')
 
 
 def recorded(version, **changes):
@@ -323,6 +324,24 @@ class HighlightReview(unittest.TestCase):
                 return dict(key=key, tree=dict(pages=[dict(columns=[dict(blocks=[block])])]))
             with self.assertRaises(ValueError):
                 highlights.inspect(page(before), page(after), balance.Counter())
+
+
+class IndexReview(unittest.TestCase):
+    def test_only_the_total_of_the_original_segments_may_replace_the_width(self):
+        def sample(width, number="29", first=50):
+            parts = ["Knuth", "–", "Plass法", ",", " ", number]
+            segments = [dict(text=t, width=w) for t, w in zip(parts, [first, 20, 60, 6, 4, 20])]
+            line = dict(text="".join(parts), segments=segments, bbox=dict(width=width))
+            col = dict(blocks=[{}] * 8 + [dict(lines=[line])])
+            return dict(key="postext-guide.ja/18/html-paged", tree=dict(pages=[dict(columns=[{}, col])]))
+
+        original = 152.73839999999998
+        tally = balance.Counter()
+        advances.inspect(sample(original), sample(160), tally)
+        self.assertEqual(tally, {"widths": 1, "segments": 6})
+        for altered in (sample(161), sample(160, "28"), sample(161, first=51)):
+            with self.assertRaises(ValueError):
+                advances.inspect(sample(original), altered, balance.Counter())
 
 
 if __name__ == "__main__":

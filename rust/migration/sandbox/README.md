@@ -37,7 +37,10 @@ SCOs and JATS returned the Spanish article and its missing-journal
 warning. Returning to Canvas and PDF reused the [two WASM downloads](../BENCHMARKS.md#installed-files-and-bytes-fetched-by-the-browser).
 The local server lacked Vercel's analytics script. The earlier browser
 runs below exercised the other variants. The [recorded review](../REVIEW.md)
-documents layout changes independently of these UI checks.
+documents layout changes independently of these UI checks. The
+[latest recording comparison](../REVIEW.md#japanese-index-widths)
+checks all 3,765 builds, including three corrected line widths in
+the Japanese index.
 
 The editable [Word](#editable-word-files-from-installed-packages),
 [InDesign](#idml-publication-in-the-layout-worker) and

@@ -422,6 +422,24 @@ listed and 387 different**. The earlier reports retain their original
 verdicts. The new comparison checks the original stream digests and
 rejects any other change in the affected records.
 
+### Japanese index widths
+
+[Decision 589](DECISIONS.md#589-give-each-visible-fragment-its-own-advance-28492852)
+changes the reported width of three lines in the 67 installed editions.
+The [recordings](results/validators/sandbox-advances.json) are chapter 18
+of the Japanese guide in print and paged HTML, plus the same entry in
+the paged HTML book. The six segments in *Knuth–Plass法, 29* and
+*Knuth–Plass法, 21* already occupied 335.9917 px in print and 161.276 px
+in HTML. The old boxes reported 318.205 and 152.7384 px. Adding the
+original advances in order predicts each new width exactly. Every
+other field, including the glyph positions and the printed references,
+is unchanged. The other 66 recording streams are byte-identical.
+
+Of 3,765 comparisons against 1.x, **1,161 are equal, 527 listed and
+2,077 different**. Ignoring just the version gives **1,853 equal, 1,527
+listed and 385 different**. Two recordings move out of the last group.
+The [standalone paragraph review](PARAGRAPHS.md) covers the public API.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -438,20 +456,22 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-highlights.json
+python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-advances.json
 ```
 
-To inspect the individual changes, retain the two preceding native
-recordings as `examples` and `balance` with their respective `review.py`
-reports. Check the 30 changes in column and note layout first, then
-the 20 changed recordings of highlight ends.
+To inspect the individual changes, retain the three preceding native
+recordings as `examples`, `balance` and `highlights` with their respective
+`review.py` reports. Check the 30 changes in column and note layout,
+the 20 changed recordings of highlight ends and the three index lines.
 
 ```sh
 python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" balance balance.json \
   --before examples examples.json --against rust/migration/results/validators/sandbox-balance.json
-python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" highlights highlights.json \
   --before balance balance.json --against rust/migration/results/validators/sandbox-highlights.json
+python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before highlights highlights.json --against rust/migration/results/validators/sandbox-advances.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.
