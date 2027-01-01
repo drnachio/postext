@@ -103,7 +103,11 @@ impl Writer {
                 }
             }
         }
-        write!(self.out, r#"<w:rPr>{}</w:rPr><m:t xml:space="preserve">{}</m:t></m:r>"#, self.size, Xml(text))?;
+        self.format_budget = self
+            .format_budget
+            .checked_sub(self.properties.len())
+            .ok_or(crate::Error::Limit("Office Math run properties"))?;
+        write!(self.out, r#"{}<m:t xml:space="preserve">{}</m:t></m:r>"#, self.properties, Xml(text))?;
         Ok(())
     }
 }

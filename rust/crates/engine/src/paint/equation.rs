@@ -1,4 +1,7 @@
-use crate::{Color, Equation, GlyphRun, PathElement, Transform, math::MathFill};
+use crate::{
+    Color, Equation, GlyphRun, PathElement, Transform,
+    math::{MathFill, MathPart},
+};
 
 /// A primitive within an equation, in the coordinates of its view box.
 #[derive(Clone, Copy, Debug)]
@@ -32,13 +35,13 @@ impl EquationInk<'_> {
     ) -> std::result::Result<(), E> {
         let mut glyphs = self.equation.fallback.iter().peekable();
         let mut index = 0;
-        self.equation.layout.visit(|fill, path| {
-            let color = match fill {
+        self.equation.layout.visit(|part| {
+            let color = match part.fill() {
                 MathFill::Foreground => self.run.color,
                 MathFill::Error => Color::rgb(255, 0, 0),
                 MathFill::Rgb([r, g, b]) => Color::rgb(r, g, b),
             };
-            if let Some(path) = path {
+            if let MathPart::Contours(_, path) = part {
                 return visit(color, EquationPart::Contours(path));
             }
             while let Some(glyph) = glyphs.next_if(|g| g.index == index) {

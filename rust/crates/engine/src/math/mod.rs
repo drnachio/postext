@@ -4,7 +4,7 @@
 mod drawing;
 mod font;
 mod macros;
-pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
+pub use drawing::{MathFill, MathLayout, MathOptions, MathPart, MathText};
 pub use macros::Macros;
 pub mod numbering;
 #[cfg(feature = "publication")]
@@ -206,6 +206,7 @@ pub struct Formula {
     labels: Vec<String>,
     unknown: Vec<String>,
 }
+const MAX_TEX_BYTES: usize = 65_536;
 impl Formula {
     pub(crate) fn literal(tex: &str, display: bool) -> Self {
         Self {
@@ -228,8 +229,33 @@ impl Formula {
     pub fn inspect(tex: &str, display: bool) -> Result<Self> {
         Self::read(tex, display, true)
     }
+    /// Prepare a single formula for interactive editing. The empty
+    /// expression is a row with no ink. Incomplete syntax stays visible
+    /// inside `merror` with a separate diagnostic. Resource limits still
+    /// fail the request. Use [Formula::parse] for strict validation.
+    pub fn preview(tex: &str, display: bool) -> Result<(Self, Option<String>)> {
+        match Self::standalone(tex, display, true) {
+            Ok(formula) => Ok((formula, None)),
+            Err(Error::Unsupported(message)) => {
+                let error = Node::group("merror", vec![Node::token("mtext", tex)]);
+                Ok((
+                    Self { tex: tex.into(), display, root: Node::row(vec![error]), labels: vec![], unknown: vec![] },
+                    Some(message),
+                ))
+            }
+            Err(other) => Err(other),
+        }
+    }
+
+    pub(crate) fn standalone(tex: &str, display: bool, recover: bool) -> Result<Self> {
+        if tex.len() <= MAX_TEX_BYTES && tex.trim().is_empty() {
+            return Ok(Self { tex: tex.into(), display, root: Node::row(vec![]), labels: vec![], unknown: vec![] });
+        }
+        Self::read(tex, display, recover)
+    }
+
     fn read(tex: &str, display: bool, recover: bool) -> Result<Self> {
-        if tex.len() > 65_536 {
+        if tex.len() > MAX_TEX_BYTES {
             return Err(Error::Limit("formula length"));
         }
         let tex::Read { root, labels, unknown } = tex::read(tex, display)?;

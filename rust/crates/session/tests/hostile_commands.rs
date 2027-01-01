@@ -210,3 +210,33 @@ fn damaged_paragraph_requests_leave_the_next_measurement_unchanged() {
         },
     );
 }
+
+#[test]
+fn damaged_formula_requests_do_not_affect_a_later_equation() {
+    let cases = [
+        json!({"op":"formula","format":"drawing","tex":r"\frac{x^2}{y_1}","em":16,"lineBoxPx":12.5}),
+        json!({"op":"formula","format":"drawing","tex":r"\text{石} \tag{5}","em":16,"display":true,"containerWidthPx":200}),
+        json!({"op":"formula","format":"mathml","tex":r"x < \unknown + \text{é}","display":true}),
+        json!({"op":"formula","format":"omml","tex":r"\sqrt{x}","font":"A&B","size":24}),
+    ];
+    let valid = cases[1].to_string();
+    let expected = Host::default().call(valid.as_bytes(), valid.len());
+    assert_eq!(expected.status, JSON);
+    endure(
+        "formula",
+        400,
+        256,
+        move |random| {
+            let mut input = cases[random.below(cases.len())].to_string().into_bytes();
+            damage(random, &mut input, SIGNS);
+            input
+        },
+        move |bytes| {
+            let mut host = Host::default();
+            call(&mut host, bytes, &[]);
+            let after = host.call(valid.as_bytes(), valid.len());
+            assert_eq!(after.status, JSON);
+            assert_eq!(after.bytes, expected.bytes);
+        },
+    );
+}

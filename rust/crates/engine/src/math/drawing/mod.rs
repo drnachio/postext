@@ -71,6 +71,25 @@ pub struct MathText {
     pub fill: MathFill,
 }
 
+/// One drawing operation, in the coordinates of the formula's view box.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MathPart<'a> {
+    /// An outline or rule and its ink. The path is borrowed for this call.
+    Contours(MathFill, &'a [PathElement]),
+    /// A positioned character for which the drawing client supplies a face.
+    Text(MathText),
+}
+
+impl MathPart<'_> {
+    /// The ink requested for this outline or character.
+    pub fn fill(self) -> MathFill {
+        match self {
+            Self::Contours(fill, _) => fill,
+            Self::Text(t) => t.fill,
+        }
+    }
+}
+
 /// Immutable measured formula. Baseline metrics are in document pixels.
 /// Only compact glyph placements and rules are kept between draws.
 #[derive(Clone, Debug, PartialEq)]
@@ -99,41 +118,34 @@ impl MathLayout {
     /// Text for which the drawing client must supply a fallback font.
     /// These characters are excluded from [Self::paths].
     pub fn fallback_text(&self) -> impl Iterator<Item = MathText> + '_ {
-        self.ink.iter().filter_map(|i| match &i.shape {
-            Shape::Text(scalar, variant) => Some(MathText {
-                scalar: *scalar,
-                variant: font::NAMES[variant.0 as usize],
-                origin: Point::new(i.origin.x, -i.origin.y),
-                em: i.factor.y * 1000.,
-                fill: i.fill,
-            }),
-            _ => None,
-        })
+        self.ink.iter().filter_map(Ink::text)
     }
     /// Visit each path in paint order, in the coordinates of the view
-    /// box (positive y down). The buffer is reused between paths.
+    /// box (positive y down). Use [Self::visit] to include fallback text.
     pub fn paths(&self, mut visit: impl FnMut(MathFill, &[PathElement])) {
-        let _: std::result::Result<_, std::convert::Infallible> = self.visit(|fill, path| {
-            if let Some(path) = path {
+        let _: std::result::Result<_, std::convert::Infallible> = self.visit(|part| {
+            if let MathPart::Contours(fill, path) = part {
                 visit(fill, path)
             }
             Ok(())
         });
     }
-    // A missing path requests the next resolved fallback in paint order.
-    pub(crate) fn visit<E>(
+    /// Visit paths and fallback characters in paint order, stopping at
+    /// the first error. The path buffer is reused between calls. Positions
+    /// and sizes are in view box units, with positive y pointing down.
+    pub fn visit<E>(
         &self,
-        mut visit: impl FnMut(MathFill, Option<&[PathElement]>) -> std::result::Result<(), E>,
+        mut visit: impl FnMut(MathPart<'_>) -> std::result::Result<(), E>,
     ) -> std::result::Result<(), E> {
         let mut path = Vec::new();
         for element in self.ink.iter() {
-            if matches!(element.shape, Shape::Text(..)) {
-                visit(element.fill, None)?;
+            if let Some(t) = element.text() {
+                visit(MathPart::Text(t))?;
             } else {
                 path.clear();
                 element.emit(&mut path);
                 if !path.is_empty() {
-                    visit(element.fill, Some(&path))?;
+                    visit(MathPart::Contours(element.fill, &path))?;
                 }
             }
         }
@@ -159,6 +171,18 @@ struct Ink {
     fill: MathFill,
 }
 impl Ink {
+    fn text(&self) -> Option<MathText> {
+        match &self.shape {
+            Shape::Text(scalar, variant) => Some(MathText {
+                scalar: *scalar,
+                variant: font::NAMES[variant.0 as usize],
+                origin: Point::new(self.origin.x, -self.origin.y),
+                em: self.factor.y * 1000.,
+                fill: self.fill,
+            }),
+            _ => None,
+        }
+    }
     fn emit(&self, v: &mut Vec<PathElement>) {
         use PathElement::*;
         let coord = |n: f64| (n * 1000. + 0.5).floor() / 1000.;
@@ -271,6 +295,9 @@ impl Style<'_> {
     fn layout(self, n: &Node, grow: Option<Stretch>) -> Result<Boxed> {
         let mut style = self;
         let token = matches!(n.name, "mi" | "mo" | "mn" | "mtext");
+        if n.name == "merror" {
+            style.fill = MathFill::Error;
+        }
         if let Some(v) = n.attribute("mathvariant") {
             style.variant = Some(Variant::named(v).ok_or_else(|| Error::Unsupported(format!("math variant {v}")))?)
         }

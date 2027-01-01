@@ -1,6 +1,6 @@
 use postext_engine::{
     Error, Point, Rect,
-    math::{Formula, MathFill, MathLayout, MathOptions},
+    math::{Formula, MathFill, MathLayout, MathOptions, MathPart},
     paint::PathElement,
 };
 
@@ -100,6 +100,30 @@ fn greek_text_fallback_is_distinct_from_math_and_unknown_macros() {
     assert_eq!(t[1].scalar, 'ü');
     assert_eq!(t[0].em, 1000.);
     assert_eq!(t[0].variant, "normal");
+    let mut order = String::new();
+    b.visit(|part| {
+        assert_eq!(part.fill(), MathFill::Foreground);
+        match part {
+            MathPart::Text(c) => order.push(c.scalar),
+            MathPart::Contours(_, path) => {
+                assert!(!path.is_empty());
+                order.push('+');
+            }
+        }
+        Ok::<_, ()>(())
+    })
+    .unwrap();
+    assert_eq!(order, "π+ü");
+    order.clear();
+    let stopped = b.visit(|part| match part {
+        MathPart::Contours(_, _) => Err("stop"),
+        MathPart::Text(c) => {
+            order.push(c.scalar);
+            Ok(())
+        }
+    });
+    assert_eq!(stopped, Err("stop"));
+    assert_eq!(order, "π");
     let g = geometry(r"\pi", false);
     assert_eq!(g.fallback_text().count(), 0);
     assert_eq!(g.path_count(), 1);

@@ -10,6 +10,7 @@ mod citation;
 mod commands;
 #[cfg(feature = "layout-ffi")]
 pub mod ffi;
+mod formula;
 #[cfg(all(feature = "layout-ffi", target_arch = "wasm32"))]
 mod heap;
 #[cfg(feature = "idml-import")]

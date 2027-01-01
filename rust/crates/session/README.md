@@ -447,6 +447,7 @@ source geometry, including visual reordering.
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `formatCsl` | With `style` (catalog ID or XML), `locale` and optional `localeXml`, describe the processor kind, numbering and terms. With `items` and `clusters` in book context form, format all citations, numbers and the bibliography. Optional `ids` restricts the list. Supports `collapseRanges` and `unnumberedNotes`. No open document required. |\n| `wordListBreaks` | Takes UTF-8 text in the payload and returns UTF-16 break offsets. Optional `scripts` preloads ICU lists for `thai`, `lao`, `khmer` or `myanmar`. An empty payload only warms the tables. |
+| `formula` | With the `formula` capability, send `tex`, `format` and optional `display`. A [standalone query](#standalone-formulas) returns drawing data, MathML or editable Office Math, without changing a document. |
 | `measureParagraph` | With the matching capability, measure literal `text` or parsed `spans` before or after opening a book. Supply `font` (`families`, `px`, optional weight, italic and three emphasis variants), `widths`, `lineHeight` and optional `indents` and `options` as in [ParagraphRequest](../../../packages/postext/src/session/paragraph.ts). Widths include the indent. The last width and indent repeat. Returns lines, their segments, total height and any reusable break positions. The session shares registered faces, discards the measurement cache on font registration and leaves the book and its revision alone. |
 | `usesCjkCells` | With the matching capability, pass a UTF-8 payload and optional `vertical` for the page design text classifier. Returns a boolean. |
 | `setHyphenationRules` | With the `hyphenate` capability, replace the `settings` for standalone word and paragraph queries. Accepts the hyphenation limits, capital handling and exceptions of a paragraph, plus optional `names` to protect. Pass `{}` to reset. This does not change document styles. |
@@ -723,6 +724,37 @@ protocol accepts a revision guard on other document queries as well.
 The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
+
+### Standalone formulas
+
+The `formula` command takes its TeX in the JSON request, up to 65,536
+UTF-8 bytes. `display` defaults to false. No document, page, font payload
+or earlier label is required. Queries are independent, including two
+requests that use the same label. Expand document-specific macros before
+calling. A document retains its own settings, revision and label scope.
+
+```json
+{"op":"formula","format":"drawing","tex":"x+\\text{ecuación}","em":16,"lineBoxPx":20}
+```
+
+- `drawing` takes `em` in pixels from 1e-12 to 1e6. Optional `lineBoxPx`
+  and `containerWidthPx` are in [0, 1e8]. The result includes a standalone
+  `svg`, the `viewBox`, `paths`, optional `fallbackText`, `widthPx`,
+  `heightPx`, `ascentPx`, `depthPx` and `scale`. A letter's `beforePath`
+  counts the outlines that precede it. Its `x`, `y` baseline and `em`
+  are in view box units. Preserve order for letters at the same index.
+  The last index may equal the number of paths, including zero.
+- `mathml` returns `mathml` with the source annotation, `labels`,
+  `unknownMacros` and `unsupported`. Check these fields before publishing.
+  Drawing and markup previews can also supply `error` for incomplete
+  syntax. They keep the source visible while the user is typing.
+- `omml` requires `formulaOmml` (the `web` or `publication` feature).
+  The result is a JSON string containing Office Math. `font` and integer
+  `size` are optional. The latter is in half-points from 2 through 3276.
+  The font name is limited to 65,535 UTF-8 bytes, with a 16 MiB budget
+  for repeated formatting that includes it. The writer rejects a formula
+  it cannot represent. The JavaScript compatibility call returns `null`
+  on conversion failure.
 
 ### Following a named destination
 

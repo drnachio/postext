@@ -111,9 +111,35 @@ fn a_formula_tells_the_words_of_its_author_and_its_colour() {
     let shown: Vec<_> = found(&tree["pages"], "mathRender");
     assert!(shown.len() >= 2);
     assert!(shown.iter().all(|m| m["mathRender"]["color"] == "#123456"), "{shown:?}");
+    assert!(shown.iter().all(|m| m["mathRender"]["svg"].as_str().unwrap().starts_with("<svg color=\"#123456\" ")));
     let block = shown.iter().find(|m| m["type"] == "mathDisplay").unwrap();
     assert!(block["tex"].as_str().unwrap().contains("\\half"), "{}", block["tex"]);
     assert!(block["mathRender"]["tex"].as_str().unwrap().contains("\\frac"));
+}
+
+#[test]
+fn page_math_keeps_letters_in_svg_and_in_drawing_order() {
+    let source = "Read $\\text{ó}$. \n\n$$\n\\text{π}+\\text{ü}\n$$\n";
+    let tree = compose(source, page(9., "en"), json!([])).document_tree();
+    let shown: Vec<_> = found(&tree["pages"], "mathRender");
+    let drawing =
+        |display| &shown.iter().find(|m| m["mathRender"]["displayMode"] == Value::Bool(display)).unwrap()["mathRender"];
+    let inline = drawing(false);
+    assert_eq!(inline["paths"], json!([]));
+    let letter = &inline["fallbackText"][0];
+    assert_eq!(letter["beforePath"], 0);
+    assert_eq!(letter["text"], "ó");
+    assert_eq!(letter["fill"], "currentColor");
+    let xml = inline["svg"].as_str().unwrap();
+    assert!(!xml.contains(" color="));
+    assert!(xml.contains("fill=\"currentColor\">ó</text>"));
+    let block = drawing(true);
+    let xml = block["svg"].as_str().unwrap();
+    let plus = xml.find("<path ").unwrap();
+    assert!(xml.find("π</text>").unwrap() < plus);
+    assert!(plus < xml.find("ü</text>").unwrap());
+    assert_eq!(block["fallbackText"][0]["beforePath"], 0);
+    assert_eq!(block["fallbackText"][1]["beforePath"], 1);
 }
 
 #[test]

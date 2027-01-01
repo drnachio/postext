@@ -4,7 +4,7 @@ use super::super::book::Book;
 use super::{N, Reader, Xml, css::ratio};
 use crate::{
     BlockId, BlockKind, Equation, GlyphCache, GlyphRun, Medium, PathElement, Point, Result, Snapshot,
-    math::{MathFill, Names},
+    math::{MathFill, MathPart, Names},
     vdt::Role,
     xml::DoubleQuoted,
 };
@@ -231,15 +231,16 @@ impl<'a> Reader<'a> {
             write!(out, r#" style="vertical-align:{}em""#, em(-l.depth))?;
         }
         out.push_str(r#" fill="currentColor" aria-hidden="true" focusable="false">"#);
-        let (mut texts, mut index) = (l.fallback_text(), 0);
+        let mut index = 0;
         let mut cache = None;
         // In the order of the texts.
         let mut glyphs = &eq.fallback[..];
-        l.visit(|fill, path| -> Result<()> {
-            if let Some(path) = path {
-                return contour(out, fill, grain, path.iter().copied());
-            }
-            let text = texts.next();
+        l.visit(|part| -> Result<()> {
+            let t = match part {
+                MathPart::Contours(fill, path) => return contour(out, fill, grain, path.iter().copied()),
+                MathPart::Text(t) => t,
+            };
+            let fill = t.fill;
             let (own, rest) = glyphs.split_at(glyphs.partition_point(|g| g.index <= index));
             glyphs = rest;
             for glyph in own.iter().filter(|g| g.embeddable) {
@@ -248,9 +249,7 @@ impl<'a> Reader<'a> {
                 contour(out, fill, grain, outline.iter().map(|&p| mapped(p, |p| glyph.transform.apply(p))))?;
             }
             // The reader has to find a face for the others.
-            if !own.iter().any(|g| g.embeddable)
-                && let Some(t) = text
-            {
+            if !own.iter().any(|g| g.embeddable) {
                 write!(out, r#"<text x="{}" y="{}" font-size="{}""#, N(t.origin.x), N(t.origin.y), N(t.em))?;
                 ink(out, fill)?;
                 write!(out, r#" font-family="serif">{}</text>"#, Xml(t.scalar.encode_utf8(&mut [0; 4])))?;

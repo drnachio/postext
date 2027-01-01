@@ -82,6 +82,7 @@ const FEATURES: &[&str] = &[
     "formatCsl",
     "wordListBreaks",
     "measureParagraph",
+    "formula",
     "usesCjkCells",
     "hyphenate",
     "documentTree",
@@ -243,6 +244,7 @@ impl Host {
             #[cfg(not(feature = "publication"))]
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"printChecks":true,"idmlImport":cfg!(feature="idml-import"),
+                "formulaOmml":cfg!(any(feature = "web", feature = "publication")),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
                 "brailleText":cfg!(any(feature = "web", feature = "publication")),
                 "idmlConditions":cfg!(feature="publication"),"htmlVersions":cfg!(feature="publication"),"epubReport":cfg!(feature="publication"),"pageDocument":true,
@@ -282,6 +284,9 @@ impl Host {
                 return Ok(Reply::json(postext_engine::publication::braille::normalize(text(command, "text")?).into()));
             }
             _ => {}
+        }
+        if op == "formula" {
+            return crate::formula::query(command);
         }
         if op == "formatCsl" {
             return crate::citation::format(command);

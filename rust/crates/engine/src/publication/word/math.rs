@@ -7,15 +7,15 @@ use std::fmt::Write;
 
 /// A formula of the text, with the macros of its book.
 pub(super) fn inline(tex: &str, macros: &Macros, size: i64) -> Result<String> {
-    equation(&macros.expand(tex)?, false, size)
+    equation(&Formula::parse(&macros.expand(tex)?, false)?, None, Some(size))
 }
 
-pub(super) fn equation(tex: &str, display: bool, size: i64) -> Result<String> {
-    let formula = Formula::parse(tex, display)?;
+pub(super) fn equation(formula: &Formula, font: Option<&str>, size: Option<i64>) -> Result<String> {
+    let display = formula.display();
     if !formula.labels().is_empty() {
         return Err(Error::Unsupported("numbered Office Math needs a paragraph".into()));
     }
-    encode(std::slice::from_ref(formula.root()), display, display, size)
+    encode(std::slice::from_ref(formula.root()), display, display, font, size)
 }
 
 pub(super) struct DisplayEquation {
@@ -40,12 +40,35 @@ pub(super) fn display(tex: &str, macros: &Macros, size: i64) -> Result<DisplayEq
     } else {
         return Err(Error::Unsupported("multiple or aligned equation labels".into()));
     };
-    let xml = encode(nodes, true, label.is_none(), size)?;
+    let xml = encode(nodes, true, label.is_none(), None, Some(size))?;
     Ok(DisplayEquation { xml, label })
 }
 
-fn encode(nodes: &[Node], display: bool, paragraph: bool, size: i64) -> Result<String> {
-    let mut writer = Writer { out: String::with_capacity(128), size: styles::size(size), depth: 0 };
+fn encode(nodes: &[Node], display: bool, paragraph: bool, font: Option<&str>, size: Option<i64>) -> Result<String> {
+    let mut properties = String::new();
+    let font = font.filter(|s| !s.is_empty());
+    if font.is_some() || size.is_some() {
+        properties.push_str("<w:rPr>");
+        if let Some(name) = font {
+            // Reject an oversized property before escaping it twice.
+            if name.len() > u16::MAX as usize {
+                return Err(Error::Limit("Office Math font name"));
+            }
+            let face = crate::xml::DoubleQuoted(name);
+            write!(properties, r#"<w:rFonts w:ascii="{face}" w:hAnsi="{face}"/>"#)?;
+        }
+        if let Some(n) = size {
+            properties.push_str(&styles::size(n));
+        }
+        properties.push_str("</w:rPr>");
+    }
+    let mut writer = Writer {
+        out: String::with_capacity(128),
+        properties,
+        depth: 0,
+        // A supplied property is repeated for each token, including spaces.
+        format_budget: if font.is_some() { 16 * 1024 * 1024 } else { usize::MAX },
+    };
     if paragraph {
         writer.out.push_str("<m:oMathPara>")
     }
@@ -116,7 +139,8 @@ mod tokens;
 
 struct Writer {
     out: String,
-    size: String,
+    properties: String,
+    format_budget: usize,
     depth: usize,
 }
 

@@ -44,10 +44,31 @@ use std::sync::Arc;
 /// On failure keep the original source for review. This operation does not
 /// load a font, open a document, resolve references or start a process.
 pub fn tex_to_omml(tex: &str, display: bool, half_points: u16) -> Result<String> {
+    let size = checked_size(half_points)?;
+    math::equation(&crate::math::Formula::parse(tex, display)?, None, Some(size))
+}
+
+/// Convert standalone TeX to editable Office Math with optional run formatting.
+/// Omitted properties inherit the math font and size of the receiving document.
+/// A size, when provided, is in half-points and follows [tex_to_omml].
+/// An empty formula produces an empty equation for editing. A supplied
+/// font name may use up to 65,535 UTF-8 bytes. The formatting repeated
+/// across its runs must fit within 16 MiB per expression.
+pub fn tex_to_omml_with_style(
+    tex: &str,
+    display: bool,
+    font: Option<&str>,
+    half_points: Option<u16>,
+) -> Result<String> {
+    let size = half_points.map(checked_size).transpose()?;
+    math::equation(&crate::math::Formula::standalone(tex, display, false)?, font, size)
+}
+
+fn checked_size(half_points: u16) -> Result<i64> {
     if !(2..=3276).contains(&half_points) {
         return Err(Error::Configuration("Office Math size outside 2..=3276 half-points".into()));
     }
-    math::equation(tex, display, i64::from(half_points))
+    Ok(i64::from(half_points))
 }
 
 /// Policy for a Word export. All inputs are local to the operation.

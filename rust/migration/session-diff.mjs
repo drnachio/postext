@@ -14,6 +14,7 @@ import {sideCases} from './openers/session-side.mjs';
 import {designCases} from './sections/session-cases.mjs';
 import {replay} from './session-cases.mjs';
 import {paragraphCases} from './session-paragraphs.mjs';
+import {formulaCases} from './session-formulas.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
 import {previewCases,checkPredictionApi} from './composed/session-previews.mjs';
@@ -254,8 +255,10 @@ const checkFrames=frameCases(cases,data,fixture);
 const checkPredictions=previewCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
-// After every other group, for it also takes the trees of a part of them.
+// Preserve the established one-in-twelve page sample. Register new
+// standalone probes below it so the existing books keep their places.
 const checkTrees=treeCases(cases,data,font);
+const checkFormulas=formulaCases(cases,data,font,config,compose,first);
 const checkScholarly=scholarlyCases(cases,data);
 const checkWord=wordCases(cases,data,addon,resolve(pythonPath));
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
@@ -263,7 +266,7 @@ const reference=replay(addon,suite);
 // A reply that is not the one of 1.x must not hide a difference between
 // the hosts. It is told at the end, and the run fails.
 const faults=[];
-for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkSide,checkFrames,checkPredictions,checkKeys,checkParagraphs]){
+for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkSide,checkFrames,checkPredictions,checkKeys,checkParagraphs,checkFormulas]){
   try{check(reference);}catch(error){faults.push(error);}
 }
 const treeFailures=checkTrees(reference);

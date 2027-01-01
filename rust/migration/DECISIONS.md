@@ -16133,3 +16133,50 @@ Use the advance of each cluster's actual face. Check both the base
 letter and the marks with HarfBuzz on the complete word. Keep the
 [registry comparison](PARAGRAPHS.md) and its original inputs separate
 from the controls that isolate each cause.
+
+## 590. Use the book's formula engine for standalone queries (#2853)
+
+A consumer can request a drawing, accessible markup or editable Office
+Math without opening a chapter. Route these calls through the same Rust
+parser, layout and Word writer that serve a document. The web module
+already contains the TeX tables. Keep the query available before any
+publication downloads and reuse the session for language queries. A
+request owns its input, labels and output. It cannot change the active
+book. Do not retain an expression tree or a document handle in the web
+cache.
+
+An empty input during editing is a row with no ink. If parsing fails,
+show the source and return a diagnostic. MathML keeps the source in an
+annotation and marks the failed expression with `merror`. The strict
+parser and book publishing rules remain unchanged. Each SVG must retain
+letters without a TeX outline in their original paint order.
+
+Keep the synchronous calls, initialization callbacks, bounded caches,
+and foreground colour handling in the binding. A caller that explicitly
+sets a Word converter can supply a MathML tree before loading WASM. The
+adapter for such trees stays available until reset. It contains no TeX
+parser. A source build can still run the 1.x converter for comparison.
+Exclude its code, tables and SVG reader from the installed graph, and
+ship the licence notices for the data used by Rust.
+
+## 591. Preserve the ink of a formula in the page and its SVG (#2854)
+
+The SVG of an inline object can leave the document. A display list
+consumer may have only this string. Carry the edition foreground on its
+root and keep positioned text in the same order as the paths. When no
+colour is set, `currentColor` inherits the foreground of the caller.
+
+Use `MathLayout::visit` for an ordered sequence of borrowed outlines and
+positioned characters. Keep `paths` and `fallback_text` for consumers that
+only need one kind. A page may resolve a character to an embedded glyph.
+When drawing a `MathRender` on Canvas, use its positions, size, baseline
+and fill, including when there are no outlines. The host chooses the
+serif fallback face, as it does for the corresponding SVG text. In a
+mirrored frame, turn the whole expression together.
+
+The page bitmap cache has one owner. A live tree may retain a lookup
+key, never an evicted bitmap. Bound the cache to 512 entries and 32 MiB
+of RGBA pixels across all zoom levels. A drawing larger than the budget
+goes directly to the page. Zoom and colour changes must preserve the
+drawing order and text. This budget does not include the browser's
+own image storage or the canvas used for a complete page.
