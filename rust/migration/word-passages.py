@@ -115,6 +115,43 @@ def check(cli, out, book):
     print(f"{count} Word revisions returned the expected source")
 
 
+def session_files():
+    """Make deterministic copies of an editor export for cross-host replay."""
+    from base64 import b64encode
+    from io import BytesIO
+    import re
+    from zipfile import ZipInfo
+
+    with ZipFile(BytesIO(sys.stdin.buffer.read())) as proof:
+        edited = {name: proof.read(name) for name in proof.namelist()}
+    name = "word/document.xml"
+    edited[name] = revise(edited[name], "remove", ["Delta", "Epsilon"])
+    swapped = edited.copy()
+    props = "docProps/custom.xml"
+    swapped[props], count = re.subn(rb"ptx-[0-9a-f]{16}", b"ptx-1111000011110000", edited[props])
+    assert count == 1 and swapped[props] != edited[props]
+    lost = {k: v for k, v in edited.items() if not k.startswith("customXml/")}
+    for name in ["[Content_Types].xml", "word/_rels/document.xml.rels"]:
+        lost[name] = re.sub(rb"<(?:Override|Relationship)\b[^>]*/customXml/[^>]*/>", b"", edited[name])
+
+    def encode(files):
+        buf = BytesIO()
+        with ZipFile(buf, "w") as archive:
+            for name, body in sorted(files.items()):
+                # Fixed timestamp, attributes and stored bytes for a second machine.
+                info = ZipInfo(name)
+                info.create_system = 3
+                archive.writestr(info, body)
+        return b64encode(buf.getvalue()).decode("ascii")
+
+    print(json.dumps({key: encode(value) for key, value in [
+        ("returned", edited), ("swapped", swapped), ("lost", lost)
+    ]}))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--session"]:
+        session_files()
+        sys.exit()
     with tempfile.TemporaryDirectory() as work:
         check(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(work))

@@ -22,6 +22,7 @@ import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 import {treeCases,checkTreeApi} from './tree/session-cases.mjs';
 import {scholarlyCases} from './session-scholarly.mjs';
+import {wordCases} from './session-word.mjs';
 import {replayRust,requestsRust,repliesRust} from './session-rust.mjs';
 import {entry,SessionLibrary,SessionError} from './session-client.mjs';
 
@@ -245,6 +246,7 @@ admission?.addImports(data,cases,font,header);
 // After every other group, for it also takes the trees of a part of them.
 const checkTrees=treeCases(cases,data,font);
 const checkScholarly=scholarlyCases(cases,data);
+const checkWord=wordCases(cases,data,addon,resolve(pythonPath));
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 // A reply that is not the one of 1.x must not hide a difference between
@@ -255,6 +257,7 @@ for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkS
 }
 const treeFailures=checkTrees(reference);
 checkScholarly(reference);
+checkWord(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);
@@ -467,6 +470,8 @@ assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
     if (treeFailures.has(group+' '+i)) continue;
+    if (v?.failure === 'archive' && ((group === 'wordReturned' && [8, 9].includes(i)) ||
+        (group === 'wordRecovered' && i === 4))) continue;
     if (group === 'video-art' && ((i === 9 && v?.failure === 'stale-revision') ||
         (i === 11 && v?.failure === 'invalid-position'))) continue;
     if (group === 'bundle-media' && i === 4 && v?.failure === 'resource') continue;
