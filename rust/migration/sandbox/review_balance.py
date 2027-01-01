@@ -134,11 +134,11 @@ def inspect(old, new, tally):
     tally["movedBreaks" if key in PAGE_MOVES else "literal"] += 1
 
 
-def audit(work, before, run, prior, current):
-    require(review.digest(prior) == review.read(HISTORY)["currentSHA256"], "Unexpected previous review")
+def compare(work, before, run, prior, current, history, books, check):
+    require(review.digest(prior) == review.read(history)["currentSHA256"], "Unexpected previous review")
     old, new = prior["editions"], current["editions"]
     changed = changes(old, new)
-    require(changed == BOOKS, f"Unexpected changes in {changed ^ BOOKS}")
+    require(changed == books, f"Unexpected changes in {changed ^ books}")
     keys, tally = set(), Counter()
     for name in sorted(changed):
         require(old[name]["referenceSHA256"] == new[name]["referenceSHA256"], f"{name} changed 1.x input")
@@ -152,10 +152,15 @@ def audit(work, before, run, prior, current):
                     continue
                 x, y = json.loads(a), json.loads(b)
                 require("key" in x and x["key"] not in keys, f"{name} changed config or duplicate")
-                inspect(x, y, tally)
+                check(x, y, tally)
                 keys.add(x["key"])
         for h, data in zip(hashes, (old, new)):
             require(h.hexdigest() == data[name]["nativeSHA256"], f"Mismatched {name} recording")
+    return keys, tally
+
+
+def audit(work, before, run, prior, current):
+    keys, tally = compare(work, before, run, prior, current, HISTORY, BOOKS, inspect)
     require(len(keys) == 30 and PAGE_MOVES <= keys, "Expected the 30 reviewed changes")
     return dict(builds=sorted(keys), checks=dict(tally))
 
@@ -168,8 +173,8 @@ def summary(directory, report):
     return dict(previousSHA256=history["currentSHA256"], **verified)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(description, summarize, verify):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("work", type=Path)
     parser.add_argument("run")
     parser.add_argument("report", type=Path)
@@ -179,13 +184,17 @@ if __name__ == "__main__":
     if not (args.before or args.against):
         parser.error("Provide --before or --against")
     data = review.read(args.report)
-    result = summary(args.work / "out" / args.run, data)
+    result = summarize(args.work / "out" / args.run, data)
     if args.before:
         name, file = args.before
-        result["comparison"] = audit(args.work, name, args.run, review.read(Path(file)), data)
+        result["comparison"] = verify(args.work, name, args.run, review.read(Path(file)), data)
     if args.against:
         approved = review.read(args.against)
         if not args.before:
             del approved["comparison"]
-        require(result == approved, "The retained balance review differs")
+        require(result == approved, "The retained review differs")
     print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main(__doc__, summary, audit)

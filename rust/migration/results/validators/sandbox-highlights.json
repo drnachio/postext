@@ -1,0 +1,65 @@
+{
+  "comparison": {
+    "builds": [
+      "postext-guide.ca/8/paginate",
+      "postext-guide.ca/8/unpaginated",
+      "postext-guide.de/8/paginate",
+      "postext-guide.de/8/unpaginated",
+      "postext-guide.el/8/html-paged",
+      "postext-guide.el/8/paginate",
+      "postext-guide.el/8/unpaginated",
+      "postext-guide.el/book/html-paged",
+      "postext-guide.fr/8/paginate",
+      "postext-guide.fr/8/unpaginated",
+      "postext-guide.it/8/paginate",
+      "postext-guide.it/8/unpaginated",
+      "postext-guide.pt-BR/8/html-paged",
+      "postext-guide.pt-BR/book/html-paged",
+      "postext-guide.ru/8/html-paged",
+      "postext-guide.ru/8/html-scroll",
+      "postext-guide.ru/8/paginate",
+      "postext-guide.ru/8/unpaginated",
+      "postext-guide.ru/book/html-paged",
+      "postext-guide.ru/book/html-scroll"
+    ],
+    "checks": {
+      "left": 12,
+      "right": 12
+    }
+  },
+  "currentSHA256": "2efb4b184de59543f19ba2c1d74d041b84661c6fcc6f018a83a40c6c2860c3a7",
+  "excludingVersion": {
+    "different": 387,
+    "equal": 1852,
+    "listed": 1526
+  },
+  "previousSHA256": "731ff6015551347ebb0e92251f59b69709517c77f1496d5a7435c0d074776f86",
+  "raw": {
+    "different": 2078,
+    "equal": 1161,
+    "listed": 526
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 339,
+      "pages": 9,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 303,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 369,
+      "pages": 2
+    }
+  }
+}

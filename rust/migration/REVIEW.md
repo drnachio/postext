@@ -360,6 +360,28 @@ builds, five guide builds and two *Kokoro* builds. The earlier checks
 on code, figures and boxes still apply. The supplementary audit does
 not change any 1.x input or verdict.
 
+### Continued highlights in the guide
+
+[Decision 577](DECISIONS.md#577-preserve-spacing-in-quotations-and-cap-only-the-ends-of-a-highlight-2744)
+leaves the continued end of a highlight square and removes the padding
+there. A page break or a changed word would require a separate review.
+The [supplement](results/validators/sandbox-highlights.json) checks
+20 recordings of the guide in seven languages. Chapter 8 is the sole
+source of the changes, including in the full-book HTML views.
+
+There are 24 changed ends, twelve on each side. In the print recordings
+the radius falls from 5.9375 to zero and the width decreases by 4.75.
+The HTML recordings use 2.85 and 2.28 respectively. At a left continuation
+the start moves from minus the padding to zero. At a right continuation
+the start stays fixed. All other fields, including every character, line
+break, page position and colour, are unchanged.
+
+The direct comparison with 1.x is **1,161 equal, 526 listed and 2,078
+different**. Excluding only the version field gives **1,852 equal, 1,526
+listed and 387 different**. The earlier reports retain their original
+verdicts. The new comparison checks the original stream digests and
+rejects any other change in the affected records.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -376,17 +398,20 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-balance.json
+python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-highlights.json
 ```
 
-To check each of the 30 changed builds against the preceding native
-recording, retain that replay as `examples` and its `review.py` output
-as `examples.json`.
+To inspect the individual changes, retain the two preceding native
+recordings as `examples` and `balance` with their respective `review.py`
+reports. Check the 30 changes in column and note layout first, then
+the 20 changed recordings of highlight ends.
 
 ```sh
-python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" balance balance.json \
   --before examples examples.json --against rust/migration/results/validators/sandbox-balance.json
+python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before balance balance.json --against rust/migration/results/validators/sandbox-highlights.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.

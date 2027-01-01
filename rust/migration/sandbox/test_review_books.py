@@ -23,6 +23,7 @@ spec.loader.exec_module(examples)
 spec = spec_from_file_location("sandbox_review_balance", Path(__file__).with_name("review_balance.py"))
 balance = module_from_spec(spec)
 spec.loader.exec_module(balance)
+highlights = balance.sibling('review_highlights')
 
 
 def recorded(version, **changes):
@@ -284,6 +285,44 @@ class BalanceReview(unittest.TestCase):
         for wrong in (page(9), page(28), page(31, 101)):
             with self.assertRaises(ValueError):
                 balance.notes("sample", old, wrong, balance.Counter())
+
+
+class HighlightReview(unittest.TestCase):
+    def test_only_the_expected_ink_edge_may_change(self):
+        def sample(key, mark, body="word"):
+            line = dict(text=body, highlights=[mark])
+            block = dict(lines=[line])
+            return dict(key=key, tree=dict(pages=[dict(columns=[dict(blocks=[block])])]))
+
+        def check(key, radius, pad, left):
+            before = dict(color="#f3e4b2", x=-pad if left else 3, width=40, radiusLeft=radius, radiusRight=radius)
+            after = dict(before, width=40 - pad)
+            if left:
+                after.update(radiusLeft=0, x=0)
+            else:
+                after.update(radiusRight=0)
+            tally = balance.Counter()
+            highlights.inspect(sample(key, before.copy()), sample(key, after.copy()), tally)
+            self.assertEqual(tally, {"left" if left else "right": 1})
+            for wrong in (dict(after, x=7), dict(after, color="red"), dict(after, width=40),
+                          dict(after, radiusLeft=0, radiusRight=0)):
+                with self.assertRaises(ValueError):
+                    highlights.inspect(sample(key, before.copy()), sample(key, wrong), balance.Counter())
+            with self.assertRaises(ValueError):
+                highlights.inspect(sample(key, before.copy()), sample(key, after.copy(), "words"), balance.Counter())
+
+        check("postext-guide.de/8/paginate", 5.9375, 4.75, True)
+        check("postext-guide.el/book/html-paged", 2.85, 2.28, False)
+
+    def test_only_the_reviewed_builds_and_scales_are_in_scope(self):
+        before = dict(color="#f3e4b2", x=-4.75, width=40, radiusLeft=5.9375, radiusRight=5.9375)
+        after = dict(before, x=0, width=35.25, radiusLeft=0)
+        for key in ("postext-guide.ca/18/paginate", "postext-guide.el/book/html-paged"):
+            def page(mark):
+                block = dict(lines=[dict(highlights=[mark])])
+                return dict(key=key, tree=dict(pages=[dict(columns=[dict(blocks=[block])])]))
+            with self.assertRaises(ValueError):
+                highlights.inspect(page(before), page(after), balance.Counter())
 
 
 if __name__ == "__main__":
