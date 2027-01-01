@@ -24,6 +24,7 @@ if (values.reference && (values.native || values.verify)) throw new Error('a ref
 const native = !values.reference && (values.native || process.env.POSTEXT_WEB_WASM || Number(info.version.split('.')[0]) >= 2);
 const selected = [
   ['braille/document', 'native'],
+  ['braille/index', 'native'],
   ['music/system', 'native'],
   ['diagrams/reader', 'native'],
   ['diagrams/render', 'native'],
@@ -120,7 +121,7 @@ async function inventory() {
     if (/^jats\/(?:(?:back|body|front)\/.+|bits\/(?:lists|meta|structure)|context|prepare)\.js$/.test(file)) {
       throw new Error(`reference scholarly writer in distribution: ${file}`);
     }
-    if (/^braille\/(?:citations|context|inline|math|parts|placed|walk)\.js$/.test(file)) {
+    if (/^braille\/(?:citations|context|inline|math|pager|parts|placed|translate|walk)\.js$/.test(file)) {
       throw new Error(`reference Braille writer in distribution: ${file}`);
     }
     if (/^measure\/(?:plain\/.*|rich\/(?:measureWasm|tokenize|wordBreaks|wordRest|wordSplit|greedyRules)|cjk\/cjkCompose(?:Wasm|\/.*)?)\.js$/.test(file)) {
@@ -130,7 +131,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'jats/record.js', 'word/semantic/index.js', 'word/roundtrip/apply.js', 'word/roundtrip/reading/rebuild.js', 'word/roundtrip/reading/detect.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'braille/index.js', 'jats/record.js', 'word/semantic/index.js', 'word/roundtrip/apply.js', 'word/roundtrip/reading/rebuild.js', 'word/roundtrip/reading/detect.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {
@@ -156,7 +157,7 @@ async function inventory() {
   const session = new SessionLibrary(api).session();
   try {
     const capabilities = session.capabilities();
-    if (!capabilities.braillePages) throw new Error('missing Braille writer');
+    if (!capabilities.braillePages || !capabilities.brailleText) throw new Error('missing Braille writer or text queries');
     if (!capabilities.scoreSystem) throw new Error('missing native score rendering');
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramParse || !capabilities.diagramRender || !capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
@@ -188,6 +189,11 @@ if (!values.verify) {
   }
   if (native) {
     for (const file of files(dir).filter(path => reference.test(path) && path.endsWith('.js'))) rmSync(join(dir, file));
+    // Publish the engine's exact tables for callers inspecting cells or
+    // deriving a custom code. The comparison tables stay in the checkout.
+    const { ueb, es, fr, wordsigns } = JSON.parse(readFileSync(join(root, 'rust/crates/engine/data/braille.json'), 'utf8'));
+    writeFileSync(join(dir, 'braille/codes.js'),
+      `export const CODE_TABLES = ${JSON.stringify({ ueb, es, fr })};\nexport const UEB_WORDSIGNS = ${JSON.stringify(wordsigns)};\n`);
     const wasm = process.env.POSTEXT_WEB_WASM;
     if (wasm) {
       copyFileSync(wasm, join(dir, engine));

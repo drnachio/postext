@@ -244,6 +244,7 @@ impl Host {
             let formats = (Vec::<&str>::new(), Vec::<&str>::new());
             let mut all = json!({"version":VERSION,"build":env!("POSTEXT_BUILD"),"compactVdt":1,"printChecks":true,"idmlImport":cfg!(feature="idml-import"),
                 "braillePages":cfg!(any(feature = "web", feature = "publication")),
+                "brailleText":cfg!(any(feature = "web", feature = "publication")),
                 "idmlConditions":cfg!(feature="publication"),"htmlVersions":cfg!(feature="publication"),"epubReport":cfg!(feature="publication"),"pageDocument":true,
                 "epubCoverData":cfg!(feature="publication"),"courseOptions":cfg!(feature="course"),
                 "formats":formats.0,"manuscriptFormats":formats.1,
@@ -272,6 +273,15 @@ impl Host {
             }
             self.word_rules = rules.into();
             return Ok(Reply::json(Value::Null));
+        }
+        #[cfg(any(feature = "web", feature = "publication"))]
+        match op {
+            "brailleText" => return crate::braille::translate(command),
+            "brailleWrap" => return crate::braille::wrap(command),
+            "brailleNormalize" => {
+                return Ok(Reply::json(postext_engine::publication::braille::normalize(text(command, "text")?).into()));
+            }
+            _ => {}
         }
         if op == "formatCsl" {
             return crate::citation::format(command);

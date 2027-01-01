@@ -66,6 +66,8 @@ try {
     ['diagrams/layout/layered.js', 'reference diagram code'],
     ...['mermaid', 'd2', 'dot', 'plantuml'].map(folder => [`diagrams/${folder}/index.js`, 'reference diagram code']),
     ['braille/walk.js', 'reference Braille writer'],
+    ['braille/translate.js', 'reference Braille writer'],
+    ['braille/pager.js', 'reference Braille writer'],
     ['jats/prepare.js', 'reference scholarly writer'],
     ['jats/body/encode.js', 'reference scholarly writer'],
     ['jats/bits/structure.js', 'reference scholarly writer'],
@@ -137,6 +139,13 @@ try {
     }
     assert.deepEqual([...expected.keys()], [], 'missing files in tarball');
     console.log(name, pkg.version, statSync(archive).size, 'bytes packed,', shipped.length, 'files');
+  }
+  const braille = join(work, 'package-braille.mjs');
+  copyFileSync(fileURLToPath(new URL('./package-braille.mjs', import.meta.url)), braille);
+  for (const flags of [[braille], ['--conditions=browser', braille, '--browser']]) {
+    execFileSync(process.execPath, flags, {
+      cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
+    });
   }
   const consumer = join(work, 'package-consumer.mjs');
   copyFileSync(fileURLToPath(new URL('./package-consumer.mjs', import.meta.url)), consumer);

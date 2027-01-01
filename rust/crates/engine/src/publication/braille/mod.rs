@@ -9,8 +9,8 @@ mod placed;
 mod translate;
 pub use cells::{BLANK, ascii, cell, unicode};
 pub use nemeth::nemeth;
-pub use pager::wrap;
-pub use translate::{Piece, Translation, translate, translate_pieces};
+pub use pager::{wrap, wrap_cells};
+pub use translate::{Piece, Substitution, Translation, normalize, translate, translate_pieces, translate_pieces_with};
 
 use crate::{Diagnostic, Error, Result};
 use serde_json::Value;

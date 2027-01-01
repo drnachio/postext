@@ -3,6 +3,7 @@ use super::{
     cells::{Table, sign},
 };
 use crate::Diagnostic;
+use serde_json::Value;
 use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -42,12 +43,44 @@ pub fn translate(text: &str, code: Code, grade: Grade) -> Translation {
 }
 /// Translate a sequence without losing word context at style boundaries.
 pub fn translate_pieces(pieces: &[Piece<'_>], code: Code, grade: Grade) -> Translation {
+    translate_pieces_with(pieces, code, grade, None, None)
+}
+
+/// What happened to one character in the supplied text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Substitution {
+    /// The character has no representation in the selected code.
+    Untranslated,
+    /// The sign comes from the UEB fallback table.
+    Borrowed,
+    /// The code has only the base letter.
+    Accent,
+}
+
+/// Translate with an optional table in the public `BrailleTable` shape.
+/// The observer sees every substitution in source order, including repeats.
+/// Separately, the returned diagnostics group occurrences for a book report.
+pub fn translate_pieces_with<'a>(
+    pieces: &[Piece<'_>],
+    code: Code,
+    grade: Grade,
+    table: Option<&'a Value>,
+    observer: Option<&'a mut dyn FnMut(Substitution, char)>,
+) -> Translation {
     let mut t = Translator::new(code);
+    if let Some(data) = table {
+        t.table = Table::new(code, data);
+    }
+    t.observer = observer;
     let mut source = Words::default();
     for piece in pieces {
         match *piece {
             Piece::Text { value, bold, italic } => source.text(value, bold, italic),
-            Piece::Cells(value) => source.raw(value),
+            Piece::Cells(value) => {
+                for cell in value.chars() {
+                    source.push(cell, RAW)
+                }
+            }
         }
     }
     let cells = t.words(&mut source, grade);
@@ -75,6 +108,28 @@ fn blank(c: char) -> bool {
         || matches!(c, '\u{2800}' | '\u{fff9}'..='\u{fffb}')
         || matches!(c.general_category(), GeneralCategory::PrivateUse)
         || c.general_category_group() == GeneralCategoryGroup::Separator
+}
+
+// The source editor uses the ECMAScript whitespace set (not U+0085).
+// Keep spaces on the edges of a piece until all runs have been joined.
+fn normalized(value: &str) -> impl Iterator<Item = char> {
+    value.nfc().filter_map(|c| match c {
+        '\u{ad}' | '\u{fffc}' | '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}' => None,
+        '‐' | '‑' => Some('-'),
+        c if c.is_whitespace() && c != '\u{85}' => Some(' '),
+        _ => Some(c),
+    })
+}
+
+/// Normalize a print run for braille, retaining a space at either edge.
+pub fn normalize(text: &str) -> String {
+    let mut result = String::with_capacity(text.len());
+    for c in normalized(text) {
+        if c != ' ' || !result.ends_with(' ') {
+            result.push(c)
+        }
+    }
+    result
 }
 
 #[derive(Default)]
@@ -177,16 +232,10 @@ impl Words {
     pub fn text(&mut self, value: &str, bold: bool, italic: bool) {
         let flags = (u8::from(bold) * BOLD) | (u8::from(italic) * ITALIC);
         self.emphasis |= flags;
-        for mut c in value.nfc() {
-            if matches!(c, '\u{ad}' | '\u{fffc}' | '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}') {
-                continue;
-            }
-            if c.is_whitespace() && c != '\u{85}' {
+        for c in normalized(value) {
+            if c == ' ' {
                 self.separated = true;
                 continue;
-            }
-            if matches!(c, '‐' | '‑') {
-                c = '-'
             }
             let letter = if c.is_ascii() {
                 c.is_ascii_alphabetic()
@@ -291,15 +340,32 @@ impl Words {
     }
 }
 
-pub(super) struct Translator {
-    pub table: Table,
+pub(super) struct Translator<'a> {
+    pub table: Table<'a>,
+    observer: Option<&'a mut dyn FnMut(Substitution, char)>,
     missing: Tally,
     borrowed: Tally,
     bare: Tally,
 }
-impl Translator {
+impl<'a> Translator<'a> {
     pub fn new(code: Code) -> Self {
-        Self { table: code.table(), missing: Tally::default(), borrowed: Tally::default(), bare: Tally::default() }
+        Self {
+            table: code.table(),
+            observer: None,
+            missing: Tally::default(),
+            borrowed: Tally::default(),
+            bare: Tally::default(),
+        }
+    }
+    fn record(&mut self, kind: Substitution, c: char) {
+        if let Some(observer) = &mut self.observer {
+            observer(kind, c);
+        }
+        match kind {
+            Substitution::Untranslated => self.missing.add(c),
+            Substitution::Borrowed => self.borrowed.add(c),
+            Substitution::Accent => self.bare.add(c),
+        }
     }
     pub fn report(self, issues: &mut Vec<Diagnostic>) {
         let name = self.table.code.key();
@@ -325,10 +391,11 @@ impl Translator {
         self.words(&mut input, grade)
     }
     pub fn words(&mut self, input: &mut Words, grade: Grade) -> String {
-        if self.table.code == Code::Ueb {
+        if self.table.data["emphasis"].is_object() {
             input.marks(BOLD);
             input.marks(ITALIC);
-        } else if self.table.code == Code::French {
+        }
+        if self.table.code == Code::French && !self.table.data["capitalWord"].is_object() {
             input.french_capitals();
         }
         let mut result = String::with_capacity(input.units.len() * 3);
@@ -451,7 +518,7 @@ impl Translator {
                             out.push_str(capital)
                         }
                     } else if upper && !capitals {
-                        if t.code == Code::Ueb && next.is_some_and(|x| x.capital()) {
+                        if t.data["capitalWord"].is_object() && next.is_some_and(|x| x.capital()) {
                             capitals = true;
                             out.push_str(t.nested("capitalWord", "start"));
                         } else {
@@ -473,11 +540,11 @@ impl Translator {
                     out.push_str(s)
                 } else if let Some(s) = Code::Ueb.table().punctuation(c) {
                     if c != '’' {
-                        self.borrowed.add(c)
+                        self.record(Substitution::Borrowed, c)
                     }
                     out.push_str(s);
                 } else {
-                    self.missing.add(c)
+                    self.record(Substitution::Untranslated, c)
                 }
             }
             self.emphasis(word[i].after, true, out);
@@ -494,7 +561,7 @@ impl Translator {
         }
         let mut decomposition = c.to_lowercase().nfd();
         let Some(letter) = decomposition.next().and_then(|b| t.letter(b)) else {
-            self.missing.add(c);
+            self.record(Substitution::Untranslated, c);
             return;
         };
         let before = out.len();
@@ -503,24 +570,24 @@ impl Translator {
                 out.push_str(a)
             } else {
                 out.truncate(before);
-                self.bare.add(c);
+                self.record(Substitution::Accent, c);
                 break;
             }
         }
         out.push_str(letter)
     }
 }
-fn contraction(word: &[Unit], t: Table) -> Option<(Range<usize>, String)> {
+fn contraction(word: &[Unit], t: Table<'_>) -> Option<(Range<usize>, String)> {
     let mut start = 0;
     let mut end = word.len();
-    while start < end && "\"“‘«„([{¿¡".contains(word[start].ch) {
+    while start < end && !word[start].raw() && "\"“‘«„([{¿¡".contains(word[start].ch) {
         start += 1
     }
-    while end > start && "\"”’»)]},.;:!?…".contains(word[end - 1].ch) {
+    while end > start && !word[end - 1].raw() && "\"”’»)]},.;:!?…".contains(word[end - 1].ch) {
         end -= 1
     }
     let units = &word[start..end];
-    if units.is_empty() || units.len() > 16 || units.iter().any(|u| !u.ch.is_ascii_alphabetic()) {
+    if units.is_empty() || units.len() > 16 || units.iter().any(|u| u.raw() || !u.ch.is_ascii_alphabetic()) {
         return None;
     }
     let mut lower = [0_u8; 16];
@@ -539,7 +606,7 @@ fn contraction(word: &[Unit], t: Table) -> Option<(Range<usize>, String)> {
     };
     let text = if let Some(sign) = sign(lower) {
         format!("{caps}{sign}")
-    } else if units.len() == 1 && !"aio".contains(lower) {
+    } else if units.len() == 1 && !"aio".contains(lower) && t.data["grade1"].is_object() {
         format!("{}{caps}{}", t.nested("grade1", "symbol"), t.letter(lower.as_bytes()[0] as char)?)
     } else {
         return None;

@@ -10,13 +10,29 @@ fn spaces(n: usize) -> String {
 pub fn wrap(text: &str, width: usize, first: usize, runover: usize, code: Code) -> Vec<String> {
     let width = width.clamp(2, 100);
     let offset = |n: usize| n.saturating_sub(1).min(width - 2);
-    let mut indent = offset(first);
-    let next = offset(runover);
+    wrap_words(text.split([BLANK, ' ']), width, offset(first), offset(runover), code.table().value("hyphen"))
+}
+
+/// Wrap caller-supplied braille cells with a specific continuation sign.
+/// The columns are one-based. A blank cell separates words. Unlike page
+/// layout, this operation also supports display lines wider than 100 cells.
+pub fn wrap_cells(text: &str, width: usize, first: usize, runover: usize, hyphen: &str) -> Vec<String> {
+    let width = width.max(1);
+    let offset = |n: usize| n.saturating_sub(1).min(width - 1);
+    wrap_words(text.split(BLANK), width, offset(first), offset(runover), hyphen)
+}
+
+fn wrap_words<'a>(
+    words: impl Iterator<Item = &'a str>,
+    width: usize,
+    mut indent: usize,
+    next: usize,
+    hyphen: &str,
+) -> Vec<String> {
     let mut rows = Vec::new();
     let mut line = String::new();
     let mut used = 0;
-    let hyphen = code.table().value("hyphen");
-    for word in text.split([BLANK, ' ']).filter(|s| !s.is_empty()) {
+    for word in words.filter(|s| !s.is_empty()) {
         let mut word = word;
         let mut len = word.chars().count();
         if used != 0 {
@@ -30,7 +46,7 @@ pub fn wrap(text: &str, width: usize, first: usize, runover: usize, code: Code) 
             }
         }
         while len > width - indent {
-            let count = width - indent - 1;
+            let count = (width - indent - 1).max(1);
             let at = word.char_indices().nth(count).unwrap().0;
             let mut l = spaces(indent);
             l.push_str(&word[..at]);
@@ -60,7 +76,7 @@ pub fn wrap(text: &str, width: usize, first: usize, runover: usize, code: Code) 
 pub(super) struct Pager {
     pub width: usize,
     body: usize,
-    table: Table,
+    table: Table<'static>,
     page: Vec<String>,
     pages: Vec<Vec<String>>,
     limit: usize,

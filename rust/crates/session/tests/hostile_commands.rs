@@ -137,3 +137,34 @@ fn damaged_commands_leave_a_session_at_work() {
         assert_eq!(command(&mut host, json!({"op":"compose"}), &[]), JSON);
     });
 }
+
+#[cfg(any(feature = "web", feature = "publication"))]
+#[test]
+fn damaged_braille_queries_leave_the_builtin_tables_unchanged() {
+    let queries = [
+        json!({"op":"brailleNormalize","text":"æ\u{200b}e\u{301}\n "}),
+        json!({"op":"brailleWrap","width":5,"first":1,"runover":2,"hyphen":"⠤","text":"⠁⠁⠁⠁⠁⠁⠀⠁"}),
+        json!({"op":"brailleText","code":"fr","grade":1,"report":true,
+               "pieces":[{"text":"ÉTÉ à 9:05 ☃","italic":true},{"cells":"⠁"},{"text":"æ ☃"}]}),
+        json!({"op":"brailleText","code":"es","grade":2,"table":{"id":"es","letters":{"a":"⠚⠃"}},
+               "pieces":[{"text":"234ae","bold":true}]}),
+    ];
+    let valid = br#"{"op":"brailleText","code":"es","grade":1,"pieces":[{"text":"a"}]}"#;
+    endure(
+        "braille",
+        400,
+        256,
+        move |random| {
+            let mut input = queries[random.below(queries.len())].to_string().into_bytes();
+            damage(random, &mut input, SIGNS);
+            input
+        },
+        move |input| {
+            let mut host = Host::default();
+            call(&mut host, input, &[]);
+            let answer = host.call(valid, valid.len());
+            assert_eq!(answer.status, JSON);
+            assert_eq!(serde_json::from_slice::<Value>(&answer.bytes).unwrap(), json!({"cells":"⠁","events":[]}));
+        },
+    );
+}

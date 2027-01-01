@@ -501,6 +501,9 @@ source geometry, including visual reordering.
 | `scholarlyFigures` | Prepare the open manuscript and list referenced figure ids in first-use order |
 | `scholarlyFigure` | Supply original bytes or RGBA pixels for a zero-based `index` in the prepared list |
 | `scholarlyRecord` | Write `jats` or `bits` and return the structured record and companion media |
+| `brailleText` | Translate `pieces` using `code` and `grade`. Requires `capabilities.brailleText` |
+| `brailleNormalize` | Normalize `text` before translation. Returns a string |
+| `brailleWrap` | Wrap `text` with `width`, `first`, `runover` and `hyphen`. Returns an array of rows |
 | `braillePages` | Read the logical Braille edition. Requires `capabilities.braillePages`. Supply `pef` for XML, omit it for editable rows and BRF |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
 
@@ -589,6 +592,17 @@ const course = session.export('scorm', {
 SCORM 1.2 limits each menu label to 200 Unicode characters. The writer
 shortens longer labels at a grapheme boundary and adds an ellipsis. The
 launch data retains the original title. SCORM 2004 keeps both intact.
+
+When `capabilities.brailleText` is true, the three standalone braille
+queries work before `open`, without fonts or deferred writers. For example,
+`{"op":"brailleText","code":"es","grade":1,"pieces":[{"text":"234a"},{"text":"e"}]}`
+returns `{"cells":"⠼⠃⠉⠙⠐⠁⠐⠑","events":[]}`. Codes are `ueb`, `es` and `fr`.
+Grades are 1 and 2. The latter uses standing-alone wordsigns in UEB.
+A run has either `text` with optional `bold` and `italic` flags, or `cells`
+for a pre-transcribed span. A supplied `table` has the `BrailleTable` shape
+and applies only to this request. Set `report` to true for ordered pairs of
+kind (`untranslated`, `borrowed` or `accent`) and character. Repeated events
+are retained. The starting columns in `brailleWrap` are one-based.
 
 The web module also accepts `{"op":"braillePages","lang":"es","braille":{"grade":1}}`
 on an open document, with no fonts or print composition. Use the same

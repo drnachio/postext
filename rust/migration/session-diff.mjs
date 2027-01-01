@@ -176,6 +176,15 @@ const cases={
     [{op:'export',format:'jats',scholarly:{citationStyle:'broken'}}],[{op:'companions'}]],
   deposit:[[{op:'open'},'article'],[{op:'export',format:'jats',scholarly:{package:'meca',crossref:deposit}}],
     [{op:'companions'}],[{op:'companion',index:0}],[{op:'exportDiagnostics'}]],
+  brailleText:[
+    [{op:'brailleNormalize',text:'\t e\u0301\u00ad‐\ufffc‑\n \u200b'}],
+    [{op:'brailleText',code:'es',grade:1,report:true,pieces:[{text:'234a'},{text:'e☃@øä☃'},{cells:'⠹⠀⠼'}]}],
+    [{op:'brailleText',code:'fr',grade:1,pieces:[{text:'cæcum Æ'}]}],
+    [{op:'brailleText',code:'ueb',grade:2,pieces:[{text:'th',italic:true},{text:'e',italic:true}]}],
+    [{op:'brailleText',code:'es',grade:1,table:{id:'es',digits:{},letters:{a:'⠁⠃'}},pieces:[{text:'aa'}]}],
+    [{op:'brailleWrap',width:5,first:2,runover:3,text:'⠁⠃⠉⠙⠑⠋',hyphen:'⠤'}],
+    [{op:'brailleText',code:'es',grade:1,pieces:[{text:'a',cells:'⠃'}]}],
+    [{op:'brailleText',code:'es',grade:1,pieces:[{text:'a'}]}]],
   braille:[[{op:'open',name:'Salt & Water'},'braille'],[{op:'export',format:'brf'}],[{op:'exportDiagnostics'}],
     [{op:'export',format:'pef',braille:{code:'fr',grade:2,duplex:true},metadata:{date:'2026-03-01',identifier:'id&<>'}}],
     [{op:'exportDiagnostics'}],[{op:'companions'}]],
@@ -432,6 +441,15 @@ assert.deepEqual(reference.scholarly[6],[]);
 assert.equal(decode(reference.scholarly[5]).subarray(0,2).toString(),'PK');
 assert.equal(reference.deposit[2][0].name,'crossref.xml');
 assert.match(decode(reference.deposit[3]).toString(),/<timestamp>20261201090000<\/timestamp>/);
+assert.equal(reference.brailleText[0],' é-- ');
+assert.match(reference.brailleText[1].cells,/^⠼⠃⠉⠙⠐⠁⠐⠑.*⠹⠀⠼$/);
+assert.deepEqual(reference.brailleText[1].events,[['untranslated','☃'],['borrowed','@'],['untranslated','ø'],['accent','ä'],['untranslated','☃']]);
+assert.equal(reference.brailleText[2].cells,'⠉⠜⠉⠥⠍⠀⠨⠜');
+assert.equal(reference.brailleText[3].cells,'⠨⠂⠮');
+assert.equal(reference.brailleText[4].cells,'⠁⠃⠁⠃');
+assert.deepEqual(reference.brailleText[5],['⠀⠁⠃⠉⠤','⠀⠀⠙⠑⠋']);
+assert.deepEqual(reference.brailleText[6],{failure:'configuration',message:'invalid setting: missing or invalid piece'});
+assert.equal(reference.brailleText[7].cells,'⠁');
 assert.equal(reference.braille[2][0].code,'braille.mathFallback');
 assert.equal(reference.braille[4][0].code,'braille.gradeUnavailable');
 assert.match(Buffer.from(reference.braille[3].base64,'base64').toString(),/<dc:identifier>id&amp;&lt;&gt;<\/dc:identifier>/);
@@ -470,6 +488,7 @@ assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
     if (treeFailures.has(group+' '+i)) continue;
+    if (group === 'brailleText' && i === 6 && v?.failure === 'configuration') continue;
     if (v?.failure === 'archive' && ((group === 'wordReturned' && [8, 9].includes(i)) ||
         (group === 'wordRecovered' && i === 4))) continue;
     if (group === 'video-art' && ((i === 9 && v?.failure === 'stale-revision') ||

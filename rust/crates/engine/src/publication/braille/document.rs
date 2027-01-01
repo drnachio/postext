@@ -232,7 +232,7 @@ struct Writer<'a> {
     chapter: usize,
     settings: Settings,
     pager: Pager,
-    translator: Translator,
+    translator: Translator<'static>,
     diagnostics: Vec<Diagnostic>,
     warned: BTreeSet<String>,
     formulas: BTreeMap<Arc<str>, Arc<str>>,

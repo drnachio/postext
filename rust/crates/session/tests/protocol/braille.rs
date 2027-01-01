@@ -40,3 +40,52 @@ fn an_explicit_title_can_equal_the_temporary_filename() {
     assert_eq!(got["title"], "chapter-0.md");
     assert!(got["pages"].as_array().unwrap().len() > 1);
 }
+
+#[test]
+fn standalone_braille_observes_each_substitution_across_runs() {
+    let h = &mut Host::default();
+    assert_eq!(json(h, json!({"op":"capabilities"}), &[])["brailleText"], true);
+    let s = json(h, json!({"op":"brailleNormalize","text":"\t e\u{301}\u{ad}‐\u{fffc}‑\n \u{200b}"}), &[]);
+    assert_eq!(s, " é-- ");
+    let mut request = json!({"op":"brailleText","code":"es","grade":1,"report":true,
+        "pieces":[{"text":"234a"},{"text":"e☃@øä☃"},{"cells":"⠹⠀⠼"}]});
+    let result = json(h, request.clone(), &[]);
+    let cells = result["cells"].as_str().unwrap();
+    assert!(cells.starts_with("⠼⠃⠉⠙⠐⠁⠐⠑"));
+    assert!(cells.ends_with("⠹⠀⠼"));
+    assert_eq!(
+        result["events"],
+        json!([
+            ["untranslated", "☃"],
+            ["borrowed", "@"],
+            ["untranslated", "ø"],
+            ["accent", "ä"],
+            ["untranslated", "☃"]
+        ])
+    );
+    request["report"] = false.into();
+    assert_eq!(json(h, request.clone(), &[]), json!({"cells":cells,"events":[]}));
+    request["pieces"] = json!([{"text":"a"},{"cells":"⠏"},{"text":"a"}]);
+    request["table"] = json!({"id":"es","digits":{},"letters":{"a":"⠁⠃"}});
+    assert_eq!(json(h, request.clone(), &[])["cells"], "⠁⠃⠏⠁⠃");
+    request.as_object_mut().unwrap().remove("table");
+    assert_eq!(json(h, request, &[])["cells"], "⠁⠏⠁");
+    let wrapped =
+        json(h, json!({"op":"brailleWrap","width":5,"first":2,"runover":3,"text":"⠁⠃⠉⠙⠑⠋","hyphen":"⠤"}), &[]);
+    assert_eq!(wrapped, json!(["⠀⠁⠃⠉⠤", "⠀⠀⠙⠑⠋"]));
+}
+
+#[test]
+fn malformed_or_unbounded_braille_requests_do_not_poison_a_session() {
+    let h = &mut Host::default();
+    let mut request = json!({"op":"brailleText","code":"ueb","grade":1,"pieces":[{"text":"a","cells":"⠏"}]});
+    err(call(h, request.clone(), &[]), "configuration");
+    request["pieces"] = json!([{"text":"a".repeat(8192)}]);
+    request["table"] = json!({"id":"ueb","digits":{},"letters":{"a":"⠁".repeat(8192)}});
+    err(call(h, request.clone(), &[]), "limit");
+    request["code"] = "es".into();
+    err(call(h, request, &[]), "configuration");
+    let wide = json!({"op":"brailleWrap","width":u32::MAX,"first":1,"runover":u32::MAX,"text":"⠁","hyphen":"⠤"});
+    err(call(h, wide, &[]), "limit");
+    assert_eq!(json(h, json!({"op":"brailleText","code":"fr","grade":1,"pieces":[{"text":"æ"}]}), &[])["cells"], "⠜");
+}

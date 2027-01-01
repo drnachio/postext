@@ -1,3 +1,5 @@
+import type { CodeTable } from './codes.js';
+
 // Braille cells (#1977): written as Unicode braille patterns (U+2800 +
 // the dots' bits) inside the writer, and as North American Braille ASCII
 // in a BRF file.
@@ -65,3 +67,8 @@ export function asciiBraille(ascii: string): string {
 
 /** Whether a cell uses dot 7 or 8 (an eight-dot cell). */
 export const isEightDot = (ch: string): boolean => isCell(ch) && (ch.charCodeAt(0) - 0x2800) > 63;
+
+/** A number as the code writes it (a braille page number). */
+export function brailleNumber(n: number, table: CodeTable): string {
+  return table.numberSign + [...String(n)].map((d) => table.digits[d]!).join('');
+}

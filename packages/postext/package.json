@@ -107,6 +107,7 @@
     },
     "./braille": {
       "types": "./dist/braille/index.d.ts",
+      "browser": "./dist/braille/browser.js",
       "default": "./dist/braille/index.js"
     },
     "./bundle": {

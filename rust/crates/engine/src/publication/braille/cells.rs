@@ -48,42 +48,44 @@ pub(super) fn sign(key: &str) -> Option<&'static str> {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Table {
+pub(super) struct Table<'a> {
     pub code: Code,
-    pub data: &'static Value,
-    letters: &'static Value,
-    signs: &'static Value,
-    digits: &'static Value,
+    pub data: &'a Value,
+    letters: &'a Value,
+    signs: &'a Value,
+    digits: &'a Value,
 }
-fn get(table: &'static Value, ch: char) -> Option<&'static str> {
+fn get(table: &Value, ch: char) -> Option<&str> {
     table.get(&*ch.encode_utf8(&mut [0; 4]))?.as_str()
 }
 impl Code {
-    pub(super) fn table(self) -> Table {
-        let data = &DATA[self.key()];
-        Table { code: self, data, letters: &data["letters"], signs: &data["punctuation"], digits: &data["digits"] }
+    pub(super) fn table(self) -> Table<'static> {
+        Table::new(self, &DATA[self.key()])
     }
 }
-impl Table {
-    pub fn value(self, key: &str) -> &'static str {
+impl<'a> Table<'a> {
+    pub fn new(code: Code, data: &'a Value) -> Self {
+        Self { code, data, letters: &data["letters"], signs: &data["punctuation"], digits: &data["digits"] }
+    }
+    pub fn value(self, key: &str) -> &'a str {
         self.data[key].as_str().unwrap_or_default()
     }
-    pub fn nested(self, key: &str, sub: &str) -> &'static str {
+    pub fn nested(self, key: &str, sub: &str) -> &'a str {
         self.data[key][sub].as_str().unwrap_or_default()
     }
-    pub fn letter(self, ch: char) -> Option<&'static str> {
+    pub fn letter(self, ch: char) -> Option<&'a str> {
         get(self.letters, ch)
     }
-    pub fn digit(self, ch: char) -> &'static str {
+    pub fn digit(self, ch: char) -> &'a str {
         get(self.digits, ch).unwrap_or("")
     }
-    pub fn punctuation(self, ch: char) -> Option<&'static str> {
+    pub fn punctuation(self, ch: char) -> Option<&'a str> {
         get(self.signs, ch)
     }
-    pub fn accent(self, ch: char) -> Option<&'static str> {
+    pub fn accent(self, ch: char) -> Option<&'a str> {
         get(&self.data["accents"], ch)
     }
-    pub fn number_punctuation(self, ch: char) -> Option<&'static str> {
+    pub fn number_punctuation(self, ch: char) -> Option<&'a str> {
         get(&self.data["numberPunctuation"], ch)
     }
     pub fn number(self, n: usize) -> String {

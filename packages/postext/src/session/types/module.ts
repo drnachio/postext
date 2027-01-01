@@ -114,6 +114,8 @@ export interface Capabilities {
   equations?: boolean;
   /** Read embosser pages or PEF without composing for print. */
   braillePages?: boolean;
+  /** Translate print runs, normalize prose and wrap braille cells without a document. */
+  brailleText?: boolean;
   /** The web build can attach the publication module to this instance. */
   writersPending?: boolean;
   /** EPUB cover files and the size and delivery report. */

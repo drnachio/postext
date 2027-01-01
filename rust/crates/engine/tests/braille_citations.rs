@@ -35,23 +35,44 @@ fn cells(text: &str) -> String {
 }
 
 #[test]
-fn citations_and_works_have_the_pages_of_1x() {
+fn citation_pages_match_1x_except_for_the_reviewed_french_indicators() {
     let data: Value = serde_json::from_str(CASES).unwrap();
     let cases = data["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 27);
+    let mut french = 0;
     for case in cases {
         let chapters: Vec<_> = case["chapters"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect();
         let edition = read(&chapters, case["lang"].as_str().unwrap(), case["config"].clone(), &data["resources"]);
         let (name, pages) = (&case["name"], lines(&edition));
-        for (i, (page, theirs)) in pages.iter().zip(case["pages"].as_array().unwrap()).enumerate() {
-            assert_eq!(json!(page), *theirs, "{name}, page {i}");
+        let mut expected = case["pages"].clone();
+        let mut warnings = case["warnings"].clone();
+        if name == "author and date in French" {
+            // Decision 586. Check the original cells too. The two ranges
+            // and the DOI keep one Antoine number sign per sequence. The
+            // four slashes now have a French sign and need no UEB warning.
+            french += 1;
+            for (p, row, was, now) in [
+                (1, 12, r"- .AN ITEM 8.CAT ET AL4 ,<#*\1 ,<--,?0", r"- .AN ITEM 8.CAT ET AL4 ,<#*\1 ,<--?0"),
+                (2, 8, "  74 .JOURNAL OF .THINGS ,%3 ,*-,[4", "  74 .JOURNAL OF .THINGS ,%3 ,*-[4"),
+                (2, 13, "  HTTPS3_/_/DOI4ORG_/,*#4,*###_/XYZ4", "  HTTPS3//DOI4ORG/,*#4*###/XYZ4"),
+            ] {
+                assert_eq!(expected[p][row], was);
+                expected[p][row] = now.into();
+            }
+            let kept = r#"braille.borrowedSign: Signs the fr code lacks were written with their UEB sign: "[" ×1, "@" ×3, "]" ×1"#;
+            assert_eq!(warnings, json!([format!(r#"{kept}, "/" ×4"#)]));
+            warnings = json!([kept]);
         }
-        assert_eq!(pages.len(), case["pages"].as_array().unwrap().len(), "{name}");
+        assert_eq!(pages.len(), expected.as_array().unwrap().len(), "{name}");
+        for (i, page) in pages.iter().enumerate() {
+            assert_eq!(json!(page), expected[i], "{name}, page {i}");
+        }
         let notes: Vec<_> = edition.diagnostics.iter().map(|d| format!("{}: {}", d.code, d.message)).collect();
-        assert_eq!(json!(notes), case["warnings"], "{name}");
+        assert_eq!(json!(notes), warnings, "{name}");
         assert!(edition.to_brf().is_ok(), "{name}");
         assert!(edition.to_pef(&Default::default()).is_ok(), "{name}");
     }
+    assert_eq!(french, 1);
 }
 
 #[test]
