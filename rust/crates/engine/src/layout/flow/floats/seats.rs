@@ -58,6 +58,7 @@ pub(in crate::layout::flow) struct Seats<'a> {
     /// The page that a title opens takes no object.
     spares_openers: bool,
     hug: bool,
+    endnotes_at_foot: bool,
     /// Lines run beside some object.
     alongside: bool,
     holes: Option<&'a Holes>,
@@ -171,6 +172,7 @@ impl<'a> Seats<'a> {
             widths: frames.iter().map(|f| style.writing.measure(*f)).collect(),
             mirrored: style.mirrored_flow,
             hug: layout["hugClosingFloats"] != false && !style.writing.vertical() && !style.has_float_side(),
+            endnotes_at_foot: plan.styles.settings["footnotes"]["chapterEndAlign"] != "text",
         }
     }
 
@@ -353,6 +355,8 @@ struct Column {
     first_heading: usize,
     /// The last block that it holds is a box.
     boxed: bool,
+    /// The last block will move down to the foot when the page is built.
+    ends_in_note: bool,
     /// Depth that floating objects took of the column on this page.
     load: f64,
     /// An object stands in the column, in this band or in another.
@@ -926,6 +930,7 @@ impl Live {
             }
             c.used = part.used;
             c.boxed = matches!(item.content, Content::Inset(_));
+            c.ends_in_note = seats.endnotes_at_foot && matches!(item.role, crate::vdt::Role::Note(_));
         }
         s.unread = None;
         if item.wrap().is_some() && !wide {
@@ -1883,6 +1888,12 @@ impl Live {
         let grid = seats.grid;
         let s = &mut self.sheet;
         if s.space.placed.is_empty() || s.part || s.columns.iter().all(|c| c.used <= 0.) {
+            return;
+        }
+        // A chapter note will fill the gap above the seated figures when
+        // notes::finish aligns its last line. Lifting a page-wide figure
+        // into that gap would cover the note in at least one column.
+        if s.columns.iter().any(|c| c.ends_in_note) {
             return;
         }
         let bottom = (0..s.columns.len()).map(|c| s.bottom(c)).fold(0., f64::max);

@@ -16252,3 +16252,22 @@ page until the editor applies it.
 The [replay](REVIEW.md#anchored-pictures-and-height-suggestions)
 compares both engines and applies the proposed changes one at a time.
 The 1.x suggestions remain available for comparison.
+
+## 595. Closing figures stay below the foot of chapter notes (#2858)
+
+Status: accepted (2 January 2027). Resolves note-figures 61/123 in decision 480.
+
+A picture or table at the foot of the last sheet can move up to the
+last lines of text. Chapter notes aligned to the foot move down to
+the edge of the area reserved for those objects. Looking at the
+lines before this second move allows both to use the same gap. In
+1.x and Rust this could hide all but the first line of two notes.
+
+Remember whether the column ends in a note that will move down.
+In that case leave the page-wide objects in their reserved positions.
+An earlier column matters just as much as the last one. Notes set
+next to the text and ordinary footnotes retain their existing rules.
+No second layout pass is needed.
+
+[Compare the lines, note areas and placed objects](REVIEW.md#figures-and-chapter-notes)
+against both the 1.x trees and the preceding Rust build.

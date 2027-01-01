@@ -554,3 +554,31 @@ while 34 mm clears it. For the second picture both the old 29 mm
 maximum and the new 30 mm maximum fit. The test applies each distinct
 value to a fresh copy. All the remaining fields, including the path,
 page, excess and source range of the notice, must agree.
+
+## Figures and chapter notes
+
+The [replay for #2858](random/endnotes.py) sets 200 note-figures
+documents for each seed 61–64, 95 and 96. Check both the lines and
+the rectangles of the notes, their rules and the objects, including
+captions. Agreement with the old engine alone misses all 62
+intersections between lines and resources in 34 documents.
+
+The new trees have zero such intersections and nothing off the
+sheet. Of 1,200 trees, 1,146 are identical to the preceding Rust
+build. In the other 54, only a placed object moves down, including
+its caption, cells and continuation. The relative row edges of four
+tables can differ below 1e-9 px on subtracting their origins. All
+4,664 pages, 1,370,600 alphabetic characters, note calls, words,
+rules and source ranges survive. In note-figures 61/123 the picture
+on page two starts at 329.796 px, below both notes, instead of
+253.527 px. Its table stays on page three.
+
+For the same case vary the height in mm (105, 110, 115, 125, 133,
+145, 168, 200 and 300), the layout (single, double and oneAndHalf),
+the alignment (foot or text) and hugClosingFloats (on or off). Of
+108 layouts, ten printed 29 lines over objects. None do now.
+The [small engine test](../crates/engine/tests/notes.rs) checks
+the order even when both objects could fit in reverse order.
+Run the native example again with `EDITS=8 WIDE=1` on the 1,200
+inputs and the matrix. Each accepted edit must give the same tree
+and findings as starting again. No differences in either run.

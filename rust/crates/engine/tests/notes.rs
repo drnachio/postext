@@ -85,6 +85,48 @@ fn chapter_end_follows_text_or_aligns_last_line_to_foot() {
     }
 }
 #[test]
+fn closing_figures_follow_the_final_position_of_chapter_notes() {
+    use postext_engine::{CONFIG_VERSION, OpenOptions};
+    let e = engine();
+    let compose = |height, align, hug| {
+        let config = json!({
+            "page":{"sizePreset":"custom","width":{"value":120,"unit":"mm"},"height":{"value":height,"unit":"mm"},"dpi":150},
+            "layout":{"layoutType":"single","hugClosingFloats":hug},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},"lineHeight":{"value":13,"unit":"pt"}},
+            "footnotes":{"placement":"chapterEnd","chapterEndAlign":align}
+        });
+        let source = "A sentence.[^a]\n\n[^a]: Read :ref{id=\"pic\"}.";
+        let manifest = json!({
+            "id":"notes","name":"Notes","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "chapters":[{"file":"x.md","title":""}],"config":config,
+            "resources":[{"id":"pic","kind":"svg","typeId":"figure","placement":{"span":"page"},
+                "svg":{"source":"<svg xmlns='http://www.w3.org/2000/svg' width='700' height='200'/>","width":700,"height":200},
+                "caption":"Many miles through a dry valley before it"}]
+        });
+        let doc = OpenOptions::default()
+            .from_parts(manifest, vec![Chapter::new("x.md", "", source)], Default::default())
+            .unwrap();
+        let view = e.compose(&doc).unwrap();
+        assert_eq!(view.page_count(), 1);
+        let page = view.page(0).unwrap();
+        assert_eq!(page.notes().count(), 1);
+        assert_eq!(page.floats().count(), 1);
+        let note = page.notes().next().unwrap();
+        let figure = page.floats().next().unwrap();
+        let end = note.lines.last().unwrap().bounds.bottom();
+        assert!(end < figure.bounds.y, "{height} {align} {hug} {end} {:?}", figure.bounds);
+        assert!(figure.bounds.bottom() <= page.content.bottom() + 0.01);
+        (end, figure.bounds.y)
+    };
+    for height in [116, 170] {
+        let foot = compose(height, "foot", true);
+        let text = compose(height, "text", true);
+        assert_eq!(foot, compose(height, "foot", false));
+        assert!(text.0 < foot.0 && text.1 < foot.1);
+    }
+}
+
+#[test]
 fn sub_and_superscript_share_one_advance_and_keep_two_source_ranges() {
     let s = "A term T~0~^2^ and one T^2^~0~.";
     let v = compose(s, json!({}));
