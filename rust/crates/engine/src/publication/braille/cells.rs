@@ -1,5 +1,5 @@
-//! Reviewed tables from Postext 1.149.1. The migration/braille-host.mjs
-//! --tables probe can compare the current JS constants with this data.
+//! Literary tables from Postext 1.149.1 with the French slash and
+//! Latin ligature from CBFU §§1.3 and 2.5 (decision 586).
 use super::Code;
 use serde_json::Value;
 use std::sync::LazyLock;

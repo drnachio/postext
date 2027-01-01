@@ -16055,3 +16055,37 @@ Follow the same rule for visible IDML import (#2844). Only a range
 whose conditions are all hidden should disappear. Keep an explicit
 HiddenText wrapper hidden. Importing all content or keeping edition
 controls is independent of the visible-only option.
+
+## 586. Preserve French and Spanish literary braille in mixed words (#2845, #2846)
+
+A comparison with Liblouis 3.40.0 found identical issues in Postext
+1.149.1 and the 2.0 candidate. Use the published codes to decide what
+to change. Compare both BRF and PEF. Keep the 1.x tables and results
+as independent controls.
+
+Follow [CBFU 2008](https://www.avh.asso.fr/sites/default/files/files_imported/cbfu_edition_internationale_1.pdf)
+§§1.2, 1.3, 1.7, 2.1 and 2.5. Use dots 345 for æ. Apply the Antoine
+modifier until a space or a return to the base value. Before a run
+whose letters would read as digits, return to the base value. Use
+the word or passage indicator for all capitals and individual markers
+for mixed case. Keep raw cells outside those runs. A French date uses
+the French slash.
+
+Follow [Comisión Braille Española B 2](https://www.once.es/servicios-sociales/braille/comision-braille-espanola/documentos-tecnicos/documentos-tecnicos-relacionados-con-el-braille/documentos/b2-signografia-basica-de-las-lenguas-cooficiales-espanolas-v4-2026-01-22.pdf#page=19)
+§§7.1 and 8.2. Mark each lower-case a–j inside a numeric expression
+and keep the digits under one number sign. Retain the individual
+capital markers for Spanish initials. Neither change alters math
+transcription or takes the place of certified review.
+
+## 587. Use one literary translator for books and text runs (#2448)
+
+The installed Braille book writer already used the native session.
+Its synchronous text helpers still ran the 1.x translator, so a change
+to the writer alone would make the two public APIs disagree. Dispatch
+standalone translations and line wrapping to the shared Rust module.
+Resolve the module when importing the browser subpath, as for Word.
+Avoid fetching a second binary. Keep the API synchronous, including
+the order and multiplicity of callbacks and the caller's own table
+values. Pure character encoders and formatting of pages already
+edited by the caller can stay in the binding. Keep the comparison
+writer available only from a checkout.

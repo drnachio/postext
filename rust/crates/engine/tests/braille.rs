@@ -22,6 +22,54 @@ fn all_six_dot_patterns_roundtrip_and_embossers_reject_eight_dots() {
 }
 
 #[test]
+fn french_literary_cells_keep_ligatures_and_the_scope_of_each_indicator() {
+    // CBFU §§1.2, 1.7, 2.1, 2.5. BRF keeps the cells legible here.
+    for (source, expected) in [
+        ("cæcum Æ", "C>CUM .>"),
+        ("ABC def", "..ABC DEF"),
+        ("ÉTÉ!", "..=T=6"),
+        ("L'EUROPE", "..L'EUROPE"),
+        ("Un A II", ".UN .A ..II"),
+        ("HCl ABCd", ".H.CL .A.B.CD"),
+        ("UN DEUX TROIS QUATRE", "3.UN DEUX TROIS .QUATRE"),
+        ("10-20 3.14", ",*#-<# ,%4*?"),
+        ("18h30 4x4 31/12/2003", r",*\H%# ,?X? ,%*/*</<##%"),
+        ("AB5XXw10Z", ".A.B,:.X.XW*#.Z"),
+        ("88Haüy", r",\\;.HA\Y"),
+        ("1â2", ",*;*,<"),
+    ] {
+        let v = braille::translate(source, Code::French, Grade::Uncontracted);
+        assert_eq!(ascii(&v.cells), expected, "{source}");
+        assert!(v.diagnostics.is_empty(), "{source} {:?}", v.diagnostics);
+    }
+}
+
+#[test]
+fn spanish_numbers_distinguish_every_lowercase_letter_with_a_digit_cell() {
+    for (source, expected) in [
+        ("234ae", r#"#BCD"A"E"#),
+        ("234a5", r#"#BCD"AE"#),
+        ("b1d4", r##"#"BA"DD"##),
+        ("3b2c3", r#"#C"BB"CC"#),
+        ("1a 2b", r#"#A"A #B"B"#),
+        ("abc jjj", "ABC JJJ"),
+        ("1k2", "#AK#B"),
+        ("2A 2é 2á", "#B.A #B! #B("),
+        ("1.234,56", "#A'BCD1EF"),
+        ("(34ab)", r##"<#CD"A"B>"##),
+    ] {
+        let v = braille::translate(source, Code::Spanish, Grade::Uncontracted);
+        assert_eq!(ascii(&v.cells), expected, "{source}");
+        assert!(v.diagnostics.is_empty(), "{source} {:?}", v.diagnostics);
+    }
+    let parts = [braille::Piece::from("b1"), braille::Piece::from("d4")];
+    let v = braille::translate_pieces(&parts, Code::Spanish, Grade::Uncontracted);
+    assert_eq!(ascii(&v.cells), r##"#"BA"DD"##);
+    let v = braille::translate("234ae", Code::Ueb, Grade::Uncontracted);
+    assert_eq!(ascii(&v.cells), "#BCD;AE");
+}
+
+#[test]
 fn code_and_grade_apply_to_words_and_whole_documents() {
     let text = |s: &str, code, grade| ascii(&braille::translate(s, code, grade).cells);
     assert_eq!(text("the and of for", Code::Ueb, Grade::Contracted), "! & ( =");

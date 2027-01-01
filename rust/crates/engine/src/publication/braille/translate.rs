@@ -119,6 +119,10 @@ const BOLD: u8 = 1;
 const ITALIC: u8 = 2;
 const RAW: u8 = 4;
 const LETTER: u8 = 8;
+const CAPITAL_WORD: u8 = 16;
+const CAPITAL_PASSAGE: u8 = 32;
+const CAPITAL_END: u8 = 64;
+const CAPITAL_COVERED: u8 = 128;
 #[derive(Clone, Copy, Default)]
 struct Unit {
     ch: char,
@@ -190,6 +194,45 @@ impl Words {
                 c.general_category_group() == GeneralCategoryGroup::Letter
             };
             self.push(c, flags | if letter { LETTER } else { 0 })
+        }
+    }
+    // CBFU §2.1. A capital word may contain punctuation. Mixed case
+    // and alphanumerics use individual indicators, even inside a run.
+    fn french_capitals(&mut self) {
+        let mut start = 0;
+        while start < self.words.len() {
+            let mut end = start;
+            while end < self.words.len() {
+                let w = &self.units[self.words[end].clone()];
+                if !w.iter().any(|u| u.capital())
+                    || w.iter().any(|u| u.raw() || u.ch.is_ascii_digit() || (u.letter() && !u.capital()))
+                {
+                    break;
+                }
+                end += 1;
+            }
+            let passage = end - start >= 4;
+            for k in start..end {
+                let word = &mut self.units[self.words[k].clone()];
+                let mut letters = word.iter_mut().filter(|u| u.capital());
+                let Some(first) = letters.next() else { continue };
+                if !passage && letters.next().is_none() {
+                    continue;
+                }
+                first.flags |= if !passage {
+                    CAPITAL_WORD
+                } else if k == start {
+                    CAPITAL_PASSAGE
+                } else if k + 1 == end {
+                    CAPITAL_END
+                } else {
+                    0
+                };
+                for u in word {
+                    u.flags |= CAPITAL_COVERED
+                }
+            }
+            start = end + 1;
         }
     }
     fn marks(&mut self, flag: u8) {
@@ -285,6 +328,8 @@ impl Translator {
         if self.table.code == Code::Ueb {
             input.marks(BOLD);
             input.marks(ITALIC);
+        } else if self.table.code == Code::French {
+            input.french_capitals();
         }
         let mut result = String::with_capacity(input.units.len() * 3);
         for span in &input.words {
@@ -353,14 +398,59 @@ impl Translator {
             {
                 out.push_str(s);
             } else {
-                let was_numeric = std::mem::take(&mut numeric);
+                let was_numeric = numeric;
+                // CBFU §1.2. The Antoine modifier lasts until a space,
+                // a return to the base value, or a switch to raw cells.
+                numeric &= t.code == Code::French;
                 if u.letter() {
                     let upper = u.capital();
                     let lower = c.to_lowercase().next().unwrap_or(c);
-                    if was_numeric && !upper && t.value("digitLetters").contains(lower.nfd().next().unwrap_or(lower)) {
+                    if t.code == Code::French {
+                        if numeric
+                            && (i == 0 || !word[i - 1].letter())
+                            && word[i..].iter().take_while(|u| u.letter()).any(|u| {
+                                // The fourth-series letters also represent digits.
+                                u.ch.to_lowercase().next().is_some_and(|c| "âêîôûëïüœ".contains(c))
+                            })
+                        {
+                            out.push('⠰'); // CBFU §1.7, before the entire literal sequence.
+                            numeric = false;
+                        }
+                    } else if t.code == Code::Spanish && t.value("digitLetters").contains(c) {
+                        // CBE B 2 §8.2. Even a leading letter can be part
+                        // of a number (b1d4). Prefix each ambiguous letter.
+                        if was_numeric
+                            || ((i == 0 || !word[i - 1].alphanumeric())
+                                && word[i..]
+                                    .iter()
+                                    .find(|u| !t.value("digitLetters").contains(u.ch))
+                                    .is_some_and(|u| u.ch.is_ascii_digit()))
+                        {
+                            if !was_numeric {
+                                out.push_str(t.value("numberSign"))
+                            }
+                            out.push_str(t.value("letterAfterNumber"));
+                            numeric = true;
+                        }
+                    } else if t.code == Code::Ueb
+                        && was_numeric
+                        && !upper
+                        && t.value("digitLetters").contains(lower.nfd().next().unwrap_or(lower))
+                    {
                         out.push_str(t.value("letterAfterNumber"));
                     }
-                    if upper && !capitals {
+                    if u.flags & CAPITAL_COVERED != 0 {
+                        let capital = t.value("capital");
+                        if u.flags & CAPITAL_PASSAGE != 0 {
+                            out.push('⠒')
+                        }
+                        if u.flags & CAPITAL_WORD != 0 {
+                            out.push_str(capital)
+                        }
+                        if u.flags & (CAPITAL_PASSAGE | CAPITAL_END | CAPITAL_WORD) != 0 {
+                            out.push_str(capital)
+                        }
+                    } else if upper && !capitals {
                         if t.code == Code::Ueb && next.is_some_and(|x| x.capital()) {
                             capitals = true;
                             out.push_str(t.nested("capitalWord", "start"));
