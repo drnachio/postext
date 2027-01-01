@@ -44,13 +44,14 @@ impl Label {
             let start = word + text[word..].find(|c| !breaking(c)).unwrap_or(text.len() - word);
             let end = start + text[start..].find(breaking).unwrap_or(text.len() - start);
             let end = listed.get(listed.partition_point(|&at| at <= start)).map_or(end, |&at| end.min(at));
+            let mut points = Breaks::new(text, start, end);
             // Joined letters are never parted.
             let joined = text[start..end].chars().any(joins_letters);
             if start > begin && !fits(worker, rows.len(), begin, &text[begin..end])? {
                 let row = rows.len();
                 let whole = fill && !joined && !text[start..end].contains('\u{ad}');
                 let found = if whole {
-                    syllable(worker, style, text, (begin, start, end), |w, words| fits(w, row, begin, words))?
+                    points.syllable(worker, style, begin, |w, words| fits(w, row, begin, words))?
                 } else {
                     None
                 };
@@ -69,6 +70,7 @@ impl Label {
                 if let Some((stop, next)) = tied(&text[begin..end], |head| fits(worker, row, begin, head))? {
                     rows.push((units(begin), text[begin..begin + stop].to_owned(), None));
                     begin += next;
+                    points = Breaks::new(text, begin, end);
                     continue;
                 }
                 if joined {
@@ -77,11 +79,12 @@ impl Label {
                 if let Some(stop) = joint(&text[begin..end], style.slashes, |head| fits(worker, row, begin, head))? {
                     rows.push((units(begin), text[begin..begin + stop].to_owned(), None));
                     begin += stop;
+                    points = Breaks::new(text, begin, end);
                     continue;
                 }
                 if style.hyphenate
                     && let Some((words, stop)) =
-                        syllable(worker, style, text, (begin, begin, end), |w, words| fits(w, row, begin, words))?
+                        points.syllable(worker, style, begin, |w, words| fits(w, row, begin, words))?
                 {
                     rows.push((units(begin), words, Some(WordDivision::Syllable)));
                     begin = stop;
@@ -150,40 +153,77 @@ fn joint(word: &str, slashes: bool, mut fits: impl FnMut(&str) -> Result<bool>) 
     Ok(best)
 }
 
-/// The last syllable of the word `start..end` that a row from `begin` on has
-/// room for. A word that the rules of the document keep whole is divided as
-/// its dictionary says when nothing else fits.
-fn syllable(
-    worker: &mut Composer,
-    style: &ParagraphStyle,
-    text: &str,
-    (begin, start, end): (usize, usize, usize),
-    mut fits: impl FnMut(&mut Composer, &str) -> Result<bool>,
-) -> Result<Option<Syllable>> {
-    let mut near = end.min(start + NEAR);
-    while !text.is_char_boundary(near) {
-        near -= 1;
-    }
-    // The rest of a word forgets the soft hyphens that its author typed.
-    let first = text[..start].chars().next_back().is_none_or(breaking);
-    let ruled = begin == start && style.rules.has_overrides();
-    for rules in [true, false].into_iter().take(1 + usize::from(ruled)) {
-        let mut best = None;
-        for (stop, next) in worker.syllables(&text[start..near], style, (rules, first))? {
-            let mut words = text[begin..start + stop].replace('\u{ad}', "");
-            // The hyphen takes the place of the dot of `l·l`.
-            if words.ends_with("l·") || words.ends_with("L·") {
-                words.pop();
-            }
-            words.push('-');
-            if !fits(worker, &words)? {
-                break;
-            }
-            best = Some((words, start + next));
+/// A syllable depends on the letters on both sides, including those
+/// already printed on an earlier line. Keep the two sets of break points
+/// (with and without editorial overrides) only while cutting this word.
+struct Breaks<'a> {
+    text: &'a str,
+    start: usize,
+    near: usize,
+    points: [Option<Vec<(usize, usize)>>; 2],
+}
+
+impl<'a> Breaks<'a> {
+    fn new(text: &'a str, start: usize, end: usize) -> Self {
+        let mut near = end.min(start + NEAR);
+        while !text.is_char_boundary(near) {
+            near -= 1;
         }
-        if best.is_some() {
-            return Ok(best);
-        }
+        Self { text: &text[..end], start, near, points: [None, None] }
     }
-    Ok(None)
+
+    /// The last syllable that leaves room for its hyphen. The document
+    /// rules take priority. Try the dictionary alone on an otherwise
+    /// empty line before cutting through a syllable.
+    fn syllable(
+        &mut self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        begin: usize,
+        mut fits: impl FnMut(&mut Composer, &str) -> Result<bool>,
+    ) -> Result<Option<Syllable>> {
+        // Bound both the input to the dictionary and the retained points
+        // for an arbitrarily long, unspaced string.
+        if self.near < self.text.len() && begin >= self.start + NEAR / 2 {
+            *self = Self::new(self.text, begin, self.text.len());
+        }
+        let text = self.text;
+        let start = self.start;
+        let first = text[..start].chars().next_back().is_none_or(breaking);
+        let ruled = begin >= start && style.rules.has_overrides();
+        for (i, rules) in [true, false].into_iter().take(1 + usize::from(ruled)).enumerate() {
+            let points = match &mut self.points[i] {
+                Some(points) => points,
+                slot @ None => slot.insert(worker.syllables(&text[start..self.near], style, (rules, first))?),
+            };
+            let mut best = None;
+            let from = points.partition_point(|&(stop, _)| start + stop <= begin);
+            let partial = begin > start && (from == 0 || start + points[from - 1].1 < begin);
+            for &(stop, next) in &points[from..] {
+                // A last resort cut between letters can strand just the
+                // tail of a syllable. Do not print that letter on its own
+                // with a hyphen, as in "hy-" / "phe" / "n-" / "ated-".
+                if partial
+                    && style.rules.left.unwrap_or(2) > 1
+                    && text[begin..start + stop].graphemes(true).nth(1).is_none()
+                {
+                    continue;
+                }
+                let mut words = text[begin..start + stop].replace('\u{ad}', "");
+                // The hyphen takes the place of the dot of `l·l`.
+                if words.ends_with("l·") || words.ends_with("L·") {
+                    words.pop();
+                }
+                words.push('-');
+                if !fits(worker, &words)? {
+                    break;
+                }
+                best = Some((words, start + next));
+            }
+            if best.is_some() {
+                return Ok(best);
+            }
+        }
+        Ok(None)
+    }
 }

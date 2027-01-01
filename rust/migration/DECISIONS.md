@@ -15900,3 +15900,19 @@ in prose. An omitted key takes precedence over a teacher setting in
 digital output. The authoring tree's exercise index and the optional
 Word review map still contain source material. Do not treat either as
 a pupil-facing answer-free interchange format.
+
+## 580. Keep the dictionary points of a matching word across rows (#2737)
+
+After printing the first syllable, looking up only the remaining letters
+can change the dictionary's answer. Retain the points of the original
+word while cutting it into rows. In English, both occurrences of
+`dictionaries` at the reported width now break after `dic` and `tio`.
+Keep the alternate set without overrides lazy and bound the working
+window for long unspaced inputs.
+
+A written join or a break at a tied space starts a new lookup. When a
+row is too narrow even for a syllable, a cut between letters can leave
+one letter of that syllable on the next row. Avoid adding a hyphen to
+that single letter unless the style explicitly allows it. Preserve
+ordinary one-letter syllables, the positions of written separators,
+source offsets and the distinction between syllable and emergency cuts.

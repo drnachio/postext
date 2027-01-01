@@ -202,3 +202,51 @@ fn a_pair_without_a_right_side_keeps_both_dots() {
     assert!(dots("owl -> x") > 0);
     assert_eq!(dots("owl ->"), dots("owl -> x"));
 }
+
+#[test]
+fn exercises_and_solutions_do_not_use_the_first_numbered_box() {
+    let source = ":::callout{type=theorem}\nOne.\n:::\n\n:::exercise{type=gaps bank}\nFill in.\n\nSeven days make a [[week]].\n:::\n\n:::exercise{type=open lines=1}\nWhy?\n:::\n\n:::exercise\nMatch.\n\n- a -> b\n- c -> d\n:::\n\n:::callout{type=theorem}\nTwo.\n:::\n";
+    for placement in [false, true] {
+        let mut cfg = json!({
+          "calloutStyles": [
+            {
+              "id": "theorem",
+              "name": "Theorem",
+              "title": "",
+              "numbering": { "enabled": true, "label": "Theorem" },
+              "endMark": "QED"
+            }
+          ]
+        });
+        if placement {
+            cfg["exercises"] = json!({"solutions":{"placement":"chapterEnd"}});
+        }
+        let book = compose(source, cfg);
+        let rows: Vec<_> = book
+            .pages()
+            .flat_map(|p| p.fragments.iter())
+            .flat_map(|f| f.lines.iter())
+            .map(|l| l.text().to_owned())
+            .collect();
+        let text = rows.join(" ").replace('\u{a0}', " ");
+        assert_eq!(text.matches("Theorem").count(), 2, "{text}");
+        assert_eq!(text.matches("QED").count(), 2, "{text}");
+        assert!(text.contains("Theorem 1.") && text.contains("Theorem 2."), "{text}");
+        assert_eq!(text.contains("1.\tweek"), placement, "{text}");
+    }
+}
+
+#[test]
+fn a_new_line_keeps_the_dictionary_breaks_of_the_whole_matching_word() {
+    let source = ":::exercise{shuffle=false}\nMatch.\n\n- dictionaries -> revolutionaries\n- internationalization -> dictionaries\n:::\n";
+    let book = compose(source, json!({"page":{"width":{"value":54,"unit":"mm"}},"layout":{"layoutType":"single"}}));
+    let lines = book
+        .page(0)
+        .unwrap()
+        .fragments
+        .iter()
+        .flat_map(|f| f.lines.iter())
+        .map(|l| l.text().to_owned())
+        .collect::<Vec<_>>();
+    assert_eq!(lines.windows(3).filter(|v| *v == ["dic-", "tio-", "naries"]).count(), 2, "{lines:?}");
+}
