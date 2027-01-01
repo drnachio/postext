@@ -5,6 +5,7 @@
 //                                       write the public books as PDF/X-1a and
 //                                       PDF/X-4 with COMMAND and check them
 //
+// OFFLINE=1 uses only bundled and cached fonts. Use a fresh results folder.
 // ONLY and EVERY choose the books as in native-validators.py. The exit code is
 // 1 if a rule is broken. This is no validator of ISO 15930: the rules that
 // need the colours of every operator, the contents of a font program or of a
@@ -12,7 +13,7 @@
 // tool. veraPDF has no profile for PDF/X. Run it with the `bun` of
 // packages/postext-cli.
 import { spawnSync } from 'node:child_process';
-import { globSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, decodePDFRawStream, type PDFObject } from '../../packages/postext-pdf/node_modules/pdf-lib';
 import { inspectPrintPdf } from '../../packages/postext-pdf/src/print/inspectPdf';
@@ -122,14 +123,19 @@ if (first === '--books') {
   const base = new URL('../../apps/web/public/', import.meta.url).pathname;
   const only = (process.env.ONLY ?? '').split(',');
   const keys = globSync('**/*.postext', { cwd: base }).sort().filter((k) => !k.includes('designs/') && only.some((o) => k.includes(o))).filter((_, i) => i % Number(process.env.EVERY ?? 1) === 0);
+  if (!keys.length) throw new Error('No matching books');
   mkdirSync(folder, { recursive: true });
+  const offline = process.env.OFFLINE ? ['--offline'] : [];
   const totals: Record<string, { files: number; passed: number }> = {};
   const rules: Record<string, { files: number; first: string }> = {};
   for (const key of keys) for (const standard of ['x1a', 'x4']) {
     const out = join(folder, `${key.replace(/\//g, '_')}.${standard}.pdf`);
-    const run = spawnSync(command, [...args, 'pdf', base + key, '--pdfx', standard, '--pdfa', 'none', '--pdfua', 'none', '-o', out], { encoding: 'utf8' });
+    if (existsSync(out)) throw new Error(`Output already exists at ${out}`);
+    const run = spawnSync(command, [...args, 'pdf', base + key, ...offline, '--pdfx', standard, '--pdfa', 'none', '--pdfua', 'none', '-o', out], { encoding: 'utf8' });
     const total = (totals[standard] ??= { files: 0, passed: 0 });
+    if (run.error) throw run.error;
     total.files++;
+    if (standard === 'x4' && total.files % 50 === 0) console.error(total.files, 'books');
     const found = run.status === 0 ? await check(readFileSync(out)) : { standard: '', broken: [`not written: ${run.stderr.trim().slice(-200)}`] };
     const broken = found.broken;
     // The rules are those of the standard the file names: it must be the one asked for.

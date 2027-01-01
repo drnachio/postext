@@ -1,6 +1,6 @@
 # Desktop publication checks
 
-The [reports](../results/validators/desktop/) of 31 December 2026 contain the names and hashes
+The [reports](../results/validators/desktop/) of 31 December 2026 and 1 January 2027 contain the names and hashes
 of the inputs, the application versions and the results. Only use fresh
 copies of trusted examples. Keep the documents, application-generated
 previews and review metadata outside the repository.
@@ -14,10 +14,10 @@ run the following against the native CLI. Choose a new output directory.
 python3 -B rust/migration/desktop/replay.py /path/to/postext-native /tmp/postext-checks
 ```
 
-This checks all nine input files against the hashes of the desktop run.
+This checks all ten input files against the hashes of the desktop run.
 It packs the two languages of *Señales* from the checkout, omitting cached
 layouts. The Word run used a fixed creation second on replay and the PDF
-run used the Unix epoch. All nine files made by the 2.0.0 build matched
+run used the Unix epoch. All ten files made by the 2.0.0 build matched
 the native files used in the applications byte for byte. The replay
 program stops on the first mismatch. It never starts an application.
 
@@ -55,9 +55,18 @@ source. Repeating the import produced zero edits and identical Markdown.
 
 [Preflight results](../results/validators/desktop/acrobat.tsv) use
 Acrobat Pro 26.003 on macOS, with all corrections disabled. Each of the
-four input files opened with two pages and 42 and 9 words. All passed the
-PDF syntax check. The PDF/X-4 and PDF/A-4 profiles and the PDF/UA-1
-syntax check reported no errors. The input hashes were unchanged.
+five input files opened with two pages and word counts of 42 and 9.
+All passed the PDF syntax check. The PDF/X-1a, PDF/X-4 and PDF/A-4
+profiles and the PDF/UA-1 syntax check reported no errors. The input
+hashes were unchanged.
+
+On 1 January the two press proofs used the same source, title and
+FOGRA39 profile. In Acrobat Pro 26.0032221, run **Verify compliance**
+for PDF/X-1a:2003 on `x1a-2003.pdf` and PDF/X-4:2010 on `x4.pdf`,
+then check each for PDF syntax errors. Use the profiles with checks
+and no fixups. All four checks returned zero errors, warnings,
+informational messages and fixes. The [full collection](../CONFORMANCE.md#what-is-checked-of-pdfx)
+uses the project's own reader.
 
 This installation lacked the PDF/A-2u and PDF/UA-2 profiles. Its separate
 PDF/A-2b check reported one discrepancy on the 2u file, the advertised

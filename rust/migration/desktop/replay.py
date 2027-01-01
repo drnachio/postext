@@ -16,6 +16,7 @@ PROFILES = {
     "a2u.pdf": ["--pdfa", "2u"],
     "a4-ua2.pdf": ["--pdfa", "4", "--pdfua", "2"],
     "x4.pdf": ["--pdfx", "x4", "--profile", "fogra39"],
+    "x1a-2003.pdf": ["--pdfx", "x1a", "--profile", "fogra39"],
 }
 
 
@@ -58,9 +59,12 @@ def main():
         check(file, doc["sha256"], report["sourceDateEpoch"], "docx", *source, "--variant", variant)
 
     with (RESULTS / "acrobat.tsv").open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            check(row["file"], row["sha256"], 0, "pdf", "source/proof.md", "--title", "Release proof",
-                  "--language", "en", *PROFILES[row["file"]])
+        profiles = list(csv.DictReader(stream, delimiter="\t"))
+    if sorted(row["file"] for row in profiles) != sorted(PROFILES):
+        raise SystemExit("missing, duplicate or unrecognized Acrobat input")
+    for row in profiles:
+        check(row["file"], row["sha256"], 0, "pdf", "source/proof.md", "--title", "Release proof",
+              "--language", "en", *PROFILES[row["file"]])
 
 
 if __name__ == "__main__":
