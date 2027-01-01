@@ -249,6 +249,14 @@ conditions, condition sets and text variables. Give `--conditions active`
 to write only the version of the settings. `build` takes the same choice
 as `--idml-conditions`.
 
+For a classroom book, give learners only the student delivery. With
+a variant named `student`, use `--variant student --conditions active`.
+An all-conditions master may contain hidden answers. The
+`exercise.hiddenAnswers` warning identifies switchable answer objects.
+If you see `exercise.byAudience` or `variable.byAxis`, check the active
+edition and export each version separately. InDesign cannot switch
+the affected marks or values in that file.
+
 Use `postext-native import-idml book.idml -o book.postext --report` to
 create an editable project. Give a directory instead of a .postext path
 to get loose chapters, the preset and companion files. Existing folders

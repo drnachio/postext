@@ -38,7 +38,8 @@ executables. There is no runtime switch back to that compositor.
   SCORM activities keep answers with the corresponding LMS attempt.
 - Word review protects ambiguous fields, including unchanged line
   endings in fixed text boxes. IDML keeps editable text in narrow
-  columns, including vertical Japanese. PDF print checks cover spot
+  columns, including vertical Japanese. Paired classroom masters can
+  switch answer marks and edition labels in InDesign. PDF print checks cover spot
   inks in SVG artwork and the placed revision of the book.
 - The [comparison with 1.x](rust/migration/REVIEW.md) records changes
   to line and page breaks, references, warnings and source positions.
@@ -64,8 +65,8 @@ executables. There is no runtime switch back to that compositor.
 
 The [verification report](rust/migration/STATUS.md) lists unsupported
 settings and the limits of each writer. In particular, check installed
-font variants in InDesign and export a separate student edition to keep
-answers out of the file. Mixed-direction speech and joined table cells
+font variants in InDesign. Use `--variant student --conditions active`
+for a student delivery. Hidden answers remain in the master. Mixed-direction speech and joined table cells
 need review with the target PDF reader. PEF schema checks and automated
 Nemeth comparisons leave [certified transcription review](https://github.com/drnachio/postext/issues/2773)
 outstanding.

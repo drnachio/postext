@@ -232,14 +232,16 @@ In the Sandbox, the version picker and the Conditions settings have a **Review a
 
 ## Versions in InDesign
 
-`postext idml` writes every version of the book into the package as InDesign conditional text (since postext 1.132):
+By default, `postext idml` creates an editable master with InDesign conditional text. It can contain material that the current reader should never receive.
 
-- each value of each axis is a condition named after the axis and the value, with their labels (`Audience: Teacher's edition`), its indicator in the axis colour; a test over several axes, or with a `not`, becomes one condition named by the test (`audience=teacher and region=us`);
-- the text a condition keeps carries it: a `:when[…]` phrase on its own characters, a block, a heading's section or a one-line element on all its paragraphs;
-- each variant is a condition set, and the active version's set is the one switched on, so the pages show what the PDF prints;
-- each variable is a custom text variable and each `:var{…}` an instance of it; a `$by` variable, whose value changes with an axis, is written as the active version's text, with an `idml.variable.byAxis` warning.
+- Each axis value has a condition such as `Audience: Teacher's edition`, with an indicator in the axis colour. A test over several axes or with a `not` becomes one condition named by the test, such as `audience=teacher and region=us`.
+- A `:when[…]` phrase carries the condition on its characters. A block, a heading's section or a one-line element carries it on its paragraphs.
+- Each variant becomes a condition set. InDesign opens the master with the active set on. Hiding text can change how InDesign fits a paragraph. A test on `output` or `locale` alone is settled before export.
+- A simple variable becomes a custom text variable. For a `$by` variable that cannot switch in the master, Postext writes the active value and reports `variable.byAxis`.
 
-The pages are laid out with every version's text in place, unmarked, as in a review: switching condition sets in InDesign hides text and leaves the room it took to the composer. To write the active version only, pass `--conditions active` (`--idml-conditions active` under `build`), or choose **The version on screen only** under **Versions** in the Sandbox's IDML export. A test on `output` or `locale` alone is settled before the export and never becomes a condition.
+**For students, export only the active student edition.** Select the student version and choose **The version on screen only** under **Versions** in the Sandbox's IDML export. The equivalent command for a variant named `student` is `postext idml book.postext --variant student --conditions active -o student.idml`. Use `--idml-conditions active` under `build`.
+
+The master can switch answers, marks and edition labels together when there are two versions on a single `audience` axis (`student` and `teacher`), compatible layouts, and supported exercises (multiple choice, true or false, and fill in the gaps). Use threaded text with the original line breaks. The `exercise.hiddenAnswers` warning means the solutions are still in the file. If you see `exercise.byAudience`, switching in InDesign keeps the original exercise markings. This can happen when reflowing lines, using separate frames, or changing the geometry between editions. Export each active edition separately in that case.
 
 ```sh
 postext idml book.postext -o book.idml
