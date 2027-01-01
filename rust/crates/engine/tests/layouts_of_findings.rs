@@ -1,6 +1,6 @@
 //! What 1.x reports of the pages of some small books, with all its values.
 //! See `stored` in `migration/findings/replay.mjs`.
-use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions};
+use postext_engine::{CONFIG_VERSION, Chapter, Document, Engine, FontDescriptor, OpenOptions};
 use serde_json::{Map, Value, json};
 
 const LAYOUTS: &str = include_str!("../../../migration/findings/layouts.json");
@@ -94,8 +94,49 @@ fn same(own: &Map<String, Value>, told: &Map<String, Value>) -> bool {
         && own.keys().all(|key| told.contains_key(key) || place(key))
 }
 
+/// Decisions 593–594. Increasing the host height can restore a larger
+/// picture. Pin both versions of each suggestion and try them on
+/// independent copies of the original document.
+fn check_heights(
+    name: &str,
+    engine: &Engine,
+    doc: &Document,
+    native: &mut Vec<Map<String, Value>>,
+    old: &mut Vec<Map<String, Value>>,
+) {
+    let old_max = match name {
+        "labelled frame that begins late" => 30,
+        "labelled frame that goes on" => 29,
+        _ => return,
+    };
+    let notice = |f: &Map<String, Value>| {
+        f["kind"] == "frameOutsideArea" && f.get("frame").is_some_and(|frame| frame == "ahorro-fotos")
+    };
+    let i = old.iter().position(notice).unwrap();
+    let mut expected = old.remove(i);
+    let found = native.remove(i);
+    assert!(notice(&found));
+    for (n, kind, before, now) in [(0, "maxHeight", old_max, 30), (2, "minHeight", 32, 34)] {
+        let proposal = &mut expected["proposals"][n];
+        assert_eq!(proposal["kind"], kind);
+        assert_eq!(proposal["value"], json!({"value":before,"unit":"mm"}));
+        proposal["value"]["value"] = json!(now);
+        let (frame, field) = proposal["path"].as_str().unwrap().rsplit_once('/').unwrap();
+        assert_eq!(field, kind);
+        for height in std::iter::once(now).chain((before != now).then_some(before)) {
+            let mut config = doc.config().clone();
+            config.pointer_mut(frame).unwrap()[field] = json!({"value":height,"unit":"mm"});
+            let view = engine.compose(&doc.with_config(config).unwrap()).unwrap();
+            let outside = view.findings().iter().any(|f| notice(f.details.as_object().unwrap()));
+            // Only the old 32 mm minimum still leaves the picture outside.
+            assert_eq!(outside, kind == "minHeight" && height == before, "{name} {kind} {height}");
+        }
+    }
+    assert_eq!(found, expected, "{name}");
+}
+
 #[test]
-fn small_layouts_report_the_same_values_as_in_1_x() {
+fn small_layouts_check_each_1_x_finding_and_the_corrected_height_advice() {
     let all: Value = serde_json::from_str(LAYOUTS).unwrap();
     let kinds: Vec<&str> = all["kinds"].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
     let mut engine = engine();
@@ -110,7 +151,8 @@ fn small_layouts_report_the_same_values_as_in_1_x() {
         let chapter = Chapter::new("1.md", "One", book["text"].as_str().unwrap());
         let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
         let mut own_faces = book.get("faces").map(dressed);
-        let view = own_faces.as_mut().unwrap_or(&mut engine).compose(&doc).unwrap();
+        let faces = own_faces.as_mut().unwrap_or(&mut engine);
+        let view = faces.compose(&doc).unwrap();
         let pages = std::cell::OnceCell::new();
         let own = view.findings().into_iter().map(|f| {
             let mut item = f.details;
@@ -134,6 +176,7 @@ fn small_layouts_report_the_same_values_as_in_1_x() {
         let order = |list: &[Map<String, Value>]| list.iter().map(step).collect::<Vec<_>>();
         let orders = [order(&own), order(&missing)];
         seen.extend(missing.iter().map(|f| f["kind"].as_str().unwrap().to_owned()));
+        check_heights(name, faces, &doc, &mut own, &mut missing);
         missing.retain(|told| {
             let at = own.iter().position(|f| same(f, told));
             at.map(|at| own.swap_remove(at)).is_none()

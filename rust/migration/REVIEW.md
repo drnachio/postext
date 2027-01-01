@@ -546,3 +546,11 @@ the standalone 1.x reference and the `document_tree` example. The
 preceding text and restore it. The [placement tests](../crates/engine/tests/overlap_notices.rs)
 move a card to six positions and check both exact and fractional
 measurements after applying each proposal.
+
+The [stored findings test](../crates/engine/tests/layouts_of_findings.rs)
+also checks the two labelled frames against the original 1.x records.
+In each case 32 mm for the host still leaves the picture outside,
+while 34 mm clears it. For the second picture both the old 29 mm
+maximum and the new 30 mm maximum fit. The test applies each distinct
+value to a fresh copy. All the remaining fields, including the path,
+page, excess and source range of the notice, must agree.
