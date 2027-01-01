@@ -13,7 +13,7 @@ use super::{
 pub(super) use range::NO_CHARACTER;
 use std::{borrow::Cow, sync::Arc};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Piece {
     pub text: String,
     pub props: Props,

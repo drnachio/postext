@@ -211,6 +211,7 @@ impl Writer<'_> {
                     l.runs[0].text_start = Some(0);
                     l.runs[0].width = width;
                 }
+                self.edition_label(&mut e);
                 out.push_str(&self.frame(&[e], Default::default()));
             } else {
                 self.graphic(&mut out, it, page.index)?

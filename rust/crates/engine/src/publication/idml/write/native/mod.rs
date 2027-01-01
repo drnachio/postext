@@ -69,6 +69,31 @@ impl Layout {
     /// Retain an IDML layout with a cancellable projection and bounded
     /// equation drawing size. File and font data are shared with the input.
     pub fn from_snapshot_with(view: &Snapshot, options: &ExportOptions, cancel: &CancellationToken) -> Result<Self> {
+        let mut layout = Self::project(view, options, cancel)?;
+        if let Some(settings) = &view.versions
+            && let Some(plan) = &mut layout.plan
+            && let Some((name, marks)) = plan.classroom(view)
+        {
+            // A second edition is optional. Its limits or missing assets
+            // must not discard the active master. Keep the delivery warning.
+            if let Ok(other) = settings.compose(view, &name, cancel)
+                && other.exercises().digital.teacher != view.exercises().digital.teacher
+                && other.page_count() == view.page_count()
+            {
+                // Inspect one sheet at a time. Only the changed placements
+                // outlive this loop, even when the exercise is on the last page.
+                let mut assets = HashMap::new();
+                let next = Plan::read(&other);
+                let mut scene = Scene::new(&other, cancel, options.max_bytes, &mut assets, next.as_ref());
+                let pages = other.pages().map(|p| scene.sheet(p));
+                plan.alternatives = super::audience::pair(&mut layout.pages, pages, &marks, cancel)?;
+            }
+            cancel.check()?;
+        }
+        Ok(layout)
+    }
+
+    fn project(view: &Snapshot, options: &ExportOptions, cancel: &CancellationToken) -> Result<Self> {
         cancel.check()?;
         let mut layout = Self {
             config: view.styles().settings.clone(),
@@ -83,16 +108,7 @@ impl Layout {
             resources: HashMap::new(),
             plan: Plan::read(view),
         };
-        let mut scene = Scene {
-            view,
-            cancel,
-            limit: options.max_bytes,
-            assets: &mut layout.resources,
-            glyphs: GlyphCache::new(view.fonts(), 64 * 1024),
-            plan: layout.plan.as_ref(),
-            page: None,
-            place: None,
-        };
+        let mut scene = Scene::new(view, cancel, options.max_bytes, &mut layout.resources, layout.plan.as_ref());
         for page in view.pages() {
             cancel.check()?;
             layout.pages.push(scene.sheet(page)?);
@@ -194,6 +210,25 @@ fn inner(frame: &Value, flow: Transform) -> Transform {
 }
 
 impl<'a> Scene<'a> {
+    fn new(
+        view: &'a Snapshot,
+        cancel: &'a CancellationToken,
+        limit: usize,
+        assets: &'a mut HashMap<String, Arc<[u8]>>,
+        plan: Option<&'a Plan>,
+    ) -> Self {
+        Self {
+            view,
+            cancel,
+            limit,
+            assets,
+            glyphs: GlyphCache::new(view.fonts(), 64 * 1024),
+            plan,
+            page: None,
+            place: None,
+        }
+    }
+
     fn page_of(&self, key: &str) -> Option<usize> {
         self.view.reference_location(key).map(|at| at.page)
     }

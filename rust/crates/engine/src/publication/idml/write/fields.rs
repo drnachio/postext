@@ -141,7 +141,7 @@ impl Appearance {
         out
     }
 }
-fn chip_box(run: &Run, baseline: f64, b: &Value) -> Rectangle {
+pub(super) fn chip_box(run: &Run, baseline: f64, b: &Value) -> Rectangle {
     let n = |key: &str| b[key].as_f64().unwrap_or_default();
     let rect = Rect::new(run.x + n("dx"), baseline - n("ascent"), n("width"), n("ascent") + n("descent"));
     Rectangle {
@@ -155,11 +155,15 @@ fn chip_box(run: &Run, baseline: f64, b: &Value) -> Rectangle {
 }
 impl Writer<'_> {
     pub(super) fn chips(&mut self, out: &mut String, text: &Text, fields: bool) {
-        for line in &text.lines {
+        let alternate = self.alternative(text);
+        for (row, line) in text.lines.iter().enumerate() {
             for (i, r) in line.runs.iter().enumerate() {
                 let Some(item) = r.inline.as_deref().filter(|v| v.kind == "chip") else { continue };
                 let Some(b) = &item.paint else { continue };
                 if self.is_field(r) != fields {
+                    continue;
+                }
+                if alternate.is_some_and(|a| a.shapes.iter().any(|s| s.line == row && s.run == i)) {
                     continue;
                 }
                 let mut shape = chip_box(r, line.baseline, b);

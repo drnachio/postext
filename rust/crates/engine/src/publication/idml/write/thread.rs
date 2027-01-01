@@ -65,22 +65,37 @@ impl<'a> Anchor<'a> {
         runs.all(|r| !r.cuts.is_empty() && r.cuts.iter().all(|c| c.mark.as_deref() == Some(mark))).then_some(mark)
     }
     fn append(&self, out: &mut String, xml: &str) {
-        let hidden = self.condition.is_some_and(|c| c.hidden);
-        if hidden {
-            out.push_str("<HiddenText>");
-        }
-        write!(out, r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#).expect("String writer");
-        if let Some(c) = self.condition {
-            c.attr(out);
-        }
-        out.push('>');
-        out.push_str(xml);
-        out.push_str("</CharacterStyleRange>");
-        if hidden {
-            out.push_str("</HiddenText>");
-        }
+        object(self.condition, out, xml);
     }
 }
+
+pub(super) fn object(condition: Option<&Mark>, out: &mut String, xml: &str) {
+    let hidden = condition.is_some_and(|c| c.hidden);
+    if hidden {
+        out.push_str("<HiddenText>");
+    }
+    write!(out, r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#).expect("String writer");
+    if let Some(c) = condition {
+        c.attr(out);
+    }
+    out.push('>');
+    out.push_str(xml);
+    out.push_str("</CharacterStyleRange>");
+    if hidden {
+        out.push_str("</HiddenText>");
+    }
+}
+
+pub(super) fn setting(above: bool, x: f64, y: f64, k: f64) -> String {
+    let mode = if above { "AboveLine" } else { "Anchored" };
+    let align = if above { "LeftAlign" } else { "CenterAlign" };
+    format!(
+        r#"<AnchoredObjectSetting AnchoredPosition="{mode}" SpineRelative="false" LockPosition="false" PinPosition="{above}" AnchorPoint="TopLeftAnchor" HorizontalAlignment="{align}" HorizontalReferencePoint="ColumnEdge" VerticalAlignment="TopAlign" VerticalReferencePoint="LineBaseline" AnchorXoffset="{}" AnchorYoffset="{}" AnchorSpaceAbove="0"/>"#,
+        N(x * k),
+        N(y * k)
+    )
+}
+
 #[derive(Default)]
 pub(super) struct Route<'a> {
     pub taken: Vec<bool>,
@@ -194,18 +209,13 @@ impl<'a> Thread<'a> {
             let col = &self.frames[a.column];
             let above = a.background.is_some() && !(w.keep() && col.items.contains(&a.host));
             let paint = a.background.map(|rect| w.rect_paint(rect).0);
-            let (mode, x, y) = if above {
+            let (x, y) = if above {
                 host.anchor_height += a.rect.height;
-                ("AboveLine", a.rect.x - col.rect.x, 0.)
+                (a.rect.x - col.rect.x, 0.)
             } else {
-                ("Anchored", a.rect.x - col.rect.center().x, a.rect.y - host.text.lines[0].baseline)
+                (a.rect.x - col.rect.center().x, a.rect.y - host.text.lines[0].baseline)
             };
-            let align = if above { "LeftAlign" } else { "CenterAlign" };
-            let anchor = format!(
-                r#"<AnchoredObjectSetting AnchoredPosition="{mode}" SpineRelative="false" LockPosition="false" PinPosition="{above}" AnchorPoint="TopLeftAnchor" HorizontalAlignment="{align}" HorizontalReferencePoint="ColumnEdge" VerticalAlignment="TopAlign" VerticalReferencePoint="LineBaseline" AnchorXoffset="{}" AnchorYoffset="{}" AnchorSpaceAbove="0"/>"#,
-                N(x * w.k),
-                N(y * w.k)
-            );
+            let anchor = setting(above, x, y, w.k);
             if a.items.is_empty()
                 && let Some(rect) = a.background
             {
@@ -234,7 +244,34 @@ impl<'a> Thread<'a> {
             };
             self.first_anchor.get_or_insert(w.book.stories.len());
             let xml = w.frame(&entries, spec);
-            a.append(&mut host.anchors, &xml);
+            if !above
+                && a.condition.is_none()
+                && a.background.is_some()
+                && let [text] = a.items.as_slice()
+                && let Some(alt) = w.alternative(text)
+                && let Some(rect) = &alt.background
+            {
+                object(Some(&alt.marks[0]), &mut host.anchors, &xml);
+                let mut other = Entry::new(&alt.text);
+                other.callout = entries[0].callout.clone();
+                let paint = w.rect_paint(rect).0;
+                let anchor =
+                    setting(false, rect.rect.x - col.rect.center().x, rect.rect.y - host.text.lines[0].baseline, w.k);
+                let replacement = w.frame(
+                    &[other],
+                    Placement {
+                        name: Some("Box"),
+                        rect: Some(rect.rect),
+                        paint: Some(&paint),
+                        anchor: Some(&anchor),
+                        ..Default::default()
+                    },
+                );
+                object(Some(&alt.marks[1]), &mut host.anchors, &replacement);
+                w.paired.insert(alt.id);
+            } else {
+                a.append(&mut host.anchors, &xml);
+            }
         }
     }
     pub fn finish(self, w: &mut Writer<'_>) {

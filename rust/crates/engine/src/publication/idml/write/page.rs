@@ -210,6 +210,7 @@ impl Writer<'_> {
             out.push_str(&self.rectangle(&r, Some("Paper")));
         }
         let mut done = HashSet::new();
+        let mut anchors = self.answer_marks(page, &thread.routes[n].taken, &plan.taken);
         for (i, it) in page.items.iter().enumerate() {
             if i.is_multiple_of(128) {
                 self.cancel.check()?
@@ -244,6 +245,10 @@ impl Writer<'_> {
                 continue;
             }
             let mut item = prepared(t, None, page.vertical);
+            self.edition_label(&mut item);
+            if let Some(xml) = anchors.remove(&i) {
+                item.anchors = xml;
+            }
             item.callout = t.key().and_then(|s| thread.routes[n].callouts.get(s)).cloned();
             if let Some(h) = t.halo.as_ref().filter(|h| h.width_px > 0.)
                 && let Some(paint) = self.colors.paint(&h.color)
@@ -274,6 +279,15 @@ impl Writer<'_> {
             self.cancel.check()?;
             furniture.push(FurniturePlan::new(page, self.config, thread.active(), &mut self.titles));
         }
+        self.switching = self.keep()
+            && !self.options.frames()
+            && self.plan.is_some_and(|p| p.alternatives > 0)
+            && pages.iter().enumerate().all(|(n, p)| {
+                p.items.iter().enumerate().all(|(i, item)| {
+                    let Some(alt) = item.text().and_then(|t| t.alternate.as_deref()) else { return true };
+                    alt.shapes.is_empty() || (!thread.routes[n].taken[i] && !furniture[n].taken[i])
+                })
+            });
         for (n, page) in pages.iter().enumerate() {
             job.send(Stage::Export, n, Some(pages.len()))?;
             let recto = self.design.page.recto(pages[0].index + n);

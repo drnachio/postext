@@ -101,6 +101,9 @@ pub(super) struct Text {
     pub paragraph_style: Option<String>,
     pub lines: Vec<Line>,
     pub halo: Option<Halo>,
+    /// Alternative for an editable, all-conditions classroom master.
+    #[serde(skip)]
+    pub alternate: Option<Arc<super::audience::Alternative>>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -195,7 +198,7 @@ pub(super) struct Inline {
     pub swatch: Option<Value>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Rule {
     #[serde(skip)]
@@ -209,7 +212,7 @@ pub(super) struct Rule {
     pub dash: Vec<f64>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Rectangle {
     #[serde(skip)]
@@ -255,7 +258,7 @@ pub(super) struct Cell {
     pub background: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Picture {
     #[serde(skip)]
@@ -273,7 +276,7 @@ pub(super) struct Picture {
     pub flip_h: bool,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Path {
     #[serde(skip)]
@@ -284,7 +287,7 @@ pub(super) struct Path {
     pub subpaths: Vec<Vec<Command>>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Command {
     pub op: String,
@@ -296,7 +299,7 @@ pub(super) struct Command {
     pub y2: f64,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(PartialEq, Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Stroke {
     pub width_px: f64,

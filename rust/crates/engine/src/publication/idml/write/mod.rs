@@ -2,6 +2,7 @@
 //! [crate::Snapshot::export] with [Format::Idml] for ordinary documents.
 //! The [Layout] adapter also accepts versioned migration traces for
 //! comparing the writer independently of pagination.
+mod audience;
 mod colors;
 mod conditions;
 mod defaults;
@@ -229,6 +230,8 @@ impl Layout {
                 title_styles: Default::default(),
                 diagnostics: vec![],
                 plan: self.plan.as_ref(),
+                paired: Default::default(),
+                switching: false,
                 variables: Default::default(),
             };
             if self.pages.iter().any(|p| p.die.is_some()) {
@@ -292,6 +295,8 @@ struct Writer<'a> {
     title_styles: IndexMap<String, usize>,
     diagnostics: Vec<Diagnostic>,
     plan: Option<&'a conditions::Plan>,
+    paired: std::collections::BTreeSet<usize>,
+    switching: bool,
     /// The text variables that the stories print, with their values.
     variables: IndexMap<String, String>,
 }

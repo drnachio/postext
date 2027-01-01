@@ -16004,3 +16004,54 @@ has changed since export.
 Exercise both books in separate sessions with the very same returned
 bytes. Verify the source after each attempt and keep the original
 document available after a refusal.
+
+## 584. Store unequal insets of anchored frames in an object style (#2843)
+
+InDesign reads the four insets of a text frame in a story, then writes
+just the top value to the next IDML. The second open applies that value
+to every side. The classroom heading moves left by 2.8347 pt and the
+teacher notes by 8.1024 pt. Neither the text nor the overset counts
+change. Frames on spreads keep the full list.
+
+Give an anchored frame with unequal insets an object style that carries
+the same text frame preferences. Keep the four local values for readers
+that inspect the frame directly. Reuse a style for identical settings.
+InDesign retains the full list on the style. Moving the difference into
+paragraph indents instead can change the width of the type and the first
+baseline. Compare proofs of the first and second opens, including the
+painted boxes, under both audiences.
+
+## 585. Put both classroom editions in one editable IDML (#2831)
+
+A condition on the words of a question cannot hide a separate painted
+answer. A custom text variable also has one value for the whole InDesign
+document. Switching off a teacher note can therefore leave a correct
+choice circled in the learner's copy.
+
+For an explicit all-conditions master with a student and a teacher
+version, compose the other audience with the same Rust engine settings,
+fonts and dictionaries. Only do this during IDML projection. Compare
+corresponding page items before pairing them. Keep common words
+editable in one place. Give changed text, fills and outlines the
+conditions of their respective audiences. Anchor the painted objects
+to text so they take part in the switch. When the edition changes
+the width of a painted title, switch the whole anchored frame.
+
+Limit pairing to placements the writer can reconcile. Keep the
+original edition and its warnings when the two layouts cannot share
+the same geometry or the requested output mode cannot carry the
+anchors. InDesign masters can contain hidden solutions. Only a
+student export with active conditions alone is intended for learners.
+Do not compose a teacher copy or add its answers to that file.
+
+On InDesign 20.4.0.59 Beta a visible teacher condition extended across
+the following shared heading and instruction. An empty condition list
+prevented the loss on first open only. In paired classroom masters,
+assign the first shared range after a visible audience paragraph to
+both audiences. Either one keeps that range visible. Do not insert
+text, duplicate the heading or leave an extra line after the notes.
+
+Follow the same rule for visible IDML import (#2844). Only a range
+whose conditions are all hidden should disappear. Keep an explicit
+HiddenText wrapper hidden. Importing all content or keeping edition
+controls is independent of the visible-only option.

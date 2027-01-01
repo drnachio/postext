@@ -111,6 +111,17 @@ impl Writer<'_> {
             let edge = edges[e.frame.as_str()];
             let tabs = if marker.is_some() { vec![] } else { self.tabs(t, edge.right - edge.left, e.scale) };
             let mut rows = self.rows(t, keep, !tabs.is_empty(), edge.left);
+            self.alternate_rows(&mut rows, t, !tabs.is_empty(), edge.left);
+            // End an audience-specific paragraph at its own break. Use the
+            // first shared range as the boundary without inserting a marker.
+            if self.switching
+                && let Some(previous) = paras.last().and_then(|p| p.marks.mark.as_deref())
+                && let Some(first) = rows.first_mut().and_then(|r| r.pieces.first_mut())
+                && first.mark.is_none()
+                && let Some(plan) = self.plan
+            {
+                first.mark = plan.shared_after(previous);
+            }
             let mut hang = None;
             if let Some((mut runs, x)) = marker.take() {
                 for r in &mut runs {

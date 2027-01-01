@@ -137,6 +137,8 @@ pub(crate) struct ChapterIndex {
 #[derive(Clone, Debug)]
 pub struct VisualDocument {
     pub(crate) document: Document,
+    #[cfg(feature = "publication")]
+    pub(crate) versions: Option<Arc<crate::runtime::VersionSettings>>,
     pub(crate) exercises: Arc<crate::exercises::Exercises>,
     pub(crate) styles: Arc<Styles>,
     pub(crate) scopes: crate::layout::ScopeCache,

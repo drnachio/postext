@@ -907,6 +907,8 @@ fn compose_pages(
     }));
     let mut snapshot = Snapshot {
         document: doc.clone(),
+        #[cfg(feature = "publication")]
+        versions: crate::runtime::VersionSettings::retain(session, doc),
         exercises,
         styles: session.styles.clone(),
         scopes: session.scopes.clone(),

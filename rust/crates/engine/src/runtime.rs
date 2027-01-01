@@ -340,6 +340,49 @@ impl Engine {
     }
 }
 
+/// Recompose another declared version on demand, with the original
+/// budgets and user dictionaries. Only an all-conditions manuscript
+/// needs to retain these inputs. The snapshot already owns the faces.
+#[cfg(feature = "publication")]
+pub(crate) struct VersionSettings {
+    languages: Languages,
+    options: EngineOptions,
+    continuations: ContinuationPolicy,
+}
+
+#[cfg(feature = "publication")]
+impl std::fmt::Debug for VersionSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VersionSettings").field("options", &self.options).finish_non_exhaustive()
+    }
+}
+
+#[cfg(feature = "publication")]
+impl VersionSettings {
+    pub(crate) fn retain(session: &Session, doc: &Document) -> Option<Arc<Self>> {
+        crate::markup::versions::plain(doc.config()).then(|| {
+            Arc::new(Self {
+                languages: session.composer.dictionaries().clone(),
+                options: session.options.clone(),
+                continuations: session.continuations,
+            })
+        })
+    }
+
+    pub(crate) fn compose(&self, source: &Snapshot, name: &str, cancel: &CancellationToken) -> Result<Snapshot> {
+        cancel.check()?;
+        let document = source.document().with_variant(name)?;
+        let engine = Engine {
+            fonts: source.fonts().clone(),
+            languages: self.languages.clone(),
+            // Project faces have already been resolved into this font library.
+            options: EngineOptions { project_fonts: false, ..self.options.clone() },
+            continuations: self.continuations,
+        };
+        engine.compose_with(&document, cancel, |_| {})
+    }
+}
+
 /// What a closed session leaves for the next document of its engine. See
 /// [Engine::session_after].
 pub struct Workbench {

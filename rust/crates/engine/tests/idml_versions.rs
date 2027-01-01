@@ -380,3 +380,154 @@ fn a_continuation_pairs_the_first_verso_with_its_recto() {
     }
     assert!(found, "missing the first spread");
 }
+
+fn classroom(active: &str) -> Value {
+    json!({
+        "conditions":{
+            "axes":{"audience":{"values":["student","teacher"],
+                "labels":{"student":"Learners","teacher":"Teachers"}}},
+            "variants":{"book":{"audience":"student"},"key":{"audience":"teacher"}},
+            "active":active},
+        "variables":{"edition":{"$by":"audience","student":"Learners","teacher":"Teachers"}}
+    })
+}
+
+const LESSON: &str = "The :var{edition} edition.\n\n\
+:::exercise\nWhich one floats?\n\n- [ ] A stone\n- [x] A cork\n:::\n\n\
+:::exercise\nFill the gap.\n\nA stone is [[denser]] than water.\n:::\n\n\
+:::exercise{type=\"truefalse\"}\nTrue or false?\n\n- [x] Ice floats.\n- [ ] An anvil floats.\n:::\n";
+
+#[test]
+fn a_shared_heading_between_teacher_passages_stays_visible_to_both_audiences() {
+    let mut cfg = classroom("key");
+    let source = format!(
+        "Before.\n\n:::when{{audience=teacher}}\nStaff only.\n:::\n\n## Check your work\n\n\
+         Read the question. :when[Compare the answers.]{{audience=teacher}}\n\n{LESSON}"
+    );
+    assert!(every_version(&mut cfg));
+    let book = pages::view(&source, cfg, &[]);
+    let (data, codes) = export(&book, TextMode::Thread, LineBreaks::Keep);
+    assert!(codes.iter().any(|c| c == "exercise.hiddenAnswers"), "{codes:?}");
+    let doc = idml::Document::read(&data).unwrap();
+    let runs = doc.stories.values().flat_map(|story| &story.paragraphs).flat_map(|p| &p.runs);
+    let heading = runs
+        .filter(|r| {
+            r.content.iter().any(|part| matches!(part, idml::story::Inline::Text { text } if text.contains("Check")))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(heading.len(), 1);
+    let ids = &heading[0].conditions;
+    assert_eq!(ids.len(), 2);
+    assert_ne!(ids[0], ids[1]);
+    assert!(ids.iter().all(|id| doc.design.conditions.contains_key(id)));
+    let opt = idml::import::Options {
+        layout: Some(idml::import::Layout::Flow),
+        conditions: idml::import::Conditions::Visible,
+        ..Default::default()
+    };
+    let result = doc.import(&opt).unwrap();
+    let body = result.chapters.into_iter().map(|chapter| chapter.markdown).collect::<String>();
+    assert!(body.contains("Check your work") && body.contains("Read the question."), "{body}");
+}
+
+#[test]
+fn an_audience_switch_replaces_the_key_and_its_paint_without_copying_the_prompt() {
+    for active in ["book", "key"] {
+        let mut cfg = classroom(active);
+        let teacher = active == "key";
+        let single = pages::view(LESSON, cfg.clone(), &[]);
+        let make = |v: &Snapshot| export(v, TextMode::Thread, LineBreaks::Keep);
+        let (one, codes) = make(&single);
+        assert!(!codes.iter().any(|c| c == "exercise.byAudience"));
+        let one = files(&one);
+        assert!(!one.map.contains("Condition/audience"));
+        assert_eq!(one.stories.join("").contains("denser"), teacher);
+
+        assert!(every_version(&mut cfg));
+        let all = pages::view(LESSON, cfg, &[]);
+        assert_eq!(all.exercises().all().len(), 3);
+        let (bytes, codes) = make(&all);
+        assert!(!codes.iter().any(|c| c == "exercise.byAudience" || c == "variable.byAxis"), "{codes:?}");
+        let xml = files(&bytes);
+        let words = words(&xml.stories);
+        let key = "Condition/audience%253a%20Teachers";
+        let pupil = "Condition/audience%253a%20Learners";
+        let marked = |who: &str, hidden| words.get(&(who.to_owned(), hidden)).map(String::as_str).unwrap_or_default();
+        let correct = marked(key, !teacher);
+        let blank = marked(pupil, teacher);
+        assert!(correct.contains("denser") && correct.contains("Teachers"), "{words:?}");
+        assert!(!blank.contains("denser") && blank.contains("Learners"), "{words:?}");
+        assert!(!marked("", false).contains("denser"));
+        assert!(marked(key, teacher).is_empty() && marked(pupil, !teacher).is_empty());
+        assert_eq!(xml.stories.join("").matches(">cork<").count(), 1);
+        let mut objects = [0, 0];
+        for s in &xml.stories {
+            let doc = roxmltree::Document::parse(s).unwrap();
+            for node in doc.descendants().filter(|n| n.has_tag_name("Rectangle")) {
+                let Some(mark) = node.parent().unwrap().attribute("AppliedConditions") else { continue };
+                let index = if mark == key {
+                    0
+                } else {
+                    assert_eq!(mark, pupil);
+                    1
+                };
+                objects[index] += 1;
+                assert_eq!(
+                    node.ancestors().any(|p| p.has_tag_name("HiddenText")),
+                    if index == 0 { !teacher } else { teacher }
+                );
+                assert!(node.children().any(|n| n.has_tag_name("AnchoredObjectSetting")));
+            }
+        }
+        assert_eq!(objects, [3, 2], "{words:?}");
+        assert_eq!(make(&all).0, bytes);
+    }
+}
+
+#[test]
+fn the_answer_brings_its_own_condition_even_without_a_when_directive() {
+    let source = ":::exercise\nWhich one floats?\n\n- [x] A cork\n- [ ] A stone\n:::\n";
+    for active in ["book", "key"] {
+        let mut cfg = classroom(active);
+        cfg.as_object_mut().unwrap().remove("variables");
+        assert!(every_version(&mut cfg));
+        let v = pages::view(source, cfg, &[]);
+        let exported = |text, lines| {
+            let (bytes, codes) = export(&v, text, lines);
+            let xml = files(&bytes);
+            assert!(xml.map.contains("Condition/audience"));
+            (xml.stories.join(""), codes)
+        };
+        let (joined, codes) = exported(TextMode::Thread, LineBreaks::Keep);
+        assert!(codes.iter().any(|c| c == "exercise.hiddenAnswers"), "{codes:?}");
+        assert!(joined.contains("Condition/audience%253a%20Teachers"));
+        for (text, breaks) in [(TextMode::Frames, LineBreaks::Keep), (TextMode::Thread, LineBreaks::Reflow)] {
+            let (joined, codes) = exported(text, breaks);
+            assert!(codes.iter().any(|c| c == "exercise.byAudience"), "{codes:?}");
+            assert!(!codes.iter().any(|c| c == "exercise.hiddenAnswers"));
+            assert!(!joined.contains("AppliedConditions="));
+        }
+    }
+}
+
+#[test]
+fn an_unpaired_table_or_a_longer_edition_warns_instead_of_switching_only_some_answers() {
+    let table = ":::exercise\nFill the column.\n\n| Country | Capital |\n| --- | --- |\n| France | [[Paris]] |\n| Italy | [[Rome]] |\n\nSpain has [[Madrid]].\n:::\n";
+    for active in ["book", "key"] {
+        for extra in [table, ""] {
+            let mut cfg = classroom(active);
+            if extra.is_empty() {
+                cfg["variables"]["edition"]["teacher"] = "The longer edition for the teaching staff ".repeat(20).into();
+            }
+            assert!(every_version(&mut cfg));
+            let v = pages::view(&format!("{LESSON}\n{extra}"), cfg, &[]);
+            let (bytes, codes) = export(&v, TextMode::Thread, LineBreaks::Keep);
+            assert!(codes.iter().any(|c| c == "exercise.byAudience"), "{extra} {codes:?}");
+            assert!(codes.iter().any(|c| c == "variable.byAxis"));
+            assert!(!codes.iter().any(|c| c == "exercise.hiddenAnswers"));
+            let joined = files(&bytes).stories.join("");
+            assert!(!joined.contains("AppliedConditions="));
+            assert_eq!(joined.contains("denser"), active == "key");
+        }
+    }
+}

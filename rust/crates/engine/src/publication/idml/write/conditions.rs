@@ -88,6 +88,8 @@ pub(super) struct Plan {
     follow: Vec<String>,
     /// Changing conditional text does not redraw the selected answer key.
     audience_exercises: bool,
+    /// Number of changed placements which must survive the writer.
+    pub alternatives: usize,
 }
 
 /// The conditions around a block.
@@ -283,7 +285,51 @@ impl Plan {
         plan.audience_exercises =
             plan.conditions.contains_key("audience=teacher") && !view.exercises().all().is_empty();
         let used = |c: &Chapter| !c.parts.is_empty() || !c.variables.is_empty();
-        (plan.chapters.iter().any(used) || !plan.follow.is_empty()).then_some(plan)
+        (plan.audience_exercises || plan.chapters.iter().any(used) || !plan.follow.is_empty()).then_some(plan)
+    }
+
+    /// Only two alternatives with one axis are mutually exclusive here.
+    /// More axes can require a condition for a combination of values.
+    pub fn classroom(&self, view: &Snapshot) -> Option<(String, [Arc<Mark>; 2])> {
+        use crate::exercises::Kind;
+        let config = view.document().config();
+        let c = &config["conditions"];
+        if !self.audience_exercises
+            || self.sets.len() != 2
+            || c["axes"].as_object()?.len() != 1
+            || c["axes"]["audience"]["values"].as_array()?.len() != 2
+            || self.follow.iter().any(|name| config["variables"][name]["$by"] != "audience")
+            || view.exercises().all().iter().any(|e| !matches!(e.kind, Kind::Choice | Kind::TrueFalse | Kind::Gaps))
+        {
+            return None;
+        }
+        let current = self.active?;
+        let variant = self.sets.get(1 - current)?;
+        let mark = |key: &str| {
+            let item = self.conditions.get(key)?;
+            (item.sets[current] != item.sets[1 - current])
+                .then(|| Arc::new(Mark { applied: member(&item.id), hidden: !item.shown }))
+        };
+        let teacher = mark("audience=teacher")?;
+        let student = mark("audience=student")?;
+        if student.hidden == teacher.hidden || teacher.hidden == view.exercises().digital.teacher {
+            return None;
+        }
+        let pair = if teacher.hidden { [student, teacher] } else { [teacher, student] };
+        Some((variant.clone(), pair))
+    }
+
+    /// InDesign 20.4 can extend a visible condition across the next
+    /// unmarked words up to the following use of the same condition.
+    /// An empty condition list works only until Adobe rewrites the IDML.
+    pub fn shared_after(&self, previous: &Mark) -> Option<Arc<Mark>> {
+        if previous.hidden || self.alternatives == 0 {
+            return None;
+        }
+        let teacher = member(&self.conditions.get("audience=teacher")?.id);
+        let student = member(&self.conditions.get("audience=student")?.id);
+        (previous.applied == teacher || previous.applied == student)
+            .then(|| Arc::new(Mark { applied: format!("{teacher} {student}"), hidden: false }))
     }
 
     /// The conditions of a block from its range in the chapter.
@@ -392,6 +438,12 @@ impl Writer<'_> {
             write!(out, r#"<TextVariable Self="dTextVariablen{name}" Name="{name}" VariableType="CustomTextType"><CustomTextVariablePreference Contents="{value}"/></TextVariable>"#).expect("String writer");
         }
         plan.xml(out);
+        if plan.alternatives != 0 && self.paired.len() == plan.alternatives {
+            if plan.audience_exercises {
+                self.warn("exercise.hiddenAnswers", "The all-conditions master contains hidden answers. For learners, export only the active student edition from Postext.");
+            }
+            return;
+        }
         if plan.audience_exercises {
             self.warn("exercise.byAudience", "Switching audiences in InDesign changes text but keeps the original exercise markings. For learners, export only the active student edition from Postext.");
         }
