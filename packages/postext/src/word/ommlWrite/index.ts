@@ -1,14 +1,8 @@
-// TeX → Office Math (OMML) for the semantic .docx: the TeX goes through the
-// engine's MathJax TeX input (src/math/mathjax.ts) to MathJax's internal
-// MathML tree, which ./convert.ts maps to `m:oMath`. Word opens the result
-// in its equation editor. What the writer cannot express returns null, and
-// the caller sets a picture of the equation instead.
-//
-// MathJax is large and loaded on demand: await `initTexToOmml()` (or hand
-// over a running converter with `setTexToOmmlConverter`) before calling
-// `texToOmml`, which answers null until then.
-
-import type { MathJaxConverter } from '../../math/mathjax.js';
+// Editable Office Math. Installed packages use the Rust writer. Hosts
+// can also supply a running converter and its own MathML tree. Keep that
+// synchronous interface available even before loading an engine.
+import { startConverter } from './start.js';
+import type { MathJaxConverter } from '../../math/converter.js';
 import type { MmlNode } from './mml.js';
 import type { RunOptions } from './runs.js';
 import { convertNode } from './convert.js';
@@ -22,30 +16,28 @@ export type { RunOptions } from './runs.js';
 /** MathJax's STATE.COMPILED: convert stops at the MathML tree. */
 const STATE_COMPILED = 20;
 
-let converter: MathJaxConverter | null = null;
+type Writer = (tex: string, display: boolean, options: RunOptions) => string | null;
+let converter: MathJaxConverter | Writer | null = null;
 let starting: Promise<void> | null = null;
 
-/** Start MathJax's TeX input for the writer. Idempotent. */
+/** Start the TeX input for editable Word equations. Concurrent callers
+ *  share the request. A supplied converter or reset takes precedence. */
 export async function initTexToOmml(): Promise<void> {
   if (converter) return;
-  starting ??= (async () => {
-    try {
-      const { createMathJaxConverter } = await import('../../math/mathjax.js');
-      converter ??= createMathJaxConverter();
-    } catch (err) {
-      starting = null;
-      throw err;
-    }
-  })();
-  return starting;
+  if (starting) return starting;
+  const pending = startConverter().then((ready) => {
+    if (starting === pending) converter = ready;
+  }).finally(() => {
+    if (starting === pending) starting = null;
+  });
+  starting = pending;
+  return pending;
 }
 
-/** Use a converter that is already running (the engine's) instead of
- *  starting another one. */
+/** Pass an existing converter. A null value clears either kind of writer. */
 export function setTexToOmmlConverter(c: MathJaxConverter | null): void {
+  starting = null;
   converter = c;
-  // A later initTexToOmml starts a converter again after a reset.
-  if (!c) starting = null;
 }
 
 /** Whether the converter from TeX to Word's equations has loaded. */
@@ -53,7 +45,7 @@ export const isTexToOmmlReady = (): boolean => converter !== null;
 
 /** MathJax's MathML tree for `tex`, or null (no converter, or a TeX error). */
 export function texToMml(tex: string, display: boolean): MmlNode | null {
-  if (!converter) return null;
+  if (!converter || typeof converter === 'function') return null;
   const doc = converter.document as unknown as {
     convert(tex: string, options: Record<string, unknown>): unknown;
   };
@@ -77,6 +69,7 @@ export function mmlToOmmlContent(root: MmlNode, options: RunOptions = {}): strin
  * OMML form (equation tags, `merror`, unusual `menclose` notations …).
  */
 export function texToOmml(tex: string, display: boolean, options: RunOptions = {}): string | null {
+  if (typeof converter === 'function') return converter(tex, display, options);
   const root = texToMml(tex, display);
   if (!root) return null;
   let content: string;

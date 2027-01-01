@@ -9,6 +9,21 @@ export default defineConfig({
     name: 'packaged-publishing', enforce: 'pre',
     resolveId(source, importer) {
       const from = importer?.replaceAll('\\', '/');
+      if (from?.includes('/src/__tests__/math/')) {
+        if ([
+          '../../math/index.js', '../../math/engine.js', '../../math/mathml.js', '../../math/macros.js',
+          '../../math/mathmlInput/index.js', '../../math/access.js', '../../measure/index.js', '../../pipeline/index.js',
+          '../../paint/displayList/index.js', '../../math/speech.js',
+          '../../pipeline/build.js', '../../html-backend/render.js', '../../html-backend/html-backend.js',
+          '../../parse/index.js', '../../defaults/index.js',
+        ].includes(source)) return fileURLToPath(new URL('./dist/index.js', import.meta.url));
+        if (source === '../../jats/document.js') return fileURLToPath(new URL('./dist/jats/index.js', import.meta.url));
+        if (source === '../../braille/document.js') return fileURLToPath(new URL('./dist/braille/index.js', import.meta.url));
+        if (source === '../../word/semantic/index.js' || source === '../../word/roundtrip/index.js')
+          return fileURLToPath(new URL('./dist/word/index.js', import.meta.url));
+      }
+      if (from?.endsWith('/src/word/omml.test.ts') && source === './ommlWrite/index.js')
+        return fileURLToPath(new URL('./dist/word/index.js', import.meta.url));
       if (from?.includes('/src/__tests__/diagrams/') && [
         '../../diagrams/parse.js', '../../diagrams/mermaid/index.js',
         '../../diagrams/render.js', '../../pipeline/resources/diagramStandalone.js', '../../pipeline/index.js',
@@ -58,10 +73,13 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    env: { POSTEXT_TEST_PACKAGE: '1' },
     include: [
       'src/__tests__/composed/reflow/crossChapter*.test.ts',
       'src/__tests__/bundle/parallelBundle.test.ts',
       'scripts/packaged-*.test.ts',
+      'src/__tests__/math/{cyrillicGlyphs,displayMathFlow,mathAccess,mathRules,mathSize,mathEncloseStrokes,mathmlOutputs,snippetMath,math,mathSizeMigration,mathmlInput,formulaCanvas}.test.ts',
+      'src/word/omml.test.ts',
       'src/__tests__/hyphenation/*.test.ts',
       'src/__tests__/music/*.test.ts',
       'src/__tests__/diagrams/*.test.ts',

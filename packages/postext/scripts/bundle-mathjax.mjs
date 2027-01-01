@@ -1,22 +1,21 @@
 #!/usr/bin/env node
 // Bundles the math engine's MathJax module (src/math/mathjax.ts) and every
 // MathJax file it reaches into one self-contained ES module, written over
-// the tsc output at dist/math/mathjax.js. Run by `pnpm build`, after tsc.
+// the tsc output at dist/math/mathjax.js. Run by `pnpm build:reference`, after tsc.
 //
 // Why: a CDN such as esm.sh builds each `mathjax-full/js/...` subpath as its
 // own bundle, each with a private copy of MathJax's core (the handler
 // registry, the MathML node classes checked with `instanceof`). Imported
 // piece by piece from there, the engine could not render a single formula.
 // Shipped as one module, there is one copy wherever postext is loaded from.
-// That is also why `mathjax-full` is a devDependency: the published package
-// carries only this bundle.
+// This comparison build and mathjax-full both stay in the checkout.
 //
 // The bundle is also made safe for Fast Refresh dev servers; see
 // hideHookLikeCalls below.
 //
 // MathJax and mhchemParser are Apache-2.0: the bundle carries their notices
 // in its banner, and dist/math/THIRD_PARTY_LICENSES.txt, written next to it,
-// carries the licence text itself (the published package ships `dist` only).
+// carries the licence text itself.
 //
 //   node scripts/bundle-mathjax.mjs            write dist/math/mathjax.js and its licences
 //   node scripts/bundle-mathjax.mjs --stdout   print the bundle instead
@@ -267,17 +266,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes('--stdout')) {
     process.stdout.write(code);
   } else {
-    const out = join(root, 'dist/math/mathjax.js');
+    const dest = process.argv.indexOf('--dir');
+    const dir = dest < 0 ? join(root, 'dist') : process.argv[dest + 1];
+    const out = join(dir, 'math/mathjax.js');
     await writeFile(out, code);
     // tsc's source map describes the unbundled module.
     await rm(`${out}.map`, { force: true });
     // src/math/cyrillicGlyphs.ts is only imported by src/math/mathjax.ts and is
     // already bundled into dist/math/mathjax.js; drop tsc's dead duplicate emit.
-    await rm(join(root, 'dist/math/cyrillicGlyphs.js'), { force: true });
-    await rm(join(root, 'dist/math/cyrillicGlyphs.d.ts'), { force: true });
-    await rm(join(root, 'dist/math/cyrillicGlyphs.js.map'), { force: true });
-    await rm(join(root, 'dist/math/cyrillicGlyphs.d.ts.map'), { force: true });
-    await writeFile(join(root, 'dist/math', LICENSES_FILE), await thirdPartyLicenses());
+    await rm(join(dir, 'math/cyrillicGlyphs.js'), { force: true });
+    await rm(join(dir, 'math/cyrillicGlyphs.d.ts'), { force: true });
+    await rm(join(dir, 'math/cyrillicGlyphs.js.map'), { force: true });
+    await rm(join(dir, 'math/cyrillicGlyphs.d.ts.map'), { force: true });
+    await writeFile(join(dir, 'math', LICENSES_FILE), await thirdPartyLicenses());
     console.log(`bundle-mathjax: dist/math/mathjax.js ${(code.length / 1024).toFixed(0)} KB, with dist/math/${LICENSES_FILE}`);
   }
 }

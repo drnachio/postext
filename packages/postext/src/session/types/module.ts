@@ -155,6 +155,10 @@ export interface Capabilities {
   wordListBreaks?: boolean;
   /** Measure parsed text without opening or editing the document. */
   measureParagraph?: boolean;
+  /** Standalone drawings and MathML. */
+  formula?: boolean;
+  /** Standalone editable Office Math, also available before writers load. */
+  formulaOmml?: boolean;
   /** Apply the same CJK classifier that design frames use. */
   usesCjkCells?: boolean;
   /** Standalone dictionary queries, independent of any open document. */

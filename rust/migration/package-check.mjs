@@ -58,6 +58,7 @@ try {
   const check = join(root, 'packages/postext/scripts/engine-package.mjs');
   for (const [file, reason] of [
     ['pipeline/build/pass.js', 'reference engine'],
+    ...['mathjax', 'cyrillicGlyphs', 'svgAst', 'markup'].map(part => [`math/${part}.js`, 'reference engine']),
     ['measure/wordLists/lists.js', 'reference engine'],
     ['measure/wordLists/segment.js', 'reference engine'],
     ['hyphenation/liang.js', 'reference engine'],
@@ -114,6 +115,13 @@ try {
     assert.equal(pkg.version, receipt.version);
     checkExports(pkg, shipped);
     if (name !== 'postext') assert.equal(pkg.peerDependencies?.postext, '~' + receipt.version);
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+      assert.equal(pkg[field]?.['mathjax-full'], undefined, 'reference TeX engine in ' + name);
+    }
+    if (name === 'postext') {
+      assert.ok(shipped.includes('dist/math/THIRD_PARTY_LICENSES.txt'));
+      assert.ok(!shipped.includes('dist/math/mathjax.js'));
+    }
     if (name === 'postext-citeproc') {
       for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
         assert.equal(pkg[field]?.citeproc, undefined, 'reference citation engine in package');
@@ -140,12 +148,14 @@ try {
     assert.deepEqual([...expected.keys()], [], 'missing files in tarball');
     console.log(name, pkg.version, statSync(archive).size, 'bytes packed,', shipped.length, 'files');
   }
-  const braille = join(work, 'package-braille.mjs');
-  copyFileSync(fileURLToPath(new URL('./package-braille.mjs', import.meta.url)), braille);
-  for (const flags of [[braille], ['--conditions=browser', braille, '--browser']]) {
-    execFileSync(process.execPath, flags, {
-      cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
-    });
+  for (const name of ['package-braille.mjs', 'package-formulas.mjs']) {
+    const entry = join(work, name);
+    copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), entry);
+    for (const flags of [[entry], ['--conditions=browser', entry, '--browser']]) {
+      execFileSync(process.execPath, flags, {
+        cwd: work, stdio: 'inherit', env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '', POSTEXT_NATIVE_PATH: '' },
+      });
+    }
   }
   const consumer = join(work, 'package-consumer.mjs');
   copyFileSync(fileURLToPath(new URL('./package-consumer.mjs', import.meta.url)), consumer);

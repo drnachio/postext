@@ -5,6 +5,7 @@ import { renderToHtml } from '../../html-backend/html-backend.js';
 import type { MathRender } from '../../math/index.js';
 import type { VDTBlock, VDTDocument } from '../../vdt.js';
 import { pageDisplayList } from '../../paint/displayList/index.js';
+import { packagedFormulaTests } from './formulaTests.js';
 import { tagsAt } from '../htmlText.js';
 
 // Deterministic text measurement stub (no DOM in the node test env).
@@ -57,9 +58,33 @@ it('keeps edition ink out of the shared equation geometry (#2467)', () => {
   };
   const first = subject('#8422aa');
   const second = subject('#123456');
-  expect(first.paths).toBe(second.paths);
+  // A native document owns its transferred paths. The checkout shares
+  // the JS array across documents. Both cache direct calls independently of ink.
+  expect(first.paths).toEqual(second.paths);
+  if (!packagedFormulaTests) expect(first.paths).toBe(second.paths);
+  const purple = renderMath('x^2', false, 16, { color: '#8422aa' });
+  const blue = renderMath('x^2', false, 16, { color: '#123456' });
+  expect(purple.paths).toBe(blue.paths);
   expect(first.svg).toContain('color="#8422aa"');
   expect(renderMath('x^2', false, 16, { color: 'x" onload="bad' }).svg).not.toContain('onload');
+});
+
+it('carries the letters without outlines into the page and the inline display list (#2854)', () => {
+  const doc = buildDocument({ markdown: 'Take $\\text{ó}$.\n\n$$\nx+\\text{ecuación}\n$$' },
+    { math: { color: { model: 'hex', hex: '#8422aa' } } });
+  const inline = inlineMath(doc)[0]!.mathRender!;
+  const display = displayBlocks(doc)[0]!.mathRender!;
+  expect(inline.paths).toHaveLength(0);
+  expect(display.paths.length).toBeGreaterThan(0);
+  for (const drawing of [inline, display]) {
+    expect(drawing.svg).toContain('color="#8422aa"');
+    expect(drawing.svg).toContain('ó</text>');
+    expect(drawing.fallbackText?.map((t) => t.text)).toEqual(['ó']);
+  }
+  expect(inline.fallbackText![0]!.beforePath).toBe(0);
+  const lines = pageDisplayList(doc, 0).items.flatMap((i) => i.kind === 'text' ? i.lines : []);
+  const run = lines.flatMap((line) => line.runs).find((r) => r.inline?.kind === 'math');
+  expect(run?.inline?.svg).toBe(inline.svg);
 });
 
 // EF-75. MathJax writes the formula's box in `ex`, one ex being the TeX

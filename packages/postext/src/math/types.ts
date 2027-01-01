@@ -32,7 +32,7 @@ export interface MathRender {
   displayMode: boolean;
   /** Explicit edition foreground for currentColor. Absent for inherited ink. */
   color?: string;
-  /** Self-contained SVG markup (glyph defs inlined into a local <defs>). */
+  /** Self-contained SVG with outlines and positioned fallback text. */
   svg: string;
   /** Flat paths with all ancestor transforms baked into `d`. Fill is hex
    *  (`'currentColor'` is resolved by the caller to the surrounding colour). */
@@ -51,6 +51,6 @@ export interface MathRender {
   depthPx: number;
   /** Scale applied beyond the natural size (for inline overflow clamp). */
   scale: number;
-  /** If present, MathJax rejected this TeX. `paths` is a styled error box. */
+  /** Diagnostic for a failed conversion. The drawing remains paintable. */
   error?: string;
 }

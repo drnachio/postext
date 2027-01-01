@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { initMathEngine, renderMath, clearMathCache } from '../../math/index.js';
 import type { MathRender } from '../../math/index.js';
+import { packagedFormulaTests } from './formulaTests.js';
 import { normalizeTableRules, strokeSegment, strokeRect } from '../../math/strokes.js';
 
 beforeAll(async () => {
@@ -9,10 +10,23 @@ beforeAll(async () => {
 });
 
 it('declares the namespace of local glyph references in standalone SVG (#2466)', () => {
-  const { svg } = renderMath('x^2+y^2=z^2', false, 16);
+  const r = renderMath('x^2+y^2=z^2', false, 16);
+  if (packagedFormulaTests) return checkFlatDrawing(r);
+  const { svg } = r;
   expect(svg).toContain('xlink:href="#');
   expect(svg.slice(0, svg.indexOf('>'))).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"');
 });
+
+// The packaged renderer emits the actual outlines in paint order. Check
+// each path, including the rules and frames measured by the tests below.
+function checkFlatDrawing(r: MathRender): void {
+  expect(r.svg).toMatch(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  expect(r.svg).not.toMatch(/xlink:|<use\b/);
+  expect(r.paths.length).toBeGreaterThan(0);
+  expect(r.svg.slice(r.svg.indexOf('>') + 1)).toBe(
+    r.paths.map((p) => `<path d="${p.d}" fill="${p.fill}"/>`).join('') + '</svg>',
+  );
+}
 
 /** The absolute points of a flattened path (M/L/C commands only). */
 function points(d: string): [number, number][] {
@@ -61,9 +75,10 @@ describe('math rules MathJax strokes (#1362)', () => {
     expect(above.length).toBeGreaterThan(below.length);
   });
 
-  it('keeps the rule in the HTML markup with its stroke as attributes', () => {
+  it('keeps the measured rule in the SVG markup', () => {
     const r = renderMath(SUM, true, 16);
-    expect(r.svg).toMatch(/<line data-line="h"[^>]*stroke-width="70"/);
+    if (packagedFormulaTests) checkFlatDrawing(r);
+    else expect(r.svg).toMatch(/<line data-line="h"[^>]*stroke-width="70"/);
   });
 
   it('paints column bars and a frame as outlines, not a filled block', () => {
@@ -78,14 +93,16 @@ describe('math rules MathJax strokes (#1362)', () => {
     // The middle \hline is a line; the outer ones are the frame's ring.
     expect(horizontalRules(r)).toHaveLength(1);
     expect(r.paths.some((p) => (p.d.match(/M/g) ?? []).length === 2)).toBe(true);
-    expect(r.svg).toMatch(/<rect data-frame="true"[^>]*stroke-width="70" fill="none"/);
+    if (packagedFormulaTests) checkFlatDrawing(r);
+    else expect(r.svg).toMatch(/<rect data-frame="true"[^>]*stroke-width="70" fill="none"/);
   });
 
   it('draws a dashed rule as separate dashes', () => {
     const r = renderMath(String.raw`\begin{array}{c:c} a & b \\ \hdashline c & d \end{array}`, true, 16);
     const line = r.paths.find((p) => (p.d.match(/M/g) ?? []).length > 3);
     expect(line).toBeDefined();
-    expect(r.svg).toMatch(/stroke-dasharray="140"/);
+    if (packagedFormulaTests) checkFlatDrawing(r);
+    else expect(r.svg).toMatch(/stroke-dasharray="140"/);
   });
 
   it('outlines \\boxed instead of filling its box over the formula', () => {

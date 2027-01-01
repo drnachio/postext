@@ -1,3 +1,4 @@
+import { paintFormula } from '../canvas-backend/formula.js';
 import type { MathRender } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -14,27 +15,27 @@ import type { MathRender } from './types.js';
 // or below it), so a page painted larger gets a bitmap of its own instead
 // of an upsampled one. Each size is a cache entry.
 //
-// Two-tier lookup:
-// 1. A WeakMap keyed by `MathRender` identity handles the same-build case
-//    (same object reused across multiple page repaints) with zero hashing.
-// 2. A bounded Map keyed by a content hash handles the cross-build case:
-//    when the layout is produced by a Web Worker, every build posts a freshly
-//    structured-cloned `MathRender`, so identity-keyed caches always miss.
-//    The content key makes the raster survive across worker rebuilds — the
-//    bitmap only changes when the TeX, font size, or viewport change.
+// A worker rebuild posts fresh objects. Key the bitmaps by content and
+// remember only the most recent lookup key per render. A live page must
+// not keep an evicted bitmap alive for every zoom it has ever used.
 // ---------------------------------------------------------------------------
 
 type RasterCanvas = OffscreenCanvas | HTMLCanvasElement;
-
-const identityCache = new WeakMap<MathRender, Map<string, RasterCanvas>>();
+const identityCache = new WeakMap<MathRender, { variant: string; key: string }>();
 const contentCache = new Map<string, RasterCanvas>();
 const CONTENT_CACHE_MAX = 512;
-/** Above this many device pixels on a side no bitmap is made: the caller
- *  fills the formula's paths, which need none. */
+const RASTER_MAX_BYTES = 32 * 1024 * 1024;
 const RASTER_MAX_SIDE = 8192;
+let cachedBytes = 0;
 
 function contentKey(render: MathRender, variant: string): string {
-  return `${render.displayMode ? 'D' : 'I'}|${render.widthPx}|${render.heightPx}|${render.scale}|${variant}|${render.tex}`;
+  const prior = identityCache.get(render);
+  if (prior?.variant === variant) return prior.key;
+  const { minX, minY, width, height } = render.viewBox;
+  const letters = render.fallbackText?.length ? JSON.stringify(render.fallbackText) : '';
+  const key = `${render.displayMode ? 'D' : 'I'}|${render.widthPx}|${render.heightPx}|${render.scale}|${minX},${minY},${width},${height}|${variant}|${letters}|${render.tex}`;
+  identityCache.set(render, { variant, key });
+  return key;
 }
 
 function createCanvas(pxW: number, pxH: number): RasterCanvas | null {
@@ -50,48 +51,35 @@ function createCanvas(pxW: number, pxH: number): RasterCanvas | null {
   return null;
 }
 
-function touchLru(key: string, value: RasterCanvas): void {
-  if (contentCache.has(key)) contentCache.delete(key);
-  contentCache.set(key, value);
-  if (contentCache.size > CONTENT_CACHE_MAX) {
-    const oldest = contentCache.keys().next().value;
-    if (oldest !== undefined) contentCache.delete(oldest);
-  }
+/** RGBA pixels retained across formulas, scales and worker rebuilds. */
+export function mathRasterCacheBytes(): number {
+  return cachedBytes;
 }
 
-/** The bitmap of a formula in `fallbackColor`, `scale` device pixels per
- *  page pixel along each axis (1 when left out); null when it cannot be
- *  made, or would be too large, and the caller fills the paths. */
+/** The bitmap at the requested device scale. The page draws directly
+ *  when there is no canvas, or the formula would exceed the bitmap budget. */
 export function getMathRaster(
   render: MathRender,
   fallbackColor: string,
   scale?: { x: number; y: number },
 ): RasterCanvas | null {
   const { viewBox, widthPx, heightPx, paths } = render;
-  if (!paths.length || widthPx <= 0 || heightPx <= 0 || viewBox.width <= 0 || viewBox.height <= 0) {
+  if ((!paths.length && !render.fallbackText?.length) || widthPx <= 0 || heightPx <= 0 || viewBox.width <= 0 || viewBox.height <= 0) {
     return null;
   }
   const kx = scale && scale.x > 0 ? scale.x : 1;
   const ky = scale && scale.y > 0 ? scale.y : 1;
   const pxW = Math.max(1, Math.ceil(widthPx * kx));
   const pxH = Math.max(1, Math.ceil(heightPx * ky));
-  if (pxW > RASTER_MAX_SIDE || pxH > RASTER_MAX_SIDE) return null;
-  // The entry of the bitmap: its colour, and its size above the box's own.
-  const variant = kx === 1 && ky === 1 ? fallbackColor : `${fallbackColor}|${pxW}x${pxH}`;
-  let inner = identityCache.get(render);
-  if (!inner) {
-    inner = new Map();
-    identityCache.set(render, inner);
-  }
-  const identityHit = inner.get(variant);
-  if (identityHit) return identityHit;
-
-  const ckey = contentKey(render, variant);
-  const contentHit = contentCache.get(ckey);
-  if (contentHit) {
-    inner.set(variant, contentHit);
-    touchLru(ckey, contentHit);
-    return contentHit;
+  const bytes = pxW * pxH * 4;
+  if (!Number.isFinite(bytes) || bytes > RASTER_MAX_BYTES || pxW > RASTER_MAX_SIDE || pxH > RASTER_MAX_SIDE) return null;
+  const foreground = render.color ?? fallbackColor;
+  const key = contentKey(render, `${pxW}x${pxH}|${foreground}`);
+  const hit = contentCache.get(key);
+  if (hit) {
+    contentCache.delete(key);
+    contentCache.set(key, hit);
+    return hit;
   }
 
   const canvas = createCanvas(pxW, pxH);
@@ -102,16 +90,18 @@ export function getMathRaster(
     | null;
   if (!ctx) return null;
 
-  const sx = (widthPx * kx) / viewBox.width;
-  const sy = (heightPx * ky) / viewBox.height;
-  ctx.scale(sx, sy);
+  // drawImage maps the entire rounded bitmap back onto the layout box.
+  ctx.scale(pxW / viewBox.width, pxH / viewBox.height);
   ctx.translate(-viewBox.minX, -viewBox.minY);
-  for (const path of paths) {
-    if (path.fill === 'none') continue; // draws nothing (#1371)
-    ctx.fillStyle = path.fill === 'currentColor' ? fallbackColor : path.fill;
-    ctx.fill(new Path2D(path.d));
+  paintFormula(ctx, render, foreground);
+  while (cachedBytes + bytes > RASTER_MAX_BYTES || contentCache.size >= CONTENT_CACHE_MAX) {
+    const oldest = contentCache.keys().next().value;
+    if (oldest === undefined) break;
+    const evicted = contentCache.get(oldest)!;
+    cachedBytes -= evicted.width * evicted.height * 4;
+    contentCache.delete(oldest);
   }
-  inner.set(variant, canvas);
-  touchLru(ckey, canvas);
+  contentCache.set(key, canvas);
+  cachedBytes += bytes;
   return canvas;
 }

@@ -1,8 +1,5 @@
-// The slice of MathJax's internal MathML tree (MmlNode) the OMML writer
-// reads. Typed structurally, not imported: the engine's MathJax lives in one
-// pre-bundled module (src/math/mathjax.ts) and its classes must not be
-// imported again from here, so nodes are told apart by `kind`, never by
-// `instanceof`.
+// A caller can supply a running TeX converter from another JavaScript
+// realm. Identify its MathML nodes by kind so no shared classes are needed.
 
 export interface MmlNode {
   /** `mi`, `mrow`, `mfrac`, `TeXAtom`, `text` (a text leaf) … */

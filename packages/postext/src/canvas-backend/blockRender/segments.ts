@@ -6,7 +6,8 @@ import { getMathRaster } from '../../math/rasterCache.js';
 import { renderScoreSegment } from '../scoreRender.js';
 import { paintSwatchSegment } from '../swatch.js';
 import { paintChip } from '../chip.js';
-import { counterFlipBox } from '../mirrorFrame.js';
+import { paintAsOneRun } from '../mirrorFrame.js';
+import { paintFormula } from '../formula.js';
 import { rasterScaleOf } from '../deviceScale.js';
 import { fillWordsText, fillSegmentText } from '../segmentText.js';
 import type { MarkCutRule } from '../../measure/cjk/markCuts.js';
@@ -63,7 +64,7 @@ function renderMathRender(
   fallbackColor: string,
 ): void {
   const { viewBox, widthPx, heightPx, paths } = render;
-  if (!paths.length || viewBox.width <= 0 || viewBox.height <= 0) {
+  if ((!paths.length && !render.fallbackText?.length) || viewBox.width <= 0 || viewBox.height <= 0) {
     // Fallback — draw a muted placeholder so the box is still visible.
     saveContext(ctx);
     ctx.fillStyle = render.error ? 'rgba(198, 40, 40, 0.15)' : 'rgba(160, 160, 160, 0.15)';
@@ -80,21 +81,18 @@ function renderMathRender(
   const sx = widthPx / viewBox.width;
   const sy = heightPx / viewBox.height;
   const path2ds = getMathPaths(render);
-  // Paths are not a run or a picture the mirrored frame turns back on its
-  // own (see `mirrorFrame.ts`): the formula asks for it.
-  counterFlipBox(ctx, topLeftX, widthPx, () => {
+  // Turn the formula as a whole in a mirrored frame. Each fallback
+  // letter already has its place relative to the surrounding outlines.
+  paintAsOneRun(ctx, topLeftX, widthPx, () => {
     saveContext(ctx);
-    ctx.translate(topLeftX, topLeftY);
-    ctx.scale(sx, sy);
-    ctx.translate(-viewBox.minX, -viewBox.minY);
-    for (let i = 0; i < paths.length; i++) {
-      // An unpainted path draws nothing: canvas would keep the fill style
-      // the path before it left (#1371).
-      if (paths[i]!.fill === 'none') continue;
-      ctx.fillStyle = paths[i]!.fill === 'currentColor' ? fallbackColor : paths[i]!.fill;
-      ctx.fill(path2ds[i]!);
+    try {
+      ctx.translate(topLeftX, topLeftY);
+      ctx.scale(sx, sy);
+      ctx.translate(-viewBox.minX, -viewBox.minY);
+      paintFormula(ctx, render, fallbackColor, path2ds);
+    } finally {
+      restoreContext(ctx);
     }
-    restoreContext(ctx);
   });
 }
 

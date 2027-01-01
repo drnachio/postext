@@ -28,6 +28,7 @@ const embedded = [
   'knuthPlass/wasm/bytes.generated.ts',
   'hyphenation/patterns/core/enUs.ts',
   'measure/wordLists/data/thai.ts',
+  'math/cyrillicGlyphs.ts',
 ].map(path => {
   const [signature] = readFileSync(join(pkg, 'src', path), 'utf8').match(/[A-Za-z0-9+/]{96}/) ?? [];
   assert(signature, `no embedded data in ${path}`);

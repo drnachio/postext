@@ -31,6 +31,8 @@ const selected = [
   ['jats/document', 'native'],
   ['jats/bits/document', 'native'],
   ['word/semantic/index', 'native'],
+  ['word/ommlWrite/start', 'native'],
+  ['math/provider', 'native'],
   ['word/roundtrip/apply', 'native'],
   ['word/roundtrip/reading/rebuild', 'native'],
   ['word/roundtrip/reading/detect', 'native'],
@@ -67,7 +69,7 @@ const referenceState = new Set([
 ]);
 const engine = 'knuthPlass/wasm/postext.wasm';
 const writers = 'knuthPlass/wasm/postext-writers.wasm';
-const reference = /^(?:hyphenation\/(?:patterns\/.*|liang|letterRuns|cyrillic)\.js|measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
+const reference = /^(?:math\/(?:mathjax|cyrillicGlyphs|markup|svgAst)\.js|hyphenation\/(?:patterns\/.*|liang|letterRuns|cyrillic)\.js|measure\/wordLists\/(?:lists|segment|wasm)\.js|ahead\/(?:breaks|levers|places|whole)\.js|pipeline\/build\/(?:drivers|balanced|pass|passReuse)\.js|pipeline\/build\/pass\/|knuthPlass\/(?:breakpoints\/limited|wasm\/bytes\.generated)\.js)/;
 const run = (script, ...args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: 'inherit' });
 
 function files(folder) {
@@ -131,7 +133,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'braille/index.js', 'jats/record.js', 'word/semantic/index.js', 'word/roundtrip/apply.js', 'word/roundtrip/reading/rebuild.js', 'word/roundtrip/reading/detect.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['math/provider.js', 'word/ommlWrite/start.js', 'vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'braille/index.js', 'jats/record.js', 'word/semantic/index.js', 'word/roundtrip/apply.js', 'word/roundtrip/reading/rebuild.js', 'word/roundtrip/reading/detect.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {
@@ -159,6 +161,13 @@ async function inventory() {
     const capabilities = session.capabilities();
     if (!capabilities.braillePages || !capabilities.brailleText) throw new Error('missing Braille writer or text queries');
     if (!capabilities.scoreSystem) throw new Error('missing native score rendering');
+    if (!capabilities.formula || !capabilities.formulaOmml) throw new Error('missing standalone formulas');
+    // These are synchronous, including in the freshly installed layout
+    // module before its paired writer functions have been linked.
+    const options = { tex: 'x^2', display: false };
+    const convert = format => session.request('formula', { ...options, format, em: 16 });
+    if (!convert('drawing').paths.length || !convert('mathml').mathml.includes('<msup>') ||
+        !convert('omml').includes('<m:sSup>')) throw new Error('incomplete standalone formula support');
     if (!capabilities.bundledFonts || !capabilities.bundledFallbacks) throw new Error('missing default fonts');
     if (!capabilities.diagramParse || !capabilities.diagramRender || !capabilities.diagramPreview || !capabilities.editingLayout || !capabilities.printedExerciseStyles) throw new Error('missing editor capabilities');
     if (!capabilities.measureParagraph || !capabilities.usesCjkCells || !capabilities.wordListBreaks || !capabilities.hyphenate || !capabilities.citedNames) throw new Error('missing language queries');
@@ -189,6 +198,10 @@ if (!values.verify) {
   }
   if (native) {
     for (const file of files(dir).filter(path => reference.test(path) && path.endsWith('.js'))) rmSync(join(dir, file));
+    // The WASM contains derived metrics, outlines and TeX dictionaries.
+    const tex = join(root, 'rust/crates/engine/data/tex');
+    const notices = ['NOTICE', 'LICENSE', 'GUST-FONT-LICENSE.txt'].map(file => readFileSync(join(tex, file), 'utf8'));
+    writeFileSync(join(dir, 'math/THIRD_PARTY_LICENSES.txt'), notices.join('\n'));
     // Publish the engine's exact tables for callers inspecting cells or
     // deriving a custom code. The comparison tables stay in the checkout.
     const { ueb, es, fr, wordsigns } = JSON.parse(readFileSync(join(root, 'rust/crates/engine/data/braille.json'), 'utf8'));
@@ -210,9 +223,11 @@ if (!values.verify) {
       const file = `OFL-${face}.txt`;
       copyFileSync(join(root, 'packages/postext-cli/fonts', file), join(dir, file));
     }
+  } else {
+    run('packages/postext/scripts/bundle-mathjax.mjs', '--dir', dir);
   }
-  const options = native ? ['--graph', graph, ...[...referenceState].flatMap(file => ['--pure', file])] : [];
-  run('scripts/bundle-dist.mjs', dir, '--keep', 'math/mathjax.js', ...options);
+  const options = native ? ['--graph', graph, ...[...referenceState].flatMap(file => ['--pure', file])] : ['--keep', 'math/mathjax.js'];
+  run('scripts/bundle-dist.mjs', dir, ...options);
   run('scripts/minify-dist.mjs', dir, '--dts-only');
 }
 if (values.verify) {

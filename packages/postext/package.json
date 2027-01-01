@@ -167,7 +167,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node scripts/engine-package.mjs",
+    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-harfbuzz.mjs && node scripts/engine-package.mjs",
     "build:native": "pnpm run build --native",
     "build:reference": "pnpm run build --reference",
     "dev": "node scripts/copy-harfbuzz.mjs && tsc --watch",
