@@ -128,11 +128,17 @@ pub(crate) fn header_rows(model: &Value, rows: &[Value]) -> usize {
 pub(super) fn measure(
     plan: &Plan<'_>,
     worker: &mut Composer,
+    id: crate::BlockId,
     base: &ParagraphStyle,
     spec: &Value,
     width: f64,
 ) -> Result<Grid> {
-    let m = &spec["table"]["model"];
+    let mut questions = match plan.chapters.get(id.chapter) {
+        Some(chapter) => crate::exercises::print::Questions::table(plan.exercises, id, chapter, plan.main, false)?,
+        None => None,
+    };
+    let model = questions.as_ref().map_or(spec, |q| q.model);
+    let m = &model["table"]["model"];
     let rows = m["rows"].as_array().ok_or_else(|| Error::Layout("table has no rows".into()))?;
     let declared = m["headerRowCount"].as_u64().unwrap_or(0).min(rows.len() as u64) as usize;
     let headers = header_rows(m, rows);
@@ -202,7 +208,11 @@ pub(super) fn measure(
             };
             let content = if cell.is_string() { text(cell) } else { text(&cell["content"]) };
             let measure = (xs[col + colspan] - xs[col] - padding * 2.0).max(1.0);
-            let mut source = crate::Parser::cell(content, plan.doc.config());
+            let mut source = if let Some(q) = questions.as_mut().filter(|_| content.contains("[[")) {
+                super::super::printed::cell(q, plan, worker, &mut style, content)?
+            } else {
+                crate::Parser::cell(content, plan.doc.config())
+            };
             crate::layout::symbols::attach(&mut source, plan.doc);
             let source = plan.outline.described(source, plan.labels);
             let capitals = (header && settings["headerTextTransform"] == "uppercase").then(|| source.in_capitals());

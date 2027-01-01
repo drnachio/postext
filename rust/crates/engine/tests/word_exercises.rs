@@ -93,3 +93,70 @@ fn puzzles_and_answer_lines_are_tables_and_rules() {
     assert_eq!(xml.matches("<w:between ").count(), 3);
     assert_eq!(xml.matches("ptx:exercise").count(), 3);
 }
+
+#[test]
+fn an_exercise_keeps_its_cells_and_only_the_teacher_sees_the_answer() {
+    let source = ":::exercise\nFill the column.\n\n| Country | Capital |\n| --- | --- |\n| France | [[Paris]] |\n| Italy | In **[[Rome]]** now |\n\nSpain has [[Madrid]].\n:::";
+    for (cfg, shown) in [
+        (json!({}), false),
+        (teacher(), true),
+        (json!({"exercises":{"edition":"teacher","digital":{"keys":"omit"}}}), false),
+    ] {
+        let doc = book(source, cfg);
+        for f in [Format::DocxSemantic, Format::Docx] {
+            let file = doc.manuscript().unwrap().export(f).unwrap();
+            assert!(file.diagnostics.iter().all(|d| d.code != "docxPipeTable"), "{:?}", file.diagnostics);
+            let revision = WordDocument::open(file.bytes.clone()).unwrap().apply(&doc).unwrap();
+            assert!(
+                revision.changes.is_empty() && revision.diagnostics.is_empty(),
+                "{:?} {:?}",
+                revision.changes,
+                revision.diagnostics
+            );
+            let parts = postext_compress::unzip(&file.bytes, 16 << 20).unwrap();
+            let data = &parts.iter().find(|e| e.name == b"word/document.xml").unwrap().data;
+            let tree = roxmltree::Document::parse(std::str::from_utf8(data).unwrap()).unwrap();
+            let row =
+                tree.descendants().find(|n| n.tag_name().name() == "tr" && words(*n).starts_with("France")).unwrap();
+            let cells: Vec<_> = row.children().filter(|n| n.tag_name().name() == "tc").map(words).collect();
+            assert_eq!(cells.len(), 2);
+            assert_eq!(cells[1].contains("Paris"), shown, "{cells:?}");
+            let text = words(tree.root_element());
+            assert!(!text.contains("[["), "{text}");
+            for answer in ["Paris", "Rome", "Madrid"] {
+                assert_eq!(text.contains(answer), shown, "{text}");
+            }
+            assert!(text.contains("In ") && text.contains(" now"), "{text}");
+        }
+    }
+}
+
+#[test]
+fn editing_beside_a_table_gap_keeps_the_markdown_answer() {
+    let src = ":::exercise\n| State | Capital |\n| --- | --- |\n| France | In [[Paris]] now. |\n| Italy | In [[Rome]] now. |\n:::";
+    let doc = book(src, json!({}));
+    for f in [Format::DocxSemantic, Format::Docx] {
+        let bytes = doc.manuscript().unwrap().export(f).unwrap().bytes;
+        let mut entries = postext_compress::unzip(&bytes, 16 << 20).unwrap();
+        let data = &mut entries.iter_mut().find(|e| e.name == b"word/document.xml").unwrap().data;
+        let xml = std::str::from_utf8(data).unwrap().replace(">France</w:t>", ">Gaul</w:t>").replacen(
+            ">In </w:t>",
+            ">Near </w:t>",
+            1,
+        );
+        *data = xml.into_bytes();
+        let zip: Vec<_> = entries
+            .iter()
+            .map(|e| postext_compress::ZipEntryInput {
+                name: &e.name,
+                data: &e.data,
+                level: 0,
+                dos_time: 0,
+                dos_date: 0,
+            })
+            .collect();
+        let update = WordDocument::open(postext_compress::zip(&zip)).unwrap().apply(&doc).unwrap();
+        let expected = src.replace("France", "Gaul").replace("In [[Paris]]", "Near [[Paris]]");
+        assert_eq!(update.document.chapter(0).unwrap().source.text(), expected, "{:?}", update.changes);
+    }
+}

@@ -74,11 +74,12 @@ impl Writer<'_> {
         };
         if mode == MathMode::Both { node("alternatives", math + &tex_xml) } else { math }
     }
-    /// The words of a label, or the first right answer of a blank.
+    /// The words of a label, or a gap as shown in this edition.
     fn label(&mut self, span: &Span, kind: &str, words: &str) -> String {
         let answer;
         let words = if kind == "gap" {
-            answer = crate::exercises::answer(words);
+            let teacher = crate::exercises::DigitalSettings::is_teacher(self.book.document.config());
+            answer = crate::exercises::gap_label(words, teacher);
             &answer
         } else {
             words

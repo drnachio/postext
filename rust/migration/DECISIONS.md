@@ -15878,3 +15878,25 @@ In an Arabic chapter the physical left and right box insets and the
 start and end settings are checked against the printed sides. A table
 of cells, columns or panels uses Word's visual direction while keeping
 its logical order. The left-to-right control stays unchanged.
+
+## 579. Read exercise gaps in the cells that own them (#2735)
+
+Parse a pipe table inside an exercise with the same inline grammar as a
+paragraph. Only actual gap spans in displayed cells enter the exercise.
+Keep their original UTF-16 ranges, including across escaped pipes, CRLF
+and supplementary characters. A code span, escaped brackets, the rule
+under the header and cells beyond the declared width add no slots.
+
+Assign keys in reading order, across the table and subsequent paragraphs.
+Use those slots for the word bank, the printed sheet, the answer key and
+the input controls in the reader. Word writes real cells and maps edits
+of the surrounding text back to the cell source. A blank is generated
+content. It cannot authorize rewriting its answer.
+
+Keep the author's markup for source editing. A table exported as resource
+metadata can be read independently of its rendered cells, so use the
+edition's visible labels there too. JATS and BITS use the same labels
+in prose. An omitted key takes precedence over a teacher setting in
+digital output. The authoring tree's exercise index and the optional
+Word review map still contain source material. Do not treat either as
+a pupil-facing answer-free interchange format.

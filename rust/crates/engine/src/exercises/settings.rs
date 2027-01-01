@@ -111,13 +111,18 @@ pub(crate) fn dressed(cfg: &Value, id: &str) -> (Value, String) {
     (all.swap_remove(at), main_color(cfg).into())
 }
 impl DigitalSettings {
+    pub(crate) fn is_teacher(cfg: &Value) -> bool {
+        let ex = &cfg["exercises"];
+        ex["digital"]["keys"] != "omit"
+            && (ex["edition"] == "teacher"
+                || ex["edition"].is_null() && EditionScope::new(cfg).value("audience") == Some("teacher"))
+    }
+
     pub(super) fn new(cfg: &Value, language: &str) -> Self {
         let ex = &cfg["exercises"];
         let d = &ex["digital"];
         let answers = if d["keys"] == "omit" { AnswerPolicy::Omit } else { AnswerPolicy::Include };
-        let teacher = answers == AnswerPolicy::Include
-            && (ex["edition"] == "teacher"
-                || ex["edition"].is_null() && EditionScope::new(cfg).value("audience") == Some("teacher"));
+        let teacher = Self::is_teacher(cfg);
         Self {
             interactive: d["interactive"] != false,
             persist: d["persist"] != false,

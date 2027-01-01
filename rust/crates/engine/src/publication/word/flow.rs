@@ -640,7 +640,6 @@ impl Writer<'_> {
             s.cancel.check()?;
             let sub = parsed.range(i).unwrap();
             let at = SourceRange { chapter: id.chapter, start: range.start + sub.start, end: range.start + sub.end };
-            s.passage = self.blanked(s, id, &b.text)?;
             self.paragraph(s, id, b, at, if i == 0 { anchors } else { &[] })?;
         }
         Ok(())

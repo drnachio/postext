@@ -6,7 +6,7 @@ use crate::{
     Block, BlockId, BlockKind, Composer, Diagnostic, ParagraphStyle, ParsedChapter, Result, Styles,
     exercises::{
         Exercise, Looks,
-        print::{Part, Printed, Setter},
+        print::{Part, Printed, Questions, Setter},
     },
     markup::Text,
 };
@@ -42,6 +42,19 @@ impl Setter for Press<'_, '_> {
     fn width(&mut self, label: &str, chip: &str, style: &ParagraphStyle) -> Result<f64> {
         self.worker.label_width(label, chip, style)
     }
+}
+
+pub(super) fn cell(
+    questions: &mut Questions<'_>,
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    style: &mut ParagraphStyle,
+    raw: &str,
+) -> Result<Text> {
+    style.chip_styles = questions.looks().chips.clone();
+    let text = crate::Parser::cell_contents(raw, plan.doc.config(), true);
+    let mut press = Press { plan, worker, diagnostics: &mut vec![], seen: &mut BTreeSet::new() };
+    questions.cell(&mut press, text, style)
 }
 
 pub(super) struct Source<'a, I: Iterator> {

@@ -343,6 +343,15 @@ pub(super) fn options(s: &str) -> (Vec<String>, Vec<usize>, bool) {
     }
     (raw, right, choice)
 }
+pub(super) fn gap_text(values: &[String], first: usize, choice: bool, show: bool) -> String {
+    if show {
+        values[first - 1].clone()
+    } else if choice {
+        format!("({})", values.join(" / "))
+    } else {
+        "________".into()
+    }
+}
 pub(crate) fn visible_text(b: &Block) -> String {
     b.text
         .runs()
@@ -722,15 +731,9 @@ impl Exercise {
                 {
                     n += 1;
                     let (values, right, choice) = options(inner);
-                    let first = values[right[0] - 1].clone();
-                    answers.push(first.clone());
-                    let label = if self.kind == Kind::Mark || s.teacher || (example && n == 1) {
-                        first
-                    } else if choice {
-                        format!("({})", values.join(" / "))
-                    } else {
-                        "________".into()
-                    };
+                    answers.push(values[right[0] - 1].clone());
+                    let show = self.kind == Kind::Mark || s.teacher || (example && n == 1);
+                    let label = gap_text(&values, right[0], choice, show);
                     over.entry(id).or_default().changes.insert(span, label.clone());
                     if self.kind == Kind::Mark {
                         marks.push((span, label, true));

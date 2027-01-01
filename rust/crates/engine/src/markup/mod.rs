@@ -231,7 +231,13 @@ impl Parser {
     /// indentation on list items and the second unit of CRLF. A citation
     /// is text as it is written.
     pub fn cell(raw: &str, config: &Value) -> Text {
+        Self::cell_contents(raw, config, false)
+    }
+
+    /// The exercise grammar applies only to authored cells of its question.
+    pub(crate) fn cell_contents(raw: &str, config: &Value, exercise: bool) -> Text {
         let options = Options { cites: false, ..Options::snippet(config) };
+        options.exercise.set(exercise);
         let mut builder = text::Builder::new(raw.len());
         let mut start = 0;
         let mut annotations = Vec::new();

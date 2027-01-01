@@ -29,11 +29,15 @@ impl Writer<'_> {
     /// that cannot is kept as it is written.
     pub(super) fn cells_written(&self, s: &Story<'_>, id: BlockId, res: &Resource) -> Result<bool> {
         let mut from = 0;
+        if s.source.chapters[id.chapter].block(id.index).is_some_and(crate::Block::has_table_gaps)
+            && s.exercises().is_some_and(|all| all.at(id).is_some())
+        {
+            return Ok(true);
+        }
         let rows = res.metadata()["table"]["model"]["rows"].as_array();
         for cell in rows.into_iter().flatten().filter_map(Value::as_array).flatten() {
             let raw = cell["content"].as_str().unwrap_or("");
-            // A gap of an exercise is not printed as it is written.
-            if raw.contains("[[") || !raw.is_empty() && self.written(s, id, raw, &mut from, bar)?.is_none() {
+            if !raw.is_empty() && self.written(s, id, raw, &mut from, bar)?.is_none() {
                 return Ok(false);
             }
         }
@@ -44,7 +48,15 @@ impl Writer<'_> {
         let doc = s.source.document;
         let spec = res.metadata();
         let table = &spec["table"];
-        let model = &table["model"];
+        let styles = self.styles.clone();
+        let mut questions = if s.local
+            && let Some(all) = s.exercises()
+        {
+            crate::exercises::print::Questions::table(all, id, &s.source.chapters[id.chapter], &styles, true)?
+        } else {
+            None
+        };
+        let model = questions.as_ref().map_or(&table["model"], |q| &q.model["table"]["model"]);
         let rows = model["rows"].as_array().ok_or_else(|| Error::Layout("table has no rows".into()))?;
         let cols = rows.iter().filter_map(Value::as_array).map(Vec::len).max().unwrap_or(0);
         if rows.is_empty() || cols == 0 {
@@ -154,16 +166,20 @@ impl Writer<'_> {
                 let tall = raw.contains('$') || (!continuing && cell["image"].is_object());
                 let mut runs = String::new();
                 if !raw.is_empty() {
-                    let text = Parser::cell(raw, doc.config());
                     let own = if s.local { self.written(s, id, raw, &mut from, bar)? } else { None };
-                    let extent = own.unwrap_or(range(s.chapter, raw));
                     s.in_resource = false;
-                    let (content, log) = self.runs_of(s, id, extent, raw, &text, false)?;
+                    if let Some(q) = questions.as_mut().filter(|_| own.is_none() || raw.contains("[[")) {
+                        runs = self.exercise_cell(s, id, q, raw, own)?;
+                    } else {
+                        let text = Parser::cell(raw, doc.config());
+                        let extent = own.unwrap_or(range(s.chapter, raw));
+                        let (content, log) = self.runs_of(s, id, extent, raw, &text, false)?;
+                        let target = json!({"kind":"resource","resourceId":res.id(),"field":"cell","row":r,"col":c});
+                        let target = own.is_none().then_some(target);
+                        let (open, close) = self.review.delimit(log, s.origin(extent, "cell", false), target)?;
+                        write!(runs, "{open}{content}{close}")?;
+                    }
                     s.in_resource = true;
-                    let target = json!({"kind":"resource","resourceId":res.id(),"field":"cell","row":r,"col":c});
-                    let target = own.is_none().then_some(target);
-                    let (open, close) = self.review.delimit(log, s.origin(extent, "cell", false), target)?;
-                    write!(runs, "{open}{content}{close}")?;
                 }
                 let paragraph = |xml: &mut String, content: &str, next: bool, before: bool| -> Result<()> {
                     write!(xml, r#"<w:p><w:pPr><w:pStyle w:val="{}"/>"#, style.ids[header as usize])?;

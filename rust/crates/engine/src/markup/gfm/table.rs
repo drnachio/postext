@@ -1,6 +1,7 @@
 //! Tables of bars: a row of headings, a row of hyphens and the rows below.
-use super::super::{BlockKind, Options, edges, inline};
+use super::super::{At, BlockKind, Inline, Options, Parser, Strip, Text, edges, extended, inline};
 use super::{hash, key, named};
+use crate::utf16::Utf16 as _;
 use postext_parse::utf16::LineSpan;
 use serde_json::{Value, json};
 
@@ -15,37 +16,67 @@ fn caption(line: &str) -> Option<(&str, Option<&str>)> {
     Some(id.map_or((words, None), |(words, id)| (edges::trim(words), Some(id))))
 }
 
-/// The cells of a row, without the bars around it. `None` without a bar.
-fn cells(line: &str) -> Option<Vec<String>> {
-    let text = edges::trim(line);
+/// Byte ranges of the written cells. Keep the escapes and spaces until
+/// after splitting so a gap can be located in the original chapter.
+fn fields(line: &str) -> Option<Vec<std::ops::Range<usize>>> {
     let mut parts = vec![];
-    let mut part = String::new();
-    let mut chars = text.chars();
-    while let Some(c) = chars.next() {
-        if c == '\\'
-            && let Some(escaped) = chars.next()
-        {
-            if escaped != '|' {
-                part.push('\\');
-            }
-            part.push(escaped);
+    let mut start = 0;
+    let mut chars = line.char_indices();
+    while let Some((at, c)) = chars.next() {
+        if c == '\\' {
+            chars.next();
         } else if c == '|' {
-            parts.push(std::mem::take(&mut part));
-        } else {
-            part.push(c);
+            if start != 0 || !edges::trim(&line[..at]).is_empty() {
+                parts.push(start..at);
+            }
+            start = at + 1;
         }
     }
-    if parts.is_empty() {
+    if start == 0 {
         return None;
     }
-    parts.push(part);
-    if text.starts_with('|') {
-        parts.remove(0);
+    let text = edges::trim_end(line);
+    if !text.ends_with('|') || text.ends_with("\\|") {
+        parts.push(start..line.len());
     }
-    if text.ends_with('|') && !text.ends_with("\\|") {
-        parts.pop();
+    Some(parts)
+}
+
+fn cells(line: &str) -> Option<Vec<String>> {
+    Some(fields(line)?.into_iter().map(|r| edges::trim(&line[r]).replace("\\|", "|")).collect())
+}
+
+/// Only the questions belong in the exercise index. The prose, links
+/// and formatting stay in the model and are composed in their cells.
+fn questions(src: &str, lines: &[LineSpan], header: usize, columns: usize, config: &Value) -> Text {
+    let mut out = Strip::default();
+    for (row, line) in lines.iter().enumerate().skip(header) {
+        let raw = line.slice(src);
+        if row == header + 1 || !raw.contains("[[") {
+            continue;
+        }
+        let mut start = 0;
+        let mut offset = (line.u16_start - lines[0].u16_start) as usize;
+        for r in fields(raw).into_iter().flatten().take(columns) {
+            let cell = &raw[r.clone()];
+            if !cell.contains("[[") {
+                continue;
+            }
+            offset += raw[start..r.start].utf16_len();
+            start = r.start;
+            let parsed = Parser::cell_contents(cell, config, true);
+            for (span, value) in parsed.runs() {
+                if let Inline::Object(name, inner) = &span.role
+                    && name.as_ref() == "gap"
+                    && let Some(at) = parsed.original_range(span.range.clone())
+                {
+                    let role = Inline::Object(name.clone(), inner.replace("\\|", "|").into());
+                    out.object(value, role, &span.attrs, &span.marks, offset + at.start..offset + at.end);
+                }
+            }
+        }
     }
-    Some(parts.iter().map(|s| edges::trim(s).to_owned()).collect())
+    out.finish()
 }
 
 // A link contributes its label to the intrinsic column weight. Keep
@@ -219,7 +250,8 @@ pub(in crate::markup) fn table(
     lines: &[LineSpan],
     i: usize,
     options: &Options<'_>,
-) -> Option<(BlockKind, Value, usize)> {
+    exercise: bool,
+) -> Option<(At, usize)> {
     let blank = |k| line(src, lines, k).is_some_and(|l| edges::trim(l).is_empty());
     let mut cap = None;
     let (header, (headings, rules)) = match opening(src, lines, i) {
@@ -245,6 +277,7 @@ pub(in crate::markup) fn table(
         data.push(row);
         end += 1;
     }
+    let rows_end = end;
     let source = lines[header..end].iter().map(|l| edges::trim(l.slice(src))).collect::<Vec<_>>().join("\n");
     if cap.is_none() {
         let after = end + usize::from(blank(end));
@@ -287,5 +320,10 @@ pub(in crate::markup) fn table(
         model["typeId"] = "table".into();
         model["caption"] = words.into();
     }
-    Some((BlockKind::Resource(id.into()), model, end))
+    let mut item = extended::at(lines, i, end, BlockKind::Resource(id.into()));
+    item.1.model = Some(model.into());
+    if exercise && source.contains("[[") {
+        item.1.text = questions(src, &lines[i..rows_end], header - i, rules.len(), options.config);
+    }
+    Some((item, end))
 }

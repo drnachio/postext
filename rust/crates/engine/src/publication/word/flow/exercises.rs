@@ -3,12 +3,11 @@
 //! What the author wrote stays tied to its source. Blanks, labels, shuffled
 //! columns and keys are made by the engine, and an edit there is reported.
 use super::{Block, BlockId, Fragment, Piece, Result, Story, Track, Writer, group::Group, tables, twips};
-use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockKind, Inline, Offset, ParagraphStyle, ParsedChapter, SourceRange,
     exercises::{
         Exercise, Exercises, Inks, Kind, Looks, SlotKind,
-        print::{Part, Printed, ROOM, Setter},
+        print::{Part, Printed, Questions, Setter},
     },
     layout::Outline,
     markup::{Span, Strip, Text},
@@ -115,7 +114,7 @@ fn title(source: &ParsedChapter, before: usize) -> Option<&str> {
 }
 
 impl<'a> Story<'a> {
-    fn exercises(&self) -> Option<&'a Exercises> {
+    pub(super) fn exercises(&self) -> Option<&'a Exercises> {
         let source: &'a super::Manuscript<'a> = self.source;
         source.exercises.as_deref()
     }
@@ -156,6 +155,10 @@ impl Writer<'_> {
 
     /// The text of a block that keeps its own style, with its gaps set.
     fn passage(&mut self, s: &Story<'_>, id: BlockId) -> Result<Option<(Arc<Looks>, Text)>> {
+        if s.source.chapters[id.chapter].block(id.index).is_some_and(Block::has_table_gaps) {
+            // The grid sets these questions one cell at a time.
+            return Ok(None);
+        }
         let Some(all) = s.exercises() else { return Ok(None) };
         let Some(ex) = all.at(id) else { return Ok(None) };
         let styles = self.styles.clone();
@@ -167,29 +170,24 @@ impl Writer<'_> {
         Ok(text.map(|text| (looks, text)))
     }
 
-    /// The text of a pipe table in an exercise, whose gaps are not read.
-    pub(super) fn blanked(&mut self, s: &Story<'_>, id: BlockId, text: &Text) -> Result<Option<(Arc<Looks>, Text)>> {
-        let Some(all) = s.exercises().filter(|all| !all.digital.teacher) else { return Ok(None) };
-        let Some(ex) = all.at(id) else { return Ok(None) };
-        let looks = self.exercise_looks(all, &ex.style)?;
-        let units = |byte: usize| text.value[..byte].utf16_len();
-        let mut out = Strip::default();
-        let mut last = 0;
-        while let Some(open) = text.value[last..].find("[[").map(|at| last + at)
-            && let Some(end) = text.value[open..].find("]]").map(|at| open + at + 2)
-        {
-            out.append_part(text, units(last)..units(open), false);
-            let source = text.original_range(units(open)..units(end)).unwrap_or_default();
-            let mut attrs = crate::markup::Attributes::from([("style".to_owned(), looks.id("blank"))]);
-            attrs.insert(ROOM.into(), (end - open).saturating_sub(2).to_string());
-            out.chip("", &attrs, &Default::default(), source);
-            last = end;
-        }
-        if last == 0 {
-            return Ok(None);
-        }
-        out.append_part(text, units(last)..text.units(), false);
-        Ok(Some((looks, out.finish())))
+    /// A cell has its own source range. A converted reference link or
+    /// escaped bar can prevent an exact match in the Markdown. Keep that
+    /// cell generated instead of applying an edit to a different cell.
+    pub(super) fn exercise_cell(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        questions: &mut Questions<'_>,
+        raw: &str,
+        written: Option<SourceRange>,
+    ) -> Result<String> {
+        let text = crate::Parser::cell_contents(raw, s.source.document.config(), true);
+        let looks = questions.looks().clone();
+        let text = questions.cell(&mut Quiet(&s.source.outline), text, looks.paragraph("text"))?;
+        let block = s.source.chapters[id.chapter].range(id.index).unwrap();
+        let before = self.body.len();
+        self.words_at(s, (id, &looks), &text, "cell", written.is_none(), written.unwrap_or(block))?;
+        Ok(self.body.split_off(before))
     }
 
     /// The solutions that wait for the end of a chapter, or for a line that
@@ -530,6 +528,19 @@ impl Writer<'_> {
         role: &str,
         generated: bool,
     ) -> Result<()> {
+        let block = s.source.chapters[id.chapter].range(id.index).unwrap();
+        self.words_at(s, (id, looks), text, role, generated, block)
+    }
+
+    fn words_at(
+        &mut self,
+        s: &mut Story<'_>,
+        (id, looks): (BlockId, &Arc<Looks>),
+        text: &Text,
+        role: &str,
+        generated: bool,
+        block: SourceRange,
+    ) -> Result<()> {
         self.look = Some(looks.clone());
         let mut all = pieces(text);
         let made = |p: &(Range<usize>, From)| matches!(p.1, From::Made(_));
@@ -542,7 +553,6 @@ impl Writer<'_> {
         if from > 0 {
             self.made_words(s, text, 0..all[from].0.start, &label)?;
         }
-        let block = s.source.chapters[id.chapter].range(id.index).unwrap();
         let mut runs = String::new();
         let mut log = Fragment::default();
         for (_, mark) in self.index_marks(s, id) {

@@ -217,10 +217,8 @@ impl Extra {
                 return Some(i + 1);
             }
             if (t.contains('|') || edges::trim(t).get(..6).is_some_and(|p| p.eq_ignore_ascii_case("table:")))
-                && let Some((kind, model, end)) = gfm::table(src, lines, i, options)
+                && let Some((item, end)) = gfm::table(src, lines, i, options, self.asks())
             {
-                let mut item = at(lines, i, end, kind);
-                item.1.model = Some(model.into());
                 return self.save(i, end, item);
             }
             if (t.starts_with("![") || t.starts_with("[!["))

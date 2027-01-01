@@ -440,7 +440,7 @@ pub(super) fn build(
     let maximum = width;
     let mut rows = None;
     let (mut object, mut depth) = if is_table {
-        let grid = table::measure(plan, worker, &style, spec, width)?;
+        let grid = table::measure(plan, worker, id, &style, spec, width)?;
         let (table, depth) = grid.set(None, &mut lines);
         // A table in a box or in a frame of the page stays whole, unless it is
         // upright and too tall for the column of its box.

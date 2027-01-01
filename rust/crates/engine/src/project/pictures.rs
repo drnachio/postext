@@ -102,6 +102,9 @@ impl Document {
         if model["kind"] == "diagram" {
             return Some(Cow::Owned(super::diagrams::fence(block, model, self.config())));
         }
+        if block.has_table_gaps() {
+            return Some(Cow::Owned(exercise_table(model, self.config())));
+        }
         if model["kind"] != "image" {
             return Some(Cow::Borrowed(model));
         }
@@ -134,4 +137,36 @@ impl Document {
         }
         Some(Cow::Owned(spec))
     }
+}
+
+/// Keep source markup in the parsed chapter only. A table can travel as
+/// metadata without the laid-out cells, for instance in an exchange tree.
+/// Replace just the recognised questions, preserving literal brackets,
+/// links, code, emphasis and other cell markup around them.
+fn exercise_table(model: &Value, cfg: &Value) -> Value {
+    let teacher = crate::exercises::DigitalSettings::is_teacher(cfg);
+    let mut table = model.clone();
+    let rows = table["table"]["model"]["rows"].as_array_mut();
+    for cell in rows.into_iter().flatten().filter_map(Value::as_array_mut).flatten() {
+        let Some(raw) = cell["content"].as_str().filter(|s| s.contains("[[")) else { continue };
+        let parsed = crate::Parser::cell_contents(raw, cfg, true);
+        let source: Vec<_> = raw.encode_utf16().collect();
+        let mut visible = Vec::with_capacity(source.len());
+        let mut at = 0;
+        for span in parsed.spans.iter() {
+            if let crate::Inline::Object(kind, inner) = &span.role
+                && kind.as_ref() == "gap"
+                && let Some(range) = parsed.original_range(span.range.clone())
+            {
+                visible.extend_from_slice(&source[at..range.start]);
+                visible.extend(crate::exercises::gap_label(inner, teacher).encode_utf16());
+                at = range.end;
+            }
+        }
+        if at > 0 {
+            visible.extend_from_slice(&source[at..]);
+            cell["content"] = String::from_utf16_lossy(&visible).into();
+        }
+    }
+    table
 }

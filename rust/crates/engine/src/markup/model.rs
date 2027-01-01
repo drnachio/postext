@@ -447,7 +447,9 @@ impl Block {
         let labels = self.figure.iter().flat_map(|f| f.labels.iter());
         self.text.spans.iter().chain(labels.flat_map(|l| l.text.spans.iter()))
     }
-    #[cfg(feature = "publication")]
+    pub(crate) fn has_table_gaps(&self) -> bool {
+        !self.text.value.is_empty() && self.is_markdown_table()
+    }
     pub(crate) fn is_markdown_table(&self) -> bool {
         matches!(self.kind, BlockKind::Resource(_))
             && self.model.as_ref().is_some_and(|m| m["table"]["model"]["rows"].is_array())

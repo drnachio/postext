@@ -267,6 +267,65 @@ impl Exercises {
     }
 }
 
+/// A table is measured apart from the surrounding paragraphs. Use the
+/// same exercise, order of answers and chip styles for the entire grid.
+pub(crate) struct Questions<'a> {
+    sheet: Sheet<'a>,
+    cursor: Range<usize>,
+    /// Private source for typesetting. Published metadata holds only
+    /// what the reader may see in this edition.
+    pub model: &'a Value,
+}
+impl<'a> Questions<'a> {
+    pub fn table(
+        all: &'a Exercises,
+        id: BlockId,
+        chapter: &'a ParsedChapter,
+        styles: &'a Styles,
+        flat: bool,
+    ) -> Result<Option<Self>> {
+        let Some(block) = chapter.block(id.index).filter(|b| b.has_table_gaps()) else { return Ok(None) };
+        let Some(ex) = all.at(id) else { return Ok(None) };
+        let looks = Arc::new(all.looks(&ex.style, styles, &styles.locale)?);
+        let mut sheet = all.sheet(ex, &ex.style, chapter, styles, &styles.locale, looks);
+        sheet.flat = flat;
+        let cursor =
+            sheet.gaps.partition_point(|g| g.block < id.index)..sheet.gaps.partition_point(|g| g.block <= id.index);
+        Ok((!cursor.is_empty()).then(|| Self {
+            sheet,
+            cursor,
+            model: block.model.as_deref().expect("a table has a model"),
+        }))
+    }
+    pub fn looks(&self) -> &Arc<Looks> {
+        &self.sheet.looks
+    }
+    /// Each cell uses its own text offsets. Consume the exercise entries
+    /// in row order, including multiple gaps in the same cell.
+    pub fn cell(&mut self, ctx: &mut dyn Setter, text: Text, style: &ParagraphStyle) -> Result<Text> {
+        let mut out = Strip::default();
+        let mut result = Ok(());
+        out.quote(&text, 0..text.units(), false, |out, span, _, source| {
+            if !matches!(&span.role, Inline::Object(name, _) if name.as_ref() == "gap") {
+                return false;
+            }
+            if result.is_ok() {
+                result = match self.cursor.next() {
+                    Some(n) if self.sheet.ex.kind == Kind::Mark => {
+                        self.sheet.mark(out, n, n + 1, &span.marks, source);
+                        Ok(())
+                    }
+                    Some(n) => self.sheet.gap(out, ctx, style, n, &span.marks, source),
+                    None => Err(crate::Error::Layout("unindexed question in a table cell".into())),
+                };
+            }
+            true
+        });
+        result?;
+        Ok(out.finish())
+    }
+}
+
 impl<'a> Sheet<'a> {
     fn block(&self, i: usize) -> &'a Block {
         self.chapter.block(i).unwrap()

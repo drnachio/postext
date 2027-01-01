@@ -262,3 +262,141 @@ fn a_list_beside_an_exercise_keeps_its_margins() {
         assert!((next.1 - 194.).abs() < 0.01, "{rows:?}");
     }
 }
+
+const CAPITALS: &str = ":::exercise\nComplete the table.\n\n| Country | Capital |\n| --- | --- |\n| France | [[Paris]] |\n| Italy | [[Rome]] |\n\nSpain has [[Madrid]].\n:::";
+
+#[test]
+fn pipe_tables_and_prose_share_the_answer_order_and_locations() {
+    let v = engine()
+        .compose(&book(CAPITALS, json!({"exercises":{"edition":"teacher","digital":{"keys":"omit"}}})))
+        .unwrap();
+    let ex = &v.exercises().all()[0];
+    assert_eq!(ex.kind.name(), "gaps");
+    assert_eq!(ex.slots.iter().map(|s| s.accept[0].as_str()).collect::<Vec<_>>(), ["Paris", "Rome", "Madrid"]);
+    assert_eq!(ex.slots[0].places[0].block, ex.slots[1].places[0].block);
+    assert_ne!(ex.slots[0].places[0].block, ex.slots[2].places[0].block);
+    let fields = v.fields(ex.start).unwrap();
+    assert_eq!(fields.iter().map(|f| f.key).collect::<Vec<_>>(), ["g1", "g2", "g3"]);
+    for f in &fields {
+        assert_eq!(v.field_at(f.location.page, f.bounds.center()).unwrap().key, f.key);
+    }
+    let check = |s: &str| {
+        for word in ["Paris", "Rome", "Madrid", "[[Paris]]", "[[Rome]]"] {
+            assert!(!s.contains(word), "{word} in {:.170}", s);
+        }
+    };
+    for r in v.reading_order() {
+        if let Some(t) = r.text {
+            check(&t.value);
+        }
+    }
+    // The authoring index retains the key for separate export. No
+    // answer may appear in the rest of the tree, including cell metadata.
+    let mut tree = v.document_tree();
+    let index = tree.as_object_mut().unwrap().remove("exercises").unwrap();
+    assert_eq!(index[0]["key"], ex.key);
+    check(&tree.to_string());
+    #[cfg(feature = "publication")]
+    for f in [
+        postext_engine::Format::Html,
+        postext_engine::Format::HtmlReflowable,
+        postext_engine::Format::Epub,
+        postext_engine::Format::EpubFixed,
+    ] {
+        let p = v.export(f).unwrap();
+        let mut words = String::new();
+        if p.bytes.starts_with(b"PK") {
+            for entry in postext_compress::unzip(&p.bytes, 4_000_000).unwrap() {
+                if let Ok(s) = std::str::from_utf8(&entry.data) {
+                    words.push_str(s);
+                }
+            }
+        } else {
+            words = String::from_utf8(p.bytes).unwrap();
+        }
+        for word in ["Paris", "Rome", "Madrid"] {
+            assert!(!words.contains(word), "{word} in {f:?}");
+        }
+        assert!(words.contains("Italy"), "missing table in {f:?}");
+    }
+}
+
+#[test]
+fn an_exercise_with_only_table_gaps_has_a_key_and_survives_an_edit() {
+    let input = CAPITALS.replace("\n\nSpain has [[Madrid]].", "");
+    let engine = engine();
+    let mut session = engine.session(book(&input, json!({"exercises":{"edition":"teacher"}}))).unwrap();
+    let old = session.compose().unwrap();
+    let ex = &old.exercises().all()[0];
+    assert_eq!(ex.kind.name(), "gaps");
+    assert!(ex.key.contains("Paris") && ex.key.contains("Rome"));
+    let at = input.find("Rome").unwrap();
+    let next = session.edit(Edit::new(&old, 0, at..at + 4, "Roma")).unwrap().snapshot;
+    assert_eq!(next.exercises().all()[0].slots[1].accept, ["Roma"]);
+    assert_eq!(next.exercises().all(), engine.compose(next.document()).unwrap().exercises().all());
+    assert_eq!(ex.slots[1].accept, ["Rome"]);
+    #[cfg(feature = "publication")]
+    for f in [postext_engine::Format::Html, postext_engine::Format::HtmlReflowable] {
+        let html = String::from_utf8(next.export(f).unwrap().bytes).unwrap();
+        assert!(html.contains("Paris") && html.contains("Roma"));
+        assert!(!html.contains("[[Paris]]") && !html.contains("Rome"), "stale answer in {f:?}");
+    }
+}
+
+#[test]
+fn only_authored_gaps_in_kept_cells_are_answers() {
+    let input = "| Outside | Cell |\n|---|---|\n| Else | [[plain]] |\n\n:::exercise\nTable: Caption\n\n| A | [[Head]] |\n| --- | --- |\n| 𐐀 \\| [[first\\|other]]{width=6} | `[[code]]`<br>[[next]] [[last]] | [[discarded]] |\n| Escape | \\[[literal]] |\n:::";
+    let v = engine().compose(&book(input, json!({"exercises":{"digital":{"keys":"omit"}}}))).unwrap();
+    let slots = &v.exercises().all()[0].slots;
+    let labels: Vec<_> = slots.iter().map(|s| s.accept.join("/")).collect();
+    assert_eq!(labels, ["Head", "first/other", "next", "last"]);
+    let tree = v.document_tree().to_string();
+    for word in ["plain", "code", "literal", "Caption"] {
+        assert!(tree.contains(word), "{word}");
+    }
+    assert!(!tree.contains("first|other"));
+}
+
+#[test]
+fn a_cell_answer_points_into_the_authored_row_in_utf16() {
+    let source = ":::exercise\n\nTable: Maps 📖\n\n| A | [[Head]] |\n| --- | --- |\n| 𐐀 \\| [[first\\|other]]{width=6} | `[[code]]`<br>[[next]] [[last]] | [[discarded]] |\n| Escape | \\[[literal]] |\n:::";
+    for input in [source.to_owned(), source.replace('\n', "\r\n")] {
+        let parsed = Parser::new().read(0, &Source::new(input.clone()), &json!({})).unwrap();
+        let data: Vec<_> = input.encode_utf16().collect();
+        let mut written = vec![];
+        for (i, b) in parsed.blocks().enumerate() {
+            let base = parsed.range(i).unwrap().start.utf16;
+            for span in b.text.spans.iter() {
+                if matches!(&span.role,postext_engine::Inline::Object(name,_) if name.as_ref()=="gap") {
+                    let r = b.text.original_range(span.range.clone()).unwrap();
+                    written.push(String::from_utf16(&data[base + r.start..base + r.end]).unwrap());
+                }
+            }
+        }
+        assert_eq!(written, ["[[Head]]", "[[first\\|other]]{width=6}", "[[next]]", "[[last]]"]);
+    }
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn scholarly_tables_and_paragraphs_respect_the_same_edition() {
+    use postext_engine::{ExportOptions, Format};
+
+    let text = CAPITALS.replace("Spain has [[Madrid]].", "Spain has [[Madrid]].\n\nChoose [[yellow|(green)]].");
+    for (settings, teacher) in [
+        (json!({}), false),
+        (json!({"edition":"teacher"}), true),
+        (json!({"edition":"teacher","digital":{"keys":"omit"}}), false),
+    ] {
+        let doc = book(&text, json!({"exercises":settings}));
+        let source = doc.manuscript().unwrap();
+        for format in [Format::Jats, Format::Bits] {
+            let xml = source.scholarly(format, &ExportOptions::default()).unwrap().xml;
+            for answer in ["Madrid", "Paris", "Rome"] {
+                assert_eq!(xml.matches(answer).count(), usize::from(teacher), "{answer} in {format:?} with {settings}");
+            }
+            assert_eq!(xml.matches("________").count(), if teacher { 0 } else { 3 });
+            assert!(xml.contains(if teacher { "Choose green." } else { "Choose (yellow / green)." }), "{xml}");
+        }
+    }
+}

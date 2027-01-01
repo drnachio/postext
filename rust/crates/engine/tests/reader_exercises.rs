@@ -215,3 +215,42 @@ fn a_page_can_have_every_version_of_a_book() {
     let alone = write(&all[..1], None, Format::Html).unwrap();
     assert_eq!(alone.bytes, views[0].1.export(Format::Html).unwrap().bytes);
 }
+
+#[test]
+fn the_cells_and_the_following_paragraph_each_have_one_control() {
+    let source = ":::exercise\nFill the column.\n\n| Country | Capital |\n| --- | --- |\n| France | [[Paris]] |\n| Italy | [[Rome]] |\n\nSpain has [[Madrid]].\n:::";
+    let view = compose(&[source], json!({"exercises":{"digital":{"keys":"omit"}}}));
+    for format in ALL {
+        let pages = files(&view, format);
+        let all = pages.iter().map(|(_, s)| s.as_str()).collect::<String>();
+        for key in ["g1", "g2", "g3"] {
+            let count = all.matches(&format!("data-pt-slot=\"{key}\"")).count();
+            assert_eq!(count, 1, "{format:?} {key}");
+        }
+        let items: Vec<_> = records(&all);
+        assert_eq!(items.len(), 1, "{format:?}");
+        let e = &items[0]["exercises"][0];
+        assert_eq!(e["slots"].as_array().unwrap().len(), 3);
+        assert_eq!(e["key"], "");
+        assert!(e["slots"].as_array().unwrap().iter().all(|s| s.get("accept").is_none()));
+        for answer in ["Paris", "Rome", "Madrid"] {
+            assert!(!all.contains(answer), "{format:?} {answer}");
+        }
+    }
+    let bank = source.replace(":::exercise", ":::exercise{bank=true}");
+    let view = compose(&[&bank], json!({"exercises":{"digital":{"keys":"omit"}}}));
+    for format in ALL {
+        let pages = files(&view, format);
+        let all = pages.iter().map(|(_, s)| s.as_str()).collect::<String>();
+        for word in ["Paris", "Rome", "Madrid"] {
+            // The fixed page also names the entire bank in aria-label.
+            assert_eq!(
+                all.matches(&format!(">{word}</span>")).count(),
+                1,
+                "{format:?} {word} appears only in the bank"
+            );
+            let fixed = matches!(format, Format::Html | Format::EpubFixed);
+            assert_eq!(all.matches(word).count(), 1 + usize::from(fixed), "{format:?} {word}");
+        }
+    }
+}

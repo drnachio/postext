@@ -27,11 +27,10 @@ pub(crate) use settings::dressed;
 #[cfg(feature = "publication")]
 pub(crate) use settings::words;
 
-/// What a blank `[[…]]` asks for: its first right answer.
-#[cfg(feature = "publication")]
-pub(crate) fn answer(s: &str) -> String {
-    let (mut words, right, _) = build::options(s);
-    words.swap_remove(right.first().map_or(0, |n| n - 1))
+/// Plain text for a gap when the format cannot carry the exercise controls.
+pub(crate) fn gap_label(s: &str, teacher: bool) -> String {
+    let (words, right, choice) = build::options(s);
+    build::gap_text(&words, right[0], choice, teacher)
 }
 
 macro_rules! names {
