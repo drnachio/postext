@@ -8,9 +8,13 @@ use serde_json::Value;
 use std::sync::Arc;
 
 mod capture;
+mod cells;
 mod diagram;
 mod input;
+pub(super) mod marks;
+mod objects;
 pub(super) use capture::Capture;
+pub(crate) use objects::Objects;
 mod settings;
 mod trace;
 pub(super) use trace::Traces;
@@ -29,6 +33,44 @@ pub(super) enum Kind {
 pub struct ParagraphSession {
     composer: Composer,
     context: Snapshot,
+}
+
+/// A plain call uses formatted words for a face with contextual signs,
+/// a number that cannot fit, or a group whose nonbreaking spaces would
+/// be lost to emergency wrapping. Inspect only candidates for the latter
+/// two, using the faces and UTF-16 projection already built for layout.
+pub(super) fn formatted(
+    worker: &mut crate::Typesetter,
+    ink: &mut super::ink::Ink,
+    ctx: &super::Context<'_>,
+    widths: &super::Widths<'_>,
+) -> Result<bool> {
+    use super::{ink::Piece, number, script};
+    use postext_measure::rich::tokenize::{SC_NONE, is_breaking_space_u16, word_piece_script_u16};
+    let units = &ctx.input.units;
+    let contextual =
+        ctx.style.script_context && !ctx.style.writing.vertical() && script::sensitive(worker, &ctx.faces.specs[0]);
+    if contextual && script::needs_context(units) {
+        return Ok(true);
+    }
+    let narrow = widths.sizes.iter().copied().fold(f64::INFINITY, f64::min);
+    let mut from = 0;
+    for word in units.split(|&u| is_breaking_space_u16(u)) {
+        let start = from;
+        let end = start + word.len();
+        from = end + 1;
+        if word.is_empty() {
+            continue;
+        }
+        let candidate = word.iter().any(|&u| number::group(u))
+            || contextual && word_piece_script_u16(word) != SC_NONE
+            || word.iter().any(|&u| (48..=57).contains(&u) || u > 127)
+                && String::from_utf16(word).is_ok_and(|s| number::protected(&s));
+        if candidate && ink.measure(worker, ctx, &Piece::new(start..end, 0, 0, false, 0.))? > narrow {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn invalid(field: &str) -> Error {
@@ -85,8 +127,19 @@ impl ParagraphSession {
         };
         let mut style = settings::read(request, &self.context.styles().body, rules)?;
         self.composer.input.requested = settings::variants(&request["font"])?;
-        let mut text = input::read(request)?;
-        let rich = (style.repeat_hyphen && super::repeat::compound(&text.value))
+        let mut text = input::read(request, &mut style)?;
+        let linked = input::separate_links(request, &mut text, &style);
+        // A language-specific shaper measures each divided word whole.
+        // Authored dashes are known here. Dictionary cuts are known only
+        // once Input has prepared the word, before the solver runs.
+        let compound = text.value.contains('-') && super::repeat::compound(&text.value);
+        let whole_words = !style.writing.vertical()
+            && !style.text.shaping_language().is_empty()
+            && !(super::keeps_compounds(&style) && compound);
+        let rich = (style.repeat_hyphen && compound)
+            || whole_words
+                && text.value.contains(['-', '\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}', '\u{2014}', '\u{2015}'])
+            || style.writing.vertical() && super::vertical::needs_cells(&text.value, &style)
             || !style.optimal
                 && (style.stacks.is_some() || style.spaces.any() && super::spaces::ruled(&text.value, &style))
             || request["spans"].is_array()
@@ -95,7 +148,12 @@ impl ParagraphSession {
             || opts.get("breakAt").is_some()
             || text.value.contains(['\u{2028}', '\u{2007}'])
             || !text.value.is_ascii()
-                && (super::cjk::route(&text.value, &style, true) == super::cjk::Route::Cells
+                && (super::cjk::route(&text.value, &style, true) != super::cjk::Route::Words
+                    || text
+                        .value
+                        .chars()
+                        .any(|c| matches!(c, '\u{3371}'..='\u{337a}' | '\u{3380}'..='\u{33df}' | '\u{33ff}'))
+                    || text.value.encode_utf16().any(super::input::word_list)
                     || text.value.chars().any(|c| c >= '\u{590}')
                         && postext_measure::rich::tokenize::needs_bidi_u16(
                             &text.value.encode_utf16().collect::<Vec<_>>(),
@@ -109,6 +167,9 @@ impl ParagraphSession {
             || text.value.contains('\t')
                 && text.spans.iter().any(|s| matches!(&s.role,crate::Inline::Mark(name) if name.as_ref()=="tab"));
         let separators = input::normalize(&mut text, rich, tabs);
+        // Plain and formatted headings use the same UTF-16 boundary.
+        text.label =
+            opts["labelLength"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or_default().min(text.units());
         input::breaks(&mut text, opts, rich)?;
         if text.units() == 0 {
             return Ok(json!({"lines":[],"totalHeight":0}));
@@ -129,37 +190,56 @@ impl ParagraphSession {
                 .collect::<Result<Vec<_>>>()?;
             self.composer.rich.exchange_breaks(!rich, &kept, small);
         }
-        let mut capture = Capture::new(separators);
-        let ordinary = !style.rtl
-            && !style.writing.vertical()
+        let simple = !style.rtl
             && !text.value.contains(super::forced::BREAKS)
             && !text.is_given()
             && text.spans.iter().all(capture::simple);
-        let mut set = |style: &crate::ParagraphStyle, setting: super::Setting<'_>| {
+        let mut capture = Capture::new(separators, simple);
+        capture.number_seams = list(opts, "numberSeams", |n| u32::try_from(n.as_u64()?).ok())?;
+        capture.number_seams.sort_unstable();
+        capture.linked = linked;
+        capture.cells = simple
+            // The cell solver already returns an authored run of spaces
+            // as one segment. Only rewritten control characters need to
+            // recover their source spelling after placement.
+            && capture.separators.as_ref().is_none_or(|s| !s.iter().any(|u| matches!(u,9|10|12|13)))
+            && text.spans.iter().all(|s| s.role == crate::Inline::Text);
+        if !rich && whole_words && opts["keepBreaks"]["path"] == "rich" {
+            capture.formatted_breaks = list(&opts["keepBreaks"], "at", |n| u32::try_from(n.as_u64()?).ok())?;
+            if capture.formatted_breaks.windows(2).any(|p| p[0] >= p[1]) {
+                return Err(invalid("keepBreaks.at"));
+            }
+        }
+        let objects = Objects::new(&text, request);
+        let mut set = |style: &crate::ParagraphStyle, capture: &mut Capture| {
+            let setting = super::Setting::Unplaced { capture, objects, traces: traces.as_mut() };
             self.composer
                 .setting(&text, text.units(), style, &measures, setting)?
                 .ok_or_else(|| Error::Layout("unconditional measurement declined".into()))
         };
-        let mut paragraph = if ordinary {
-            set(&style, super::Setting::Unplaced(&mut capture))?
-        } else if let Some(t) = &mut traces {
-            set(&style, super::Setting::Trace(t))?
-        } else {
-            set(&style, super::Setting::Normal { split_words: true, label: None })?
-        };
+        let mut paragraph = set(&style, &mut capture)?;
         // An overfull solution is not a set of reusable breakpoints.
         // Fall back with the original greedy settings, including the
         // plain API's word separators and the styled API's whole words.
         if capture.retry {
             style.optimal = false;
-            paragraph = set(&style, super::Setting::Unplaced(&mut capture))?;
+            paragraph = set(&style, &mut capture)?;
         }
+        let rich = rich || self.composer.input.standalone == Some(Kind::Styled);
+        let path = if rich { "rich" } else { "plain" };
         let lines = if let Some(lines) = capture.lines {
             lines
         } else {
             let space = if style.align == crate::Alignment::Justify { self.composer.word_space(&style)? } else { 0. };
-            let mut lines =
-                crate::tree::unplaced::lines(&self.context, &paragraph, &style, &text, &indents, rich, space)?;
+            let mut lines = crate::tree::unplaced::lines(
+                &self.context,
+                &paragraph,
+                &style,
+                (&text, objects),
+                &indents,
+                rich,
+                space,
+            )?;
             if let Some(separators) = capture.separators {
                 for (line, item) in paragraph.lines.iter().zip(&mut lines) {
                     input::restore(item, &separators, line.plain.start);

@@ -49,7 +49,7 @@ struct Entry {
 #[derive(Default)]
 pub(super) struct Probes(Vec<Entry>);
 
-fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
+pub(super) fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
     let probes = &mut worker.cascades.scripts.0;
     if let Some(hit) = probes.iter().rev().find(|e| {
         e.hash == spec.key_hash && e.size == spec.px && e.language == spec.lang_id && &*e.faces == spec.stack()

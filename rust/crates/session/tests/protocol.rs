@@ -1291,6 +1291,8 @@ mod content;
 mod diagrams;
 #[path = "protocol/divisions.rs"]
 mod divisions;
+#[path = "protocol/paragraphs.rs"]
+mod paragraphs;
 #[path = "protocol/places.rs"]
 mod places;
 #[path = "protocol/predictions.rs"]

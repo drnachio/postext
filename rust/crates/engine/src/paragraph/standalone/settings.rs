@@ -29,6 +29,10 @@ pub(super) fn read(req: &Value, base: &ParagraphStyle, rules: Arc<Hyphenation>) 
     p.text.italic_color = p.text.color;
     p.text.bold_color = p.text.color;
     p.text.reference_color = p.text.color;
+    // The supplied label carries its own weight, slant and script.
+    p.references = (false, false);
+    p.note_inline = true;
+    p.note_marker = None;
     p.dictionary = req["dictionary"].as_str().unwrap_or("en-us").into();
     p.rules = rules;
     p.script_context = req["scriptContext"] != false;
@@ -39,7 +43,7 @@ pub(super) fn read(req: &Value, base: &ParagraphStyle, rules: Arc<Hyphenation>) 
         _ => WritingMode::Horizontal,
     };
     p.cjk = cells(req, opts)?;
-    if matches!(p.cjk["lang"].as_str(), Some("zh" | "ja" | "ko")) {
+    if matches!(p.cjk["language"].as_str().or(p.cjk["lang"].as_str()), Some("zh" | "ja")) {
         p.fallback_script = Some(*b"Hani");
     }
     p.align = match opts["textAlign"].as_str() {
@@ -149,8 +153,13 @@ fn cells(req: &Value, opts: &Value) -> Result<Arc<Value>> {
     if let Some(n) = req.get("uprightDigits") {
         cjk["uprightDigits"] = n.clone();
     }
-    if let Some(region) = req.get("region").filter(|_| cjk.get("region").is_none()) {
-        cjk["region"] = region.clone();
+    if let Some(region) = req.get("region").filter(|v| v.is_string()) {
+        // A caller can set the vertical writing context independently
+        // of a paragraph's punctuation policy.
+        cjk["verticalRegion"] = region.clone();
+        if cjk.get("region").is_none() {
+            cjk["region"] = region.clone();
+        }
     }
     Ok(Arc::new(cjk))
 }

@@ -168,3 +168,45 @@ fn damaged_braille_queries_leave_the_builtin_tables_unchanged() {
         },
     );
 }
+
+#[test]
+fn damaged_paragraph_requests_leave_the_next_measurement_unchanged() {
+    const FACE: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/fixtures/measurement/TestCells.ttf");
+    let request = |spans: Value| {
+        json!({
+            "op":"measureParagraph","font":{"families":["Test"],"px":16},"spans":spans,
+            "widths":[36,64],"indents":[2,0],"lineHeight":22,
+            "options":{"textAlign":"justify","optimal":true,"breakAt":2}
+        })
+    };
+    let cases = [
+        request(json!([{"text":"漢😀字","links":[{"start":1,"end":3,"href":"#x"}]},
+            {"text":"甲乙","warichu":{"id":1,"open":"〔","close":"〕","fontString":"400 8px Test"}}])),
+        request(json!([{"text":"a"},{"text":"x","script":"sub"},{"text":"y","script":"sup"},
+            {"text":"\u{e1a0}","chip":{"spans":[{"text":"A"}],"box":{"fontSizePx":18,"gapPx":4}}}])),
+        request(json!([{"text":"§","refPageIndex":0,"refResourceId":"abc"},{"text":"\u{fffc}",
+            "math":{"tex":"x"},"mathRender":{"widthPx":18,"svg":"<svg/>"}}])),
+        request(json!([{"text":"甲乙\u{200b}丙丁https://example.org/a/test?q=1#entry"}])),
+    ];
+    let valid = request(json!([{"text":"Abcd"}])).to_string();
+    endure(
+        "paragraphs",
+        400,
+        256,
+        move |random| {
+            let mut input = cases[random.below(cases.len())].to_string().into_bytes();
+            damage(random, &mut input, SIGNS);
+            input
+        },
+        move |bytes| {
+            let mut host = Host::default();
+            assert_eq!(call(&mut host, br#"{"op":"font","family":"Test"}"#, FACE), JSON);
+            let before = host.call(valid.as_bytes(), valid.len());
+            assert_eq!(before.status, JSON);
+            call(&mut host, bytes, &[]);
+            let after = host.call(valid.as_bytes(), valid.len());
+            assert_eq!(after.status, JSON);
+            assert_eq!(before.bytes, after.bytes);
+        },
+    );
+}

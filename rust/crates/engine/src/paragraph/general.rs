@@ -69,7 +69,8 @@ pub(super) fn units(
         );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
-        } else if (input.hang_spaces && input.units[b - 1] == 0x3000)
+        } else if input.boundaries.binary_search(&(b as u32)).is_ok()
+            || (input.hang_spaces && input.units[b - 1] == 0x3000)
             || (host && super::dash::host_numeric(&input.units, b))
             // Unicode keeps a stop with the word before it even over a
             // space. A typed space divides whatever follows it.
@@ -174,6 +175,17 @@ pub(super) fn units(
         super::script::assign(worker, ctx, &mut u.piece, &mut contexts);
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
+    }
+    for &at in &input.stacked {
+        let j = result.partition_point(|u| u.piece.units.start < at as usize);
+        if j > 0 && j < result.len() {
+            let (left, right) = result.split_at_mut(j);
+            let first = &mut left[j - 1];
+            let second = &mut right[0];
+            first.end = None;
+            second.piece.width = first.piece.width.max(second.piece.width);
+            first.piece.width = 0.;
+        }
     }
     Ok(result)
 }
@@ -300,7 +312,7 @@ pub(super) fn emergency(
         // A detached full-em space fits after a kerned stem whenever
         // the complete prefix fits. Isolated letter advances may put
         // the same prefix just beyond the measure.
-        if sum > width && !plain && g == "\u{3000}" {
+        if sum > width && !plain && (g == "\u{3000}" || ctx.input.standalone.is_some()) {
             part.units.start = piece.units.start;
             sum = ink.measure(worker, ctx, &part)?;
         }
@@ -345,6 +357,9 @@ pub(super) fn emergency(
         head
     } else if !plain
         && (token.composite
+            // The formatted API marks an emergency cut even inside a
+            // mixed identifier. Protected numbers were handled above.
+            || ctx.input.standalone.is_some()
             // Words that the dictionary divides show every cut.
             || ctx.input.divided(ctx.style) && (ctx.style.align == Alignment::Justify || ctx.style.zone.is_some())
             // A generated counter can be glued to a word. When even
@@ -662,7 +677,7 @@ pub(super) fn set(
                 && !item.piece.space
                 && (whole || ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok())
                 && tokens[z - 1].piece.joins(&item.piece, ctx.input)
-                && (whole || !ctx.input.inside_address(at));
+                && (whole || shaped || !ctx.input.inside_address(at));
             if first_fit
                 && z > start
                 && !item.piece.space
@@ -681,6 +696,10 @@ pub(super) fn set(
             } else if extend
                 && (divided_words
                     || ctx.style.zone.is_some()
+                    // The kerning of a URL that continues here is measured
+                    // from this line's first character, including a leading
+                    // dot. The final segment uses this same advance.
+                    || shaped && ctx.input.inside_address(at)
                     || joined(&(tokens[prefix].piece.units.start..item.piece.units.end)))
             {
                 let mut joined = item.piece.clone();
@@ -753,7 +772,39 @@ pub(super) fn set(
         if (z == start || mark_overflows) && split_words && by_words && (several || ctx.style.zone.is_some()) {
             parts = super::forced::rejoin(worker, ink, ctx, &mut tokens, start)?;
         }
-        if (z == start || mark_overflows)
+        // A style boundary inside a word is not an ordinary breakpoint.
+        // If that word opens the line, try a syllable of the next run
+        // in the remaining measure before breaking at the style change.
+        let glued = if z > start
+            && z < tokens.len()
+            && split_words
+            && !plain
+            && plan.is_none()
+            && last.is_none()
+            && !mark_overflows
+            && ctx.input.standalone.is_some()
+            && !tokens[z].piece.space
+            && !tokens[z - 1].piece.space
+            && tokens[z].piece.slot != tokens[z - 1].piece.slot
+            && ctx.input.stacked.is_empty()
+        {
+            emergency(worker, segmentation.lang, ink, ctx, &tokens[z], width - sum, false)?
+                .filter(|cut| matches!(cut.division, Some(WordDivision::Syllable)))
+        } else {
+            None
+        };
+        if let Some(cut) = glued {
+            for token in &tokens[start..z] {
+                Piece::append(&mut pieces, token.piece.clone(), ctx.input);
+            }
+            forced = true;
+            hyphen = cut.head.hyphen;
+            divided = true;
+            division = cut.division;
+            pieces.push(cut.head);
+            tokens[z].piece = cut.rest;
+            start = z;
+        } else if (z == start || mark_overflows)
             && split_words
             && let Some(cut) = emergency(
                 worker,
@@ -795,6 +846,19 @@ pub(super) fn set(
                 }
                 if plan.is_none() && !hyphen && (!ctx.input.costs.is_empty() || above.is_some()) {
                     z = back_off(ctx, &tokens, start, z, width, stacks.as_ref().zip(above.as_ref()));
+                }
+            }
+            // If a line cannot hold both scripts, back off before the pair.
+            // At the start of the line even an oversized pair stays whole.
+            if !ctx.input.stacked.is_empty()
+                && z > start
+                && z < tokens.len()
+                && ctx.input.stacked.binary_search(&(tokens[z].piece.units.start as u32)).is_ok()
+            {
+                if z == start + 1 {
+                    z += 1;
+                } else {
+                    z -= 1;
                 }
             }
             for token in &tokens[start..z] {
@@ -923,7 +987,7 @@ pub(super) fn set(
             ratio,
             tracking: 0.0,
             hyphenated: hyphen || divided || joint.is_some(),
-            hard: joint == Some(true),
+            hard: joint == Some(true) || divided && at > 0 && ctx.input.units[at - 1] == u16::from(b'-'),
             last: is_last,
         };
         let mut output = ink.line(worker, ctx, spec)?;

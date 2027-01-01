@@ -206,6 +206,16 @@ impl Composer {
     }
 
     pub(super) fn boxed(&mut self, span: &Span, label: &str, style: &ParagraphStyle, look: Label<'_>) -> Result<Chip> {
+        self.boxed_text(span, &label_text(label.trim()), style, look)
+    }
+
+    pub(super) fn boxed_text(
+        &mut self,
+        span: &Span,
+        input: &Text,
+        style: &ParagraphStyle,
+        look: Label<'_>,
+    ) -> Result<Chip> {
         let mut inner = style.clone();
         let Label { size, border, top, bottom, pad, min_width, radius, gap, background, stroke, .. } = look;
         let ascent = size * 0.8 + top + border;
@@ -213,8 +223,7 @@ impl Composer {
         let field = span.attrs.get("field").map(|s| s.trim()).filter(|s| !s.is_empty()).map(Arc::from);
         let mut placed = None;
         let mut actual = 0.;
-        let label = label.trim();
-        if !label.is_empty() {
+        if !input.value.is_empty() {
             inner.text.size = size;
             inner.text.leading = size;
             inner.text.italic |= span.marks.italic || look.italic;
@@ -230,14 +239,13 @@ impl Composer {
                 inner.text.bold_color = c;
                 inner.text.italic_color = c;
             }
-            let input = label_text(label);
             // A label reads in the direction of its first letter, whatever the
             // text around it does.
             inner.rtl = leftward(&input.value);
             inner.arabic_numbers = false;
             // Digits alone in a label have no script to follow.
             inner.fallback_script = None;
-            if let Some(mut line) = self.label_line(&input, &mut inner)? {
+            if let Some(mut line) = self.label_line(input, &mut inner)? {
                 if let Some(pen) = look.pen.filter(|_| field.is_none()) {
                     pen.set(&mut line);
                 }
@@ -357,7 +365,12 @@ impl Composer {
         let chip = self.chip(&span, words, style)?;
         Ok(chip.label.map_or(0., |l| l.line.advance) + spaces * chip.size)
     }
-    pub(super) fn chips(&mut self, text: &Text, style: &ParagraphStyle) -> Result<Vec<(usize, Arc<Chip>)>> {
+    pub(super) fn chips(
+        &mut self,
+        text: &Text,
+        style: &ParagraphStyle,
+        objects: super::Objects<'_>,
+    ) -> Result<Vec<(usize, Arc<Chip>)>> {
         let mut chips = vec![];
         if text.value.contains(['\u{e1a0}', '\u{2064}']) {
             // Labels often repeat within exercise sheets. Neighbour-
@@ -374,7 +387,10 @@ impl Composer {
                                 "swatch" => super::swatch::sample(s, style),
                                 "icon" => self.symbol(s, label, style)?,
                                 "conum" => self.callout_number(s, label, style)?,
-                                _ => self.chip(s, label, style)?,
+                                _ => match objects.get(s) {
+                                    Some(part) => self.resolved_chip(s, &part["chip"], style)?,
+                                    None => self.chip(s, label, style)?,
+                                },
                             }))
                         }
                         std::collections::btree_map::Entry::Occupied(slot) => slot.into_mut(),

@@ -34,12 +34,12 @@ pub struct CharacterStyle {
     pub mark: Option<Arc<str>>,
 }
 
-/// Font slots are one byte: the paragraph's own group and fifteen more.
-const MAX_GROUPS: usize = 15;
-
 impl CharacterStyle {
+    /// Font slots are one byte: the paragraph's own group and fifteen more.
+    pub(crate) const MAX_GROUPS: usize = 15;
+
     /// A style that changes the size alone.
-    pub(super) fn sized(size: TextLength) -> Self {
+    pub(crate) fn sized(size: TextLength) -> Self {
         Self {
             id: "".into(),
             family: None,
@@ -120,14 +120,41 @@ impl super::ParagraphStyle {
         {
             return Some(&marker.style);
         }
-        let id = span.marks.character.as_ref()?;
-        self.characters.iter().find(|s| s.id == *id)
+        let id = span.marks.character.as_deref().or_else(|| {
+            if self.characters.is_empty() {
+                return None;
+            }
+            span.attrs.get(super::annotations::RESOLVED_FACE).map(String::as_str)
+        })?;
+        self.characters.iter().find(|s| &*s.id == id)
+    }
+
+    /// A note can supply its own position in standalone measurements.
+    /// Book calls inherit their page's resolved note style.
+    pub(crate) fn call_position(&self, span: &crate::markup::Span) -> (bool, f64) {
+        if let Some(place) = span.attrs.get(super::annotations::CALL_POSITION) {
+            if place == "side" {
+                return (true, 0.);
+            }
+            let size = self.text.size;
+            let mark = self.character(span).and_then(|s| s.size).map_or(size, |s| s.pixels(size));
+            return (false, (mark - size) * (crate::FontFace::DEFAULT_CENTRAL_BASELINE + 0.5));
+        }
+        self.note_marker.as_deref().map_or((false, 0.), |m| (m.over, m.shift))
     }
 
     /// The type of a note in two rows, for a run that belongs to one.
     pub(crate) fn fold(&self, span: &crate::markup::Span) -> Option<&CharacterStyle> {
         let rules = self.annotations.as_deref().filter(|_| !span.attrs.is_empty())?;
-        span.attrs.contains_key(super::annotations::FOLD).then_some(&rules.fold)
+        if !span.attrs.contains_key(super::annotations::FOLD) {
+            return None;
+        }
+        if span.attrs.contains_key(super::annotations::READING_FONT)
+            && let Some(s) = self.character(span)
+        {
+            return Some(s);
+        }
+        Some(&rules.fold)
     }
 
     /// The styles that need their own type, by first use in the text. A
@@ -143,7 +170,7 @@ impl super::ParagraphStyle {
         for span in text.spans.iter() {
             let kind = self.type_of(span, own(span).or_else(|| self.character(span)));
             if let Some(kind) = kind
-                && found.len() < MAX_GROUPS
+                && found.len() < CharacterStyle::MAX_GROUPS
                 && !found.contains(&kind)
             {
                 found.push(kind);

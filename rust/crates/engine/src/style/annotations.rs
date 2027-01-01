@@ -16,7 +16,16 @@ pub(crate) const KAERI: &str = "postext/kunten-kaeri";
 pub(crate) const OKURI: &str = "postext/kunten-okuri";
 pub(crate) const TATE: &str = "postext/kunten-tate";
 
-/// Whether the base of a reading is raised or lowered: `sup` or `sub`.
+/// Resolved reference destinations supplied to an unplaced paragraph.
+pub(crate) const RESOLVED_FACE: &str = "postext/face";
+pub(crate) const CALL_POSITION: &str = "postext/call-position";
+pub(crate) const RUBY_ID: &str = "postext/ruby-id";
+pub(crate) const READING_FONT: &str = "postext/reading-font";
+pub(crate) const READING_INK: &str = "postext/reading-ink";
+pub(crate) const INSERTED: &str = "postext/inserted";
+pub(crate) const REF_ANCHOR: &str = "postext/ref-anchor";
+pub(crate) const REF_PAGE: &str = "postext/ref-page";
+/// Whether a reading, call or label is raised or lowered (`sup` or `sub`).
 pub(crate) const SCRIPT: &str = "postext/script";
 /// A highlight and the style it names.
 pub(crate) const MARK: &str = "postext/mark";

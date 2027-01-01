@@ -83,6 +83,14 @@ pub enum CjkClass {
     Zwsp = 15,
 }
 
+impl CjkClass {
+    /// A word edge protected by keep-all. The boundary of a punctuation
+    /// mark still obeys the language's line-start and line-end rules.
+    pub fn letter_edge(self) -> bool {
+        matches!(self, Self::Ideograph | Self::Iteration | Self::Western | Self::Prefix | Self::Postfix)
+    }
+}
+
 /// Refined break class matching `CjkBreakClass` in `cjkClasses.ts`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -297,9 +305,88 @@ fn in_ranges16(ranges: &[(u16, u16)], c: u16) -> bool {
     false
 }
 
+/// Unicode 17.0 Extended_Pictographic in plane 1. Subtract 0x10000
+/// to use the same compact range lookup as for the BMP. The two tables
+/// agree with the Unicode property in the reference host.
+const EXT_PICT_PLANE_1: &[(u16, u16)] = &[
+    (0xF004, 0xF004),
+    (0xF02C, 0xF02F),
+    (0xF094, 0xF09F),
+    (0xF0AF, 0xF0B0),
+    (0xF0C0, 0xF0C0),
+    (0xF0CF, 0xF0D0),
+    (0xF0F6, 0xF0FF),
+    (0xF170, 0xF171),
+    (0xF17E, 0xF17F),
+    (0xF18E, 0xF18E),
+    (0xF191, 0xF19A),
+    (0xF1AE, 0xF1E5),
+    (0xF201, 0xF20F),
+    (0xF21A, 0xF21A),
+    (0xF22F, 0xF22F),
+    (0xF232, 0xF23A),
+    (0xF23C, 0xF23F),
+    (0xF249, 0xF25F),
+    (0xF266, 0xF321),
+    (0xF324, 0xF393),
+    (0xF396, 0xF397),
+    (0xF399, 0xF39B),
+    (0xF39E, 0xF3F0),
+    (0xF3F3, 0xF3F5),
+    (0xF3F7, 0xF3FA),
+    (0xF400, 0xF4FD),
+    (0xF4FF, 0xF53D),
+    (0xF549, 0xF54E),
+    (0xF550, 0xF567),
+    (0xF56F, 0xF570),
+    (0xF573, 0xF57A),
+    (0xF587, 0xF587),
+    (0xF58A, 0xF58D),
+    (0xF590, 0xF590),
+    (0xF595, 0xF596),
+    (0xF5A4, 0xF5A5),
+    (0xF5A8, 0xF5A8),
+    (0xF5B1, 0xF5B2),
+    (0xF5BC, 0xF5BC),
+    (0xF5C2, 0xF5C4),
+    (0xF5D1, 0xF5D3),
+    (0xF5DC, 0xF5DE),
+    (0xF5E1, 0xF5E1),
+    (0xF5E3, 0xF5E3),
+    (0xF5E8, 0xF5E8),
+    (0xF5EF, 0xF5EF),
+    (0xF5F3, 0xF5F3),
+    (0xF5FA, 0xF64F),
+    (0xF680, 0xF6C5),
+    (0xF6CB, 0xF6D2),
+    (0xF6D5, 0xF6E5),
+    (0xF6E9, 0xF6E9),
+    (0xF6EB, 0xF6F0),
+    (0xF6F3, 0xF6FF),
+    (0xF7DA, 0xF7FF),
+    (0xF80C, 0xF80F),
+    (0xF848, 0xF84F),
+    (0xF85A, 0xF85F),
+    (0xF888, 0xF88F),
+    (0xF8AE, 0xF8AF),
+    (0xF8BC, 0xF8BF),
+    (0xF8C2, 0xF8CF),
+    (0xF8D9, 0xF8FF),
+    (0xF90C, 0xF93A),
+    (0xF93C, 0xF945),
+    (0xF947, 0xF9FF),
+    (0xFA58, 0xFA5F),
+    (0xFA6E, 0xFAFF),
+    (0xFC00, 0xFFFD),
+];
+
 #[inline]
-fn is_extended_pictographic_bmp(cp: u32) -> bool {
-    (0x2190..=0xFFFF).contains(&cp) && in_ranges16(EXT_PICT_BMP, cp as u16)
+fn is_extended_pictographic(cp: u32) -> bool {
+    match cp {
+        0x2190..=0xFFFF => in_ranges16(EXT_PICT_BMP, cp as u16),
+        0x10000..=0x1FFFF => in_ranges16(EXT_PICT_PLANE_1, (cp - 0x10000) as u16),
+        _ => false,
+    }
 }
 
 #[inline]
@@ -377,7 +464,7 @@ pub fn cjk_class_of(cp: u32, enclosed_as_cjk: bool) -> CjkClass {
     if is_cjk_code_point(cp, enclosed_as_cjk) {
         return CjkClass::Ideograph;
     }
-    if is_extended_pictographic_bmp(cp) {
+    if is_extended_pictographic(cp) {
         return CjkClass::Ideograph;
     }
     CjkClass::Western
@@ -415,7 +502,7 @@ pub fn is_cjk_grapheme(cp: u32, enclosed_as_cjk: bool) -> bool {
     ) {
         return true;
     }
-    is_extended_pictographic_bmp(cp)
+    is_extended_pictographic(cp)
 }
 
 #[inline]

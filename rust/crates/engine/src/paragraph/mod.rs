@@ -63,6 +63,7 @@ pub use segments::MeasuredSegment;
 mod repeat;
 pub(crate) mod stacks;
 mod standalone;
+pub(crate) use standalone::Objects;
 pub use standalone::ParagraphSession;
 pub(crate) mod symbol;
 mod tabs;
@@ -204,9 +205,13 @@ pub(crate) fn mostly_joining(value: &str) -> bool {
 type Label = (crate::Color, Option<crate::Alignment>);
 
 enum Setting<'a> {
-    /// Capture the line breaker's output directly if it needs no painting.
-    Unplaced(&'a mut standalone::Capture),
-    Trace(&'a mut standalone::Traces),
+    /// Public measurement may read the solver's output directly when
+    /// the paragraph needs no placement of annotations, objects or cells.
+    Unplaced {
+        capture: &'a mut standalone::Capture,
+        objects: Objects<'a>,
+        traces: Option<&'a mut standalone::Traces>,
+    },
     InlineLabel,
     Strip {
         label: Option<Label>,
@@ -634,12 +639,11 @@ impl Composer {
         let verse = matches!(setting, Setting::Verse);
         let mut unplaced = None;
         let mut trace = None;
+        let mut objects = Objects::default();
         let (split_words, label, target, mut inputs) = match setting {
-            Setting::Trace(traces) => {
-                trace = Some(traces);
-                (true, None, None, None)
-            }
-            Setting::Unplaced(capture) => {
+            Setting::Unplaced { capture, objects: supplied, traces } => {
+                objects = supplied;
+                trace = traces;
                 unplaced = Some(capture);
                 (true, None, None, None)
             }
@@ -667,7 +671,7 @@ impl Composer {
         let mut aligned = false;
         let readings = ruby::prepare(self, text, style)?;
         let marks = ruby::prepare_kunten(self, text, style)?;
-        let chips = self.chips(text, style)?;
+        let chips = self.chips(text, style, objects)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
         stacks.requested.clone_from(&self.input.requested);
@@ -753,6 +757,22 @@ impl Composer {
             if !prepared {
                 self.input.prepare(&mut self.languages, text, raw, offset, style, (&passages, false))?;
             }
+            // The unplaced plain API also uses the formatted solver if
+            // the dictionary found a cut. Reuse the prepared input and
+            // only accept saved breaks in that solver's coordinates.
+            if let Some(capture) = unplaced.as_deref()
+                && self.input.standalone == Some(standalone::Kind::Plain)
+                && (!self.input.whole_compounds && self.input.divided(style)
+                    || standalone::formatted(
+                        &mut self.worker,
+                        &mut self.ink,
+                        &Context { label, faces: &faces, input: &self.input, style, text, length },
+                        &widths,
+                    )?)
+            {
+                self.input.standalone = Some(standalone::Kind::Styled);
+                self.rich.exchange_breaks(false, &capture.formatted_breaks, 0);
+            }
             let plain = !(verse || text.is_given())
                 && text.spans.len() == 1
                 && text.spans[0].marks == Default::default()
@@ -779,7 +799,7 @@ impl Composer {
                 && wide_spaces
                 && plain
                 && !style.writing.vertical()
-                && plain_words(text, style);
+                && self.input.plain_words(text, style);
             let fields = !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
             // Cells space a chip as they space its words, without the
             // least gap of its style.
@@ -787,9 +807,14 @@ impl Composer {
             self.input
                 .set_chips(&chips, if cells { f64::INFINITY } else { faces.cell_space + style.text.word_spacing });
             self.input.set_equations(&equations, widths.at(0).0);
+            objects.formulas(text, &mut self.input);
             self.input.set_code(&examples);
             if !prepared
                 && (route == cjk::Route::Quoted
+                    || (route == cjk::Route::Words
+                        && style.writing.vertical()
+                        && style.dashes
+                        && raw.contains(['—', '–']))
                     || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
             {
                 cjk::quote_breaks(&mut self.input, style);
@@ -827,10 +852,15 @@ impl Composer {
                     &readings,
                     &marks,
                     lines,
+                    unplaced.as_deref_mut(),
                 )?
             } else {
                 let trial =
-                    if let Some(output) = unplaced.as_deref_mut() { shorten::Trial::Unplaced(output) } else { trial };
+                    if let Some(output) = unplaced.as_deref_mut().filter(|o| o.direct && !style.writing.vertical()) {
+                        shorten::Trial::Unplaced(output)
+                    } else {
+                        trial
+                    };
                 rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
             };
             if let Some(t) = trace.as_deref_mut() {
@@ -839,12 +869,16 @@ impl Composer {
             let status = if let Some(short) = result {
                 (last && short, false)
             } else {
+                // A failed optimal trial may already have populated its
+                // break buffer. It cannot describe the fallback lines.
                 if style.optimal
                     && words
+                    && trace.is_none()
+                    && !text.is_given()
                     && let Some(output) = unplaced.as_deref_mut()
                 {
-                    output.retry = true;
                     self.rich.out_breaks.clear();
+                    output.retry = true;
                     return Ok((false, false));
                 }
                 let set = if fields { tabs::set } else { general::set };

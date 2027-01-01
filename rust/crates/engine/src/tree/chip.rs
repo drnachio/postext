@@ -166,6 +166,35 @@ pub(super) fn code(sheet: Sheet<'_>, chip: &Chip, line: &Line, runs: &[GlyphRun]
     framed(sheet, chip, Some((line, runs)), Some(style.text.color), family)
 }
 
+/// Preserve the source map and original colour spelling of a resolved
+/// label. Only metrics and positions belong to the typesetting pass.
+pub(super) fn supplied(segment: &mut Record, part: &serde_json::Value) {
+    if let Some(label) = segment.0.get_mut("chip") {
+        let c = &part["chip"];
+        if let Some(offsets) = c.get("sourceOffsets").filter(|v| v.is_array()) {
+            label["sourceOffsets"] = Value::from(offsets);
+        }
+        for key in ["borderColor", "background", "color"] {
+            if let Some(color) = c["box"][key].as_str()
+                && label[key].as_str().is_some_and(|v| v.eq_ignore_ascii_case(color))
+            {
+                label[key] = color.into();
+            }
+        }
+    }
+    let picture = &part["swatch"]["icon"]["picture"];
+    if picture.is_object()
+        && let Some(icon) = segment.0.get_mut("swatch").and_then(|v| v.get_mut("icon")).filter(|v| v.is_object())
+    {
+        if picture["svg"] == true {
+            icon["svg"] = true.into();
+        }
+        if let Some(fmt) = picture["format"].as_str() {
+            icon["format"] = fmt.into();
+        }
+    }
+}
+
 /// The frame of a chip, with the runs of a line that stand in it.
 fn framed(
     sheet: Sheet<'_>,
@@ -199,6 +228,8 @@ fn framed(
                 if p.0.end == run.text.start
                     && p.1 == font
                     && p.2.color == run.color
+                    && (!run.script_size && !p.2.script_size
+                        || words.is_some_and(|(l, _)| shift(l, p.2) == shift(l, run)))
                     && (!mixed || p.2.rtl() == run.rtl()) =>
             {
                 p.0.end = run.text.end;
@@ -226,6 +257,7 @@ fn framed(
         out.set("text", &words?.0.text[at]).set("fontString", font).set("width", width);
         out.flag("italic", run.italic).flag("bold", run.weight >= 600).flag("rtl", run.rtl());
         out.some("baselineShift", shift(words?.0, run));
+        out.flag("stacked", run.script_size && width == 0.);
         Some(Value::from(out))
     });
     let runs: Vec<_> = runs.collect();

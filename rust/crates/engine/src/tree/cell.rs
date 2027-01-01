@@ -91,7 +91,12 @@ pub(super) fn beside(out: &mut Record, run: &GlyphRun, words: &str) {
 }
 
 /// The reading of the characters of a segment.
-pub(super) fn ruby(sheet: Sheet<'_>, reading: &Reading, style: &ParagraphStyle) -> Record {
+pub(super) fn ruby(
+    sheet: Sheet<'_>,
+    reading: &Reading,
+    style: &ParagraphStyle,
+    span: Option<&crate::markup::Span>,
+) -> Record {
     let mut out = Record::default();
     out.set("text", reading.text.as_ref());
     let own = ruby_style(style, "ruby").ok().map(|s| s.text);
@@ -100,6 +105,15 @@ pub(super) fn ruby(sheet: Sheet<'_>, reading: &Reading, style: &ParagraphStyle) 
         // A colour of the settings is told even when it is that of the text.
         let asked = [&style.cjk["ruby"]["color"], &style.cjk["annotationColor"]];
         out.some("color", asked.iter().any(|c| !c.is_null()).then(|| hex(t.color)));
+    }
+    if let Some(span) = span {
+        use crate::style::annotations::{READING_FONT, READING_INK};
+        if let Some(font) = span.attrs.get(READING_FONT) {
+            out.set("fontString", font);
+        }
+        if let Some(color) = span.attrs.get(READING_INK) {
+            out.set("color", color);
+        }
     }
     out.set("baseWidth", reading.exchange_base_width).set("rtWidth", reading.reading_width);
     let side = match reading.position {

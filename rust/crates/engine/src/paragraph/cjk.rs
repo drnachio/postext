@@ -1,6 +1,6 @@
 //! CJK punctuation, kinsoku, grid and vertical runs. The shared solver
 //! already computes the final inline advance including automatic gaps.
-mod division;
+pub(super) mod division;
 mod labels;
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Cell, Line, Widths};
@@ -15,7 +15,13 @@ use std::sync::Arc;
 use unicode_script::{Script, UnicodeScript};
 
 pub(super) fn region(style: &ParagraphStyle) -> CjkRegion {
-    match style.cjk["region"].as_str() {
+    let cjk = &style.cjk;
+    let vertical = style.writing.vertical().then(|| cjk["verticalRegion"].as_str()).flatten();
+    named_region(vertical.or_else(|| cjk["region"].as_str()))
+}
+
+fn named_region(region: Option<&str>) -> CjkRegion {
+    match region {
         Some("japan" | "ja") => CjkRegion::Japan,
         Some("taiwan") => CjkRegion::Taiwan,
         Some("hongkong" | "hong-kong" | "hongKong") => CjkRegion::HongKong,
@@ -140,7 +146,8 @@ pub(super) fn keeps_words(style: &ParagraphStyle) -> bool {
 pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
     use postext_measure::cjk::classes::{cjk_break_allowed, cjk_class_of, is_cjk_code_point};
     use postext_measure::rich::tokenize::is_breaking_space_u16;
-    if input.clusters.is_empty() || keeps_words(style) {
+    let keep_all = keeps_words(style);
+    if input.clusters.is_empty() {
         return;
     }
     let level = level(style);
@@ -159,16 +166,28 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
             let b = ch as u32;
             let right = is_cjk_code_point(b, enclosed);
             if let Some((a, left)) = previous
-                && (left || right)
-                && cjk_break_allowed(
-                    cjk_class_of(a, enclosed),
-                    left,
-                    cjk_class_of(b, enclosed),
-                    right,
-                    level,
-                    Some(a),
-                    Some(b),
-                )
+                && {
+                    // A vertical word containing an upright dash has to
+                    // reach the word solver as two measured runs. Otherwise
+                    // its horizontal advance would decide the break.
+                    let dash = |cp, end| style.writing.vertical()
+                        && matches!(cp, 0x2013 | 0x2014)
+                        && input.breaks.binary_search_by_key(&end, |p| p.at).is_ok();
+                    if dash(a, at) {
+                        true
+                    } else if !(left || right) || dash(b, edge) {
+                        false
+                    } else {
+                        // Keep-all protects letters, not the closing quote
+                        // immediately before them. The word solver owns a
+                        // Western dash and its explicit hard break as one item.
+                        let before = cjk_class_of(a, enclosed);
+                        let after = cjk_class_of(b, enclosed);
+                        let protected = keep_all
+                            && (a == 0x2015 || matches!(b, 0x2013..=0x2015) || before.letter_edge() && after.letter_edge());
+                        !protected && cjk_break_allowed(before, left, after, right, level, Some(a), Some(b))
+                    }
+                }
                 && input.orientation(at as usize).is_none_or(|(r, _)| r.start == at as usize)
                 // Within an example the label solver owns breaks. Adjacent
                 // quotations still have their normal cell opportunities.
@@ -377,7 +396,7 @@ pub(crate) fn dash_metrics(
 pub(crate) fn composition(p: &ParagraphStyle, vertical: bool) -> CjkCompositionCfg {
     let v = &p.cjk;
     CjkCompositionCfg {
-        region: region(p),
+        region: named_region(v["region"].as_str()),
         vertical,
         punctuation_width: match v["punctuationWidth"].as_str() {
             Some("fullwidth") => CjkPunctWidth::Fullwidth,
@@ -421,11 +440,15 @@ pub(super) fn set(
     seeds: &[super::ruby::Seed],
     marks: &[super::ruby::Marks],
     lines: &mut Vec<Arc<Line>>,
+    capture: Option<&mut super::standalone::Capture>,
 ) -> Result<Option<bool>> {
     let p = ctx.style;
     let input = ctx.input;
     let vertical = p.writing.vertical();
     let em = p.text.size;
+    let direct =
+        capture.as_ref().is_some_and(|o| o.cells) && !postext_measure::rich::tokenize::needs_bidi_u16(&input.units);
+    let merge = direct && capture.as_ref().is_some_and(|o| !o.linked);
     let mut spans: Vec<_> = input
         .spans
         .iter()
@@ -439,7 +462,8 @@ pub(super) fn set(
             caption_label: false,
             inserted: input.bracket(s.start as usize).is_some(),
             orient: input.orientation(s.start as usize).map_or(ORIENT_NONE, |(_, kind)| *kind),
-            style_key: i as u32,
+            // Adjacent unadorned spans of the same style may share a cell run.
+            style_key: if merge { u32::from(s.font_slot) } else { i as u32 },
         })
         .collect();
     if vertical {
@@ -476,7 +500,10 @@ pub(super) fn set(
         level,
         vert_region: region,
         upright_digits: upright_digits(p),
-        route: mark_routing(&p.text.language, &input.units),
+        route: mark_routing(
+            if input.standalone.is_some() { p.cjk["language"].as_str().unwrap_or_default() } else { &p.text.language },
+            &input.units,
+        ),
         justify: p.align == Alignment::Justify,
         letter_spacing_px: p.text.tracking,
         em,
@@ -553,43 +580,92 @@ pub(super) fn set(
     let readings = super::ruby::measures(worker, ink, ctx, seeds)?;
     let kunten = super::ruby::Marks::measured(marks, input, p);
     let labels = labels::prepare(input, &mut spans, &params.composition);
-    let mut divisions = division::Divisions::default();
     let latin_cells = !vertical && p.script_context && !p.text.host_shaping && !p.rtl;
-    let count = loop {
-        let n = cjk.compose_with_labels(
-            &mut worker.registry,
-            &mut worker.words,
-            &input.units,
-            &spans,
-            &params,
-            postext_measure::cjk::Prepared {
-                objects: &labels.advances,
-                words: &words,
-                clusters: &input.clusters,
-                readings: &readings,
-                divisions: &divisions.parts,
-                whole: Some(&divisions.whole),
-                apart: &input.apart,
-                label: input.label.map(|(at, right)| (at, right, p.indent)),
-                titles: &input.titles,
-                notes: &input.notes,
-                note_min: p.annotations.as_ref().map_or(2, |a| a.least),
-                kunten: &kunten,
-                latin_cells,
-            },
-            &labels.edges,
-        );
-        if n != 0 {
-            break n;
-        }
-        let Some(overrun) = cjk.overflow() else {
-            return Ok(None);
-        };
-        if !divisions.divide(worker, lang, ink, ctx, widths, overrun)? {
-            return Ok(None);
+    use postext_measure::cjk::{Balance, LineOptions};
+    // Use the visible string for both the cell solver and the fallback
+    // shaper. A merged cell can then never read a hidden character in
+    // place of the last visible one in its source range.
+    let mut boundaries = Vec::new();
+    if capture.is_some() && !input.hidden.is_empty() {
+        boundaries.extend(input.breaks.iter().filter(|b| b.bare && input.authored_break(b.at as usize)).map(|b| b.at));
+    }
+    let seams = capture.as_ref().map_or(&[][..], |o| o.number_seams.as_slice());
+    let mut compose = |cjk: &mut CjkComposer, reserve: f64| -> Result<_> {
+        let mut divisions = division::Divisions::default();
+        loop {
+            let n = cjk.compose_lines(
+                &mut worker.registry,
+                &mut worker.words,
+                &input.units,
+                &spans,
+                &params,
+                postext_measure::cjk::Prepared {
+                    objects: &labels.advances,
+                    words: &words,
+                    clusters: &input.clusters,
+                    readings: &readings,
+                    divisions: &divisions.parts,
+                    whole: Some(&divisions.whole),
+                    apart: &input.apart,
+                    label: input.label.map(|(at, right)| (at, right, p.indent)),
+                    titles: &input.titles,
+                    notes: &input.notes,
+                    note_min: p.annotations.as_ref().map_or(2, |a| a.least),
+                    kunten: &kunten,
+                    latin_cells,
+                },
+                &labels.edges,
+                LineOptions {
+                    reserve,
+                    openings: &divisions.openings,
+                    number_seams: seams,
+                    zero_width_breaks: &boundaries,
+                },
+            );
+            if n != 0 {
+                return Ok(Some((n, divisions)));
+            }
+            let Some(overrun) = cjk.overflow() else {
+                return Ok(None);
+            };
+            if !overrun.address {
+                cjk.retain_line_starts(&mut divisions.openings);
+            }
+            if !divisions.divide(worker, lang, ink, ctx, overrun, |line| widths.at(line).0 - reserve)? {
+                return Ok(None);
+            }
         }
     };
+    let Some((mut count, mut divisions)) = compose(cjk, 0.)? else {
+        return Ok(None);
+    };
+    if let Balance::Retry(first) = cjk.balance() {
+        let target = count as usize + params.looseness as usize;
+        let mut previous = std::mem::take(&mut cjk.out);
+        let mut previous_marks = std::mem::take(&mut cjk.kunten);
+        for step in first..=16 {
+            let Some((n, trial)) = compose(cjk, f64::from(step) * em / 8.)? else { break };
+            if n as usize > target {
+                break;
+            }
+            if n as usize == target && cjk.balance() == Balance::Fits {
+                count = n;
+                divisions = trial;
+                std::mem::swap(&mut previous, &mut cjk.out);
+                std::mem::swap(&mut previous_marks, &mut cjk.kunten);
+                break;
+            }
+        }
+        cjk.out = previous;
+        cjk.kunten = previous_marks;
+    }
     if count == CJK_EMPTY_SENTINEL {
+        return Ok(Some(false));
+    }
+    if direct
+        && let Some(output) = capture
+        && output.cells(ctx, &cjk.out, count as usize, &divisions, widths)
+    {
         return Ok(Some(false));
     }
     let cells = if vertical { super::vertical::Cells::new(ctx) } else { Default::default() };

@@ -24,7 +24,7 @@ fn clustered(c: u16) -> bool {
 /// Symbols and enclosed characters set as Western text. The host of 1.x
 /// measured these words too.
 fn symbol(c: u16) -> bool {
-    matches!(c, 0x2100..=0x218f | 0x2300..=0x2bff)
+    matches!(c, 0x2100..=0x218f | 0x2300..=0x2bff) || crate::cjk::classes::is_unit_square(u32::from(c))
 }
 
 fn script(units: &[u16]) -> Option<Script> {

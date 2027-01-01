@@ -91,10 +91,36 @@ pub struct Prepared<'a> {
     pub latin_cells: bool,
 }
 
+/// Additional input when a native caller supplies Western word divisions.
+/// Offsets are sorted UTF-16 positions in the paragraph.
+#[derive(Clone, Copy, Default)]
+pub struct LineOptions<'a> {
+    /// Authored U+200B boundaries projected into the visible string.
+    pub zero_width_breaks: &'a [u32],
+    /// Boundaries between design text placeholders.
+    pub number_seams: &'a [u32],
+    /// Previous line starts that must survive a newly divided run.
+    pub openings: &'a [u32],
+    /// Space withheld for fitting, not for justification or placement.
+    pub reserve: f64,
+}
+
+/// Outcome of an optional request to lengthen a column.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Balance {
+    /// The chosen lines are in the output.
+    Complete,
+    /// The next eighth-em trial needs its own dictionary divisions.
+    Retry(u8),
+    /// The trial fits without a loose line or an isolated last character.
+    Fits,
+}
+
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
 pub struct CjkComposer {
     units: Vec<CjkUnit>,
     overflow: Option<Overflow>,
+    balance: Balance,
     scratch_units: Vec<CjkUnit>,
     level_breaks: Vec<u8>,
     titled_breaks: Vec<u8>,
@@ -121,6 +147,7 @@ impl CjkComposer {
         Self {
             units: Vec::new(),
             overflow: None,
+            balance: Balance::Complete,
             scratch_units: Vec::new(),
             level_breaks: Vec::new(),
             titled_breaks: Vec::new(),
@@ -195,7 +222,36 @@ impl CjkComposer {
         prepared: Prepared<'_>,
         labels: &[LabelSpacing],
     ) -> u32 {
+        self.compose_lines(reg, word_cache, text, spans, params, prepared, labels, LineOptions::default())
+    }
+
+    /// Result of a column balancing request, if any.
+    pub fn balance(&self) -> Balance {
+        self.balance
+    }
+
+    /// Keep the completed lines of a failed trial. Dividing a later run
+    /// can change the nearest legal break in the middle of a group.
+    pub fn retain_line_starts(&self, openings: &mut Vec<u32>) {
+        openings.clear();
+        openings.extend(self.ranges.iter().skip(1).map(|r| self.units[r.start].text_start));
+    }
+
+    /// Compose with source boundaries and an optional balancing reserve.
+    #[allow(clippy::too_many_arguments)]
+    pub fn compose_lines(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        text: &[u16],
+        spans: &[CjkSpanIn],
+        params: &CjkParams<'_>,
+        prepared: Prepared<'_>,
+        labels: &[LabelSpacing],
+        options: LineOptions<'_>,
+    ) -> u32 {
         self.overflow = None;
+        self.balance = Balance::Complete;
         let c = &params.composition;
         let ok = build_with_objects(
             reg,
@@ -212,6 +268,7 @@ impl CjkComposer {
             params.route,
             &mut self.units,
             prepared,
+            options.zero_width_breaks,
         );
         if !ok {
             return 0;
@@ -227,6 +284,7 @@ impl CjkComposer {
             params.letter_spacing_px,
             params.label_length,
             labels,
+            options.number_seams,
         );
 
         if let Some(label) = prepared.label {
@@ -301,12 +359,12 @@ impl CjkComposer {
             self.measures_work[0] -= delta_indent;
         }
 
-        division::force(&self.units, &mut self.level_breaks, prepared.divisions);
+        division::force(&self.units, &mut self.level_breaks, prepared.divisions, options.openings);
         if has_titled {
-            division::force(&self.units, &mut self.titled_breaks, prepared.divisions);
+            division::force(&self.units, &mut self.titled_breaks, prepared.divisions, options.openings);
         }
         if c.keep_all {
-            division::force(&self.units, &mut self.keep_all_breaks_buf, prepared.divisions);
+            division::force(&self.units, &mut self.keep_all_breaks_buf, prepared.divisions, options.openings);
         }
         let active_breaks: &[u8] = if c.keep_all {
             &self.keep_all_breaks_buf
@@ -323,7 +381,7 @@ impl CjkComposer {
             active_breaks,
             emergency,
             &self.measures_work,
-            0.0,
+            options.reserve,
             text,
             params.dash_metrics,
             c,
@@ -332,7 +390,7 @@ impl CjkComposer {
             &mut self.ranges,
             &mut cut,
         ) {
-            self.overflow = self.overrun(cut.asked);
+            self.overflow = self.overrun(cut.asked, options.reserve);
             return 0;
         }
 
@@ -358,6 +416,13 @@ impl CjkComposer {
         ) else {
             return 0;
         };
+
+        if options.reserve > 0. {
+            if !summary.any_loose && !summary.last_line_one_char {
+                self.balance = Balance::Fits;
+            }
+            return self.ranges.len() as u32;
+        }
 
         // A trial keeps the addresses as they are cut.
         let mut trial = Cut { whole: prepared.whole.map(|_| ANY), asked: None };
@@ -477,6 +542,12 @@ impl CjkComposer {
 
         // Column balancing looseness (> 0).
         if params.looseness > 0 {
+            // A cut made at the original measure does not necessarily fit
+            // a narrower trial. Resolve it again with that trial's reserve.
+            if !prepared.divisions.is_empty() || prepared.whole.is_some_and(|v| !v.is_empty()) {
+                self.balance = Balance::Retry(1);
+                return accepted_line_count as u32;
+            }
             let target = accepted_line_count + params.looseness as usize;
             for step in 1..=16 {
                 if !break_units(
@@ -493,6 +564,13 @@ impl CjkComposer {
                     &mut self.try_ranges,
                     &mut trial,
                 ) {
+                    // A narrower trial may put an uncut Western word
+                    // past the measure. Preserve the accepted paragraph
+                    // when only the balancing attempt needs a new cut.
+                    if prepared.whole.is_some() {
+                        self.balance = Balance::Retry(step as u8);
+                        break;
+                    }
                     return 0;
                 }
                 if self.try_ranges.len() < target {

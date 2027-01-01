@@ -66,7 +66,7 @@ impl CjkComposer {
         self.overflow
     }
 
-    pub(super) fn overrun(&self, asked: Option<Overflow>) -> Option<Overflow> {
+    pub(super) fn overrun(&self, asked: Option<Overflow>, reserve: f64) -> Option<Overflow> {
         if asked.is_some() {
             return asked;
         }
@@ -76,8 +76,8 @@ impl CjkComposer {
         }
         let u = self.units.get(i)?;
         let line = self.ranges.len();
-        let measure = *self.measures_work.get(line).or_else(|| self.measures_work.last())?;
-        (u.flag(UFLAG_RUN) && !u.flag(UFLAG_ATOMIC) && u.width > measure).then_some(Overflow {
+        let measure = *self.measures_work.get(line).or_else(|| self.measures_work.last())? - reserve;
+        (u.flag(UFLAG_RUN) && !u.flag(UFLAG_ATOMIC | UFLAG_DIVIDED) && u.width > measure).then_some(Overflow {
             start: u.text_start,
             len: u.text_len,
             line,
@@ -127,7 +127,7 @@ impl CjkComposer {
                 }
                 let mut part = *u;
                 if !address {
-                    part.flags = (part.flags & !UFLAG_URL) | UFLAG_ATOMIC;
+                    part.flags = (part.flags & !UFLAG_URL) | UFLAG_DIVIDED;
                 }
                 part.text_start = start;
                 part.text_len = p.len;
@@ -153,13 +153,15 @@ impl CjkComposer {
 
 // Keep the division at the line that requested it. Otherwise a short
 // first piece could incorrectly move back onto the preceding line.
-pub(super) fn force(units: &[CjkUnit], breaks: &mut [u8], parts: &[Part]) {
+pub(super) fn force(units: &[CjkUnit], breaks: &mut [u8], parts: &[Part], openings: &[u32]) {
     if parts.is_empty() {
         return;
     }
     for (i, u) in units.iter().enumerate() {
         let part = parts.binary_search_by_key(&u.text_start, |p| p.advance.start);
-        if u.flag(UFLAG_RUN) && part.is_ok_and(|n| parts[n].opens) {
+        if u.flag(UFLAG_RUN) && part.is_ok_and(|n| parts[n].opens)
+            || u.text_len != 0 && openings.binary_search(&u.text_start).is_ok()
+        {
             breaks[i] = 2;
         }
     }

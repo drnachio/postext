@@ -7,7 +7,7 @@ use postext_measure::rich::tokenize::is_breaking_space_u16;
 use std::ops::Range;
 
 /// Marks a label set as one word. No authored attribute has a slash.
-const WHOLE: &str = "postext/whole";
+pub(super) const WHOLE: &str = "postext/whole";
 
 impl Text {
     /// Keep the labels whole that `divides` does not name as words.

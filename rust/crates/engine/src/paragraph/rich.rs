@@ -247,7 +247,11 @@ pub(super) fn set(
     // Supply it once, before the first optimal trial. An indivisible
     // word wider than every available measure already rules out that
     // trial. Its internal space can hang only on the plain path.
-    let prepared = !cells.is_empty() || input.hang_spaces || !input.boundaries.is_empty() || input.has_over();
+    let prepared = !cells.is_empty()
+        || input.hang_spaces
+        || !input.boundaries.is_empty()
+        || input.has_over()
+        || input.standalone.is_some() && !input.kept.is_empty();
     let supplied = if prepared { exceptional_words(worker, ink, ctx, &options, &cells)? } else { vec![] };
     if input.hang_spaces && !supplied.is_empty() && options.tracking_per_char == 0. {
         let widest = widths.sizes.iter().copied().fold(0., f64::max);
@@ -361,8 +365,9 @@ pub(super) fn set(
         }
         // Tracking was part of the breaker's trial. Restore natural
         // advances before splitting vertical cells or merging runs.
-        let loose = Line::loose_ratio(p.align, line.is_last_line, line.space_ratio).is_some();
+        let loose = ctx.loose_ratio(line.is_last_line, line.space_ratio).is_some();
         let mut removed = 0.;
+        let mut positions = postext_measure::rich::tracking_counts(&input.stacked);
         let segments = &measured.segments[line.seg_start..line.seg_start + line.seg_count];
         for (j, seg) in segments.iter().enumerate() {
             // A word ending at a closed dash can have a replacement
@@ -400,6 +405,7 @@ pub(super) fn set(
                         .graphemes(&input.units[at..at + length], at)
                         .map(|n| n + usize::from(hyphen || length == 0))
                         .ok_or_else(|| Error::Layout("unmeasured justification tracking".into()))?;
+                    let count = positions(at as u32, length as u32, count);
                     let extra = line.letter_spacing * count as f64;
                     removed += extra;
                     piece.width -= extra;
@@ -519,7 +525,12 @@ fn exceptional_words(
             pieces.clear();
             let with_cells = cells.split(worker, ink, ctx, &piece, &mut pieces)?;
             let quoted = if with_cells { None } else { super::cjk::quoted_width(worker, ink, ctx, &piece)? };
-            if !with_cells && quoted.is_none() {
+            // Reference labels arrive fully resolved at the unplaced API.
+            // Shape the caller's spaces, even if a temporary NBSP keeps
+            // them inside one word. An authored NBSP keeps its own width.
+            let restored = input.standalone.is_some()
+                && input.kept.get(input.kept.partition_point(|&u| u < a)).is_some_and(|&u| u < start);
+            if !with_cells && quoted.is_none() && !restored {
                 let tracking = opts.tracking_per_char > 0. || ctx.spacing(slot).0 != 0.;
                 if raw.iter().all(|u| *u < 128)
                     // The table answers for one letter only once it has met

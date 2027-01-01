@@ -13,6 +13,7 @@ import {columnCases} from './openers/session-columns.mjs';
 import {sideCases} from './openers/session-side.mjs';
 import {designCases} from './sections/session-cases.mjs';
 import {replay} from './session-cases.mjs';
+import {paragraphCases} from './session-paragraphs.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
 import {previewCases,checkPredictionApi} from './composed/session-previews.mjs';
@@ -243,6 +244,7 @@ for (const mode of ['default','nearest','css']) {
     [{op:'open',config:design,...match},'weightText'],compose,first,
     [{...edit,end:1},'weightEdit'],first,[{op:'export',format:'pdf',pdf:proof}]];
 }
+const checkParagraphs=paragraphCases(cases,data,fixture);
 const checkKeys=keyCases(cases,data,fixture);
 const checkDesigns=designCases(cases,data);
 const checkCallouts=calloutCases(cases,data,font,header);
@@ -261,7 +263,7 @@ const reference=replay(addon,suite);
 // A reply that is not the one of 1.x must not hide a difference between
 // the hosts. It is told at the end, and the run fails.
 const faults=[];
-for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkSide,checkFrames,checkPredictions,checkKeys]){
+for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkSide,checkFrames,checkPredictions,checkKeys,checkParagraphs]){
   try{check(reference);}catch(error){faults.push(error);}
 }
 const treeFailures=checkTrees(reference);

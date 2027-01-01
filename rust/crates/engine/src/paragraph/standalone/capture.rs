@@ -11,18 +11,36 @@ pub(super) fn simple(span: &crate::markup::Span) -> bool {
     use crate::Inline;
     let fixed =
         matches!(&span.role, Inline::Mark(name) if matches!(name.as_ref(), "fixed-gap" | "label-gap" | "label-lead"));
-    (span.role == Inline::Text || fixed || span.address()) && !span.marks.small_caps && span.marks.character.is_none()
+    !span.attrs.contains_key(crate::style::annotations::INSERTED)
+        && !span.attrs.contains_key(crate::style::annotations::DOTS)
+        && (span.role == Inline::Text || fixed || span.address())
+        && !span.marks.small_caps
+        && span.marks.character.is_none()
 }
 
 pub(in crate::paragraph) struct Capture {
+    pub direct: bool,
+    pub cells: bool,
+    pub number_seams: Vec<u32>,
+    pub linked: bool,
     pub retry: bool,
+    pub(in crate::paragraph) formatted_breaks: Vec<u32>,
     pub lines: Option<Vec<Value>>,
     pub separators: Option<Vec<u16>>,
 }
 
 impl Capture {
-    pub fn new(separators: Option<Vec<u16>>) -> Self {
-        Self { retry: false, lines: None, separators }
+    pub fn new(separators: Option<Vec<u16>>, direct: bool) -> Self {
+        Self {
+            direct,
+            number_seams: Vec::new(),
+            linked: false,
+            cells: false,
+            retry: false,
+            lines: None,
+            separators,
+            formatted_breaks: vec![],
+        }
     }
 
     pub fn record(&mut self, measured: &Measured<'_>, ctx: &Context<'_>, marked_spaces: bool, undivided: bool) -> bool {
@@ -107,10 +125,21 @@ impl Capture {
                 result["hardHyphen"] = true.into();
             }
             if let Some(ratio) = line.space_ratio {
-                result["justifiedSpaceRatio"] = ratio.into();
-            }
-            if let Some(limit) = line.limit_ratio {
-                result["justifiedSpaceLimitRatio"] = limit.into();
+                // Plain greedy fitting allows a small tolerance. Report
+                // the ratio for the requested measure, as placement does.
+                let extra = if greedy && ctx.faces.space > 0. {
+                    let spaces = measured.segments[line.seg_start..line.seg_start + line.seg_count]
+                        .iter()
+                        .filter(|s| s.is_space)
+                        .count();
+                    super::super::fit::EPSILON / spaces.max(1) as f64 / ctx.faces.space
+                } else {
+                    0.
+                };
+                result["justifiedSpaceRatio"] = (ratio - extra).into();
+                if let Some(limit) = line.limit_ratio {
+                    result["justifiedSpaceLimitRatio"] = (limit - extra).into();
+                }
             }
             if line.letter_spacing != 0. {
                 result["letterSpacing"] = line.letter_spacing.into();

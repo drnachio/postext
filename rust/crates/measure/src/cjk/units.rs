@@ -129,6 +129,9 @@ pub(super) const UFLAG_FOLD: u32 = 1 << 23;
 pub(super) const UFLAG_KUNTEN: u32 = 1 << 24;
 /// A note call that stands over the character before it.
 pub(super) const UFLAG_OVER: u32 = 1 << 25;
+/// A fitted part cannot request word division again. Unlike an inline
+/// object, it can still open a justified gap before a following cell.
+pub(super) const UFLAG_DIVIDED: u32 = 1 << 26;
 
 pub const ORIENT_NONE: u8 = 0;
 pub const ORIENT_TCY: u8 = 1;
@@ -306,6 +309,7 @@ pub fn build_units(
         route,
         units,
         super::Prepared::default(),
+        &[],
     )
 }
 
@@ -325,6 +329,7 @@ pub(super) fn build_with_objects(
     route: CjkRouteMode,
     units: &mut Vec<CjkUnit>,
     prepared: super::Prepared<'_>,
+    zero_width_breaks: &[u32],
 ) -> bool {
     let objects = prepared.objects;
     units.clear();
@@ -845,7 +850,8 @@ pub(super) fn build_with_objects(
             if space_len > 0 && !flush_space(units, reg, word_cache, &mut space_start, &mut space_len, &mut pair_open) {
                 return false;
             }
-            if c == 0x200B {
+            if c == 0x200B || !zero_width_breaks.is_empty() && zero_width_breaks.binary_search(&(abs_i as u32)).is_ok()
+            {
                 if run_len > 0
                     && !flush_run(
                         units,
@@ -862,7 +868,11 @@ pub(super) fn build_with_objects(
                 }
                 zwsp = true;
                 pair_open = -1;
-                continue;
+                // With a projected boundary this unit is the next visible
+                // character. Only the literal control consumes a unit.
+                if c == 0x200B {
+                    continue;
+                }
             }
             if c == 0x2060 {
                 if run_len > 0
@@ -1362,17 +1372,6 @@ fn char_unit_test(u: &CjkUnit, text: &[u16], pred: impl FnOnce(u16) -> bool) -> 
         && pred(text[u.text_start as usize])
 }
 
-fn label_end_unit(units: &[CjkUnit], label_length: usize) -> isize {
-    let mut seen = 0usize;
-    for (k, u) in units.iter().enumerate() {
-        seen += u.text_len as usize;
-        if seen >= label_length {
-            return k as isize;
-        }
-    }
-    -1
-}
-
 /// Exact match to `prepareUnits` in `prepareUnits.ts` + `latinSpaces` + `questionSpaces`.
 #[allow(clippy::too_many_arguments)]
 pub fn prepare_units(
@@ -1384,7 +1383,7 @@ pub fn prepare_units(
     letter_spacing_px: f64,
     label_length: usize,
 ) {
-    prepare_with_labels(units, scratch, text, dash_metrics, c, letter_spacing_px, label_length, &[]);
+    prepare_with_labels(units, scratch, text, dash_metrics, c, letter_spacing_px, label_length, &[], &[]);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1397,6 +1396,7 @@ pub(super) fn prepare_with_labels(
     letter_spacing_px: f64,
     label_length: usize,
     labels: &[LabelSpacing],
+    number_seams: &[u32],
 ) {
     let plain = c.is_plain();
     if plain && (c.region != CjkRegion::Mainland || c.vertical) {
@@ -1459,8 +1459,16 @@ pub(super) fn prepare_with_labels(
     }
 
     if c.region == CjkRegion::Japan && punct_count > 0 && units.len() >= 3 {
-        let label_end = if label_length > 0 { label_end_unit(units, label_length) } else { -1 };
+        // Count before inserting synthetic gaps. A comma or middle dot
+        // does not join two kanji digits if the title begins on either
+        // side of that mark. Walk all design boundaries just once.
+        let mut seams = number_seams.iter().copied().peekable();
+        let mut before = 0;
+        let mut seen = units[0].text_len as usize;
         for k in 1..units.len() - 1 {
+            let from = before;
+            before = seen;
+            seen += units[k].text_len as usize;
             if !units[k].punct.valid || units[k].text_len != 1 {
                 continue;
             }
@@ -1468,7 +1476,8 @@ pub(super) fn prepare_with_labels(
             if cp != 0x3001 && cp != 0x30FB {
                 continue;
             }
-            if k as isize == label_end || (k as isize - 1) == label_end {
+            while seams.next_if(|&at| at as usize <= from).is_some() {}
+            if (from < label_length && label_length <= seen) || seams.peek().is_some_and(|&at| at as usize <= seen) {
                 continue;
             }
             if !char_unit_test(&units[k - 1], text, is_kanji_digit)

@@ -282,8 +282,10 @@ pub(super) fn write(
     words: &super::line::Words<'_>,
     style: &ParagraphStyle,
 ) -> (Vec<Value>, Option<Vec<usize>>) {
-    let (text, terms) = (words.text, &words.terms);
+    let (text, terms, objects) = (words.text, &words.terms, words.unplaced);
+    let unplaced = objects.is_some();
     let line = &placed.line;
+    let field_cells = unplaced && !line.cells && line.text.contains('\t');
     let code = line.listing.is_some();
     let made = f.generated.as_ref().map(|g| &g.kind);
     let entry = matches!(made, Some(GeneratedKind::BibliographyEntry(_)));
@@ -433,6 +435,14 @@ pub(super) fn write(
         }
         let words = &line.text[run.text.clone()];
         let mut look = look(sheet, placed, run, text, style);
+        // A public caller can supply the same CSS face for two styles.
+        // The logical emphasis of its words still belongs to the source.
+        if unplaced
+            && !run.space
+            && let Some(span) = run.span.and_then(|n| text?.spans.get(n as usize))
+        {
+            look.flag("bold", span.marks.bold).flag("italic", span.marks.italic);
+        }
         // They have a face of their own, as the leader does.
         // The runs come in the order of their text: the count goes on from the one before.
         counted = (run.text.start, counted.1 + line.text[counted.0..run.text.start].utf16_len());
@@ -454,7 +464,9 @@ pub(super) fn write(
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
         }
         let glyphs = &line.glyphs[run.glyphs.clone()];
-        if run.chip.is_some() || run.equation.is_some() || words.is_empty() {
+        let given = objects.and_then(|o| o.get(text?.spans.get(run.span? as usize)?));
+        let rendered = given.and_then(|v| v.get("mathRender")).filter(|v| v.is_object());
+        if run.chip.is_some() || run.equation.is_some() || rendered.is_some() || words.is_empty() {
             let mut segment = Record::default();
             segment.set("kind", "text").set("text", words).set("width", run.advance);
             segment.0.extend(look.0);
@@ -471,7 +483,10 @@ pub(super) fn write(
                     segment.set("fontString", face(sheet.book, sign)).set("color", hex(sign.color));
                 }
             }
-            if let Some(equation) = &run.equation {
+            if let Some(rendered) = rendered {
+                segment.set("kind", "math").set("mathRender", Value::from(rendered));
+                segment.0.shift_remove("fontString");
+            } else if let Some(equation) = &run.equation {
                 segment.set("kind", "math").set("mathRender", math::write(equation, style.math.color));
                 // The formula has no face of its own, and its colour is in its drawing.
                 segment.0.shift_remove("fontString");
@@ -482,6 +497,9 @@ pub(super) fn write(
             if let Some(chip) = run.chip.as_ref().filter(|_| !(line.cells && run.space)) {
                 let span = run.span.and_then(|n| text?.spans.get(n as usize));
                 chip::segment(&mut segment, sheet, chip, run.color, span.map(|s| (s, style)));
+                if let Some(part) = given {
+                    chip::supplied(&mut segment, part);
+                }
                 // The sign that holds its place has no face of its own.
                 segment.0.shift_remove("fontString");
                 let place = chip.attrs.get(SLOT).zip(sheet.book.exercises().at(f.block));
@@ -575,6 +593,12 @@ pub(super) fn write(
                 }
                 (width, pen)
             });
+            // The first script in a stack returns the pen to its start.
+            // Summing glyphs with the final negative advance can leave a
+            // rounding residue even though the run advances exactly zero.
+            if run.script_size && run.advance == 0. && piece.len() == words.len() {
+                width = 0.;
+            }
             let mut piece = piece;
             if pen.is_infinite() && style.rtl {
                 (width, pen) = (run.advance, run.start);
@@ -605,12 +629,22 @@ pub(super) fn write(
             let pad = entry && from == 0 && piece == " ";
             // A blank in the number of a note keeps its own width.
             let number = matches!(piece, " " | "\u{a0}") && text.is_some_and(|t| t.numbered(from));
-            let space = piece == " " && !code && !pad && !number;
+            let fixed = unplaced
+                && !line.cells
+                && run
+                    .span
+                    .and_then(|n| text?.spans.get(n as usize))
+                    .is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "fixed-gap"));
+            let space = piece == " " && !code && !pad && !number && !fixed;
             // An em space parts a box from what follows it.
             let after = piece == "\u{2003}" && n > 0 && runs[n - 1].chip.is_some();
             let tab = words == "\t";
-            let blank =
-                space || number || after || tab || wide && piece.chars().all(spacious) || row && piece == LABEL_SPACE;
+            let blank = space
+                || number
+                || after
+                || tab
+                || !fixed && (wide || unplaced && line.cells) && piece.chars().all(spacious)
+                || row && piece == LABEL_SPACE;
             let mut segment = Record::default();
             segment.set("kind", if blank { "space" } else { "text" }).set("text", piece);
             let label = spaces.label.filter(|_| piece == LABEL_SPACE);
@@ -636,6 +670,18 @@ pub(super) fn write(
                 segment.set("lang", lang);
             }
             if space {
+                // In the public exchange an optimal separator is glue.
+                // Greedy styled words keep the source style of the space.
+                if unplaced && !line.cells {
+                    if style.optimal {
+                        segment.0.shift_remove("bold");
+                        segment.0.shift_remove("italic");
+                    } else if (style.hyphenate || style.zone.is_some())
+                        && let Some(s) = text.and_then(|t| t.spans.get(run.span? as usize))
+                    {
+                        segment.flag("bold", s.marks.bold).flag("italic", s.marks.italic);
+                    }
+                }
                 for key in ["href", "pageLink", "lang"] {
                     segment.0.shift_remove(key);
                 }
@@ -687,7 +733,9 @@ pub(super) fn write(
                         continue;
                     }
                     base = Some(i);
-                    segment.set("ruby", cell::ruby(sheet, &line.readings()[i], style));
+                    let reading = &line.readings()[i];
+                    let span = text.and_then(|t| t.spans.get(reading.span as usize));
+                    segment.set("ruby", cell::ruby(sheet, reading, style, span));
                 }
             }
             // A mark that sets the direction has no glyph. It goes with the
@@ -757,13 +805,16 @@ pub(super) fn write(
                 // The characters of one font can be in several files. In a line
                 // of cells only those with equal boxes share a piece.
                 let placed = |r: &GlyphRun| r.cell.has(Cell::PLACED) || r.cell.has(Cell::STRETCHED);
+                // A tab field uses the word solver even for ideographs.
+                // Its unplaced cells still share a segment on equal advances.
                 let resumes = same
                     && at - piece.utf16_len() == begins
                     && ![run, runs[n - 1]].into_iter().any(|r| r.space || placed(r))
-                    && (line.cells || run.font != runs[n - 1].font)
+                    && (line.cells || field_cells || run.font != runs[n - 1].font)
                     && fonts.one_cut(run.font, runs[n - 1].font);
                 let count = out.len();
-                if let Some(last) = out.last_mut().filter(|last| resumes && (!line.cells || boxes(last, &segment)))
+                if let Some(last) =
+                    out.last_mut().filter(|last| resumes && (!(line.cells || field_cells) || boxes(last, &segment)))
                     && let Some(whole) = resumed(last, &segment, (from..stop, line.plain.end), text, style)
                 {
                     joined = begins_word.then(|| Word::new(count - 1, whole, last)).flatten();
@@ -1202,6 +1253,7 @@ pub(super) fn look(
         base.color
     };
     if let Some(span) = span {
+        out.flag("inserted", span.attrs.contains_key(crate::style::annotations::INSERTED));
         named(&mut out, sheet.book, span);
         if matches!(span.role, Inline::Reference(_)) {
             ink = base.reference_color;
@@ -1245,10 +1297,13 @@ pub(super) fn look(
         out.set("script", if shift > 0. { "sub" } else { "sup" }).set("baselineShift", shift);
     }
     // The call of a line of ideographs can stand at the side of its characters.
-    if let Some(m) = style.note_marker.as_deref().filter(|m| !m.over && m.shift != 0. && !run.script_size)
-        && span.is_some_and(|s| matches!(s.role, Inline::Footnote(_)))
+    if !run.script_size
+        && let Some(call) = span.filter(|s| matches!(s.role, Inline::Footnote(_)))
     {
-        out.set("baselineShift", m.shift);
+        let (over, shift) = style.call_position(call);
+        if !over && shift != 0. {
+            out.set("baselineShift", shift);
+        }
     }
     // A link in a named style has its colour.
     let dyed = span.is_some_and(|s| style.character(s).is_some_and(|c| c.color.is_some()));
@@ -1279,6 +1334,11 @@ fn named(out: &mut Record, book: &Snapshot, span: &Span) {
             }
             let key = book.reference_key(key).unwrap_or(key);
             out.set("refResourceId", key);
+            if !span.attrs.is_empty() {
+                use crate::style::annotations::{REF_ANCHOR, REF_PAGE};
+                out.flag("refAnchor", span.attrs.contains_key(REF_ANCHOR))
+                    .some("refPageIndex", span.attrs.get(REF_PAGE).and_then(|v| v.parse::<usize>().ok()));
+            }
             let place = book.reference_target(key).map(|t| &t.kind);
             if matches!(place, Some(ReferenceKind::Heading(_) | ReferenceKind::Anchor)) {
                 out.set("refAnchor", true).some("refPageIndex", book.reference_location(key).map(|l| l.page));

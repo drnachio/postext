@@ -13,6 +13,7 @@ use std::ops::Range;
 #[derive(Default)]
 pub(super) struct Words<'a> {
     pub text: Option<&'a Text>,
+    pub unplaced: Option<crate::paragraph::Objects<'a>>,
     folds: Vec<Range<usize>>,
     /// The place of text that the book writes.
     pub made: Option<(Range<usize>, Made)>,
@@ -49,7 +50,7 @@ impl<'a> Words<'a> {
             last = Some(span);
         }
         folds.retain(|f| f.len() > 1);
-        Self { text, folds, made: None, terms: vec![] }
+        Self { text, folds, ..Self::default() }
     }
 
     /// A slot containing resolved text counts every printed character of

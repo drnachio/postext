@@ -78,6 +78,27 @@ pub trait Edges: std::fmt::Debug {
     fn write(&self, parts: &mut dyn Iterator<Item = Part>, rules: &mut Rules);
 }
 
+/// Count the tracking positions shared by a subscript and superscript.
+/// Feed each intact text run in order, as UTF-16 offsets. The first
+/// advances nothing. The second takes the longer run's character count.
+/// Use the same rule to fit a line, to paint it and to undo tracking on
+/// a loose line. No lookahead or lookup is needed on ordinary paragraphs.
+pub fn tracking_counts(stacked: &[u32]) -> impl FnMut(u32, u32, usize) -> usize + '_ {
+    let mut previous = None;
+    move |start, len, count| {
+        if let Some((at, first)) = previous.take()
+            && at == start
+        {
+            return count.max(first);
+        }
+        if !stacked.is_empty() && stacked.binary_search(&(start + len)).is_ok() {
+            previous = Some((start + len, count));
+            return 0;
+        }
+        count
+    }
+}
+
 /// Extra input from the native parser. Old projects can specify the
 /// independent syllable metrics of the historical plain-text path.
 #[derive(Clone, Copy, Debug)]
@@ -1148,6 +1169,7 @@ impl RichParagraphMeasurer {
         let stretch_per_space = params.space_width * (params.max_stretch_ratio - 1.0);
         let shrink_per_space = params.space_width * (1.0 - params.min_shrink_ratio);
         let need_chars = params.tracking_per_char > 0.0;
+        let mut positions = tracking_counts(native.map_or(&[], |n| n.breaks.stacked));
 
         for (ti, t) in self.tok_scratch.tokens.iter().enumerate() {
             let ti_i32 = ti as i32;
@@ -1339,7 +1361,7 @@ impl RichParagraphMeasurer {
                     else {
                         return false;
                     };
-                    gc as f64
+                    positions(t.start, t.len, gc) as f64
                 };
                 let flags = if still { KP_FLAG_NO_TRACKING } else { 0 };
                 self.kp_items.push(ItemKind::Box, t.width, t.kashida, 0.0, 0.0, flags, chars, 0.0, 0.0);
@@ -1620,6 +1642,7 @@ impl RichParagraphMeasurer {
                 0.0
             };
             if tracking != 0.0 {
+                let mut positions = tracking_counts(native.map_or(&[], |n| n.breaks.stacked));
                 for seg in &mut self.segs[seg_start..] {
                     let fixed = || boxes.contains(seg.text_start) || native.is_some_and(|n| n.fixed(seg.text_start));
                     if seg.is_space || (!seg.text_in_out && fixed()) {
@@ -1643,7 +1666,8 @@ impl RichParagraphMeasurer {
                     let Some(gc) = count else {
                         return false;
                     };
-                    seg.width += tracking * (gc as f64);
+                    let count = if seg.text_in_out { gc } else { positions(seg.text_start, seg.text_len, gc) };
+                    seg.width += tracking * count as f64;
                 }
             }
 

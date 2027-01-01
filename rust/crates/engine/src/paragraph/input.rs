@@ -440,6 +440,8 @@ impl Input {
                 // when the entire word has zero advance. Discretionaries
                 // inserted by the language dictionary are still projected.
                 if matches!(c, '\u{ad}' | '\u{200b}')
+                    // A standalone tab field preserves its literal terminator.
+                    && !(present && c == '\u{200b}' && next.is_none() && remaining.starts_with('\t') && self.standalone.is_some())
                     && !(present && (literal_word || (style.inline_code.is_some() && code_at(text, original))))
                 {
                     if present {
@@ -565,6 +567,8 @@ impl Input {
         let look = (style.inline_code.is_none(), super::links::formatted(text, &style.text));
         let mut small_caps = style.small_caps;
         let mut capitals = vec![];
+        let mut pairs = Vec::new();
+        let mut previous_script = false;
         for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
             if span.range.start >= original {
                 break;
@@ -697,8 +701,7 @@ impl Input {
                     self.calls.push(start..end);
                 }
                 let whole = call || matches!(span.role, Inline::Reference(_));
-                let marker = style.note_marker.as_deref().filter(|_| call);
-                let over = marker.is_some_and(|m| m.over);
+                let (over, moved) = if call { style.call_position(span) } else { (false, 0.) };
                 if over {
                     self.over.push(start..end);
                 }
@@ -706,24 +709,51 @@ impl Input {
                     let (start, end) = (start as u32, end as u32);
                     self.apart.push(postext_measure::cjk::units::Apart { start, end, whole, over });
                 }
-                if let Some(marker) = marker.filter(|m| m.shift != 0.) {
-                    self.moved.push((start..end, marker.shift));
+                if moved != 0. {
+                    self.moved.push((start..end, moved));
                 }
                 if shift != 0.0 {
                     self.spans.last_mut().unwrap().font_slot += 4;
                     let mut amount = shift;
-                    if let Some((prev, last)) = self.scripts.last_mut()
+                    let script = !whole && !span.marks.small_caps;
+                    if script
+                        && previous_script
+                        && let Some((prev, last)) = self.scripts.last_mut()
                         && prev.end == start
                         && *last * shift < 0.
                         && self.stacked.last().copied() != Some(prev.start as u32)
                     {
-                        self.stacked.push(start as u32);
-                        if amount > 0. { amount = 0.25 } else { *last = 0.25 }
+                        // Only the two words touching the seam share a pen.
+                        // A space starts a separate token even in a script.
+                        let from = self.units[prev.clone()]
+                            .iter()
+                            .rposition(|&u| is_breaking_space_u16(u))
+                            .map_or(prev.start, |i| prev.start + i + 1);
+                        let to = self.units[start..end]
+                            .iter()
+                            .position(|&u| is_breaking_space_u16(u))
+                            .map_or(end, |i| start + i);
+                        if from < start && start < to {
+                            pairs.push(from as u32..to as u32);
+                            self.stacked.push(start as u32);
+                            if amount > 0. { amount = 0.25 } else { *last = 0.25 }
+                        }
                     }
+                    previous_script = script;
                     self.scripts.push((start..end, amount));
                 }
             }
             next = end;
+        }
+        // Neither the optimal solver nor the greedy fallback may divide
+        // a stacked pair. Measure both complete words before sharing the
+        // larger advance, without losing the source of either word.
+        if !pairs.is_empty() {
+            let mut pairs = pairs.into_iter().peekable();
+            self.breaks.retain(|b| {
+                while pairs.next_if(|r| r.end <= b.at).is_some() {}
+                pairs.peek().is_none_or(|r| b.at <= r.start)
+            });
         }
         if next < self.units.len() {
             self.gap(next..self.units.len(), fold)
@@ -877,6 +907,11 @@ impl Input {
     /// A line that ends on the dash of a run is a divided one.
     pub(super) fn after_joined_dash(&self, at: usize) -> bool {
         self.joins.binary_search(&(at as u32)).is_ok()
+            // The quotation solver can have made an explicit dash
+            // opportunity into a boundary between two shaping runs.
+            || at > 0 && matches!(self.units.get(at - 1), Some(0x2013 | 0x2014))
+                && self.boundaries.binary_search(&(at as u32)).is_ok()
+                && self.breaks.binary_search_by_key(&(at as u32), |p| p.at).is_ok()
     }
 
     /// Where a line may end between two runs, at no cost.

@@ -48,6 +48,22 @@ function requestFont(css: readonly string[]): ParagraphRequest['font'] {
   return variants.some(Boolean) ? { ...normal, boldWeight, variants } : { ...normal, boldWeight };
 }
 
+/** Preserve CSS spelling, including quoted names and fallbacks. Only a
+ *  face selected from the caller's own list reuses its shorthand. */
+function restoreFace(run: { fontString?: string }, original: string): void {
+  if (!run.fontString || run.fontString === original) return;
+  const face = canvasFont(run.fontString);
+  const requested = canvasFont(original)?.request;
+  if (face && requested && face.request.family === requested.family
+    && face.request.weight === requested.weight && face.request.style === requested.style) {
+    run.fontString = withPxSize(original, () => face.px);
+  }
+}
+
+function requestedFamily(css: readonly string[], run: { bold?: boolean; italic?: boolean }): string {
+  return css[(run.bold ? 1 : 0) | (run.italic ? 2 : 0)] ?? css[0]!;
+}
+
 export function measure(
   input: { text: string } | { spans: readonly InlineSpan[] }, css: readonly string[],
   width: number, lineHeight: number, options?: MeasureBlockOptions,
@@ -80,11 +96,15 @@ export function measure(
   // A scaled face reuses the caller's CSS shorthand (including quotes,
   // family fallbacks and numeric weights). Keep an actual fallback face.
   for (const line of result.lines) for (const part of line.segments ?? []) {
-    if (!part.fontString) continue;
-    const face = canvasFont(part.fontString);
-    const original = css[(part.bold ? 1 : 0) | (part.italic ? 2 : 0)] ?? css[0]!;
-    if (face && face.request.family === canvasFont(original)?.request.family) {
-      part.fontString = withPxSize(original, () => face.px);
+    if (part.fontString) restoreFace(part, requestedFamily(css, part));
+    if (part.chip) for (const run of part.chip.runs) restoreFace(run, requestedFamily(css, run));
+    if (part.swatch?.icon) restoreFace(part.swatch.icon, css[0]!);
+    if (part.sideMarker) for (const run of part.sideMarker.runs) restoreFace(run, requestedFamily(css, part));
+    const note = part.ruby ?? part.warichu;
+    if (note) for (const run of note.runs) {
+      // A face without these characters falls back to the base text.
+      restoreFace(run, requestedFamily(css, part));
+      restoreFace(run, note.fontString);
     }
   }
   markInsetLines(result.lines, width, options);

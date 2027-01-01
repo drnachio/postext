@@ -13,9 +13,9 @@ use super::notes;
 use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide, may_hang};
 use super::units::{
     CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_NONE, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI,
-    UFLAG_ATOMIC, UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_FOLD, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE,
-    UFLAG_HAS_SHIFT, UFLAG_KUNTEN, UFLAG_LAST_CJK, UFLAG_NOTE, UFLAG_NOTE_SPACE, UFLAG_NOTE_START, UFLAG_OBJECT,
-    UFLAG_OVER, UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
+    UFLAG_ATOMIC, UFLAG_AUTO, UFLAG_DIVIDED, UFLAG_FIRST_CJK, UFLAG_FOLD, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE,
+    UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_KUNTEN, UFLAG_LAST_CJK, UFLAG_NOTE, UFLAG_NOTE_SPACE, UFLAG_NOTE_START,
+    UFLAG_OBJECT, UFLAG_OVER, UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
 };
 
 pub const FIT_EPS: f64 = 1e-6;
@@ -323,7 +323,7 @@ pub(super) fn is_letter_edge(u: &CjkUnit, is_last: bool) -> bool {
         return false;
     }
     let cls = if is_last { u.last } else { u.first };
-    matches!(cls, CjkClass::Ideograph | CjkClass::Iteration | CjkClass::Western | CjkClass::Prefix | CjkClass::Postfix)
+    cls.letter_edge()
 }
 
 /// Exact match to `keepAllBreaks` in `breaks.ts`.
@@ -609,7 +609,7 @@ pub(super) fn break_units(
                 break;
             }
             if k == i {
-                if u.flag(UFLAG_RUN) && !u.flag(UFLAG_ATOMIC) {
+                if u.flag(UFLAG_RUN) && !u.flag(UFLAG_ATOMIC | UFLAG_DIVIDED) {
                     // Single Western run wider than the line: fall back to JS `divideRun`.
                     return false;
                 }

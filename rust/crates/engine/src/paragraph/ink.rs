@@ -434,6 +434,9 @@ impl Ink {
     fn advance_for(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece, whole: bool) -> Result<f64> {
         let raw = &ctx.input.units[piece.units.clone()];
         let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+        if ctx.input.standalone.is_some() && !ctx.input.kept.is_empty() {
+            ctx.input.restore_label_spaces(&piece.units, &mut text, 0);
+        }
         if piece.replaces_dot(ctx.input) {
             text.pop();
         }
@@ -600,7 +603,7 @@ impl Ink {
             spec.pieces = &edged;
         }
         let style = ctx.style;
-        let ragged_space_ratio = Line::loose_ratio(style.align, spec.last, spec.ratio);
+        let ragged_space_ratio = ctx.loose_ratio(spec.last, spec.ratio);
         if ragged_space_ratio.is_some() {
             spec.ratio = None;
             debug_assert_eq!(spec.tracking, 0.);
@@ -1250,6 +1253,15 @@ pub(super) struct Context<'a> {
     pub length: usize,
 }
 impl Context<'_> {
+    /// Public measurement precedes the placed line's decision to give
+    /// up justification and undo its tracking.
+    pub(super) fn loose_ratio(&self, last: bool, ratio: Option<f64>) -> Option<f64> {
+        if self.input.standalone.is_some() {
+            return None;
+        }
+        Line::loose_ratio(self.style.align, last, ratio)
+    }
+
     /// Ems of a piece that stands in one cell of a line set down the page.
     fn cell(&self, piece: &Piece) -> Option<f64> {
         use postext_measure::cjk::classes::{cjk_class_of, is_vertical_cell, vertical_cell_ems};

@@ -189,7 +189,9 @@ impl Span {
     pub(crate) fn script(&self) -> Option<&str> {
         match &self.role {
             Inline::Mark(name) if matches!(&**name, "sup" | "sub") => Some(name),
-            Inline::Ruby(..) => self.attrs.get(crate::style::annotations::SCRIPT).map(String::as_str),
+            Inline::Ruby(..) | Inline::Footnote(_) | Inline::Reference(_) => {
+                self.attrs.get(crate::style::annotations::SCRIPT).map(String::as_str)
+            }
             _ => None,
         }
     }

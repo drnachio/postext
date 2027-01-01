@@ -146,11 +146,15 @@ impl<'a> Marks<'a> {
     /// The part of a note on this line, in two rows.
     pub fn fold(&self, sheet: Sheet<'_>, runs: &[&GlyphRun], style: &ParagraphStyle) -> Record {
         let base = &style.text;
-        let own = style.annotations.as_deref().map(|a| &a.fold);
+        let span = self.span(runs[0]);
+        let own = span.and_then(|s| style.fold(s)).or_else(|| style.annotations.as_deref().map(|a| &a.fold));
         let size = own.and_then(|n| n.size).map_or(base.size, |s| s.pixels(base.size));
         let turn = runs.iter().position(|r| moves(r) && r.advance < 0.).unwrap_or(runs.len());
         let (upper, lower) = (beside(base.size, size, -size / 2.), beside(base.size, size, size / 2.));
-        let note = styled(sheet.book, base, base.weight, base.italic, size);
+        let note = span
+            .and_then(|s| s.attrs.get(crate::style::annotations::READING_FONT))
+            .cloned()
+            .unwrap_or_else(|| styled(sheet.book, base, base.weight, base.italic, size));
         let mut set: Vec<Record> = vec![];
         let mut row = |runs: &[&GlyphRun], dy: f64| {
             let (mut text, mut last) = (String::new(), None);
@@ -211,9 +215,8 @@ impl<'a> Marks<'a> {
         runs: &[&GlyphRun],
         style: &ParagraphStyle,
     ) -> Option<(Record, usize)> {
-        style.note_marker.as_ref().filter(|m| m.over)?;
         let first = *runs.get(1).filter(|_| moves(runs[0]) && runs[0].advance < 0.)?;
-        self.span(first).filter(|s| matches!(s.role, Inline::Footnote(_)))?;
+        self.span(first).filter(|s| matches!(s.role, Inline::Footnote(_)) && style.call_position(s).0)?;
         let own = runs[1..].iter().take_while(|r| r.span == first.span && !r.text.is_empty());
         let mut end = 1 + own.count();
         let text: String = runs[1..end].iter().map(|r| &self.line.text[r.text.clone()]).collect();

@@ -7,7 +7,10 @@ use super::labels::{Form, Labels};
 use crate::{
     Alignment, Color, Error, FontFace, Inline, ParagraphStyle, Result, Typesetter,
     markup::{Span, Text},
-    style::pixels,
+    style::{
+        annotations::{READING_FONT, READING_INK, RUBY_ID},
+        pixels,
+    },
 };
 use postext_measure::cjk::{
     classes::{CjkRegion, cjk_class_of, is_cjk_grapheme, is_vertical_cell, vertical_cell_ems},
@@ -66,13 +69,14 @@ fn settings(s: &Span, style: &ParagraphStyle, id: usize, paired: bool) -> Option
     let mono = paired && mode == Some("mono");
     let jukugo = paired && !mono && (japan || mode == Some("jukugo"));
     let align = s.attrs.get("align").map(|s| s.trim()).or_else(|| value["align"].as_str());
-    let over = value["overhang"].as_str();
+    let over = s.attrs.get("overhang").map(String::as_str).or_else(|| value["overhang"].as_str());
     if !japan
         && !mono
         && !jukugo
         && !matches!(align, Some("center" | "start" | "jis"))
         && !matches!(over, Some("none" | "kana" | "any"))
         && value["smallKana"] != "full"
+        && !s.attrs.contains_key("smallKana")
     {
         return None;
     }
@@ -134,7 +138,7 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
     let mut out: Vec<Seed> = vec![];
     let cfg = &style.cjk["ruby"];
     let mut labels = Labels::take(c, annotation_style(style, "ruby")?);
-    let size = labels.style.text.size;
+    let mut previous = (None, None);
     let em = style.text.size;
     let mut lift = None;
     let mut ordinal = 0;
@@ -143,12 +147,35 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
         if label.trim().is_empty() {
             continue;
         }
+        // A pre-resolved reading may use a different face from the one
+        // before it. Reuse prepared glyphs only within that face.
+        let face = (s.attrs.get(READING_FONT), s.attrs.get(READING_INK));
+        if face != previous {
+            let mut own = annotation_style(style, "ruby")?;
+            if let Some((px, family)) = face.0.and_then(|font| super::super::standalone::marks::reading_face(font)) {
+                own.text.size = px;
+                own.text.leading = px;
+                if let Some(name) = family {
+                    own.text.fallback =
+                        std::iter::once(own.text.family.clone()).chain(own.text.fallback.iter().cloned()).collect();
+                    own.text.set_family(name);
+                }
+            }
+            if let Some(color) = face.1.and_then(|v| Color::from_hex(v)) {
+                own.text.color = color;
+            }
+            labels = Labels::take(c, own);
+            previous = face;
+            lift = None;
+        }
+        let size = labels.style.text.size;
         let source = text.original_range(s.range.clone()).ok_or(Error::InvalidPosition)?;
         let paired = !*group;
         let same = paired
             && out.last().is_some_and(|p| {
                 !p.group
                     && p.base.end == s.range.start
+                    && text.spans[p.span].attrs.get(RUBY_ID) == s.attrs.get(RUBY_ID)
                     && (p.source.end == source.start || text.reading_across(s.range.start))
             });
         if !same {
@@ -162,7 +189,7 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
         let jis = if zhuyin || beside { None } else { settings(s, style, ordinal, paired) };
         let form = if zhuyin { Form::Zhuyin } else { Form::Normal };
         let rt = if zhuyin { size * 0.6 } else { size };
-        let painted = if cfg["smallKana"] == "full" && jis.is_some() {
+        let painted = if (cfg["smallKana"] == "full" || s.attrs.contains_key("smallKana")) && jis.is_some() {
             label.chars().map(full_kana).collect::<String>().into()
         } else {
             label.clone()

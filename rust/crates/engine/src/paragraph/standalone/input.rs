@@ -4,18 +4,21 @@ use super::invalid;
 use crate::{
     Inline, Result,
     markup::{Attributes, Marks, Span, Text},
+    style::annotations,
     utf16::Utf16 as _,
 };
 use serde_json::Value;
 
-pub(super) fn read(request: &Value) -> Result<Text> {
+pub(super) fn read(request: &Value, style: &mut crate::ParagraphStyle) -> Result<Text> {
     let Some(spans) = request["spans"].as_array() else {
-        return request["text"].as_str().map(|s| Text::plain(s, 0)).ok_or_else(|| invalid("text"));
+        let s = request["text"].as_str().ok_or_else(|| invalid("text"))?;
+        return Ok(Text::plain(s, 0));
     };
     let mut value = String::new();
     let mut runs = Vec::with_capacity(spans.len());
+    let mut faces = super::marks::Faces::default();
     let mut at = 0;
-    for s in spans {
+    for (index, s) in spans.iter().enumerate() {
         let part = s["text"].as_str().ok_or_else(|| invalid("spans.text"))?;
         if part.is_empty() {
             continue;
@@ -50,6 +53,16 @@ pub(super) fn read(request: &Value) -> Result<Text> {
         } else {
             s["direction"]["dir"].as_str()
         };
+        if let Some(dots) = s.get("emphasisMark").filter(|d| d.is_object()) {
+            let field = |key: &str| dots[key].as_str().unwrap_or("");
+            attrs.insert(
+                annotations::DOTS.into(),
+                format!("{}/{}/{}", field("style"), field("fill"), field("position")),
+            );
+        }
+        if s["inserted"] == true {
+            attrs.insert(annotations::INSERTED.into(), String::new());
+        }
         if let Some(dir @ ("ltr" | "rtl")) = s["direction"]["dir"].as_str() {
             let id = s["direction"]["id"].as_u64().unwrap_or(at as u64);
             attrs.insert(crate::style::annotations::ISOLATE.into(), format!("{dir}/{id}"));
@@ -57,22 +70,110 @@ pub(super) fn read(request: &Value) -> Result<Text> {
         if let Some(lang) = s["direction"]["lang"].as_str() {
             attrs.insert("lang".to_owned(), lang.to_owned());
         }
-        let (role, replacement) = if s["url"] == true {
+        // A book resolves the target and call number before composition.
+        // The unplaced API receives their already composed labels.
+        let reference = &s["ref"];
+        let (role, replacement) = if let Some(key) = reference["resourceId"].as_str() {
+            if reference["anchor"] == true {
+                attrs.insert(annotations::REF_ANCHOR.into(), String::new());
+            }
+            if let Some(page) = reference["pageIndex"].as_u64() {
+                attrs.insert(annotations::REF_PAGE.into(), page.to_string());
+            }
+            if reference["breakable"] != true {
+                attrs.insert(super::super::label::WHOLE.into(), String::new());
+            }
+            (Inline::Reference(key.into()), None)
+        } else if let Some(id) = s["footnote"]["id"].as_str() {
+            (Inline::Footnote(id.into()), None)
+        } else if let Some(label) = s["ruby"]["text"].as_str() {
+            (Inline::Ruby(label.into(), s["ruby"]["group"] == true), None)
+        } else if s["warichu"].is_object() {
+            let note = &s["warichu"];
+            let id = note["id"].as_u64().unwrap_or(at as u64);
+            attrs.insert(annotations::FOLD.into(), id.to_string());
+            for (field, key) in [("open", annotations::FOLD_OPEN), ("close", annotations::FOLD_CLOSE)] {
+                if let Some(sign) = note[field].as_str() {
+                    attrs.insert(key.into(), sign.into());
+                }
+            }
+            (Inline::Mark("warichu".into()), None)
+        } else if let Some(object) = super::objects::read(s, index, &mut attrs)? {
+            if units != 1 {
+                return Err(invalid("object placeholder"));
+            }
+            (object, None)
+        } else if s["url"] == true {
             (Inline::Link(part.into()), Some(at..at))
         } else {
             (mark.map_or(Inline::Text, |name| Inline::Mark(name.into())), None)
         };
+        if matches!(role, Inline::Footnote(_) | Inline::Reference(_) | Inline::Ruby(..))
+            && let Some(script @ ("sub" | "sup")) = s["script"].as_str()
+        {
+            attrs.insert(annotations::SCRIPT.into(), script.to_owned());
+        }
         // A link or decoration is a range over an uninterrupted span.
         // The placement pass annotates it later, without a shaping cut.
-        runs.push(Span { range: at..at + units, marks, role, attrs, replacement });
+        let mut span = Span { range: at..at + units, marks, role, attrs, replacement };
+        faces.apply(&mut span, s)?;
+        runs.push(span);
         at += units;
         value.push_str(part);
     }
     let mut text = Text::plain(&value, 0);
     text.spans = runs.into();
-    text.label =
-        request["options"]["labelLength"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or_default().min(at);
+    faces.set_style(style);
     Ok(text)
+}
+
+/// Links in a Western word keep their shaping context. In a row of
+/// ideographs each range owns its cells, including two adjacent links
+/// to the same target. Project their endpoints only for that solver.
+pub(super) fn separate_links(request: &Value, text: &mut Text, style: &crate::ParagraphStyle) -> bool {
+    let Some(spans) = request["spans"].as_array() else { return false };
+    if !spans.iter().any(|s| s.get("links").is_some())
+        || super::super::cjk::route(&text.value, style, false) != super::super::cjk::Route::Cells
+    {
+        return false;
+    }
+    let mut out = Vec::with_capacity(text.spans.len());
+    let mut edges = Vec::new();
+    let runs = spans.iter().filter(|s| s["text"].as_str().is_some_and(|s| !s.is_empty()));
+    for (s, span) in runs.zip(text.spans.iter()) {
+        edges.clear();
+        if let Some(links) = s["links"].as_array()
+            && matches!(span.role, Inline::Text)
+        {
+            for link in links {
+                let (Some(a), Some(b)) = (link["start"].as_u64(), link["end"].as_u64()) else { continue };
+                if a < b && b <= span.range.len() as u64 {
+                    edges.extend([a as usize, b as usize]);
+                }
+            }
+        }
+        let mut run = span.clone();
+        if !edges.is_empty() {
+            edges.sort_unstable();
+            let raw = s["text"].as_str().unwrap_or_default();
+            let mut offsets = raw.encode_utf16().enumerate().peekable();
+            for &i in &edges {
+                let at = span.range.start + i;
+                if at <= run.range.start || at >= run.range.end {
+                    continue;
+                }
+                while offsets.next_if(|&(n, _)| n < i).is_some() {}
+                if offsets.peek().is_some_and(|&(_, u)| (0xdc00..=0xdfff).contains(&u)) {
+                    continue;
+                }
+                out.push(Span { range: run.range.start..at, ..span.clone() });
+                run.range.start = at;
+            }
+        }
+        out.push(run);
+    }
+    text.spans = out.into();
+    true
 }
 
 /// A breakAt split is zero-width in the original UTF-16 text. Use

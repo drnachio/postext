@@ -12,7 +12,7 @@ pub(crate) fn lines(
     book: &Snapshot,
     paragraph: &Paragraph,
     style: &ParagraphStyle,
-    text: &Text,
+    (text, objects): (&Text, crate::paragraph::Objects<'_>),
     indents: &[f64],
     rich: bool,
     space: f64,
@@ -45,7 +45,8 @@ pub(crate) fn lines(
         language: style.text.language.clone(),
         anchor: None,
     };
-    let words = line::Words::new(Some(text));
+    let mut words = line::Words::new(Some(text));
+    words.unplaced = Some(objects);
     let address = text.spans.iter().any(|s| s.address());
     let spaces = (!rich && !style.optimal).then(|| text.value.encode_utf16().collect::<Vec<_>>());
     let height = style.text.leading;
