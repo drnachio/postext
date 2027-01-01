@@ -23,6 +23,7 @@ impl Copies {
                         at: start..end,
                         text,
                         kind: ChangeKind::Text,
+                        citation: None,
                         issue: Some(Issue::Copies(reason)),
                     });
                 } else {

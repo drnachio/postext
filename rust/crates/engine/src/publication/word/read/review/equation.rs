@@ -79,6 +79,7 @@ pub(super) fn contribution(at: Range<usize>, source: &str, tex: &str) -> Option<
             at: at.clone(),
             text: tex.into(),
             kind: ChangeKind::Text,
+            citation: None,
             issue: Some(super::Issue::Rejected("unsupported-math", source.into())),
         })
     };
@@ -110,7 +111,7 @@ pub(super) fn contribution(at: Range<usize>, source: &str, tex: &str) -> Option<
         text.push_str(part);
     }
     text.push_str(fence);
-    Some(Edit { at, text, kind: ChangeKind::Text, issue: None })
+    Some(Edit { at, text, kind: ChangeKind::Text, citation: None, issue: None })
 }
 
 #[cfg(test)]

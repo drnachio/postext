@@ -22,7 +22,7 @@ const NS: &str = concat!(
     r#"xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" "#,
     r#"mc:Ignorable="w14 w15 wp14""#,
 );
-fn word(root: &str, body: &str) -> String {
+pub(super) fn word(root: &str, body: &str) -> String {
     format!(r#"{DECL}<w:{root} xmlns:w="{WORD}" xmlns:r="{REL}" xmlns:m="{MATH}" {NS}>{body}</w:{root}>"#)
 }
 #[derive(Default)]

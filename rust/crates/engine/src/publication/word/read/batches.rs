@@ -2,7 +2,6 @@
 //! original XML from events. The pull reader only identifies safe cuts.
 //! roxmltree still validates all bytes and resolves all namespaces.
 use super::{CancellationToken, Error, ReadOptions, Result, invalid};
-use postext_compress::ZipReader;
 use quick_xml::{Reader, events::Event};
 use roxmltree::{Document, ParsingOptions};
 use std::io::{self, BufRead, Read};
@@ -14,7 +13,7 @@ const REFILL: usize = 64 << 10;
 // the last complete child. Never let a long text node or attribute grow
 // the pull reader's event buffer beyond the batch allowance.
 struct Input<'a> {
-    stream: ZipReader<'a>,
+    stream: &'a mut dyn BufRead,
     cancel: &'a CancellationToken,
     bytes: Vec<u8>,
     pos: usize,
@@ -55,7 +54,7 @@ impl Read for Input<'_> {
     }
 }
 
-fn tree(bytes: &[u8], limit: u32) -> Result<Document<'_>> {
+pub(super) fn tree(bytes: &[u8], limit: u32) -> Result<Document<'_>> {
     let text = std::str::from_utf8(bytes).map_err(|_| invalid("invalid UTF-8 main story"))?;
     let options = ParsingOptions { allow_dtd: false, nodes_limit: limit, ..Default::default() };
     Document::parse_with_options(text, options).map_err(|e| invalid(format!("main story: {e}")))
@@ -75,7 +74,7 @@ impl Budget {
 }
 
 pub(super) fn read(
-    stream: ZipReader<'_>,
+    stream: &mut dyn BufRead,
     options: &ReadOptions,
     cancel: &CancellationToken,
     mut visit: impl FnMut(&Document<'_>) -> Result<()>,
@@ -160,6 +159,5 @@ pub(super) fn read(
     if depth != 0 || input.pos != input.bytes.len() {
         return Err(invalid("incomplete main story"));
     }
-    input.stream.finish().map_err(|e| invalid(format!("main story archive: {e:?}")))?;
     budget.parse(&input.bytes, &mut visit)
 }

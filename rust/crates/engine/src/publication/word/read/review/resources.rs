@@ -85,6 +85,7 @@ impl<'a> Fields<'a> {
                 &mut result.diagnostics,
                 &Default::default(),
                 &Default::default(),
+                review.marked_holders(),
             )?;
             if plans.edits.is_empty() && plans.comments.is_empty() {
                 continue;

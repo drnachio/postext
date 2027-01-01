@@ -80,6 +80,8 @@ impl Figures {
                 after: record.text.clone(),
                 kind: ChangeKind::Text,
                 status: ChangeStatus::Rejected,
+                citation: None,
+                citation_part: None,
                 reason: Some("ambiguous-figure-map"),
             });
         }

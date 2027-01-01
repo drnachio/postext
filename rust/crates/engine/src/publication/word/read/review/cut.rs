@@ -58,6 +58,36 @@ fn closer(s: &str) -> usize {
     }
     .unwrap_or(1)
 }
+/// An entire paragraph replaced outside its lost bookmark. Consume
+/// inline markup only when all gaps, including the outer pair, balance.
+/// Block markers, attributes and unprinted text stay in the document.
+pub(super) fn replacement(v: &View<'_>) -> Option<Range<usize>> {
+    let source = v.original;
+    let mut at = v.range.clone();
+    if super::source::line_start(source, at.start) == at.start {
+        at.start += super::source::marker(&super::source::text(&source[at.clone()]));
+    }
+    let mut cursor = at.start;
+    let mut gaps = vec![];
+    for i in 0..v.before.len() {
+        let n = v.source(i)?;
+        if n < cursor {
+            return None;
+        }
+        if n > cursor {
+            gaps.push(String::from_utf16_lossy(&source[cursor..n]));
+        }
+        cursor = n + 1;
+    }
+    if cursor > at.end {
+        return None;
+    }
+    if cursor < at.end {
+        gaps.push(String::from_utf16_lossy(&source[cursor..at.end]));
+    }
+    paired(gaps.iter().map(String::as_str)).then_some(at)
+}
+
 /// The pieces of the source that print `at`, in order. `None` when some of
 /// the text has no source, or its order is not that of the source.
 pub(super) fn pieces(v: &View<'_>, at: Range<usize>, typed: bool) -> Option<Vec<Range<usize>>> {

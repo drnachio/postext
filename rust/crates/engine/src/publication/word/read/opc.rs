@@ -62,8 +62,12 @@ fn decode(bytes: &[u8]) -> Result<Cow<'_, str>> {
     ))
 }
 
+fn part(links: &Links, kind: &str) -> Option<String> {
+    links.values().find(|r| !r.external && r.kind == kind).map(|r| r.target.clone())
+}
+
 pub(super) struct Parts<'a> {
-    archive: Archive,
+    archive: Option<Archive>,
     names: BTreeSet<String>,
     options: &'a ReadOptions,
     pub cancel: &'a CancellationToken,
@@ -73,7 +77,20 @@ pub(super) struct Parts<'a> {
 impl<'a> Parts<'a> {
     pub fn new(archive: Archive, options: &'a ReadOptions, cancel: &'a CancellationToken) -> Result<Self> {
         let names = archive.paths()?.into_iter().collect();
-        Ok(Self { archive, names, options, cancel, images: Index::new(), references_left: options.limits.total_bytes })
+        Ok(Self { archive: Some(archive), names, ..Self::story_only(options, cancel) })
+    }
+    fn story_only(options: &'a ReadOptions, cancel: &'a CancellationToken) -> Self {
+        Self {
+            archive: None,
+            names: BTreeSet::new(),
+            options,
+            cancel,
+            images: Index::new(),
+            references_left: options.limits.total_bytes,
+        }
+    }
+    fn archive(&self) -> Result<&Archive> {
+        self.archive.as_ref().ok_or_else(|| invalid("an in-memory story has no package members"))
     }
     pub fn charge(&mut self, bytes: usize) -> Result<()> {
         self.references_left =
@@ -86,13 +103,13 @@ impl<'a> Parts<'a> {
         if let Some(b) = self.images.get(path) {
             return Ok(b.clone());
         }
-        let b = self.archive.read(path)?;
+        let b = self.archive()?.read(path)?;
         self.images.insert(path.to_owned(), b.clone());
         Ok(b)
     }
     fn xml<T>(&mut self, path: &str, f: impl FnOnce(&mut Self, &Document<'_>) -> Result<T>) -> Result<T> {
         self.cancel.check()?;
-        let data = self.archive.read(path)?;
+        let data = self.archive()?.read(path)?;
         let text = decode(&data)?;
         let options = ParsingOptions { allow_dtd: false, nodes_limit: self.options.xml_nodes, ..Default::default() };
         let xml = Document::parse_with_options(&text, options).map_err(|e| invalid(format!("{path}: {e}")))?;
@@ -176,21 +193,20 @@ impl<'a> Parts<'a> {
         Ok(())
     }
 
-    fn main_story(&mut self, path: &str, links: &Links, out: &mut WordDocument) -> Result<()> {
+    fn main_story(&mut self, path: &str, mut visit: impl FnMut(&mut Self, &Document<'_>) -> Result<()>) -> Result<()> {
         use super::batches;
         use std::io::BufRead;
         self.cancel.check()?;
-        let (archive, member) = self.archive.member(path)?;
+        let (archive, member) = self.archive()?.member(path)?;
         if member.size() > batches::TARGET.min(self.options.xml_batch_bytes) {
             let mut reader = member.reader(&archive).map_err(|e| invalid(format!("main story: {e:?}")))?;
             let head = reader.fill_buf().map_err(|e| invalid(e.to_string()))?;
             if !head.starts_with(&[0xfe, 0xff]) && !head.starts_with(&[0xff, 0xfe]) {
-                return batches::read(reader, self.options, self.cancel, |doc| {
-                    story::main(self, links, out, doc.root_element())
-                });
+                batches::read(&mut reader, self.options, self.cancel, |doc| visit(self, doc))?;
+                return reader.finish().map_err(|e| invalid(format!("main story archive: {e:?}")));
             }
         }
-        self.xml(path, |this, doc| story::main(this, links, out, doc.root_element()))
+        self.xml(path, visit)
     }
 
     /// The strings that an export left in the custom properties. A part that
@@ -213,11 +229,54 @@ impl<'a> Parts<'a> {
         }
     }
 
-    pub fn read(mut self, study: bool) -> Result<WordDocument> {
+    fn review_parts(&mut self, root: &Links, links: &Links, out: &mut WordDocument) -> Result<()> {
+        self.extensions(out, links)?;
+        if self.options.review_map {
+            // Some editors retain the standard part but lose its relationship.
+            let props = part(root, "custom-properties")
+                .filter(|p| self.names.contains(p))
+                .or_else(|| self.names.get("docProps/custom.xml").cloned());
+            if let Some(path) = props {
+                out.review.trace = self.trace(&path)?;
+            }
+            if let (Some(trace), Some(id)) = (&out.review.trace, out.export_id())
+                && trace.id != id.trim()
+            {
+                // A pasted map cannot identify these bookmarks. Keep the
+                // surviving trace so recovery can check the original book.
+                out.review.source = None;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn status(mut self) -> Result<super::ReviewStatus> {
+        use super::ReviewStatus;
         let root = self.links("")?;
-        let part = |links: &Links, kind: &str| {
-            links.values().find(|r| !r.external && r.kind == kind).map(|r| r.target.clone())
-        };
+        let main = part(&root, "officeDocument").ok_or_else(|| invalid("missing main story"))?;
+        let links = self.links(&main)?;
+        let mut out = WordDocument::default();
+        self.review_parts(&root, &links, &mut out)?;
+        if out.review.source.is_some() {
+            return Ok(ReviewStatus::Embedded);
+        }
+        if out.review.trace.is_some() {
+            return Ok(ReviewStatus::Lost);
+        }
+        // Only a file without either part needs a search for a surviving
+        // bookmark. No styles, fonts, note stories or images are needed.
+        let mut found = false;
+        self.main_story(&main, |_, doc| {
+            found |= doc.descendants().any(|n| {
+                super::w(n, "bookmarkStart") && super::attr(n, "name").is_some_and(|s| s.starts_with("_ptx_"))
+            });
+            Ok(())
+        })?;
+        Ok(if found { ReviewStatus::Lost } else { ReviewStatus::Absent })
+    }
+
+    pub fn read(mut self) -> Result<WordDocument> {
+        let root = self.links("")?;
         let main = part(&root, "officeDocument").ok_or_else(|| invalid("missing main story"))?;
         let mut out = WordDocument::default();
         if let Some(core) = part(&root, "core-properties").filter(|p| self.names.contains(p)) {
@@ -235,14 +294,7 @@ impl<'a> Parts<'a> {
             })?;
         }
         let links = self.links(&main)?;
-        self.extensions(&mut out, &links)?;
-        out.review.study = study;
-        if self.options.review_map
-            && (study || out.review.source.is_none())
-            && let Some(path) = part(&root, "custom-properties").filter(|p| self.names.contains(p))
-        {
-            out.review.trace = self.trace(&path)?;
-        }
+        self.review_parts(&root, &links, &mut out)?;
         if let Some(path) = part(&links, "styles") {
             self.xml(&path, |_, doc| {
                 props::styles(&mut out, doc.root_element());
@@ -255,7 +307,7 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
-        self.main_story(&main, &links, &mut out)?;
+        self.main_story(&main, |this, doc| story::main(this, &links, &mut out, doc.root_element()))?;
         out.review.close();
         for kind in ["footnotes", "endnotes"] {
             if let Some(path) = part(&links, kind) {
@@ -267,7 +319,12 @@ impl<'a> Parts<'a> {
         }
         if self.options.review_map
             && (out.review.source.is_some() || !out.review.records.is_empty())
-            && let Some(path) = part(&links, "comments")
+            && let Some(path) = part(&links, "comments").or_else(|| {
+                // Some editors preserve the standard part and its range
+                // marks but omit the relationship. Never read a host path.
+                (main == "word/document.xml" && self.names.contains("word/comments.xml"))
+                    .then(|| "word/comments.xml".to_owned())
+            })
         {
             self.xml(&path, |_, doc| {
                 for n in doc.root_element().children().filter(|n| super::w(*n, "comment")) {
@@ -294,10 +351,67 @@ impl<'a> Parts<'a> {
             out.review.damaged = true;
         }
         self.cancel.check()?;
-        if !study && let Some(source) = out.review.source.take() {
+        if let Some(source) = out.review.source.take() {
             out.review.repair(super::review::array(&source["fragments"])?, None);
             out.review.source = Some(source);
         }
         Ok(out)
     }
+}
+
+/// Read only the writer's stories and the trace. There is no need to
+/// compress, inflate or even copy the manuscript and all of its media
+/// into a second Word package to find out which bookmarks it would set.
+pub(super) fn written(
+    source: &crate::publication::Manuscript<'_>,
+    format: crate::Format,
+    options: &crate::ExportOptions,
+    editor: Option<&super::super::Editor>,
+    cancel: &CancellationToken,
+) -> Result<WordDocument> {
+    use super::{
+        super::{editor::editable, package::word},
+        batches,
+    };
+    use std::io::Read as _;
+    let mut job = crate::runtime::Job { cancel, report: &mut |_| {}, pass: 1 };
+    let mut writer = editable(source, format, options, &mut job, editor)?;
+    let styles = writer.settle()?;
+    let data = writer
+        .map_data(&source.document().chapters().collect::<Vec<_>>(), &job)?
+        .ok_or_else(|| invalid("missing Word proof map"))?;
+    let mut props: Index<_> = data.props.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+    for (n, batch) in data.batches.into_iter().enumerate() {
+        props.insert(format!("chapters.{}", n + 1), batch);
+    }
+    let body = std::mem::take(&mut writer.body);
+    let notes = std::mem::take(&mut writer.notes);
+    drop(writer);
+    let limits = ReadOptions::default();
+    let mut parts = Parts::story_only(&limits, cancel);
+    let mut out = WordDocument::default();
+    out.review.study = true;
+    out.review.trace = Trace::read(&props);
+    out.review.source = Some(data.map);
+    let links = Links::new();
+    let xml = word("styles", &styles);
+    props::styles(&mut out, batches::tree(xml.as_bytes(), limits.xml_nodes)?.root_element());
+    // Supply the same namespace context as the package. Chain the
+    // envelope with the existing body so the XML reader can batch it.
+    let wrapper = word("document", "");
+    let (head, _) = wrapper.split_once("</w:document>").ok_or_else(|| invalid("missing document envelope"))?;
+    let mut xml = head.as_bytes().chain(body.as_bytes()).chain(&b"</w:body></w:document>"[..]);
+    batches::read(&mut xml, &limits, cancel, |doc| {
+        story::main(&mut parts, &links, &mut out, doc.root_element())?;
+        out.blocks.clear();
+        Ok(())
+    })?;
+    out.review.close();
+    if !notes.is_empty() {
+        let xml = word("footnotes", &notes);
+        let doc = batches::tree(xml.as_bytes(), limits.xml_nodes)?;
+        story::notes(&mut parts, &links, &mut out, doc.root_element(), false)?;
+        out.notes.clear();
+    }
+    Ok(out)
 }

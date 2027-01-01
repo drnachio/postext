@@ -159,7 +159,7 @@ impl Editor {
     }
 }
 
-fn editable<'a>(
+pub(super) fn editable<'a>(
     source: &Manuscript<'_>,
     format: Format,
     options: &'a ExportOptions,

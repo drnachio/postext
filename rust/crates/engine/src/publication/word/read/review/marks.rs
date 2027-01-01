@@ -58,7 +58,7 @@ fn from_flags(f: &Flags) -> u8 {
     if f.script == "sub" {
         bits |= SUB;
     }
-    if undressed(&f.style) == "PostextCodeChar" {
+    if f.mono || undressed(&f.style) == "PostextCodeChar" {
         bits |= CODE;
     }
     bits
@@ -112,6 +112,7 @@ fn edit(s: &[u16], mut at: Range<usize>, before: u8, after: u8) -> Result<Edit> 
                 at: at.clone(),
                 text,
                 kind: ChangeKind::Format,
+                citation: None,
                 issue: Some(super::Issue::Rejected("format-partial", utf16(&s[at])?)),
             });
         }
@@ -123,7 +124,7 @@ fn edit(s: &[u16], mut at: Range<usize>, before: u8, after: u8) -> Result<Edit> 
             text = format!("{l}{text}{r}");
         }
     }
-    Ok(Edit { at, text, kind: ChangeKind::Format, issue: None })
+    Ok(Edit { at, text, kind: ChangeKind::Format, citation: None, issue: None })
 }
 pub(super) fn plan(
     v: &View<'_>,
@@ -155,7 +156,46 @@ pub(super) fn plan(
     if old == now {
         return Ok(());
     }
-    let mut current: Option<(Range<usize>, u8, u8)> = None;
+    // Extending a style through the closing or opening delimiter of
+    // its neighbour consumes that delimiter. The adjacent character
+    // must keep its style on both sides of the comparison.
+    let revise = |at: Range<usize>, a: u8, b: u8, first: usize| -> Result<Edit> {
+        let added = b & !a;
+        if added.is_power_of_two() && a & !b == 0 {
+            let keeps = |i: usize| {
+                old.get(i).is_some_and(|&was| was & added != 0)
+                    && now.get(diff::through(changes, i)).is_some_and(|&is| is & added != 0)
+            };
+            let next = first + at.len();
+            for &(bit, open, close) in &MARKS {
+                if bit != added {
+                    continue;
+                }
+                let left = first > 0
+                    && keeps(first - 1)
+                    && v.source(first - 1).is_some_and(|pos| {
+                        pos + 1 + close.len() == at.start
+                            && v.original[pos + 1..at.start].iter().copied().eq(close.encode_utf16())
+                    });
+                let right = keeps(next)
+                    && v.source(next).is_some_and(|pos| {
+                        pos == at.end + open.len() && v.original[at.end..pos].iter().copied().eq(open.encode_utf16())
+                    });
+                if left || right {
+                    let text = format!(
+                        "{}{}{}",
+                        if left { "" } else { open },
+                        utf16(&v.original[at.clone()])?,
+                        if right { "" } else { close }
+                    );
+                    let at = (at.start - usize::from(left) * close.len())..(at.end + usize::from(right) * open.len());
+                    return Ok(Edit { at, text, kind: ChangeKind::Format, citation: None, issue: None });
+                }
+            }
+        }
+        edit(v.original, at, a, b)
+    };
+    let mut current: Option<(Range<usize>, u8, u8, usize)> = None;
     let mut change = 0;
     for (i, &before) in old.iter().enumerate() {
         while change < edits.len() && edits[change].end <= i {
@@ -174,7 +214,8 @@ pub(super) fn plan(
         if before == after {
             continue;
         }
-        if let Some((ref mut r, a, b)) = current
+        if let Some((ref mut r, a, b, first)) = current
+            && first + r.len() == i
             && a == before
             && b == after
             && r.end == n
@@ -182,13 +223,13 @@ pub(super) fn plan(
             r.end += 1;
             continue;
         }
-        if let Some((r, a, b)) = current.take() {
-            out.edits.push(edit(v.original, r, a, b)?);
+        if let Some((r, a, b, first)) = current.take() {
+            out.edits.push(revise(r, a, b, first)?);
         }
-        current = Some((n..n + 1, before, after));
+        current = Some((n..n + 1, before, after, i));
     }
-    if let Some((r, a, b)) = current {
-        out.edits.push(edit(v.original, r, a, b)?);
+    if let Some((r, a, b, first)) = current {
+        out.edits.push(revise(r, a, b, first)?);
     }
     Ok(())
 }

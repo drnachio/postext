@@ -1,5 +1,6 @@
 //! Validate each bounded run map before using it. Source restrictions
 //! travel with visible text so protected labels cannot become free text.
+mod citations;
 use super::super::inline;
 use super::statement::{Edges, GENERATED};
 use super::{
@@ -215,8 +216,13 @@ impl<'a> View<'a> {
             atom
         }));
         let record = &other.rec;
-        if !record.equations.is_empty() || !record.comments.is_empty() || !record.tracked.is_empty() {
+        if !record.held.is_empty()
+            || !record.equations.is_empty()
+            || !record.comments.is_empty()
+            || !record.tracked.is_empty()
+        {
             let dest = self.rec.to_mut();
+            dest.held.extend(record.held.iter().map(|pos| after + pos));
             dest.equations.extend(record.equations.iter().map(|(&at, eq)| (after + at, eq.clone())));
             dest.comments.extend(record.comments.iter().map(|(id, from, to)| (id.clone(), after + from, after + to)));
             dest.tracked.extend(record.tracked.iter().map(|(from, to)| (after + from, after + to)));
@@ -312,6 +318,76 @@ impl<'a> View<'a> {
             }
         }
     }
+    // The writer uses the same no-break space for a formula's place as
+    // an author may type beside it. Move an ambiguous edit only along
+    // equal pairs, without crossing another change or synthetic text.
+    fn align_holders(&self, changes: &mut [Hunk], marked: bool) {
+        if self.atoms.is_empty() {
+            return;
+        }
+        let after = self.after();
+        let movable = |i| self.source(i).is_some() || self.atom(i).is_some();
+        let touches = |a, end| {
+            self.atoms
+                .get(self.atoms.partition_point(|atom| atom.visible.end <= a))
+                .is_some_and(|atom| atom.visible.start < end)
+        };
+        let mismatch = |i: usize, j: usize| {
+            let placeholder = matches!(self.before[i], 0xa0 | 0x2060) && self.atom(i).is_some();
+            i64::from(placeholder != self.rec.held.binary_search(&j).is_ok())
+        };
+        for k in 0..changes.len() {
+            let h = changes[k];
+            if h.a == h.end || (!marked && !touches(h.a, h.end)) {
+                continue;
+            }
+            let (lo, from) = if k == 0 { (0, 0) } else { (changes[k - 1].end, changes[k - 1].to) };
+            let (hi, until) = changes.get(k + 1).map_or((self.before.len(), after.len()), |next| (next.a, next.b));
+            let mut left = 0;
+            while h.a - left > lo
+                && h.b - left > from
+                && movable(h.a - left - 1)
+                && self.before[h.end - left - 1] == after[h.to - left - 1]
+            {
+                left += 1;
+            }
+            let mut right = 0;
+            while h.end + right < hi
+                && h.to + right < until
+                && movable(h.end + right)
+                && self.before[h.a + right] == after[h.b + right]
+            {
+                right += 1;
+            }
+            if left + right == 0 || !touches(h.a - left, h.end + right) {
+                continue;
+            }
+            // Moving one unit pairs the old left endpoint and unpairs
+            // the right. Track the difference from the leftmost score.
+            // Surviving marks take precedence over avoiding an atom.
+            let mut penalty = 0;
+            let mut best = (i64::MAX, usize::MAX);
+            for offset in 0..=left + right {
+                let a = h.a - left + offset;
+                let b = h.b - left + offset;
+                let end = h.end - left + offset;
+                let to = h.to - left + offset;
+                let score = (2 * penalty + i64::from(touches(a, end)), offset.abs_diff(left));
+                if score < best
+                    && diff::boundary(&self.before, a)
+                    && diff::boundary(&self.before, end)
+                    && diff::boundary(after, b)
+                    && diff::boundary(after, to)
+                {
+                    best = score;
+                    changes[k] = Hunk { a, b, end, to };
+                }
+                if marked && offset < left + right {
+                    penalty += mismatch(a, b) - mismatch(end, to);
+                }
+            }
+        }
+    }
     fn trim_breaks(&self, mut h: Hunk) -> Option<Hunk> {
         let same = |i: usize, j: usize| {
             self.before[i] == 10
@@ -338,7 +414,7 @@ impl<'a> View<'a> {
     /// The atom at `i`: the text it prints, its source and whether it is the
     /// end of a line.
     pub(super) fn whole(&self, i: usize) -> Option<(Range<usize>, Range<usize>, bool)> {
-        self.atom(i).map(|a| (a.visible.clone(), a.source.clone(), a.kind == "line"))
+        self.atom(i).map(|a| (a.visible.clone(), a.source.clone(), matches!(a.kind, "line" | "break")))
     }
     pub(super) fn source(&self, i: usize) -> Option<usize> {
         let n = *self.location.get(i)?;
@@ -361,6 +437,21 @@ impl<'a> View<'a> {
             (h.end..self.before.len()).find_map(|i| self.atom(i).map(|a| a.source.start).or_else(|| self.source(i)));
         match (left, right) {
             (Some(l), Some(r)) if l != r && self.atom(h.a).is_some() => r,
+            (Some(l), Some(r)) if l < r => {
+                // A link's two boundaries are distinct source addresses.
+                // Keep inserted text on the side of its Word run.
+                let gap = &self.original[l..r];
+                let run = self.rec.runs.partition_point(|(_, end, _)| *end <= h.b);
+                let linked = self.rec.runs.get(run).is_some_and(|(start, _, f)| *start <= h.b && !f.href.is_empty());
+                if (gap == [91] && linked)
+                    || (gap.starts_with(&[93, 40]) && gap.ends_with(&[41]) && !linked)
+                    || (gap.iter().all(|u| source::space(*u)) && h.a > 0 && source::space(self.before[h.a - 1]))
+                {
+                    r
+                } else {
+                    l
+                }
+            }
             (Some(l), _) => l,
             (None, Some(r)) => r,
             (None, None) => self.range.start,
@@ -454,7 +545,7 @@ impl<'a> View<'a> {
         let tracked = self.rec.tracked.iter().any(|&(s, e)| s < h.to && e > h.b || (s == e && s >= h.b && s <= h.to));
         let kind = if tracked {
             ChangeKind::Tracked
-        } else if text.contains('\u{2029}') || old.contains('\u{2029}') {
+        } else if self.raw["role"] != "verse" && (text.contains('\u{2029}') || old.contains('\u{2029}')) {
             ChangeKind::Paragraph
         } else {
             ChangeKind::Text
@@ -463,13 +554,38 @@ impl<'a> View<'a> {
             at: pos..pos,
             text: text.clone(),
             kind,
+            citation: None,
             issue: Some(super::Issue::Rejected(reason, old.clone())),
         };
-        if self.edges.protects(&from, self.before.len()) {
+        let generated = |i: usize| {
+            self.location.get(i) == Some(&GENERATED)
+                && self.atom(i).is_none()
+                && !source::space(self.before[i])
+                && !matches!(self.before[i], 45 | 0xad | 0x640 | 0x2010 | 0x2029)
+        };
+        if self.edges.protects(&from, self.before.len())
+            || from.clone().any(generated)
+            || (from.is_empty() && h.a > 0 && generated(h.a - 1) && generated(h.a))
+        {
             return Ok(vec![reject("generated", self.insertion(h))]);
         }
+        let replaced = if self.rec.replaced
+            && !self.code
+            && field.is_none()
+            && self.raw["target"]["kind"] == "markdown"
+            && from == (0..self.before.len())
+            && h.b == 0
+            && h.to == self.after().len()
+            && !from.is_empty()
+        {
+            super::cut::replacement(self)
+        } else {
+            None
+        };
         let mut more = Vec::new();
-        let mut at = if from.is_empty() {
+        let mut at = if let Some(range) = &replaced {
+            range.clone()
+        } else if from.is_empty() {
             let pos = self.insertion(h);
             if h.a != 0 && self.source(h.a - 1).is_none() && self.source(h.a).is_none() && h.a < self.before.len() {
                 return Ok(vec![reject("generated", pos)]);
@@ -532,11 +648,11 @@ impl<'a> View<'a> {
                     at.start -= 1;
                 }
             }
-            if text.ends_with('\u{2029}') {
+            if text.ends_with(['\u{2029}', '\n']) {
                 if h.a == 0 {
                     at = first..first;
                 }
-                while at.end < self.range.end && self.original[at.end] == 32 {
+                while at.end < self.range.end && matches!(self.original[at.end], 9 | 32) {
                     at.end += 1;
                 }
             }
@@ -545,7 +661,18 @@ impl<'a> View<'a> {
             text.replace('\u{2029}', "\n")
         } else if self.raw["role"] == "verse" {
             // A line that is parted stays in its stanza.
-            inline::escape(&text).replace('\u{2029}', "\n")
+            let mut line = String::new();
+            for (i, part) in text.split('\u{2029}').enumerate() {
+                if i == 0 {
+                    line.push_str(part);
+                    continue;
+                }
+                line.push('\n');
+                let rest = part.trim_start_matches('\u{2002}');
+                line.extend(part[..part.len() - rest.len()].chars().map(|_| ' '));
+                line.push_str(rest);
+            }
+            inline::escape(&line)
         } else {
             inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', &self.parting())
         };
@@ -554,14 +681,23 @@ impl<'a> View<'a> {
             out.push_str(if i > 0 { labels.next().unwrap_or_default() } else { "" });
             out + part
         });
+        let text = if replaced.is_some()
+            && let [(0, end, f)] = self.rec.runs.as_slice()
+            && *end == h.to
+        {
+            marks::wrap(&text, f)
+        } else {
+            text
+        };
         match super::field::Room::of(self.raw, self.original, self.range.start).fit(text.clone()) {
             Some(text) => {
-                let more = more.into_iter().map(|at| Edit { at, text: String::new(), kind, issue: None });
-                Ok(std::iter::once(Edit { at, text, kind, issue: None }).chain(more).collect())
+                let more =
+                    more.into_iter().map(|at| Edit { at, text: String::new(), kind, citation: None, issue: None });
+                Ok(std::iter::once(Edit { at, text, kind, citation: None, issue: None }).chain(more).collect())
             }
             None => {
                 let issue = Some(super::Issue::Rejected("fence-attribute", old));
-                Ok(vec![Edit { at: at.start..at.start, text, kind, issue }])
+                Ok(vec![Edit { at: at.start..at.start, text, kind, citation: None, issue }])
             }
         }
     }
@@ -583,7 +719,8 @@ impl<'a> View<'a> {
     /// What parts two paragraphs in the source: a blank line, or the marker
     /// of another item of the same list or of the same quotation.
     fn parting(&self) -> String {
-        let start = self.range.start;
+        // A map can start at the item's first word, after its marker.
+        let start = source::line_start(self.original, self.range.start);
         let line = source::text(&self.original[start..source::line_end(self.original, start)]);
         if let Some(item) = source::Item::of(&line) {
             return format!("\n{}", item.mark(1));
@@ -655,6 +792,7 @@ pub(super) fn plan(
     diagnostics: &mut Vec<Diagnostic>,
     protected: &std::collections::BTreeSet<&str>,
     notes: &super::typed::Notes,
+    marked_holders: bool,
 ) -> Result<Plans> {
     let original = base.text.encode_utf16().collect::<Vec<_>>();
     let mut plans = Plans::default();
@@ -692,7 +830,14 @@ pub(super) fn plan(
             parts.next();
         }
         let callout = super::field::callout_key(f["role"].as_str().unwrap_or_default()).is_some();
-        if (figure_text(f) || callout) && f["target"]["kind"] == "markdown" && field.is_none() {
+        // A partially capitalised title with mismatched paint addresses
+        // is not evidence for the original spelling, even letter by letter.
+        let mixed_title = fixed
+            && callout
+            && !v.title_caps
+            && field.as_ref().is_some_and(|field| field.exact_title(&v.range))
+            && v.location.iter().zip(&v.before).any(|(&n, &c)| n == GENERATED && !source::space(c));
+        if (figure_text(f) || callout) && f["target"]["kind"] == "markdown" && (field.is_none() || mixed_title) {
             let (reason, code, property) = if callout {
                 ("ambiguous-callout-map", "docxAmbiguousCallout", "title or label")
             } else {
@@ -703,6 +848,7 @@ pub(super) fn plan(
                     at: 0..0,
                     kind: ChangeKind::Text,
                     text: utf16(after)?,
+                    citation: None,
                     issue: Some(super::Issue::Rejected(reason, utf16(&v.before)?)),
                 });
             }
@@ -722,6 +868,7 @@ pub(super) fn plan(
                     at: v.range.start..v.range.start,
                     kind: ChangeKind::Text,
                     text: utf16(after)?,
+                    citation: None,
                     issue: Some(super::Issue::Rejected("ambiguous-heading-map", utf16(&v.before)?)),
                 });
             }
@@ -739,8 +886,20 @@ pub(super) fn plan(
         if fixed && (v.updated.is_some() || !v.rec.comments.is_empty()) && !std::ptr::eq(f, previous) {
             v.restore_spaces();
         }
-        let changes = if let Some(updated) = &v.updated {
-            let seq = diff::between_breaks(&v.before, updated, &breaks, cancel)?;
+        let mut changes = if let Some(updated) = &v.updated {
+            // A whole paragraph replaced in the editor loses its bookmark.
+            // Words coincidentally shared by the old and new paragraphs
+            // do not divide that replacement into independent changes.
+            let whole = v.rec.replaced
+                && !fixed
+                && v.atoms.is_empty()
+                && !v.location.contains(&GENERATED)
+                && !updated.iter().any(|u| matches!(*u, 0x2029 | OBJECT));
+            let seq = if whole {
+                vec![Hunk { a: 0, end: v.before.len(), b: 0, to: updated.len() }]
+            } else {
+                diff::between_breaks(&v.before, updated, &breaks, cancel)?
+            };
             if variant == WordVariant::Facsimile {
                 seq.into_iter().filter_map(|h| v.trim_breaks(h)).collect()
             } else {
@@ -750,8 +909,21 @@ pub(super) fn plan(
             vec![]
         };
         let begin = plans.edits.len();
+        v.align_holders(&mut changes, marked_holders);
         let edits = v.widened(&changes);
-        for h in &edits {
+        let mut pending = edits.as_slice();
+        while let Some((h, rest)) = pending.split_first() {
+            if field.is_none()
+                && !v.code
+                && !v.atoms.is_empty()
+                && f["target"]["kind"] == "markdown"
+                && let Some((used, proposals)) = citations::read(&v, pending)?
+            {
+                plans.edits.extend(proposals);
+                pending = &pending[used..];
+                continue;
+            }
+            pending = rest;
             let edits = v.edit(v.called(*h, notes), field.as_ref(), notes)?;
             plans
                 .edits
@@ -774,6 +946,7 @@ pub(super) fn plan(
                 at: v.range.start..v.range.start,
                 kind: ChangeKind::Text,
                 text: utf16(v.after())?,
+                citation: None,
                 issue: Some(super::Issue::Rejected(field.syntax(), utf16(&v.before)?)),
             });
         } else if let Some(field) = field
@@ -822,9 +995,55 @@ mod tests {
             &mut vec![],
             &Default::default(),
             &Default::default(),
+            false,
         )
         .unwrap()
     }
+    fn citation(source: &str, before: &str, after: &str) -> Plans {
+        let start = "🦊 ".utf16_len();
+        let text = format!("🦊 {source}.");
+        let end = start + source.utf16_len();
+        let mut a = part("body", 0, 0, &format!("🦊 {before}."));
+        a["range"] = json!([0, end + 1]);
+        a["m"] = json!([0, start, -1, before.utf16_len(), end, 1]);
+        a["atoms"] = json!([{"at":start,"kind":"citation","start":start,"end":end}]);
+        let r = seen(&format!("🦊 {after}."));
+        review(&Base { id: "book.md", text: &text, fragments: vec![(&a, &r)] })
+    }
+
+    #[test]
+    fn only_the_authored_words_in_a_citation_have_addresses() {
+        let raw = "[see also @clock, 346–47; and @map, chap. 9]";
+        let printed = "see also The time, 346–47; and The atlas, chap. 9";
+        let result = citation(raw, printed, "see too The time, 356–47; and The atlas, chap. 11");
+        let mut got = result.original.clone();
+        let mut found = std::collections::BTreeSet::new();
+        for edit in result.edits.iter().rev() {
+            assert!(edit.issue.is_none());
+            let item = edit.citation.as_ref().unwrap();
+            found.insert((item.key.as_str(), item.part.unwrap()));
+            got.splice(edit.at.clone(), edit.text.encode_utf16());
+        }
+        assert_eq!(found, [("clock", "prefix"), ("clock", "locator"), ("map", "locator")].into());
+        assert_eq!(utf16(&got).unwrap(), "🦊 [see too @clock, 356–47; and @map, chap. 11].");
+    }
+
+    #[test]
+    fn ambiguous_and_reformatted_locators_stay_for_the_author_to_review() {
+        for (raw, before, after, code) in [
+            ("[@clock, 37; @map, 37]", "Clock, 37 and Map, 37", "Clock, 32 and Map, 37", "citation"),
+            ("[@clock, 346--47]", "Clock, 346–47", "Clock, 346–48", "citation-part"),
+            ("[@clock, 37]", "Clock, 37", "Clock, 3@7", "citation-part"),
+            ("[@clock, 37]", "Clock, 37", "Cloud, 37", "citation"),
+        ] {
+            let result = citation(raw, before, after);
+            assert_eq!(result.edits.len(), 1, "{after}");
+            let edit = &result.edits[0];
+            assert!(matches!(edit.issue, Some(super::super::Issue::Rejected(c, _)) if c == code), "{after}");
+            assert!(edit.citation.as_ref().unwrap().key.contains("clock"));
+        }
+    }
+
     #[test]
     fn prose_cannot_own_a_figure_even_with_an_in_range_address() {
         let mut a = part("a", 0, 0, "River.");

@@ -4,6 +4,7 @@ use super::{Loose, Record, Value, lost::Records};
 use std::{collections::BTreeSet, ops::Range};
 
 fn moved(by: usize, record: Record, into: &mut Record) {
+    into.held.extend(record.held.into_iter().map(|pos| pos + by));
     into.runs.extend(record.runs.into_iter().map(|(a, b, f)| (a + by, b + by, f)));
     into.looks.extend(record.looks.into_iter().map(|(a, b, l)| (a + by, b + by, l)));
     into.equations.extend(record.equations.into_iter().map(|(at, eq)| (at + by, eq)));
@@ -85,6 +86,9 @@ impl Records<'_> {
             let Loose { record, after, before, .. } = l;
             if after.is_none() && before.is_none() {
                 self.loose.push(Loose { record, after, before, ..l });
+                continue;
+            }
+            if record.empty() && (own(&before).is_none() || own(&after).is_none()) {
                 continue;
             }
             if let Some(r) = own(&after).and_then(|id| self.records.get_mut(&id)) {

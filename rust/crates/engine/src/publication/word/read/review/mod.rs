@@ -80,6 +80,9 @@ pub struct Change {
     /// Whether the contribution is included in the returned book.
     pub status: ChangeStatus,
     /// Machine-readable explanation for unresolved changes.
+    /// On an applied edit, `bookmark-placed` identifies a paragraph
+    /// matched by likeness, and `bookmark-unpaired` a deletion inferred
+    /// beside such a match.
     /// `heading-copies` and `figure-copies` preserve the current source
     /// and report each distinct reading of one original field. An
     /// `ambiguous-figure-map` rejection has no reliable field offset.
@@ -92,6 +95,10 @@ pub struct Change {
     /// gives a single `bookmarks-lost`. A surviving chapter mark can
     /// identify a sole stanza or an emptied box with its structure intact.
     pub reason: Option<&'static str>,
+    /// Cited key, or all keys in order for a generated cluster.
+    pub citation: Option<String>,
+    /// Author-supplied `prefix`, `locator` or `suffix`, when identifiable.
+    pub citation_part: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -149,6 +156,42 @@ impl WordDocument {
     /// the returned outcomes before adopting the proposed document.
     pub fn apply_with(&self, current: &Document, cancel: &CancellationToken) -> Result<Revision> {
         cancel.check()?;
+        let ids = current.chapters().enumerate().map(|(i, c)| (c.file.to_string(), i)).collect();
+        self.apply_to(current, &ids, false, cancel)
+    }
+
+    /// Compare a returned file against the editor's chapter identifiers.
+    /// Supply one unique nonempty identifier per current chapter, in current
+    /// order. Unlike project filenames, editor identifiers are opaque strings.
+    /// Empty input denotes a book from which all chapters have been removed.
+    /// Editor reports include attempts to rewrite generated labels and
+    /// retain the editor's distinct footnote and endnote prefixes.
+    pub fn apply_named<'a>(
+        &self,
+        current: &Document,
+        ids: impl IntoIterator<Item = &'a str>,
+        cancel: &CancellationToken,
+    ) -> Result<Revision> {
+        cancel.check()?;
+        let mut current_ids = Index::default();
+        for (i, id) in ids.into_iter().enumerate() {
+            if i >= current.chapter_count() || id.is_empty() || current_ids.insert(id.to_owned(), i).is_some() {
+                return Err(crate::Error::Configuration("invalid or duplicate review chapter id".into()));
+            }
+        }
+        if current_ids.len() != current.chapter_count() && !current_ids.is_empty() {
+            return Err(crate::Error::Configuration("missing review chapter id".into()));
+        }
+        self.apply_to(current, &current_ids, true, cancel)
+    }
+
+    fn apply_to(
+        &self,
+        current: &Document,
+        current_ids: &Index<usize>,
+        editor: bool,
+        cancel: &CancellationToken,
+    ) -> Result<Revision> {
         let source = self.review.source.as_ref().ok_or_else(|| invalid("missing Postext export map"))?;
         if self.review.damaged {
             return Err(invalid("ambiguous or incomplete review bookmarks or fields"));
@@ -196,6 +239,7 @@ impl WordDocument {
             }
         }
         let mut matched = 0;
+        let mut generated = vec![];
         let protected =
             if variant == WordVariant::Facsimile { heading::protected(fragments, cancel)? } else { BTreeSet::new() };
         for f in fragments {
@@ -219,6 +263,25 @@ impl WordDocument {
                     ch.fragments.push((f, record));
                 }
                 Some("generated") => {
+                    if editor {
+                        let before = string(&f["text"])?;
+                        let visible = |c: &char| !c.is_whitespace();
+                        if !before.chars().filter(visible).eq(record.text.chars().filter(visible)) {
+                            generated.push(Change {
+                                chapter: String::new(),
+                                resource: None,
+                                start: Offset::default(),
+                                end: Offset::default(),
+                                before: before.to_owned(),
+                                after: record.text.replace('\u{2029}', "\n"),
+                                kind: ChangeKind::Text,
+                                status: ChangeStatus::Rejected,
+                                citation: None,
+                                citation_part: None,
+                                reason: Some("generated"),
+                            });
+                        }
+                    }
                     if !fragment::unchanged(string(&f["text"])?, &record.text, variant == WordVariant::Facsimile) {
                         result.diagnostics.push(Diagnostic::warning(
                             "docxGeneratedReview",
@@ -233,7 +296,7 @@ impl WordDocument {
             }
         }
         let texts: Vec<_> = bases.iter().map(|b| b.text).collect();
-        let structure = structure::Structure::new(self, &list, &texts, variant, &mut result);
+        let structure = structure::Structure::new(self, &list, &texts, variant, editor, &mut result);
         for f in &structure.emptied {
             fields.collect(source, f, &empty, &figures, &mut result)?;
         }
@@ -242,20 +305,27 @@ impl WordDocument {
                 .diagnostics
                 .push(Diagnostic::warning("docxExtraBookmarks", "Ignored source bookmarks absent from the export map"));
         }
-        let current_ids: Index<_> = current.chapters().enumerate().map(|(i, c)| (c.file.to_string(), i)).collect();
         for (mut chapter, (outline, typed)) in bases.into_iter().zip(structure.chapters) {
             cancel.check()?;
             let index = current_ids.get(chapter.id).copied();
             chapter.fragments.retain(|(f, _)| f["id"].as_str().is_none_or(|id| !outline.skip.contains(id)));
-            let mut plans =
-                fragment::plan(&chapter, variant, cancel, &mut result.diagnostics, &protected, &structure.notes)?;
+            let mut plans = fragment::plan(
+                &chapter,
+                variant,
+                cancel,
+                &mut result.diagnostics,
+                &protected,
+                &structure.notes,
+                self.review.marked_holders(),
+            )?;
             result.recovered_code_ranges += plans.recovered;
-            outline.finish(&mut plans);
+            outline.finish(&mut plans, &self.review);
             plans.edits.extend(typed);
             structure.notes.close(&plans.original, &mut plans.edits);
             merge::place(merge::Address::Chapter(current, index), &chapter, plans, &self.review, &mut result, cancel)?;
         }
         fields.apply(current, &self.review, &mut result, cancel)?;
+        result.changes.extend(generated);
         if result.comments.len() < self.review.comments.len() {
             result
                 .diagnostics
@@ -294,7 +364,7 @@ pub(super) fn array(v: &Value) -> Result<&[Value]> {
 fn number(v: &Value) -> Result<usize> {
     v.as_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(|| invalid("invalid source offset"))
 }
-fn string(v: &Value) -> Result<&str> {
+pub(super) fn string(v: &Value) -> Result<&str> {
     v.as_str().ok_or_else(|| invalid("expected review string"))
 }
 pub(super) fn utf16(v: &[u16]) -> Result<String> {
@@ -303,6 +373,7 @@ pub(super) fn utf16(v: &[u16]) -> Result<String> {
 
 #[derive(Default)]
 struct Plans {
+    placements: Vec<(Range<usize>, bool)>,
     fields: Vec<field::Field>,
     recovered: usize,
     original: Vec<u16>,
@@ -314,7 +385,12 @@ enum Issue {
     Copies(&'static str),
 }
 
+struct Citation {
+    key: String,
+    part: Option<&'static str>,
+}
 struct Edit {
+    citation: Option<Box<Citation>>,
     at: Range<usize>,
     text: String,
     kind: ChangeKind,

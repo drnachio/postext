@@ -365,8 +365,8 @@ pub(super) struct MapData {
     id: String,
     variant: &'static str,
     engine: String,
-    props: Vec<(&'static str, String)>,
-    batches: Vec<String>,
+    pub(super) props: Vec<(&'static str, String)>,
+    pub(super) batches: Vec<String>,
 }
 
 pub(super) struct MapPart {

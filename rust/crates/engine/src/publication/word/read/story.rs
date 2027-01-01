@@ -12,6 +12,9 @@ use crate::utf16::Utf16 as _;
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
 impl Review {
+    pub(super) fn marked_holders(&self) -> bool {
+        self.no_proof && self.source.as_ref().is_some_and(|map| map["holders"] == true)
+    }
     fn current(&self) -> Option<(String, usize)> {
         let id = self.active.values().next()?;
         Some((id.clone(), self.records.get(id)?.units))
@@ -88,7 +91,9 @@ impl Review {
         if let Some(p) = &mut self.paragraph {
             p.marked = true;
             let record = std::mem::take(&mut p.loose);
-            if !record.empty() {
+            // The space between two surviving bookmarks can be the
+            // only thing typed when joining their paragraphs.
+            if !record.empty() || (p.closed.is_some() && !record.text.is_empty()) {
                 let after = p.closed.clone();
                 self.loose.push(super::Loose { record, after, before: Some(name.into()), ..Default::default() });
             }
@@ -210,6 +215,18 @@ impl Review {
             return;
         }
         let gathers = self.gathers();
+        // Word writes a separator after a note's number, outside the
+        // text bookmark. It survives the loss of that bookmark.
+        let text = if let Some(p) = self.paragraph.as_mut()
+            && !text.is_empty()
+            && std::mem::take(&mut p.note_mark)
+            && !p.marked
+            && self.active.is_empty()
+        {
+            text.strip_prefix([' ', '\t']).unwrap_or(text)
+        } else {
+            text
+        };
         let rec = match self.active.values().next() {
             Some(id) => self.records.get_mut(id),
             None => self.paragraph.as_mut().filter(|_| gathers).map(|p| &mut p.loose),
@@ -227,6 +244,13 @@ impl Review {
             return;
         }
         if let Some(f) = flags {
+            if f.no_proof {
+                rec.held.extend(
+                    text.encode_utf16()
+                        .enumerate()
+                        .filter_map(|(i, u)| matches!(u, 0xa0 | 0x2060).then_some(start + i)),
+                );
+            }
             if let Some(last) = rec.runs.last_mut()
                 && &last.2 == f
                 && last.1 == start
@@ -303,6 +327,14 @@ pub(super) fn notes(
         let outer = reader.out.review.contain();
         reader.out.review.note = Some(key.clone());
         reader.blocks(n, &mut blocks, 0)?;
+        // A missing note story is not evidence that its text was
+        // cleared. Require the number and an actual empty paragraph.
+        if let [Block::Text(p)] = blocks.as_slice()
+            && p.items.iter().all(|i| matches!(i, Item::Tab) || matches!(i, Item::Text(s,_) if s.trim().is_empty()))
+            && n.descendants().any(|c| w(c, "footnoteRef") || w(c, "endnoteRef"))
+        {
+            reader.out.review.empty_notes.insert(key.clone());
+        }
         reader.out.review.note = None;
         reader.out.review.container = outer;
         if reader.out.notes.insert(key, blocks).is_some() {
@@ -441,6 +473,7 @@ impl Reader<'_, '_> {
             if w(n, "r") {
                 let p = child(n, "rPr");
                 let mut flags = p.map(props::flags).unwrap_or_default();
+                self.out.review.no_proof |= flags.no_proof;
                 flags.href.clone_from(&f.href);
                 let base = self.out.review.paragraph.as_ref().map(|p| p.look).unwrap_or_default();
                 let look = self.out.run_look(base, p).bits();
@@ -515,6 +548,12 @@ impl Reader<'_, '_> {
                 }
             } else if w(n, "bookmarkStart") || w(n, "bookmarkEnd") {
                 self.out.review.boundary(n);
+            } else if w(n, "footnoteRef") || w(n, "endnoteRef") {
+                if self.out.review.note.is_some()
+                    && let Some(p) = &mut self.out.review.paragraph
+                {
+                    p.note_mark = true;
+                }
             } else if w(n, "footnoteReference") || w(n, "endnoteReference") {
                 if let Some(id) = attr(n, "id") {
                     let key = if w(n, "endnoteReference") { format!("end{id}") } else { id.to_owned() };

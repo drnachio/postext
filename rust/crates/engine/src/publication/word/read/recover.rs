@@ -4,6 +4,7 @@
 //! same names to the same book, so the map is written again from the book.
 //! The properties say how the file was written and what the book was like.
 //! When the book has changed since, its passages are matched by their text.
+mod editor;
 use super::{
     CancellationToken, Document, Index, ReadOptions, Record, Result, Value, WordDocument,
     align::{self, Alignment, Named, loose},
@@ -13,7 +14,7 @@ use super::{
     trace::{Trace, counter},
 };
 use crate::utf16::Utf16 as _;
-use crate::{ExportOptions, Format};
+use crate::{ExportOptions, Format, publication::word::Editor};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
@@ -93,10 +94,37 @@ impl RecoveryNote {
     }
 }
 
+/// Editor chapter identifiers need not be paths or follow project order.
+#[derive(Clone, Copy)]
+struct Origin<'a> {
+    book: &'a Document,
+    editor: Option<&'a Editor>,
+    options: Option<&'a ExportOptions>,
+    supplied: bool,
+}
+impl Origin<'_> {
+    fn name(&self, i: usize) -> Option<String> {
+        match self.editor {
+            Some(e) => Some(e.chapters.get(i)?.id.clone()),
+            None => Some(self.book.chapter(i)?.file.to_string()),
+        }
+    }
+}
+
+struct Recovery {
+    source: Value,
+    written: Index<Record>,
+    furniture: Furniture,
+    names: Alignment,
+    other_writer: bool,
+    notes: Vec<RecoveryNote>,
+}
+
 /// The book written again.
 struct Built {
     word: WordDocument,
     trace: Trace,
+    alternate_settings: String,
     chapters: Vec<usize>,
     score: usize,
     /// With blank pictures for the diagrams.
@@ -124,33 +152,54 @@ fn hidden(own: &Record) -> bool {
 impl Built {
     fn new(
         file: &Texts,
-        book: &Document,
+        origin: Origin<'_>,
         chapters: Vec<usize>,
         (plain, sketch): (bool, bool),
         export: Option<&str>,
         cancel: &CancellationToken,
     ) -> Result<Self> {
+        let book = origin.book;
         let selected;
+        let mut subset;
+        let mut editor = origin.editor;
         let book = if chapters.len() == book.chapter_count() {
             book
         } else {
             selected = book.select_chapters(&chapters)?;
+            if let Some(full) = editor {
+                subset =
+                    Editor { files: full.files.clone(), created_at: full.created_at.clone(), ..Default::default() };
+                for &i in &chapters {
+                    subset.chapters.push(full.chapters[i].clone());
+                }
+                editor = Some(&subset);
+            }
             &selected
         };
         let mut options = ExportOptions { embed_fonts: false, ..ExportOptions::default() };
+        if let Some(settings) = origin.options {
+            options.metadata.clone_from(&settings.metadata);
+            options.max_bytes = settings.max_bytes;
+        }
         options.word.export_id = export.map(str::to_owned);
         options.word.include_source = true;
         let format = if plain { Format::DocxSemantic } else { Format::Docx };
         let mut manuscript = book.manuscript_with(cancel, |_| {})?;
         manuscript.sketch = sketch;
-        let bytes = manuscript.export_with(format, &options, cancel, |_| {})?.bytes;
-        let word = WordDocument::parse(bytes.into(), &ReadOptions::default(), true, cancel)?;
+        if origin.supplied && chapters.len() == origin.book.chapter_count() {
+            manuscript = manuscript.with_supplied_citations()?;
+        }
+        let word = super::opc::written(&manuscript, format, &options, editor, cancel)?;
+        // Project exports fingerprint the resolved settings. Editor
+        // exports use the authored ones. Check the other representation
+        // of this very book without relaxing any other part of the trace.
+        let alternate_settings = map::settings(book, editor.is_none());
         let trace = word.review.trace.clone().unwrap_or_default();
         let score = fragments(word.source())
             .iter()
             .filter(|f| file.get(id(f)).is_some_and(|got| loose(got) == loose(text(f))))
             .count();
-        Ok(Self { word, trace, chapters, score, sketch })
+        Ok(Self { word, trace, alternate_settings, chapters, score, sketch })
     }
     /// Bookmarks that hold their fragment letter for letter as an editor
     /// without capitals or hidden text leaves it. This tells apart two
@@ -292,7 +341,19 @@ impl WordDocument {
     }
     /// As [Self::recover], with cooperative cancellation.
     pub fn recover_with(&mut self, book: &Document, cancel: &CancellationToken) -> Result<Option<Vec<RecoveryNote>>> {
+        let origin = Origin { book, editor: None, options: None, supplied: false };
+        let Some(Recovery { source, written, furniture, names, other_writer, notes }) =
+            self.reconstruct(origin, cancel)?
+        else {
+            return Ok(None);
+        };
+        self.adopt(source, written, furniture, names, other_writer, cancel)?;
+        self.review.recovery.clone_from(&notes);
+        Ok(Some(notes))
+    }
+    fn reconstruct(&self, origin: Origin<'_>, cancel: &CancellationToken) -> Result<Option<Recovery>> {
         cancel.check()?;
+        let book = origin.book;
         let trace = self.review.trace.clone();
         if !self.map_lost()
             || self.review.damaged
@@ -315,7 +376,7 @@ impl WordDocument {
             let found: Vec<_> = book
                 .chapters()
                 .enumerate()
-                .filter(|(_, c)| ids.contains(&map::hash(&c.file)[..8]))
+                .filter(|(i, _)| origin.name(*i).is_some_and(|id| ids.contains(&map::hash(&id)[..8])))
                 .map(|(i, _)| i)
                 .collect();
             if !found.is_empty() {
@@ -336,7 +397,7 @@ impl WordDocument {
         let sketches = if drawn { &[true, false][..] } else { &[false] };
         let mut best: Option<Built> = None;
         for design in designs.iter().flat_map(|&plain| sketches.iter().map(move |&sketch| (plain, sketch))) {
-            let built = Built::new(&file, book, chapters.clone(), design, export, cancel)?;
+            let built = Built::new(&file, origin, chapters.clone(), design, export, cancel)?;
             let better = best
                 .as_ref()
                 .is_none_or(|b| built.score > b.score || built.score == b.score && built.exact(&file) > b.exact(&file));
@@ -356,7 +417,7 @@ impl WordDocument {
         {
             let plain = best.trace.plain == Some(true);
             let design = (plain, best.sketch);
-            let built = Built::new(&file, book, vec![one], design, export, cancel)?;
+            let built = Built::new(&file, origin, vec![one], design, export, cancel)?;
             if built.score > best.score {
                 best = built;
             }
@@ -366,9 +427,10 @@ impl WordDocument {
         let digest = trace.as_ref().and_then(|t| t.digest.as_ref());
         let (said, current) = (digest.is_some(), now.digest.as_ref());
         let writer = trace.as_ref().is_some_and(|t| t.engine == now.engine);
-        let settled = writer && digest.zip(current).is_some_and(|(a, b)| a[1..] == b[1..]);
+        let matches_config = digest.zip(current).is_some_and(|(a, b)| a[2] == b[2] || a[2] == best.alternate_settings);
+        let settled = writer && matches_config && digest.zip(current).is_some_and(|(a, b)| a[1] == b[1]);
         // Another writer counts its pictures and passages in its own way.
-        let changed = digest.zip(current).is_none_or(|(a, b)| a[0] != b[0] || a[2] != b[2]);
+        let changed = !matches_config || digest.zip(current).is_none_or(|(a, b)| a[0] != b[0]);
         let same = settled
             && digest.zip(current).is_some_and(|(a, b)| a[0] == b[0])
             && trace.as_ref().is_some_and(|t| t.fragments == now.fragments);
@@ -404,7 +466,7 @@ impl WordDocument {
                         .iter()
                         .zip(&best.chapters)
                         .filter(|(c, _)| was.get(&c.id).is_some_and(|text| *text != c.text))
-                        .filter_map(|(_, &i)| Some(book.chapter(i)?.file.to_string()))
+                        .filter_map(|(_, &i)| origin.name(i))
                         .collect();
                     notes.push(RecoveryNote::BookChanged { chapters: changed, unverified: false, left });
                 } else if said {
@@ -418,23 +480,30 @@ impl WordDocument {
         if !file.is_empty() && placed == 0 {
             return Ok(None);
         }
-        self.adopt(best, alignment.unwrap_or_default(), said && !writer, cancel)?;
-        self.review.recovery.clone_from(&notes);
-        Ok(Some(notes))
+        let furniture = best.furniture();
+        let source = best.word.review.source.take().unwrap_or_default();
+        let written = std::mem::take(&mut best.word.review.records);
+        Ok(Some(Recovery {
+            source,
+            written,
+            furniture,
+            names: alignment.unwrap_or_default(),
+            other_writer: said && !writer,
+            notes,
+        }))
     }
 
     /// Take the map under the names of the file, with every text set back to
     /// what a review compares.
     fn adopt(
         &mut self,
-        mut built: Built,
+        mut source: Value,
+        written: Index<Record>,
+        furniture: Furniture,
         names: Alignment,
         other_writer: bool,
         cancel: &CancellationToken,
     ) -> Result<()> {
-        let furniture = built.furniture();
-        let mut source = built.word.review.source.take().unwrap_or_default();
-        let written = std::mem::take(&mut built.word.review.records);
         let list = match source["fragments"].take() {
             Value::Array(list) => list,
             _ => vec![],
@@ -444,6 +513,12 @@ impl WordDocument {
         let aligned = !names.ids.is_empty();
         for mut f in list {
             let old = id(&f).to_owned();
+            if names.unplaced.contains(&old) {
+                if f["target"]["kind"] == "markdown" {
+                    self.review.unplaced.push(text(&f).to_owned());
+                }
+                continue;
+            }
             let name = names.ids.get(&old).or_else(|| names.lost.get(&old));
             // The passages that the file has no text for are left alone.
             let name = match name {

@@ -30,6 +30,10 @@ fn has(text: &str, words: &[&str]) -> bool {
     words.iter().any(|w| text.contains(w))
 }
 
+pub(super) fn monospaced(face: &str) -> bool {
+    has(face, &["mono", "courier", "consolas", "menlo", "typewriter"])
+}
+
 impl Look {
     pub(super) fn of(run: Node<'_, '_>) -> Self {
         let mut look = Self::default();
@@ -49,7 +53,7 @@ impl Look {
             look.set(RAISED | LOWERED, on);
         }
         if let Some(face) = child(run, "rFonts").and_then(|f| attr(f, "ascii").or_else(|| attr(f, "hAnsi"))) {
-            let mono = has(face, &["mono", "courier", "consolas", "menlo", "typewriter"]);
+            let mono = monospaced(face);
             look.set(CODE, if mono { CODE } else { 0 });
         }
         look

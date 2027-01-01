@@ -82,6 +82,8 @@ impl Inputs<'_> {
             kind: edit.kind,
             status: ChangeStatus::Conflict,
             reason: None,
+            citation_part: edit.citation.as_ref().and_then(|c| c.part),
+            citation: edit.citation.map(|c| c.key),
         };
         if let Some(issue) = edit.issue {
             match issue {
@@ -153,9 +155,16 @@ pub(super) fn place(
     let mut order = vec![];
     for edit in plans.edits {
         cancel.check()?;
+        let at = edit.at.clone();
         if let Some(mut change) = inputs.place(edit, base.id, source)? {
             change.resource = resource.cloned();
             if change.status == ChangeStatus::Applied {
+                if !at.is_empty() {
+                    let i = plans.placements.partition_point(|(range, _)| range.end <= at.start);
+                    if let Some((_, placed)) = plans.placements.get(i).filter(|(range, _)| range.start < at.end) {
+                        change.reason = Some(if *placed { "bookmark-placed" } else { "bookmark-unpaired" });
+                    }
+                }
                 order.push(result.changes.len());
             }
             result.changes.push(change);

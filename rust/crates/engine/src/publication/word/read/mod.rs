@@ -165,6 +165,8 @@ struct Style {
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Flags {
+    no_proof: bool,
+    mono: bool,
     bold: bool,
     manual: bool,
     italic: bool,
@@ -223,6 +225,10 @@ struct Numbering {
 }
 #[derive(Debug, Clone, Default)]
 struct Record {
+    // A replacement found in the gap between surviving bookmarks.
+    replaced: bool,
+    /// UTF-16 offsets of no-break spaces and joiners marked by the writer.
+    held: Vec<usize>,
     text: String,
     units: usize,
     equations: BTreeMap<usize, (String, String)>,
@@ -274,6 +280,7 @@ struct Role {
 /// The paragraph being read.
 #[derive(Debug, Default)]
 struct Reading {
+    note_mark: bool,
     loose: Record,
     marked: bool,
     closed: Option<String>,
@@ -295,6 +302,7 @@ impl Field {
 }
 #[derive(Debug, Default)]
 struct Review {
+    no_proof: bool,
     fields: Vec<Field>,
     source: Option<Value>,
     records: Index<Record>,
@@ -309,6 +317,10 @@ struct Review {
     unmapped: usize,
     /// Fragments that only their likeness told from the text beside them.
     alike: usize,
+    /// Recovered by likeness (true) or left over in the same gap (false).
+    placements: Index<bool>,
+    /// Identifiers of explicitly empty numbered stories in the file.
+    empty_notes: std::collections::BTreeSet<String>,
     trace: Option<trace::Trace>,
     /// Read a file of ours for what it says about the writer.
     study: bool,
@@ -336,6 +348,8 @@ struct Review {
     section: bool,
     /// Passages of a map written again that the file cannot tell about.
     apart: std::collections::BTreeSet<String>,
+    /// Current passages without a matching bookmark in a returned file.
+    unplaced: Vec<String>,
     recovery: Vec<RecoveryNote>,
 }
 
@@ -363,19 +377,42 @@ pub struct WordDocument {
     diagnostics: Vec<Diagnostic>,
 }
 
+/// Evidence that a Word file was sent for review. A status check alone
+/// cannot establish that its contents match a particular book.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReviewStatus {
+    /// A valid source map agrees with the export properties, if present.
+    Embedded,
+    /// An export property or bookmark remains without its matching map.
+    Lost,
+    /// No evidence of a Postext review.
+    Absent,
+}
+
 impl WordDocument {
+    /// Inspect a review without opening its pictures or fonts. If no map
+    /// or trace survives, look for a Postext bookmark in the main story.
+    pub fn review_status(
+        bytes: impl Into<Arc<[u8]>>,
+        options: &ReadOptions,
+        cancel: &CancellationToken,
+    ) -> Result<ReviewStatus> {
+        cancel.check()?;
+        if !options.review_map {
+            return Ok(ReviewStatus::Absent);
+        }
+        let archive = Archive::container(bytes.into(), options.limits)?;
+        opc::Parts::new(archive, options, cancel)?.status()
+    }
     /// Parse an in-memory Word package under the default size limits.
     pub fn open(bytes: impl Into<Arc<[u8]>>) -> Result<Self> {
         Self::open_with(bytes, &ReadOptions::default(), &CancellationToken::new())
     }
     /// Read XML, relationships and embedded assets with explicit limits.
     pub fn open_with(bytes: impl Into<Arc<[u8]>>, options: &ReadOptions, cancel: &CancellationToken) -> Result<Self> {
-        Self::parse(bytes.into(), options, false, cancel)
-    }
-    fn parse(bytes: Arc<[u8]>, options: &ReadOptions, study: bool, cancel: &CancellationToken) -> Result<Self> {
         cancel.check()?;
-        let archive = Archive::container(bytes, options.limits)?;
-        let mut doc = opc::Parts::new(archive, options, cancel)?.read(study)?;
+        let archive = Archive::container(bytes.into(), options.limits)?;
+        let mut doc = opc::Parts::new(archive, options, cancel)?.read()?;
         doc.output_limit = options.limits.total_bytes;
         Ok(doc)
     }
@@ -398,6 +435,10 @@ impl WordDocument {
     /// Present only on packages carrying a Postext review map.
     pub fn export_id(&self) -> Option<&str> {
         self.review.source.as_ref()?["exportId"].as_str()
+    }
+    /// Original editable design when explicitly recorded by the writer.
+    pub fn export_design(&self) -> Option<&str> {
+        self.review.source.as_ref()?["design"].as_str()
     }
     /// Structural findings reported while opening the package.
     pub fn diagnostics(&self) -> &[Diagnostic] {

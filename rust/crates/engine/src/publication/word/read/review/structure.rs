@@ -27,6 +27,8 @@ fn rejected(resource: Option<ResourceTarget>, reason: &'static str, before: Stri
         after: String::new(),
         kind: ChangeKind::Paragraph,
         status: ChangeStatus::Rejected,
+        citation: None,
+        citation_part: None,
         reason: Some(reason),
     }
 }
@@ -50,6 +52,7 @@ impl<'a> Structure<'a> {
         list: &[Passage<'a>],
         texts: &[&str],
         variant: WordVariant,
+        editor: bool,
         result: &mut Revision,
     ) -> Self {
         let mut used = BTreeSet::new();
@@ -75,10 +78,14 @@ impl<'a> Structure<'a> {
                 c.push(*p);
             }
         }
-        let notes = if lost { Notes::default() } else { Notes::new(doc, list, texts) };
+        let notes = if lost { Notes::default() } else { Notes::new(doc, list, texts, editor) };
         let some = !lost && used.len() < doc.review.loose.len();
-        let outlines: Vec<_> =
-            chapters.iter().zip(texts).map(|(own, text)| Outline::new(text, own, &kept, variant, some)).collect();
+        let cleared = doc.review.cleared_notes();
+        let outlines: Vec<_> = chapters
+            .iter()
+            .zip(texts)
+            .map(|(own, text)| Outline::new(text, own, &kept, variant, some, &cleared))
+            .collect();
         let (typed, left) =
             if some { typed::place(doc, list, &outlines, &used, &notes, &mut result.changes) } else { (vec![], 0) };
         let mut typed = typed.into_iter();

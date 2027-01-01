@@ -455,7 +455,13 @@ mod tests {
         assert!(field("p lead").unwrap().flag_or_id);
         let bare = field("unquoted").unwrap();
         let accepts = |f: &Field, value: &str| {
-            f.safe(&[Edit { at: f.range.clone(), text: value.into(), kind: ChangeKind::Text, issue: None }])
+            f.safe(&[Edit {
+                at: f.range.clone(),
+                text: value.into(),
+                kind: ChangeKind::Text,
+                citation: None,
+                issue: None,
+            }])
         };
         assert!(!accepts(&bare, ""));
         assert!(!accepts(&bare, "a b"));

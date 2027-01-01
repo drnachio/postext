@@ -23,17 +23,22 @@ fn manual(n: Node<'_, '_>) -> bool {
     })
 }
 pub(super) fn flags(n: Node<'_, '_>) -> Flags {
+    let style = val(n, "rStyle").unwrap_or_default();
     Flags {
+        mono: style.is_empty() && child(n, "rFonts").and_then(|f| attr(f, "ascii")).is_some_and(look::monospaced),
+        no_proof: enabled(n, "noProof"),
         bold: enabled(n, "b"),
         manual: manual(n),
         italic: enabled(n, "i"),
         small_caps: enabled(n, "smallCaps"),
         strike: enabled(n, "strike") || enabled(n, "dstrike"),
         underline: val(n, "u").is_some_and(|v| !matches!(v, "none" | "0" | "false")),
-        style: val(n, "rStyle").unwrap_or_default().into(),
+        style: style.into(),
         script: match val(n, "vertAlign") {
             Some("superscript") => "sup",
             Some("subscript") => "sub",
+            None if style.ends_with("Superscript") => "sup",
+            None if style.ends_with("Subscript") => "sub",
             _ => "",
         }
         .into(),

@@ -29,8 +29,13 @@ fn export(book: &Document) -> Vec<u8> {
 }
 /// The file without its map, with every part changed by `f`.
 fn saved(bytes: &[u8], f: impl Fn(&str, String) -> String) -> Vec<u8> {
+    edited(bytes, true, f)
+}
+fn edited(bytes: &[u8], remove_map: bool, f: impl Fn(&str, String) -> String) -> Vec<u8> {
     let mut entries = unzip(bytes, 16 << 20).unwrap();
-    entries.retain(|e| !e.name.starts_with(b"customXml/"));
+    if remove_map {
+        entries.retain(|e| !e.name.starts_with(b"customXml/"));
+    }
     for e in &mut entries {
         let name = String::from_utf8(e.name.clone()).unwrap();
         if name.ends_with(".xml") {
@@ -165,6 +170,44 @@ fn another_writer_or_another_book_is_told_apart() {
     assert!(file.map_lost());
 }
 #[test]
+fn a_pasted_review_map_cannot_authorize_an_edit() {
+    let draft = book(FIRST, SECOND);
+    let bytes = export(&draft);
+    let original = WordDocument::open(bytes.clone()).unwrap();
+    let wrong = edited(&bytes, false, |name, xml| match name {
+        "docProps/custom.xml" => xml.replace(original.export_id().unwrap(), "another-export"),
+        "word/document.xml" => xml.replace("Dawn", "Moonrise"),
+        _ => xml,
+    });
+    use postext_engine::{
+        CancellationToken,
+        publication::word::{ReadOptions, ReviewStatus},
+    };
+    let status = |b: &[u8]| WordDocument::review_status(b, &ReadOptions::default(), &CancellationToken::new()).unwrap();
+    assert_eq!(status(&bytes), ReviewStatus::Embedded);
+    assert_eq!(status(&wrong), ReviewStatus::Lost);
+    assert_eq!(
+        status(&saved(&bytes, |part, xml| if part == "docProps/custom.xml" {
+            xml.replace("postext.exportId", "other.id")
+        } else {
+            xml
+        })),
+        ReviewStatus::Lost
+    );
+    let other: &[u8] = include_bytes!("../../../../packages/postext/src/word/__fixtures__/old-lantern.docx");
+    assert_eq!(status(other), ReviewStatus::Absent);
+    let mut returned = WordDocument::open(wrong).unwrap();
+    assert!(returned.export_id().is_none());
+    assert!(returned.map_lost());
+    assert!(returned.apply(&draft).is_err());
+    // An explicit recovery against the right manuscript is still possible.
+    let notes = returned.recover(&draft).unwrap().unwrap();
+    assert!(notes.contains(&RecoveryNote::MapRebuilt));
+    assert_eq!(returned.export_id(), Some("another-export"));
+    assert_eq!(text(&returned.apply(&draft).unwrap().document, 1), SECOND.replace("Dawn", "Moonrise"));
+}
+
+#[test]
 fn a_file_with_its_map_or_without_any_is_not_recovered() {
     let kept = book(FIRST, SECOND);
     let mut file = WordDocument::open(export(&kept)).unwrap();
@@ -201,4 +244,98 @@ fn drawn_diagrams_need_no_faces_to_come_back() {
         assert_eq!(notes, [RecoveryNote::MapRebuilt]);
         assert_eq!(text(&after, 0), FENCE.replace("Two.", "Three."));
     }
+}
+
+#[test]
+fn clearing_a_story_does_not_orphan_its_surviving_note_call() {
+    let source = "First call.[^a] Then more text.\n\nSecond call.[^b] And the end.\n\n\
+                  [^a]: Note to clear.\n\n[^b]: Another note.\n";
+    let kept = book(source, SECOND);
+    for remove_bookmark in [true, false] {
+        let bytes = saved(&export(&kept), |name, xml| {
+            if name == "word/footnotes.xml" {
+                assert!(xml.contains("Note to clear."));
+                let mut xml = xml.replace("Another note.", "A later note.");
+                let text = xml.find("Note to clear.").unwrap();
+                if remove_bookmark {
+                    let from = xml[..text].rfind("<w:bookmarkStart ").unwrap();
+                    let end = text + xml[text..].find("<w:bookmarkEnd ").unwrap();
+                    let to = end + xml[end..].find("/>").unwrap() + 2;
+                    xml.replace_range(from..to, "");
+                    xml
+                } else {
+                    xml.replace("Note to clear.", "")
+                }
+            } else {
+                xml
+            }
+        });
+        let (_, after) = back(bytes, &kept);
+        let result = text(&after, 0);
+        let removed = if remove_bookmark { " Note to clear." } else { "Note to clear." };
+        assert_eq!(result, source.replace(removed, "").replace("Another note.", "A later note."));
+        let next = export(&after);
+        let parts = unzip(&next, 16 << 20).unwrap();
+        let xml = |name: &[u8]| {
+            let entry = parts.iter().find(|e| e.name == name).unwrap();
+            std::str::from_utf8(&entry.data).unwrap()
+        };
+        let story = xml(b"word/document.xml");
+        assert_eq!(story.matches("<w:footnoteReference ").count(), 2);
+        assert!(!story.contains("[^a]"));
+        assert!(xml(b"word/footnotes.xml").contains("A later note."));
+        assert!(!WordDocument::open(next).unwrap().apply(&after).unwrap().changed());
+    }
+}
+
+#[test]
+fn editor_rebuild_respects_the_current_chapter_order_and_embedded_map() {
+    use postext_engine::{
+        CancellationToken, ExportOptions,
+        publication::word::{ChapterIdentity, Editor},
+    };
+    let ids = ["desk/../dusk", "file:two"];
+    let source = "Watching.\r\n\r\nMoon over 🐚 sand.";
+    let draft = book(source, "Early light.");
+    let manuscript = draft.manuscript().unwrap();
+    let editor = Editor {
+        chapters: ids.iter().map(|id| ChapterIdentity { id: (*id).into(), title: None }).collect(),
+        created_at: Some("2026-03-08T10:12:34.125Z".into()),
+        ..Editor::default()
+    };
+    let token = CancellationToken::new();
+    let mut options = ExportOptions::default();
+    options.metadata.modified = "2026-03-08T10:12:34Z".into();
+    let format = Format::DocxSemantic;
+    let original = editor.export(&manuscript, format, &options, &token).unwrap().bytes;
+    let mut with = WordDocument::open(original.clone()).unwrap();
+    assert!(!with.restore_review(b"invalid", &token).unwrap());
+    assert!(!with.apply_named(&draft, ids, &token).unwrap().changed());
+
+    let returned = saved(&original, story("sand.", "stones."));
+    let mut file = WordDocument::open(returned).unwrap();
+    let rebuild = |book: &Document| file.rebuild_review(book, &editor, &options, false, &token).unwrap();
+    assert!(rebuild(&book("Unrelated project.", "Other material.")).is_none());
+    let restored = rebuild(&draft).expect("editor review");
+    assert_eq!(restored, rebuild(&draft).unwrap());
+    assert!(file.map_lost());
+    let mut invalid: serde_json::Value = serde_json::from_slice(&restored).unwrap();
+    let mut other = invalid.clone();
+    other["map"]["exportId"] = "unrelated".into();
+    assert!(file.restore_review(&serde_json::to_vec(&other).unwrap(), &token).is_err());
+    assert!(file.map_lost());
+    assert_eq!(invalid["map"]["createdAt"], "2026-03-08T10:12:34.125Z");
+    assert_eq!(invalid["map"]["chapters"][0]["id"], ids[0]);
+    let id = invalid["map"]["fragments"][0]["id"].as_str().unwrap().to_string();
+    invalid["looks"][id] = json!([[999, "i"]]);
+    assert!(file.restore_review(&serde_json::to_vec(&invalid).unwrap(), &token).is_err());
+    assert!(file.map_lost());
+    assert!(file.restore_review(&restored, &token).unwrap());
+    let current = book("Early light.", source);
+    let result = file.apply_named(&current, [ids[1], ids[0]], &token).unwrap();
+    assert_eq!(text(&result.document, 0), "Early light.");
+    assert_eq!(text(&result.document, 1), source.replace("sand.", "stones."));
+    assert_eq!(result.changes[0].chapter, ids[0]);
+    assert!(result.changes[0].start.utf16 >= 13);
+    assert_eq!(text(&current, 1), source);
 }

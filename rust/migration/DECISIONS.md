@@ -15918,3 +15918,44 @@ a lone letter later in the same word, even if an intervening syllable
 fit. Honour written soft hyphens and explicit one-letter minima. Preserve
 ordinary one-letter syllables in words without emergency breaks, the positions of written separators,
 source offsets and the distinction between syllable and emergency cuts.
+
+## 581. Use one reader for the editor and a saved Word review (#2741)
+
+An editor can keep working after starting recovery. Match the returned
+file by its chapter identities, independently of the paths chosen to
+open the book. `WordDocument::apply_named` looks up those identities in
+the order supplied at the time of application. Reject duplicate or
+incomplete lists. Keep the existing source and report a conflict if
+the same passage changed in the meantime.
+
+When an editor discards the embedded map, reconstruct the written
+paragraphs from the manuscript. Feed their XML, styles and notes to
+the same reader as an opened file without packaging the media and
+compressing a second DOCX. Compare the original settings against the
+author's input and the resolved project settings, as the two writers
+can record either. Keep the existing identity and text checks. A surviving map takes precedence only when the export id in
+the document properties agrees with it or the property has gone.
+Ignore an unrelated map before repairing bookmarks. A new reconstruction
+can use the remaining trace, but a saved reconstruction with a different
+export id is refused. The two editor queries inspect this same evidence.
+They can skip the main story when a map or trace survives and never
+inflate image or font parts.
+
+`rebuild_review` returns the private source map, style runs, placements
+and recovery notices. Serialize runs by exclusive UTF-16 end in stable
+fragment order. `restore_review` validates the bounds before attaching
+the map. Applications must keep these bytes as private as the manuscript.
+The one-step Rust API remains `recover` followed by `apply`.
+
+A word processor can clear a note without deleting its call. Preserve
+the empty definition when the numbered story is explicitly empty and
+the mark survives. Keep the established deletion rule when both go.
+Use Word's proofing markers to distinguish generated placeholders from
+spaces typed beside them. Retain the source delimiters around a matched
+replacement and the boundaries of neighbouring links, lists and verse.
+
+In a rendered citation, place a change only in an unambiguous prefix,
+locator or suffix written by the author. Check the resulting keys with
+the citation parser. Return the affected key and part with the edit.
+A repeated locator, a generated title or punctuation transformed by the
+style stays available for human review.

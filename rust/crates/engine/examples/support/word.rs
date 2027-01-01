@@ -30,6 +30,12 @@ pub fn edits(r: &Revision) -> Vec<Value> {
             } else {
                 item["chapter"] = e.chapter.as_str().into();
             }
+            if let Some(key) = &e.citation {
+                item["citation"] = key.as_str().into();
+            }
+            if let Some(part) = e.citation_part {
+                item["citationPart"] = part.into();
+            }
             if let Some(reason) = e.reason {
                 item["reason"] = reason.into();
             }

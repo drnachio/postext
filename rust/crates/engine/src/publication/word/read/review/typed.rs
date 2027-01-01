@@ -31,7 +31,7 @@ pub(super) struct Notes {
     texts: BTreeMap<String, (String, String)>,
 }
 impl Notes {
-    pub fn new(doc: &WordDocument, passages: &[Passage<'_>], texts: &[&str]) -> Self {
+    pub fn new(doc: &WordDocument, passages: &[Passage<'_>], texts: &[&str], editor: bool) -> Self {
         let review = &doc.review;
         let own = passages.iter().filter(|p| p.role() == "footnote");
         let (all, standing) = own.fold((0, 0), |(n, k), p| (n + 1, k + usize::from(p.record.is_some())));
@@ -47,7 +47,14 @@ impl Notes {
                 continue;
             }
             let entry = out.entry(note.to_owned()).or_insert_with(|| {
-                let label = (1..).map(|k| if k == 1 { format!("[^w{note}]") } else { format!("[^w{note}_{k}]") });
+                let key = if !editor {
+                    note.to_owned()
+                } else if let Some(id) = note.strip_prefix("end") {
+                    format!("e{id}")
+                } else {
+                    format!("f{note}")
+                };
+                let label = (1..).map(|k| if k == 1 { format!("[^w{key}]") } else { format!("[^w{key}_{k}]") });
                 let free = |label: &String| !texts.iter().any(|t| t.contains(label.as_str()));
                 ({ label }.find(free).unwrap_or_default(), String::new())
             });
@@ -77,7 +84,7 @@ impl Notes {
         let closed = original.last() == Some(&10);
         let text =
             format!("{}{}{}", if closed { "\n" } else { "\n\n" }, list.join("\n\n"), if closed { "\n" } else { "" });
-        edits.push(Edit { at: end..end, text, kind: ChangeKind::Paragraph, issue: None });
+        edits.push(Edit { at: end..end, text, kind: ChangeKind::Paragraph, citation: None, issue: None });
     }
 }
 
@@ -300,6 +307,8 @@ pub(super) fn place(
                 after: text,
                 kind: ChangeKind::Paragraph,
                 status: ChangeStatus::Rejected,
+                citation: None,
+                citation_part: None,
                 reason: Some("table-row"),
             });
             continue;
@@ -335,14 +344,14 @@ pub(super) fn place(
             let reason = if place.note.is_some() { "note-paragraph" } else { "unplaced" };
             let end = unit(at).range.end;
             let issue = Some(Issue::Rejected(reason, String::new()));
-            out[at.0].push(Edit { at: end..end, text, kind: ChangeKind::Paragraph, issue });
+            out[at.0].push(Edit { at: end..end, text, kind: ChangeKind::Paragraph, citation: None, issue });
             continue;
         }
         groups.entry((at.0, at.1, side)).or_default().push(l);
     }
     for (c, end, cells) in made.into_values() {
         let issue = Some(Issue::Rejected("table-added", String::new()));
-        out[c].push(Edit { at: end..end, text: cells.join(" | "), kind: ChangeKind::Paragraph, issue });
+        out[c].push(Edit { at: end..end, text: cells.join(" | "), kind: ChangeKind::Paragraph, citation: None, issue });
     }
     for ((c, u, side), list) in groups {
         let (o, unit) = (&outlines[c], &outlines[c].units[u]);
@@ -375,7 +384,7 @@ pub(super) fn place(
             }
         }
         for (at, text) in spots {
-            out[c].push(Edit { at: at..at, text, kind: ChangeKind::Paragraph, issue: None });
+            out[c].push(Edit { at: at..at, text, kind: ChangeKind::Paragraph, citation: None, issue: None });
         }
     }
     (out, left)

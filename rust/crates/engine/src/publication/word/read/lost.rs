@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Paragraphs that the writer sets outside every fragment, as they are
 /// compared, with how many times each stands in the file.
-pub(super) type Furniture = HashMap<String, usize>;
+pub(super) type Furniture = BTreeMap<String, usize>;
 
 /// Its words, whatever objects stand among them. A page number can be a
 /// field in one file and nothing in another.
@@ -48,7 +48,7 @@ pub(super) struct Restored {
     /// Paragraphs of the body among the ones placed.
     pub top: usize,
     /// Fragments told from the text beside them by likeness alone.
-    pub alike: usize,
+    pub placements: Index<bool>,
 }
 
 impl Record {
@@ -149,6 +149,18 @@ fn joined(lines: &[Loose]) -> Record {
 }
 
 impl Review {
+    pub(super) fn cleared_notes(&self) -> BTreeSet<String> {
+        if self.empty_notes.is_empty() {
+            return BTreeSet::new();
+        }
+        let Some(fragments) = self.source.as_ref().and_then(|map| map["fragments"].as_array()) else {
+            return BTreeSet::new();
+        };
+        owners(fragments, &self.records)
+            .into_iter()
+            .filter_map(|(key, id)| self.empty_notes.contains(&key).then_some(id))
+            .collect()
+    }
     /// A chapter can consist of a single stanza. When its opening
     /// paragraph goes, so does the only source bookmark. Require the
     /// chapter mark, the verse style and the complete unedited suffix.
@@ -178,7 +190,8 @@ impl Review {
         let restored = restore(fragments, &mut parts, written);
         top += restored.top;
         parts.attach(fragments);
-        self.alike = restored.alike;
+        self.alike = restored.placements.values().filter(|v| **v).count();
+        self.placements = restored.placements;
         self.unmapped = self.unmapped.saturating_sub(top);
     }
 }
@@ -350,7 +363,12 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
             (cell(&fragments[run[i]]).is_none() && fits(run[i], there[j])).then(|| likeness(run[i], there[j]))
         };
         let pairs = align::in_order(run.len(), there.len(), weight);
-        out.alike += pairs.len();
+        for &i in run {
+            out.placements.insert(id(&fragments[i]).to_owned(), false);
+        }
+        for &(i, _) in &pairs {
+            out.placements.insert(id(&fragments[run[i]]).to_owned(), true);
+        }
         put.extend(pairs.into_iter().map(|(i, j)| (run[i], there[j])));
     }
     drop((styles, tables));
@@ -359,7 +377,8 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
         let own = super::beside::lines(review.loose, k, text(&fragments[i]), &gone);
         out.top += review.loose[own.clone()].iter().filter(|l| l.top).count();
         gone.extend(own.clone());
-        let record = joined(&review.loose[own]);
+        let mut record = joined(&review.loose[own]);
+        record.replaced = true;
         review.records.insert(id(&fragments[i]).to_owned(), record);
     }
     let mut k = 0;

@@ -141,6 +141,14 @@ pub(super) fn standing<'a>(
         }
         at += found.map_or(1, |f| f.0);
     }
+    // A previous import can have added this paragraph to the book.
+    // Count each unmatched passage once, after surviving bookmarks
+    // have had the first claim on their own paragraphs.
+    for text in &doc.review.unplaced {
+        if let Some(i) = loose.get_mut(&tight(text)).and_then(Vec::pop) {
+            used.insert(i);
+        }
+    }
     out
 }
 
@@ -168,7 +176,14 @@ fn displaced(at: &[usize]) -> Vec<usize> {
 impl<'a> Outline<'a> {
     /// `list` holds the passages of the chapter in reading order. Nothing is
     /// read of a chapter where every one of them stands as it did.
-    pub fn new(text: &str, list: &[Passage<'a>], kept: &BTreeSet<&str>, variant: WordVariant, typed: bool) -> Self {
+    pub fn new(
+        text: &str,
+        list: &[Passage<'a>],
+        kept: &BTreeSet<&str>,
+        variant: WordVariant,
+        typed: bool,
+        cleared: &BTreeSet<String>,
+    ) -> Self {
         let mut out = Self::default();
         let fixed = variant == WordVariant::Facsimile;
         let mut blocks: HashMap<(&str, &str), usize> = HashMap::new();
@@ -206,7 +221,7 @@ impl<'a> Outline<'a> {
         if out.units.iter().any(|u| u.range.end > out.original.len()) {
             return out;
         }
-        out.deletions(kept);
+        out.deletions(kept, cleared);
         out.rows(kept);
         for (a, b) in joins {
             if !(fixed && out.units[a].parts[0].f["block"] == out.units[b].parts[0].f["block"]) {
@@ -219,6 +234,7 @@ impl<'a> Outline<'a> {
                 at: unit.range.start..unit.range.start,
                 text: String::new(),
                 kind: ChangeKind::Paragraph,
+                citation: None,
                 issue: Some(Issue::Rejected("moved", unit.text())),
             });
         }
@@ -249,7 +265,7 @@ impl<'a> Outline<'a> {
     fn line(&self, r: Range<usize>) -> String {
         source::text(&self.original[r])
     }
-    fn deletions(&mut self, kept: &BTreeSet<&str>) {
+    fn deletions(&mut self, kept: &BTreeSet<&str>, cleared: &BTreeSet<String>) {
         for i in 0..self.units.len() {
             let unit = &self.units[i];
             if !unit.block() || unit.alive() || !unit.parts.iter().any(Passage::emptied) || Self::kept(unit, kept) {
@@ -264,7 +280,21 @@ impl<'a> Outline<'a> {
             let tracked = unit.tracked();
             if unit.note() {
                 if let Some(label) = source::label(&head).filter(|_| unit.gone() && !self.alive_in(&at)) {
-                    self.notes.push((label.to_owned(), Gone { at, tracked, stanza: false }));
+                    // The call survives when the user has left the
+                    // numbered story explicitly empty. Preserve an
+                    // empty definition instead of orphaning that call.
+                    if unit.parts.iter().all(|p| cleared.contains(p.id())) && unit.range.end == at.end {
+                        let body = at.start + label.encode_utf16().count() + 1;
+                        self.edits.push(Edit {
+                            at: body..at.end,
+                            text: String::new(),
+                            kind: ChangeKind::Paragraph,
+                            citation: None,
+                            issue: None,
+                        });
+                    } else {
+                        self.notes.push((label.to_owned(), Gone { at, tracked, stanza: false }));
+                    }
                 }
                 continue;
             }
@@ -344,6 +374,7 @@ impl<'a> Outline<'a> {
             at: from..from,
             text: String::new(),
             kind: ChangeKind::Paragraph,
+            citation: None,
             issue: Some(Issue::Rejected("joined", out.units[b].text())),
         };
         let inside = |g: &Gone| from <= g.at.start && g.at.end <= to;
@@ -367,12 +398,20 @@ impl<'a> Outline<'a> {
         let attributes = right.role().starts_with("heading") && !blank(&self.original[tail.clone()]);
         self.gone.retain(|g| !inside(g));
         for at in [Some(from..to), attributes.then_some(tail)].into_iter().flatten() {
-            self.edits.push(Edit { at, text: String::new(), kind: ChangeKind::Paragraph, issue: None });
+            self.edits.push(Edit { at, text: String::new(), kind: ChangeKind::Paragraph, citation: None, issue: None });
         }
     }
 
     /// Adds the edits of the paragraphs to the ones within them.
-    pub fn finish(mut self, plans: &mut Plans) {
+    pub fn finish(mut self, plans: &mut Plans, review: &super::super::Review) {
+        if !review.placements.is_empty() {
+            for p in self.units.iter().flat_map(|u| &u.parts) {
+                if let Some(&placed) = review.placements.get(p.id()) {
+                    plans.placements.push((p.range(), placed));
+                }
+            }
+            plans.placements.sort_by_key(|(r, _)| r.start);
+        }
         let covered = |at: usize, gone: &[Gone]| {
             gone.iter().any(|g| g.at.contains(&at))
                 || plans.edits.iter().any(|e| e.issue.is_none() && e.at.contains(&at))
@@ -458,7 +497,7 @@ impl<'a> Outline<'a> {
             }
         }
         let kind = if g.tracked { ChangeKind::Tracked } else { ChangeKind::Paragraph };
-        Edit { at: start..end, text: text.into(), kind, issue: None }
+        Edit { at: start..end, text: text.into(), kind, citation: None, issue: None }
     }
 }
 
