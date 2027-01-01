@@ -17636,6 +17636,29 @@ An earlier recording with an absent sign now fails `--strict`.
 
 ## Checking the same session calls on a second machine (#2451)
 
+On 1 January 2027 the 2.0.0 build at `e9f3194751` repeated the
+comparison below with 1,734 sessions, including the additional Word
+review cases. Every host matched the native Node reference for all
+15,909 replies and 5,333,039 binary bytes. The local clients were
+the Rust example, Python, standalone WASM, a browser window and a Web
+Worker. Both the Rust and Python clients replayed the same requests
+on Linux ARM64 and Windows x86-64. The request SHA-256 digests were
+`9aaa4bf757fa6d0e211ccac17ea9d338f9ea346992978ab4b6ad3a1b4673f2af`
+for `cases.json` and
+`90df60a0be8ae3314e41cf3eadf374c2e7c3a6e53262bcda7a3ebe848eb097c3`
+for `requests.bin`. The Python suite passed 74 tests on each system.
+
+The three commands also reproduced all nine [Word and Acrobat inputs](desktop/README.md)
+at their recorded SHA-256 digests. These are development builds. A
+matching hash verifies the input to the desktop checks, without
+claiming another run of either application.
+
+| Target | Executable bytes | SHA-256 |
+| --- | ---: | --- |
+| macOS ARM64 | 41,394,528 | `d63edccf403d3e01869ebc08ac58a6f31fc771a7e220218d913bbf16adf5ed5d` |
+| Linux ARM64, glibc 2.28 target | 42,524,384 | `2b36c1a2b03d4d4d45435c0c435b46386b47aa10f42846d8a34851c236a4b81a` |
+| Windows x86-64, GNU | 49,275,904 | `1123bb1b34ef2c7b96857fe553a254636e96d64482d1c7301b859218299f14a2` |
+
 The Linux ARM64 run on 31 December 2026 used a Debian 13 guest on a
 Mac, with two virtual CPUs, 3 GiB of RAM, no mounted host directory
 and no Node installation. The macOS reference was the 2.0.0 Node

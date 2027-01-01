@@ -56,7 +56,11 @@ compares file hashes without installing Word or Acrobat. The
 compares both the requests and the replies. The development runs cover
 macOS ARM64, Linux ARM64 with glibc and Windows x86-64 with GNU. Repeat
 the checks with the exact binaries from the release job, including MSVC
-on Windows.
+on Windows. The 1 January run at `e9f3194751` compared 15,909 replies
+from 1,734 sessions and reproduced the nine desktop documents on each
+system. Keep the two input digests with the comparison report. If
+the cases change, regenerate the requests and replay both clients
+on each platform.
 
 ### Offline font cache in the command and container
 
