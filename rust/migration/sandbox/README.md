@@ -639,6 +639,23 @@ The previous package reader took 14.9 ms. This measures the synchronous
 identity check alone. The Rust reader can skip the image and main story
 when the map and property survive.
 
+For [#2842](https://github.com/drnachio/postext/issues/2842), remove
+the custom XML and all bookmarks from the main story but leave the
+export properties. Pair the same 24 edited files with eight unrelated
+manuscripts under two chapter names. Both the installed 1.149.1 reader
+and the earlier 2.0 build reconstructed 64 maps in 384 attempts. Neither
+applied a change. With the text check in decision 583 the count is zero.
+An unchanged source still permits reconstruction after a rename.
+
+In the production Sandbox open *Fuego desde abajo* from the chapter
+opener with a full-width band. The unrelated file above now offers
+only dismissal and directions to open the original book. A formatted
+copy of this chapter returned without its map but with its bookmarks
+offered one correction, from 1350 to 1352. After applying it and using
+Undo the complete 989-character Markdown matched the initial buffer.
+The four combinations of plain and formatted with and without a map
+also passed the earlier apply and undo check on this chapter.
+
 In an earlier browser run, the Spanish Sandbox offered its two editable designs for
 the current chapter and whole book. From *Señales* all four downloads
 carried the Rust writer id. The formatted chapter had eleven embedded

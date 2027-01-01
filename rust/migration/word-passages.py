@@ -134,6 +134,12 @@ def session_files():
     for name in ["[Content_Types].xml", "word/_rels/document.xml.rels"]:
         lost[name] = re.sub(rb"<(?:Override|Relationship)\b[^>]*/customXml/[^>]*/>", b"", edited[name])
 
+    # Keep the export properties even when the editor strips every mark.
+    unmarked = lost.copy()
+    story = "word/document.xml"
+    unmarked[story], count = re.subn(rb"<w:bookmark(?:Start|End)\b[^>]*/>", b"", lost[story])
+    assert count and b"<w:bookmark" not in unmarked[story]
+
     def encode(files):
         buf = BytesIO()
         with ZipFile(buf, "w") as archive:
@@ -145,7 +151,7 @@ def session_files():
         return b64encode(buf.getvalue()).decode("ascii")
 
     print(json.dumps({key: encode(value) for key, value in [
-        ("returned", edited), ("swapped", swapped), ("lost", lost)
+        ("returned", edited), ("swapped", swapped), ("lost", lost), ("unmarked", unmarked)
     ]}))
 
 

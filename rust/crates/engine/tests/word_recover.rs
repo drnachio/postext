@@ -339,3 +339,34 @@ fn editor_rebuild_respects_the_current_chapter_order_and_embedded_map() {
     assert!(result.changes[0].start.utf16 >= 13);
     assert_eq!(text(&current, 1), source);
 }
+
+#[test]
+fn without_any_bookmark_a_named_chapter_needs_its_original_text() {
+    let source = "Back on the far shore.\n\nThe tale ends here.\n";
+    let original = Document::markdown(source);
+    let bytes = saved(&export(&original), |name, mut xml| {
+        if name == "word/document.xml" {
+            assert!(xml.contains("<w:bookmarkStart "));
+            assert!(xml.contains("<w:bookmarkEnd "));
+            while let Some(at) = xml.find("<w:bookmark") {
+                let end = at + xml[at..].find("/>").unwrap() + 2;
+                xml.replace_range(at..end, "");
+            }
+            xml = xml.replace("far shore", "green island");
+        }
+        xml
+    });
+    let mut file = WordDocument::open(bytes).unwrap();
+    // Matching chapter names alone do not identify the text of an export.
+    for other in
+        [Document::markdown("Three cheers for the new year."), book("The patient sleeps.", "Near the cottage.")]
+    {
+        assert_eq!(file.recover(&other).unwrap(), None);
+        assert!(file.map_lost());
+    }
+    // A failed attempt leaves the file available to its original author.
+    let notes = file.recover(&original).unwrap().expect("the original manuscript");
+    assert_eq!(notes, [RecoveryNote::MapRebuilt]);
+    let review = file.apply(&original).unwrap();
+    assert_eq!(text(&review.document, 0), source);
+}

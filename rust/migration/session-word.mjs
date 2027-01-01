@@ -9,6 +9,7 @@ export function wordCases(cases, data, library, python) {
   const keep = 'Beta paragraph. 🐚\r\n';
   data.reviewDocxText = keep + '\r\n**Delta bold.**\r\n\r\n*Epsilon italic.*\r\n';
   data.concurrentDocx = data.reviewDocxText.replace('Delta', 'Changed');
+  data.otherManuscript = 'Three cheers for the new year.\n';
   data.reviewDocxBook = JSON.stringify({
     version: 2, configVersion: 29, id: 'replay', name: 'Review',
     chapters: [{ file: 'one.md', title: 'One' }],
@@ -50,6 +51,12 @@ export function wordCases(cases, data, library, python) {
     [{ op: 'wordDocument', ...doc }], [review, 'returnedDocx'], [review, 'swappedDocx'], [review, 'lostDocx'],
     [{ op: 'wordRebuild', ...doc }, 'returnedDocx'], [{ op: 'wordRebuild', ...doc }, 'lostDocx'], source,
   ];
+  cases.wordUnmarked = [
+    [status, 'unmarkedDocx'], ...open('otherManuscript'), [{ op: 'wordRebuild', ...doc }, 'unmarkedDocx'], source,
+  ];
+  cases.wordUnmarkedOriginal = [
+    ...open('reviewDocxText'), [{ op: 'wordRebuild', ...doc }, 'unmarkedDocx'], source,
+  ];
   cases.wordRecovered = [
     saved, ...open('reviewDocxText'), [restored, 'swappedDocx'], [restored, 'lostDocx'], [restored, 'returnedDocx'], source,
   ];
@@ -58,6 +65,15 @@ export function wordCases(cases, data, library, python) {
   ];
   return results => {
     const { wordReturned: direct, wordRecovered: recovered, wordConcurrent: concurrentDocx } = results;
+    const { wordUnmarked: unmarked, wordUnmarkedOriginal: original } = results;
+    for (const replies of [unmarked, original]) {
+      assert.ok(replies.every(answer => !answer?.failure));
+    }
+    assert.equal(unmarked[0], 'lost');
+    assert.equal(unmarked[4], null);
+    assert.equal(Buffer.from(unmarked[5].base64, 'base64').toString(), data.otherManuscript);
+    assert.equal(original[3].map.exportId, direct[7].exportId);
+    assert.equal(Buffer.from(original[4].base64, 'base64').toString(), data.reviewDocxText);
     assert.deepEqual(direct.slice(0, 3), ['embedded', 'lost', 'lost']);
     for (const answer of [direct[8], direct[9], recovered[4]]) assert.equal(answer.failure, 'archive');
     assert.equal(direct[10], null);

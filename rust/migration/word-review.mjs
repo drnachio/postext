@@ -25,6 +25,36 @@ function removeMap(bytes) {
   return zipSync(files, { level: 0 });
 }
 
+// #2842. With no marks left, a chapter name cannot identify the book.
+// The original digest still identifies a renamed, unchanged manuscript.
+async function checkUnmarked() {
+  const book = (id, markdown) => ({ chapters: [{ id, markdown }], config: {}, resources: [] });
+  const source = 'Back on the far shore.\n\nThe tale ends here.\n';
+  const original = book('chapter.md', source);
+  const files = unzipSync(removeMap(await word.semanticDocx({ ...original, design: 'plain' })));
+  const story = 'word/document.xml';
+  const marked = strFromU8(files[story]);
+  const unmarked = marked.replace(/<w:bookmark(?:Start|End)\b[^>]*\/>/g, '');
+  assert.notEqual(marked, unmarked);
+  assert.ok(unmarked.includes('far shore'));
+  files[story] = strToU8(unmarked.replace('far shore', 'green island'));
+  const bytes = zipSync(files, { level: 0 });
+  assert.equal(word.isExportedDocx(bytes), false);
+  assert.equal(word.exportMapLost(bytes), true);
+  for (const id of ['chapter.md', 'other.md']) {
+    const other = book(id, 'Three cheers for the new year.\n');
+    assert.equal(await word.rebuildExportMap(bytes, other), undefined);
+    const target = book(id, source);
+    const rebuilt = await word.rebuildExportMap(bytes, target);
+    assert.ok(rebuilt);
+    const result = word.applyDocxEdits(bytes, target, { rebuilt });
+    assert.deepEqual(result.chapters, target.chapters);
+    assert.equal(result.changed, false);
+  }
+}
+
+await checkUnmarked();
+
 for (const dir of process.argv.slice(2)) {
   const cases = readFileSync(join(dir, 'cases.ndjson'), 'utf8').trim().split('\n');
   const results = { intact: 0, rebuilt: 0 };

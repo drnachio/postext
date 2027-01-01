@@ -15984,3 +15984,23 @@ reference review modules. Check the installed module graph and archive
 and run the editor tests against the exported functions, including
 the public error class. Foreign document conversion, embedding plans
 and the facsimile writer for supplied pages retain their host APIs.
+
+## 583. Identify a manuscript after Word removes every bookmark (#2842)
+
+A surviving export property can tell the editor where a file came
+from without identifying the open book. Both 1.149.1 and the first
+session reader could offer a rebuilt map for an unrelated book when
+the custom XML and every marked passage had disappeared. Neither
+applied a change to that book in the reported case.
+
+Keep reporting the lost map before opening a project. When no marked
+passage remains, require the text digest from the export to match
+the current manuscript before reconstructing a map. A chapter name
+can recur across many projects. The text test also works after a
+rename. Leave unplaceable edits unapplied. When marks survive, keep
+the existing alignment and conflict checks for a manuscript that
+has changed since export.
+
+Exercise both books in separate sessions with the very same returned
+bytes. Verify the source after each attempt and keep the original
+document available after a refusal.

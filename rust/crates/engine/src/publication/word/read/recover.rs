@@ -429,11 +429,16 @@ impl WordDocument {
         let writer = trace.as_ref().is_some_and(|t| t.engine == now.engine);
         let matches_config = digest.zip(current).is_some_and(|(a, b)| a[2] == b[2] || a[2] == best.alternate_settings);
         let settled = writer && matches_config && digest.zip(current).is_some_and(|(a, b)| a[1] == b[1]);
+        let same_text = digest.zip(current).is_some_and(|(a, b)| a[0] == b[0]);
+        // Without any marked passages there is nothing to align. A chapter
+        // name alone can occur in many books. The text digest still identifies
+        // the original manuscript across a rename or a change of settings.
+        if file.is_empty() && !same_text {
+            return Ok(None);
+        }
         // Another writer counts its pictures and passages in its own way.
-        let changed = !matches_config || digest.zip(current).is_none_or(|(a, b)| a[0] != b[0]);
-        let same = settled
-            && digest.zip(current).is_some_and(|(a, b)| a[0] == b[0])
-            && trace.as_ref().is_some_and(|t| t.fragments == now.fragments);
+        let changed = !matches_config || !same_text;
+        let same = settled && same_text && trace.as_ref().is_some_and(|t| t.fragments == now.fragments);
         let named = fragments(best.word.source()).iter().filter(|f| file.contains_key(id(f))).count();
         let fits = named > 0 && best.score * 10 >= named * 9;
         // A file that says that the book stands as it did, or says nothing,
