@@ -145,6 +145,8 @@ not avoid the holes of a die ([455](DECISIONS.md#455-text-keeps-clear-of-holes-i
 
 ### Still different, and work to do
 
+For the later results see the [final frame comparison](#frame-results-after-the-book-corrections-2474).
+
 3,000 random documents with frames (the kinds `frames`, `frame-content`, `frame-stories`, `frame-columns` and
 `frame-titles` of [`random/documents.py`](random/documents.py), seeds 1, 2 and 3) were compared with 1.x. 1,919 have the
 same tree, 576 more look the same, and 505 differ. These counts describe the original review (479).
@@ -312,7 +314,7 @@ even after removing the names.
 | Too many repeated items or modules on a page | `limit exceeded: page grid items`, `page grid expansion` or `page module expansion` | Error |
 | A page without width, height or resolution ([460](DECISIONS.md#460-a-setting-changes-the-page-as-in-1x-unless-1x-breaks-its-own-rule)) | `invalid setting: …` | Error, where 1.x wrote columns of negative width |
 
-The general limits are in [STATUS.md](STATUS.md#what-the-native-engine-refuses-or-leaves-to-1x).
+The general limits are in [STATUS.md](STATUS.md#limits-of-the-native-engine).
 
 ## Kernels
 
@@ -407,3 +409,85 @@ and web sessions on pages and findings. Web edits matched fresh layout
 and undo restored the original bytes. In the four examples from #2753
 all 6, 10, 30 and 40 repetitions of the test sentence survived in order.
 Both halves of the spread say `on page 4`.
+
+## Frame results after the book corrections (#2474)
+
+On 1 January 2027 the two retained batches above went through
+`document_tree --check-frames` at 3115caf579 and 1138d09e8a. Use the same
+inputs and fonts for each revision. Keep their 1.x streams in input order,
+including each empty `{}` or refused entry where the old engine supplied
+no usable result. For each batch run the following from the repository root.
+Use a new report path and keep both original runs.
+
+```sh
+python3 -B rust/migration/tree/review_frames.py "$reference" "$before" "$after" >"$report"
+(cd rust/migration/tree && python3 -B -m unittest discover)
+```
+
+The report gives the zero-based row, case name, before and after decisions
+against 1.x, first remaining difference, page count, total overflow and items
+to inspect. The name alone can occur in two batches. Of 22,397 inputs,
+21,983 had byte-identical output. Of the 414 changed inputs, 67 came from
+the explicit-break batch and 347 from the other batch.
+
+| Before → after, each against the original 1.x | Inputs |
+| --- | ---: |
+| Exact → exact | 2 |
+| Exact → visual agreement | 19 |
+| Exact → different | 85 |
+| Visual agreement → visual agreement | 23 |
+| Visual agreement → different | 37 |
+| Different → exact | 24 |
+| Different → different | 213 |
+| No usable 1.x result in either comparison | 11 |
+
+Every changed input was also replayed with separate builds at the revisions
+below. The table counts a case at the **last** step that changed its output.
+There were 387 cases with one change, 21 with two and six with three.
+The intermediate checks at cfdab3edc0, dcb46e1835, 7ff03f8261 and
+1138d09e8a made no further change to these rows.
+
+| Through | Last change | Inputs | Newly different from 1.x |
+| --- | --- | ---: | ---: |
+| 7797ce70be | Leave room for punched holes, including beside floats (#2794) | 57 | 13 |
+| fbde46deb9 | Report an overrun of the last callout slot (#2758) | 6 | 0 |
+| 53a372543f | Match backtick runs in table cells (#2743) and measure ruby bases directly (#2747) | 10 | 0 |
+| 3f7d3ce29f | Report the part of the source placed in each frame (#2752) | 142 | 0 |
+| ae86c93215 | Use the available depth of a column, keeping a box intact at its head (#2750) | 15 | 9 |
+| 5b58be6f07 and 4b0e42200d | Reserve the chapter-note rule and use the space above the notes (#2742) | 51 | 39 |
+| bc66e93a47 | Apply continuation edges to highlighted text (#2744) | 133 | 61 |
+
+The step through 53a372543f affected the same literal code example in
+12 book inputs and the ruby base width in ten generated cases. Four of
+the books and six of the generated cases had no later change. The literal
+in the cell after the two formula examples now keeps all three written
+backticks before `abc`. The table check is separate from the inventory
+of text in column blocks below.
+
+All 24 returns to exact agreement came in the last group. The 122 new
+visual differences remain in the comparison. The retained effects include
+four extra pages to clear cuts and one for the placement of notes. No case
+lost a page or gained more than 0.01 px of total frame overflow. No new
+self-link or missing target was found. The 1,083 resource occurrences and
+the character counts of title overlays were retained.
+
+The additional body check inventories 2,100,619 characters of the earlier
+changed outputs, after NFC, spacing and possible hyphen removal. It covers
+column blocks and floats. Use the original tree comparison for styles,
+whitespace, source offsets, metadata and exact glyph geometry. Ten cases
+changed the order in which the checker encounters text. In nine, floats
+change place relative to columns. In `mixed 1/50` the same callout at
+source range 2143–2483 moves from the float list into the second column.
+The only changes in the character inventory were three generated contents
+digits in `mixed 1/142` and `mixed 4/183`. Each now points to the new
+page of its heading. In particular “Hills and runs for many miles” and its
+entry both moved from page four to page five. The title and body survived
+in each case.
+
+All 384 continuation edit histories and 3,909 valid explicit-break edits
+still matched a fresh composition. The latter reused 46,451 of 60,642
+page entries. The web module, native Node binding and WASM build with
+IDML import agreed with the 322 turned-frame cases and eight focused
+controls. Each also passed the 48 title edits and eight focused edits
+and their undos. See the [printed-page review](CONFORMANCE.md#printed-pages-of-composed-pages-2474)
+for the separate checks of imported pages, painting and publication.
