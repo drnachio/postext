@@ -173,8 +173,11 @@ impl<'p> Context<'p> {
         }
     }
     fn off(&self, run: &Run) -> bool {
+        // A shared range remains visible while any of its audiences is on.
+        // Preserve the existing treatment of unresolved references as visible.
         run.hidden == Some(true)
-            || run.conditions.iter().any(|k| self.doc.design.conditions.get(k).is_some_and(|c| !c.visible))
+            || (!run.conditions.is_empty()
+                && run.conditions.iter().all(|k| self.doc.design.conditions.get(k).is_some_and(|c| !c.visible)))
     }
     pub fn printed(&self, run: &Run) -> bool {
         !self.drop_change(run)

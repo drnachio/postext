@@ -77,6 +77,44 @@ fn hidden_content_path_text_and_preempted_planning() {
 }
 
 #[test]
+fn any_visible_condition_keeps_shared_words_in_the_visible_edition() {
+    use postext_engine::publication::idml::{
+        design::Condition,
+        story::{Inline, Paragraph, Run},
+    };
+    let mut doc = fixture("links-notes");
+    let shared = |text: &str, hidden| Run {
+        content: vec![Inline::Text { text: text.into() }],
+        conditions: vec!["Staff".into(), "Pupils".into()],
+        hidden,
+        ..Default::default()
+    };
+    let story = doc.stories.values_mut().max_by_key(|s| s.paragraphs.len()).unwrap();
+    story.paragraphs.push(Paragraph {
+        runs: vec![shared("Shared prompt.", None), shared(" Explicitly hidden.", Some(true))],
+        ..Default::default()
+    });
+    for (staff, pupils) in [(true, false), (false, true), (true, true), (false, false)] {
+        for (id, visible) in [("Staff", staff), ("Pupils", pupils)] {
+            doc.design
+                .conditions
+                .insert(id.into(), Condition { id: id.into(), name: id.into(), visible, ..Default::default() });
+        }
+        let text = |conditions| {
+            let opt = Options { layout: Some(Layout::Flow), conditions, ..Default::default() };
+            doc.import(&opt).unwrap().chapters.into_iter().map(|c| c.markdown).collect::<String>()
+        };
+        let visible = text(Conditions::Visible);
+        assert_eq!(visible.contains("Shared prompt."), staff || pupils);
+        assert!(!visible.contains("Explicitly hidden."));
+        let all = text(Conditions::All);
+        assert!(all.contains("Shared prompt.") && all.contains("Explicitly hidden."));
+        let editable = text(Conditions::When);
+        assert!(editable.contains("Shared prompt.") && editable.contains(" or "));
+    }
+}
+
+#[test]
 fn setup_keeps_edition_labels_variants_and_disambiguates_variable_names() {
     use postext_engine::publication::idml::design::{Condition, ConditionSet, Variable};
     use serde_json::json;
