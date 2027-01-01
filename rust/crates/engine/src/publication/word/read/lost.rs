@@ -138,9 +138,39 @@ pub(super) struct Records<'a> {
     pub loose: &'a mut Vec<Loose>,
     pub blanks: &'a [(usize, usize)],
 }
+/// Join the lines of a fragment in document order.
+fn joined(lines: &[Loose]) -> Record {
+    let mut records = lines.iter().rev().map(|l| l.record.clone());
+    let last = records.next().expect("the line that was paired");
+    records.fold(last, |mut all, line| {
+        all.prepend(line, true);
+        all
+    })
+}
+
 impl Review {
+    /// A chapter can consist of a single stanza. When its opening
+    /// paragraph goes, so does the only source bookmark. Require the
+    /// chapter mark, the verse style and the complete unedited suffix.
+    fn remaining_verse(&self, f: &Value) -> bool {
+        self.chapters == 1
+            && self.records.is_empty()
+            && role(f) == "verse"
+            && f["target"]["kind"] == "markdown"
+            && self.loose.iter().all(|l| l.top && l.record.place.style == "PostextVerse")
+            && text(f).split('\u{2029}').skip(1).map(str::trim).eq(self.loose.iter().map(|l| l.record.text.trim()))
+    }
+
     pub(super) fn repair(&mut self, fragments: &[Value], written: Option<&Written<'_>>) {
         if self.damaged || self.loose.is_empty() {
+            return;
+        }
+        if let [f] = fragments
+            && self.remaining_verse(f)
+        {
+            self.records.insert(id(f).to_owned(), joined(&self.loose));
+            self.unmapped = self.unmapped.saturating_sub(self.loose.len());
+            self.loose.clear();
             return;
         }
         let mut parts = Records { records: &mut self.records, loose: &mut self.loose, blanks: &self.blanks };
@@ -329,12 +359,7 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
         let own = super::beside::lines(review.loose, k, text(&fragments[i]), &gone);
         out.top += review.loose[own.clone()].iter().filter(|l| l.top).count();
         gone.extend(own.clone());
-        let mut lines = review.loose[own].iter().rev().map(|l| l.record.clone());
-        let last = lines.next().expect("the line that was paired");
-        let record = lines.fold(last, |mut all, line| {
-            all.prepend(line, true);
-            all
-        });
+        let record = joined(&review.loose[own]);
         review.records.insert(id(&fragments[i]).to_owned(), record);
     }
     let mut k = 0;

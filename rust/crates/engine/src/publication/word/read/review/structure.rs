@@ -53,8 +53,19 @@ impl<'a> Structure<'a> {
         result: &mut Revision,
     ) -> Self {
         let mut used = BTreeSet::new();
-        // A file without any bookmark says nothing about the passages.
-        let lost = !list.is_empty() && list.iter().all(|p| p.record.is_none());
+        // Losing every source bookmark by itself says nothing about
+        // deletion. The sole contents of a chapter can be an exception
+        // when both the chapter mark and the emptied box survived.
+        let empty_box = texts.len() == 1
+            && doc.review.chapters == 1
+            && doc.review.loose.is_empty()
+            && doc.review.records.is_empty()
+            && texts[0].trim_start().trim_start_matches(':').starts_with("callout")
+            && texts[0].lines().filter(|l| super::source::opens(l)).count() == 1
+            && texts[0].lines().filter(|l| super::source::closes(l)).count() == 1
+            && matches!(doc.review.empty_boxes.as_slice(), [kind] if list.iter().all(|p|
+                p.chapter() == Some(0) && p.role().strip_prefix("para:PostextBox") == Some(kind)));
+        let lost = !empty_box && !list.is_empty() && list.iter().all(|p| p.record.is_none());
         let kept = if lost { list.iter().map(Passage::id).collect() } else { standing(doc, list, &mut used) };
         let mut told = BTreeSet::new();
         let emptied = if lost { vec![] } else { resources(doc, list, &kept, &mut told, result) };

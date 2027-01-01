@@ -15849,3 +15849,32 @@ each piece still has two caps. Exercise three single-word lines in both
 directions, comparing the extent and the curves in the painted path.
 Console prompts without a token colour use the ink of the listing for
 both bold and italic. The listing test guards the existing native rule.
+
+## 578. Keep the boundaries of editable Word passages (#2738, #2739, #2740, #2741)
+
+A stanza owns its lines. Only deletion of the whole poem owns the two
+fences. Trim the leading or trailing blank when the next surviving
+stanza meets a fence. Keep the ordinary rules for prose and for a box
+whose title survives.
+
+A missing source bookmark alone cannot establish that the text was
+deleted. When one stanza is the whole chapter, accept removal of its
+first paragraph if the chapter mark remains and every other paragraph
+is still the expected verse line, in order and in verse style. Likewise
+a sole callout can lose its paragraphs and keep both its chapter mark
+and an identified control with one completely empty table cell. Require
+the same box kind throughout, one opening and closing pair and no
+unmapped paragraphs. Preserve the source and report `bookmarks-lost`
+on ambiguous input. A second import must not delete anything else.
+
+A part title has the same written break in both editable designs as on
+the page. Record a break as one atom covering its written separator,
+including adjacent spaces. An edit on either side keeps the source
+spelling. A speaker, generated colon and speech already share a Word
+paragraph. Accept this grouping on return, including when both the
+name and speech have changed.
+
+In an Arabic chapter the physical left and right box insets and the
+start and end settings are checked against the printed sides. A table
+of cells, columns or panels uses Word's visual direction while keeping
+its logical order. The left-to-right control stays unchanged.

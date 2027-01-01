@@ -422,3 +422,78 @@ fn a_line_of_a_stanza_is_not_the_paragraph_deleted_before_it() {
     let new = "# One\n\n:::verse\nSecond line\nThird line\n:::\n";
     check(&book(one, TWO), |x| without(&without(x, "To the reader."), "First line"), new, TWO);
 }
+
+#[test]
+fn the_verse_fences_stay_until_the_last_stanza_goes() {
+    let first = "First line\nSecond line";
+    let last = "New stanza\nIts end";
+    let poem = |lines: &str| format!(":::verse\n{lines}\n:::\n\nFinal prose.\n");
+    let one = poem(&format!("{first}\n\n{last}"));
+    for (remove, remaining) in [
+        (first, poem(last)),
+        (last, poem(first)),
+        ("First line\nSecond line\nNew stanza\nIts end", "Final prose.\n".to_string()),
+    ] {
+        let r = check(
+            &book(&one, TWO),
+            |x| remove.lines().fold(x.to_owned(), |xml, line| without(&xml, line)),
+            &remaining,
+            TWO,
+        );
+        assert!(r.diagnostics.iter().all(|d| d.code != "docxLostBookmarks"));
+    }
+    let one = poem("First line\n\nMiddle\n\nNew stanza");
+    for (a, b, remaining) in [("First line", "Middle", "New stanza"), ("New stanza", "Middle", "First line")] {
+        check(&book(&one, TWO), |x| without(&without(x, a), b), &poem(remaining), TWO);
+    }
+}
+#[test]
+fn a_deleted_initial_line_leaves_the_other_verse_lines_together() {
+    let one = ":::verse\n  Indented first[^n]\n  Indented second[^m]\nThird line\n:::\n";
+    check(&book(one, TWO), |x| without(x, "Indented first"), &one.replace("  Indented first[^n]\n", ""), TWO);
+}
+
+#[test]
+fn the_only_stanza_or_box_still_has_evidence_of_the_deletion() {
+    let single =
+        |one: &str| Document::book("Notebook", "en", vec![Chapter::new("one.md", "First", one)], json!({})).unwrap();
+    let verse = ":::verse\n  Indented first[^n]\n  Indented second[^m]\nThird line\n:::\n";
+    let poem = single(verse);
+    let box_text = ":::callout{type=\"note\"}\nBoxed words alone.\n:::\n";
+    let boxed = single(box_text);
+    let revise = |d: &Document, edit: &dyn Fn(&str) -> String, expected: &str| {
+        let doc = file(d, true, edit);
+        let r = doc.apply(d).unwrap();
+        assert_eq!(r.document.chapter(0).unwrap().source.text(), expected, "{:?}", r.changes);
+        assert!(r.changes.iter().all(|c| c.status == ChangeStatus::Applied), "{:?}", r.changes);
+        assert!(!doc.apply(&r.document).unwrap().changed());
+    };
+    revise(&poem, &|x| without(x, "Indented first"), ":::verse\n  Indented second[^m]\nThird line\n:::\n");
+    revise(&boxed, &|x| without(x, "Boxed words alone."), "");
+    let pair = single(&box_text.replace(" alone.", " alone.\n\nOther words."));
+    revise(&pair, &|x| without(&without(x, "Boxed words alone."), "Other words."), "");
+}
+
+#[test]
+fn ambiguous_loss_of_the_only_bookmark_keeps_the_source() {
+    let intact = |one: &str, edit: &dyn Fn(&str) -> String| {
+        let book = Document::book("Notebook", "en", vec![Chapter::new("one.md", "First", one)], json!({})).unwrap();
+        let r = file(&book, true, edit).apply(&book).unwrap();
+        assert!(!r.changed(), "{:?}", r.changes);
+        assert!(r.changes.iter().any(|c| c.reason == Some("bookmarks-lost")), "{:?}", r.changes);
+    };
+    let verse = ":::verse\nFirst line\nSecond line\nThird line\n:::\n";
+    intact(verse, &|x| without(x, "First line").replace("Second line", "Other words"));
+    intact(verse, &|x| without(x, "First line").replace("chapter_", "lost_"));
+    intact(verse, &|x| without(x, "First line").replace("PostextVerse", "Plain"));
+    let boxed = ":::callout{type=\"note\"}\nInside.\n:::\n";
+    intact(boxed, &|x| without(x, "Inside.").replace("chapter_", "lost_"));
+    intact(boxed, &|x| without(x, "Inside.").replace("ptx:box:note", "ptx:box:other"));
+    intact(boxed, &|x| x.replace("_ptx_", "_was_").replace("Inside.", "Other words."));
+    // One surviving control cannot speak for two boxes of the same kind.
+    intact(&format!("{boxed}\n{boxed}"), &|x| {
+        let start = x.rfind("<w:sdt>").unwrap();
+        let end = x[start..].find("</w:sdt>").unwrap() + start + "</w:sdt>".len();
+        without(&format!("{}{}", &x[..start], &x[end..]), "Inside.")
+    });
+}

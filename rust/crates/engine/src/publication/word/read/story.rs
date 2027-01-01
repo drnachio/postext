@@ -99,6 +99,9 @@ impl Review {
     /// Google Docs writes the start of a bookmark that opens a paragraph
     /// before the paragraph, and several one after the other.
     fn hoist(&mut self, n: Node<'_, '_>) {
+        if attr(n, "name").is_some_and(|s| s.starts_with("chapter_")) && attr(n, "id").is_some() {
+            self.chapters += 1;
+        }
         if let Some(id) = attr(n, "id")
             && let Some(name) = attr(n, "name").and_then(|v| v.strip_prefix("_ptx_"))
         {
@@ -402,7 +405,21 @@ impl Reader<'_, '_> {
             } else if w(n, "bookmarkEnd") {
                 self.out.review.boundary(n);
             } else if w(n, "sdt") || w(n, "sdtContent") || w(n, "customXml") || w(n, "ins") || w(n, "moveTo") {
+                let start = out.len();
                 self.blocks(n, out, depth + 1)?;
+                // Deleting every paragraph in Word can leave the titled
+                // control and its table in place. A cell with any content,
+                // even an unrecognised paragraph, is not that evidence.
+                if w(n, "sdt")
+                    && let Some(kind) =
+                        child(n, "sdtPr").and_then(|pr| val(pr, "tag")).and_then(|name| name.strip_prefix("ptx:box:"))
+                    && let [Block::Table(table)] = &out[start..]
+                    && let [row] = table.rows.as_slice()
+                    && let [cell] = row.as_slice()
+                    && cell.paragraphs.is_empty()
+                {
+                    self.out.review.empty_boxes.push(kind.to_owned());
+                }
             }
         }
         self.out.review.joined = None;

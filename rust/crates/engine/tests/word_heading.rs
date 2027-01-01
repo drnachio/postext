@@ -399,3 +399,58 @@ fn logical_picture_retains_its_own_aspect_and_description() -> Result<()> {
     assert!(xml.contains(r#"descr="Brass lantern""#));
     Ok(())
 }
+
+#[test]
+fn an_edit_on_either_side_of_a_part_break_preserves_the_fence() -> Result<()> {
+    for mode in [Format::DocxSemantic, Format::Docx] {
+        let source = ":::part{number=\"I\" title=\"The long 🛶 \\\\ road home\"}\n:::\n\nText.";
+        let doc =
+            Document::book("Book", "en", vec![postext_engine::Chapter::new("one.md", "First", source)], json!({}))?;
+        let bytes = doc.manuscript()?.export(mode)?.bytes;
+        let (story, map) = read(&bytes);
+        let title = map["fragments"].as_array().unwrap().iter().find(|f| f["role"] == "attr:part:title").unwrap();
+        assert_eq!(title["text"], "The long 🛶\nroad home");
+        assert_eq!(title["atoms"][0]["kind"], "break");
+        assert_eq!(story.matches("<w:br/>").count(), 1);
+        // A content control retains the original attribute as metadata.
+        let xml = roxmltree::Document::parse(&story).unwrap();
+        assert!(xml.descendants().filter(|n| n.is_text()).all(|n| !n.text().unwrap().contains("\\\\")));
+        let original = WordDocument::open(bytes.clone())?.apply(&doc)?;
+        assert!(original.changes.is_empty(), "{:?}", original.changes);
+        let revision = modify(&bytes, &[("The long 🛶", "Another 🛶"), ("road home", "river")]).apply(&doc)?;
+        assert!(revision.changes.iter().all(|edit| edit.status == ChangeStatus::Applied), "{:?}", revision.changes);
+        assert_eq!(
+            revision.document.chapter(0).unwrap().source.text(),
+            source.replace("The long", "Another").replace("road home", "river")
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_speaker_and_balloon_already_share_a_paragraph() -> Result<()> {
+    let source = ":::strip{split=\"* | * | * | * | * | *\"}\n::panel\nANNA: Extraordinary!\n::panel\nANNA: Congratulations!\n::panel\nANNA: Unbelievable!\n::panel\nANNA: Straightforward.\n::panel\nANNA: Notwithstanding…\n::panel\nANNA: Goodnight.\n:::\n";
+    for mode in [Format::DocxSemantic, Format::Docx] {
+        let doc = Document::book(
+            "Book",
+            "en",
+            vec![postext_engine::Chapter::new("one.md", "First", source)],
+            json!({"layout":{"layoutType":"double"}}),
+        )?;
+        let bytes = doc.manuscript()?.export(mode)?.bytes;
+        let (story, _) = read(&bytes);
+        if mode == Format::Docx {
+            assert_eq!(story.matches("<w:tr>").count(), 3);
+            assert_eq!(story.matches("<w:tc>").count(), 6);
+        }
+        let original = WordDocument::open(bytes.clone())?.apply(&doc)?;
+        assert!(original.changes.is_empty(), "{:?}", original.changes);
+        let revision = modify(&bytes, &[("ANNA", "MARIA"), ("Goodnight.", "Farewell.")]).apply(&doc)?;
+        assert!(revision.changes.iter().all(|edit| edit.status == ChangeStatus::Applied), "{:?}", revision.changes);
+        assert_eq!(
+            revision.document.chapter(0).unwrap().source.text(),
+            source.replacen("ANNA", "MARIA", 1).replace("Goodnight.", "Farewell.")
+        );
+    }
+    Ok(())
+}

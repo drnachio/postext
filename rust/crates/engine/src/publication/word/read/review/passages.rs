@@ -73,9 +73,11 @@ impl<'a> Unit<'a> {
     /// A paragraph of its own in the source.
     pub fn block(&self) -> bool {
         let role = self.role();
+        // The name and its speech have separate source bookmarks inside
+        // one Word paragraph. The speaker is a label, like a figure prefix.
         !(role.starts_with("attr:")
             || role.starts_with("caption")
-            || matches!(role, "cell" | "figure:label" | "callout" | "note" | "opener"))
+            || matches!(role, "cell" | "figure:label" | "comic:speaker" | "callout" | "note" | "opener"))
     }
     /// A paragraph that can be joined with the one beside it.
     fn prose(&self) -> bool {
@@ -94,6 +96,7 @@ impl<'a> Unit<'a> {
 struct Gone {
     at: Range<usize>,
     tracked: bool,
+    stanza: bool,
 }
 /// What the paragraphs of a chapter say.
 #[derive(Default)]
@@ -228,7 +231,8 @@ impl<'a> Outline<'a> {
             let lines = self.gone.iter().chain(self.notes.iter().map(|n| &n.1)).map(|g| &g.at);
             lines.chain(self.edits.iter().map(|e| &e.at)).any(|r| r.start <= at.start && at.end <= r.end)
         };
-        self.units.iter().filter(gone).flat_map(|u| u.parts.iter().map(Passage::id))
+        // A stanza can be gone while a fence in its mapped range stays.
+        self.skip.iter().copied().chain(self.units.iter().filter(gone).flat_map(|u| u.parts.iter().map(Passage::id)))
     }
     /// Whether the file still holds something of these lines. The note that a
     /// citation prints is part of its paragraph.
@@ -260,7 +264,7 @@ impl<'a> Outline<'a> {
             let tracked = unit.tracked();
             if unit.note() {
                 if let Some(label) = source::label(&head).filter(|_| unit.gone() && !self.alive_in(&at)) {
-                    self.notes.push((label.to_owned(), Gone { at, tracked }));
+                    self.notes.push((label.to_owned(), Gone { at, tracked, stanza: false }));
                 }
                 continue;
             }
@@ -269,6 +273,18 @@ impl<'a> Outline<'a> {
                 || role.starts_with("heading") && hides(&self.line(unit.range.end..at.end))
             {
                 continue;
+            }
+            if role == "verse" {
+                // The first and last stanzas can own the opening and closing
+                // lines in the map. Only runs() may take out a whole poem.
+                let first = line_end(&self.original, at.start);
+                if first < at.end && source::opens(&self.line(at.start..first)) {
+                    at.start = first + 1;
+                }
+                let last = line_start(&self.original, at.end);
+                if last > at.start && source::closes(&self.line(last..at.end)) {
+                    at.end = last - 1;
+                }
             }
             if role == "code" || role.starts_with("code:") {
                 let (open, close) = (line_before(&self.original, at.start), line_after(&self.original, at.end));
@@ -283,7 +299,7 @@ impl<'a> Outline<'a> {
                 continue;
             }
             self.skip.extend(self.units[i].parts.iter().map(Passage::id));
-            self.gone.push(Gone { at, tracked });
+            self.gone.push(Gone { at, tracked, stanza: role == "verse" });
         }
     }
     /// The rows of a table written in the text. The first stays while
@@ -312,11 +328,11 @@ impl<'a> Outline<'a> {
             let whole = t.iter().all(|r| r.1);
             if whole {
                 let last = t[t.len() - 1].0;
-                self.gone.push(Gone { at: t[0].0..line_end(&self.original, last), tracked: false });
+                self.gone.push(Gone { at: t[0].0..line_end(&self.original, last), tracked: false, stanza: false });
                 continue;
             }
             for (at, _) in t[1..].iter().filter(|r| r.1) {
-                self.gone.push(Gone { at: *at..line_end(&self.original, *at), tracked: false });
+                self.gone.push(Gone { at: *at..line_end(&self.original, *at), tracked: false, stanza: false });
             }
         }
     }
@@ -387,6 +403,7 @@ impl<'a> Outline<'a> {
                     Some(l) if g.at.start <= l.at.end || blank(&self.original[l.at.end..g.at.start]) => {
                         l.at.end = l.at.end.max(g.at.end);
                         l.tracked |= g.tracked;
+                        l.stanza &= g.stanza;
                     }
                     _ => out.push(g),
                 }
@@ -400,6 +417,7 @@ impl<'a> Outline<'a> {
                     && !self.alive_in(&open)
                 {
                     g.at = open.start..close.end;
+                    g.stanza = false;
                     grown = true;
                 }
             }
@@ -421,9 +439,20 @@ impl<'a> Outline<'a> {
                 text = if s.last() == Some(&10) { "\n" } else { "" };
             }
             end = s.len();
+        } else if g.stanza
+            && let Some(after) = line_after(s, end)
+            && source::closes(&self.line(after.clone()))
+            && let Some(before) = line_before(s, start)
+        {
+            // Leave no empty stanza against the closing fence.
+            start = before.end + 1;
+            end = after.start;
         } else {
             end = (end + 1).min(s.len());
-            let parted = start == 0 || blank(&s[line_start(s, start - 1)..start]);
+            let parted = start == 0 || {
+                let previous = line_start(s, start - 1)..start;
+                blank(&s[previous.clone()]) || g.stanza && source::opens(&self.line(previous))
+            };
             while parted && end < s.len() && blank(&s[end..line_end(s, end)]) {
                 end = (line_end(s, end) + 1).min(s.len());
             }

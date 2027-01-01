@@ -300,6 +300,10 @@ struct Review {
     records: Index<Record>,
     active: Index<String>,
     damaged: bool,
+    /// Structural marks that can outlive the only source bookmark.
+    chapters: usize,
+    /// The kind of each surviving box whose only cell lost all its paragraphs.
+    empty_boxes: Vec<String>,
     comment_at: Index<(String, usize)>,
     comments: Index<(Option<String>, String)>,
     unmapped: usize,

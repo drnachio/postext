@@ -87,3 +87,41 @@ fn labels_and_samples_are_characters_or_bordered_runs() {
     let styles = part(&book, Format::Docx, "word/styles.xml");
     assert!(styles[at(&styles, "PostextChipkey")..].contains(r#"w:fill="112233""#));
 }
+
+#[test]
+fn the_tables_of_an_arabic_story_keep_the_first_column_on_the_right() {
+    let source = "| First | Next |\n|---|---|\n| One | Two |\n\n:::callout\n:::columns{count=2}\nBefore.\n\nAfter.\n:::\n:::\n\n:::strip{split=\"* | *\"}\n::panel\nANNA: A.\n::panel\nANNA: B.\n:::";
+    for direction in ["rtl", "ltr"] {
+        let doc = book(source, json!({"direction":direction,"calloutStyles":[{"id":"a"}]}));
+        let xml = body(&doc);
+        let tree = roxmltree::Document::parse(&xml).unwrap();
+        let mut grids = 0;
+        for table in tree.descendants().filter(|n| n.tag_name().name() == "tbl") {
+            let child = |name: &str| table.children().find(|c| c.tag_name().name() == name).unwrap();
+            let columns = child("tblGrid").children().filter(|c| c.tag_name().name() == "gridCol").count();
+            if columns > 1 {
+                let rtl = child("tblPr").children().any(|c| c.tag_name().name() == "bidiVisual");
+                assert_eq!(rtl, direction == "rtl");
+                grids += 1;
+            }
+        }
+        assert_eq!(grids, 3);
+        for (one, two) in [(">First<", ">Next<"), (">Before.<", ">After.<"), (">A.<", ">B.<")] {
+            assert!(at(&xml, one) < at(&xml, two));
+        }
+    }
+}
+
+#[test]
+fn label_tabs_mirror_left_and_right_with_the_box_in_an_arabic_story() {
+    let source = ":::callout{type=\"b\" label=\"نص\"}\nهذا نص عربي داخل الإطار.\n:::";
+    for (side, start) in [("left", true), ("start", true), ("right", false), ("end", false)] {
+        let config = json!({"direction":"rtl","calloutStyles":[{"id":"b","name":"B","backgroundEnabled":true,
+            "label":{"position":format!("top-{side}"),"background":{"hex":"#aa0000","model":"hex"},"inset":{"value":4,"unit":"mm"}}}]});
+        let xml = body(&book(source, config));
+        let tag = &xml[..at(&xml, ">نص<")];
+        let label = &tag[tag.rfind("<w:p>").unwrap()..];
+        let edge = if start { "left" } else { "right" };
+        assert!(label.contains(&format!("w:{edge}=\"227\"")), "{side}: {label}");
+    }
+}

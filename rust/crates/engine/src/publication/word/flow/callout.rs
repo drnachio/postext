@@ -117,15 +117,30 @@ impl Writer<'_> {
         face: &Face,
     ) -> Result<String> {
         let mut f = Fragment::default();
-        f.text.push_str(text);
-        for (i, _) in text.encode_utf16().enumerate() {
-            f.unit(Some(at.start.utf16 + i));
+        let mut end = at.start.utf16;
+        let mut piece = |words: &str, from: usize, _: Option<&str>| {
+            if from > end {
+                // In a part title a hard break owns both slashes and any
+                // adjacent padding. Keep them together on the way back.
+                f.atom("break", "\n", end..from, None);
+            }
+            f.text.push_str(words);
+            end = from + words.utf16_len();
+            for unit in from..end {
+                f.unit(Some(unit));
+            }
+        };
+        if role == "attr:part:title" {
+            crate::markup::part::pieces(text, at.start.utf16, piece);
+        } else {
+            piece(text, at.start.utf16, None);
         }
         f.format(0, face.flags(), None);
-        let (mut runs, close) = self.review.delimit(f, s.origin(at, role, false), None)?;
-        text_run(&mut runs, text, &face.props)?;
-        runs.push_str(&close);
-        Ok(runs)
+        let mut runs = String::new();
+        text_run(&mut runs, &f.text, &face.props)?;
+        let mut out = String::new();
+        self.review.wrap(&mut out, &runs, f, s.origin(at, role, false))?;
+        Ok(out)
     }
 
     pub(super) fn open_callout(

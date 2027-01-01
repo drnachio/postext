@@ -89,7 +89,8 @@ pub struct Change {
     /// Paragraphs that stay as they were have their own reasons:
     /// `moved`, `joined`, `resource-removed`, `table-row`, `table-added`,
     /// `note-paragraph` and `unplaced`. A file that lost every bookmark
-    /// gives a single `bookmarks-lost`.
+    /// gives a single `bookmarks-lost`. A surviving chapter mark can
+    /// identify a sole stanza or an emptied box with its structure intact.
     pub reason: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.
