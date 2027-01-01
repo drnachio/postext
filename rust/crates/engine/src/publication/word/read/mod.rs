@@ -2,6 +2,8 @@
 mod align;
 mod batches;
 mod beside;
+mod book;
+pub use book::BookReview;
 mod contents;
 mod convert;
 mod drawing;
@@ -412,9 +414,7 @@ impl WordDocument {
     pub fn open_with(bytes: impl Into<Arc<[u8]>>, options: &ReadOptions, cancel: &CancellationToken) -> Result<Self> {
         cancel.check()?;
         let archive = Archive::container(bytes.into(), options.limits)?;
-        let mut doc = opc::Parts::new(archive, options, cancel)?.read()?;
-        doc.output_limit = options.limits.total_bytes;
-        Ok(doc)
+        opc::Parts::new(archive, options, cancel)?.read()
     }
     /// Title from the document's core properties.
     pub fn title(&self) -> Option<&str> {

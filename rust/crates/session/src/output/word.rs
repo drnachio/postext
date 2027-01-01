@@ -107,8 +107,8 @@ pub(super) fn deliver(
         font_plan(&mut editor, session, plan, &options)?;
     }
     if req["op"] == "wordRebuild" {
-        use postext_engine::publication::word::{ReadOptions, WordDocument};
-        let word = WordDocument::open_with(payload, &ReadOptions::default(), cancel)?;
+        use postext_engine::publication::word::BookReview;
+        let word = BookReview::open(payload, cancel)?;
         let bytes = word
             .rebuild_review(session.document(), &editor, &options, flag(req, "suppliedCitations", false)?, cancel)?
             .unwrap_or_else(|| b"null".to_vec());

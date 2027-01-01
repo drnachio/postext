@@ -496,6 +496,9 @@ source geometry, including visual reordering.
 | `wordScores` | List score requests for the open manuscript before writing an editable document |
 | `wordDocument` | Write an editable DOCX with editor chapter and resource identities |
 | `wordMap` | Rebuild the private review map and XML parts without writing a ZIP |
+| `wordReviewStatus` | Send DOCX bytes to distinguish `"embedded"`, `"lost"` and `"absent"`. This check can run before opening a book |
+| `wordRebuild` | Send the returned DOCX with the `wordMap` settings for the original manuscript. Receive rebuilt review data or `null` |
+| `wordReview` | Send DOCX bytes and `ids` in chapter order against the current book. Receive proposed updates, comments and edit outcomes. To use a recovered map, supply `review/rebuilt.json` and set `rebuilt` to `true` |
 | `wordPrepare` | Hold an editable document and return the preview dimensions and SVG companions |
 | `wordPreview` | Supply one PNG payload by zero-based `index` |
 | `wordFinish` | Consume the prepared document and return the DOCX bytes |
@@ -702,6 +705,13 @@ top-level `"embedFonts":false` option leaves references to installed
 families only. The neutral design ignores the embedding option. A face
 must allow both redistribution and editable outline embedding. Check
 the returned diagnostics before sharing a file.
+
+Review commands can stream a UTF-8 main story of up to 512 MiB and
+24 million XML nodes, including a facsimile with many short runs.
+Each XML batch still has a 32 MiB limit. A paragraph or table must
+fit in one batch. Other archive members retain the ordinary limits.
+Status detection alone cannot establish that every story is readable.
+Wait for the complete `wordReview` result before applying updates.
 
 The `jats` and `bits` formats work with a manuscript or snapshot. The
 optional `scholarly` object accepts `version`, `math`, `references`,

@@ -46,8 +46,10 @@ executables. There is no runtime switch back to that compositor.
   An overwide protected number in a CJK line now reports overflow.
 - Book previews discard obsolete results when the active book changes.
   SCORM activities keep answers with the corresponding LMS attempt.
-- Word review protects ambiguous fields, including unchanged line
-  endings in fixed text boxes. IDML keeps editable text in narrow
+- [Word review](rust/migration/WORD-REVIEW.md) reads large returned
+  books in batches, including facsimiles with millions of XML nodes.
+  It protects ambiguous fields, including unchanged line endings in
+  fixed text boxes. IDML keeps editable text in narrow
   columns, including vertical Japanese. Paired classroom masters can
   switch answer marks and edition labels in InDesign. PDF print checks cover spot
   inks in SVG artwork and the placed revision of the book.

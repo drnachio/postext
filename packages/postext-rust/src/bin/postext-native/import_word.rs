@@ -8,9 +8,9 @@ use crate::{
     output, settings, terminal,
 };
 use postext::engine::{
-    Limits, Severity,
+    CancellationToken, Limits, Severity,
     publication::word::{
-        ChapterMode, ImportOptions, WordDocument,
+        BookReview, ChapterMode, ImportOptions, WordDocument,
         inspection::{QualityReport, StyleTracking},
     },
 };
@@ -46,11 +46,13 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
     let path = Path::new(&args.inputs[0]);
     let start = Instant::now();
     let data = input::bytes(path, Limits::default().archive_bytes)?;
-    let mut word = WordDocument::open(data)?;
-    report.time("read", start);
     if args.inputs.len() == 2 {
+        let mut word = BookReview::open(data, &CancellationToken::new())?;
+        report.time("read", start);
         return review::apply(&mut word, args, report);
     }
+    let word = WordDocument::open(data)?;
+    report.time("read", start);
     let start = Instant::now();
     let options = ImportOptions {
         config: settings::read(args)?,

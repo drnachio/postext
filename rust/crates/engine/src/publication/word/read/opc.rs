@@ -11,6 +11,9 @@ use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+#[cfg(test)]
+mod tests;
+
 const PKG: &str = "http://schemas.openxmlformats.org/package/2006/relationships";
 pub(super) struct Link {
     pub kind: String,
@@ -70,6 +73,8 @@ pub(super) struct Parts<'a> {
     archive: Option<Archive>,
     names: BTreeSet<String>,
     options: &'a ReadOptions,
+    stream_only: Option<String>,
+    stream_nodes: u32,
     pub cancel: &'a CancellationToken,
     images: Index<Arc<[u8]>>,
     references_left: usize,
@@ -79,11 +84,43 @@ impl<'a> Parts<'a> {
         let names = archive.paths()?.into_iter().collect();
         Ok(Self { archive: Some(archive), names, ..Self::story_only(options, cancel) })
     }
+    // The main part can be renamed. The package relationships select
+    // it after indexing, before looking at styles, pictures or the map.
+    pub(super) fn for_review(
+        bytes: Arc<[u8]>,
+        options: &'a ReadOptions,
+        cancel: &'a CancellationToken,
+    ) -> Result<Self> {
+        Self::streaming(bytes, options, cancel, 512 << 20, 24_000_000)
+    }
+    fn streaming(
+        bytes: Arc<[u8]>,
+        options: &'a ReadOptions,
+        cancel: &'a CancellationToken,
+        file_bytes: usize,
+        stream_nodes: u32,
+    ) -> Result<Self> {
+        cancel.check()?;
+        let archive = Archive::container(bytes, crate::Limits { file_bytes, ..options.limits })?;
+        let mut parts = Self::new(archive, options, cancel)?;
+        parts.stream_nodes = stream_nodes;
+        for path in &parts.names {
+            if parts.archive()?.file_size(path)?.is_some_and(|size| size > options.limits.file_bytes) {
+                if parts.stream_only.is_some() {
+                    return Err(Error::Limit("file size"));
+                }
+                parts.stream_only = Some(path.clone());
+            }
+        }
+        Ok(parts)
+    }
     fn story_only(options: &'a ReadOptions, cancel: &'a CancellationToken) -> Self {
         Self {
             archive: None,
             names: BTreeSet::new(),
             options,
+            stream_only: None,
+            stream_nodes: options.xml_nodes,
             cancel,
             images: Index::new(),
             references_left: options.limits.total_bytes,
@@ -91,6 +128,14 @@ impl<'a> Parts<'a> {
     }
     fn archive(&self) -> Result<&Archive> {
         self.archive.as_ref().ok_or_else(|| invalid("an in-memory story has no package members"))
+    }
+    fn read_part(&self, path: &str) -> Result<Arc<[u8]>> {
+        // A second relationship can name the main part as an image,
+        // a styles part, or even the root relationship list itself.
+        if self.stream_only.as_deref() == Some(path) {
+            return Err(Error::Limit("file size"));
+        }
+        self.archive()?.read(path)
     }
     pub fn charge(&mut self, bytes: usize) -> Result<()> {
         self.references_left =
@@ -103,13 +148,13 @@ impl<'a> Parts<'a> {
         if let Some(b) = self.images.get(path) {
             return Ok(b.clone());
         }
-        let b = self.archive()?.read(path)?;
+        let b = self.read_part(path)?;
         self.images.insert(path.to_owned(), b.clone());
         Ok(b)
     }
     fn xml<T>(&mut self, path: &str, f: impl FnOnce(&mut Self, &Document<'_>) -> Result<T>) -> Result<T> {
         self.cancel.check()?;
-        let data = self.archive()?.read(path)?;
+        let data = self.read_part(path)?;
         let text = decode(&data)?;
         let options = ParsingOptions { allow_dtd: false, nodes_limit: self.options.xml_nodes, ..Default::default() };
         let xml = Document::parse_with_options(&text, options).map_err(|e| invalid(format!("{path}: {e}")))?;
@@ -202,7 +247,8 @@ impl<'a> Parts<'a> {
             let mut reader = member.reader(&archive).map_err(|e| invalid(format!("main story: {e:?}")))?;
             let head = reader.fill_buf().map_err(|e| invalid(e.to_string()))?;
             if !head.starts_with(&[0xfe, 0xff]) && !head.starts_with(&[0xff, 0xfe]) {
-                batches::read(&mut reader, self.options, self.cancel, |doc| visit(self, doc))?;
+                let options = ReadOptions { xml_nodes: self.stream_nodes, ..*self.options };
+                batches::read(&mut reader, &options, self.cancel, |doc| visit(self, doc))?;
                 return reader.finish().map_err(|e| invalid(format!("main story archive: {e:?}")));
             }
         }
@@ -250,10 +296,17 @@ impl<'a> Parts<'a> {
         Ok(())
     }
 
-    pub(super) fn status(mut self) -> Result<super::ReviewStatus> {
-        use super::ReviewStatus;
+    fn root(&mut self) -> Result<(Links, String)> {
         let root = self.links("")?;
         let main = part(&root, "officeDocument").ok_or_else(|| invalid("missing main story"))?;
+        if self.stream_only.as_ref().is_some_and(|only| only != &main) {
+            return Err(Error::Limit("file size"));
+        }
+        Ok((root, main))
+    }
+    pub(super) fn status(mut self) -> Result<super::ReviewStatus> {
+        use super::ReviewStatus;
+        let (root, main) = self.root()?;
         let links = self.links(&main)?;
         let mut out = WordDocument::default();
         self.review_parts(&root, &links, &mut out)?;
@@ -275,10 +328,15 @@ impl<'a> Parts<'a> {
         Ok(if found { ReviewStatus::Lost } else { ReviewStatus::Absent })
     }
 
-    pub fn read(mut self) -> Result<WordDocument> {
-        let root = self.links("")?;
-        let main = part(&root, "officeDocument").ok_or_else(|| invalid("missing main story"))?;
-        let mut out = WordDocument::default();
+    pub fn read(self) -> Result<WordDocument> {
+        self.read_stories(false)
+    }
+    pub(super) fn review(self) -> Result<super::BookReview> {
+        self.read_stories(true).map(super::BookReview)
+    }
+    fn read_stories(mut self, review_only: bool) -> Result<WordDocument> {
+        let (root, main) = self.root()?;
+        let mut out = WordDocument { output_limit: self.options.limits.total_bytes, ..Default::default() };
         if let Some(core) = part(&root, "core-properties").filter(|p| self.names.contains(p)) {
             self.xml(&core, |_, doc| {
                 let property = |k: &str| {
@@ -307,7 +365,16 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
-        self.main_story(&main, |this, doc| story::main(this, &links, &mut out, doc.root_element()))?;
+        self.main_story(&main, |this, doc| {
+            story::main(this, &links, &mut out, doc.root_element())?;
+            // A whole body child has been interpreted. Its bookmarks
+            // and fields may span later batches, so retain Review.
+            if review_only {
+                out.blocks.clear();
+                out.pictures.clear();
+            }
+            Ok(())
+        })?;
         out.review.close();
         for kind in ["footnotes", "endnotes"] {
             if let Some(path) = part(&links, kind) {
@@ -354,6 +421,10 @@ impl<'a> Parts<'a> {
         if let Some(source) = out.review.source.take() {
             out.review.repair(super::review::array(&source["fragments"])?, None);
             out.review.source = Some(source);
+        }
+        if review_only {
+            out.notes.clear();
+            out.pictures.clear();
         }
         Ok(out)
     }

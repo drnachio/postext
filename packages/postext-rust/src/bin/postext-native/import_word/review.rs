@@ -10,7 +10,7 @@ use crate::{
     terminal,
 };
 use postext::engine::ResourceTarget;
-use postext::engine::publication::word::{ChangeKind, ChangeStatus, Revision, WordDocument, WordVariant};
+use postext::engine::publication::word::{BookReview, ChangeKind, ChangeStatus, Revision, WordVariant};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -180,8 +180,9 @@ fn updates(book: &Book, result: &Revision) -> Result<Vec<Update>> {
     Ok(changes)
 }
 
-pub(super) fn apply(word: &mut WordDocument, args: &Args, report: &mut Report) -> Result<()> {
+pub(super) fn apply(word: &mut BookReview, args: &Args, report: &mut Report) -> Result<()> {
     let start = Instant::now();
+    let cancel = postext::engine::CancellationToken::new();
     let lost = word.map_lost();
     if word.export_id().is_none() && !lost {
         return Err(Failure::new(
@@ -197,7 +198,7 @@ pub(super) fn apply(word: &mut WordDocument, args: &Args, report: &mut Report) -
         let start = Instant::now();
         // The file was written with its scores drawn, so they are drawn again.
         let engraved = input::engraved(&project, &book.doc, report)?;
-        if word.recover(engraved.as_ref().unwrap_or(&book.doc))?.is_none() {
+        if word.recover(engraved.as_ref().unwrap_or(&book.doc), &cancel)?.is_none() {
             return Err(Failure::new(format!(
                 "{}: comes from a postext export, but its export map is gone and cannot be written again from this book: none of its text is in the book, or it is a page facsimile, which needs the file as it was exported",
                 args.inputs[0]
@@ -206,7 +207,7 @@ pub(super) fn apply(word: &mut WordDocument, args: &Args, report: &mut Report) -
         report.time("map", start);
     }
     let start = Instant::now();
-    let result = word.apply(&book.doc)?;
+    let result = word.apply(&book.doc, &cancel)?;
     let mut changes = updates(&book, &result)?;
     if let Some(item) = resources::plan(args, &book, &result)? {
         if changes.iter().any(|change| change.name == item.name) {

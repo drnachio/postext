@@ -16180,3 +16180,32 @@ of RGBA pixels across all zoom levels. A drawing larger than the budget
 goes directly to the page. Zoom and colour changes must preserve the
 drawing order and text. This budget does not include the browser's
 own image storage or the canvas used for a complete page.
+
+## 592. Give a returned Word book a separate streaming budget (#2855)
+
+The full editor test exposed three rejections of the editor's own
+formatted exports. The Arabic Alf Layla main story has 366,689,544
+uncompressed bytes. The English Hongloumeng and Paradise Lost stories
+fit in 256 MiB but exceed two million XML nodes. The large corpus
+experiment in decision 039 supplied higher limits to the whole package.
+
+Use the larger allowance only for the relationship-selected, streamed
+UTF-8 main story of a book review. Detection, recovery and application
+in a session and the two-input command opt in explicitly. A general
+import and any `ReadOptions` supplied by a caller keep their limits.
+Permit up to 512 MiB and 24 million XML nodes for that one stream.
+Preserve the batch, nesting, reference, map, archive and aggregate
+expansion limits. Refuse an oversized side part even if unused. The
+large member cannot be read in full through a second relationship,
+another content type or a UTF-16 fallback.
+
+Verify the original books with their maps and independent edits. Also
+exercise tiny budgets, a renamed story, conflicting relationships and
+a late decoding error. A failed read must never apply a partial edit.
+
+The public `BookReview` keeps recovery records, comments and bookmarks
+across batches and releases the converted blocks of each completed
+batch. Its type exposes only review operations. A caller that wants
+to convert the visible story continues to use `WordDocument`. Both
+paths share the OPC reader and the checks on complete XML children.
+See the [corpus and memory measurements](WORD-REVIEW.md).

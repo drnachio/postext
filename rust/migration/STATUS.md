@@ -122,6 +122,8 @@ pages in `postext/word` are still in TypeScript. Direct Rust and session
 exports can produce all three variants. [Word on Windows](desktop/README.md#microsoft-word-for-windows)
 retained the content of all five desktop inputs. The native CLI applied
 a tracked change and located its comment against the original source.
+The [returned-book checks](WORD-REVIEW.md) include the complete
+facsimiles of Alf Layla, Hongloumeng and Paradise Lost.
 
 The public `jatsDocument` and `bitsDocument` calls use the Rust
 manuscript in the installed package. The [scholarly comparison](sandbox/README.md#scholarly-downloads-from-installed-packages)

@@ -12624,6 +12624,10 @@ The opt-in `--large` profile applies to this controlled test. It allows
 the 13 formatted Paradise Lost returns. Keep resource limits explicit
 for untrusted documents.
 
+The 2.0 editor has a [separate returned-book reader](WORD-REVIEW.md)
+with a larger allowance confined to the streamed main story. The
+comparison above describes the earlier general-purpose reader.
+
 ## Competing Word heading copies (#2632)
 
 The two logical exports of `duplicate` in [the story

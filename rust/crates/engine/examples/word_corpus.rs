@@ -7,7 +7,7 @@ mod shared;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use postext_engine::{
         CancellationToken, Document,
-        publication::word::{ReadOptions, WordDocument},
+        publication::word::{BookReview, ReadOptions, WordDocument},
     };
     use serde_json::{Value, json};
     use std::{env, fs, path::PathBuf, time::Instant};
@@ -16,7 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         original: &Document,
         change: Option<&Value>,
         bytes: Vec<u8>,
-        policy: &ReadOptions,
+        policy: Option<&ReadOptions>,
     ) -> Result<Value, Box<dyn std::error::Error>> {
         let oracle = if let Some(spec) = change {
             let i = spec["chapter"].as_u64().ok_or("chapter index")? as usize;
@@ -31,9 +31,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             original.clone()
         };
         let t = Instant::now();
-        let package = WordDocument::open_with(bytes, policy, &CancellationToken::new())?;
-        let parsed = t.elapsed();
-        let edit = package.apply(original)?;
+        let cancel = CancellationToken::new();
+        let (parsed, edit) = if let Some(options) = policy {
+            let word = WordDocument::open_with(bytes, options, &cancel)?;
+            (t.elapsed(), word.apply(original)?)
+        } else {
+            let word = BookReview::open(bytes, &cancel)?;
+            (t.elapsed(), word.apply(original, &cancel)?)
+        };
         let applied = t.elapsed() - parsed;
         let mut row = json!({"readUs":parsed.as_micros(),"applyUs":applied.as_micros()});
         if edit.recovered_code_ranges != 0 {
@@ -77,11 +82,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let unchanged = env::args().skip(3).any(|s| s == "--unchanged");
     let mut policy = ReadOptions::default();
     if env::args().skip(3).any(|s| s == "--large") {
-        // Allow the Arabic facsimile's 367 MB story without changing
-        // the defaults for untrusted or interactive clients.
+        // Historical comparison with the higher limits on every part.
         policy.limits.file_bytes = 512 << 20;
         policy.xml_nodes = 24_000_000;
     }
+    let policy = (!env::args().skip(3).any(|s| s == "--review")).then_some(&policy);
     let mut manifests: Vec<_> = fs::read_dir(&dir)?
         .map(|e| e.map(|i| i.path()))
         .collect::<std::io::Result<Vec<_>>>()?
@@ -110,7 +115,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let id = if index == 0 { stem.to_string() } else { format!("{stem}-{index}") };
             let bytes = fs::read(dir.join(format!("{id}.docx")))?;
             let n = bytes.len();
-            let mut row = check(&project, change, bytes, &policy).unwrap_or_else(|e| json!({"error":e.to_string()}));
+            let mut row = check(&project, change, bytes, policy).unwrap_or_else(|e| json!({"error":e.to_string()}));
             if ["edits", "diffs", "error", "findings"].iter().any(|k| !row[k].is_null()) {
                 problems += 1;
             }

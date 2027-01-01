@@ -307,7 +307,7 @@ fn facsimile_alignment_breaks_do_not_swallow_edits_or_real_paragraphs() {
 
 #[test]
 fn batched_bookmarks_and_cached_fields_can_span_body_children() {
-    use postext_engine::publication::word::ReadOptions;
+    use postext_engine::publication::word::{BookReview, ReadOptions, ReviewStatus};
     let original = book("# Start {#start}\n\nPage :ref{id=\"start\" style=pageNumber} for details.");
     let raw = export(&original);
     // The field's cached result and its ending bookmark are in later
@@ -332,6 +332,18 @@ fn batched_bookmarks_and_cached_fields_can_span_body_children() {
     assert_eq!(batch.changes.len(), 1);
     assert_eq!(text(&batch.document), text(&original).replace("for details.", "for notes."));
     assert!(batch.diagnostics.is_empty());
+
+    // Cross the normal batch boundary in the editor as well. Releasing
+    // body blocks must not discard the open field or its bookmark.
+    let wide = format!("<!--{}-->", "f".repeat(530_000));
+    let large = modify(&bytes, "word/document.xml", |xml| xml.replace(&pad, &wide));
+    let cancel = CancellationToken::new();
+    assert_eq!(BookReview::status(&large[..], &cancel).unwrap(), ReviewStatus::Embedded);
+    let review = BookReview::open(large, &cancel).unwrap();
+    let compact = review.apply(&original, &cancel).unwrap();
+    assert_eq!(compact.changes, single.changes);
+    assert_eq!(text(&compact.document), text(&single.document));
+    assert!(compact.diagnostics.is_empty());
 }
 
 #[test]

@@ -62,10 +62,24 @@ fn same(_: &str, xml: String) -> String {
 }
 /// The file read against `book`: its notes and the book with the edits.
 fn back(bytes: Vec<u8>, book: &Document) -> (Vec<RecoveryNote>, Document) {
+    use postext_engine::publication::word::{BookReview, ReviewStatus};
+    let cancel = postext_engine::CancellationToken::new();
+    assert_eq!(BookReview::status(&bytes[..], &cancel).unwrap(), ReviewStatus::Lost);
+    let mut review = BookReview::open(&bytes[..], &cancel).unwrap();
+    assert!(review.map_lost());
+    let compact_notes = review.recover(book, &cancel).unwrap().expect("a recovered book");
+    let compact = review.apply(book, &cancel).unwrap();
     let mut file = WordDocument::open(bytes).unwrap();
     assert!(file.map_lost());
     let notes = file.recover(book).unwrap().expect("a map");
-    (notes, file.apply(book).unwrap().document)
+    let complete = file.apply(book).unwrap();
+    assert_eq!(compact_notes, notes);
+    assert_eq!(compact.changes, complete.changes);
+    assert_eq!(compact.comments, complete.comments);
+    for i in 0..book.chapter_count() {
+        assert_eq!(text(&compact.document, i), text(&complete.document, i));
+    }
+    (notes, complete.document)
 }
 
 #[test]

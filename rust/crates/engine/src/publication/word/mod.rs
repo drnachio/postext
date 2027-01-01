@@ -22,8 +22,8 @@ mod passages;
 mod read;
 pub use read::inspection;
 pub use read::{
-    Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, LeftAlone, Picture, ReadOptions,
-    RecoveryNote, ReviewStatus, Revision, Table, WordDocument, WordVariant,
+    BookReview, Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, LeftAlone, Picture,
+    ReadOptions, RecoveryNote, ReviewStatus, Revision, Table, WordDocument, WordVariant,
 };
 mod editor;
 pub use editor::{ChapterIdentity, Editor, FontBinding, ReviewParts};

@@ -3,14 +3,14 @@
 use crate::{Reply, commands::bad};
 use postext_engine::{
     CancellationToken, Document, Error, ResourceField, ResourceTarget, Result,
-    publication::word::{Change, ChangeKind, ChangeStatus, Comment, ReadOptions, WordDocument, WordVariant},
+    publication::word::{BookReview, Change, ChangeKind, ChangeStatus, Comment, WordVariant},
 };
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 pub(crate) fn status(bytes: &[u8]) -> Result<Reply> {
     use postext_engine::publication::word::ReviewStatus;
-    let status = WordDocument::review_status(bytes, &ReadOptions::default(), &CancellationToken::new())?;
+    let status = BookReview::status(bytes, &CancellationToken::new())?;
     Ok(Reply::json(
         match status {
             ReviewStatus::Embedded => "embedded",
@@ -93,7 +93,7 @@ pub(crate) fn review(current: &Document, req: &Value, bytes: &[u8]) -> Result<Re
         .map(|s| s.as_str().ok_or_else(|| bad("chapter id")))
         .collect::<Result<Vec<_>>>()?;
     let cancel = CancellationToken::new();
-    let mut word = WordDocument::open_with(bytes, &ReadOptions::default(), &cancel)?;
+    let mut word = BookReview::open(bytes, &cancel)?;
     let rebuilt = req["rebuilt"] == true
         && word.export_id().is_none()
         && word.restore_review(&current.file("review/rebuilt.json")?, &cancel)?;
