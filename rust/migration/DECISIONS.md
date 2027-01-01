@@ -16089,3 +16089,47 @@ the order and multiplicity of callbacks and the caller's own table
 values. Pure character encoders and formatting of pages already
 edited by the caller can stay in the binding. Keep the comparison
 writer available only from a checkout.
+
+## 588. Measure a standalone paragraph with the book's type and objects (#2847, #2848)
+
+The public paragraph functions accept resolved spans. A second parse
+can eat the brackets of a double row note or interpret literal markup
+in a chip. Supply the book composer with the resolved roles, the
+caller's actual faces, the requested break policy and a mapping back
+to the original spans. Keep source offsets through cell splitting,
+inserted hyphens and zero-width opportunities. Pass drawing data
+through unchanged. The binding can restore the spelling of a CSS face
+when family, weight and style agree. A fallback keeps its own face.
+
+The identity of a reference includes the target, anchor mode, page
+(including zero) and breakability. Formula geometry is a cache key.
+Drawing paths, colour and alternative text travel with the request.
+Reattach its drawings in logical order on a hit, without changing an
+earlier answer or copying a whole SVG into the lookup key.
+
+A segment boundary inside the same styled text is not a caret stop.
+A break trace addresses items of one composition. Retain the plain and
+rich paths and test old traces as inputs. Do not prescribe a segment
+count or treat a final item number as a persistent character offset.
+Check the returned text, line boundaries, positions, attributes and
+the ability to resume the old lines [separately](PARAGRAPHS.md).
+
+## 589. Give each visible fragment its own advance (#2849–#2852)
+
+An invisible soft hyphen next to punctuation contributes neither ink
+nor tracking. Preserve the word's authored hyphenation policy (#700).
+A protected number wider than a CJK line gets both overflow flags,
+even if it is the first item. Preserve the amount and its source.
+
+Measure the last part of a divided word afresh. Subtracting all prior
+parts from the original width charges the last line for kerning across
+every break. Respect the script requested for a neutral run and the
+upright cell of one or two digits in vertical text. Justification can
+hide an incorrect advance, so check individual pen positions too.
+Find fitting URL joints without reshaping every suffix of a long link.
+
+An Arabic joining group keeps its context through a change in weight.
+Use the advance of each cluster's actual face. Check both the base
+letter and the marks with HarfBuzz on the complete word. Keep the
+[registry comparison](PARAGRAPHS.md) and its original inputs separate
+from the controls that isolate each cause.

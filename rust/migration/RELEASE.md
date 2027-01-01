@@ -26,6 +26,9 @@ The [site check](site-check.mjs) also looks for duplicate modules.
    layout timing run on the relevant source revision. See
    [native verification](STATUS.md), [1.x differences](REVIEW.md),
    [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#installed-modes-in-200).
+   Replay [standalone paragraphs](PARAGRAPHS.md#repeat-from-the-repository-root)
+   after building the web package. A book comparison alone misses changes
+   to unplaced text and cached inline objects.
    Review changes to text or layout against [decision 433](DECISIONS.md#433-the-criterion-for-differences-with-1x).
    Keep the original comparison data. Certified Nemeth review is tracked
    separately in [#2773](https://github.com/drnachio/postext/issues/2773).

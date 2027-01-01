@@ -1,0 +1,748 @@
+{
+  "versions": [
+    "1.149.1",
+    "2.0.0"
+  ],
+  "fonts": [
+    {
+      "family": "EB Garamond",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "934aa932b4bc1a75d883f7c3d4d5bbc8278e5e7fcc96d5440bbffd61050cf958"
+    },
+    {
+      "family": "EB Garamond",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "9d2ca86044b885d085059c7e3bed21d6e31456a81a47761e7ade8cd390ebe71d"
+    },
+    {
+      "family": "EB Garamond",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "40b4eb8a3c92f651728bc285ac3acacec1005ef5436cf33a337ab5ffe86daf29"
+    },
+    {
+      "family": "EB Garamond",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "0091630894dabe073cfaecc65c10425d9e74dbf242943ea11f1c3cb533695dff"
+    },
+    {
+      "family": "Noto Serif JP",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "11bb8d2b5e3589d9d4ca0de2c3c4d98cf5ef16cc2b7ee4f257d489e7b214eaf6"
+    },
+    {
+      "family": "Noto Serif JP",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "11bb8d2b5e3589d9d4ca0de2c3c4d98cf5ef16cc2b7ee4f257d489e7b214eaf6"
+    },
+    {
+      "family": "Noto Serif JP",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "7259dd476d2f56504d5a55e9eab4a87cdf21b5aa708c17648c9224abd3f0aed1"
+    },
+    {
+      "family": "Noto Serif JP",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "7259dd476d2f56504d5a55e9eab4a87cdf21b5aa708c17648c9224abd3f0aed1"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "e62e84cf72fe9e8953a21c3337c68155a116d4bbdcd9522d860d46686b28c6e0"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "e62e84cf72fe9e8953a21c3337c68155a116d4bbdcd9522d860d46686b28c6e0"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "76e7b3b17abc5068fda755d657d475863df2d48cee60dc21bd22efb11ecb2268"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "76e7b3b17abc5068fda755d657d475863df2d48cee60dc21bd22efb11ecb2268"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "478964fe127eb4503248b057f675bbb26c67b2adf6a78643ff52549d28e0a3e9"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "478964fe127eb4503248b057f675bbb26c67b2adf6a78643ff52549d28e0a3e9"
+    },
+    {
+      "family": "Noto Serif KR",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "659a979987ffbf8987fa4e4ce26a3bdcdb37873f492d414fb858e13a58abea7c"
+    },
+    {
+      "family": "Noto Serif KR",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "659a979987ffbf8987fa4e4ce26a3bdcdb37873f492d414fb858e13a58abea7c"
+    },
+    {
+      "family": "Noto Serif KR",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "86cf53e1f809e8e8c3f15bc169fdb3ee984c870671ccac7ce477dc6cda7d7c10"
+    },
+    {
+      "family": "Noto Serif KR",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "86cf53e1f809e8e8c3f15bc169fdb3ee984c870671ccac7ce477dc6cda7d7c10"
+    },
+    {
+      "family": "Libertinus Serif",
+      "weight": 400,
+      "style": "normal",
+      "sha256": "0106b585898d7b288e18b6704638fac556725a5bb01c4f23f6cedf4a6a9a70c1"
+    },
+    {
+      "family": "Libertinus Serif",
+      "weight": 400,
+      "style": "italic",
+      "sha256": "ae9a062aea9898b8e30ef4d2fd0a7b85954cccdcc8c73bbdd72d36afbe1d9e17"
+    },
+    {
+      "family": "Libertinus Serif",
+      "weight": 700,
+      "style": "normal",
+      "sha256": "db4ac57609d15b1ffc073992dc9b7ac942cb4d780ce1a55a2a2fd84453a033e7"
+    },
+    {
+      "family": "Libertinus Serif",
+      "weight": 700,
+      "style": "italic",
+      "sha256": "c9b00922afab5c1504bafadf998194087dc0adbe35f0c879ec98c90af7f42772"
+    }
+  ],
+  "source": {
+    "captured": 49401,
+    "privateScriptOff": 100
+  },
+  "projectedInputs": 45766,
+  "calls": 45792,
+  "equal": 43965,
+  "differences": 1827,
+  "casesSha256": "240c427731459c85615842987a6b3c9818a2a4751aedaf1b20c638917260ca7c",
+  "changesSha256": "7116ccdca4088a1ed9aef1a5ce55a3c3a397ece7e07383664c4888bab27b17fe",
+  "totals": {
+    "lines": 280643,
+    "vertical": 28
+  },
+  "kept": {
+    "calls": 90,
+    "sameAddresses": 80
+  },
+  "additionalFaces": [
+    {
+      "file": "cjk-japaneseDash.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "a Japanese two-em dash is one stroke (#680) > is Japanese: a paragraph with kana in a document of no CJK language too, never Korean",
+      "key": "56c881147cfeacf36de21f4123aec6221daca423e67d09f0a98fa8ec92f3a60b",
+      "equal": true,
+      "before": "362f26f93f312a6c303a66c5d1e985bd390a64619637eb346f666bb824082515",
+      "after": "362f26f93f312a6c303a66c5d1e985bd390a64619637eb346f666bb824082515"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "0475cbcb54dc5791cc1a5cd8939d3ac21cb1ed855d145557853dcfb4edaf6e7f",
+      "equal": false,
+      "before": "c9ccb257178d840f3e2c1fbd905a548e77376e5c169e166981e4ec5f459290a3",
+      "after": "c41bfac637d6335ee185a5ea391c7b73aafee00c149783fcd19de46bb4837585"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "f421d8a297a365dbdb17e26f27435ad3f09d1dabf72ec2cf9db02c26ba9cdefe",
+      "equal": true,
+      "before": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076",
+      "after": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "0bd502f0afcfdc312e491cb94f906141e6ce05fc6cf5f723d7abaf8390f2bbc3",
+      "equal": true,
+      "before": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076",
+      "after": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "634fa1f7761c2e4ddeeb7ad51c4411cff740abdcaea20a6dec076f9af1159b96",
+      "equal": true,
+      "before": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076",
+      "after": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "d351e65d5ce01dd2ebe68192358b137012886498c34deb1cfe3798c26d193b86",
+      "equal": true,
+      "before": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076",
+      "after": "8c2b9b86c71e731155339befb1ae675054b06fccc03a2cb8a56a45c654d62076"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "018c7577c87fb8683dc21f8b47e4ce23e10efc09a7291264e3dafbd311105314",
+      "equal": true,
+      "before": "b0359b7ae6c5f50e80504a75576aef3e6eb70937b44c697ea33f8bb1b6a6217b",
+      "after": "b0359b7ae6c5f50e80504a75576aef3e6eb70937b44c697ea33f8bb1b6a6217b"
+    },
+    {
+      "file": "cjk-sharedMarks.test.ts.json",
+      "face": "Noto Serif KR",
+      "id": "marks shared with Latin text take a Chinese box in Chinese text > keeps their own advance in Japanese and Korean text",
+      "key": "48315e00b921bc6ac7ea92312a3b1e0b988fd87c436de1780c8c9026bf8dc27d",
+      "equal": true,
+      "before": "ee7a3b72a72f3bcde849c51d0c9e7efbff8055bb82a740d2a3dd76873f0c7b9c",
+      "after": "ee7a3b72a72f3bcde849c51d0c9e7efbff8055bb82a740d2a3dd76873f0c7b9c"
+    },
+    {
+      "file": "paint-scriptContext.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a right-to-left word in a face that draws its marks one way (#770) > a Hebrew word too",
+      "key": "9b0facf69e691b95c9c67f48c17a6053c4a5f3af2f7e68ee63151ac92d93075e",
+      "equal": true,
+      "before": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833",
+      "after": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833"
+    },
+    {
+      "file": "paint-scriptContext.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a right-to-left word in a face that draws its marks one way (#770) > a Hebrew word too",
+      "key": "3984e2f6af8653d599290b0d0be410cd3e740233c884c2650cf4d5ee3791e910",
+      "equal": true,
+      "before": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833",
+      "after": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833"
+    },
+    {
+      "file": "paint-scriptContext.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a right-to-left word in a face that draws its marks one way (#770) > a Hebrew word too",
+      "key": "27cc6f4794760e97ba2b18ad02d40e7813bd6ae3c3334f4a9c286321ea28fe9d",
+      "equal": true,
+      "before": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833",
+      "after": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833"
+    },
+    {
+      "file": "paint-scriptContext.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a right-to-left word in a face that draws its marks one way (#770) > a Hebrew word too",
+      "key": "6480e845758bbdb09e6b986ec81970629ee625d17409ee3a4c3ad6dfb8cde860",
+      "equal": true,
+      "before": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833",
+      "after": "0dfc28266a782b38105c9eaa01b0ee2f56fbe91e60d82d06d46aa43020814833"
+    },
+    {
+      "file": "rtl-arabicLeadingNumbers.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a Maghreb edition orders its compound numbers as a Mashriq one > a Hebrew document resolves as UAX #9 writes it",
+      "key": "d7d4b34aa46c797e23a587f3d39694c94f8897537c4dd486292196985865b9c6",
+      "equal": true,
+      "before": "07070aecf7ed7083e7bc1c0535b5d392f6aa500847e53e4c67842560670606b7",
+      "after": "07070aecf7ed7083e7bc1c0535b5d392f6aa500847e53e4c67842560670606b7"
+    },
+    {
+      "file": "rtl-arabicLeadingNumbers.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a Maghreb edition orders its compound numbers as a Mashriq one > a Hebrew document resolves as UAX #9 writes it",
+      "key": "8038d3b5ffec7545918ba3d15c7a913d5372b3e96e6d0dfa4c498df2c67ec50c",
+      "equal": true,
+      "before": "07070aecf7ed7083e7bc1c0535b5d392f6aa500847e53e4c67842560670606b7",
+      "after": "07070aecf7ed7083e7bc1c0535b5d392f6aa500847e53e4c67842560670606b7"
+    },
+    {
+      "file": "rtl-arabicLeadingNumbers.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a Maghreb edition orders its compound numbers as a Mashriq one > a Hebrew document resolves as UAX #9 writes it",
+      "key": "c758cf6cec30e9652a8a654ca9f7ee2a3b2ec214807c64695861b8625715c6a9",
+      "equal": true,
+      "before": "57e95634c093c98a116351d406c615d37f59cfc7e190061d087eeb9b0c7cfc3e",
+      "after": "57e95634c093c98a116351d406c615d37f59cfc7e190061d087eeb9b0c7cfc3e"
+    },
+    {
+      "file": "rtl-arabicLeadingNumbers.test.ts.json",
+      "face": "Libertinus Serif",
+      "id": "a Maghreb edition orders its compound numbers as a Mashriq one > a Hebrew document resolves as UAX #9 writes it",
+      "key": "0a07e2980fc7ec511775c004cfcd8fa47fca0f1738ef7858488c993f92597bd8",
+      "equal": true,
+      "before": "57e95634c093c98a116351d406c615d37f59cfc7e190061d087eeb9b0c7cfc3e",
+      "after": "57e95634c093c98a116351d406c615d37f59cfc7e190061d087eeb9b0c7cfc3e"
+    }
+  ],
+  "dictionaryEffects": 759,
+  "advances": {
+    "shaped": 29,
+    "cells": 3,
+    "changed": 31,
+    "distinct": 13,
+    "segments": {
+      "level": 3,
+      "script": 4,
+      "upright": 2,
+      "justified": 8
+    }
+  },
+  "longRuns": {
+    "runs": [
+      {
+        "count": 40,
+        "before": {
+          "lines": 4,
+          "chars": 6,
+          "reported": 54.592,
+          "isolated": 54.464
+        },
+        "after": {
+          "lines": 4,
+          "chars": 6,
+          "reported": 54.464,
+          "isolated": 54.464
+        }
+      },
+      {
+        "count": 2000,
+        "before": {
+          "lines": 119,
+          "chars": 11,
+          "reported": 107.392,
+          "isolated": 99.904
+        },
+        "after": {
+          "lines": 119,
+          "chars": 11,
+          "reported": 99.904,
+          "isolated": 99.904
+        }
+      },
+      {
+        "count": 32000,
+        "before": {
+          "lines": 1886,
+          "chars": 1,
+          "reported": 137.536,
+          "isolated": 9.024
+        },
+        "after": {
+          "lines": 1884,
+          "chars": 6,
+          "reported": 54.464,
+          "isolated": 54.464
+        }
+      }
+    ],
+    "addresses": [
+      {
+        "count": 4,
+        "lines": 4,
+        "linesSha256": "d9ba5681461702bf4bba1dbcb4f3cb345bd5ac8a07e9172da1ea6cf79ee6541d"
+      },
+      {
+        "count": 40,
+        "lines": 22,
+        "linesSha256": "c333eeb785cfca872ad7c9b696deca32b263eed624d0c4f97d4dc688e5b75fd1"
+      },
+      {
+        "count": 120,
+        "lines": 62,
+        "linesSha256": "cd6dcb453cf04fa57cfd7e73b91cb66458162ba6c746d2d4f06e6537b084393d"
+      },
+      {
+        "count": 400,
+        "lines": 202,
+        "linesSha256": "f1b20835378d85bcff41acaccb60a3087988d894e1d9532d85a6b05235869205"
+      },
+      {
+        "count": 800,
+        "lines": 402,
+        "linesSha256": "8c9c01c2c5677b3764f6e6e8e4770a3551f4b237c85b9320107e2594e990c5f5"
+      }
+    ]
+  },
+  "skipped": 38,
+  "skippedSha256": "ba225307c6af0c1f1a1c1d34f88da45ba1aaee33e15e5af1834e95ae3f0a04b5",
+  "categories": {
+    "geometry": {
+      "calls": 31,
+      "differentLines": 0
+    },
+    "numberOverflow": {
+      "calls": 185,
+      "differentLines": 0
+    },
+    "explicitLanguage": {
+      "calls": 183,
+      "differentLines": 4
+    },
+    "explicitLanguageAndOverflow": {
+      "calls": 152,
+      "differentLines": 5
+    },
+    "segments": {
+      "calls": 46,
+      "differentLines": 0
+    },
+    "edgeSoftHyphen": {
+      "calls": 1211,
+      "differentLines": 52
+    },
+    "verticalTail": {
+      "calls": 1,
+      "differentLines": 1
+    },
+    "breakAddresses": {
+      "calls": 18,
+      "differentLines": 0
+    }
+  },
+  "bySuite": {
+    "cjk-composer.test.ts.json": {
+      "calls": 192,
+      "equal": 192,
+      "differentLines": 0
+    },
+    "cjk-composerEdges.test.ts.json": {
+      "calls": 933,
+      "equal": 915,
+      "differentLines": 1
+    },
+    "cjk-dashRule.test.ts.json": {
+      "calls": 14,
+      "equal": 14,
+      "differentLines": 0
+    },
+    "cjk-designNumberSeams.test.ts.json": {
+      "calls": 93,
+      "equal": 93,
+      "differentLines": 0
+    },
+    "cjk-fuzz.test.ts.json": {
+      "calls": 2697,
+      "equal": 2209,
+      "differentLines": 7
+    },
+    "cjk-headingNumberMark.test.ts.json": {
+      "calls": 40,
+      "equal": 40,
+      "differentLines": 0
+    },
+    "cjk-japaneseDash.test.ts.json": {
+      "calls": 47,
+      "equal": 46,
+      "differentLines": 0
+    },
+    "cjk-japaneseSpacing.test.ts.json": {
+      "calls": 186,
+      "equal": 186,
+      "differentLines": 0
+    },
+    "cjk-keepAllLatinQuotation.test.ts.json": {
+      "calls": 2575,
+      "equal": 2575,
+      "differentLines": 0
+    },
+    "cjk-kinsokuJa.test.ts.json": {
+      "calls": 1061,
+      "equal": 1051,
+      "differentLines": 0
+    },
+    "cjk-latinFastPath.test.ts.json": {
+      "calls": 42,
+      "equal": 42,
+      "differentLines": 0
+    },
+    "cjk-punctuation.test.ts.json": {
+      "calls": 124,
+      "equal": 122,
+      "differentLines": 0
+    },
+    "cjk-runt.test.ts.json": {
+      "calls": 112,
+      "equal": 112,
+      "differentLines": 0
+    },
+    "cjk-sharedMarks.test.ts.json": {
+      "calls": 37,
+      "equal": 36,
+      "differentLines": 0
+    },
+    "editing-openingSpaces.test.ts.json": {
+      "calls": 106,
+      "equal": 103,
+      "differentLines": 0
+    },
+    "hyphenation-catalanHyphenation.test.ts.json": {
+      "calls": 5,
+      "equal": 5,
+      "differentLines": 0
+    },
+    "hyphenation-compoundBreaks.test.ts.json": {
+      "calls": 4087,
+      "equal": 4087,
+      "differentLines": 0
+    },
+    "hyphenation-hyphenAcrossColumns.test.ts.json": {
+      "calls": 2566,
+      "equal": 2566,
+      "differentLines": 0
+    },
+    "hyphenation-hyphenationRules.test.ts.json": {
+      "calls": 2580,
+      "equal": 2580,
+      "differentLines": 0
+    },
+    "hyphenation-passageLanguage.test.ts.json": {
+      "calls": 335,
+      "equal": 335,
+      "differentLines": 0
+    },
+    "hyphenation-raggedHyphenation.test.ts.json": {
+      "calls": 39,
+      "equal": 39,
+      "differentLines": 0
+    },
+    "hyphenation-softHyphenEdges.test.ts.json": {
+      "calls": 4938,
+      "equal": 3727,
+      "differentLines": 52
+    },
+    "hyphenation-wordBreaks.test.ts.json": {
+      "calls": 6,
+      "equal": 6,
+      "differentLines": 0
+    },
+    "measure-breakOpportunities.test.ts.json": {
+      "calls": 93,
+      "equal": 92,
+      "differentLines": 0
+    },
+    "measure-dashBreaks.test.ts.json": {
+      "calls": 7036,
+      "equal": 7036,
+      "differentLines": 0
+    },
+    "measure-gradedRunt.test.ts.json": {
+      "calls": 16,
+      "equal": 16,
+      "differentLines": 0
+    },
+    "measure-ideographicEnd.test.ts.json": {
+      "calls": 13,
+      "equal": 9,
+      "differentLines": 0
+    },
+    "measure-justifyTracking.test.ts.json": {
+      "calls": 41,
+      "equal": 41,
+      "differentLines": 0
+    },
+    "measure-lineEndPieces.test.ts.json": {
+      "calls": 94,
+      "equal": 92,
+      "differentLines": 1
+    },
+    "measure-measureCache.test.ts.json": {
+      "calls": 270,
+      "equal": 270,
+      "differentLines": 0
+    },
+    "measure-measureCacheKeepBreaks.test.ts.json": {
+      "calls": 8,
+      "equal": 8,
+      "differentLines": 0
+    },
+    "measure-noBreakSpaces.test.ts.json": {
+      "calls": 683,
+      "equal": 683,
+      "differentLines": 0
+    },
+    "measure-numbersWhole.test.ts.json": {
+      "calls": 6,
+      "equal": 6,
+      "differentLines": 0
+    },
+    "measure-overStretch.test.ts.json": {
+      "calls": 1,
+      "equal": 1,
+      "differentLines": 0
+    },
+    "measure-plainGeminateHead.test.ts.json": {
+      "calls": 4,
+      "equal": 4,
+      "differentLines": 0
+    },
+    "measure-plainWordsWhole.test.ts.json": {
+      "calls": 46,
+      "equal": 44,
+      "differentLines": 0
+    },
+    "measure-punctuationGlue.test.ts.json": {
+      "calls": 8274,
+      "equal": 8274,
+      "differentLines": 0
+    },
+    "measure-runtFixStretchLimit.test.ts.json": {
+      "calls": 1040,
+      "equal": 1040,
+      "differentLines": 0
+    },
+    "measure-runtLastLine.test.ts.json": {
+      "calls": 2,
+      "equal": 2,
+      "differentLines": 0
+    },
+    "measure-segmentWidthsOnly.test.ts.json": {
+      "calls": 3,
+      "equal": 3,
+      "differentLines": 0
+    },
+    "measure-spaceLimitRatio.test.ts.json": {
+      "calls": 826,
+      "equal": 826,
+      "differentLines": 0
+    },
+    "measure-tableCellNoBreakSpaces.test.ts.json": {
+      "calls": 2,
+      "equal": 2,
+      "differentLines": 0
+    },
+    "measure-textWrapMeasure.test.ts.json": {
+      "calls": 24,
+      "equal": 24,
+      "differentLines": 0
+    },
+    "measure-tracking.test.ts.json": {
+      "calls": 4,
+      "equal": 4,
+      "differentLines": 0
+    },
+    "measure-urlBreaks.test.ts.json": {
+      "calls": 2,
+      "equal": 2,
+      "differentLines": 0
+    },
+    "measure-wordCacheOrder.test.ts.json": {
+      "calls": 20,
+      "equal": 20,
+      "differentLines": 0
+    },
+    "paint-scriptContext.test.ts.json": {
+      "calls": 99,
+      "equal": 99,
+      "differentLines": 0
+    },
+    "parse-scripts.test.ts.json": {
+      "calls": 2,
+      "equal": 2,
+      "differentLines": 0
+    },
+    "pipeline-text-chips.test.ts.json": {
+      "calls": 19,
+      "equal": 19,
+      "differentLines": 0
+    },
+    "pipeline-text-hardBreaks.test.ts.json": {
+      "calls": 26,
+      "equal": 26,
+      "differentLines": 0
+    },
+    "pipeline-text-justifiedHardBreaks.test.ts.json": {
+      "calls": 15,
+      "equal": 15,
+      "differentLines": 0
+    },
+    "pipeline-text-raggedOptimal.test.ts.json": {
+      "calls": 1413,
+      "equal": 1413,
+      "differentLines": 0
+    },
+    "pipeline-text-scriptStacking.test.ts.json": {
+      "calls": 671,
+      "equal": 666,
+      "differentLines": 0
+    },
+    "pipeline-text-tabStops.test.ts.json": {
+      "calls": 56,
+      "equal": 56,
+      "differentLines": 0
+    },
+    "pipeline-text-textFaces.test.ts.json": {
+      "calls": 17,
+      "equal": 17,
+      "differentLines": 0
+    },
+    "rtl-arabicLeadingNumbers.test.ts.json": {
+      "calls": 28,
+      "equal": 28,
+      "differentLines": 0
+    },
+    "rtl-arabicWords.test.ts.json": {
+      "calls": 28,
+      "equal": 25,
+      "differentLines": 0
+    },
+    "rtl-kashida.test.ts.json": {
+      "calls": 13,
+      "equal": 13,
+      "differentLines": 0
+    },
+    "rtl-rtlLines.test.ts.json": {
+      "calls": 23,
+      "equal": 23,
+      "differentLines": 0
+    },
+    "vertical-compositionPaint.test.ts.json": {
+      "calls": 1980,
+      "equal": 1924,
+      "differentLines": 1
+    },
+    "vertical-measurePaint.test.ts.json": {
+      "calls": 79,
+      "equal": 59,
+      "differentLines": 0
+    }
+  }
+}

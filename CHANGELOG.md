@@ -34,6 +34,11 @@ executables. There is no runtime switch back to that compositor.
   after a manual break. A vertical frame with automatic height now fits
   the type size actually used. Markers in successive lists, spaces in
   search grids, and fallback glyphs have regression tests.
+- [Standalone paragraph measurement](rust/migration/PARAGRAPHS.md)
+  preserves inline notes, drawings and reference targets. It measures
+  mixed-weight Arabic words and the last part of long divided words
+  with their actual glyphs. Silent edge hyphens no longer add tracking.
+  An overwide protected number in a CJK line now reports overflow.
 - Book previews discard obsolete results when the active book changes.
   SCORM activities keep answers with the corresponding LMS attempt.
 - Word review protects ambiguous fields, including unchanged line
