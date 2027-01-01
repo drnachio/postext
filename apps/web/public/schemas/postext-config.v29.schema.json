@@ -4969,7 +4969,7 @@
           "$ref": "#/$defs/CoverBarcodePlacement"
         },
         "sheets": {
-          "description": "A design of their own for a hardcover's sheets (#1673), each used in\nplace of this one on its sheet: the case under a jacket, the jacket,\nboth endpapers or one of them (`endpaperFront`, `endpaperBack`, over\n`endpapers`). A sheet without one takes this design.",
+          "description": "A design of their own for a hardcover's sheets (#1673), each used in\nplace of this one on its sheet: the case under a jacket, the jacket,\nboth endpapers or one of them (`endpaperFront`, `endpaperBack`, over\n`endpapers`). A sheet without one inherits this design. Text boxes\nanchored to panels of another sheet and their dependent boxes stay\non sheets with those panels. Unanchored boxes carry over.",
           "type": "object",
           "properties": {
             "cover": {
