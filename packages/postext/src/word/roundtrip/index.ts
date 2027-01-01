@@ -5,7 +5,7 @@
 
 export type { DocxEditSource, DocxEdit, DocxEditResult, DocxComment, DocxImportNote } from './types.js';
 export { rebuildExportMap, type DocxBook, type RebuiltMap } from './reading/rebuild.js';
-export { exportMapLost, isExportedDocx } from './reading/read.js';
+export { exportMapLost, isExportedDocx } from './reading/detect.js';
 export { applyDocxEdits } from './apply.js';
 export { DocxReadError } from '../docxRead/parts.js';
 export { diffText, type Hunk } from './diff.js';

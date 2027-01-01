@@ -22,6 +22,12 @@ export default defineConfig({
       // wide to prepare a particular VDT for the formatted writer.
       if (from?.endsWith('/word/formatted/formatted.test-helper.ts') && source === '../../pipeline/index.js')
         return fileURLToPath(new URL('./src/pipeline/index.ts', import.meta.url));
+      // Resolve the public import and export sides. The checkout still
+      // supplies private test helpers and the original fixture data.
+      if (from?.endsWith('/src/word/roundtrip/index.ts')
+        && (source === './apply.js' || source === './reading/rebuild.js'
+          || source === './reading/detect.js' || source === '../docxRead/parts.js'))
+        return fileURLToPath(new URL('./dist/word/index.js', import.meta.url));
       if (from?.includes('/src/word/') && (/^(?:\.\.\/)+semantic\/index\.js$/.test(source)
           || (from.endsWith('/word/semantic/fixtures/harness.ts') && source === '../index.js')))
         return fileURLToPath(new URL('./dist/word/index.js', import.meta.url));

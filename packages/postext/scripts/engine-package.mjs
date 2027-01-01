@@ -30,6 +30,9 @@ const selected = [
   ['jats/document', 'native'],
   ['jats/bits/document', 'native'],
   ['word/semantic/index', 'native'],
+  ['word/roundtrip/apply', 'native'],
+  ['word/roundtrip/reading/rebuild', 'native'],
+  ['word/roundtrip/reading/detect', 'native'],
   ['pipeline/build', 'native'],
   ['pipeline/resources/diagramPreview', 'native'],
   ['ahead/layoutAhead', 'native'],
@@ -108,6 +111,12 @@ async function inventory() {
     if (/^word\/semantic\/(?!(?:index|design\/names|media\/choice)\.js$).+\.js$/.test(file)) {
       throw new Error(`reference editable Word writer in distribution: ${file}`);
     }
+    // Review matching, alignment and merging belong to Rust. Preserve
+    // only the three public calls and copying back changed fields.
+    if (file.startsWith('word/roundtrip/') && file.endsWith('.js')
+        && !/^word\/roundtrip\/(?:apply|fields\/targets|reading\/(?:detect|rebuild))\.js$/.test(file)) {
+      throw new Error(`reference Word review in distribution: ${file}`);
+    }
     if (/^jats\/(?:(?:back|body|front)\/.+|bits\/(?:lists|meta|structure)|context|prepare)\.js$/.test(file)) {
       throw new Error(`reference scholarly writer in distribution: ${file}`);
     }
@@ -121,7 +130,7 @@ async function inventory() {
       throw new Error(`reference layout helper in distribution: ${file}`);
     }
   }
-  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'jats/record.js', 'word/semantic/index.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
+  for (const module of ['vdt/nativeLayout.js', 'session/index.js', 'music/system.js', 'music/drawing.js', 'diagrams/reader.js', 'diagrams/render.js', 'braille/document.js', 'jats/record.js', 'word/semantic/index.js', 'word/roundtrip/apply.js', 'word/roundtrip/reading/rebuild.js', 'word/roundtrip/reading/detect.js', 'word/semantic/design/names.js', 'word/semantic/media/choice.js', 'pipeline/build.js', 'pipeline/nativeParagraph.js', 'knuthPlass/wasm/source.js', 'pipeline/resources/diagramPreview.js']) {
     if (!modules.has(module) || !rendered.includes(module)) throw new Error(`native build missing ${module}`);
   }
   for (const file of list) {

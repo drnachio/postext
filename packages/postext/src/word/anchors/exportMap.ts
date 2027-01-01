@@ -65,7 +65,7 @@ function unpackFragment(f: StoredFragment): MapFragment {
 
 /** The whole custom XML part for a map. */
 export function encodeExportMap(map: ExportMap): string {
-  const stored = { ...map, fragments: map.fragments.map(packFragment) };
+  const stored = packExportMap(map);
   const payload = base64Encode(deflateSync(strToU8(JSON.stringify(stored)), { level: 9 }));
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -93,6 +93,11 @@ export function decodeExportMap(xml: string): ExportMap {
 
 /** Wire representation shared by the DOCX part and in-memory review. */
 export type StoredMap = Omit<ExportMap, 'fragments'> & { fragments: StoredFragment[] };
+
+/** Compact offset runs as stored in the OOXML map and read by Rust. */
+export function packExportMap(map: ExportMap): StoredMap {
+  return { ...map, fragments: map.fragments.map(packFragment) };
+}
 
 export function unpackExportMap(stored: StoredMap): ExportMap {
   if (stored.version !== 1) throw new Error(`decodeExportMap: unsupported version ${String(stored.version)}`);

@@ -167,6 +167,12 @@ impl Host {
         {
             return Err(Error::Version("session protocol".into()));
         }
+        if op == "wordReviewStatus" {
+            #[cfg(feature = "publication")]
+            return crate::word::status(payload);
+            #[cfg(not(feature = "publication"))]
+            return Err(Error::Unsupported("enable publication".into()));
+        }
         if op == "idmlMembers" {
             #[cfg(feature = "idml-import")]
             return crate::idml::members(payload);
@@ -191,6 +197,8 @@ impl Host {
                     | "scoreSystem"
                     | "scholarlyFigure"
                     | "wordPreview"
+                    | "wordReview"
+                    | "wordRebuild"
                     | "placeInBook"
                     | "usesCjkCells"
                     | "wordListBreaks"
@@ -427,11 +435,15 @@ impl Host {
                 Ok(Reply::binary(c.source.slice(start..end)?.into_owned().into_bytes()))
             }
             "bundle" => Ok(Reply::binary(session.document().to_bundle()?)),
+            #[cfg(feature = "publication")]
+            "wordReview" => crate::word::review(session.document(), command, payload),
+            #[cfg(not(feature = "publication"))]
+            "wordReview" => Err(Error::Unsupported("enable publication".into())),
             #[cfg(any(feature = "web", feature = "publication"))]
             "braillePages" => crate::braille::pages(session, command),
             #[cfg(feature = "publication")]
-            "export" | "wordScores" | "wordMap" | "wordDocument" | "wordPrepare" | "wordPreview" | "wordFinish"
-            | "scholarlyRecord" | "scholarlyFigures" | "scholarlyFigure" => {
+            "export" | "wordScores" | "wordMap" | "wordRebuild" | "wordDocument" | "wordPrepare" | "wordPreview"
+            | "wordFinish" | "scholarlyRecord" | "scholarlyFigures" | "scholarlyFigure" => {
                 if output::pending() {
                     return Err(Error::Unsupported("load the publication module before exporting".into()));
                 }
@@ -472,7 +484,7 @@ impl Host {
                 self.companions = publication.files;
                 self.export_diagnostics = publication.diagnostics;
                 self.epub_report = publication.epub_report;
-                Ok(if matches!(op, "scholarlyRecord" | "wordMap" | "wordPrepare") {
+                Ok(if matches!(op, "scholarlyRecord" | "wordMap" | "wordRebuild" | "wordPrepare") {
                     Reply { status: crate::JSON, bytes: publication.bytes }
                 } else {
                     Reply::binary(publication.bytes)
@@ -493,8 +505,8 @@ impl Host {
                 self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
             ))),
             #[cfg(not(feature = "publication"))]
-            "export" | "wordScores" | "wordMap" | "wordDocument" | "wordPrepare" | "wordPreview" | "wordFinish"
-            | "scholarlyRecord" | "exportDiagnostics" | "epubReport" | "companion" | "companions" => {
+            "export" | "wordScores" | "wordMap" | "wordRebuild" | "wordDocument" | "wordPrepare" | "wordPreview"
+            | "wordFinish" | "scholarlyRecord" | "exportDiagnostics" | "epubReport" | "companion" | "companions" => {
                 Err(Error::Unsupported("session built without publication".into()))
             }
             "citedNames" => {

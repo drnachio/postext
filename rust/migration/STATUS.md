@@ -109,10 +109,12 @@ InDesign condition leaves the initial exercise markings in place.
 The `postext-idml` API for supplied pages is still in TypeScript.
 
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
-use the Rust manuscript in both book and plain mode. The facsimile writer
-for supplied pages, review importer and host font planning in
-`postext/word` are still in TypeScript. Direct Rust and session exports
-can produce all three variants. [Word on Windows](desktop/README.md#microsoft-word-for-windows)
+use Rust to write book and plain copies, identify returned reviews,
+recover missing maps and merge edits. The host adapts the results to
+the existing editor types. The generic reader and converter for arbitrary
+Word documents, embedding plans and the facsimile writer for supplied
+pages in `postext/word` are still in TypeScript. Direct Rust and session
+exports can produce all three variants. [Word on Windows](desktop/README.md#microsoft-word-for-windows)
 retained the content of all five desktop inputs. The native CLI applied
 a tracked change and located its comment against the original source.
 

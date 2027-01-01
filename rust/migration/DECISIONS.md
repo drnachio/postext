@@ -15933,8 +15933,9 @@ paragraphs from the manuscript. Feed their XML, styles and notes to
 the same reader as an opened file without packaging the media and
 compressing a second DOCX. Compare the original settings against the
 author's input and the resolved project settings, as the two writers
-can record either. Keep the existing identity and text checks. A surviving map takes precedence only when the export id in
-the document properties agrees with it or the property has gone.
+can record either. Keep the existing identity and text checks. A surviving
+map takes precedence only when the export id in the document properties
+agrees with it or the property has gone.
 Ignore an unrelated map before repairing bookmarks. A new reconstruction
 can use the remaining trace, but a saved reconstruction with a different
 export id is refused. The two editor queries inspect this same evidence.
@@ -15959,3 +15960,27 @@ locator or suffix written by the author. Check the resulting keys with
 the citation parser. Return the affected key and part with the edit.
 A repeated locator, a generated title or punctuation transformed by the
 style stays available for human review.
+
+## 582. Use the same review in a native host and the installed editor (#2741, #2451)
+
+The editor needs to ask whether a returned Word file carries a map
+before it opens a book. Expose `wordReviewStatus` on an empty session.
+It distinguishes an embedded map, a surviving trace and an unrelated
+document. The two public predicates return false on a read error. The
+import and recovery calls retain the public `DocxReadError`.
+
+Run `wordRebuild` with the same manuscript and chapter identities as
+`wordDocument`. The host converts the compact style runs, sets and
+placement records to the existing editor types. A subsequent
+`wordReview` can accept those records as a private session file. It
+returns the edits, conflicts and comments along with replacements
+for just the chapters and resource fields that changed. Leave the
+open book untouched so the caller can decide when to apply them.
+
+The browser entry of `postext/word` awaits the shared layout module on
+import. This keeps detection and import synchronous even as the first
+operation after loading the entry. Only the checkout can resolve the
+reference review modules. Check the installed module graph and archive
+and run the editor tests against the exported functions, including
+the public error class. Foreign document conversion, embedding plans
+and the facsimile writer for supplied pages retain their host APIs.

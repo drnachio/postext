@@ -34,6 +34,15 @@ function run(edit: (xml: string) => string, md = MD, extra: Record<string, strin
 const t = (s: string): string => `<w:t xml:space="preserve">${s}</w:t>`;
 
 describe('round trip, semantic body', () => {
+  it('refuses a pasted export map when the document names another export', () => {
+    const { bytes } = fixture();
+    const wrong = editDocx(bytes, x => replaceOnce(x, t(' cruel, mira '), t(' amable, mira ')), {
+      'docProps/custom.xml': '<Properties><property name="postext.exportId"><string>exp-2</string></property></Properties>',
+    });
+    expect(isExportedDocx(wrong)).toBe(false);
+    expect(() => applyDocxEdits(wrong, current())).toThrow(DocxReadError);
+  });
+
   it('detects exported files and leaves an unedited one byte-identical', () => {
     const fx = fixture();
     expect(isExportedDocx(fx.bytes)).toBe(true);

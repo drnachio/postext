@@ -173,7 +173,7 @@ pub fn export(
     let (_, format) =
         FORMATS.iter().find(|f| f.0 == name).ok_or_else(|| Error::Unsupported(format!("export format {name}")))?;
     let mut options = ExportOptions::default();
-    let editor = matches!(req["op"].as_str(), Some("wordMap" | "wordDocument" | "wordPrepare"));
+    let editor = matches!(req["op"].as_str(), Some("wordMap" | "wordRebuild" | "wordDocument" | "wordPrepare"));
     if editor && !matches!(*format, Format::Docx | Format::DocxSemantic) {
         return Err(bad("editable Word format"));
     }
@@ -251,7 +251,7 @@ pub fn export(
     options.max_bytes = integer(req, "maxBytes", options.max_bytes)?.min(super::MAX_OUTPUT);
     let token = CancellationToken::new();
     if editor {
-        return word::deliver(session, *format, options, req, &token, draft);
+        return word::deliver(session, *format, options, req, &token, draft, payload);
     }
     if req.get("scholarly").is_some() || req["op"] == "scholarlyRecord" {
         return scholarly::export(session, *format, options, req, &token, prepared).map(Into::into);

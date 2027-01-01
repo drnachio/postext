@@ -143,6 +143,7 @@
     },
     "./word": {
       "types": "./dist/word/index.d.ts",
+      "browser": "./dist/word/browser.js",
       "default": "./dist/word/index.js"
     },
     "./writer": {

@@ -8,13 +8,11 @@
 // told apart; then the import still runs, against the book as it is now.
 
 import { unzipSync } from '../../../util/compress.js';
-import type { PostextConfig, Resource } from '../../../types.js';
 import { readExportMap, xmlPartText } from '../../anchors/exportMap.js';
 import { readExportTrace, traceId, type ExportTrace } from '../../anchors/trace.js';
 import type { ExportMap, MapFragment } from '../../anchors/types.js';
 import { DocxReadError } from '../../docxRead/parts.js';
 import { SEMANTIC_ENGINE, semanticExportMap, type SemanticDesign, type SemanticExportMap } from '../../semantic/index.js';
-import type { BookStart } from '../../semantic/context.js';
 import type { WordChapterInput } from '../../semantic/types.js';
 import { child, parseXml, type XmlElement } from '../../xml.js';
 import { alignFragments, counterOf, looseText, nameLost, type Alignment, type Named } from './align.js';
@@ -24,33 +22,8 @@ import { LOOK_CAPS, LOOK_HIDDEN } from './looks.js';
 import { selfRead, type SelfRead } from './selfRead.js';
 import type { DocxImportNote } from '../types.js';
 import { PARA_CHAR, walkPart, type Token } from './walk.js';
-
-/** The book a file is imported into, as the writer takes it: every
- *  chapter, the settings, the resources and their files. */
-export interface DocxBook {
-  chapters: WordChapterInput[];
-  config: PostextConfig;
-  resources?: Resource[];
-  resourceBytes?: (fileId: string) => Uint8Array | undefined;
-  rasterizeSvg?: (svg: string, widthPx: number, heightPx: number) => Promise<Uint8Array | undefined>;
-  /** Where the book starts when it continues a longer one. */
-  start?: BookStart;
-}
-
-/** A map written again from the book, and what goes with it. */
-export interface RebuiltMap extends SelfRead {
-  map: ExportMap;
-  /** Fragments of the map the file holds no text for, because the book
-   *  changed since the export: they are left alone. */
-  unplaced: Set<string>;
-  /** Bookmarks of the file whose text the book no longer has. */
-  foreign: Set<string>;
-  /** Fragments matched by their place alone: the file lacks their names
-   *  where they stand (`nameLost`). Their text is read where unmarked
-   *  text stands in their place (`lost.ts`); else they are left alone. */
-  lost: Set<string>;
-  notes: DocxImportNote[];
-}
+import type { DocxBook, RebuiltMap } from './rebuildTypes.js';
+export type { DocxBook, RebuiltMap } from './rebuildTypes.js';
 
 type Files = Record<string, Uint8Array>;
 

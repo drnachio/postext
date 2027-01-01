@@ -38,6 +38,11 @@ async function suppliedCitations(options: Source) {
 
 export async function manuscript(options: Source, name: string) {
   const citations = await suppliedCitations(options);
+  return { files: sourceFiles(options, name, citations), suppliedCitations: !!citations };
+}
+
+/** A virtual project for a source-only command. No composition or citation processing. */
+export function sourceFiles(options: Source, name: string, citations?: unknown) {
   const config = options.config ?? {};
   const chapters = options.chapters.length ? options.chapters : [{ title: '', markdown: '' }];
   const manifest = {
@@ -52,5 +57,5 @@ export async function manuscript(options: Source, name: string) {
     yield ['preset.json', encoder.encode(JSON.stringify(manifest))];
     for (const [i, chapter] of chapters.entries()) yield [manifest.chapters[i]!.file, encoder.encode(chapter.markdown)];
   }
-  return { files, suppliedCitations: !!citations };
+  return files;
 }

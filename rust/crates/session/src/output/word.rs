@@ -83,6 +83,7 @@ pub(super) fn deliver(
     req: &Value,
     cancel: &CancellationToken,
     draft: &mut Draft,
+    payload: &[u8],
 ) -> Result<Delivery> {
     let settings = &req["word"];
     let mut editor = Editor::default();
@@ -104,6 +105,17 @@ pub(super) fn deliver(
     }
     if let Some(plan) = settings.get("fonts") {
         font_plan(&mut editor, session, plan, &options)?;
+    }
+    if req["op"] == "wordRebuild" {
+        use postext_engine::publication::word::{ReadOptions, WordDocument};
+        let word = WordDocument::open_with(payload, &ReadOptions::default(), cancel)?;
+        let bytes = word
+            .rebuild_review(session.document(), &editor, &options, flag(req, "suppliedCitations", false)?, cancel)?
+            .unwrap_or_else(|| b"null".to_vec());
+        if bytes.len() > options.max_bytes {
+            return Err(Error::Limit("publication bytes"));
+        }
+        return Ok(Delivery { epub_report: Value::Null, bytes, files: vec![], diagnostics: vec![] });
     }
     let source = session.manuscript()?;
     let source = if flag(req, "suppliedCitations", false)? { source.with_supplied_citations()? } else { source };

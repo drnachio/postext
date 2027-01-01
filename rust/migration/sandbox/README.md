@@ -595,6 +595,9 @@ do
 done
 python3 rust/migration/word-edits.py "$out/book" "$out/book" "$out/revised"
 node rust/migration/word-review.mjs "$out/revised/candidate"
+# Set POSTEXT to the absolute path of the native executable.
+python3 -B rust/migration/word-passages.py "$POSTEXT" "$out/passages"
+node rust/migration/word-review.mjs "$out/passages"
 ```
 
 To check a transition from 1.x, use a 1.x run of `word-host.mjs` as
@@ -616,7 +619,27 @@ and 41,083 bytes respectively. The 21 independent corrections in each
 editable design returned to the right chapters with the old and new
 files, both with and without the map (168 merges).
 
-In a browser, the Spanish Sandbox offered its two editable designs for
+On 1 January the installed `postext/word` used the Rust reader for
+`isExportedDocx`, `exportMapLost`, `rebuildExportMap` and `applyDocxEdits`.
+The package repeated all 999 unchanged returns and 168 merges above.
+[The passage cases](../word-passages.py) change only the main story.
+They remove adjacent paragraphs, headings, verse lines, whole stanzas,
+boxed text and words across formatting boundaries, or insert a paragraph
+after a box. Both editable designs returned the expected source in the
+CLI (24 checks), the installed package and Chrome (24 checks with the
+map and 24 after removing it on each host). No test changed a reference
+manuscript in the checkout.
+
+Chrome also refused to apply a deletion when the map and the document
+property named different exports. It accepted a matching reconstruction
+and refused a stale one. On an M4, identifying a mapped DOCX containing
+an unreferenced 22,020,150-byte bitmap took a median 0.1 ms in Chrome
+across eleven warm calls, close to the browser timer resolution.
+The previous package reader took 14.9 ms. This measures the synchronous
+identity check alone. The Rust reader can skip the image and main story
+when the map and property survive.
+
+In an earlier browser run, the Spanish Sandbox offered its two editable designs for
 the current chapter and whole book. From *Señales* all four downloads
 carried the Rust writer id. The formatted chapter had eleven embedded
 font files and the plain one had none. The complete files measured

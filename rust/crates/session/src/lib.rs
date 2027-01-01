@@ -20,6 +20,8 @@ mod interaction;
 mod output;
 mod scores;
 mod tree;
+#[cfg(feature = "publication")]
+mod word;
 
 /// Low-level WebAssembly entry points for the JavaScript bindings. The
 /// layout session and these functions share the same engine and memory.

@@ -71,3 +71,33 @@ fn preview_exchange_is_single_use_and_document_local() {
     json(h, json!({"op":"open"}), b"Another document.");
     err(call(h, end, &[]), "configuration");
 }
+
+#[test]
+fn the_editor_can_review_its_own_chapter_before_layout_without_changing_the_open_book() {
+    let h = &mut Host::default();
+    let raw = "One paragraph. 🐚\r\n\r\nTwo.".as_bytes();
+    json(h, json!({"op":"open"}), raw);
+    let file = call(h, request("wordDocument"), &[]);
+    assert_eq!(file.status, BINARY);
+    assert_eq!(json(&mut Host::default(), json!({"op":"wordReviewStatus"}), &file.bytes), "embedded");
+    let review = json!({"op":"wordReview","ids":["desk/../one"]});
+    let result = json(h, review.clone(), &file.bytes);
+    assert_eq!(result["writer"], "semantic");
+    // A surviving map takes precedence even if the caller mentions a
+    // missing or stale reconstruction. No side file is needed here.
+    assert!(json(h, request("wordRebuild"), &file.bytes).is_null());
+    let mut again = review.clone();
+    again["rebuilt"] = true.into();
+    assert_eq!(json(h, again, &file.bytes), result);
+    assert_eq!(result["changed"], false);
+    assert_eq!(result["edits"], json!([]));
+    assert_eq!(result["comments"], json!([]));
+    assert_eq!(result["updates"], json!([]));
+    assert_eq!(result["exportId"], json(h, request("wordMap"), &[])["map"]["exportId"]);
+    assert_eq!(call(h, json!({"op":"source","chapter":0}), &[]).bytes, raw);
+    for ids in [json!([null]), json!([""]), json!(["one", "one"]), json!("one")] {
+        err(call(h, json!({"op":"wordReview","ids":ids}), &file.bytes), "configuration");
+    }
+    assert_eq!(call(h, review, b"not a zip").status, super::FAILURE);
+    assert_eq!(call(h, json!({"op":"source","chapter":0}), &[]).bytes, raw);
+}
