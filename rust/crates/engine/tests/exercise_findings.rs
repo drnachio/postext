@@ -169,15 +169,15 @@ fn columns(pair: &str, locale: &str) -> Vec<(String, bool)> {
 }
 
 #[test]
-fn a_column_to_join_divides_its_words_as_the_original_engine_does() {
-    // The hyphen of a word is no place to end its line, and only a syllable
-    // brings one of its own. The rows of 1.x.
+fn a_column_to_join_keeps_written_hyphens_at_the_end_of_a_row() {
+    // At this narrow measure even "three-" does not fit. The old
+    // "three" / "-four" left a separator at the start of the row.
     let rows = columns("two three-four -> well-known-hyphenated-word", "en");
-    let whole = ["two", "four", "rd"];
     let texts: Vec<_> = rows.iter().map(|r| &*r.0).collect();
-    assert_eq!(texts[..3], ["two", "three", "-four"], "{rows:?}");
-    assert_eq!(texts[3..], ["well-", "kno", "wn-", "hy-", "phe", "nate", "d-wo", "rd"], "{rows:?}");
-    assert!(rows.iter().all(|(t, cut)| *cut != whole.iter().any(|w| t.ends_with(w))), "{rows:?}");
+    assert_eq!(texts[..4], ["two", "thre", "e-", "four"], "{rows:?}");
+    assert_eq!(texts[4..], ["well-", "kno", "wn-", "hy-", "phe", "nate", "d-", "wor", "d"], "{rows:?}");
+    let cuts: Vec<_> = rows.iter().filter(|r| r.1).map(|r| r.0.as_str()).collect();
+    assert_eq!(cuts, ["thre", "kno", "hy-", "phe", "nate", "wor"]);
     // Ideographs part anywhere, which divides no word.
     let rows = columns("吾輩は猫である名前はまだ無いどこで生れたか -> 猫", "ja");
     assert!(rows.len() > 2 && rows.iter().all(|r| !r.1), "{rows:?}");

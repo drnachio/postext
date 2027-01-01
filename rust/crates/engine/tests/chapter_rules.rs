@@ -57,6 +57,27 @@ fn differs(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// Four controls keep the old mid-letter split in their capture. The
+/// compound fits in the same two rows with a break at its hyphen (#2745).
+fn written_hyphen(name: &str, expected: &mut Value) -> bool {
+    let centered = match name {
+        "wrapped title joined 120 None left" | "wrapped title joined 120 False left" => false,
+        "wrapped title joined 120 None center" | "wrapped title joined 120 False center" => true,
+        _ => return false,
+    };
+    let rows = &mut expected["slots"][0]["marks"][0]["lines"];
+    assert_eq!(rows[1][0], "twenty-on");
+    assert_eq!(rows[2][0], "e-year");
+    for (i, text, width) in [(1, "twenty-", 87.54), (2, "one-year", 96.69)] {
+        rows[i][0] = json!(text);
+        rows[i][3] = json!(width);
+        if centered {
+            rows[i][1] = json!((120. - width) / 2.);
+        }
+    }
+    true
+}
+
 /// The allocation after the final cut differs from 1.x in four cases
 /// (#2750). No line may move to another page, column or box. In
 /// particular the code at the head of the second column in "the cut
@@ -316,6 +337,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
                 let found = differs("", &expected, &placed);
                 if literal_code(case["key"].as_str().unwrap(), &mut expected) {
                     assert!(found.is_some(), "{} is back to the 1.x delimiters", case["key"]);
+                    failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
+                    continue;
+                }
+                if written_hyphen(case["key"].as_str().unwrap(), &mut expected) {
+                    assert!(found.is_some(), "{} is back to a broken compound", case["key"]);
                     failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
                     continue;
                 }

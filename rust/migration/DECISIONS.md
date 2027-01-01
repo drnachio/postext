@@ -15827,3 +15827,10 @@ the word but excluded from selection and assistive text. Only the line
 flag identifies that mark. A literal hyphen at the start of a line
 remains selectable. The written hyphen at the preceding line end stays
 in the text, as in native HTML, fixed EPUB and PDF.
+
+Four of the 3,306 reduced chapters change. Their 120 px titles now
+read `twenty-` / `one-year` in the same two lines. Keep their 1.x
+captures and check both widths, both text slices, the two alignments
+and all other coordinates. The matching exercise uses the same cutter.
+Its narrow-column control now keeps the printed separator after the
+last letter even when the entire first component cannot fit.
