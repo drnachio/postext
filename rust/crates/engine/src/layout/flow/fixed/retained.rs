@@ -290,6 +290,8 @@ impl Isolated {
                     if trials::initial_fit(
                         k,
                         &mut pictures,
+                        &mut fitter,
+                        &mut stories,
                         super::pictures::Trial {
                             input,
                             sizing: &mut sizing,

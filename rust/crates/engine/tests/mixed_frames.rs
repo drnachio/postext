@@ -1,5 +1,8 @@
 //! Frames whose story holds pictures, boxes and groups of columns.
-use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions, Snapshot, Transform, vdt::Object};
+use postext_engine::{
+    CONFIG_VERSION, Chapter, Document, Edit, Engine, FontDescriptor, OpenOptions, ReflowChange, Snapshot, Transform,
+    vdt::Object,
+};
 use serde_json::{Value, json};
 
 const TEXT: &str = "The river comes down from the hills and turns past the old mill before it reaches the town. ";
@@ -8,7 +11,12 @@ fn px(v: u32) -> Value {
     json!({"value":v,"unit":"px"})
 }
 
-fn compose(markdown: &str, mut config: Value) -> Snapshot {
+fn compose(markdown: &str, config: Value) -> Snapshot {
+    let (engine, doc) = book(markdown, config);
+    engine.compose(&doc).unwrap()
+}
+
+fn book(markdown: &str, mut config: Value) -> (Engine, Document) {
     let mut engine = Engine::new();
     let font = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
     for weight in [400, 700] {
@@ -24,7 +32,87 @@ fn compose(markdown: &str, mut config: Value) -> Snapshot {
         "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":resources});
     let chapter = Chapter::new("a.md", "A", markdown);
     let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
-    engine.compose(&doc).unwrap()
+    (engine, doc)
+}
+
+fn stacked_text(n: usize) -> String {
+    format!(
+        "::::page{{template=p}}\n:::frame{{slot=body}}\n{}\n:::\n:::frame{{slot=card}}\nLabel\n:::\n\
+         :::frame{{slot=art}}\n::resource{{id=\"pic\"}}\n:::\n::::",
+        TEXT.repeat(n)
+    )
+}
+
+fn stacked_frames(height: u32) -> Value {
+    json!({"pageTemplates":[{"id":"p","frames":[
+        {"name":"body","width":px(800),"fit":{"minScale":0.65}},
+        {"name":"card","width":px(800),"minHeight":px(height)},
+        {"name":"art","width":px(320),"placement":{"anchor":{"to":"#card","edge":"right"}}}
+    ],"groups":[{"name":"pair","kind":"stack","frames":["body","card"],"gap":px(12)}]}]})
+}
+
+#[test]
+fn a_taller_card_allows_the_picture_to_grow_again() {
+    use postext_engine::quality::{Overlap, OverlapChange};
+    // At 17 repeats the picture is reduced. At 18 it is also clipped.
+    for (count, initial) in [(17, 228), (18, 196)] {
+        let text = stacked_text(count);
+        let mut config = stacked_frames(initial);
+        let view = compose(&text, config.clone());
+        let notices = view.overlap_notices();
+        let art = notices
+            .iter()
+            .find(|n| n.frame.as_deref() == Some("art") && matches!(n.overlap, Overlap::Outside { .. }))
+            .unwrap();
+        let (path, height) = art
+            .changes
+            .iter()
+            .find_map(|change| match change {
+                OverlapChange::MinHeight { path, value, .. } => Some((path, value)),
+                _ => None,
+            })
+            .unwrap();
+        // At 25 mm the newly freed space lets the picture grow past the card again.
+        *config.pointer_mut(path).unwrap() = json!({"value":height, "unit":"mm"});
+        let after = compose(&text, config);
+        assert!(
+            !after
+                .overlap_notices()
+                .iter()
+                .any(|n| n.frame.as_deref() == Some("art") && matches!(n.overlap, Overlap::Outside { .. })),
+            "{height}"
+        );
+        assert_eq!(*height, 26.);
+    }
+}
+
+#[test]
+fn an_anchored_picture_uses_the_room_left_after_the_text_above_it_fits() {
+    let scale = |view: &Snapshot| {
+        view.page_reflow(0).unwrap().events.iter().find_map(|e| match e.change {
+            ReflowChange::Pictures { scale } if &*e.frame == "art" => Some(scale),
+            _ => None,
+        })
+    };
+    // The card moves up when the first story shrinks. The unscaled
+    // picture is 240 px deep plus 66 px of space that does not shrink.
+    for (height, expected) in [(220, 0.825), (252, 1.)] {
+        let view = compose(&stacked_text(18), stacked_frames(height));
+        assert_eq!(scale(&view).unwrap_or(1.), expected);
+    }
+
+    let start = stacked_text(24);
+    let at = start.find(TEXT).unwrap();
+    let (engine, doc) = book(&start, stacked_frames(252));
+    let mut session = engine.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    assert_eq!(scale(&first), Some(0.9));
+    let removed = TEXT.repeat(6);
+    let up = session.edit(Edit::new(&first, 0, at..at + removed.len(), "")).unwrap().snapshot;
+    assert_eq!(scale(&up), None);
+    assert!(up.document_tree() == compose(&stacked_text(18), stacked_frames(252)).document_tree());
+    let down = session.edit(Edit::new(&up, 0, at..at, &removed)).unwrap().snapshot;
+    assert!(down.document_tree() == first.document_tree());
 }
 
 fn frame(name: &str, y: u32, height: u32) -> Value {

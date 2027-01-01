@@ -506,3 +506,43 @@ python3 -B rust/migration/sandbox/review_frames.py frames-review.json \
 
 Inspect the named editions on any mismatch. Do not copy a new digest
 over the reviewed record to make an unexpected change pass.
+
+## Anchored pictures and height suggestions
+
+Decisions 593 and 594 close two questions from [decision 468](DECISIONS.md#468-every-difference-in-the-findings-of-a-book-has-a-cause).
+The same picture can fit on the page and extend beyond the smaller
+card to which it is attached. Its position and the resulting warning
+are separate checks.
+
+- Across 143 generated stacks, 46 pictures were reduced too far. In 26
+  of those the whole image fits. All 143 now agree with 1.x on the
+  page geometry, picture scale, text and overflow. The remaining fields
+  are the height proposals and, in eight stacks, the measured area
+  where a picture covers text. The latter uses actual line advances
+  ([#2755](https://github.com/drnachio/postext/issues/2755)).
+- On the same Rust engine, apply the old and new suggestions in
+  separate copies. Of 134 increases suggested by 1.x, 125 still
+  left ink outside the card. The 134 reductions cleared that warning.
+  The new suggestions also handle three overhangs at the top.
+  All 137 increases and 137 reductions cleared the targeted warning
+  after composition. This comparison checks the specific overhang.
+  Reducing a frame can still leave a separate text or image overflow.
+- In the four original layouts (small/1023, 1125, 1193 and 1195), all
+  18 changes cleared the targeted warning. The 1.x proposals left two
+  warnings in place. In 1125 either 31 or 32 mm can fit after the
+  image is rescaled. The conservative proposal allows 34 mm for the
+  original picture. The shorter setting of 30 mm limits the picture
+  frame instead.
+- In the 1,223 [small layouts](findings/small.py) the comparison
+  with 1.x moves from 1,191 to 1,138 matching sets of findings. The
+  53 newly different sets contain changes only to the height advice.
+  Of the 60 sets changed from the preceding native build, 59 differ
+  only in proposals. The remaining case, small/1125, recovers the 1.x
+  warning and its location. No other warning was added or removed.
+
+[Repeat the 143 layouts](findings/anchored.py) with the pinned fonts,
+the standalone 1.x reference and the `document_tree` example. The
+[frame edits](../crates/engine/tests/mixed_frames.rs) also shorten the
+preceding text and restore it. The [placement tests](../crates/engine/tests/overlap_notices.rs)
+move a card to six positions and check both exact and fractional
+measurements after applying each proposal.

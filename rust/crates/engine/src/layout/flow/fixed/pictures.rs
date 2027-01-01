@@ -155,6 +155,18 @@ impl Fitter<'_> {
                 }
                 continue;
             }
+            // Text higher up the page can move the anchor in either
+            // direction. Keep the original picture until this frame's
+            // turn. Exclusions and continuations need their sizes now.
+            if sizing.turn.is_none()
+                && template.pushes().is_empty()
+                && f["height"] == "auto"
+                && crate::composed::anchor(f).is_some()
+                && !fit::off_page(&input.source, f)
+            {
+                peers.anchored.insert(k, s);
+                continue;
+            }
             let short = |b: &Boxes| natural - b.rects[k].height;
             if short(boxes) <= 0.5 {
                 continue;

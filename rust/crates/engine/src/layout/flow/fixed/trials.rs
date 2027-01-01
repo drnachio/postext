@@ -81,9 +81,17 @@ pub(super) const BUDGET: usize = 95;
 pub(super) fn initial_fit(
     k: usize,
     pictures: &mut super::pictures::Groups,
+    fitter: &mut super::pictures::Fitter<'_>,
+    stories: &mut [Vec<Item>],
     trial: super::pictures::Trial<'_, '_>,
 ) -> Result<bool> {
     let super::pictures::Trial { input, sizing, boxes, em, budget, job } = trial;
+    if let Some(&s) = pictures.anchored.get(&k)
+        && sizing.heights[k] - boxes.rects[k].height > 0.5
+    {
+        job.cancel.check()?;
+        fitter.fit_frame(input, (k, s, super::fit::Cursor::default(), 0.), &mut stories[s], sizing, boxes, false);
+    }
     let mut lacks = sizing.short(input, k, boxes);
     if lacks && *budget > 0 {
         job.cancel.check()?;
@@ -297,6 +305,8 @@ impl Trials<'_, '_> {
             let mut lacks = initial_fit(
                 k,
                 &mut pictures,
+                &mut fitter,
+                stories,
                 super::pictures::Trial { input, sizing, boxes, em, budget: &mut budget, job },
             )?;
             if lacks

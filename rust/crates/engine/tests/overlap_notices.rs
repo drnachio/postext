@@ -243,6 +243,46 @@ fn a_picture_covers_where_it_is_opaque() {
 }
 
 #[test]
+fn frame_height_suggestions_clear_the_edge_at_every_page_position() {
+    let source =
+        "::::page{template=\"overlaps\"}\n:::frame{slot=\"card\"}\nA\n:::\n:::frame{slot=\"note\"}\nB\n:::\n::::";
+    // Both frames have a fill. The measured edge is the edge of the frame.
+    for (edge, host, y, limit, need) in [
+        ("top-right", 52., 8., 44., 64.),
+        ("top-right", 30., 9., 21., 65.),
+        ("top-right", 52., 8.001, 43., 65.),
+        ("top-right", 52., 7.999, 44., 64.),
+        ("right", 40., 0., 40., 56.),
+        ("right", 40., 2., 36., 60.),
+        ("right", 40., -2., 36., 60.),
+        ("right", 40., -10., 20., 76.),
+    ] {
+        for top in [0., 12., 50., 93.25, 117., 135.5] {
+            let mut c = config();
+            c["pageTemplates"][0]["frames"] = json!([
+                {"name":"card","style":"card","width":mm(110.),"minHeight":mm(host),
+                 "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"y":mm(top)}}},
+                {"name":"note","style":"sticky","width":mm(40.),"height":mm(56.),
+                 "placement":{"anchor":{"to":"#card","edge":edge},"offset":{"x":mm(-4.),"y":mm(y)}}}
+            ]);
+            let notices = |c| compose(c, source).overlap_notices();
+            let all = notices(c.clone());
+            let (note, _, _) = outside(&all, "note").unwrap();
+            let here = format!("{edge} at {top} mm, height {host} mm, offset {y} mm");
+            let OverlapChange::MaxHeight { value, .. } = &note.changes[0] else { panic!("{here}") };
+            assert_eq!(*value, limit, "{here}");
+            let change = note.changes.iter().find(|v| matches!(v, OverlapChange::MinHeight { .. })).unwrap();
+            let OverlapChange::MinHeight { value, .. } = change else { unreachable!() };
+            assert_eq!(*value, need, "{here}");
+            for proposal in [&note.changes[0], change] {
+                let after = notices(apply(&c, proposal));
+                assert!(outside(&after, "note").is_none(), "{here}, {proposal:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn frames_past_what_holds_them() {
     let all = check(config());
     let (note, edge, sides) = outside(&all, "note").unwrap();

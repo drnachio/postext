@@ -1,14 +1,42 @@
 //! The changes that clear an overlap. A move is offered only where it lands
 //! clear of the other frames.
-use super::{AREA, DEPTH, EXCESS, FrameEdge, OverlapChange, Sheet, allows, ink, ink::Ink, tenth};
+use super::{AREA, DEPTH, EXCESS, FrameEdge, OverlapChange, Piece, Sheet, allows, ink, ink::Ink, tenth};
 use crate::{
     Point, Rect,
     composed::{Pin, anchor, pins},
+    vdt::Object,
 };
 use std::collections::BTreeSet;
 
 /// Times that a move goes on past the frame where it would land.
 const STEPS: usize = 8;
+
+impl Piece<'_> {
+    /// Moving the centre of an automatic frame can restore some or all
+    /// of its picture size. Only the picture bodies can grow. Captions
+    /// and the spaces between pictures already have their full depth.
+    fn picture_growth(&self) -> f64 {
+        let frame = self.frame;
+        let Some(scale) = frame.picture_scale.filter(|&s| s > 0. && s < 1.) else { return 0. };
+        if self.design["height"] != "auto"
+            || !self.design["maxHeight"].is_null()
+            || frame.writing.vertical()
+            || frame.columns.len() > 1
+        {
+            return 0.;
+        }
+        let depth: f64 = self.page.fragments[frame.fragments.clone()]
+            .iter()
+            .filter_map(|f| match f.object.as_deref() {
+                Some(Object::Image(image)) => Some(f.transform.bounds(image.bounds).height),
+                _ => None,
+            })
+            .sum();
+        // The overlap is measured on clipped ink. A picture may be at
+        // its minimum size with some of the story still beyond the clip.
+        if depth > 0. { frame.overflow + depth * (1. / scale - 1.) } else { 0. }
+    }
+}
 
 /// How far some ink runs past a box.
 pub(super) struct Limits {
@@ -207,11 +235,16 @@ impl Sheet<'_> {
             let side = design["placement"]["anchor"]["edge"].as_str().unwrap_or_default();
             pins(side, Rect::default(), anchor(design).is_some()).2
         };
-        let foot = past.sides[2];
+        let middle = matches!(pin, Pin::Middle);
+        let excess = if middle { past.sides[0].max(past.sides[2]) } else { past.sides[2] };
         let depth = |i: usize| self.rect(i).height;
-        if foot >= least && frame.rotate == 0. && !matches!(pin, Pin::End) {
-            let twice = if matches!(pin, Pin::Middle) { 2. } else { 1. };
-            let room = ((depth(i) - twice * foot) / self.mm).floor();
+        if excess >= least && frame.rotate == 0. && !matches!(pin, Pin::End) {
+            // With a centred anchor, resizing either frame moves each edge
+            // by half the change. Allow for the side that sticks out farther.
+            let change = if middle { 2. * excess } else { excess };
+            // Match the overflow proposals. Subtracting two page coordinates
+            // can leave an integral number of millimetres just below or above it.
+            let room = ((depth(i) - change) / self.mm + 1e-6).floor();
             if room > 0. {
                 out.push(OverlapChange::MaxHeight { path: path("maxHeight"), value: room });
                 let story = !frame.fragments.is_empty();
@@ -223,7 +256,8 @@ impl Sheet<'_> {
                 && let Some(host) = self.position(name)
                 && self.pieces[host].frame.rotate == 0.
             {
-                let value = ((depth(host) + foot) / self.mm).ceil();
+                let growth = if middle { piece.picture_growth() } else { 0. };
+                let value = ((depth(host) + change + growth) / self.mm - 1e-6).ceil();
                 let frame = self.pieces[host].frame;
                 let path = format!("{}/minHeight", frame.config_path);
                 out.push(OverlapChange::MinHeight { path, value, frame: frame.name.clone() });

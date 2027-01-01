@@ -16209,3 +16209,46 @@ batch. Its type exposes only review operations. A caller that wants
 to convert the visible story continues to use `WordDocument`. Both
 paths share the OPC reader and the checks on complete XML children.
 See the [corpus and memory measurements](WORD-REVIEW.md).
+
+## 593. Fit an anchored picture in its final place on the page (#2857)
+
+Status: accepted (2 January 2027). Resolves the photograph in decision 468.
+
+The independent picture pass used the space left by text at its first
+size. In a stack the fit of an earlier story can move a later card and
+therefore the picture attached to it. Wait until the frame's turn in
+template order before fitting an automatically sized picture frame
+anchored to another object. This also handles a move towards the edge.
+Use the same order when reusing the measured sheet after an edit.
+Keep the existing rules for shared picture groups, exclusions, linked
+stories and continuation.
+
+Use the largest permitted step that fits the page. A named frame can be
+smaller than that space. The outside-area warning still tells the editor
+about ink beyond the frame. In small/1125 the 395.83 px photograph has
+354.33 px available at first and 384.19 px after the text fits. The
+95% step now matches 1.x. Both engines report the 0.9 mm overhang at
+each end.
+
+## 594. Recommend heights in whole millimetres after fitting (#2856)
+
+Status: accepted (2 January 2027). Resolves the rounding in decision 468.
+
+Use the tolerance of the overflow proposals, one millionth of a
+millimetre, before rounding a maximum down or a minimum up. The
+difference of two page coordinates can lie either side of an exact
+number of millimetres. A note that starts 8 mm into a 52 mm card has
+44 mm available in every copy of that card.
+
+For a centred attachment each edge moves half the change in height.
+Use twice the larger overhang when reducing the attachment or growing
+its host. With a single column of automatically sized pictures, moving
+the centre can restore the full pictures and expose clipped material.
+Reserve their unscaled depth in the proposed host height. Leave
+captions and gaps at their measured sizes. The recommendation is in
+whole millimetres and can be conservative. It has no effect on the
+page until the editor applies it.
+
+The [replay](REVIEW.md#anchored-pictures-and-height-suggestions)
+compares both engines and applies the proposed changes one at a time.
+The 1.x suggestions remain available for comparison.

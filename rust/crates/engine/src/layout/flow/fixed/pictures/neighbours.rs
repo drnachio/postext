@@ -29,6 +29,8 @@ impl Set {
 #[derive(Default)]
 pub(in crate::layout::flow::fixed) struct Groups {
     sets: BTreeMap<usize, Set>,
+    /// Independent automatic frames whose anchors can still move.
+    pub(in crate::layout::flow::fixed) anchored: BTreeMap<usize, usize>,
 }
 
 impl Groups {
@@ -45,7 +47,7 @@ impl Groups {
     }
 
     pub(in crate::layout::flow::fixed) fn active(&self) -> bool {
-        !self.sets.is_empty()
+        !self.sets.is_empty() || !self.anchored.is_empty()
     }
 
     fn set(&mut self, input: &Prepared, k: usize) -> Option<&mut Set> {

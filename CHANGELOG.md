@@ -34,6 +34,9 @@ executables. There is no runtime switch back to that compositor.
   after a manual break. A vertical frame with automatic height now fits
   the type size actually used. Markers in successive lists, spaces in
   search grids, and fallback glyphs have regression tests.
+- [Anchored pictures](rust/migration/REVIEW.md#anchored-pictures-and-height-suggestions)
+  use the available space after preceding text moves. Frame height
+  suggestions account for centring, picture growth and exact millimetres.
 - [Formula queries](rust/migration/FORMULAS.md) use the Rust module already
   used for book layout. Standalone SVG keeps letters without outlines and
   the selected foreground. Canvas draws those letters even when an equation

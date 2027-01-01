@@ -17700,7 +17700,12 @@ Every case that differs was read. Some have more than one cause.
 
 After four edits each, 2,520 random documents with two seeds, the small layouts, the Cookbook, the documentation and the guide have the pages and findings of a new composition. `random/run.py --edits` compares both now; before, it only compared the tree with itself.
 
-The numbers of the small layouts are their places in the list of `small.py`. The last two rows are open faults. The faults corrected in this round are in decision 468. `samples.json` and `layouts.json` are stored and tested, and cover 138 of the 140 kinds with `books.json`.
+The numbers of the small layouts are their places in the list of
+`small.py`. The faults corrected in this round are in decision 468.
+Decision 472 covers the hard break. The [later frame replay](REVIEW.md#anchored-pictures-and-height-suggestions)
+resolves the picture size and whole-millimetre advice, with a new
+comparison of all 1,223 inputs. `samples.json` and `layouts.json` are
+stored and tested, and cover 138 of the 140 kinds with `books.json`.
 
 ## A picture used twice in Markdown (#2819)
 
