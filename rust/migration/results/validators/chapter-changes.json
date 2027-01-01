@@ -1,0 +1,75 @@
+{
+  "changedTreesSHA256": "b02830a450bd74d710a473a724ab2aabbf70aeda626babcdc65248b764bdb4a4",
+  "changes": {
+    "accessible-tagged-pdf/es/accessible-tagged-pdf.postext#0": {
+      "differenceSHA256": "f32f2b2926c8bdb137b3e62936c7d6a66759d26be1d724524f3e54196a41ddb1",
+      "differences": 1,
+      "reviewed": "sameLook"
+    },
+    "boxes-split-float-pin/es/boxes-split-float-pin.postext#0": {
+      "differenceSHA256": "f32f2b2926c8bdb137b3e62936c7d6a66759d26be1d724524f3e54196a41ddb1",
+      "differences": 1,
+      "reviewed": "sameLook"
+    },
+    "clinical-paper-line-edges/en/clinical-paper-line-edges.postext#0": {
+      "differenceSHA256": "2cc477b4a08a691fb860cedf465ce5cad9cc5fa73f61558b59731898f6253149",
+      "differences": 76
+    },
+    "clinical-paper-line-edges/es/clinical-paper-line-edges.postext#0": {
+      "differenceSHA256": "b3359e4cc6565433674f6387fbe09c9e54ed9ea68381f1269083250d03c1fc96",
+      "differences": 5,
+      "original": "different",
+      "reviewed": "different"
+    },
+    "colour-coded-study-highlights/en/colour-coded-study-highlights.postext#0": {
+      "differenceSHA256": "ae8f2590960fd642a151e8c0e893e4ac92249f567708d8ae0909440466450163"
+    },
+    "colour-coded-study-highlights/es/colour-coded-study-highlights.postext#0": {
+      "differenceSHA256": "5231b9a4e97ac3f4541f84fcc5f75399c9fb1fd0b3cc0aa979050e18c825e49c",
+      "differences": 9
+    },
+    "haiku-and-tanka/en/haiku-and-tanka.postext#0": {
+      "differenceSHA256": "0dd0c6e0421a9f4a6960538df2a658bc0bc72c1a090ec7d052b084ef8476eb43",
+      "differences": 15
+    },
+    "haiku-and-tanka/es/haiku-and-tanka.postext#0": {
+      "differenceSHA256": "0dd0c6e0421a9f4a6960538df2a658bc0bc72c1a090ec7d052b084ef8476eb43",
+      "differences": 15
+    },
+    "print-ready-pdf/es/print-ready-pdf.postext#0": {
+      "differenceSHA256": "f32f2b2926c8bdb137b3e62936c7d6a66759d26be1d724524f3e54196a41ddb1",
+      "differences": 1,
+      "reviewed": "sameLook"
+    },
+    "prose-without-stacks/es/prose-without-stacks.postext#0": {
+      "differenceSHA256": "c5278eba06631fb3757ef80191af96adc1bb92c40ed0dd21353c4a3f4b6c3105",
+      "differences": 3
+    },
+    "thai-declaration-word-breaks/en/thai-declaration-word-breaks.postext#0": {
+      "differenceSHA256": "2d2cecd9b18a9a1a974130745a8cdcb34c514cbfbfb96c8488d2eafb0568b9c8"
+    },
+    "thai-declaration-word-breaks/es/thai-declaration-word-breaks.postext#0": {
+      "differenceSHA256": "9536a34cb9f7eba9906c61ae1f82446b76a0b6287f901549060f3022eaebda8d"
+    },
+    "variable-font-axes/en/variable-font-axes.postext#0": {
+      "differenceSHA256": "41b6bd96679ba42054e3409faddbb1d317e7e5998a6044190f778c5617d32cc4",
+      "differences": 43
+    },
+    "variable-font-axes/es/variable-font-axes.postext#0": {
+      "differenceSHA256": "e52cda010a9d90924e9b81462acbeaad8c25c352fc6a7aacc2ad1966e23a2064",
+      "differences": 40
+    }
+  },
+  "original": {
+    "different": 30,
+    "equal": 570,
+    "sameLook": 30
+  },
+  "previousSHA256": "f113061d86e64a368a38b51c7b0709586f88e5df77b671e3126cf8af896aae0d",
+  "reviewSHA256": "5ef301105b4f2cd476276135a34c1615da2b8b70dd12fe9aa76193c250f6f915",
+  "withMatchedFonts": {
+    "different": 25,
+    "equal": 570,
+    "sameLook": 35
+  }
+}

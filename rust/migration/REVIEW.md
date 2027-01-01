@@ -65,6 +65,41 @@ affected pages. A change to a page, a different line break, a missing
 case or a different supplementary input fails `check --against`.
 There is no command to refresh the checked-in report.
 
+### Changes since the first review
+
+With the 1 January build (`1138d09e8a`), the same 630 inputs now give
+**570 equal, 30 sameLook and 30 different**. With the supplementary
+faces on both sides the counts are **570, 35 and 25**. All 630 chapters
+keep the lines, page breaks and text of the previous native run.
+The [supplement](results/validators/chapter-changes.json) retains the
+original report digest, the new verdicts, a digest of the updated
+report and a second digest covering the complete changed trees.
+
+The [transition check](tree/review_changes.py) compared each field
+with the preceding native trees. Nine original inputs changed. A
+separate replay of the five chapters with paired fonts changed only
+a font property.
+
+- In both editions of `clinical-paper-line-edges` and
+  `colour-coded-study-highlights`, and the Spanish edition of
+  `prose-without-stacks`, six right and four left edges stop adding
+  padding where a highlight continues on the next line. All ten
+  ends already had square corners. In the Spanish paper, the highlight
+  on `CP+` and `=` loses 1.5833 px on each side of the wrap. This
+  accounts for the one change from `sameLook` to `different` in the
+  original run. See decision 577.
+- Each edition of `haiku-and-tanka` assigns distinct identifiers to
+  nine more readings within verse. The base text and readings are
+  identical. Fourteen lines in each Thai edition group adjacent
+  segments differently. The spans between spaces and their advances
+  agree within 0.00000001 px. See decision 564.
+- With all 28 supplementary faces, the new `opticalFonts` property
+  identifies the registered Roboto Flex families for painters receiving
+  a page at a resolution other than 96 dpi. The two variable-axis
+  chapters list five names. The remaining three list one, unused in
+  their text. The property alone moves those three paired comparisons
+  from `equal` to `sameLook`. See decision 574.
+
 ### Findings by recipe
 
 The table groups both editions when a cause is shared. The JSON names
@@ -121,10 +156,15 @@ python3 -B rust/migration/tree/public.py run "$WORK/original" "$exe"
 python3 -B rust/migration/tree/review.py match "$WORK/original" "$WORK/matched" "$exe" \
   "$HOME/.cache/postext/fonts" --commit-mono "$MONO"
 python3 -B rust/migration/tree/review.py shape "$WORK/original"
-python3 -B rust/migration/tree/review.py check "$WORK/original" "$WORK/matched" \
-  --against rust/migration/results/validators/chapter-review.json
-(cd rust/migration/tree && python3 -B -m unittest test_review test_public)
+python3 -B rust/migration/tree/review_changes.py "$WORK/original" "$WORK/matched" \
+  --against rust/migration/results/validators/chapter-changes.json
+(cd rust/migration/tree && python3 -B -m unittest test_review test_review_changes test_public)
 ```
+
+To inspect each changed field, add `--before OLD_WORK OLD_MATCH`
+to `review_changes.py` with the original recordings at `3115caf579`
+and their matched controls. The earlier `review.py check` continues to
+verify those directories against `results/validators/chapter-review.json`.
 
 The `shape` command checks the two original chapter trees for each
 of #2835 and #2836 and calls HarfBuzz on their pinned font files.
