@@ -1,6 +1,6 @@
-# Desktop publication checks on 31 December 2026
+# Desktop publication checks
 
-The [reports](../results/validators/desktop/) contain the names and hashes
+The [reports](../results/validators/desktop/) of 31 December 2026 contain the names and hashes
 of the inputs, the application versions and the results. Only use fresh
 copies of trusted examples. Keep the documents, application-generated
 previews and review metadata outside the repository.
@@ -166,3 +166,52 @@ both writers. Three pairs had identical event sequences. The fourth
 had an extra key echo on 1.x. This is a reader interoperability
 limitation tracked in [#2832](https://github.com/drnachio/postext/issues/2832).
 The result applies to this combination of reader and viewer.
+
+### Comparing Linux viewers and a second PDF writer (#2832)
+
+On 1 January 2027 the same Debian 13 ARM64 guest ran the checks above
+with Orca 48.1 and AT-SPI 2.56.2. Alongside the two Postext proofs we
+made a two-page tagged table with Cairo 1.18.4, Pycairo 1.27 and DejaVu
+Sans. Recreate it in a test environment with Pycairo installed.
+
+```sh
+work=/tmp/postext-checks
+python3 -B rust/migration/desktop/reader-control.py "$work/cairo.pdf"
+for file in "$work/cairo.pdf" "$work/ua1.pdf" "$work/a4-ua2.pdf"
+do
+  pdfinfo -struct-text "$file"
+done
+```
+
+All three logical trees have separate cells with the strings `Épreuves`,
+`42`, `Abricot`, `18` in row order. The Postext page content also has
+four separate marked cells in that order. Reuse the isolated desktop
+procedure above for each viewer and file. Enable caret navigation with
+F7 in Evince and Papers. In Papers and Okular click the document before
+the Home sequence. After the last step record Select All and Copy in the
+test display. Inspect platform roles and text separately from speech.
+
+| Viewer | Page roles per two-page proof | Orca output on this path |
+| --- | ---: | --- |
+| Evince 48.1 | 2 | Reached the body and last sentence of all three files. Both data rows ran together as `Épreuves42` and `Abricot18` |
+| Papers 48.3 | 0 | Reported the caret mode toast and keys. No body text |
+| Okular 25.04.2 | 0 | Reported the window and controls. No body text or selection in this mode |
+
+The rows already ran together in Poppler GLib 25.03.0 page text and
+Evince's AT-SPI text. Evince exposed no table, cell or heading roles
+in any of the three proofs. Papers copied exactly the text Evince
+copied, including the joined rows. In Papers the selected text for
+each of the four mixed-direction pairs was identical between Postext
+1.149.1 and 2.0.0. Neither Papers nor Okular exposed page roles or
+spoke the mixed-direction paragraphs with this sequence. These runs
+do not establish what other accessibility tools or modes expose.
+
+As a separate experiment, temporary copies of the Postext UA-1 file
+added a space glyph after each row label or appended a space through
+`ActualText` on its marked cell. Neither separated the words in
+Evince. A nested `Span` carrying the padded `ActualText` made both row
+labels disappear from the copied text and speech. All three experiments
+had identical MuPDF pixels at 144 dpi. They were discarded. The writer
+keeps the original tagged cells, searchable labels and Unicode mappings.
+The [reader limitation](https://github.com/drnachio/postext/issues/2832)
+still matters for accessible delivery.
