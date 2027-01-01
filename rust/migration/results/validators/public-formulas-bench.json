@@ -1,0 +1,863 @@
+{
+  "system": {
+    "platform": "darwin",
+    "release": "27.3.0",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "memory": 34359738368
+  },
+  "inputSha256": "2320c3de4aee6d02333430d8028068aa9956baa14bc0cd6fb927657deceaad70",
+  "orders": [
+    [
+      "published",
+      "checkout",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "checkout",
+      "published"
+    ],
+    [
+      "checkout",
+      "candidate",
+      "published"
+    ],
+    [
+      "published",
+      "candidate",
+      "checkout"
+    ],
+    [
+      "candidate",
+      "published",
+      "checkout"
+    ],
+    [
+      "checkout",
+      "published",
+      "candidate"
+    ],
+    [
+      "published",
+      "checkout",
+      "candidate"
+    ]
+  ],
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "summary": {
+    "published": {
+      "importsMs": 98.976084,
+      "mathInitMs": 47.635791999999995,
+      "wordInitMs": 1.3758750000000077,
+      "readyMs": 147.86512499999998,
+      "peakKiB": 639600,
+      "microseconds": {
+        "mathml": [
+          153.87,
+          1074.37,
+          2816.42
+        ],
+        "omml": [
+          140.37,
+          984.54,
+          2681.38
+        ],
+        "drawing": [
+          324.38,
+          2267.71,
+          4656.92
+        ],
+        "cached": [
+          0.63,
+          1.63,
+          3.25
+        ]
+      }
+    },
+    "checkout": {
+      "importsMs": 102.266708,
+      "mathInitMs": 47.56137500000001,
+      "wordInitMs": 1.3528329999999755,
+      "readyMs": 151.170042,
+      "peakKiB": 657856,
+      "microseconds": {
+        "mathml": [
+          153.25,
+          1030.42,
+          2635.96
+        ],
+        "omml": [
+          139.17,
+          941.54,
+          2618.33
+        ],
+        "drawing": [
+          325.79,
+          2402.42,
+          4977.83
+        ],
+        "cached": [
+          0.67,
+          1.67,
+          2.92
+        ]
+      }
+    },
+    "candidate": {
+      "importsMs": 71.568208,
+      "mathInitMs": 19.959999999999994,
+      "wordInitMs": 0.039499999999989654,
+      "readyMs": 91.32225,
+      "peakKiB": 243952,
+      "microseconds": {
+        "mathml": [
+          15.5,
+          79.29,
+          194.96
+        ],
+        "omml": [
+          14.12,
+          71.67,
+          162.04
+        ],
+        "drawing": [
+          93.42,
+          685.96,
+          1566.88
+        ],
+        "cached": [
+          0.54,
+          1.17,
+          2.75
+        ]
+      }
+    }
+  },
+  "results": {
+    "published": [
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 115.78745800000002,
+        "readyMs": 166.15912500000002,
+        "mathInitMs": 48.88233299999999,
+        "wordInitMs": 1.4893340000000137,
+        "peakKiB": 641648,
+        "microseconds": {
+          "mathml": [
+            154.13,
+            1021.63,
+            2562.46
+          ],
+          "omml": [
+            140.63,
+            1102.21,
+            2879.71
+          ],
+          "drawing": [
+            328.42,
+            2219.04,
+            4837.58
+          ],
+          "cached": [
+            0.63,
+            1.79,
+            3.92
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 98.976084,
+        "readyMs": 147.2,
+        "mathInitMs": 46.91183299999999,
+        "wordInitMs": 1.3120830000000012,
+        "peakKiB": 639600,
+        "microseconds": {
+          "mathml": [
+            156.04,
+            1130.08,
+            2816.42
+          ],
+          "omml": [
+            140.83,
+            984.54,
+            2677.67
+          ],
+          "drawing": [
+            329.29,
+            2409.29,
+            4943.79
+          ],
+          "cached": [
+            0.63,
+            1.63,
+            3.29
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 98.44966600000001,
+        "readyMs": 147.86512499999998,
+        "mathInitMs": 47.820834000000005,
+        "wordInitMs": 1.5946249999999793,
+        "peakKiB": 639120,
+        "microseconds": {
+          "mathml": [
+            151.42,
+            1060.12,
+            2665.33
+          ],
+          "omml": [
+            137.58,
+            931.13,
+            2563
+          ],
+          "drawing": [
+            317.83,
+            2372.79,
+            4547.42
+          ],
+          "cached": [
+            0.62,
+            1.54,
+            2.83
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 105.9505,
+        "readyMs": 162.006583,
+        "mathInitMs": 54.55283299999999,
+        "wordInitMs": 1.5032500000000084,
+        "peakKiB": 640544,
+        "microseconds": {
+          "mathml": [
+            153.87,
+            1074.37,
+            3122.42
+          ],
+          "omml": [
+            140.37,
+            1011.75,
+            2713.17
+          ],
+          "drawing": [
+            324.38,
+            2242.5,
+            4912.33
+          ],
+          "cached": [
+            0.67,
+            1.67,
+            3.25
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 98.45741699999999,
+        "readyMs": 147.096542,
+        "mathInitMs": 47.288957999999994,
+        "wordInitMs": 1.350166999999999,
+        "peakKiB": 639392,
+        "microseconds": {
+          "mathml": [
+            154.87,
+            1082.46,
+            2976.88
+          ],
+          "omml": [
+            140.83,
+            982.5,
+            2681.38
+          ],
+          "drawing": [
+            331.33,
+            2369.67,
+            4312.17
+          ],
+          "cached": [
+            0.67,
+            1.71,
+            3.46
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 99.44437500000001,
+        "readyMs": 148.456042,
+        "mathInitMs": 47.635791999999995,
+        "wordInitMs": 1.3758750000000077,
+        "peakKiB": 639456,
+        "microseconds": {
+          "mathml": [
+            152.42,
+            1050.33,
+            2836.5
+          ],
+          "omml": [
+            138.21,
+            968.71,
+            2513.12
+          ],
+          "drawing": [
+            315.79,
+            2267.71,
+            4656.92
+          ],
+          "cached": [
+            0.63,
+            1.5,
+            2.75
+          ]
+        }
+      },
+      {
+        "version": "1.149.1",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 19380,
+        "capture": false,
+        "importsMs": 98.079416,
+        "readyMs": 146.712,
+        "mathInitMs": 47.28891700000001,
+        "wordInitMs": 1.3436669999999822,
+        "peakKiB": 641792,
+        "microseconds": {
+          "mathml": [
+            152.37,
+            1080.92,
+            2638.58
+          ],
+          "omml": [
+            138.79,
+            997.62,
+            2828.62
+          ],
+          "drawing": [
+            321.54,
+            2179.79,
+            4392.67
+          ],
+          "cached": [
+            0.63,
+            1.54,
+            2.54
+          ]
+        }
+      }
+    ],
+    "checkout": [
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 113.9815,
+        "readyMs": 163.13299999999998,
+        "mathInitMs": 47.80775,
+        "wordInitMs": 1.34375,
+        "peakKiB": 657904,
+        "microseconds": {
+          "mathml": [
+            152.46,
+            1000.83,
+            2438.92
+          ],
+          "omml": [
+            139.42,
+            954.79,
+            2685
+          ],
+          "drawing": [
+            325.79,
+            2432.5,
+            4977.83
+          ],
+          "cached": [
+            0.67,
+            1.54,
+            2.58
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 101.096292,
+        "readyMs": 149.699333,
+        "mathInitMs": 47.250208000000015,
+        "wordInitMs": 1.3528329999999755,
+        "peakKiB": 656160,
+        "microseconds": {
+          "mathml": [
+            152,
+            973.33,
+            2600.46
+          ],
+          "omml": [
+            136.79,
+            941.54,
+            2711.83
+          ],
+          "drawing": [
+            325.04,
+            2349.25,
+            4486.83
+          ],
+          "cached": [
+            0.67,
+            1.63,
+            2.92
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 102.987792,
+        "readyMs": 152.344708,
+        "mathInitMs": 47.98837499999999,
+        "wordInitMs": 1.3685409999999933,
+        "peakKiB": 657360,
+        "microseconds": {
+          "mathml": [
+            156.12,
+            1030.42,
+            2674.63
+          ],
+          "omml": [
+            140.75,
+            985.25,
+            2842.5
+          ],
+          "drawing": [
+            329.62,
+            2340.96,
+            4944.71
+          ],
+          "cached": [
+            0.67,
+            1.75,
+            3.58
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 101.98558299999999,
+        "readyMs": 150.779625,
+        "mathInitMs": 47.442042000000015,
+        "wordInitMs": 1.3520000000000039,
+        "peakKiB": 656944,
+        "microseconds": {
+          "mathml": [
+            154,
+            985.5,
+            2589.92
+          ],
+          "omml": [
+            139.17,
+            911.25,
+            2603.42
+          ],
+          "drawing": [
+            329.83,
+            2403.54,
+            4657.17
+          ],
+          "cached": [
+            0.67,
+            1.67,
+            3.12
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 104.55533399999999,
+        "readyMs": 153.807875,
+        "mathInitMs": 47.897750000000016,
+        "wordInitMs": 1.3547909999999774,
+        "peakKiB": 657920,
+        "microseconds": {
+          "mathml": [
+            156.17,
+            1069.25,
+            2972.79
+          ],
+          "omml": [
+            142.33,
+            990.54,
+            2590.33
+          ],
+          "drawing": [
+            328.29,
+            2402.42,
+            5073.5
+          ],
+          "cached": [
+            0.67,
+            1.83,
+            3.5
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 102.266708,
+        "readyMs": 151.170042,
+        "mathInitMs": 47.56137500000001,
+        "wordInitMs": 1.3419589999999744,
+        "peakKiB": 658528,
+        "microseconds": {
+          "mathml": [
+            153.13,
+            1126.79,
+            2776.96
+          ],
+          "omml": [
+            138.33,
+            938.92,
+            2370.21
+          ],
+          "drawing": [
+            325.5,
+            2251.5,
+            5594.21
+          ],
+          "cached": [
+            0.67,
+            1.5,
+            2.87
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 101.017292,
+        "readyMs": 149.367167,
+        "mathInitMs": 46.971000000000004,
+        "wordInitMs": 1.3788749999999936,
+        "peakKiB": 657856,
+        "microseconds": {
+          "mathml": [
+            153.25,
+            1043.08,
+            2635.96
+          ],
+          "omml": [
+            139.13,
+            925.54,
+            2618.33
+          ],
+          "drawing": [
+            323.96,
+            2437.79,
+            5004.42
+          ],
+          "cached": [
+            0.67,
+            1.71,
+            2.75
+          ]
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 75.30875,
+        "readyMs": 95.307042,
+        "mathInitMs": 19.959999999999994,
+        "wordInitMs": 0.03829199999999844,
+        "peakKiB": 245104,
+        "microseconds": {
+          "mathml": [
+            15.42,
+            77.08,
+            191.29
+          ],
+          "omml": [
+            14.08,
+            72.92,
+            152.63
+          ],
+          "drawing": [
+            94.42,
+            678.79,
+            1566.88
+          ],
+          "cached": [
+            0.54,
+            1.17,
+            2.38
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 70.283,
+        "readyMs": 90.376916,
+        "mathInitMs": 20.050749999999994,
+        "wordInitMs": 0.04316599999999937,
+        "peakKiB": 243088,
+        "microseconds": {
+          "mathml": [
+            15.54,
+            79.08,
+            201.79
+          ],
+          "omml": [
+            14.25,
+            72.33,
+            165.5
+          ],
+          "drawing": [
+            92.87,
+            685.96,
+            1434.92
+          ],
+          "cached": [
+            0.54,
+            1.25,
+            2.67
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 71.92425,
+        "readyMs": 92.8335,
+        "mathInitMs": 20.867417000000003,
+        "wordInitMs": 0.0418329999999969,
+        "peakKiB": 243392,
+        "microseconds": {
+          "mathml": [
+            15.33,
+            79.58,
+            194.96
+          ],
+          "omml": [
+            14.12,
+            71.04,
+            154
+          ],
+          "drawing": [
+            93.33,
+            672,
+            1701.38
+          ],
+          "cached": [
+            0.54,
+            1.17,
+            2.75
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 71.31475,
+        "readyMs": 90.99625,
+        "mathInitMs": 19.643207999999987,
+        "wordInitMs": 0.03829200000001265,
+        "peakKiB": 244096,
+        "microseconds": {
+          "mathml": [
+            15.5,
+            79.29,
+            202.21
+          ],
+          "omml": [
+            14.12,
+            70.88,
+            162.04
+          ],
+          "drawing": [
+            92.62,
+            689.88,
+            1512.25
+          ],
+          "cached": [
+            0.54,
+            1.17,
+            2.88
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 70.60887500000001,
+        "readyMs": 91.029833,
+        "mathInitMs": 20.370166999999995,
+        "wordInitMs": 0.050791000000003805,
+        "peakKiB": 243952,
+        "microseconds": {
+          "mathml": [
+            15.42,
+            78.63,
+            189.67
+          ],
+          "omml": [
+            14.04,
+            71.46,
+            158.04
+          ],
+          "drawing": [
+            93.42,
+            679.75,
+            1470.13
+          ],
+          "cached": [
+            0.54,
+            1.13,
+            2.96
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 71.73554200000001,
+        "readyMs": 91.427667,
+        "mathInitMs": 19.652625,
+        "wordInitMs": 0.039499999999989654,
+        "peakKiB": 245488,
+        "microseconds": {
+          "mathml": [
+            15.96,
+            94.54,
+            222
+          ],
+          "omml": [
+            14.5,
+            86.25,
+            185.5
+          ],
+          "drawing": [
+            96.58,
+            727.71,
+            1735.62
+          ],
+          "cached": [
+            0.54,
+            1.79,
+            5.38
+          ]
+        }
+      },
+      {
+        "version": "2.0.0",
+        "node": "v24.22.1",
+        "rows": 1525,
+        "paths": 20607,
+        "capture": false,
+        "importsMs": 71.568208,
+        "readyMs": 91.32225,
+        "mathInitMs": 19.716042,
+        "wordInitMs": 0.0379999999999967,
+        "peakKiB": 243216,
+        "microseconds": {
+          "mathml": [
+            15.54,
+            79.71,
+            193
+          ],
+          "omml": [
+            14.13,
+            71.67,
+            162.5
+          ],
+          "drawing": [
+            94.08,
+            696.75,
+            1589.46
+          ],
+          "cached": [
+            0.54,
+            1.13,
+            2.38
+          ]
+        }
+      }
+    ]
+  }
+}

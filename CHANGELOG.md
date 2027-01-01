@@ -34,6 +34,11 @@ executables. There is no runtime switch back to that compositor.
   after a manual break. A vertical frame with automatic height now fits
   the type size actually used. Markers in successive lists, spaces in
   search grids, and fallback glyphs have regression tests.
+- [Formula queries](rust/migration/FORMULAS.md) use the Rust module already
+  used for book layout. Standalone SVG keeps letters without outlines and
+  the selected foreground. Canvas draws those letters even when an equation
+  consists entirely of them. A repeated label in a separate query can no
+  longer invalidate the next preview.
 - [Standalone paragraph measurement](rust/migration/PARAGRAPHS.md)
   preserves inline notes, drawings and reference targets. It measures
   mixed-weight Arabic words and the last part of long divided words

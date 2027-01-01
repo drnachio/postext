@@ -1,0 +1,77 @@
+{
+  "comparison": {
+    "builds": [
+      "openstax-fisica.en/2/html-paged",
+      "openstax-fisica.en/2/html-scroll",
+      "openstax-fisica.en/2/paginate",
+      "openstax-fisica.en/2/unpaginated",
+      "openstax-fisica.en/book/html-paged",
+      "openstax-fisica.en/book/html-scroll",
+      "openstax-fisica.es/3/html-paged",
+      "openstax-fisica.es/3/html-scroll",
+      "openstax-fisica.es/3/paginate",
+      "openstax-fisica.es/3/unpaginated",
+      "openstax-fisica.es/book/html-paged",
+      "openstax-fisica.es/book/html-scroll",
+      "postext-guide.de/6/html-paged",
+      "postext-guide.de/6/html-scroll",
+      "postext-guide.de/6/paginate",
+      "postext-guide.de/6/unpaginated",
+      "postext-guide.de/book/html-paged",
+      "postext-guide.de/book/html-scroll",
+      "postext-guide.el/6/html-paged",
+      "postext-guide.el/6/html-scroll",
+      "postext-guide.el/6/paginate",
+      "postext-guide.el/6/unpaginated",
+      "postext-guide.el/book/html-paged",
+      "postext-guide.el/book/html-scroll"
+    ],
+    "checks": {
+      "display": 24,
+      "drawings": 66,
+      "inline": 42,
+      "letter \u00f3": 6,
+      "letter \u00fc": 24,
+      "letter \u01c1": 36,
+      "letter \u03b1": 24,
+      "letter \u03bd": 24,
+      "letter \u03c0": 12,
+      "letters": 126
+    }
+  },
+  "currentSHA256": "f689f27cebf5d0b8377e1ef8e36e083403c7b90503f90214567fd3302fb75657",
+  "excludingVersion": {
+    "different": 385,
+    "equal": 1853,
+    "listed": 1527
+  },
+  "previousSHA256": "2d5c05df2f2fe16145c463ead438fcf2e825ce252eb7ece0a06ee9dfbc87e09b",
+  "raw": {
+    "different": 2077,
+    "equal": 1161,
+    "listed": 527
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 337,
+      "pages": 9,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 301,
+      "order": 7,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 367,
+      "pages": 2
+    }
+  }
+}

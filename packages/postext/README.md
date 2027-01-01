@@ -361,7 +361,7 @@ document.body.append(...doc.pages.map((page) => renderPage(page, doc)));
 | `renderPage(page, doc)`, `renderPageToCanvas(page, doc, canvas, { scale? })` | Paint one page on a canvas. |
 | `renderToHtml(doc, options?)` | Absolutely positioned HTML for the pages. Pages are transparent unless you pass `background`. |
 | `renderToPdf(doc, { fontProvider })` | From `postext-pdf`: a print-ready, tagged PDF. |
-| `initMathEngine()` | Starts MathJax. Await it before laying out `$…$` / `$$…$$` on the main thread; until then formulas are grey placeholder boxes. |
+| `initMathEngine()` | Starts standalone formula conversion on the shared Rust module. Await it before `renderMath()` and `texToMathML()`. Before initialization `renderMath()` returns a placeholder. |
 | `registerResourceImage(fileId, image)` | Supplies the decoded image of a bitmap or SVG resource to the canvas renderer. |
 | `findLooseLines(doc)`, `drawLooseLines(ctx, page, doc)` | The loose justified lines, as data or painted over a page. |
 | `openBundle`, `createBundle`, `buildBundle` | Read, write and lay out `.postext` books. |
@@ -430,7 +430,7 @@ See [Bundles](https://postext.dev/en/docs/configuration-bundles#bundles-postext-
 - **OpenType shaping & font-file measurement** — `rustybuzz` + `ttf-parser` (`postext-shaping`, `measureWithFontFiles`) and built-in DOM-free text measurement (`postext-measure`).
 - **Typography & script engines** — Knuth–Plass line breaking (`postext-linebreak`), TeX/Liang hyphenation (`postext-hyphen`), Southeast Asian word segmentation (`postext-wordseg`), Unicode 18 BiDi (`postext-bidi`), Arabic kashida (`postext-kashida`), and CJK horizontal/vertical composition.
 - **Parsing, layout & codecs** — Enriched-Markdown parser (`postext-parse`), layout/VDT kernels (`postext-layout`), 3D CMYK color LUTs (`postext-colorlut`), DEFLATE/zlib/PKZIP (`postext-compress`), and pure-Rust WOFF2 decoding (`wuff` + `brotli-decompressor`).
-- **Bundled / optional capabilities** — MathJax (bundled for LaTeX → SVG), `harfbuzz-subset.wasm` (variable-font instancing), and optional peer dependencies for `react` (`postext/react`), `verovio` (music notation), and `speech-rule-engine` (accessible math speech).
+- **Bundled / optional capabilities** — Rust TeX layout, SVG, MathML and editable Office Math, `harfbuzz-subset.wasm` (variable-font instancing), and optional peer dependencies for `react` (`postext/react`), `verovio` (music notation), and `speech-rule-engine` (accessible math speech).
 
 ## Full Documentation
 
@@ -438,4 +438,4 @@ Visit [postext.dev](https://postext.dev/) for the full documentation, project vi
 
 ## License
 
-MIT. The math engine bundles [MathJax](https://github.com/mathjax/MathJax-src) and [mhchemParser](https://github.com/mhchem/mhchemParser), both under the Apache License 2.0.
+MIT. The Rust math engine uses data derived from [MathJax](https://github.com/mathjax/MathJax-src) and [mhchemParser](https://github.com/mhchem/mhchemParser) under the Apache License 2.0. Cyrillic outlines come from New Computer Modern under the GUST Font License. See `dist/math/THIRD_PARTY_LICENSES.txt` in the package for attribution and licence texts.

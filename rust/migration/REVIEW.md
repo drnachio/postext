@@ -440,6 +440,23 @@ Of 3,765 comparisons against 1.x, **1,161 are equal, 527 listed and
 listed and 385 different**. Two recordings move out of the last group.
 The [standalone paragraph review](PARAGRAPHS.md) covers the public API.
 
+### Letters in formula drawings
+
+The [next comparison](results/validators/sandbox-formula-ink.json)
+keeps every preceding 1.x verdict. Four of the 67 editions have different
+SVG bytes in the tree. Chapter 2 of the English physics book, chapter 3
+of its Spanish edition and chapter 6 of the German and Greek guides each
+have six affected recordings. The remaining 63 streams are identical.
+
+The [check](sandbox/review_formula_ink.py) reads each old drawing's
+positioned letters. The SVG had dropped them. The 42 inline and 24
+display drawings now paint 126 characters, including the π in an area
+calculation. Every character, origin, font size, fill and position among
+the paths agrees with the previous tree. Removing the inserted text
+elements restores the preceding SVG bytes exactly. The comparison rejects
+any other field change in the 24 recordings. See the [standalone
+conversion and browser checks](FORMULAS.md) for the public entry.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -456,22 +473,25 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-advances.json
+python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-formula-ink.json
 ```
 
-To inspect the individual changes, retain the three preceding native
-recordings as `examples`, `balance` and `highlights` with their respective
+To inspect the individual changes, retain the four preceding native
+recordings as `examples`, `balance`, `highlights` and `advances` with their respective
 `review.py` reports. Check the 30 changes in column and note layout,
-the 20 changed recordings of highlight ends and the three index lines.
+the 20 changed recordings of highlight ends, the three index lines and
+the missing characters in equation drawings.
 
 ```sh
 python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" balance balance.json \
   --before examples examples.json --against rust/migration/results/validators/sandbox-balance.json
 python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" highlights highlights.json \
   --before balance balance.json --against rust/migration/results/validators/sandbox-highlights.json
-python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" advances advances.json \
   --before highlights highlights.json --against rust/migration/results/validators/sandbox-advances.json
+python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before advances advances.json --against rust/migration/results/validators/sandbox-formula-ink.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.

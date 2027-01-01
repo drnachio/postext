@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "cases": 2080,
+    "editable": 1988,
+    "fallbackLetters": 24,
+    "isolatedLabels": 66,
+    "labels": 28,
+    "noEquation": 92,
+    "paths": 35820,
+    "restoredFallback": 14,
+    "same1x": 2000,
+    "unboundPrefix1x": 1986,
+    "unknownMacros": 64,
+    "unsupported": 8
+  },
+  "originalDifferences": {
+    "ascentPx": 66,
+    "depthPx": 66,
+    "error": 66,
+    "fallbackText": 14,
+    "heightPx": 66,
+    "inherited": 40,
+    "omml": 22,
+    "paths": 66,
+    "styled": 40,
+    "viewBox": 66,
+    "widthPx": 66,
+    "xml": 35
+  },
+  "sha256": {
+    "candidate": "befa606505e01f58349d8ca50adb00c3a454dbdef15444d6ac159e2ce09718ed",
+    "checkout": "93ca51871c8f4c275a2f2528219107feb1db01515662c312442fba93943fafdb",
+    "isolated": "728855f1164fce6bde667fdef66f735750814e749e848f6edda28daa0cbfbf12",
+    "published": "01a82c4687507e8b94b072fc303e24849c757b2c4a1ddbdc58060d581e047539"
+  }
+}
