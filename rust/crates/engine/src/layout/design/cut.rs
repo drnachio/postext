@@ -111,6 +111,7 @@ impl Label {
                 let stop =
                     if low > 1 && text[limit..end].starts_with(['-', '‐', '/']) { stops[low - 2] } else { limit };
                 rows.push((units(begin), text[begin..stop].to_owned(), Some(WordDivision::Character)));
+                points.emergency = true;
                 begin = stop;
             }
             word = end;
@@ -160,6 +161,7 @@ struct Breaks<'a> {
     text: &'a str,
     start: usize,
     near: usize,
+    emergency: bool,
     points: [Option<Vec<(usize, usize)>>; 2],
 }
 
@@ -169,7 +171,7 @@ impl<'a> Breaks<'a> {
         while !text.is_char_boundary(near) {
             near -= 1;
         }
-        Self { text: &text[..end], start, near, points: [None, None] }
+        Self { text: &text[..end], start, near, emergency: false, points: [None, None] }
     }
 
     /// The last syllable that leaves room for its hyphen. The document
@@ -198,12 +200,13 @@ impl<'a> Breaks<'a> {
             };
             let mut best = None;
             let from = points.partition_point(|&(stop, _)| start + stop <= begin);
-            let partial = begin > start && (from == 0 || start + points[from - 1].1 < begin);
             for &(stop, next) in &points[from..] {
-                // A last resort cut between letters can strand just the
-                // tail of a syllable. Do not print that letter on its own
-                // with a hyphen, as in "hy-" / "phe" / "n-" / "ated-".
-                if partial
+                // A measure too narrow for whole syllables can leave a
+                // single letter on a row with a dictionary hyphen, even
+                // several cuts after the first emergency. Keep a written
+                // soft hyphen and an explicit one-letter minimum.
+                if self.emergency
+                    && stop == next
                     && style.rules.left.unwrap_or(2) > 1
                     && text[begin..start + stop].graphemes(true).nth(1).is_none()
                 {

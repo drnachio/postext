@@ -47,10 +47,16 @@ fn chips_and_blanks_write_their_words() {
     let resources = json!([{"id":"t","kind":"table","typeId":"table",
         "table":{"model":{"rows":[[{"content":":chip[one]{style=\"x\"}"}]]}}}]);
     let text = "Bold **:chip[ a  b ]{style=\"x\"}** and H:chip[~2~]{style=\"x\"}.\n\n:::exercise{type=\"gaps\"}\n1. Sky: [[blue|azure]]\n:::\n\n::resource{id=\"t\"}\n";
-    let xml = export(Format::Jats, "en", &[text], json!({}), resources);
+    let xml = export(Format::Jats, "en", &[text], json!({}), resources.clone());
     has(&xml, "Bold <bold>a b</bold> and H<sub>2</sub>.");
-    has(&xml, "<p>Sky: blue</p>");
+    has(&xml, "<p>Sky: ________</p>");
+    assert!(!xml.contains("blue") && !xml.contains("azure"));
     has(&xml, "<td>one</td>");
+    // Archival readers still get the first accepted spelling when
+    // publishing the answer edition (decision 579).
+    let xml = export(Format::Jats, "en", &[text], json!({"exercises":{"edition":"teacher"}}), resources);
+    has(&xml, "<p>Sky: blue</p>");
+    assert!(!xml.contains("azure"));
 }
 #[test]
 fn an_anchor_is_a_target_in_the_text() {

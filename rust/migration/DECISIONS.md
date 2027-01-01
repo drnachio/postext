@@ -15896,8 +15896,9 @@ content. It cannot authorize rewriting its answer.
 Keep the author's markup for source editing. A table exported as resource
 metadata can be read independently of its rendered cells, so use the
 edition's visible labels there too. JATS and BITS use the same labels
-in prose. An omitted key takes precedence over a teacher setting in
-digital output. The authoring tree's exercise index and the optional
+in prose. This supersedes the earlier rule to always publish the first
+accepted spelling. Explicit teacher editions still print that spelling.
+An omitted key takes precedence over a teacher setting in digital output. The authoring tree's exercise index and the optional
 Word review map still contain source material. Do not treat either as
 a pupil-facing answer-free interchange format.
 
@@ -15913,6 +15914,7 @@ window for long unspaced inputs.
 A written join or a break at a tied space starts a new lookup. When a
 row is too narrow even for a syllable, a cut between letters can leave
 one letter of that syllable on the next row. Avoid adding a hyphen to
-that single letter unless the style explicitly allows it. Preserve
-ordinary one-letter syllables, the positions of written separators,
+a lone letter later in the same word, even if an intervening syllable
+fit. Honour written soft hyphens and explicit one-letter minima. Preserve
+ordinary one-letter syllables in words without emergency breaks, the positions of written separators,
 source offsets and the distinction between syllable and emergency cuts.
