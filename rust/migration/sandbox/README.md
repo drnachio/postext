@@ -551,6 +551,34 @@ image references, embedded data, companion files and condition visibility.
 | All versions, embedded, threaded, measured lines | 10,382 | 38,766 | 4,732 | 0 | 0 |
 | Active version, embedded, separate frames, reflow | 10,380 | 85,487 | 4,749 | 0 | 0 |
 
+On 1 January 2027 the installed packages before and after
+[#2843](https://github.com/drnachio/postext/issues/2843) each reopened
+all 201 deliveries. The independent check counted the same pages and
+pictures as above, with 38,763 stories per threaded run and 85,483
+stories in separate frames. Compared with 31 December, *Kokoro* drops
+three decorative runs of thirty ellipses from the contents (decision
+572). In the French guide, the frame export restores two backticks of a
+code example and the page 48 running head moves in the story sequence.
+After accounting for these changes, the non-whitespace text of the
+affected books matches the earlier export.
+
+To isolate the inset fix, keep each installation's three deliveries
+in separate directories. Repeat for linked, embedded and frame output.
+
+```sh
+python3 -B rust/migration/idml-insets.py "$BEFORE" "$AFTER"
+```
+
+All 67 separate-frame files, 50 of each threaded set and all 2,046
+companions were byte-identical across the fix. In each threaded set
+the other 17 books added 71 styles and 725 assignments. For every
+assignment the checker compares the style with that exact frame's text
+preferences. Removing only those styles and restoring the previous
+assignments in memory recovers every original ZIP member. Report
+fields other than elapsed time and archive length must match too.
+See the [desktop proofs](../desktop/README.md) for what InDesign
+actually preserves after reopening the file.
+
 After [#2816](https://github.com/drnachio/postext/issues/2816), reflow
 wrote explicit direction and a World-Ready composer for 15,511 Arabic
 paragraphs across three books. The text of every story stayed in the
