@@ -300,6 +300,43 @@ fn each_setting_changes_the_document_tree_as_in_1x() {
                 Some(list) => json!(tree.pointer(&format!("/{list}")).and_then(Value::as_array).map(Vec::len)),
                 None => tree.pointer(&format!("/{path}")).cloned().unwrap_or_default(),
             };
+            // The quotation now has the 1.5 em word spacing of the
+            // surrounding text (#2744). Keep the original three lines in
+            // the capture and check the new five against their source.
+            if key == r#"L bodyText.wordSpacing={"value": 1.5, "unit": "em"}"#
+                && let Some(field) = path.strip_prefix("pages/0/columns/1/blocks/")
+            {
+                let change = match field {
+                    "#" => Some((json!(14), json!(13))),
+                    "8/bbox/y" | "8/lines/0/bbox/y" => Some((json!(443.591), json!(459.591))),
+                    "8/bbox/height" => Some((json!(48), json!(80))),
+                    "8/lines/#" => Some((json!(3), json!(5))),
+                    "8/lines/0/text" => {
+                        let block = &tree["pages"][0]["columns"][1]["blocks"][8];
+                        assert_eq!(block["type"], "blockquote");
+                        let quote =
+                            book["markdown"].as_str().unwrap().lines().find_map(|s| s.strip_prefix("> ")).unwrap();
+                        let lines = block["lines"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|l| l["text"].as_str().unwrap())
+                            .collect::<Vec<_>>();
+                        assert_eq!(lines.join(" "), quote);
+                        Some((
+                            json!("libro reparte el texto en columnas de la misma altura y pone"),
+                            json!("libro reparte el texto en columnas de"),
+                        ))
+                    }
+                    "8/lines/0/baseline" => Some((json!(456.391), json!(472.391))),
+                    "8/lines/0/plainEnd" => Some((json!(60), json!(37))),
+                    _ => None,
+                };
+                if let Some((before, expected)) = change {
+                    assert_eq!(old, &before);
+                    return differs(&format!("{key} {path}"), &expected, &new);
+                }
+            }
             if key == r#"L codeStyle.span="page""#
                 && let Some(field) = path.strip_prefix("pages/1/columns/4/blocks/")
             {

@@ -336,3 +336,25 @@ mod nested;
 
 #[path = "callouts/columns.rs"]
 mod columns;
+
+#[test]
+fn quotations_take_the_spacing_of_the_surrounding_text() {
+    let source = "A free bird.\n\n> A free bird.";
+    for boxed in [false, true] {
+        let config = json!({
+            "bodyText":{"textAlign":"left","wordSpacing":{"value":7,"unit":"px"},"blockquote":{"italic":false}},
+            "calloutStyles":[{"id":"note","name":"Note","body":{
+                "letterSpacing":{"value":2,"unit":"px"},"wordSpacing":{"value":13,"unit":"px"}}}]
+        });
+        let markdown = if boxed { format!(":::callout\n{source}\n:::") } else { source.to_owned() };
+        let v = engine().compose(&book(&markdown, config)).unwrap();
+        let advances: Vec<_> = v
+            .pages()
+            .flat_map(|p| p.fragments.iter())
+            .filter(|f| matches!(f.role, Role::Paragraph | Role::Quote))
+            .map(|f| f.lines[0].line.advance)
+            .collect();
+        assert_eq!(advances.len(), 2);
+        assert_eq!(advances[0], advances[1], "in box: {boxed}");
+    }
+}

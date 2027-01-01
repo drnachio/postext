@@ -259,3 +259,24 @@ fn unrecognized_and_disabled_fences_have_the_same_unstyled_runs() {
     let range = styled.line_source(code(&styled), &code(&styled).lines[0]).unwrap();
     assert_eq!(&src[range.bytes()], line.text.as_ref());
 }
+
+#[test]
+fn an_uncoloured_console_prompt_uses_the_listing_ink() {
+    for italic in [false, true] {
+        let doc = book(
+            "```console\n$ npm install postext\noutput of the command\n```",
+            json!({
+                "bodyText":{"boldColor":{"hex":"#ff0000","model":"hex"},"italicColor":{"hex":"#00aa00","model":"hex"}},
+                "codeStyle":{"color":{"hex":"#0000ff","model":"hex"},"tokens":{
+                    "prompt":{"italic":italic,"bold":!italic}}}
+            }),
+        );
+        let v = engine().compose(&doc).unwrap();
+        let l = &code(&v).lines[0].line;
+        let first = &l.runs[0];
+        assert!(l.run_text(first).unwrap().starts_with('$'));
+        assert_eq!(first.color, Color::rgb(0, 0, 255));
+        assert_eq!(first.italic, italic);
+        assert_eq!(first.weight, if italic { 400 } else { 700 });
+    }
+}

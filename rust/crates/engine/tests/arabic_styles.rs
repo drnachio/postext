@@ -257,3 +257,40 @@ fn the_address_at_the_end_of_the_nights_credit_has_one_latin_run() {
     address.sort_by(|x, y| x.start.total_cmp(&y.start));
     assert_eq!(address.iter().map(|r| &line.text[r.text.clone()]).collect::<String>(), url);
 }
+
+#[test]
+fn the_caps_of_a_one_word_band_follow_its_logical_ends() {
+    use postext_engine::PathElement;
+    for (direction, word) in [("rtl", "الكتاب"), ("ltr", "window")] {
+        let own = json!({"direction":direction});
+        let width = advance(&book(word, own));
+        for decoration in ["slice", "clone"] {
+            let config = json!({"direction":direction,
+                "page":{"width":pages::px(width+130.),"height":pages::px(360.),
+                    "margins":{"top":pages::px(60.),"bottom":pages::px(60.),"left":pages::px(60.),"right":pages::px(60.)}},
+                "bodyText":{"hyphenation":{"enabled":false}},
+                "markStyles":[{"id":"default","paddingX":pages::px(4.),"borderRadius":pages::px(3.),"decorationBreak":decoration}]});
+            let v = book(&format!(":mark[{word} {word} {word}]"), config);
+            let set = lines(&v);
+            assert_eq!(set.len(), 3);
+            for (i, line) in set.iter().enumerate() {
+                let band = &line.highlights()[0];
+                let lead = decoration == "clone" || i == 0;
+                let end = decoration == "clone" || i == 2;
+                let [left, right] = if direction == "rtl" { [end, lead] } else { [lead, end] };
+                let r = run(&[line], word);
+                let a = r.start - if left { 4. } else { 0. };
+                let b = r.start + r.advance + if right { 4. } else { 0. };
+                assert!(
+                    (band.bounds.x - a).abs() < 1e-6 && (band.bounds.right() - b).abs() < 1e-6,
+                    "{word} {decoration} {i}: {:?} vs {a}..{b}",
+                    band.bounds
+                );
+                let curves = |x: f64| {
+                    band.path.iter().filter(|p| matches!(p,PathElement::Quad(c,_) if (c.x-x).abs()<1e-6)).count()
+                };
+                assert_eq!([curves(a), curves(b)], [2 * usize::from(left), 2 * usize::from(right)]);
+            }
+        }
+    }
+}

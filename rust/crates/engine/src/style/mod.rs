@@ -202,9 +202,6 @@ fn quotation(main: &ParagraphStyle, body: &Value, dpi: f64) -> ParagraphStyle {
     quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
     quote.inset = dim(&q["indent"], dpi, main.text.size, 0.0).max(0.);
     quote.end_inset = Some(0.);
-    // The text is set apart by letter and by word, and a quotation is not.
-    quote.text.tracking = 0.;
-    quote.text.word_spacing = 0.;
     quote.before = 0.;
     quote.after = 0.;
     if !q["firstLineIndent"].is_null() {

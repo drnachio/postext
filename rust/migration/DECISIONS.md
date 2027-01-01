@@ -15834,3 +15834,18 @@ captures and check both widths, both text slices, the two alignments
 and all other coordinates. The matching exercise uses the same cutter.
 Its narrow-column control now keeps the printed separator after the
 last letter even when the entire first component cannot fit.
+
+## 577. Preserve spacing in quotations and cap only the ends of a highlight (#2744)
+
+A quotation inherits the word and letter spacing of its enclosing
+paragraph style, including a callout body. Keep its explicit indentation,
+italic and colour settings. Resetting the spacing to zero cost two
+7 px spaces in the short test quotation.
+
+The logical start and end of a highlight determine padding and corner
+radii even when the line contains just one word of the phrase. Use the
+run direction to choose the physical edge. With `decorationBreak: clone`
+each piece still has two caps. Exercise three single-word lines in both
+directions, comparing the extent and the curves in the painted path.
+Console prompts without a token colour use the ink of the listing for
+both bold and italic. The listing test guards the existing native rule.
