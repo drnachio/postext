@@ -3,7 +3,9 @@
 [2.0 release steps](RELEASE.md) · [Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Review against 1.x](REVIEW.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
 State of `develop` on 1 January 2027. **The 2.x distribution is under
-test.** The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
+test.** The [standalone paragraph check](https://github.com/drnachio/postext/issues/2847)
+found differences in unplaced inline annotations. Keep that check separate
+from the full-book comparison. The [table of formats and features](../../packages/postext-rust/README.md#formats-and-features)
 records what each engine writes and who checked it. Rust runs as a
 [library](../crates/engine/README.md), through the [SDK](../../packages/postext-rust/README.md),
 in the native command and in [sessions](../crates/session/README.md) for
@@ -15,7 +17,7 @@ explicitly. A reference build cannot be packed. The 2.x build and
 `pnpm --filter postext run build:native` use the same Rust module for the
 API and worker. The [distribution policy](DECISIONS.md#484-keep-the-1x-engine-in-a-source-checkout-only)
 also applies to site assets and installed commands. The
-[Sandbox checks](sandbox/README.md) distinguish the historical 1.x
+[Sandbox checks](sandbox/README.md#installed-modes-in-200) distinguish the historical 1.x
 comparison from the later tests of each installed writer. The UI,
 preview surfaces and compatibility APIs that accept edited page trees
 still contain TypeScript. Only a source checkout builds the reference
@@ -100,12 +102,12 @@ The [Manuscript IDML dialog and WebMCP](sandbox/README.md#idml-publication-in-th
 publish the source through Rust. The host chooses the fonts it may
 send and packages companion files. On 31 December the public reader
 reopened 201 files from 67 editions. An independent XML check verified
-the parts, stories, pictures and condition references. The separate
-[desktop run](desktop/README.md#adobe-indesign) opened and edited 13
-native controls on each of two InDesign versions. One family showed
-missing-face records alongside the delivered TrueType fonts. For a
-student handout export only the active student edition. Switching an
-InDesign condition leaves the initial exercise markings in place.
+the parts, stories, pictures and condition references. The [desktop checks](desktop/README.md#adobe-indesign)
+cover InDesign 2025 on Windows and 2026 and 2027 on macOS. A Mac can
+report a missing face even when the exported PDF contains the right
+outlines. Compatible fixed classroom masters switch answer marks and
+edition labels. Other layouts report the limitations of a switch. Use
+an active-only student export to keep hidden answers out of a handout.
 The `postext-idml` API for supplied pages is still in TypeScript.
 
 The installed [editable Word APIs](sandbox/README.md#editable-word-files-from-installed-packages)
@@ -125,7 +127,9 @@ Crossref functions on edited records still run in TypeScript.
 
 The [embosser comparison](sandbox/README.md#braille-downloads-from-installed-packages)
 also runs outside the checkout. The installed `postext/braille` uses the
-Rust manuscript for both downloads. For example, a consumer that needs
+Rust manuscript for both downloads and the same [literary translator](CONFORMANCE.md#literary-braille-in-20)
+for short runs, custom tables and wrapping. The browser subpath shares
+the layout module. For example, a consumer that needs
 only a PEF file can skip the editable rows.
 
 ```ts
@@ -176,9 +180,9 @@ out, adds the download of fonts and of a separately installed command.
 | 4 · Edits ([#2446](https://github.com/drnachio/postext/issues/2446), closed) | An edit composes [its chapter](DECISIONS.md#363-an-edit-composes-its-chapter-not-the-book) or [the chapters it reaches](DECISIONS.md#365-a-structural-edit-composes-the-chapters-that-it-reaches), and gives the pages of a new composition. Books of 100 to 5,000 pages were timed, and [14,840 edits](CONFORMANCE.md#annotations-sequences-of-edits-and-damaged-inputs) of the public books were replayed | An edit in one long balanced chapter is over 16 ms at p95 ([ADR 427](DECISIONS.md#427-balancing-goes-on-reading-its-whole-chapter)), and so is a title in a book of 200 chapters |
 | 5 · Drawing ([#2447](https://github.com/drnachio/postext/issues/2447), closed) | [Display list](CONFORMANCE.md#display-lists), [images without a GPU](CONFORMANCE.md#physical-image-output) and [3,144 printed pages](CONFORMANCE.md#printed-pages-of-the-public-books-2764) of 591 books compared as pictures: 406 books are the same, and each of the other titles has its cause. Tests cover clips, turned frames, markers and colour. [A window that goes through 5,000 pages](BENCHMARKS.md#a-window-on-a-book-of-5000-pages-2447) lists what it shows in 0.1 ms and draws it in 11 ms at the median | Done. The job `engine` of `rust.yml` runs the tests that need the `raster` feature |
 | 6 · Publication ([#2448](https://github.com/drnachio/postext/issues/2448)) | [PDF](CONFORMANCE.md#rust-pdf-writer), with [vector figures that agree with librsvg](CONFORMANCE.md#vector-plates-against-librsvg-2454), at most 0.72 % of the pixels apart, and [print plates](CONFORMANCE.md#pictures-plates-and-special-inks-of-a-print-pdf-2729). [HTML and EPUB](CONFORMANCE.md#reading-formats), [Word](CONFORMANCE.md#paragraphs-changed-in-word-2719), [IDML](CONFORMANCE.md#native-idml-production), [courses](CONFORMANCE.md#course-packages), [JATS and BITS](CONFORMANCE.md#native-jats-bits-and-delivery-packages), and [Nemeth braille](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) with a rule for each difference. [All 591 public books](CONFORMANCE.md#validators-on-the-native-outputs-2448) passed the six veraPDF and EPUBCheck runs. See the [desktop reports](desktop/README.md) and [Moodle attempts](sandbox/README.md#checking-attempts-in-moodle-2823) | [Orca and Evince](desktop/README.md#orca-with-evince-on-linux) exposed speech and table navigation limits on Linux ([#2832](https://github.com/drnachio/postext/issues/2832)). The certified braille review ([#2773](https://github.com/drnachio/postext/issues/2773)) is deferred until after 2.0. InDesign font activation and audience changes have [documented limits](desktop/README.md#adobe-indesign). [PEF validation](CONFORMANCE.md#pef-schema-and-page-limits) covers structure and page limits for 591 books. The content review ([#2791](https://github.com/drnachio/postext/issues/2791)) closed with [documented differences](DECISIONS.md#459-jats-and-bits-have-the-bytes-of-1x-unless-1x-loses-content) |
-| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449), closed) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 120 tests pass on macOS (1 January) | On 1 January the staged package at `e9f3194751` passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive measured 10,215,760 bytes against the 10 MiB limit. The [workflow of GitHub](https://github.com/drnachio/postext/actions/runs/52106077716) passes on Linux (x64 and ARM), macOS, Windows and Rust 1.88. The [first manual upload](RELEASE.md) is `postext-verovio`. The `postext` name already has releases |
-| 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450), closed) | [1,734 sessions and 15,909 replies](CONFORMANCE.md#checking-the-same-session-calls-on-a-second-machine-2451) agree in Rust and Python on macOS, Linux and Windows, and in Node, WASM, a browser and its worker on the Mac. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | See the [worker limits](#in-the-layout-worker). The `sessions` job in `rust.yml` compares hosts |
-| 9 · Adoption ([#2451](https://github.com/drnachio/postext/issues/2451)) | [Workflows](../../.github/workflows/rust.yml) for four systems and for the sessions are written | They pass on GitHub since 27 December. Left: the review of the kept differences, the tests of consumers and a rehearsed way back |
+| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449), closed) | The [test suite of the 1.x command](command-suite.sh) runs on the native one, and its 120 tests pass on macOS ARM64 and x86-64 (Rosetta, 1 January) | On 1 January the staged package with the engine at `f178aee7da` passed its tests, its examples and its documentation, and [another project](sdk-check.py) got the same bytes from the workspace, the checkout and the package. The archive measured 10,223,857 bytes against the 10 MiB limit. The [workflow of GitHub](https://github.com/drnachio/postext/actions/runs/52106077716) passes on Linux (x64 and ARM), macOS, Windows and Rust 1.88. The [first manual upload](RELEASE.md) is `postext-verovio`. The `postext` name already has releases |
+| 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450), closed) | [1,735 sessions and 15,917 replies](CONFORMANCE.md#checking-the-same-session-calls-on-a-second-machine-2451) agree in Rust and Python on macOS, Linux and Windows, and in Node, WASM, a browser and its worker on the Mac. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | See the [worker limits](#in-the-layout-worker). The `sessions` job in `rust.yml` compares hosts |
+| 9 · Adoption ([#2451](https://github.com/drnachio/postext/issues/2451)) | [Recorded differences](REVIEW.md), [installed modes](sandbox/README.md#installed-modes-in-200), [desktop checks](desktop/README.md) and [candidate measurements](BENCHMARKS.md#release-candidate-on-1-january-2027) | The [offline rollback](RELEASE.md#rehearse-a-return-to-the-last-published-version) restored 1.149.1. Check [CI](../../.github/workflows/rust.yml) on the reviewed source and follow the [release steps](RELEASE.md) |
 
 ## Limits of the native engine
 
@@ -382,15 +386,16 @@ of a browser, the median letter took 2.5 to 6.5 ms with the native engine and
 12.3 to 44.5 ms with the TypeScript one, in five chapters. 4, 8 and 16 ms are
 goals and not promises.
 
-## Before changing a default
+## Before publishing 2.0
 
 - Run the [workflows](../../.github/workflows/rust.yml) and get them green.
 - Compare with the font files of the book. With other faces the lines are others.
 - Keep reports that failed or are missing in sight. Valid XML does not
   prove that [InDesign opens a file](CONFORMANCE.md#optional-indesign-round-trip),
-  and a valid PDF does not prove how a screen reader reads it. The readers
-  were tried with files of 1.x ([#2417](https://github.com/drnachio/postext/issues/2417),
-  closed as a limit of the readers).
+  and a valid PDF does not prove how a screen reader reads it. The
+  [reader tests](desktop/README.md#orca-with-evince-on-linux) cover
+  both engines and an independent file. Keep the limits of each viewer
+  visible when recommending an accessible edition.
 - Look at Word files on paper or in the target program. With other fonts, a
   page can hide [the end of a paragraph](CONFORMANCE.md#fixed-body-warning-after-2668).
 - Keep the manuscript and the catalog of resources from before a Word review.

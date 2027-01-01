@@ -1,5 +1,53 @@
 # The Sandbox with the native engine
 
+## Installed modes in 2.0.0
+
+The [decision for 2.x](../DECISIONS.md#484-keep-the-1x-engine-in-a-source-checkout-only)
+supersedes the initial opt-in plan in #2805. The installed Sandbox
+uses the Rust layout worker. The [checkout browser comparison](#browser-checks-in-the-checkout)
+below preserves the earlier results with both engines, including the
+differences from 1.x. A source build can still run that comparison.
+
+The seven tabs correspond to [ViewportTabs](../../../packages/postext-sandbox/src/viewport/ViewportTabs.tsx)
+and the [saved view](../../../packages/postext-sandbox/src/storage/viewHash.ts).
+The other rows cover editor surfaces or choices within those tabs.
+The [variant switcher](../../../packages/postext-sandbox/src/viewport/VariantSwitcher.tsx)
+uses the book's own axes. All rows were exercised in the browser.
+The right column distinguishes the installed writers from the TypeScript
+UI and adapters for externally supplied pages.
+
+| Mode | Checked in the Sandbox | Installed path |
+| --- | --- | --- |
+| Canvas | Chapter and book, editing and undo, single and facing pages, Design and Content | Rust pages and geometry. TypeScript draws on Canvas and manages interaction. |
+| Folio | Turned spreads 2–3 to 4–5 with *Señales* | Same Rust pages. The viewer controls the surfaces, WebGL and page turn. The tab still depends on browser support. |
+| PDF | Chapter, book, cover sheet and print checks | [Rust worker](#pdf-publication-in-the-layout-worker) for layout, writing and preflight. The viewer, file inspector and image proofs remain in the host. |
+| HTML | Paged and scrolling, chapter and book, version selector | Rust pages. TypeScript renders the interactive preview. Both [Books downloads](#html-publication-in-the-layout-worker) come from Rust. |
+| EPUB 3 | Fixed and reflowable, reader navigation and downloads | [Rust](#epub-publication-in-the-layout-worker) produces both files. The host chooses the cover and supplies the reader. |
+| SCORM | 1.2 and 2004, fixed and reflowable, unit selection, grading and resume | [Rust](#scorm-publication-in-the-layout-worker) packages the course. JavaScript runs the player and LMS communication. |
+| JATS and BITS | Article and book, XML and reading views, missing journal diagnostics | [Rust](#scholarly-downloads-from-installed-packages) writes both records. The host displays XML, checks edited records, prepares Crossref and assembles submission packages. |
+| Comics | Japanese *Pepper & Carrot*, moving a gutter and undoing the edit | Rust pages. TypeScript provides panel handles and edits source. |
+| Composed pages | Timeline, facing pages, Design and Content | Rust geometry. TypeScript provides editing controls and selection. |
+| Diagrams | Six-page manual and navigation | [Rust](#installed-diagram-apis-on-31-december-2026) parses and draws the supported diagrams. The host displays the result and manages editing. |
+| Conditions | Student, teacher, default, custom audience and review of three versions | Rust composes each requested version. TypeScript selects the conditions and displays the review. |
+
+On 1 January a fresh production build opened Spanish *Señales*.
+Canvas composed 56 pages. PDF opened, Folio showed page 1, HTML showed
+the column controls, EPUB opened document 1 of 15, SCORM listed 14
+SCOs and JATS returned the Spanish article and its missing-journal
+warning. Returning to Canvas and PDF reused the [two WASM downloads](../BENCHMARKS.md#installed-files-and-bytes-fetched-by-the-browser).
+The local server lacked Vercel's analytics script. The earlier browser
+runs below exercised the other variants. The [recorded review](../REVIEW.md)
+documents layout changes independently of these UI checks.
+
+The editable [Word](#editable-word-files-from-installed-packages),
+[InDesign](#idml-publication-in-the-layout-worker) and
+[Braille](#braille-downloads-from-installed-packages) flows have their
+own checks. The [host inventory](../STATUS.md) also lists the retained
+TypeScript APIs for callers supplying their own trees. The reference
+compositor is absent from the installation.
+
+## Reproduce the checkout comparison
+
 `run.mjs` asks what the Sandbox asks for a book, build by build, and compares the native engine with 1.x (#2805). It
 runs the layout worker, its client and the layout service of the Sandbox in Node, from the sources of the working tree.
 
@@ -1200,8 +1248,9 @@ and do not certify every export or every combination of controls.
 
 The same Next.js Sandbox also ran with a native `postext` build, with no
 engine option in the URL or environment. This passes through the distributed
-worker entry point, including its module loader. The UI and the writers
-listed above still run in JavaScript. These are interaction checks with the
+worker entry point, including its module loader. At that revision the UI
+and several writers still ran in JavaScript. See the [current paths](#installed-modes-in-200)
+for the later writer changes. These were interaction checks with the
 packaged engine, separate from the two-engine comparisons above.
 
 - *Señales* opened on Canvas with 56 pages. Editing the contents heading and

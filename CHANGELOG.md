@@ -20,7 +20,7 @@ executables. There is no runtime switch back to that compositor.
   needed. The Sandbox keeps its editing surfaces and viewing modes,
   including Folio. UI, drawing and some adapters for caller-supplied
   pages and review files remain in TypeScript. The
-  [mode report](rust/migration/sandbox/README.md#browser-checks-in-the-checkout)
+  [mode report](rust/migration/sandbox/README.md#installed-modes-in-200)
   identifies which code runs at each step.
 - **Command line and Python.** The [native command](packages/postext-cli/README.md)
   runs without an installed JavaScript runtime. Existing Rust command

@@ -25,7 +25,7 @@ The [site check](site-check.mjs) also looks for duplicate modules.
    [Measure parity](../../.github/workflows/measure-parity.yml) and the
    layout timing run on the relevant source revision. See
    [native verification](STATUS.md), [1.x differences](REVIEW.md),
-   [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#browser-checks-in-the-checkout).
+   [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#installed-modes-in-200).
    Review changes to text or layout against [decision 433](DECISIONS.md#433-the-criterion-for-differences-with-1x).
    Keep the original comparison data. Certified Nemeth review is tracked
    separately in [#2773](https://github.com/drnachio/postext/issues/2773).
@@ -54,11 +54,12 @@ Check the versioned command on the target systems. The
 compares file hashes without installing Word or Acrobat. The
 [cross-host replay](CONFORMANCE.md#checking-the-same-session-calls-on-a-second-machine-2451)
 compares both the requests and the replies. The development runs cover
-macOS ARM64, Linux ARM64 with glibc and Windows x86-64 with GNU. Repeat
-the checks with the exact binaries from the release job, including MSVC
-on Windows. The 1 January run at `e9f3194751` compared 15,909 replies
-from 1,734 sessions and reproduced the nine desktop documents on each
-system. Keep the two input digests with the comparison report. If
+macOS ARM64 and x86-64 (Rosetta), Linux ARM64 with glibc and Windows
+x86-64 with GNU for the file checks. Repeat the checks with the exact
+binaries from the release job, including MSVC on Windows. The 1 January
+run with `f178aee7da` compared 15,917 replies from 1,735 sessions on
+three systems and reproduced the ten desktop documents on four targets.
+Keep the two input digests with the comparison report. If
 the cases change, regenerate the requests and replay both clients
 on each platform.
 
@@ -167,3 +168,24 @@ release can select a new version. Never overwrite published package
 contents. For a regression pin the previous known-good package set and
 binary, restore the matching web assets and recompose from saved sources.
 Keep a failing input and its font identities for the corrective release.
+
+### Rehearse a return to the last published version
+
+Use a local copy of each tarball and its matching trusted command.
+Use the published 1.149.1 files for the first pair. A checkout labelled
+1.149.1 can include later fixes. Keep the two previous assets available
+through the rollout. From the repository root run
+
+```sh
+node rust/migration/restore.mjs "$OLD_TGZ" "$OLD_BIN" "$NEW_TGZ" "$NEW_BIN"
+```
+
+On 1 January the [rehearsal](restore.mjs) went from 1.149.1 to 2.0.0
+and back on macOS ARM64. Each step installed its tarball offline in
+a new dependency tree with scripts disabled, opened a fresh Node process
+and ran the matching executable with an empty `PATH`. The consumer edited
+a paragraph and returned to the original text. The restored install
+reproduced the original geometry, Braille cells, warnings, PDF and BRF
+byte for byte. The original source documents were unchanged. This tests
+a local rollback. It does not roll back a registry, deployment or document
+saved in a newer format.

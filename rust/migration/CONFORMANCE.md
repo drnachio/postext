@@ -17520,6 +17520,21 @@ a manuscript with the load average near 45. The largest heap of one input was
 3.9 MiB. `POSTEXT_HOSTILE_SECONDS` sets the time of each reader and
 `POSTEXT_HOSTILE_SEED` the first copy.
 
+On 1 January 2027 a debug run with the additional Braille commands
+exercised 207,807 inputs on the M4. These included 42,367 compact
+documents, 665 InDesign files, 414 manuscripts, 752 projects, 2,208
+Word files, 1,069 session scripts and 160,332 Braille queries.
+After each damaged query the test translates the letter `a` with the
+built-in Spanish table and checks the cell and empty event list. The seed fixes the sequence. The number
+of iterations depends on the machine.
+
+```sh
+cd rust
+POSTEXT_HOSTILE_SEED=2000090 POSTEXT_HOSTILE_SECONDS=30 \
+  cargo test --locked --workspace --all-features --test hostile_commands \
+  --test hostile_inputs -- --test-threads=1 --nocapture
+```
+
 ### CI
 
 The job `engine` of `rust.yml` runs `cargo test --locked -p postext-engine
@@ -17758,6 +17773,37 @@ press and 16,513 CMYK findings). Other editorial warnings remain visible.
 An earlier recording with an absent sign now fails `--strict`.
 
 ## Checking the same session calls on a second machine (#2451)
+
+### 2.0.0 with the Braille text queries
+
+On 1 January 2027 we replayed **1,735 sessions** against the engine
+in `f178aee7da`. This includes normalization, custom code tables, report
+callbacks, wrapping and invalid requests without an open document.
+The Node native binding, direct Rust, Python, standalone WASM, a browser
+window and a dedicated worker on macOS ARM64 agreed on all **15,917
+replies** and **5,333,036 binary bytes**. Rust and Python also matched
+on Debian ARM64 and Windows x86-64. All 74 Python tests passed on
+each system. The inputs have these SHA-256 digests.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `cases.json` | 12,993,402 | `39eeb0aee023d4ccd450b20bf1200d05f772e4e3001fad2c4414b76e7ef1c5eb` |
+| `requests.bin` | 10,394,722 | `e3aee679f35dfa30ffb9940ee586586d05139c3906edc3c24682f77c0caae079` |
+
+All four development executables reproduced the same ten
+[Word and Acrobat inputs](desktop/README.md), including the second
+PDF/X proof. The 120 command tests passed on both Mac architectures.
+The Intel executable ran under Rosetta. The Windows development
+executable used GNU. Check the release build with MSVC separately.
+
+| Target | Executable bytes | SHA-256 |
+| --- | ---: | --- |
+| macOS ARM64 | 41,444,400 | `2a3b11b75c599fc64353cc297ce7138f07333d3962c1321ed19e1b1980bc037d` |
+| macOS x86-64 | 47,811,808 | `aa2082d5d787fc24a5388254fbb560bad3833a5cbf2a3ed71b78f4a8c3dc6fd9` |
+| Linux ARM64, glibc 2.28 target | 42,562,896 | `763b6a78fa654a086ec4aa3b82f44c61eab25d1bb13044678c70ec97395751dc` |
+| Windows x86-64, GNU | 49,321,984 | `a5705a0e14c4daa77e047a82ee5996bfbd38305f35aa819def8694ab7c704cc3` |
+
+### Earlier runs
 
 On 1 January 2027 the 2.0.0 build at `e9f3194751` repeated the
 comparison below with 1,734 sessions, including the additional Word

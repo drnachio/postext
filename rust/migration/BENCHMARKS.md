@@ -5,6 +5,100 @@ correctness checks. Times below are wall milliseconds unless marked otherwise.
 A host using the N-API accelerator still runs TypeScript. At the reference revision
 there is no standalone Rust application path to benchmark.
 
+## Release candidate on 1 January 2027
+
+### Published 1.149.1 and the 2.0.0 command
+
+On the Apple M4 with 10 cores, 32 GiB and macOS 27.3.1, compare the
+published Mac ARM64 1.149.1 command with the [native 2.0.0 candidate](CONFORMANCE.md#200-with-the-braille-text-queries)
+built from the engine at `f178aee7da`. The old command SHA-256 was
+`3b26c798cfe54c1256532fa08d0e393ce6bec17019c55490063039355c782493`.
+Use the binary from `postext-cli-macos-arm64@1.149.1` or the matching
+release asset. Both commands ran offline on the same Spanish *Señales*.
+
+```sh
+python3 -B rust/migration/measure-command.py "$OLD_BIN" "$NEW_BIN" \
+  apps/web/public/presets/senales --runs 101 > timings.json
+POSTEXT_LAYOUT_DUMP=old.places "$OLD_BIN" check apps/web/public/presets/senales --offline --json > old.json
+POSTEXT_LAYOUT_DUMP=new.places "$NEW_BIN" check apps/web/public/presets/senales --offline --json > new.json
+diff -u old.places new.places
+```
+
+After one warm-up per command and operation, the order alternated.
+Each of the 101 samples starts a new process. Timings include file I/O.
+Percentiles use nearest ranks. The last column is median peak RSS.
+
+| Operation | Version | p50 ms | p95 ms | p99 ms | Peak MiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `--version` | 1.149.1 | 10.18 | 11.66 | 13.23 | 29.67 |
+| `--version` | 2.0.0 | 2.93 | 3.56 | 4.45 | 2.28 |
+| `check` | 1.149.1 | 319.40 | 346.05 | 357.33 | 291.09 |
+| `check` | 2.0.0 | 43.96 | 49.04 | 51.96 | 55.05 |
+| `pdf` | 1.149.1 | 564.29 | 628.01 | 672.64 | 408.97 |
+| `pdf` | 2.0.0 | 87.73 | 102.68 | 121.06 | 88.28 |
+
+Both checks always returned 56 pages and line digest `806a9ffec83aa8ba`.
+The expected `diff` is one hunk at entries 638–652 of 3,092. The
+placement digest changed from `166308d25d4b2197` to `a8eb40ebf3324256`.
+Only page 15, chapter 4 changed. [Decision 571](DECISIONS.md#571-reserve-the-separator-of-each-column-of-endnotes-2742)
+keeps the rule above the continuation of note 1 inside the second column.
+Three blocks and their twelve lines start 34.88 px lower at 300 dpi.
+The last block gives up 34.88 px of unused height and still ends at
+2,019.84 px. In the PDFs the top of the rule moved from 361.74 to
+370.11 pt in a column starting at 365.96 pt. Notes 2 and 3 moved
+8.37 pt. Every page kept its text digest. Rasterizing the Rust builds
+before and after the correction at 72 dpi with MuPDF also isolated
+the change to page 15. The median PDF grew from 8,365,881 to 8,859,132
+bytes. See [the layout review](REVIEW.md) for other configurations.
+
+### Installed files and bytes fetched by the browser
+
+The npm baseline here is the **published** package. Some earlier
+development builds still identified as 1.149.1 after adding native
+modules. Use `npm pack --ignore-scripts postext@1.149.1` for this
+comparison. Pack the candidate with the [native build](STATUS.md)
+and compare the npm reports and tar members. Sizes exclude optional
+peers, caches and other packages.
+
+| Artifact or member | 1.149.1 bytes | 2.0.0 bytes |
+| --- | ---: | ---: |
+| macOS ARM64 command | 206,263,170 | 41,444,400 |
+| `postext` npm tarball | 5,726,228 | 17,025,160 |
+| Extracted regular files (944 and 981) | 12,178,080 | 38,187,164 |
+| JavaScript members | 7,956,181 | 4,736,208 |
+| HarfBuzz subsetter | 683,531 | 683,531 |
+| Rust main module | 0 | 25,038,945 |
+| Rust deferred writers | 0 | 4,026,464 |
+| Remaining files | 3,538,368 | 3,702,016 |
+
+The Mac executable shrank 79.9%. The npm archive grew to **2.97 times**
+its published size. The two Rust modules account for 29,065,409 bytes
+on disk. Other files together shrank by 3,056,325 bytes. The
+[packaging check](package-check.mjs) rejects the checkout engine in the
+distribution. A local npm installation receives both Rust modules.
+A Sandbox session can defer the writers until it needs them.
+
+Rebuild using `node rust/scripts/session-wasm.mjs "$OUT" --web --repeat`.
+Two clean builds in different folders matched the installation byte
+for byte with Rust 1.99.0 and Binaryen 133. The writer part has 3,134
+functions linked to the primary module (`17a3e5ca39bf2f8a`).
+
+| Asset | gzip 9 bytes | Brotli bytes | SHA-256 of raw bytes |
+| --- | ---: | ---: | --- |
+| Initial | 11,462,204 | 8,775,851 | `548fef45df6694a143e76497d0445b2d078e6af4757ed23099ab2453ca8d5108` |
+| Writers | 1,508,686 | 1,146,269 | `0fdf3fa92cba3e3fa0b8e906956a89926e38be70e7b5bafe47b004c2a2f5a083` |
+
+For the network measurement run the production Next.js build with
+Node 22.24.0 on loopback. Start with an empty browser profile and record
+the HTTP response bodies for all `.wasm` URLs, including worker requests.
+Open `/es/sandbox#preset=senales&lang=es&view=canvas`. After the 56 pages
+were ready, the only module received was the initial one (11,473,873
+bytes with the server's gzip settings). Opening PDF fetched the writers
+(1,510,121 bytes). Folio, HTML, EPUB, SCORM, JATS and a return to Canvas
+and PDF made no further requests for WASM. The subsetter was never
+requested. These counts exclude the UI, images and fonts. The
+[site check](site-check.mjs) also found only one copy of each asset.
+
 ## Installed command on 30 December 2026
 
 The published Apple silicon 1.149.1 executable and the Rust command at
