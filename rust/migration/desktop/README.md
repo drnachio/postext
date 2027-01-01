@@ -109,21 +109,159 @@ appeared in order in 13 columns on each proof with no isolated leading
 stop. The second IDML kept four ruby annotations, including per-character
 and grouped readings. Both proofs printed them.
 
-Two qualifications matter for the classroom book.
+### Classroom font checks on 1 January 2027 (#2830)
 
-- The original TrueType run reported two unavailable entries for
-  Source Serif 4 Regular on both opens. InDesign returned an unavailable
-  CFF record with the same PostScript name. The proof embedded the
-  supplied TrueType faces. With the [static Source Serif 4.004R OTFs](https://github.com/adobe-fonts/source-serif/releases/tag/4.004R)
-  and unchanged Source Sans 3 TTFs all four combinations had zero
-  missing fonts. This control does not resolve [#2830](https://github.com/drnachio/postext/issues/2830).
-- Switching the conditions hid and restored the teacher notes, including
-  after the second open. The edition variable and the exercise markings
-  stay with the initially composed edition. **For students, generate a
-  separate file with `--variant student --conditions active`.** The
-  two-page student file omits teacher notes and answer markings. An
-  all-conditions file is an editable master that contains teacher
-  material. See [#2831](https://github.com/drnachio/postext/issues/2831).
+The Spanish `teacher-all.idml` with the original TrueType faces was
+byte-identical on the three desktops. Its SHA-256 starts with
+`7e18fd50fb9dd788`. InDesign 21.6.1.79 and 22.0.1.10 on one Mac
+returned two unavailable records for SourceSerif4-Regular on each
+open. Their IDML identified an unavailable CFF face with the same
+PostScript name. The Mac had another source of this family. On
+Windows, InDesign 2025 Beta 20.4.0.59 reported neither Source Serif 4
+nor Source Sans 3 available before opening the files. It then
+reported the five supplied faces installed for the document and
+zero missing entries on both opens. Neither machine required an
+installation for the test. The computers also differ in application
+version. These observations cannot isolate a single cause.
+
+Use the `Document fonts` directory from `--fonts` alongside the IDML
+and again alongside the re-export. Keep the two kinds of face in
+separate test directories. For the second set, use the
+[static Source Serif 4.004R OTFs](https://github.com/adobe-fonts/source-serif/releases/tag/4.004R)
+with the same Source Sans 3 TTFs. This set had no missing entries
+on any of the three desktops. Changing the outline format can move
+a line even if both files identify the same family. Compare like
+with like and check the page breaks after a change.
+
+The Windows export-only run used High Quality Print. The two Mac
+runs used PDF/X-3:2002. A per-character font query on Windows did
+not return a usable face. We checked the actual PDF subsets against
+the supplied files with PyMuPDF 1.27.2.3 and fontTools 4.63.0.
+The [check](classroom-fonts.py) examines the embedded format and
+the outlines of every nonempty glyph except `.notdef`, decomposing
+composites. It ignores glyph numbers, subset prefixes and hints.
+It does not certify character mappings or file identity.
+
+| Classroom proofs | TrueType PDFs / subsets | CFF control PDFs / subsets |
+| --- | ---: | ---: |
+| InDesign 20.4.0.59 Beta | 12 / 84 | 20 / 120 |
+| InDesign 21.6.1.79 | 4 / 28 | 12 / 72 |
+| InDesign 22.0.1.10 | 4 / 28 | 12 / 72 |
+
+All 404 subsets matched their respective faces. Replacing the
+reference Regular face with Bold under the same filename failed the
+check. Keep Adobe's missing-font warning. Removing font metadata can
+mask a real substitution. Check the actual proof before delivery.
+
+```sh
+python3 rust/migration/desktop/classroom-fonts.py "$TTF" --serif ttf
+python3 rust/migration/desktop/classroom-fonts.py "$OTF" --serif otf
+# When using the mixed-language Mac directory, select the classroom file.
+python3 rust/migration/desktop/classroom-fonts.py "$MAC" --serif ttf --pattern 'versions*.pdf'
+```
+
+### Switching classroom editions (#2831, #2843, #2844)
+
+The original 31 December proofs switched the notes but retained the
+opening edition's variable and answer shapes. InDesign 20.4 on
+Windows also extended the visible teacher condition over the next
+shared heading and instruction. Switching to the student hid 103
+characters in the story, including 85 non-space characters in the
+PDF. Neither the overset counts nor a comparison of the two opens
+detected this. An empty `AppliedConditions` list only helped until
+Adobe wrote the next IDML.
+
+**Use `--variant student --conditions active` for learners.** The
+all-conditions document is a master and may contain hidden answers.
+For a compatible pair of classroom editions, the writer puts the
+changed words, edition label and anchored answer shapes under their
+audience conditions. The first shared range after a visible audience
+paragraph belongs to both audiences. If the geometry cannot be paired
+or the output mode cannot carry the anchors, check the warnings and
+export each active edition separately.
+
+Compare each proof with the *first*, unswitched proof of the intended
+edition. Comparing two switched files or using the second open of
+the old control as a reference can hide a regression. The old IDML
+re-export moved the heading 2.8347 pt and teacher notes 8.1024 pt
+left. Adobe retained all four insets for frames on a spread but only
+one inset for frames in a story. Keeping the preferences on an object
+style as well as the anchored frame preserves the intended positions.
+
+The [classroom record](../results/validators/desktop/classroom.tsv)
+covers the Spanish and English projects from
+`cookbook/teacher-and-student-textbook`, with the CFF faces above.
+All three desktops opened the same ten input files twice. Each open
+had zero overset stories, overset cells and missing fonts. The
+Mac script inserted a character and verified the increase of one in
+the first editable story after each proof. The Windows run exported
+without editing. Neither the edit nor a condition change was saved
+into the input.
+
+- In each version of InDesign, four three-page masters, two opens
+  and two audience states gave 48 page images. All 144 pages matched
+  the new writer's direct proof of the intended edition, both as text
+  and as RGB pixels at 144 dpi. This includes toggling from a teacher
+  copy to a student copy and the reverse. All 144 agreed in text
+  with the former writer's direct proofs.
+- Of the twelve direct master PDFs, eleven also matched the old
+  writer pixel for pixel. On Windows the English teacher's page two
+  changed 159 pixels around “Review”. Adobe exported “ Review the
+  answers” as a separate PDF text object starting at 416.076 pt.
+  The old continuous text advanced to 416.08133 pt. The largest
+  difference in glyph origins was 0.00534058 pt. Text, faces, sizes
+  and line breaks agreed. The difference was the same after reopening
+  and switching to the teacher edition. The record preserves it.
+- All twelve active deliveries (two pages each) kept the same text and
+  pixels on reopening. The archive check also reads hidden stories.
+  It found no conditional ranges or hidden answers in the active
+  student deliveries. The English lesson uses “denser” twice before
+  the gap. A third use is the answer.
+- The six Spanish reflow inputs matched their unswitched controls
+  and both opens agreed. Switching a reflow master changes the notes
+  and leaves the original answer marks and label. The CLI reports
+  `exercise.byAudience` and `variable.byAxis`. These are separate
+  deliveries. The 144-page switch check excludes reflow.
+
+Rebuild the ten files from the repository root with the five faces
+listed above in a separate directory. Set `OLD` to the executable
+from `e9f3194751`. The [input check](classroom-inputs.py) verifies the
+input hashes for both writers and the current warnings and stories.
+Use fresh destinations.
+
+```sh
+checks=rust/migration/desktop
+python3 -B "$checks/classroom-inputs.py" "$OLD" "$FONTS" "$CONTROL" --original
+python3 -B "$checks/classroom-inputs.py" "$NEW" "$FONTS" "$UPDATED"
+for edition in teacher student
+do
+  cp "$CONTROL/input/$edition-flow.idml" "$UPDATED/input/$edition-flow-control.idml"
+done
+```
+
+Run the [InDesign script](../idml/roundtrip.jsx) above on each
+directory. For export-only runs, use `classroom` instead of `proof`
+as the second argument and add `--without-edit` to the commands
+below. This records initial family availability and leaves interaction
+preferences alone.
+
+```sh
+python3 -B "$checks/classroom.py" "$CONTROL" "$UPDATED" --language es \
+  --control-name es --candidate-name es --active-name es-active --reflow-name flow --measure
+python3 -B "$checks/classroom.py" "$CONTROL" "$UPDATED" --language en \
+  --control-name en --candidate-name en --active-name en-active --measure
+```
+
+The [comparison](classroom.py) checks for unchanged visible text,
+answer counts and labels. It requires exact page dimensions and
+pixels between new direct, switched and reopened proofs. Without
+`--measure` it also requires identical pixels against the old writer,
+so it flags the Windows difference above. With `--measure` the last
+column records each changed page, pixel count and maximum absolute
+glyph displacement in points against the old writer. `=` means equal
+pixels and `-` means no old comparison. `switchChars` gives the two
+post-switch story counts, one per open. The record omits the intermediate
+PDFs and the test fonts.
 
 ### Orca with Evince on Linux
 

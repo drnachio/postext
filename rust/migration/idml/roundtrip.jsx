@@ -1,6 +1,9 @@
 // Optional desktop validation only. Run on a new directory of trusted
 // test IDML files. Never export the user's existing documents or settings.
-(function (dir, proofs) {
+(function (dir, mode) {
+    // The export-only classroom probe leaves even script preferences alone.
+    var classroom = mode === "classroom";
+    var proofs = classroom || mode === "proof";
     var inputs = Folder(dir + "/input").getFiles("*.idml");
     var out = Folder(dir + "/roundtrip");
     if (!inputs.length || out.exists || !out.create()) throw Error("Need input files and a new output directory");
@@ -8,7 +11,7 @@
     var log = File(dir + "/report.tsv");
     log.encoding = "UTF-8";
     if (log.exists || !log.open("w")) throw Error("Need a new report");
-    var previous = app.scriptPreferences.userInteractionLevel;
+    var previous = classroom ? null : app.scriptPreferences.userInteractionLevel;
     function stageFonts() {
         var source = Folder(dir + "/input/Document fonts");
         if (!source.exists) return;
@@ -26,6 +29,17 @@
             var v = x[key];
             return String(v === undefined || v === null ? "" : v).replace(/[\n\r\t]/g, " ");
         } catch (e) { return ""; }
+    }
+    function classroomFonts() {
+        var families = ["Source Serif 4", "Source Sans 3"], names = ["Regular", "Bold", "SemiBold"];
+        for (var i = 0; i < families.length; ++i) {
+            for (var j = 0; j < names.length; ++j) {
+                var name = families[i] + "\t" + names[j], face = app.fonts.itemByName(name);
+                log.writeln("pre\t" + name + "\t" + (face.isValid
+                    ? [field(face, "status"), field(face, "fontType"), field(face, "postscriptName")].join("\t")
+                    : "unavailable"));
+            }
+        }
     }
     // The exported IDML already exists. Never save a probe edit to it or to the input.
     function proof(doc, name) {
@@ -67,6 +81,7 @@
                     doc.exportFile(ExportFormat.PDF_TYPE, File(base + ".switched.pdf"), false, preset);
                 }
             }
+            if (classroom) return;
             if (!edit) throw Error("No story to edit");
             var before = edit.characters.length;
             edit.insertionPoints[-1].contents = "X";
@@ -117,15 +132,16 @@
     }
     var equal = 0;
     try {
-        app.scriptPreferences.userInteractionLevel = UserInteractionLevels.NEVER_INTERACT;
+        if (!classroom) app.scriptPreferences.userInteractionLevel = UserInteractionLevels.NEVER_INTERACT;
         if (proofs) stageFonts();
         log.writeln("InDesign\t" + app.version);
+        if (classroom) classroomFonts();
         var columns = "pages\tstories\tcharacters\tframes\ttables\tlinks\tgraphics\toversetStories\toversetCells\tmissingFonts";
         log.writeln("file\t" + columns + "\t" + columns);
         for (var n = 0; n < inputs.length; ++n) equal += check(inputs[n]);
     } finally {
-        app.scriptPreferences.userInteractionLevel = previous;
+        if (!classroom) app.scriptPreferences.userInteractionLevel = previous;
         log.close();
     }
     return equal + " stable count vectors across " + inputs.length + " documents";
-})(arguments[0], arguments.length > 1 && arguments[1] === "proof");
+})(arguments[0], arguments.length > 1 ? arguments[1] : "");
