@@ -1,10 +1,11 @@
-// Run against the installed 1.149.1 build. The optional argument must be a
+// Run against an installed build. The optional argument must be a
 // new file for temporary differential records. No reference is overwritten.
 import {strict as assert} from 'node:assert';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {readFileSync,openSync,writeSync,closeSync} from 'node:fs';
-const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
+// A package can resolve its own exported subpaths from its own manifest.
+const require=createRequire(process.env.POSTEXT_BRAILLE_MANIFEST ?? new URL('../../packages/postext-cli/package.json',import.meta.url));
 const load=name=>import(pathToFileURL(require.resolve(name)).href);
 const b=await load('postext/braille');
 const [destination]=process.argv.slice(2);

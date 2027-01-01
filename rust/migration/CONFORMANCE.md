@@ -850,7 +850,8 @@ independent of native writer coverage.
 
 ### Six-dot editions and native formulas
 
-The native Rust release probe matched both original hosts on all 3,240
+Before the [literary corrections](#literary-braille-in-20), the native
+Rust release probe matched both original hosts on all 3,240
 piece translations and all 125 book jobs. This compares code, effective
 grade and dimensions, title, language, warnings and every BRF and PEF byte.
 The public native CLI also reproduced both original Lantern files with
@@ -17264,10 +17265,121 @@ DTDs in the next check, set `DTDS` to the parent of the unpacked
 MathML 3 DTD folders in the native command below. Any DTD failure makes
 the command fail, even if a different tag set accepts the same book.
 
+### Literary braille in 2.0
+
+Decision [586](DECISIONS.md) corrects Spanish numeric expressions
+([#2846](https://github.com/drnachio/postext/issues/2846)) and French
+letters, capitalization and numbers ([#2845](https://github.com/drnachio/postext/issues/2845)).
+The [literary checks](braille-literary.py) use Liblouis 3.40.0 with
+`en-ueb-g1.ctb`, `es-g1.ctb` and `fr-bfu-comp6.utb`. They compare the
+first paragraph on a complete embossed page with both Unicode and BRF
+output from the independent tool. The CLI has an empty executable search
+path. This tests grade 1 prose. It cannot certify Nemeth, grade 2
+contractions or suitability of an entire textbook.
+
+| Code | Examples | Liblouis control cells | 1.149.1 exact | 2.0.0 exact | 2.0.0 reviewed separately |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| UEB | 40 | 385 | 40 | 40 | 0 |
+| Spanish | 46 | 420 | 35 | 40 | 6 |
+| French | 51 | 503 | 35 | 41 | 10 |
+
+The 16 remaining disagreements are checked on **both** sides. A change to
+either translation, even a new agreement, needs a fresh review.
+
+- [Comisión Braille Española, B 2](https://www.once.es/servicios-sociales/braille/comision-braille-espanola/documentos-tecnicos/documentos-tecnicos-relacionados-con-el-braille/documentos/b2-signografia-basica-de-las-lenguas-cooficiales-espanolas-v4-2026-01-22.pdf#page=15)
+  §§7 and 7.1 allow individual capital indicators (four cases).
+  Section 8.2 gives the number sign before the initial letter in
+  `b1d4`. The two expressions starting with a lower-case letter use
+  that rule. `234ae` now has two letter prefixes.
+- [Code braille français uniformisé](https://www.avh.asso.fr/sites/default/files/files_imported/cbfu_edition_internationale_1.pdf#page=27)
+  §§1.2 and 1.7 keep the number sign active in runs such as `18h30`
+  and restore the base value before letters such as those in `88Haüy`.
+  Section 2.1 gives the passage indicators and allows single markers
+  for mixed capitals. The ten cases include `AB5XXw10Z`, which uses
+  both numbers and individual capital markers.
+
+On 1 January 2027 the strict comparison against **npm 1.149.1** found
+**36 of 3,240 translations and 10 of 125 books** different. A checkout
+build still labelled 1.149.1 already included four later fixes. Against
+that writer or the Rust build immediately before decision 586 the strict
+comparison found **36 translations and 6 books** different. Both strict
+failures remain visible. The installed 2.0 package matches the Rust probe
+in all 3,365 cases.
+
+Only five input records differ between npm and the checkout. All are
+*The Lantern*. The additional check reconstructs BRF from both PEF files,
+checks every folio and verifies the exact figure caption and table at
+their positions in the text, including the ten-cell layout. It checks
+that no other words, metadata or warnings changed. French *The Lantern*
+also contains a change from decision 586, so the two sets overlap.
+The [67-edition comparison](sandbox/README.md#braille-downloads-from-installed-packages)
+traces each change to the revision that introduced it.
+
+The next check isolates the move from the corrected checkout to Rust.
+It reconstructs BRF, checks metadata and page structure, and allows one
+specific warning change.
+The six books exercise Spanish numbers, French capitals and numbers,
+slashes in source code, times in a table, a capitalized quotation and
+decimal figure numbers. Separately, the 27 citation fixtures keep the
+original 1.x pages. Three French rows change for two ranges and a DOI.
+The slash no longer needs a borrowed-sign warning.
+
+The [public API check](braille-public.mjs) compares 4,536 normalizations,
+1,953 wrapping cases, 27 numbers and 7,440 translations with the original
+package. The 240 differences are the reviewed French time, decimal and
+slash in both grades with five inserted cell runs, four typeforms and two
+table choices. The check compares callback order and duplicates too.
+The installed [package test](package-braille.mjs) makes this subpath
+the first import. A browser page and its module worker also verified
+`234ae`, `cæcum Æ`, callbacks, custom tables, BRF and PEF. Each fetched
+one copy of the primary module and no deferred writers.
+
+Supply unpacked packages with their dependencies (`OLD` from
+`npm pack --ignore-scripts postext@1.149.1` and `NEW` from the candidate),
+the native 2.0 executable and a fresh working directory. Build the
+workspace first. The comparison modules live only in that directory.
+Retain all original records. The [strict check](braille-diff.py) against
+the new package must find zero differences. Run it separately with
+`published.ndjson` or `checkout.ndjson` to see the differences above.
+
+```sh
+export POSTEXT_ENGINE=wasm POSTEXT_SANDBOX_WORK="$WORK"
+node --input-type=module -e 'import { writeModules } from "./rust/migration/sandbox/modules.mjs"; writeModules()'
+POSTEXT_BRAILLE_MANIFEST="$OLD/package.json" node rust/migration/braille-host.mjs "$WORK/published.ndjson"
+POSTEXT_BRAILLE_MANIFEST="$WORK/js/node_modules/postext/package.json" node rust/migration/braille-host.mjs "$WORK/checkout.ndjson"
+POSTEXT_BRAILLE_MANIFEST="$NEW/package.json" node rust/migration/braille-host.mjs "$WORK/installed.ndjson"
+node rust/migration/braille-public.mjs "$OLD" "$NEW"
+(cd rust && cargo build --locked --release -p postext-engine --all-features --example braille_probe)
+(cd rust && PATH="" target/release/examples/braille_probe < "$WORK/published.ndjson" > "$WORK/native.out")
+python3 -B rust/migration/braille-diff.py "$WORK/installed.ndjson" "$WORK/native.out"
+python3 -B rust/migration/braille-literary.py "$CLI" --records "$WORK/checkout.ndjson" "$WORK/native.out" \
+  --published "$WORK/published.ndjson"
+```
+
+The [archive comparison](results/validators/braille-books.json) covers all 591
+public `.postext` books, using the native command offline and an empty
+`PATH`. It reconstructs BRF from PEF on each side before comparing both
+files. The digest covers the sorted paths, source bytes and four outputs
+per book. In the comparison from `ced1e5d01e` to the candidate, 24
+books changed 179 rows. All page counts stayed the same. Their declared
+locales are French (17) and Spanish (7). Both `letters-edition` archives
+declare French, regardless of the directory name. A separate check
+against `d98de58a41`, after correcting the codes and before switching
+the text API, matched both formats on all 591 books.
+
+Use absolute executable paths. The optional `--match` comparison checks
+the extra native build without changing either side of the report.
+Removing `--against` prints the new report for inspection.
+
+```sh
+python3 -B rust/migration/braille-books.py "$BEFORE_586" "$CLI" \
+  --match "$AFTER_586" --against rust/migration/results/validators/braille-books.json
+```
+
 ### PEF schema and page limits
 
-On 30 December 2026 the native command on macOS arm64 (`1f0d60a990`,
-offline) wrote all 591 public books. All 591 passed RELAX NG and both
+On 1 January 2027 the 2.0.0 native command on macOS arm64 wrote all 591
+public books offline. All 591 passed RELAX NG and both
 size rules, including inherited dimensions and row gaps. The installed
 WebAssembly package passed RELAX NG on all 67 recorded editions and
 the direct PEF matched the PEF from their editable pages. The two
@@ -17293,10 +17405,21 @@ node rust/migration/package-check.mjs --all --braille-report
 
 ### What is checked of PDF/X
 
-**veraPDF does not validate PDF/X.** The profiles offered are PDF/X-1a:2003 and PDF/X-4. `press-check.ts --books FOLDER postext-native`
-writes the 591 books in both and reads them back: 591 of 591 pass in each ([counts](results/validators/press.json)). This is our own
-reading of the rules, not a certificate. That run did not check that each file is of the standard asked for. The script does now, and 10
-of 10 books pass in each. The 591 books have to be read again with it, and no outside PDF/X tool has read any.
+On 1 January 2027, `press-check.ts` read all 591 public books written by
+the native 2.0.0 CLI in each of PDF/X-1a:2003 and PDF/X-4. All 1,182
+files [passed](results/validators/press.json), including the check that
+the file declares the requested standard. Use a fresh results directory.
+
+```sh
+OFFLINE=1 packages/postext-cli/node_modules/.bin/bun rust/migration/press-check.ts \
+  --books /tmp/check-press postext-native
+```
+
+[Acrobat Pro](desktop/README.md#adobe-acrobat-pro) separately checked a
+two-page proof for each standard. Both passed the corresponding profile
+and syntax checks without corrections. That external check covers just
+the two samples. The full collection uses the checks below. veraPDF
+has no PDF/X profile.
 
 - Checked by the preflight of the engine, on the pages and not on the file: resolution of pictures, RGB pictures and whether they are converted, CMYK pictures of another profile (X-1a), total ink, thin rules, small text in several inks, spot inks (names, alternates, conflicts, white, order), white that overprints, plates of the job, safe zone, trim, mixed page sizes, die-cuts.
 - Checked by `press-check.ts`, on the file: header version, Info and XMP identification, Trapped, file identifier, no encryption, one GTS_PDFX output intent with a CMYK output profile of an allowed version, TrimBox, BleedBox and MediaBox inside each other, no ArtBox, fonts embedded, no RGB without a profile (X-1a: no RGB at all), no transparency in X-1a, a blending space for the pages of X-4, no annotation inside the bleed, no form or action, filters, no OPI, alternate pictures or outside files, no PostScript, no transfer curves, no layers in X-1a, the layer configuration of X-4, one alternate for each ink.

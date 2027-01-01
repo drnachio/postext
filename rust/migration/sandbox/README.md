@@ -806,8 +806,8 @@ also fail the report-only run.
 
 On 30 December 2026 all 67 editions agreed on count, language, title and
 settings. All 67 direct PEF files matched their editable counterparts.
-Against 1.x, 47 matched all rows, BRF and PEF bytes and 61 had identical
-warnings. Two Spanish textbooks differed in warnings alone. Twenty
+Against the checkout comparison writer, 47 matched all rows and both BRF
+and PEF bytes. Warnings matched in 61 editions. Two Spanish textbooks differed in warnings alone. Twenty
 editions differed in their rows:
 
 - Twelve guides and the English biochemistry and physics textbooks
@@ -822,11 +822,85 @@ editions differed in their rows:
   would accept the file. Omitted symbols and unsupported text codes
   still need review (#2773).
 
+On 1 January 2027 we repeated the comparison with 2.0.0 against two
+distinct controls. The published `postext@1.149.1` package predates
+four fixes to the checkout TypeScript writer. A local build carrying
+the same version number can include these fixes. Use `npm pack
+--ignore-scripts postext@1.149.1` and its unpacked package directory
+with its dependencies for `OLD`. Set `NEW` to the unpacked candidate,
+`PEF` to the schema folder and `POSTEXT_SANDBOX_WORK` to the original
+recording (`db48fb593b187601`). For the historical check the checkout
+needs the five Git revisions listed in [braille-history.mjs](braille-history.mjs).
+
+```sh
+node rust/migration/sandbox/braille.mjs --replay --reference "$OLD" \
+  --installed "$NEW" --report --history \
+  --against rust/migration/results/validators/braille-history.json
+node rust/migration/sandbox/braille.mjs --replay --installed "$NEW" --report --details
+```
+
+Replay checks the digest of each input and the original response stream.
+The history check builds only the writer from each revision in a fresh
+temporary folder. It holds the host, citation provider, chapters,
+resources and settings constant. It checks the tag against the npm
+package and the last TypeScript revision against the checkout for each
+edition. The [report](../results/validators/braille-history.json) pins
+the combined digest, changed fields and page counts. `--report` permits
+differences from 1.x. A changed history or a different result between
+direct PEF and the editable cells still fails the check.
+
+| Control compared with Rust | Equal rows and both encodings | Equal warnings | Equal page counts | All fields equal |
+| --- | ---: | ---: | ---: | ---: |
+| npm 1.149.1 | 26 | 17 | 43 | 12 |
+| Corrected checkout | 45 | 60 | 67 | 43 |
+
+All 67 books kept their settings, title and language. The 67 direct
+PEF files passed RELAX NG and matched the editable cells. Against npm,
+14 books differed only in warnings. Against the corrected checkout, two
+Spanish textbooks differed only in warnings. In addition to the 20
+books above, French *Pepper & Carrot* now uses the French slash and
+Spanish *Señales* keeps the number sign in mixed identifiers.
+
+The 24 books gaining pages account for the entire increase from 9,621
+to 10,221 pages. No book lost pages. Each row below compares consecutive
+revisions, so one book can appear in several rows.
+
+| Step | Books with changed BRF | Changed warnings | Changed counts | Added pages |
+| --- | ---: | ---: | ---: | ---: |
+| `d8b3db6a22` citations and works (474) | 4 | 16 | 0 | 0 |
+| `9870346a50` chips, verse and figure notes (476) | 19 | 12 | 3 | 7 |
+| `76c286503c` referenced figures and tables (477) | 22 | 42 | 22 | 577 |
+| `f179bc6273` endnote references and part titles (478) | 25 | 5 | 13 | 16 |
+| Rust 2.0.0 | 22 | 7 | 0 | 0 |
+
+Against the Rust build immediately before [decision 586](../DECISIONS.md#586-preserve-french-and-spanish-literary-braille-in-mixed-words-2845-2846),
+only four editions changed. The first changed row is one-based.
+Changes to a wrapped line can move later rows on the same page.
+
+| Edition | First page | First row | Changed rows |
+| --- | ---: | ---: | ---: |
+| `pepper-carrot.fr` | 3 | 11 | 11 |
+| `senales.es` | 35 | 20 | 6 |
+| `postext-guide.es` | 105 | 3 | 185 |
+| `postext-guide.fr` | 4 | 15 | 2,588 |
+
+The two French books no longer report 12 and 153 borrowed slashes
+respectively. The French guide also retains one `æ` previously
+reported as untranslated. Other unsupported symbols remain visible
+in the warnings. The [archive comparison](../CONFORMANCE.md#literary-braille-in-20)
+uses a different corpus of 591 projects.
+
 The Sandbox PEF download uses `renderToPef`. Its BRF download uses
 `renderToBrf`. Both read the logical book through the Rust session.
-The underlying 125 document cases in `braille-host.mjs` matched the
-reference fields and direct PEF byte for byte. The 3,240 piece checks
-exercise the separate public synchronous API.
+The synchronous `translateText`, `translatePieces`, `normalizeForBraille`
+and `wrapCells` operations now use the same Rust engine. They need no
+document and the browser subpath loads the primary module on import.
+The [installed comparison](../CONFORMANCE.md#literary-braille-in-20)
+covers 125 document cases and 3,240 runs. Both paths agree with Rust.
+It preserves the 1.x inputs and itemizes the six books and 36 runs that
+differ after the Spanish and French corrections. The binding still
+encodes pages supplied or edited by a caller and exposes cell tables,
+ASCII conversion and number formatting.
 
 ## What is recorded
 

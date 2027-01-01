@@ -41,6 +41,11 @@ executables. There is no runtime switch back to that compositor.
   columns, including vertical Japanese. Paired classroom masters can
   switch answer marks and edition labels in InDesign. PDF print checks cover spot
   inks in SVG artwork and the placed revision of the book.
+- The Braille text helpers and book downloads now share the Rust
+  translator. French output preserves `æ` and corrects slashes, capitals
+  and numbers. Spanish mixed identifiers distinguish successive letters
+  from digits. [Transcription checks](rust/migration/CONFORMANCE.md#literary-braille-in-20)
+  document the changes and the remaining Nemeth review.
 - The [comparison with 1.x](rust/migration/REVIEW.md) records changes
   to line and page breaks, references, warnings and source positions.
   A saved pagination record from a different engine version can require

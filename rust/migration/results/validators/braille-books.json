@@ -1,0 +1,390 @@
+{
+  "books": 591,
+  "sha256": "da89eb5bec74b0b729fdb25f1d2c5590c2755edce7623fcf4751bc12b04402c2",
+  "changes": [
+    {
+      "book": "cookbook/activity-book-growing-boxes/fr/activity-book-growing-boxes.postext",
+      "pages": [
+        7,
+        7
+      ],
+      "changedRows": 3,
+      "firstPageAndRow": [
+        2,
+        7
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/apa-thesis-with-bibtex/es/apa-thesis-with-bibtex.postext",
+      "pages": [
+        10,
+        10
+      ],
+      "changedRows": 73,
+      "firstPageAndRow": [
+        7,
+        22
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/asciidoc-callouts-port/es/asciidoc-callouts-port.postext",
+      "pages": [
+        8,
+        8
+      ],
+      "changedRows": 1,
+      "firstPageAndRow": [
+        6,
+        17
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/balloon-kinds/fr/balloon-kinds.postext",
+      "pages": [
+        4,
+        4
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        4,
+        6
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/baseline-grid-book-page/fr/baseline-grid-book-page.postext",
+      "pages": [
+        13,
+        13
+      ],
+      "changedRows": 21,
+      "firstPageAndRow": [
+        2,
+        18
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/bilingual-metascience-essay/es/bilingual-metascience-essay.postext",
+      "pages": [
+        44,
+        44
+      ],
+      "changedRows": 1,
+      "firstPageAndRow": [
+        36,
+        15
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/children-textbook-pages/fr/children-textbook-pages.postext",
+      "pages": [
+        11,
+        11
+      ],
+      "changedRows": 4,
+      "firstPageAndRow": [
+        2,
+        21
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/clinical-paper-line-edges/es/clinical-paper-line-edges.postext",
+      "pages": [
+        14,
+        14
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        12,
+        2
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/code-callouts-from-the-fence/es/code-callouts-from-the-fence.postext",
+      "pages": [
+        9,
+        9
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        3,
+        3
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/column-arithmetic-by-country/fr/column-arithmetic-by-country.postext",
+      "pages": [
+        4,
+        4
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        4,
+        9
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/comic-double-spread/fr/comic-double-spread.postext",
+      "pages": [
+        1,
+        1
+      ],
+      "changedRows": 1,
+      "firstPageAndRow": [
+        1,
+        1
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/comic-epub-guided-view/fr/comic-epub-guided-view.postext",
+      "pages": [
+        2,
+        2
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        2,
+        7
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/comic-page-splitters/fr/comic-page-splitters.postext",
+      "pages": [
+        3,
+        3
+      ],
+      "changedRows": 11,
+      "firstPageAndRow": [
+        2,
+        13
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/film-club-video-qr/es/film-club-video-qr.postext",
+      "pages": [
+        11,
+        11
+      ],
+      "changedRows": 1,
+      "firstPageAndRow": [
+        8,
+        10
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/first-page-from-markdown/fr/first-page-from-markdown.postext",
+      "pages": [
+        7,
+        7
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        7,
+        16
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/letters-edition/en/letters-edition.postext",
+      "pages": [
+        9,
+        9
+      ],
+      "changedRows": 6,
+      "firstPageAndRow": [
+        1,
+        3
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/letters-edition/es/letters-edition.postext",
+      "pages": [
+        9,
+        9
+      ],
+      "changedRows": 6,
+      "firstPageAndRow": [
+        1,
+        3
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/markdown-from-other-tools/fr/markdown-from-other-tools.postext",
+      "pages": [
+        7,
+        7
+      ],
+      "changedRows": 22,
+      "firstPageAndRow": [
+        2,
+        6
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/medical-article-vancouver/es/medical-article-vancouver.postext",
+      "pages": [
+        20,
+        20
+      ],
+      "changedRows": 5,
+      "firstPageAndRow": [
+        18,
+        8
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/newspaper-daily-strip/fr/newspaper-daily-strip.postext",
+      "pages": [
+        7,
+        7
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        7,
+        13
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/pepper-and-carrot-page/fr/pepper-and-carrot-page.postext",
+      "pages": [
+        2,
+        2
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        2,
+        17
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/school-traditions-worksheet/fr/school-traditions-worksheet.postext",
+      "pages": [
+        4,
+        4
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        4,
+        22
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/tebeo-album-page/fr/tebeo-album-page.postext",
+      "pages": [
+        2,
+        2
+      ],
+      "changedRows": 2,
+      "firstPageAndRow": [
+        2,
+        7
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    },
+    {
+      "book": "cookbook/trade-paperback-novel/fr/trade-paperback-novel.postext",
+      "pages": [
+        15,
+        15
+      ],
+      "changedRows": 4,
+      "firstPageAndRow": [
+        2,
+        5
+      ],
+      "formats": [
+        "brf",
+        "pef"
+      ]
+    }
+  ]
+}
