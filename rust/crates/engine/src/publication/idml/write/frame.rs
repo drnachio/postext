@@ -239,9 +239,26 @@ impl Writer<'_> {
         if !label.is_empty() {
             path.insert_str("<Properties>".len(), &label)
         }
+        if let Some(anchor) = spec.anchor {
+            path.push_str(anchor)
+        }
+        let start = path.len();
+        let inset = if vertical { [left, 0., right, top] } else { [top, left, 0., right] };
+        write!(path, r#"<TextFramePreference TextColumnCount="1" FirstBaselineOffset="FixedHeight" MinimumFirstBaselineOffset="{}" VerticalJustification="TopAlign" AutoSizingType="Off" IgnoreWrap="false">"#, N(offset)).expect("String writer");
+        // InDesign silently resets a space-separated attribute to zero.
+        path.push_str(r#"<Properties><InsetSpacing type="list">"#);
+        for v in inset {
+            write!(path, r#"<ListItem type="unit">{}</ListItem>"#, N(v)).expect("String writer");
+        }
+        path.push_str("</InsetSpacing></Properties></TextFramePreference>");
+        let style = if self.styles.ready && spec.anchor.is_some() && inset.iter().any(|v| *v != inset[0]) {
+            self.styles.box_style(&path[start..])
+        } else {
+            "$ID/[None]"
+        };
         let id = spec.id.map_or_else(|| self.ids.next(), str::to_owned);
         let mut out = format!(
-            r#"<TextFrame Self="{id}" ParentStory="{story_id}" PreviousTextFrame="{}" NextTextFrame="{}" ContentType="TextType" ItemLayer="ulayer" ItemTransform="{matrix}" AppliedObjectStyle="ObjectStyle/$ID/[None]"{}"#,
+            r#"<TextFrame Self="{id}" ParentStory="{story_id}" PreviousTextFrame="{}" NextTextFrame="{}" ContentType="TextType" ItemLayer="ulayer" ItemTransform="{matrix}" AppliedObjectStyle="ObjectStyle/{style}"{}"#,
             spec.prev.unwrap_or("n"),
             spec.next.unwrap_or("n"),
             spec.paint.unwrap_or(CLEAR)
@@ -251,17 +268,7 @@ impl Writer<'_> {
         }
         out.push('>');
         out.push_str(&path);
-        if let Some(anchor) = spec.anchor {
-            out.push_str(anchor)
-        }
-        let inset = if vertical { [left, 0., right, top] } else { [top, left, 0., right] };
-        write!(out, r#"<TextFramePreference TextColumnCount="1" FirstBaselineOffset="FixedHeight" MinimumFirstBaselineOffset="{}" VerticalJustification="TopAlign" AutoSizingType="Off" IgnoreWrap="false">"#, N(offset)).expect("String writer");
-        // InDesign silently resets a space-separated attribute to zero.
-        out.push_str(r#"<Properties><InsetSpacing type="list">"#);
-        for v in inset {
-            write!(out, r#"<ListItem type="unit">{}</ListItem>"#, N(v)).expect("String writer");
-        }
-        out.push_str("</InsetSpacing></Properties></TextFramePreference></TextFrame>");
+        out.push_str("</TextFrame>");
         out
     }
 }

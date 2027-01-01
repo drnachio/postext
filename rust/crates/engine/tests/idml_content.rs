@@ -181,6 +181,52 @@ fn the_host_story_is_listed_before_each_anchored_box() {
 }
 
 #[test]
+fn anchored_frames_share_an_object_style_that_retains_their_four_insets() {
+    let px = |value| json!({"unit":"px","value":value});
+    let view = compose(
+        "Before.\n\n:::callout{type=note}\nA boxed line.\n:::\n\nMiddle.\n\n:::callout{type=note}\nA boxed line.\n:::\n\nAfter.",
+        "en",
+        json!({"calloutStyles":[{"id":"note","backgroundEnabled":true,
+            "padding":{"left":px(18),"right":px(12),"top":px(6),"bottom":px(9)},
+            "background":{"hex":"#ffeecc","model":"hex"}}]}),
+    );
+    for mode in [idml::LineBreaks::Keep, idml::LineBreaks::Reflow] {
+        let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+        options.idml.line_breaks = mode;
+        let file = view.export_with(Format::Idml, &options, &CancellationToken::new(), |_| {}).unwrap();
+        let pkg = idml::Package::open(&file.bytes).unwrap();
+        let xml = pkg.text("Resources/Styles.xml").unwrap().unwrap();
+        let styles = roxmltree::Document::parse(&xml).unwrap();
+        let mut ids = Vec::new();
+        let insets = |node: roxmltree::Node<'_, '_>| {
+            node.descendants()
+                .find(|e| e.has_tag_name("InsetSpacing"))
+                .unwrap()
+                .children()
+                .filter(|e| e.has_tag_name("ListItem"))
+                .map(|e| e.text().unwrap().parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        for path in pkg.names().filter(|n| n.starts_with("Stories/")) {
+            let story = pkg.text(path).unwrap().unwrap();
+            let story = roxmltree::Document::parse(&story).unwrap();
+            for frame in story.descendants().filter(|e| e.has_tag_name("TextFrame")) {
+                let id = frame.attribute("AppliedObjectStyle").unwrap();
+                let style = styles.descendants().find(|e| e.attribute("Self") == Some(id)).unwrap();
+                assert_eq!(style.attribute("EnableTextFrameGeneralOptions"), Some("true"));
+                let values = insets(frame);
+                assert_eq!(values.len(), 4);
+                assert_ne!(values[0], values[1]);
+                assert_eq!(values, insets(style));
+                ids.push(id.to_owned());
+            }
+        }
+        assert_eq!(ids.len(), 2);
+        assert_eq!(ids[0], ids[1]);
+    }
+}
+
+#[test]
 fn the_frame_insets_are_four_indesign_units() {
     let view = compose("# Opening\n\nThe river flows.", "en", json!({"bodyText":{"textAlign":"left"}}));
     let xml = parts(&view, "Spreads/");

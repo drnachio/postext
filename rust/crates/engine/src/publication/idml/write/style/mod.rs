@@ -116,9 +116,20 @@ pub(super) struct Styles {
     resolved: HashMap<String, HashMap<Key, Arc<Style>>>,
     paragraphs: IndexMap<String, Arc<Style>>,
     characters: IndexMap<String, (String, Props)>,
+    boxes: IndexMap<String, String>,
     pub ready: bool,
 }
 impl Styles {
+    /// InDesign writes all four insets on the style even when its IDML
+    /// writer reduces the same settings on an anchored frame to one value.
+    pub fn box_style(&mut self, preference: &str) -> &str {
+        let next = self.boxes.len() + 1;
+        if !self.boxes.contains_key(preference) {
+            self.boxes.insert(preference.to_owned(), format!("Box insets {next}"));
+        }
+        &self.boxes[preference]
+    }
+
     pub fn settle(&mut self) {
         let mut taken = HashSet::new();
         for name in self.survey.keys() {
@@ -256,6 +267,10 @@ impl Styles {
                 out.push_str(&s.format.tabs())
             }
             out.push_str("</Properties></ParagraphStyle>");
+        }
+        out.push_str(defaults::OBJECT_STYLES);
+        for (preference, name) in &self.boxes {
+            write!(out, r#"<ObjectStyle Self="ObjectStyle/{name}" Name="{name}" EnableTextFrameGeneralOptions="true" EnableTextFrameBaselineOptions="true"><Properties><BasedOn type="string">$ID/[None]</BasedOn></Properties>{preference}</ObjectStyle>"#).expect("String writer");
         }
         out.push_str(defaults::END_STYLES);
         out

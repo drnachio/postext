@@ -58,7 +58,7 @@ pub(super) const PARAGRAPH_STYLES: &str = concat!(
     r#"<ParagraphStyle Self="ParagraphStyle/$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" Imported="false" NextStyle="ParagraphStyle/$ID/NormalParagraphStyle"><Properties><BasedOn type="string">$ID/[No paragraph style]</BasedOn></Properties></ParagraphStyle>"#,
 );
 
-pub(super) const END_STYLES: &str = concat!(
+pub(super) const OBJECT_STYLES: &str = concat!(
     r#"</RootParagraphStyleGroup>"#,
     r#"<RootCellStyleGroup Self="ucellstyles"><CellStyle Self="CellStyle/$ID/[None]" AppliedParagraphStyle="ParagraphStyle/$ID/[No paragraph style]" Name="$ID/[None]"/></RootCellStyleGroup>"#,
     r#"<RootTableStyleGroup Self="utablestyles"><TableStyle Self="TableStyle/$ID/[No table style]" Name="$ID/[No table style]"/><TableStyle Self="TableStyle/$ID/[Basic Table]" Name="$ID/[Basic Table]"/></RootTableStyleGroup>"#,
@@ -67,6 +67,5 @@ pub(super) const END_STYLES: &str = concat!(
     r#"<ObjectStyle Self="ObjectStyle/$ID/[Normal Graphics Frame]" Name="$ID/[Normal Graphics Frame]"/>"#,
     r#"<ObjectStyle Self="ObjectStyle/$ID/[Normal Text Frame]" Name="$ID/[Normal Text Frame]"/>"#,
     r#"<ObjectStyle Self="ObjectStyle/$ID/[Normal Grid]" Name="$ID/[Normal Grid]"/>"#,
-    r#"</RootObjectStyleGroup>"#,
-    r#"</idPkg:Styles>"#,
 );
+pub(super) const END_STYLES: &str = "</RootObjectStyleGroup></idPkg:Styles>";
