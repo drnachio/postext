@@ -16374,6 +16374,13 @@ the preceding native build has 97 in 80 books, and this one has zero.
 The other 441 native trees are byte-identical. Nine wide edit trials
 per book match fresh layout.
 
+There is a second example in the 3,306 reduced chapters. In
+`uneven line numbers numbers poem start two`, the five-page control
+has 16 lines across the right trim. The six-page result keeps all
+2,355 letters. `chapter_rules.rs` checks the original first column,
+the twelve column starts and depths, source spans, all eleven verse
+numbers and the painted rows. The stored 1.x chapter is unchanged.
+
 ## 600. Count only the citations and note calls of the edition (#2862)
 
 A book with `parts.page=false` still uses part titles in running marks

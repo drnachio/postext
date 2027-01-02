@@ -263,6 +263,83 @@ fn over_holes(book: &Snapshot) -> usize {
     found
 }
 
+const UNEVEN_VERSE: &str = "uneven line numbers numbers poem start two";
+
+/// In the 1.x capture a stanza carries its wide measure into a narrow
+/// column. Sixteen rows cross the trim. Keep the capture as a control
+/// and check the new breaks, sources and numbering independently (#2863).
+fn check_verse(case: &Value, book: &Snapshot, placed: &Value) {
+    let old = &case["placed"];
+    let before = old["body"].as_array().unwrap();
+    let after = placed["body"].as_array().unwrap();
+    let outside = |row: &&Value| {
+        let frame = &row[3]["frame"];
+        frame["x"].as_f64().unwrap() + frame["width"].as_f64().unwrap() > 600.5
+    };
+    assert_eq!(before.iter().filter(outside).count(), 16);
+    assert_eq!(after.iter().filter(outside).count(), 0);
+    let text = |rows: &[Value]| rows.iter().map(|r| r[3]["text"].as_str().unwrap()).collect::<Vec<_>>().join(" ");
+    assert_eq!(text(before), text(after));
+    for (a, b) in before.iter().zip(after).take(14) {
+        assert_eq!(differs("first column", a, b), None);
+    }
+
+    let source = case["markdown"].as_str().unwrap();
+    assert!(source.is_ascii()); // Byte and UTF-16 offsets agree here.
+    let starts = [0, 562, 717, 865, 1013, 1325, 1646, 1955, 2103, 2634, 2782, 3078];
+    let counts = [14, 9, 10, 10, 14, 14, 12, 10, 13, 10, 8, 5];
+    let mut at = 0;
+    let mut end = 0;
+    for (i, (start, count)) in starts.into_iter().zip(counts).enumerate() {
+        let (p, c) = (i / 2, i % 2);
+        assert_eq!(after[at][3]["source"][0], start);
+        let mut y = 60;
+        for row in &after[at..at + count] {
+            assert_eq!(row[0], p);
+            assert_eq!(row[1], c);
+            assert_eq!(row[2], "paragraph");
+            let line = &row[3];
+            let from = line["source"][0].as_u64().unwrap() as usize;
+            assert!(from >= end);
+            end = line["source"][1].as_u64().unwrap() as usize;
+            assert!(source[from..end].contains(line["text"].as_str().unwrap()));
+            if matches!(from, 643 | 1807) {
+                y += 24; // Space between stanzas.
+            }
+            assert_eq!(differs("row", &json!({"frame":{"y":y,"height":24},"baseline":y as f64 + 19.2}), line), None);
+            y += 24;
+        }
+        // The last stanza break occupies the final row of the first column on page five.
+        let depth = y - 60 + if end == 2632 { 24 } else { 0 };
+        let mut column = json!([p, c, old["columns"][c][2], depth]);
+        if p == 5 {
+            column[2]["height"] = json!(192); // Last pair balances to the taller column.
+        }
+        assert_eq!(differs("column", &column, &placed["columns"][i]), None);
+        at += count;
+    }
+    assert_eq!(at, after.len());
+    assert_eq!(end, source.trim_end().len());
+    assert_eq!(placed["columns"].as_array().unwrap().len(), 12);
+    let mut pages = old["pages"].clone();
+    pages.as_array_mut().unwrap().push(json!([5, "6", false]));
+    assert_eq!(placed["pages"], pages);
+    let mut numbers = vec![];
+    for page in book.pages() {
+        for line in page.fragments.iter().flat_map(|f| f.lines.iter()) {
+            let ink = line.paint_bounds();
+            assert!(ink.x >= page.trim.x - 0.5 && ink.right() <= page.trim.right() + 0.5);
+        }
+        for mark in page.line_number_marks.iter() {
+            let fragment = &page.fragments[mark.fragment];
+            assert_eq!(mark.column, fragment.column);
+            assert!(fragment.lines[mark.line].text().starts_with("The "));
+            numbers.push(mark.number);
+        }
+    }
+    assert_eq!(numbers, [12, 14, 16, 18, 20, 22, 24, 3, 6, 9, 12]);
+}
+
 fn compare(cases: &[Value]) -> Vec<String> {
     let engine = engine();
     let mut failed = vec![];
@@ -282,6 +359,9 @@ fn compare(cases: &[Value]) -> Vec<String> {
             .and_then(|doc| engine.compose(&doc))
             .map(|book| {
                 let mut placed = placed::chapters(&book);
+                if case["key"] == UNEVEN_VERSE {
+                    check_verse(case, &book, &placed);
+                }
                 placed["titles"] = frame_titles(&book).into();
                 covered = over_holes(&book);
                 cut = cut_places::reviewed(case, &book);
@@ -335,6 +415,14 @@ fn compare(cases: &[Value]) -> Vec<String> {
                     *row = own.clone();
                 }
                 let found = differs("", &expected, &placed);
+                if case["key"] == UNEVEN_VERSE {
+                    // check_verse covers the three fields affected by the new breaks.
+                    for field in ["pages", "columns", "body"] {
+                        expected.as_object_mut().unwrap().remove(field);
+                    }
+                    failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
+                    continue;
+                }
                 if literal_code(case["key"].as_str().unwrap(), &mut expected) {
                     assert!(found.is_some(), "{} is back to the 1.x delimiters", case["key"]);
                     failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])));
