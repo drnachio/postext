@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, openSync, readFileSync, readdirSync, writeFileSync, writeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { koreanAdvances } from './paragraph-evidence.mjs';
+import { checkBars, koreanAdvances } from './paragraph-evidence.mjs';
 
 const [calls, reference, candidate, output, reviewed, supplement] = process.argv.slice(2);
 if (!output || !process.env.POSTEXT_NAMED_FONTS) {
@@ -214,6 +214,9 @@ async function coveringFaces() {
         assert.deepEqual(fixed.breaks, before.breaks);
         korean.replays++;
       }
+    } else if (text === '그래――그리고') {
+      assert.equal(face, 'Noto Serif KR');
+      checkBars(before, after, face);
     } else {
       assert.ok(equal(measures(before), measures(after)));
     }
@@ -228,6 +231,7 @@ const bySuite = {};
 const skipped = [];
 const changes = [];
 const previous = [];
+const priorRuns = [];
 let dictionaryEffects = 0;
 const detail = openSync(output + '.ndjson', 'wx');
 try {
@@ -315,6 +319,13 @@ try {
       writeSync(detail, JSON.stringify({ file, id, k, op, args, s, before, after, cause }) + '\n');
       const row = [k, cause, signature(before), signature(after)];
       changes.push(row);
+      if (text === '그래――그리고') {
+        assert.equal(file, 'cjk-japaneseDash.test.ts.json');
+        assert.equal(cause, 'segments');
+        checkBars(before, after, face);
+        continue;
+      }
+      priorRuns.push(row);
       // Check the previous review as well. Undo just the corrected
       // terminal item on a copy, keeping every segment and position.
       if (earlierEnd != null) {
@@ -350,13 +361,20 @@ if (reviewed) {
   assert.equal(digest(previous), first.changesSha256, 'unexpected change in an earlier answer');
   const runs = read(supplement);
   assert.equal(hash(readFileSync(reviewed)), runs.previousSHA256);
+  assert.equal(digest(priorRuns), runs.changesSha256, 'unexpected change in a reviewed run');
   const expected = structuredClone(first);
-  expected.changesSha256 = runs.changesSha256;
-  expected.categories.segments.calls += 16;
+  // The new split is checked independently above on both projections.
+  // Keep the digests of the earlier reviews pinned to all other answers.
+  expected.changesSha256 = '7cb22bc296b5a56ecbf39b59d89e0e82b79f50b64a549ff058f3d52d653f9e9c';
+  expected.equal--;
+  expected.differences++;
+  expected.bySuite['cjk-japaneseDash.test.ts.json'].equal--;
+  expected.categories.segments.calls += 17;
   expected.categories.breakAddresses.calls -= 16;
   expected.kept.stableInRust = 90;
   expected.korean = { calls: 6, replays: 30 };
-  for (const [prefix, digest] of Object.entries(runs.korean)) {
+  const bars = { '56c88114': '966833017b9a497ddfdc0cf1b269ece6f5a2f7c9ec50958a7f5d689cb2d69485' };
+  for (const [prefix, digest] of Object.entries({ ...runs.korean, ...bars })) {
     const matches = expected.additionalFaces.filter(v => v.key.startsWith(prefix));
     assert.equal(matches.length, 1);
     const [row] = matches;

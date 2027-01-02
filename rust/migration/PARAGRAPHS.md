@@ -38,17 +38,17 @@ build with script inheritance off. Both public standalone APIs use
 their ordinary setting for those cases. Dropping this private switch
 leaves 45,766 distinct public inputs. Counts below are by source case.
 
-On 280,643 candidate lines, 43,965 cases matched completely. The
-remaining 1,827 include 62 with different line text at a boundary.
+On 280,643 candidate lines, 43,964 cases matched completely. The
+remaining 1,828 include 62 with different line text at a boundary.
 The [record](results/validators/public-paragraphs.json) pins inputs,
 fonts, both answers to the differing cases, additional controls and
 counts by suite. Each run also writes the full unmodified differences
 locally. Classification keeps the original result, even when a second
 call explains it. The [2 January supplement](results/validators/paragraph-runs.json)
 keeps that file intact and pins the corrected addresses and Korean
-widths separately. The replay verifies both digests. Restoring just
-the 16 former terminal item numbers must reproduce the hash of the
-entire earlier comparison.
+widths separately. The replay verifies both digests. Account for the
+one extra segmentation of a Korean word below and restore the 16
+former terminal item numbers to recover the earlier comparison.
 
 | First distinguishing control | Cases | Changed cuts | Finding |
 | --- | ---: | ---: | --- |
@@ -56,7 +56,7 @@ entire earlier comparison.
 | Overflow flags alone | 185 | 0 | Both added flags identify a protected amount exceeding the measure. |
 | Explicit language | 183 | 4 | The alternate 1.x shaping path agrees with the unchanged 2.0 result. |
 | Explicit language and overflow | 152 | 5 | The same check leaves just the two missing flags. |
-| Segment differences | 62 | 0 | The text and line boxes agree. Check the positions inside the line below. |
+| Segment differences | 63 | 0 | The text and line boxes agree. Check the positions inside the line below. |
 | Advance or justification | 31 | 0 | Direct font measurement or an upright cell explains the width. |
 | Vertical tail | 1 | 1 | The last two digits form one upright cell. |
 | End item of a single line | 2 | 0 | Reusing the 1.x trace preserves all 90 tested placements, including the 16 corrected inputs. |
@@ -127,6 +127,11 @@ composition and cache hits cover those fields.
   Hebrew. Replay the 16 calls again with Noto Serif KR and Libertinus
   Serif. All line texts and breaks match. One Korean input groups
   characters differently. Six others have four changed widths.
+  Another word, `그래――그리고`, now has three segments. HarfBuzz
+  with Noto Serif KR at 20 px gives advances of 38.64, 40 and 57.96
+  px. The pair shapes to one glyph. The total is still 136.6 px.
+  The missing-glyph control stays at 130 px. Both answers are
+  checked field by field against the previous undivided segment.
   With Noto Serif KR at 16 px and no tracking, `“안녕하세요”` now
   takes 92.160 px, `김철수·` and `정말로.` each 51.664 px, and
   `걸었다—` 63.824 px. Call HarfBuzz with `en` to reproduce the 1.x
@@ -138,6 +143,27 @@ composition and cache hits cover those fields.
 See [decision 589](DECISIONS.md#589-give-each-visible-fragment-its-own-advance-28492852).
 The comparison is limited to the captured inputs. It does not claim
 that private callbacks or all possible fonts have been checked.
+
+### Paired punctuation and saved breaks
+
+The [installed comparison](paragraph-pairs.mjs) uses the same Korean
+paragraph and TestCells face as the [session test](session-paragraphs.mjs).
+The two lines and the saved item numbers `[27, 30]` must survive a cold
+measurement and a replay in each package. A break inside `……` or `⋯⋯`
+would shift both numbers even when the visible lines were unchanged.
+
+Vary the middle of `부산까지……오늘` across five marks, one to five copies
+and 25 measures from 24 to 72 px. All 625 preserve the source text and
+fit the requested width. Of these, 552 have the same lines as 1.149.1.
+The other 73 have two specific causes.
+
+- In 60 emergency breaks around an en dash (U+2013), 1.x moves the
+  last Korean syllable `지` to the next line. Rust keeps all four
+  syllables together when they fit. This dash is never paired.
+- In 13 runs of three or five horizontal bars (U+2015), the final
+  unpaired mark stays with the following text. For example, at 56 px,
+  1.x sets `부산까지―――` then `오늘`. Rust sets `부산까지` then `―――오늘`.
+  The test checks the affected widths and exact cuts for both runs.
 
 ## Repeat from the repository root
 
@@ -170,6 +196,7 @@ done
 old="$d/old/node_modules/postext"
 new="$d/new/node_modules/postext"
 export POSTEXT_ENGINE=wasm
+node rust/migration/paragraph-pairs.mjs "$old" "$new"
 node rust/migration/public-paragraphs.mjs "$d/calls" "$old" "$new" \
   "$d/replay" rust/migration/results/validators/public-paragraphs.json \
   rust/migration/results/validators/paragraph-runs.json

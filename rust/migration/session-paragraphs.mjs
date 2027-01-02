@@ -18,6 +18,11 @@ export function paragraphCases(cases, data, fixture) {
   const own = { optimal: true, optimalRagged: true, hyphenate: true };
   const compound = 'Different opportunities today';
   const keepBreaks = { path: 'rich', at: [5, 13, 20] };
+  const koreanText = '그는 “안녕하세요”라고 말했다. 김철수·이영희 두 사람은 서울에서 부산까지…… 먼 길을 걸었다—정말로.';
+  const koreanOptions = {
+    optimal: true, optimalRagged: true, breakAfterDashes: true, cjkLineBreak: 'basic',
+    cjkComposition: { language: 'ko', keepAll: true },
+  };
   cases.paragraphs = [
     [{ op: 'font', family: 'Test' }, 'paragraphFace'],
     marked(0, '<svg id="a"/>'), marked(7, '<svg id="b"/>'),
@@ -38,15 +43,15 @@ export function paragraphCases(cases, data, fixture) {
       writingMode: 'vertical-rl', optimal: true, optimalRagged: true, breakAfterDashes: true,
     }),
     measure([{ text: '参见' + 'x'.repeat(26) + '的说明和注释以及其他相关的内容' }], 120, { textAlign: 'justify' }),
-    measure('그는 “안녕하세요”라고 말했다. 김철수·이영희 두 사람은 서울에서 부산까지…… 먼 길을 걸었다—정말로.', 416, {
-      optimal: true, optimalRagged: true, breakAfterDashes: true, cjkLineBreak: 'basic',
-      cjkComposition: { language: 'ko', keepAll: true },
-    }, { language: 'ko' }),
+    measure(koreanText, 416, koreanOptions, { language: 'ko' }),
     measure([{ text: '参见https://example.org/' + 'segment/'.repeat(7) + 'end的说明' }], 160),
+    measure(koreanText, 416, { ...koreanOptions, keepBreaks: { path: 'rich', at: [27, 30] } }, { language: 'ko' }),
+    measure('부산까지……오늘', 42, koreanOptions, { language: 'ko' }),
+    measure('부산까지⋯⋯오늘', 42, koreanOptions, { language: 'ko' }),
   ];
   return ({ paragraphs }) => {
     const [, first, second, note, latin, price, symbols, stack, original, kept, unit, field,
-      vertical, divided, korean, url] = paragraphs;
+      vertical, divided, korean, url, replayed, ellipses, midline] = paragraphs;
     for (const [result, page, id] of [[first, 0, 'a'], [second, 7, 'b']]) {
       const [, , ref, math, marker] = result.lines[0].segments;
       assert.deepEqual([ref.refResourceId, ref.refPageIndex], ['f1', page]);
@@ -79,6 +84,9 @@ export function paragraphCases(cases, data, fixture) {
     assert.ok(!mixed.ragged && !mixed.cjkLoose);
     assert.deepEqual(korean.breaks, { path: 'rich', at: [27, 30] });
     assert.ok(korean.lines[0].hyphenated && korean.lines[0].text.endsWith('걸었다—'));
+    assert.deepEqual(replayed, korean);
+    assert.deepEqual(lines(ellipses), ['부산까지', '……오늘']);
+    assert.deepEqual(lines(midline), ['부산까지', '⋯⋯오늘']);
     assert.equal(lines(url).join(''), '参见https://example.org/' + 'segment/'.repeat(7) + 'end的说明');
     assert.ok(url.lines.length > 3 && url.lines.every(l => l.bbox.width <= 160));
   };

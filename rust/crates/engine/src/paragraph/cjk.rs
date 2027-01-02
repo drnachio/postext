@@ -217,9 +217,11 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
     let level = level(style);
     let enclosed = style.cjk["enclosedAsCjk"] != false;
     let mut previous: Option<(u32, bool, bool)> = None;
+    let mut after_pair = false;
     let mut word = QuotedWord::default();
     let mut at = 0;
-    for &edge in &input.clusters {
+    let mut clusters = input.clusters.iter().copied().peekable();
+    while let Some(mut edge) = clusters.next() {
         if at >= edge {
             continue;
         }
@@ -231,6 +233,18 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
             let b = ch as u32;
             let right = is_cjk_code_point(b, enclosed);
             let mark = !right && word.mark(input, at as usize, edge as usize, b, previous.map(|p| p.0), enclosed);
+            // The cell composer consumes ——, ――, …… and ⋯⋯ from
+            // left to right. A pair has two advances but one break
+            // class. Never consume a mark from the next style run.
+            let pair = mark
+                && units.len() == 1
+                && postext_measure::cjk::classes::is_pairable_code(units[0])
+                && word.units.contains(&(edge as usize))
+                && input.units[edge as usize] == units[0]
+                && clusters.next_if_eq(&(edge + 1)).is_some();
+            if pair {
+                edge += 1;
+            }
             if let Some((a, left, before_mark)) = previous
                 && {
                     let inside = word.units.start < at as usize && word.units.contains(&(at as usize));
@@ -251,7 +265,9 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                         let before = cjk_class_of(a, enclosed);
                         let after = cjk_class_of(b, enclosed);
                         let protected = keep_all
-                            && (a == 0x2015 || matches!(b, 0x2013..=0x2015) || before.letter_edge() && after.letter_edge());
+                            && (a == 0x2015 && !after_pair
+                                || matches!(b, 0x2013..=0x2015) && !pair
+                                || before.letter_edge() && after.letter_edge());
                         !protected && cjk_break_allowed(before, left, after, right, level, Some(a), Some(b))
                     }
                 }
@@ -274,6 +290,7 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                 }
             }
             previous = Some((b, right, mark));
+            after_pair = pair;
         }
         at = edge;
     }

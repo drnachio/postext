@@ -55,6 +55,39 @@ fn korean_quoted_words_and_contextual_marks_use_the_same_rule_in_both_apis() -> 
 }
 
 #[test]
+fn shared_pairs_count_once_in_mixed_word_breaks() -> Result<()> {
+    let mut engine = Engine::new();
+    let data: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/fixtures/measurement/TestCells.ttf");
+    engine.register_font("Cells", data)?;
+    let mut desk = ParagraphSession::new(&engine)?;
+    // Break addresses returned by 1.149.1 with the same font. A pair
+    // may have a break on either side, never in the middle.
+    for (text, last) in [
+        ("부산까지……오늘", 6),
+        ("부산까지⋯⋯오늘", 6),
+        ("부산까지——오늘", 6),
+        ("부산까지――오늘", 6),
+        ("부산까지………오늘", 8),
+        ("부산까지…………오늘", 8),
+        ("부산까지……………오늘", 10),
+        ("부산까지…⋯", 6),
+        ("부산까지… …", 6),
+        ("부산까지…A…", 8),
+        ("부산까지……까지……", 8),
+    ] {
+        let mut req = json!({"text":text,"language":"ko","font":{"families":["Cells"],"px":16},
+            "lineHeight":22,"widths":[416],"options":{"textAlign":"left","optimal":true,
+                "optimalRagged":true,"breakAfterDashes":true,"cjkLineBreak":"basic",
+                "cjkComposition":{"language":"ko","keepAll":true}}});
+        let reply = desk.measure(&req, Default::default())?;
+        assert_eq!(reply["breaks"], json!({"path":"rich","at":[last]}), "{text}");
+        req["options"]["keepBreaks"] = reply["breaks"].clone();
+        assert_eq!(reply, desk.measure(&req, Default::default())?, "{text}");
+    }
+    Ok(())
+}
+
+#[test]
 fn shared_quotes_only_offer_cjk_breaks_in_the_same_word() -> Result<()> {
     use postext_engine::{Composer, FontLibrary, Styles};
     let mut engine = Engine::new();

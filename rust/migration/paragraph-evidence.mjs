@@ -10,6 +10,41 @@ import { join } from 'node:path';
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' != ' + b);
 const widthChecks = new Map();
 
+// Korean horizontal bars are a pair of shared marks. They can now
+// occupy a separate segment without becoming a Japanese dash rule.
+export function checkBars(before, after, family) {
+  // Compare the public wire fields. The 1.x JS object also includes
+  // optional bold and italic keys with value undefined.
+  const expected = JSON.parse(JSON.stringify(before));
+  const text = '그래――그리고';
+  const kr = family === 'Noto Serif KR';
+  assert.ok(kr || family === 'EB Garamond');
+  const parts = ['그래', '――', '그리고'];
+  const widths = kr ? [38.64, 40, 57.96] : [20, 80, 30];
+  if (kr) {
+    const face = join(process.env.POSTEXT_NAMED_FONTS, 'public/noto-serif-kr/400-normal.ttf');
+    for (const [i, part] of [...parts, text].entries()) {
+      const glyphs = JSON.parse(execFileSync('hb-shape', [
+        '-O', 'json', '--font-size=20000', '--no-glyph-names', '--language=ko', face, part,
+      ], { encoding: 'utf8' }));
+      assert.ok(glyphs.length && glyphs.every(g => g.g > 0));
+      near(glyphs.reduce((sum, g) => sum + g.ax, 0) / 1000, widths[i] ?? 136.6);
+    }
+  }
+  assert.equal(expected.lines.length, 1);
+  const [line] = expected.lines;
+  assert.equal(line.text, text);
+  assert.deepEqual(line.segments, [{ kind: 'text', text, width: line.bbox.width }]);
+  near(line.bbox.width, widths.reduce((a, b) => a + b));
+  assert.equal(after.lines[0].segments.length, 3);
+  line.segments = parts.map((text, i) => {
+    const { width } = after.lines[0].segments[i];
+    near(width, widths[i]);
+    return { kind: 'text', text, width };
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(after)), expected);
+}
+
 // Rebuild the answer from the recorded 1.x result. Only the advances
 // of these four runs and the widths of their lines may change (#2869).
 export function koreanAdvances(before, tracking) {

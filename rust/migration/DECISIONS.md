@@ -16771,3 +16771,31 @@ new check at sample 0, width 90 for the cuts and sample 13,
 width 144 for the edit. The 12,800 books of decision 596,
 the 78 bounded replays and both public chapter checks retain
 their previous results.
+
+## 612. A pair of shared marks occupies one breaking unit (#2876)
+
+The formatted word solver and the cell solver both read paired
+ellipses (…… and ⋯⋯) and dashes (—— and ――) from left to right.
+Use both glyph advances. Take a pair only when both marks are
+individual graphemes and in the same word and style. The normal
+punctuation rules can still allow a cut between two pairs. A space,
+a letter, a different mark or a new style interrupts the pair.
+
+The [existing session example](session-paragraphs.mjs) uses TestCells
+at 16 px and a 416 px measure. A new opportunity inside `부산까지……`
+changed the optimal solver's reusable addresses from [27, 30] to
+[29, 32] while leaving the two visible lines intact. Reusing the
+1.149.1 addresses then discarded the trace. Keep the original test
+and compare both the text and addresses on replay. The
+[paragraph tests](../crates/engine/tests/standalone.rs) include one
+to two pairs, an odd final mark and interruptions. In isolation
+`부산까지……오늘` returned item 8 instead of 6 before the fix.
+
+The [installed packages](PARAGRAPHS.md#paired-punctuation-and-saved-breaks)
+also agree on these addresses. Of 625 narrow measures, 552 have the
+same cuts as 1.149.1. Sixty en-dash fallbacks keep the Korean word
+intact. Thirteen odd runs of horizontal bars keep the last mark with
+the following text. All fit and preserve the source. Of the 45,792
+captured calls only one more answer differs. Check the three advances
+in `그래――그리고` and the same line width before verifying both earlier
+comparisons. The 1.x recordings and earlier digests stay in place.
