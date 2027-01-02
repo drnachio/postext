@@ -1,0 +1,52 @@
+{
+  "comparison": {
+    "builds": [
+      "postext-guide.ja/11/html-paged",
+      "postext-guide.ja/19/html-paged",
+      "postext-guide.ja/book/html-paged",
+      "postext-guide.zh-Hans/9/html-paged",
+      "postext-guide.zh-Hans/book/html-paged"
+    ],
+    "checks": {
+      "down": 8,
+      "extraLine": 2,
+      "looseLinesRemoved": 6,
+      "paragraphs": 6,
+      "up": 6
+    }
+  },
+  "currentSHA256": "54459656c1c6205bf783100ec01093b53663ebc6273ef3ddc8d566543ad58e6d",
+  "excludingVersion": {
+    "different": 387,
+    "equal": 1850,
+    "listed": 1528
+  },
+  "previousSHA256": "bd7d6ad0fa1304ac0845bc7bf303e2393406a0389355ec5c5a730919d31c6e71",
+  "raw": {
+    "different": 2077,
+    "equal": 1158,
+    "listed": 530
+  },
+  "text": {
+    "body": {
+      "hyphen": 7,
+      "literal": 339,
+      "pages": 12,
+      "spaces": 10,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 300,
+      "order": 10,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 369,
+      "pages": 2
+    }
+  }
+}

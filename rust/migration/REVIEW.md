@@ -501,6 +501,32 @@ recordings are unchanged.
   their positions are identical. In two English builds of chapter 8
   only the column depth and available height change, by 55 px.
 
+### Line breaks in the Japanese and Chinese guides
+
+The [next comparison](results/validators/sandbox-guide-lines.json)
+keeps the previous report and every 1.x recording. Across the 3,765
+builds there are 1,158 equal, 530 listed and 2,077 different results.
+Excluding only the cache version gives **1,850 equal, 1,528 listed
+and 387 different**. The same 19 body text differences still need
+the explanations above. Three more builds match the listed cases.
+
+Five paged HTML builds in two editions changed after the corrections
+to mixed words and line fitting. Each of three paragraphs occurs in a
+chapter and its book. The [check](sandbox/review_guides.py) finds the
+paragraph in the 1.x recording and verifies line text, source ranges,
+tracking, boxes, baselines and all content warnings. It allows distinct
+segment records, IDs, internal content indices and the two earlier
+Japanese balancing labels. All six `cjkLooseLine` warnings disappear.
+
+- In Japanese chapter 11 the six lines on types of speech balloon
+  fit in five. Tracking of 0.37 px is no longer needed. Four other
+  blocks, including the diagram, move down exactly 32 px.
+- In the Japanese glossary, the five lines for IDML still have the
+  same breaks. The tracking is 0.185 px, up from 0.0925 px.
+- In Chinese chapter 9 the five lines on running headers fit in
+  four. The former tracking of 0.19 px is gone. Three list items
+  and their bullets move up 32 px, leaving an extra line of space.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -517,15 +543,16 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_notes.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-notes.json
+python3 -B rust/migration/sandbox/review_guides.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-guide-lines.json
 ```
 
-To inspect the individual changes, retain the five preceding native
-recordings as `examples`, `balance`, `highlights`, `advances` and `formulas` with their respective
+To inspect the individual changes, retain the six preceding native
+recordings as `examples`, `balance`, `highlights`, `advances`, `formulas` and `notes` with their respective
 `review.py` reports. Check the 30 changes in column and note layout,
 the 20 changed recordings of highlight ends, the three index lines and
-the missing characters in equation drawings.
+the missing characters in equation drawings, the 20 note changes
+and the five guide builds.
 
 ```sh
 python3 -B rust/migration/sandbox/review_balance.py "$POSTEXT_SANDBOX_WORK" balance balance.json \
@@ -536,8 +563,10 @@ python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" adv
   --before highlights highlights.json --against rust/migration/results/validators/sandbox-advances.json
 python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" formulas formulas.json \
   --before advances advances.json --against rust/migration/results/validators/sandbox-formula-ink.json
-python3 -B rust/migration/sandbox/review_notes.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+python3 -B rust/migration/sandbox/review_notes.py "$POSTEXT_SANDBOX_WORK" notes notes.json \
   --before formulas formulas.json --against rust/migration/results/validators/sandbox-notes.json
+python3 -B rust/migration/sandbox/review_guides.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before notes notes.json --against rust/migration/results/validators/sandbox-guide-lines.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.

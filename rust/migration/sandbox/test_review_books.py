@@ -27,6 +27,7 @@ spec.loader.exec_module(balance)
 highlights = balance.sibling('review_highlights')
 advances = balance.sibling('review_advances')
 notes = balance.sibling('review_notes')
+guides = balance.sibling('review_guides')
 
 
 def recorded(version, **changes):
@@ -288,6 +289,36 @@ class BalanceReview(unittest.TestCase):
         for wrong in (page(9), page(28), page(31, 101)):
             with self.assertRaises(ValueError):
                 balance.notes("sample", old, wrong, balance.Counter())
+
+
+class GuideReview(unittest.TestCase):
+    def test_only_the_vertical_offset_of_a_neighbour_can_change(self):
+        def block(y, text="記事", baseline=7, x=4):
+            return dict(bbox=dict(x=x, y=y), bulletY=y + 1,
+                        lines=[dict(text=text, baseline=y + 3)],
+                        designOverlay=dict(blocks=[dict(lines=[dict(baselineY=y + baseline)])]))
+
+        guides.moved(block(80), block(112), 32, "guide")
+        for bad in (block(111), block(112, text="記"), block(112, baseline=6), block(112, x=3)):
+            with self.assertRaises(ValueError):
+                guides.moved(block(80), bad, 32, "guide")
+
+    def test_a_removed_warning_must_be_accounted_for_by_a_specific_paragraph(self):
+        key = f"{guides.JA}/19/html-paged"
+
+        def record(tracking, warnings, text="IDML（あい・でぃー・えむ・える）。"):
+            block = dict(letterSpacing=tracking, lines=[dict(text=text)] * 5)
+            page = dict(columns=[dict(blocks=[block])])
+            return dict(key=key, tree=dict(pages=[page], contentWarnings=warnings))
+
+        before = record(0.0925, [dict(kind="cjkLooseLine")])
+        after = record(0.185, [])
+        guides.inspect(before, after, Counter())
+        for bad in (record(0.3, []), record(0.185, [], "IDML"), record(0.185, [dict(kind="cjkLooseLine")])):
+            with self.assertRaises(ValueError):
+                guides.inspect(before, bad, Counter())
+        with self.assertRaises(ValueError):
+            guides.inspect(record(0.0925, [dict(kind="missingFont")]), after, Counter())
 
 
 class NoteReview(unittest.TestCase):
