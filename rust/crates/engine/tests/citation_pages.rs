@@ -221,6 +221,74 @@ fn a_citation_continues_in_the_wider_column_before_other_calls_from_the_same_par
 }
 
 #[test]
+fn a_hidden_part_cannot_consume_the_first_citation_or_a_note_number() {
+    let e = engine();
+    for (enabled, attr) in [(false, ""), (true, " page=off"), (true, " page=NO"), (true, " page=0")] {
+        let authored = |inside: &str| {
+            let raw = format!(
+                "Before.[^one]\n\n:::part{{number=II title=\"River\"{attr}}}\n{inside}\n:::\n\n\
+                 After [@a]. See [source](https://a.org). End.[^end]\n\n\
+                 [^one]: First note.\n\n[^hide]: Hidden note.\n\n[^end]: Last note.{BIB}"
+            );
+            let cfg = json!({
+                "parts":{"page":enabled}, "layout":{"layoutType":"single"},
+                "links":{"print":"notes","repeat":"first"},
+                "footnotes":{"placement":"chapterEnd","numbering":"document"},
+                "citations":{"style":"chicago-notes-bibliography"}
+            });
+            Document::book("Book", "en", vec![Chapter::new("source.md", "", raw)], cfg).unwrap()
+        };
+        let hidden = "See [@a, p. 3] and [@b]. [hidden](https://a.org).[^hide]\n\n:::bibliography";
+        let doc = authored(hidden);
+        let parsed = doc.parse(0).unwrap();
+        let raw = postext_engine::citations::csl::Context::from_chapters([&parsed]).unwrap();
+        assert_eq!(raw.occurrences().len(), 3);
+        let view = e.compose(&doc).unwrap();
+        assert_eq!(printed(&view), printed(&e.compose(&authored("")).unwrap()));
+        let lines = printed(&view).concat().join(" ");
+        assert!(lines.contains("After 2. See source3. End.4"), "{lines}");
+        assert!(lines.contains("2\u{2002}Les Cole") && !lines.contains("García"), "{lines}");
+        let occurrences = view.citations().unwrap().context().occurrences();
+        assert_eq!(occurrences.len(), 1);
+        assert_eq!(occurrences[0].block, raw.occurrences()[2].block);
+        assert_eq!(occurrences[0].span, raw.occurrences()[2].span);
+    }
+}
+
+#[test]
+fn hiding_the_only_call_to_a_note_removes_its_citation_from_the_bibliography() {
+    let source = format!(":::part{{page=false}}\nFirst.[^hide]\n:::\n\nVisible. [@a].\n\n[^hide]: Read [@b].{BIB}");
+    let v = engine().compose(&document(&source, json!({}))).unwrap();
+    let lines = printed(&v).concat().join(" ");
+    assert!(lines.contains("Cole") && !lines.contains("García"), "{lines}");
+}
+
+#[test]
+fn editing_part_visibility_restores_the_original_first_mention_and_its_source() {
+    let raw = format!(":::part{{page=false title=\"Before\"}}\nInside [@a].\n:::\n\nOutside [@a].{BIB}");
+    let at = raw.find("false").unwrap();
+    let doc = document(&raw, json!({"style":"chicago-notes-bibliography", "bibliography":{"auto":false}}));
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let start = session.compose().unwrap();
+    let opened = session.edit(Edit::new(&start, 0, at..at + 5, "true")).unwrap().snapshot;
+    assert_eq!(opened.citations().unwrap().context().occurrences().len(), 2);
+    assert_eq!(opened.document_tree(), e.compose(opened.document()).unwrap().document_tree());
+    let back = session.edit(Edit::new(&opened, 0, at..at + 4, "false")).unwrap().snapshot;
+    assert_eq!(back.citations().unwrap().context().occurrences().len(), 1);
+    assert_eq!(start.document_tree(), back.document_tree());
+    assert!(printed(&back).concat().join(" ").contains("Les Cole"));
+}
+
+#[test]
+fn a_visible_note_can_still_use_a_definition_inside_a_suppressed_part() {
+    let raw = format!(":::part{{page=false}}\n\n[^n]: Read [@a].\n\n:::\n\nOutside.[^n]{BIB}");
+    let v = engine().compose(&document(&raw, json!({"bibliography":{"auto":false}}))).unwrap();
+    let lines = printed(&v).concat().join(" ");
+    assert!(lines.contains("Outside.1") && lines.contains("Read (Cole, 2020)"), "{lines}");
+}
+
+#[test]
 fn generated_note_calls_are_renumbered_with_their_areas() {
     let e = engine();
     let d = document(

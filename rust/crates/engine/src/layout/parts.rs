@@ -47,10 +47,7 @@ pub(super) fn end(styles: &Styles, list: &[Item]) -> usize {
 }
 
 pub(crate) fn hidden(styles: &Styles, b: &Block) -> bool {
-    styles.settings["parts"]["page"] == false
-        || b.attrs
-            .get("page")
-            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off"))
+    crate::markup::part::hidden(&styles.settings, b)
 }
 
 pub(crate) fn palette(mut s: &str) -> BTreeMap<Arc<str>, Arc<str>> {

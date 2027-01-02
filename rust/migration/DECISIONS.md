@@ -16373,3 +16373,35 @@ Together with the original book, 521 layouts and 600 pages retain all
 the preceding native build has 97 in 80 books, and this one has zero.
 The other 441 native trees are byte-identical. Nine wide edit trials
 per book match fresh layout.
+
+## 600. Count only the citations and note calls of the edition (#2862)
+
+A book with `parts.page=false` still uses part titles in running marks
+and contents. An outer part can also suppress its page with `false`,
+`no`, `off` or `0`. The scanner preserves the outer markers, definitions
+used elsewhere and original block addresses. It skips only the body
+between matched fences, including nested parts. The parser supplies an
+end marker and a diagnostic on recovery from an unclosed fence.
+
+Use this same reading for link and footnote numbering, native CSL,
+placement of the bibliography and Word export. A note with no printed
+call cannot introduce a work. A standalone scan of the source still
+sees every citation. A host-supplied book still addresses its own
+formatted citation runs by source position. The engine cannot rewrite
+those runs without changing the registered processor's output.
+
+In medley 64/169 the old Rust build jumped from note 1 to 3 and
+shortened the first visible reference to Bob. The 1.x build also
+printed the note from the hidden text. The visible note now reads
+`2 Tom Bob, Iron (2021).` A comparison across the 12,800 books of
+decision 596 finds changes in thirteen medley cases with hidden parts,
+including the removal of eight bibliographic lists or entries cited
+only there. One of these changes removes a page. The other two changes
+in this replay are the column turns of decisions 597 and 599.
+
+In 144 variations with Chicago or IEEE, 64 checks of a suppressed part
+match the same part with its body empty. The controls include visible
+and nested parts, ordinary notes, link notes, explicit lists and missing
+keys. Nine wide edit trials per input give the same result as composing
+from scratch. Word tests open the editable and semantic packages and
+apply the unchanged document back to the source.

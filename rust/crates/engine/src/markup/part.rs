@@ -1,9 +1,57 @@
 //! Forced breaks in an authored part title. Keep source offsets in
 //! UTF-16 for the design and the plain-text reading of the heading.
-use super::{Text, text::Builder};
+use super::{Block, BlockKind, ParsedChapter, Text, text::Builder};
 use crate::utf16::Utf16 as _;
 use std::borrow::Cow;
 use unicode_script::{Script, UnicodeScript};
+
+pub(crate) fn hidden(settings: &serde_json::Value, b: &Block) -> bool {
+    settings["parts"]["page"] == false
+        || b.attrs
+            .get("page")
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off"))
+}
+
+/// Keep both outer fences for the running mark and contents. Only a
+/// paired outer part has a page to suppress. Definitions still belong
+/// to calls elsewhere. Retain the original block indices for editing.
+/// A raw source scan (no settings) includes every block.
+pub(crate) fn reading<'a>(
+    chapter: &'a ParsedChapter,
+    settings: Option<&serde_json::Value>,
+) -> impl Iterator<Item = (usize, &'a Block)> {
+    let mut depth = 0usize;
+    let mut until = 0;
+    chapter.blocks().enumerate().filter(move |&(i, b)| {
+        if i < until {
+            return b.footnote.is_some();
+        }
+        match &b.kind {
+            BlockKind::Begin(name) if &**name == "part" => {
+                if depth == 0 && settings.is_some_and(|s| hidden(s, b)) {
+                    let mut nested = 0usize;
+                    for (n, inner) in chapter.blocks.iter_from(i + 1).enumerate() {
+                        match &inner.kind {
+                            BlockKind::Begin(name) if &**name == "part" => nested += 1,
+                            BlockKind::End(name) if &**name == "part" => {
+                                if nested == 0 {
+                                    until = i + n + 1;
+                                    break;
+                                }
+                                nested -= 1;
+                            }
+                            _ => (),
+                        }
+                    }
+                }
+                depth += 1;
+            }
+            BlockKind::End(name) if &**name == "part" => depth = depth.saturating_sub(1),
+            _ => (),
+        }
+        true
+    })
+}
 
 pub(crate) fn wide(c: char) -> bool {
     matches!(c.script(), Script::Han | Script::Hiragana | Script::Katakana)

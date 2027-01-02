@@ -372,7 +372,7 @@ impl Outline {
             let mut outer_part = None;
             reader.groups = None;
             out.fences.chapter(c);
-            for (index, b) in chapter.blocks().enumerate() {
+            for (index, b) in crate::markup::part::reading(chapter, Some(&styles.settings)) {
                 if b.footnote.is_some() {
                     reader.note(doc, chapter, index);
                 }

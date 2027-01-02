@@ -223,9 +223,11 @@ pub(crate) fn place_works(
         && match book {
             Some(book) => !book.placed && book.last && book.lists(bib["includeUncited"] == true),
             None => {
-                !before.iter().flat_map(|c| c.blocks()).any(listed)
+                !before.iter().any(|c| crate::markup::part::reading(c, Some(settings)).any(|(_, b)| listed(b)))
                     && (given(last)
-                        || before.iter().any(|c| given(c) || c.blocks().any(cites))
+                        || before.iter().any(|c| {
+                            given(c) || crate::markup::part::reading(c, Some(settings)).any(|(_, b)| cites(b))
+                        })
                         || bib["includeUncited"] == true
                         || doc.resources().iter().any(cited_words))
             }
@@ -332,7 +334,7 @@ impl Outline {
                 next = 0;
             }
             let mut seen = BTreeSet::new();
-            for (i, b) in c.blocks().enumerate() {
+            for (i, b) in crate::markup::part::reading(c, Some(&styles.settings)) {
                 cancel.check()?;
                 let id = BlockId { chapter, index: i };
                 if let BlockKind::Directive(name) = &b.kind

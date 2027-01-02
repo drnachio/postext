@@ -257,8 +257,6 @@ impl Snapshot {
         // After a box, the first blocks are those that it holds.
         let boxed = self.block(last.block).is_some_and(|b| matches!(b.kind, BlockKind::Begin(_)));
         let mut depth = i32::from(boxed);
-        // A part without a page of its own prints nothing.
-        let silent = self.styles().settings["parts"]["page"] == false;
         (last.block.index + 1..next.index).all(|index| {
             let id = BlockId { index, ..next };
             let Some(block) = self.block(id) else { return depth > 0 };
@@ -267,7 +265,7 @@ impl Snapshot {
                     depth += 1;
                     let wrapped = block.attrs.contains_key("wrap");
                     depth > 1
-                        || silent && name.as_ref() == "part"
+                        || name.as_ref() == "part" && crate::layout::part_hidden(self.styles(), block)
                         || self.locations(id).iter().any(|l| {
                             self.fragment(*l).is_some_and(|f| {
                                 let aside = || {

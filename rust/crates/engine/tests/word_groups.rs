@@ -71,6 +71,14 @@ fn a_part_breaks_the_page_once_and_prints_nothing_without_its_page() {
     assert!(at(&xml, "The shore") < at(&xml, "Its words."));
     let none = body(&book(source, json!({"parts":{"page":false}})));
     assert!(!none.contains("The shore") && !none.contains("Its words.") && none.contains("After."));
+    for (attr, enabled) in [("off", true), ("NO", true), ("0", true), ("true", false)] {
+        let text = source.replace("number=", &format!("page={attr} number="));
+        let doc = book(&text, json!({"parts":{"page":enabled}}));
+        for format in [Format::Docx, Format::DocxSemantic] {
+            let xml = part(&doc, format, "word/document.xml");
+            assert!(!xml.contains("Its words.") && xml.contains("After."), "{attr} {enabled} {format:?}");
+        }
+    }
 }
 #[test]
 fn labels_and_samples_are_characters_or_bordered_runs() {

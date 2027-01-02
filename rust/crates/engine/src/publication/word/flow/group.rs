@@ -49,11 +49,7 @@ pub(super) fn groups(name: &str) -> bool {
 pub(super) fn silent(writer: &Writer<'_>, b: &Block, name: &str) -> bool {
     match name {
         "solution" | "hint" => true,
-        "part" => match b.attrs.get("page").map(String::as_str) {
-            Some("false" | "no" | "0") => true,
-            Some("true" | "yes" | "1") => false,
-            _ => writer.styles.settings["parts"]["page"] == false,
-        },
+        "part" => crate::layout::part_hidden(&writer.styles, b),
         _ => false,
     }
 }

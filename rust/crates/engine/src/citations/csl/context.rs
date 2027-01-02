@@ -40,7 +40,7 @@ pub struct Context {
 impl Context {
     /// Extract references and put citations into reading order, in one edition.
     pub fn from_chapters<'a>(chapters: impl IntoIterator<Item = &'a ParsedChapter>) -> Result<Self> {
-        Self::collect(None, chapters)
+        Self::collect(None, chapters, None)
     }
     /// Collect citations in resource captions and notes when each resource
     /// is placed or first referenced, as well as the chapter body.
@@ -48,11 +48,12 @@ impl Context {
         doc: &crate::Document,
         chapters: impl IntoIterator<Item = &'a ParsedChapter>,
     ) -> Result<Self> {
-        Self::collect(Some(doc), chapters)
+        Self::collect(Some(doc), chapters, Some(doc.config()))
     }
     fn collect<'a>(
         doc: Option<&crate::Document>,
         chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+        edition: Option<&serde_json::Value>,
     ) -> Result<Self> {
         let mut anchored = BTreeSet::new();
         let chapters = chapters.into_iter().collect::<Vec<_>>();
@@ -72,7 +73,7 @@ impl Context {
                 section += 1;
                 occupied = false;
             }
-            for (index, b) in chapter.blocks().enumerate() {
+            for (index, b) in crate::markup::part::reading(chapter, edition) {
                 if matches!(b.kind, BlockKind::Heading(1)) && occupied {
                     section += 1;
                     occupied = false;
@@ -163,7 +164,13 @@ impl Context {
                 }
             }
             for (key, mut addr, mut cluster) in delayed {
-                (cluster.note_index, addr.section) = notes.get(key).copied().unwrap_or((0, section));
+                // A definition whose only call was suppressed contributes
+                // neither a first mention nor a bibliography entry.
+                (cluster.note_index, addr.section) = match notes.get(key).copied() {
+                    Some(call) => call,
+                    None if edition.is_some() => continue,
+                    None => (0, section),
+                };
                 entries.push((addr, cluster));
             }
             entries.sort_by_key(|(_, cluster)| cluster.note_index);
@@ -182,7 +189,9 @@ impl Context {
         chapters: impl IntoIterator<Item = &'a ParsedChapter>,
         book: &Given,
     ) -> Result<Self> {
-        let own = Self::collect(Some(doc), chapters)?;
+        // A supplied book addresses citations by position in the source.
+        // Filtering here would move later occurrences to the wrong slots.
+        let own = Self::collect(Some(doc), chapters, None)?;
         let away = |section| Occurrence {
             block: BlockId::ELSEWHERE,
             span: 0,
