@@ -16564,3 +16564,30 @@ edges. Together the six keep all 4,130 letters in 20 pages instead of
 18. A preliminary version also added two measures in grid-gutters
 64/108 after moving into a wide column. The final tree there is
 byte-identical to the previous native build.
+
+## 605. Check the books that did not return a reference tree (#2864)
+
+Keep 1.x timeouts separate from equal, different and failed native
+results. In the 12,800 books of decision 596 the 1.149.1 control failed
+to return 78 trees within four seconds of the previous result. The
+first, grid-sections 61/80, still had no output after one minute and
+used about 14 GB resident. Limit the wait for each result when reading
+a historical engine with `run.trees`. Do not retry unbounded.
+
+[Replay the original indices](random/stalled.py) for 18 grid-sections,
+29 holes and 31 mixed examples. Rust converges on all 78. They have
+424 pages, 178,554 letters in the printed-line check and no overlapping
+pairs. Compare 1,388 visible passages to the source by consuming each
+occurrence once after joining continued fragments. This comparison
+covers letters within each passage. It excludes generated references,
+labels, punctuation and the two expressly suppressed part bodies.
+All ten display equations keep their source. Twelve wide edit trials
+per book match fresh composition.
+
+Two running heads use their declared end ellipsis in holes 63/113 and
+64/123. The 145 px fixed frame in mixed 63/162 reports 27.3 mm of
+overflow. The only object past the sheet is the bottom figure in
+grid-sections 61/181. It starts at −21.01 px, has a native
+`frame-overflow` at bytes 770–791, and fits with picture fitting
+enabled. Keep these diagnostics and the requested dimensions.
+The 78 books still have no 1.x verdict.
