@@ -233,9 +233,10 @@ function inlinePredictions(cases,data,fixture,checks){
       if(key==='link'){
         assert.equal(old.runs.find(r=>r.href)?.href,'https://example.org/cafe');
         assert.equal(current.runs.find(r=>r.href)?.href,'https://example.org/coffee');
-        for(const doc of [flow,html,pdf]){
-          assert.ok(doc.includes('https://example.org/coffee'),name);
-          assert.ok(!doc.includes('https://example.org/cafe'),name);
+        for(const links of [flow.matchAll(/\bhref="([^"]+)"/g),html.matchAll(/\bhref="([^"]+)"/g),pdf.matchAll(/\/URI\s*\(([^()]*)\)/g)]){
+          const targets=new Set(Array.from(links,m=>m[1]));
+          assert.ok(targets.has('https://example.org/coffee'),name);
+          assert.ok(!targets.has('https://example.org/cafe'),name);
         }
       }else if(key==='field'){
         for(const doc of [flow,html,pdf])assert.ok(doc.includes('107,50'),name);

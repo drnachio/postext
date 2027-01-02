@@ -49,10 +49,7 @@ Object.assign(measuring,{
   getImageData(...area){return sheet.getImageData(...area);},
 });
 // The root of an SVG, whose size svgIntrinsic.ts reads.
-globalThis.DOMParser=class{parseFromString(text){
-  const tag=/<svg\b([^>]*)>/i.exec(text.replace(/<!--[\s\S]*?-->/g,''));
-  const get=n=>tag?(new RegExp('(?:^|\\s)'+n+'\\s*=\\s*("([^"]*)"|\'([^\']*)\')').exec(tag[1])?.slice(2).find(x=>x!==undefined)??null):null;
-  return {getElementsByTagName:()=>[],documentElement:tag?{tagName:'svg',getAttribute:get}:null};}};
+globalThis.DOMParser=createRequire(join(root,'packages/postext/package.json'))('@xmldom/xmldom').DOMParser;
 globalThis.FontFace=class{constructor(family,source,d={}){Object.assign(this,{family,weight:d.weight??'400',style:d.style??'normal',unicodeRange:d.unicodeRange??'U+0-10FFFF',status:'unloaded'});}
   async load(){this.status='loaded';return this;}};
 globalThis.fonts=Object.assign(new Set(),{load:async()=>[],check:()=>true});

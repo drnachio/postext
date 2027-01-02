@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { initMathEngine } from 'postext';
 import type { PostextConfig, Resource, VDTBlock, VDTDocument, VDTLine, VDTLineSegment } from 'postext';
 import { PNG, baseConfig, layOut, layOutBook, pt } from './__tests__/vdt.js';
-import { checkXml } from './__tests__/xml.js';
+import { checkXml, xmlText } from './__tests__/xml.js';
 import { buildReflowablePublication } from './index.js';
 import { buildOpf } from '../package/pack.js';
 import { appendLine, appendLines, type InlineContext, type TextSink } from './inline.js';
@@ -969,14 +969,14 @@ describe('reflowable rendition: drop caps (#623)', () => {
     const { pub, files, all } = await render([layOut(`# One\n\n${text} ${para}`, cfg)]);
     expectSound(pub, files);
     expect(all).toContain('pt-dropcap-3-3');
-    expect(all.replace(/<[^>]*>/g, '')).toContain(text);
+    expect(Array.from(files.values(), xmlText).join('\n')).toContain(text);
   });
 
   it.each(['[Long](https://example.org/river)', '[L](https://example.org/river)ong'])('retains the complete link in %s (#2510)', async (word) => {
     const { pub, files, all } = await render([layOut(`# One\n\n${word} before ${para}`, config)]);
     expectSound(pub, files);
     const text = [...all.matchAll(/<a [^>]*href="https:\/\/example\.org\/river"[^>]*>(.*?)<\/a>/gs)]
-      .map(m => m[1]!.replace(/<[^>]*>/g, '')).join('');
+      .map(m => xmlText(m[0])).join('');
     expect(text).toBe(word.slice(1, word.indexOf(']')));
   });
 

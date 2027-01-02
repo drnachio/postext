@@ -142,7 +142,7 @@ describe('semantic docx: code listings', () => {
     expect(e.frag('const b = 2;').target).toEqual({ kind: 'markdown', chapter: 0 });
     // Syntax highlighting can divide one code line among several runs.
     const paras = e.doc.match(/<w:p>.*?<\/w:p>/g) ?? [];
-    const words = (xml: string): string => xml.replace(/<[^>]+>/g, '');
+    const words = (xml: string): string => Array.from(xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g), m => m[1]).join('');
     const highlighted = paras.find((line) => words(line).includes('const b = 2;'));
     expect(highlighted).toMatch(/<w:shd w:val="clear" w:color="auto" w:fill="[0-9A-F]{6}"\/>/);
     // The numbers keep a column of their own: each numbered line hangs by

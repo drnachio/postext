@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { DOMParser } from '@xmldom/xmldom';
 import { buildDocument } from '../../../pipeline/index.js';
 import { renderToHtml } from '../../../html-backend/html-backend.js';
 import { createMeasurementCache } from '../../../measure/index.js';
@@ -615,15 +616,16 @@ describe('outputs (#623)', () => {
   ])('keeps the first word of %s in reading order (#2510)', (input, expected) => {
     const doc = build(`# One\n\n${input} ${TEXT}`, withCap({ lines: 2, punctuation: 'text' }));
     expect(first(doc).dropCap).toBeDefined();
-    const html = renderToHtml(doc);
-    expect(html.replace(/<[^>]*>/g, '')).toContain(expected);
+    const page = new DOMParser().parseFromString(renderToHtml(doc), 'text/html');
+    expect(page.documentElement!.textContent).toContain(expected);
   });
 
   it.each(['[Long](https://example.org/river)', '[L](https://example.org/river)ong'])('keeps a linked initial in %s (#2510)', (word) => {
     const doc = build(`# One\n\n${word} before ${TEXT}`, withCap({ lines: 2 }));
-    const html = renderToHtml(doc);
-    const link = [...html.matchAll(/<a [^>]*href="https:\/\/example\.org\/river"[^>]*>(.*?)<\/a>/gs)]
-      .map(m => m[1]!.replace(/<[^>]*>/g, '')).join('');
+    const page = new DOMParser().parseFromString(renderToHtml(doc), 'text/html');
+    const link = Array.from(page.getElementsByTagName('a'))
+      .filter(a => a.getAttribute('href') === 'https://example.org/river')
+      .map(a => a.textContent).join('');
     expect(link).toBe(word.slice(1, word.indexOf(']')));
   });
 

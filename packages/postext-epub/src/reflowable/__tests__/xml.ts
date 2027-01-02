@@ -14,7 +14,7 @@ export interface XmlCheck {
 const NAME = /^[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?$/;
 const REF = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/;
 
-export function checkXml(xml: string): XmlCheck {
+export function checkXml(xml: string, onText?: (text: string) => void): XmlCheck {
   const errors: string[] = [];
   const ids: string[] = [];
   const refs: string[] = [];
@@ -22,6 +22,7 @@ export function checkXml(xml: string): XmlCheck {
   let i = 0;
   let roots = 0;
   const text = (s: string) => {
+    if (s) onText?.(s);
     if (REF.test(s)) errors.push(`bare & in text near "${s.slice(0, 40)}"`);
     if (s.includes('>') && /\]\]>/.test(s)) errors.push('"]]>" in text');
   };
@@ -93,4 +94,12 @@ export function checkXml(xml: string): XmlCheck {
   const dup = ids.filter((id, k) => ids.indexOf(id) !== k);
   if (dup.length > 0) errors.push(`duplicate ids: ${[...new Set(dup)].join(', ')}`);
   return { errors, ids, refs };
+}
+
+/** Character data in reading order, including text across inline elements. */
+export function xmlText(xml: string): string {
+  const runs: string[] = [];
+  const { errors } = checkXml(xml, text => runs.push(text));
+  if (errors.length) throw new Error(errors.join('\n'));
+  return runs.join('');
 }

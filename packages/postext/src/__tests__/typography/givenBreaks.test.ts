@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DOMParser } from '@xmldom/xmldom';
 import {
   buildDocument,
   renderToHtml,
@@ -32,7 +33,12 @@ describe('paragraphs with given line breaks (#2285)', () => {
       line.repeatedHyphen = true;
       const html = renderToHtml(doc);
       expect(html).toContain(hidden + 'ia');
-      expect(html.replaceAll(hidden, '').replace(/<[^>]*>/g, '')).not.toContain('-ia');
+      const page = new DOMParser().parseFromString(html, 'text/html');
+      for (const span of Array.from(page.getElementsByTagName('span'))) {
+        if (span.getAttribute('aria-hidden') === 'true' && span.textContent === '-') span.parentNode!.removeChild(span);
+      }
+      expect(page.documentElement!.textContent).toContain('ia sempre.');
+      expect(page.documentElement!.textContent).not.toContain('-ia');
     }
   });
 

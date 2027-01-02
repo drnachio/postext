@@ -31,7 +31,8 @@ describe('parts in braille', () => {
 
   it('writes nothing for a part without a page', async () => {
     expect(await lines(part, { parts: { page: false } })).not.toContain(cells('II The river'));
-    expect(await lines(part.replace('}', ' page=false}'))).not.toContain(cells('II The river'));
+    const withoutPage = ':::part{number="II" title="The river" page=false}\nFirst.\n:::\n\nText.';
+    expect(await lines(withoutPage)).toEqual([cells('First.'), cells('Text.')]);
   });
 });
 
