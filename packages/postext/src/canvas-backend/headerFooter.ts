@@ -12,7 +12,7 @@ import type {
 import { pathMarkerOutline } from '../design/pathBlock.js';
 import { boxNeedsShape, boxStylePathBlocks } from '../design/boxShape.js';
 import { gradientCanvasStyle } from '../design/gradient.js';
-import { fillTextDots } from './textDots.js';
+import { fillTextDots } from './text/textDots.js';
 import { drawResourceImage, roundedOutlinePath } from './renderResourceBlock.js';
 import { fillFlowText, drawUprightInBox, setVerticalPaint, verticalPaintActive } from './verticalText.js';
 import { segmentOrientation, type ForcedOrientation } from '../writing/writingMode.js';
@@ -21,7 +21,7 @@ import { fillTrackedWord } from './trackedText.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { markCuts } from '../measure/cjk/markCuts.js';
 import { restoreContext, saveContext, setLetterSpacing } from './contextState.js';
-import { fillCellRuns } from './cellText.js';
+import { fillCellRuns } from './text/cellText.js';
 import { paintChip } from './chip.js';
 
 /** Adds a rounded rectangle to the current path, as a closed subpath. */

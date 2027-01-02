@@ -7,7 +7,7 @@ import { fillTrackedWord } from './trackedText.js';
 import { inSegmentLanguage } from './wordRuns.js';
 import { letterSpacingOf, restoreContext, saveContext } from './contextState.js';
 import { fillContextText } from './contextText.js';
-import { fillCellRuns } from './cellText.js';
+import { fillCellRuns } from './text/cellText.js';
 
 /**
  * Paint `text` of a line set word by word (not `VDTLine.cjkComposed`) on

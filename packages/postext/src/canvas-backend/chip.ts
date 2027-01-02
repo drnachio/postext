@@ -3,7 +3,7 @@ import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { paintRunInDirection, runPaintOrder } from './runDirection.js';
 import { letterSpacingOf, restoreContext, saveContext, setLetterSpacing } from './contextState.js';
 import { fillContextText, measureContextText } from './contextText.js';
-import { fillTextDots } from './textDots.js';
+import { fillTextDots } from './text/textDots.js';
 import { paintChipReadings } from './annotations.js';
 import { formNumberStyle, numberFieldText, type FormNumberStyle } from '../parse/formFields.js';
 

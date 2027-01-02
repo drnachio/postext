@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderPageToCanvas } from '../../canvas-backend/index.js';
 import { beginMirroredFlow } from '../../canvas-backend/mirrorFrame.js';
-import { fillScriptWord } from '../../canvas-backend/scriptText.js';
+import { fillScriptWord } from '../../canvas-backend/text/scriptText.js';
 import { renderToHtml } from '../../html-backend/html-backend.js';
 import { buildDocument } from '../../pipeline/index.js';
 import { clearMeasurementCache } from '../../measure/index.js';

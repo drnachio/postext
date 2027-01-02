@@ -2,7 +2,7 @@
 // frames, comic pages, the mirrored-flow style and character grids
 // (#1276: split out of html-backend.ts).
 import { columnRuleSegments, footnoteRuleSegments } from '../paint/columnRule.js';
-import { dieCutClipDecl } from './dieCut.js';
+import { dieCutClipDecl } from './cut/dieCut.js';
 import { type VDTBlock, type VDTPage, verticalFlowOf, type VDTComicPage, type VDTFrame, type VDTComicPanel } from '../vdt.js';
 import { type CjkGridCells, CHARACTER_GRID_COLOR } from '../pipeline/text/cjkGrid.js';
 import type { CjkRegion } from '../types.js';

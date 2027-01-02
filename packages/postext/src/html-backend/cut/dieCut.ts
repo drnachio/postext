@@ -5,7 +5,7 @@
 // outline alone; on the screen relayout, whose pages are not the print
 // pages, a hole shows what is behind the page.
 
-import type { VDTPage, VDTPathCommand } from '../vdt.js';
+import type { VDTPage, VDTPathCommand } from '../../vdt.js';
 
 const n = (v: number): string => {
   const r = Math.round(v * 100) / 100;

@@ -9,8 +9,8 @@
 // book: its pages are not the ones under each other in the hand, so a hole
 // there only cuts the page (`dieCutClipDecl`) and shows what is behind it.
 
-import { seeThrough } from '../dieCut/seeThrough.js';
-import type { VDTDocument, VDTPage } from '../vdt.js';
+import { seeThrough } from '../../dieCut/seeThrough.js';
+import type { VDTDocument, VDTPage } from '../../vdt.js';
 import { dieCutClipDecl, svgPathData } from './dieCut.js';
 
 /** The board past the book's last leaf, as on the canvas. */

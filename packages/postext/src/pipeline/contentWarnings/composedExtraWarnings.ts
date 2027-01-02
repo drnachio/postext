@@ -1,7 +1,7 @@
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
 import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
 
-/** One-line English message for composed-page identity (#2287), continuation,
+/** One-line English message for page templates (#853), composed-page identity (#2287), continuation,
  *  spread mismatch, and overlay exercise (#2291) warnings, or `undefined` if
  *  `w` is handled elsewhere. */
 export function composedExtraWarningText(
@@ -38,6 +38,31 @@ export function composedExtraWarningText(
       return `Decoration "${w.element}" overlaps "${w.withElement}" on template "${w.template}" (${w.overlapMm2} mm²; move ${w.direction} by ${w.displacementPt} pt / ${w.displacementMm} mm)`;
     case 'imageSliceClamped':
       return `Nine-slice insets on "${w.element}" (resource "${w.resourceId}") exceeded the available ${w.axis === 'both' ? 'width and height' : w.axis === 'x' ? 'width' : 'height'} (${w.insetsMm} mm > ${w.availableMm} mm) and were clamped proportionally`;
+    // Page templates (#853): `path` is a JSON pointer.
+    case 'templateDuplicate':
+      return `${w.path}: another template already has the id "${w.value}" — this one is ignored`;
+    case 'templateExtendsCycle':
+      return `${w.path}: the templates extend each other in a loop (${w.value}) — the template is dropped`;
+    case 'templateExtendsUnknown':
+      return `${w.path}: no template has the id "${w.value}"${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — the template stands alone`;
+    case 'frameDuplicate':
+      return `${w.path}: the name "${w.value}" is already taken by a frame or group of this template — this one is ignored`;
+    case 'frameStyleUnknown':
+      return `${w.path}: no callout style has the id "${w.value}"${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — the frame is drawn without a box`;
+    case 'frameAnchorUnknown':
+      return w.value.includes(' → ')
+        ? `${w.path}: the frames are anchored to each other in a loop (${w.value}) — this anchor reads as the area`
+        : `${w.path}: the template has no frame, group or element "${w.value}"${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — the anchor reads as the area`;
+    case 'frameMinMax':
+      return `${w.path}: ${w.value} — the frame takes ${w.used}`;
+    case 'groupFrameUnknown':
+      return `${w.path}: the template has no frame "${w.value}"${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — the group skips it`;
+    case 'groupFrameTwice':
+      return `${w.path}: the frame "${w.value}" is already in a group — a frame belongs to one group, this listing is skipped`;
+    case 'frameChainLoop':
+      return `${w.path}: the frames continue into each other in a loop (${w.value}) — this link is dropped`;
+    case 'overflowTargetUnknown':
+      return `${w.path}: "${w.value}" names no frame or template${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — the content does not continue there`;
     default:
       return undefined;
   }

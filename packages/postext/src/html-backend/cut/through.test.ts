@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import type { VDTDieCut, VDTDocument, VDTPage, VDTPathCommand } from '../vdt.js';
+import type { VDTDieCut, VDTDocument, VDTPage, VDTPathCommand } from '../../vdt.js';
 import { drawsThrough, inertCopy, throughLayerHtml } from './through.js';
-import { buildDocument } from '../pipeline/index.js';
-import { renderToHtmlIndexed } from './render.js';
-import type { PageTemplate } from '../composed/types.js';
-import type { PostextConfig } from '../types.js';
+import { buildDocument } from '../../pipeline/index.js';
+import { renderToHtmlIndexed } from '../render.js';
+import type { PageTemplate } from '../../composed/types.js';
+import type { PostextConfig } from '../../types.js';
 
 // The pages beneath a die-cut page in the HTML viewer (#1567): a layer over
 // the page, clipped to its holes, with an inert copy of each page seen.

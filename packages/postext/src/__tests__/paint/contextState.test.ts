@@ -4,7 +4,7 @@ import { readFileSync as readFile, readdirSync as readDir } from 'node:fs';
 import { renderPageToCanvas } from '../../canvas-backend/index.js';
 import { renderBlock } from '../../canvas-backend/blockRender.js';
 import { renderComicBalloon } from '../../canvas-backend/comic.js';
-import { fillScriptWord } from '../../canvas-backend/scriptText.js';
+import { fillScriptWord } from '../../canvas-backend/text/scriptText.js';
 import { fillFlowText } from '../../canvas-backend/verticalText.js';
 import { languageOf, letterSpacingOf, resetContextState, restoreContext, saveContext, setLetterSpacing } from '../../canvas-backend/contextState.js';
 import { buildDocument } from '../../pipeline/index.js';

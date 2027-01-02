@@ -3,7 +3,7 @@ import type { VDTLineSegment } from '../vdt.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { mirroredPaintActive } from './mirrorFrame.js';
 import { fillTrackedWord, setLetterTracking } from './trackedText.js';
-import { fillScriptWord } from './scriptText.js';
+import { fillScriptWord } from './text/scriptText.js';
 import { scriptContextUntracked } from '../measure/script.js';
 import { restoreContext, saveContext, setLetterSpacing } from './contextState.js';
 import { contextTextWidth } from './contextText.js';

@@ -18,7 +18,7 @@ import { measuresOwnFace } from '../measure/canvas.js';
 import { type ExerciseData, exerciseDataOf, exerciseDataJson } from '../exercises/digital.js';
 import { svgFontInliner } from './images.js';
 import { exerciseBoxesOf, renderPageDetailed } from './page.js';
-import { drawsThrough, throughLayerHtml } from './through.js';
+import { drawsThrough, throughLayerHtml } from './cut/through.js';
 import { anchoredResourceIds, pageElementId } from './segmentText.js';
 import { beginHtmlOptics } from './optical.js';
 import type { TextDirection } from './styles.js';

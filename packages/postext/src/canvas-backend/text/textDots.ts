@@ -1,8 +1,8 @@
-import type { VDTTextDots } from '../vdt.js';
-import { textDots } from '../paint/textDots.js';
-import { opticalPage } from '../paint/optical.js';
-import { counterFlipBox } from './mirrorFrame.js';
-import { languageOf, letterSpacingOf, restoreContext, saveContext } from './contextState.js';
+import type { VDTTextDots } from '../../vdt.js';
+import { textDots } from '../../paint/textDots.js';
+import { opticalPage } from '../../paint/optical.js';
+import { counterFlipBox } from '../mirrorFrame.js';
+import { languageOf, letterSpacingOf, restoreContext, saveContext } from '../contextState.js';
 
 /**
  * Paint `text` at `(x, y)` as dots to trace (#1017), as `fillText` would
