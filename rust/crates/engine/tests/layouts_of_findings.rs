@@ -135,6 +135,29 @@ fn check_heights(
     assert_eq!(found, expected, "{name}");
 }
 
+/// Decision 604. In the six narrow streams 1.x drew the first word
+/// across the gutter. Verify each new division against its printed
+/// line and its own address before comparing the remaining notices.
+fn check_column_openings(view: &postext_engine::Snapshot, source: &str, native: &mut Vec<Map<String, Value>>) {
+    let starts: Vec<_> = source.match_indices("Item ").map(|(i, _)| i).collect();
+    assert_eq!(starts, [32, 129, 226, 323, 420, 517]);
+    let mut breaks = vec![];
+    for (page, sheet) in view.pages().enumerate() {
+        let lines: Vec<_> = sheet.lines().map(|(_, line)| line.text()).collect();
+        for pair in lines.windows(2).filter(|pair| pair[0] == "Ite-") {
+            assert!(pair[1].starts_with('m'));
+            breaks.push(page);
+        }
+    }
+    assert_eq!(breaks, [0, 0, 0, 0, 0, 1]);
+    for (start, page) in starts.into_iter().zip(breaks) {
+        let expected = plain(&json!({"kind":"wordDividedByCharacter","text":"Ite-",
+            "sourceStart":start,"sourceEnd":start+3,"pageIndex":page}));
+        let i = native.iter().position(|f| f == &expected).unwrap();
+        native.remove(i);
+    }
+}
+
 #[test]
 fn small_layouts_check_each_1_x_finding_and_the_corrected_height_advice() {
     let all: Value = serde_json::from_str(LAYOUTS).unwrap();
@@ -168,6 +191,9 @@ fn small_layouts_check_each_1_x_finding_and_the_corrected_height_advice() {
         let mut own: Vec<_> =
             own.filter(|f| f["kind"].as_str().is_some_and(|k| kinds.contains(&k))).map(|f| plain(&f)).collect();
         let mut missing: Vec<_> = book["findings"].as_array().unwrap().iter().map(plain).collect();
+        if name == "columnsTooNarrow 2" {
+            check_column_openings(&view, book["text"].as_str().unwrap(), &mut own);
+        }
         // Loose lines of one page are told in the order of the text.
         let step = |f: &Map<String, Value>| match f["kind"].as_str() {
             Some(kind @ "raggedLine") => format!("{kind} {} {}", f["pageIndex"], f["sourceStart"]),
