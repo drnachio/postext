@@ -108,6 +108,39 @@ fn a_divided_block_at_the_head_of_a_column_under_a_box_has_no_space_above() {
     assert_eq!(top(code), top("::resource{id=\"hive\"}"));
 }
 
+#[test]
+fn the_room_under_a_wrapped_box_includes_the_start_of_a_kept_paragraph() {
+    use postext_engine::vdt::Role;
+
+    let text = format!(
+        ":::callout{{type=\"note\" wrap=\"end\" width=\"0.3\"}}\n{STORY} {STORY}\n:::\n\n## At the hive\n\nAfterwards, {STORY} {STORY}"
+    );
+    let placed = |height, keep| {
+        let config = json!({
+            "page":{"width":px(500.),"height":px(height),
+                "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)},
+            "headings":{"fontFamily":"EB Garamond","keepWithNext":keep},
+            "calloutStyles":[{"id":"note","label":{"enabled":false},"marginTop":px(12.),"marginBottom":px(12.)}]
+        });
+        let v = view(&text, config, &[]);
+        let start = |role, prefix: &str| {
+            let begins = |f: &postext_engine::Fragment| {
+                f.role == role && f.lines.first().is_some_and(|l| l.text().contains(prefix))
+            };
+            v.pages().find(|p| p.fragments.iter().any(begins)).unwrap().index
+        };
+        (start(Role::Heading(2), "hive"), start(Role::Paragraph, "Afterwards"))
+    };
+    // At 560 even the title has to move. At 660 two lines fit below it.
+    for keep in [false, true] {
+        assert_eq!(placed(560., keep), (1, 1));
+        assert_eq!(placed(660., keep), (0, 0));
+    }
+    assert_eq!(placed(600., false), (0, 1));
+    assert_eq!(placed(600., true), (1, 1));
+}
+
 /// A level closing band took the second title away from the first one, and
 /// the chapter could not be composed.
 #[test]

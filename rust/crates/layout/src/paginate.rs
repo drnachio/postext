@@ -1171,12 +1171,16 @@ pub fn paginate_by_column(
 
             // --- Case 1: Whole block / remaining lines fit ---
             if !parted && total_remain_height <= effective_available + FIT_EPS {
-                // Heading keep-with-next lookahead (exact match to lineFit.ts).
+                // A wrapped box at the head leaves the title first in
+                // reading order but partway down the column. A die cut
+                // can also move the cursor and repeat on the next leaf.
                 if is_heading
                     && keep_with_next
                     && !next_is_heading
                     && has_next
-                    && (cursor.blocks_in_col > cursor.trailing_headings || banded)
+                    && (cursor.blocks_in_col > cursor.trailing_headings
+                        || banded
+                        || is_first && cursor.used_height > FIT_EPS && short_moves < 4 && events.headed(turn))
                 {
                     let would_used = cursor.used_height + spacing_before;
                     let natural_bottom = would_used + total_remain_height + margin_bottom;
@@ -1816,6 +1820,46 @@ mod frame_tests {
         );
         assert_eq!(out.slices_f64, [14.5, 22.5, 84., 84., 14.5, 14.5, 84., 93.5, 0., 0., 84., 84.]);
         assert_eq!((out.cursor.page_index, out.cursor.col_index), (1, 0));
+    }
+
+    #[test]
+    fn only_a_real_box_shortens_the_column_for_a_kept_title() {
+        struct Above(bool);
+        impl ColumnEvents for Above {
+            fn headed(&self, _: ColumnTurn) -> bool {
+                self.0
+            }
+            fn room(&mut self, _: ColumnTurn, cursor: &mut FlowCursor) -> f64 {
+                // Both a die cut and an object can leave this much space.
+                cursor.used_height = 80.;
+                100.
+            }
+        }
+        let pages = FlowPages::uniform(FlowRunConfig {
+            col_height: 100.,
+            baseline_grid: 10.,
+            body_line_height: 10.,
+            cols_per_page: 1,
+        });
+        let h = BLK_FLAG_IS_HEADING | BLK_FLAG_KEEP_WITH_NEXT | BLK_FLAG_HAS_NEXT;
+        let blocks = FlowBlocks { count: 1, ints: &[1, h, 1, 1, 2, 0], dimensions: &[10., 0., 0., 0., 0., 0.] };
+        // A facing page may hold the following lines. If no column is
+        // better, the existing four-column limit still guarantees progress.
+        for (box_above, facing, page) in [(false, false, 1), (true, true, 1), (true, false, 5)] {
+            let mut out = FlowRunOutput::default();
+            paginate_by_column(
+                blocks,
+                pages,
+                FlowCursor { page_index: 1, ..FlowCursor::default() },
+                &mut out,
+                FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+                FlowEdges { facing, ..FlowEdges::default() },
+                &mut Above(box_above),
+            );
+            assert_eq!(out.blocks_consumed, 1);
+            assert_eq!(out.cursor.page_index, page);
+            assert_eq!(out.cursor.used_height, 90.);
+        }
     }
 
     #[test]

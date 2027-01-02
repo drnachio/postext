@@ -16271,3 +16271,37 @@ No second layout pass is needed.
 
 [Compare the lines, note areas and placed objects](REVIEW.md#figures-and-chapter-notes)
 against both the 1.x trees and the preceding Rust build.
+
+## 596. A wrapped box leaves less room for a kept title (#2859)
+
+Status: accepted (2 January 2027). Resolves mixed 62/153 in decision 480.
+
+The first title under a box keeps its column-head spacing. It can
+start near the foot of the sheet even though the column has no
+earlier block of text. In 1.x and Rust the title fit there by itself
+and left the whole paragraph on the next page, even with keepWithNext
+on. Use the existing test for the lines required below the title
+when an object occupies the head and the cursor has moved down.
+Honour the exception for facing pages and stop after at most four
+moves. A die cut alone does not count. It can repeat on each leaf.
+
+In a 500 × 600 px example a 30% box precedes the title. Turning the
+keep off leaves the title on page one. Turning it on moves the title
+to page two with the opening lines. At 560 px both move with either
+setting. At 660 px both start on page one. The [engine test](../crates/engine/tests/text_beside.rs)
+checks the three sizes. The [column test](../crates/layout/src/paginate.rs)
+also gives each successive column the same obstruction.
+
+For seeds 61 through 64 and cases 0 through 199 of each kind listed
+below, compare the [generated books](random/README.md) using the Rust
+engine immediately before and after the change. Of 12,800 trees
+12,791 are unchanged. Nine titles regain the first lines of their
+paragraph, including mixed 62/153. Three books need one more page.
+In the nine books, 21,566 letters remain, with zero intersections,
+zero lines outside the sheet and the same blank leaves. Twelve edit
+attempts each on 56 size and setting variants and 14 affected or
+nearby examples give the same trees and findings as a fresh layout.
+
+The kinds are grid-sections, grid-keep, grid-balance, grid-gutters,
+grid-notes, grid-across, grid-floats, grid-blocks, wrap, holes,
+two-columns, mixed, settings, wide-titles, foot-boxes and medley.
