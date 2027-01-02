@@ -38,6 +38,8 @@ mode. SCORM listed 14 units in both layouts for 1.2 and 2004. JATS
 showed the Spanish article and its missing-journal warning. Switching
 to BITS produced a book. Returning to Canvas and PDF reused the
 [two WASM downloads](../BENCHMARKS.md#installed-files-and-bytes-fetched-by-the-browser).
+The [editor test](../BENCHMARKS.md#typing-and-partial-repaints-in-chrome-2880)
+also checks the worker layout and screen pixels after real keystrokes.
 The local server lacked Vercel's analytics script. The earlier browser
 runs below exercised the other variants. The [recorded review](../REVIEW.md)
 documents layout changes independently of these UI checks. The
@@ -149,6 +151,37 @@ The clock starts after preparing the input and registering fonts. The
 worker loads the writers during the measurement. The process high-water
 mark includes the recorder, worker and any decoded pages. Check the file
 digest across all three runs.
+
+On 2 January 2027 the installed worker at `3a1e6ccb1a` and the macOS
+ARM64 command produced identical PDFs for the two *Señales* editions.
+Chrome in a fresh profile showed the same bytes in the PDF viewer.
+For Spanish, the print inspector read eight embedded fonts, 56 pages
+and DeviceRGB. It warned that the preview was a screen edition.
+The [English view](../../../packages/postext-sandbox/src/storage/viewHash.ts)
+opened directly with `#preset=senales&lang=en&view=pdf` and showed 52 pages.
+The [link check](../CONFORMANCE.md#links-on-printed-qr-codes-2878)
+covers 30 clickable codes and their accessible descriptions across
+the 108 pages. Use the same recordings as above, an unpacked npm
+package at `$PKG` and the matching native command at `$POSTEXT_BIN`.
+
+```sh
+out=$(mktemp -d)
+node rust/migration/sandbox/print.mjs --strict --installed "$PKG" \
+  --save "$out/worker" senales.es senales.en
+for lang in es en; do
+  "$POSTEXT_BIN" pdf apps/web/public/presets/senales --offline \
+    --locale "$lang" -o "$out/$lang.pdf"
+  cmp "$out/$lang.pdf" "$out/worker/senales.$lang.pdf" || exit 1
+done
+```
+
+To compare the displayed file, open the PDF tab, wait for the viewer
+and compute SHA-256 on the bytes of its local blob URL. For this build
+the results in the browser, worker and command were
+`db38b859dfa6865f115f72407ac2efd3685b9bb1652f37c92a7c4e055b1551a4`
+in Spanish and
+`5f5a639d268fc1a5610cdbdd1bbfc3632b2cf4f5291b968159693fd1da35ca21`
+in English.
 
 On 31 December 2026 the web worker printed 67 editions, 10,380 pages,
 without a missing picture. Every page count matched. The comparison checks

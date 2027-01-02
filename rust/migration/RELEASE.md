@@ -23,7 +23,10 @@ The [site check](site-check.mjs) also looks for duplicate modules.
 
 1. Select the reviewed `develop` commit. Verify the six targets in
    [Measure parity](../../.github/workflows/measure-parity.yml) and the
-   layout timing run on the relevant source revision. See
+   layout timing run on the relevant source revision. Confirm the
+   [offline reports and positions](CONFORMANCE.md#candidate-of-2-january-2027)
+   and the [Chrome typing measurements](BENCHMARKS.md#typing-and-partial-repaints-in-chrome-2880).
+   See
    [release review](EXIT.md), [native verification](STATUS.md),
    [1.x differences](REVIEW.md),
    [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#installed-modes-in-200).
@@ -38,6 +41,10 @@ The [site check](site-check.mjs) also looks for duplicate modules.
    checked-in version that is ahead of npm. With 1.149.1 on npm and
    2.0.0 in the checkout the result is 2.0.0. If npm already has
    2.0.0, check what was published before starting a new run.
+   On 2 January 2027 the registries still reported 1.149.1 for
+   `postext` on npm, PyPI and crates.io and for `postext-cli` on npm.
+   The npm baseline archive matched the registry's SHA-512 integrity
+   value. The crates.io lookup for `postext-verovio` returned 404.
 3. Use a clean checkout, the Node version from `.nvmrc`, pnpm 12, the
    repository Rust toolchain, the WASM target and Binaryen 133. Install
    the dependencies from the repository root, then run these local checks
@@ -61,7 +68,7 @@ compares both the requests and the replies. The development runs cover
 macOS ARM64 and x86-64 (Rosetta), Linux ARM64 with glibc and Windows
 x86-64 with GNU for the file checks. Repeat the checks with the exact
 binaries from the release job, including MSVC on Windows. The 2 January
-run with `89e4ead7eb` compared 15,951 replies from 1,737 sessions on
+run with `3a1e6ccb1a` compared 15,951 replies from 1,737 sessions on
 three systems and reproduced the ten desktop documents on four targets.
 Keep the two input digests with the comparison report. If
 the cases change, regenerate the requests and replay both clients
@@ -169,8 +176,9 @@ with that dependency. It leaves registry resolution untested. Repeat the
 commands above **without a patch** after indexing. The workflow publishes
 the staged SDK. Do not upload a second copy by hand.
 
-The 2 January rehearsal produced a 10,253,888-byte SDK archive with
-1,587 files. The workspace, checkout and packaged clients each returned
+The 2 January rehearsal produced a 10,254,205-byte SDK archive with
+1,587 files and 231,555 bytes to spare under the 10 MiB limit.
+The workspace, checkout and packaged clients each returned
 7,028,119 checked bytes with SHA-256
 `1268082e30af9cae833e116213f4956e2a6cbd044f1bfd65dc20d024c7472a48`.
 Fifteen altered archives failed the content check. Recheck the size

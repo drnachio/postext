@@ -1,4 +1,4 @@
-"""Check the published and native Spanish Señales PDFs for #2878.
+"""Check the published and native Señales PDFs for #2878.
 
 The second input is the native file before the annotation correction.
 Inspect the actual URI actions, the number tree in both directions and
@@ -10,6 +10,12 @@ import re
 import unicodedata
 
 import pymupdf as pdf
+
+# Page count, total external links and the printed codes on each note page.
+EDITIONS = {
+    "es": (56, 59, {15: 3, 21: 4, 26: 3, 33: 2, 42: 2}),
+    "en": (52, 65, {13: 3, 18: 4, 22: 3, 29: 2, 38: 2, 43: 2}),
+}
 
 
 def require(ok, message):
@@ -80,8 +86,9 @@ def check_plate(doc, parents, page, plate, stream):
     require(max(abs(g - h) for g in gaps) < .002, f"ink does not fit the active area for {uri}")
 
 
-def check(original, before, current):
-    require(len(original) == len(before) == len(current) == 56, "changed pagination")
+def check(original, before, current, locale="es"):
+    pages, links, codes = EDITIONS[locale]
+    require(len(original) == len(before) == len(current) == pages, "changed pagination")
     [root] = refs(key(current, current.pdf_catalog(), "StructTreeRoot/ParentTree"))
     parents = dict(numbers(current, root))
     counts = {}
@@ -100,14 +107,16 @@ def check(original, before, current):
         require(urls == Counter(link["uri"] for link in plates(old)), f"page {i} targets")
         require(addresses(prior) + urls == addresses(page), f"page {i} changed non-QR links")
         require(prior.get_pixmap(dpi=144).digest == page.get_pixmap(dpi=144).digest, f"page {i} pixels")
-    require(counts == {15: 3, 21: 4, 26: 3, 33: 2, 42: 2} and total == 59, counts)
+    require(counts == codes, f"{locale} expected codes {codes}, got {counts}")
+    require(total == links, f"{locale} expected {links} external links, got {total}")
     print(f"{len(current)} pages, {total} URI annotations, {sum(counts.values())} linked codes")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--locale", choices=EDITIONS, default="es")
     for name in ("published", "before", "after"):
         parser.add_argument(name)
     args = parser.parse_args()
     with pdf.open(args.published) as old, pdf.open(args.before) as prior, pdf.open(args.after) as new:
-        check(old, prior, new)
+        check(old, prior, new, args.locale)

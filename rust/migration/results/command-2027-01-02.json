@@ -1,0 +1,3843 @@
+{
+  "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "book": "senales",
+  "runs": 101,
+  "binaries": {
+    "old": {
+      "version": "postext 1.149.1 (engine 1.149.1, darwin-arm64)",
+      "bytes": 206263170,
+      "sha256": "3b26c798cfe54c1256532fa08d0e393ce6bec17019c55490063039355c782493"
+    },
+    "new": {
+      "version": "postext 2.0.0 (engine 2.0.0, native macos-aarch64)",
+      "bytes": 41510848,
+      "sha256": "bd834af2b1810f01f85171edee3bc5bb360f54cdbc7897134945386610381724"
+    }
+  },
+  "cases": {
+    "start": {
+      "old": {
+        "layout": null,
+        "stats": {
+          "wallMs": {
+            "p50": 10.595208,
+            "p95": 11.053167,
+            "p99": 11.315875
+          },
+          "peakBytes": {
+            "p50": 31490048,
+            "p95": 31555584,
+            "p99": 31588352
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 10.895708,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.609791,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.12875,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 11.469958,
+            "peakBytes": 31555584
+          },
+          {
+            "wallMs": 10.788458,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.924,
+            "peakBytes": 31571968
+          },
+          {
+            "wallMs": 10.595208,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.706916,
+            "peakBytes": 31457280
+          },
+          {
+            "wallMs": 10.478041,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.720083,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.417208,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.280167,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.855,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.610667,
+            "peakBytes": 31457280
+          },
+          {
+            "wallMs": 10.746458,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.586875,
+            "peakBytes": 31358976
+          },
+          {
+            "wallMs": 10.303083,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.974708,
+            "peakBytes": 31457280
+          },
+          {
+            "wallMs": 10.755792,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 11.313375,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.524666,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.814833,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.334708,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.497,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.56475,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.64225,
+            "peakBytes": 31342592
+          },
+          {
+            "wallMs": 10.946458,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.162416,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.745584,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.714708,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.451166,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 11.305459,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.631541,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 11.054625,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.530208,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 11.315875,
+            "peakBytes": 31588352
+          },
+          {
+            "wallMs": 10.37725,
+            "peakBytes": 31539200
+          },
+          {
+            "wallMs": 10.459458,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.551917,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.821875,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.327,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.073875,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.778625,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.865666,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.654416,
+            "peakBytes": 31539200
+          },
+          {
+            "wallMs": 10.728125,
+            "peakBytes": 31539200
+          },
+          {
+            "wallMs": 10.362125,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.760291,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.4505,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.618958,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.465542,
+            "peakBytes": 31375360
+          },
+          {
+            "wallMs": 10.825625,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.378458,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.171958,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 11.025625,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.568208,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.642416,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.456792,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.500334,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.947625,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.314,
+            "peakBytes": 31588352
+          },
+          {
+            "wallMs": 10.892542,
+            "peakBytes": 31539200
+          },
+          {
+            "wallMs": 10.366708,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.75425,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.396833,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.479167,
+            "peakBytes": 31326208
+          },
+          {
+            "wallMs": 10.452583,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.546083,
+            "peakBytes": 31555584
+          },
+          {
+            "wallMs": 10.878666,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.302833,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.745791,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.317417,
+            "peakBytes": 31555584
+          },
+          {
+            "wallMs": 10.264167,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 11.053167,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.012584,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.817917,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.625667,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.55225,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.085667,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 9.928,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.569166,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.333708,
+            "peakBytes": 31539200
+          },
+          {
+            "wallMs": 10.845958,
+            "peakBytes": 31342592
+          },
+          {
+            "wallMs": 10.618,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 11.006,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.866791,
+            "peakBytes": 31522816
+          },
+          {
+            "wallMs": 10.794834,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.838209,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.008167,
+            "peakBytes": 31277056
+          },
+          {
+            "wallMs": 10.995625,
+            "peakBytes": 31522816
+          },
+          {
+            "wallMs": 10.443209,
+            "peakBytes": 31358976
+          },
+          {
+            "wallMs": 10.31075,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.128916,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.420917,
+            "peakBytes": 31506432
+          },
+          {
+            "wallMs": 10.504625,
+            "peakBytes": 31440896
+          },
+          {
+            "wallMs": 10.567292,
+            "peakBytes": 31424512
+          },
+          {
+            "wallMs": 10.86475,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.671833,
+            "peakBytes": 31555584
+          },
+          {
+            "wallMs": 10.574375,
+            "peakBytes": 31490048
+          },
+          {
+            "wallMs": 10.787166,
+            "peakBytes": 31473664
+          },
+          {
+            "wallMs": 10.346291,
+            "peakBytes": 31490048
+          }
+        ]
+      },
+      "new": {
+        "layout": null,
+        "stats": {
+          "wallMs": {
+            "p50": 2.931625,
+            "p95": 3.449666,
+            "p99": 3.645125
+          },
+          "peakBytes": {
+            "p50": 2424832,
+            "p95": 2424832,
+            "p99": 2424832
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 2.811833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.929875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.7635,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.050208,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.425542,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.142209,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.437,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.089292,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.758875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.29075,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.78775,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.032166,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.724542,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.346542,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.662041,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.863041,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.518334,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.153167,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.819084,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.318291,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.492125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.377125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.649917,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.218833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.79575,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.07875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.584166,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.449666,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.582083,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.246833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.654833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.166,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.613583,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.185167,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.48925,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.573584,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.608833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.5365,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.329667,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.007042,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.893125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.083,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.66075,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.04575,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.977125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.052625,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.785916,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.253208,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.604542,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.422333,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.608833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.657875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.605375,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.10975,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.741334,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.058917,
+            "peakBytes": 2408448
+          },
+          {
+            "wallMs": 2.613583,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.15825,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.917833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.111208,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.571792,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.089791,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.617667,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.322666,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.7695,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.387917,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.67425,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.004125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.437875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.36675,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.649542,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.931625,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.518667,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.132833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.554708,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.184709,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.664833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.389084,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.658417,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.896042,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.127209,
+            "peakBytes": 2408448
+          },
+          {
+            "wallMs": 3.16275,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.709667,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.974583,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.829459,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.131334,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.986833,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.050333,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.562958,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.4805,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.819167,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.645125,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.622458,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.033709,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.605334,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.062708,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.590625,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 3.236333,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.918875,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.933084,
+            "peakBytes": 2424832
+          },
+          {
+            "wallMs": 2.773833,
+            "peakBytes": 2424832
+          }
+        ]
+      }
+    },
+    "check": {
+      "old": {
+        "layout": {
+          "measure": "harfbuzz",
+          "pages": 56,
+          "lines": "806a9ffec83aa8ba",
+          "places": "166308d25d4b2197"
+        },
+        "stats": {
+          "wallMs": {
+            "p50": 321.815875,
+            "p95": 335.47025,
+            "p99": 366.571458
+          },
+          "peakBytes": {
+            "p50": 305397760,
+            "p95": 307953664,
+            "p99": 308887552
+          },
+          "totalMs": {
+            "p50": 308,
+            "p95": 321,
+            "p99": 352
+          },
+          "layoutMs": {
+            "p50": 180.9,
+            "p95": 190.2,
+            "p99": 213.4
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 323.2995,
+            "peakBytes": 302710784,
+            "totalMs": 309,
+            "layoutMs": 181.3
+          },
+          {
+            "wallMs": 321.4075,
+            "peakBytes": 307363840,
+            "totalMs": 307,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 320.302,
+            "peakBytes": 304201728,
+            "totalMs": 306,
+            "layoutMs": 179.7
+          },
+          {
+            "wallMs": 317.773,
+            "peakBytes": 305479680,
+            "totalMs": 304,
+            "layoutMs": 179
+          },
+          {
+            "wallMs": 323.854917,
+            "peakBytes": 305135616,
+            "totalMs": 310,
+            "layoutMs": 182.5
+          },
+          {
+            "wallMs": 321.460375,
+            "peakBytes": 304414720,
+            "totalMs": 308,
+            "layoutMs": 181.2
+          },
+          {
+            "wallMs": 321.705458,
+            "peakBytes": 304726016,
+            "totalMs": 307,
+            "layoutMs": 181.1
+          },
+          {
+            "wallMs": 319.62675,
+            "peakBytes": 304742400,
+            "totalMs": 306,
+            "layoutMs": 179.2
+          },
+          {
+            "wallMs": 323.3555,
+            "peakBytes": 305152000,
+            "totalMs": 309,
+            "layoutMs": 182.4
+          },
+          {
+            "wallMs": 322.315833,
+            "peakBytes": 305315840,
+            "totalMs": 308,
+            "layoutMs": 180.6
+          },
+          {
+            "wallMs": 321.113625,
+            "peakBytes": 305266688,
+            "totalMs": 307,
+            "layoutMs": 180.7
+          },
+          {
+            "wallMs": 320.215708,
+            "peakBytes": 308379648,
+            "totalMs": 307,
+            "layoutMs": 179.8
+          },
+          {
+            "wallMs": 323.157041,
+            "peakBytes": 305020928,
+            "totalMs": 309,
+            "layoutMs": 182.6
+          },
+          {
+            "wallMs": 318.591834,
+            "peakBytes": 306561024,
+            "totalMs": 305,
+            "layoutMs": 177.7
+          },
+          {
+            "wallMs": 320.1,
+            "peakBytes": 305758208,
+            "totalMs": 306,
+            "layoutMs": 179.8
+          },
+          {
+            "wallMs": 324.193667,
+            "peakBytes": 304742400,
+            "totalMs": 310,
+            "layoutMs": 182.3
+          },
+          {
+            "wallMs": 324.184042,
+            "peakBytes": 305594368,
+            "totalMs": 310,
+            "layoutMs": 183.4
+          },
+          {
+            "wallMs": 321.550375,
+            "peakBytes": 304480256,
+            "totalMs": 308,
+            "layoutMs": 180.3
+          },
+          {
+            "wallMs": 324.022459,
+            "peakBytes": 306855936,
+            "totalMs": 310,
+            "layoutMs": 183.5
+          },
+          {
+            "wallMs": 318.792375,
+            "peakBytes": 305381376,
+            "totalMs": 305,
+            "layoutMs": 177.1
+          },
+          {
+            "wallMs": 325.337209,
+            "peakBytes": 306053120,
+            "totalMs": 311,
+            "layoutMs": 184.6
+          },
+          {
+            "wallMs": 321.248416,
+            "peakBytes": 304775168,
+            "totalMs": 307,
+            "layoutMs": 180.4
+          },
+          {
+            "wallMs": 322.649833,
+            "peakBytes": 305004544,
+            "totalMs": 309,
+            "layoutMs": 183.4
+          },
+          {
+            "wallMs": 324.8615,
+            "peakBytes": 304627712,
+            "totalMs": 311,
+            "layoutMs": 184.2
+          },
+          {
+            "wallMs": 321.740584,
+            "peakBytes": 303726592,
+            "totalMs": 308,
+            "layoutMs": 181.3
+          },
+          {
+            "wallMs": 320.063875,
+            "peakBytes": 306249728,
+            "totalMs": 307,
+            "layoutMs": 179.3
+          },
+          {
+            "wallMs": 321.495166,
+            "peakBytes": 306790400,
+            "totalMs": 306,
+            "layoutMs": 177.3
+          },
+          {
+            "wallMs": 320.89225,
+            "peakBytes": 305823744,
+            "totalMs": 307,
+            "layoutMs": 177.9
+          },
+          {
+            "wallMs": 321.309167,
+            "peakBytes": 306397184,
+            "totalMs": 307,
+            "layoutMs": 180.4
+          },
+          {
+            "wallMs": 335.0845,
+            "peakBytes": 303726592,
+            "totalMs": 321,
+            "layoutMs": 190.2
+          },
+          {
+            "wallMs": 322.441417,
+            "peakBytes": 305184768,
+            "totalMs": 308,
+            "layoutMs": 181.7
+          },
+          {
+            "wallMs": 321.225208,
+            "peakBytes": 304955392,
+            "totalMs": 307,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 321.321792,
+            "peakBytes": 305332224,
+            "totalMs": 307,
+            "layoutMs": 180.7
+          },
+          {
+            "wallMs": 322.061375,
+            "peakBytes": 304267264,
+            "totalMs": 308,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 320.07575,
+            "peakBytes": 303775744,
+            "totalMs": 306,
+            "layoutMs": 179.6
+          },
+          {
+            "wallMs": 321.623375,
+            "peakBytes": 307085312,
+            "totalMs": 308,
+            "layoutMs": 180.9
+          },
+          {
+            "wallMs": 321.354834,
+            "peakBytes": 304693248,
+            "totalMs": 307,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 323.105166,
+            "peakBytes": 306446336,
+            "totalMs": 309,
+            "layoutMs": 181
+          },
+          {
+            "wallMs": 319.640792,
+            "peakBytes": 307249152,
+            "totalMs": 305,
+            "layoutMs": 177.8
+          },
+          {
+            "wallMs": 320.970708,
+            "peakBytes": 305823744,
+            "totalMs": 307,
+            "layoutMs": 179.9
+          },
+          {
+            "wallMs": 322.046209,
+            "peakBytes": 305512448,
+            "totalMs": 307,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 350.33925,
+            "peakBytes": 304316416,
+            "totalMs": 337,
+            "layoutMs": 206.9
+          },
+          {
+            "wallMs": 325.401417,
+            "peakBytes": 305528832,
+            "totalMs": 311,
+            "layoutMs": 185.3
+          },
+          {
+            "wallMs": 320.100459,
+            "peakBytes": 305545216,
+            "totalMs": 306,
+            "layoutMs": 179.2
+          },
+          {
+            "wallMs": 322.155583,
+            "peakBytes": 304218112,
+            "totalMs": 308,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 321.158625,
+            "peakBytes": 304611328,
+            "totalMs": 307,
+            "layoutMs": 181.5
+          },
+          {
+            "wallMs": 320.932083,
+            "peakBytes": 306020352,
+            "totalMs": 307,
+            "layoutMs": 180.6
+          },
+          {
+            "wallMs": 323.353583,
+            "peakBytes": 307658752,
+            "totalMs": 310,
+            "layoutMs": 181.5
+          },
+          {
+            "wallMs": 322.892625,
+            "peakBytes": 307953664,
+            "totalMs": 309,
+            "layoutMs": 182
+          },
+          {
+            "wallMs": 366.571458,
+            "peakBytes": 305856512,
+            "totalMs": 352,
+            "layoutMs": 215.5
+          },
+          {
+            "wallMs": 330.477458,
+            "peakBytes": 301236224,
+            "totalMs": 316,
+            "layoutMs": 185.7
+          },
+          {
+            "wallMs": 335.47025,
+            "peakBytes": 306200576,
+            "totalMs": 321,
+            "layoutMs": 189.6
+          },
+          {
+            "wallMs": 328.91325,
+            "peakBytes": 305168384,
+            "totalMs": 315,
+            "layoutMs": 185
+          },
+          {
+            "wallMs": 332.263959,
+            "peakBytes": 304791552,
+            "totalMs": 318,
+            "layoutMs": 181.4
+          },
+          {
+            "wallMs": 325.876459,
+            "peakBytes": 305299456,
+            "totalMs": 312,
+            "layoutMs": 182.3
+          },
+          {
+            "wallMs": 322.126791,
+            "peakBytes": 306954240,
+            "totalMs": 308,
+            "layoutMs": 181
+          },
+          {
+            "wallMs": 321.718875,
+            "peakBytes": 305250304,
+            "totalMs": 307,
+            "layoutMs": 180.9
+          },
+          {
+            "wallMs": 323.918333,
+            "peakBytes": 307134464,
+            "totalMs": 310,
+            "layoutMs": 182.1
+          },
+          {
+            "wallMs": 321.444542,
+            "peakBytes": 308002816,
+            "totalMs": 308,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 323.021584,
+            "peakBytes": 304185344,
+            "totalMs": 309,
+            "layoutMs": 181.8
+          },
+          {
+            "wallMs": 327.012375,
+            "peakBytes": 303054848,
+            "totalMs": 313,
+            "layoutMs": 181.4
+          },
+          {
+            "wallMs": 320.668542,
+            "peakBytes": 305692672,
+            "totalMs": 306,
+            "layoutMs": 179.7
+          },
+          {
+            "wallMs": 320.542625,
+            "peakBytes": 306249728,
+            "totalMs": 306,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 319.017916,
+            "peakBytes": 303808512,
+            "totalMs": 305,
+            "layoutMs": 179.1
+          },
+          {
+            "wallMs": 321.178167,
+            "peakBytes": 307838976,
+            "totalMs": 307,
+            "layoutMs": 180.7
+          },
+          {
+            "wallMs": 320.874792,
+            "peakBytes": 307183616,
+            "totalMs": 306,
+            "layoutMs": 179.5
+          },
+          {
+            "wallMs": 320.965709,
+            "peakBytes": 302383104,
+            "totalMs": 307,
+            "layoutMs": 181
+          },
+          {
+            "wallMs": 319.839458,
+            "peakBytes": 303316992,
+            "totalMs": 305,
+            "layoutMs": 178.9
+          },
+          {
+            "wallMs": 320.637042,
+            "peakBytes": 306561024,
+            "totalMs": 307,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 322.589125,
+            "peakBytes": 304447488,
+            "totalMs": 308,
+            "layoutMs": 180.6
+          },
+          {
+            "wallMs": 329.856125,
+            "peakBytes": 305037312,
+            "totalMs": 315,
+            "layoutMs": 184.2
+          },
+          {
+            "wallMs": 369.440667,
+            "peakBytes": 306135040,
+            "totalMs": 354,
+            "layoutMs": 213.4
+          },
+          {
+            "wallMs": 331.891042,
+            "peakBytes": 307134464,
+            "totalMs": 318,
+            "layoutMs": 186.1
+          },
+          {
+            "wallMs": 332.95975,
+            "peakBytes": 306151424,
+            "totalMs": 319,
+            "layoutMs": 188.7
+          },
+          {
+            "wallMs": 350.213,
+            "peakBytes": 306708480,
+            "totalMs": 336,
+            "layoutMs": 205
+          },
+          {
+            "wallMs": 324.748667,
+            "peakBytes": 306348032,
+            "totalMs": 310,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 324.375667,
+            "peakBytes": 305332224,
+            "totalMs": 310,
+            "layoutMs": 181.4
+          },
+          {
+            "wallMs": 323.222208,
+            "peakBytes": 305643520,
+            "totalMs": 310,
+            "layoutMs": 182.1
+          },
+          {
+            "wallMs": 319.140208,
+            "peakBytes": 306200576,
+            "totalMs": 305,
+            "layoutMs": 178
+          },
+          {
+            "wallMs": 324.157667,
+            "peakBytes": 308494336,
+            "totalMs": 310,
+            "layoutMs": 182.3
+          },
+          {
+            "wallMs": 325.136292,
+            "peakBytes": 305463296,
+            "totalMs": 311,
+            "layoutMs": 184.1
+          },
+          {
+            "wallMs": 324.182833,
+            "peakBytes": 304594944,
+            "totalMs": 310,
+            "layoutMs": 181.8
+          },
+          {
+            "wallMs": 321.642333,
+            "peakBytes": 305987584,
+            "totalMs": 307,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 321.530375,
+            "peakBytes": 303562752,
+            "totalMs": 307,
+            "layoutMs": 179.6
+          },
+          {
+            "wallMs": 322.65025,
+            "peakBytes": 306774016,
+            "totalMs": 308,
+            "layoutMs": 182
+          },
+          {
+            "wallMs": 323.570167,
+            "peakBytes": 304955392,
+            "totalMs": 310,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 338.202125,
+            "peakBytes": 304676864,
+            "totalMs": 325,
+            "layoutMs": 196.8
+          },
+          {
+            "wallMs": 321.562,
+            "peakBytes": 304660480,
+            "totalMs": 307,
+            "layoutMs": 181
+          },
+          {
+            "wallMs": 323.678042,
+            "peakBytes": 304168960,
+            "totalMs": 310,
+            "layoutMs": 181.2
+          },
+          {
+            "wallMs": 320.28325,
+            "peakBytes": 308887552,
+            "totalMs": 306,
+            "layoutMs": 179.5
+          },
+          {
+            "wallMs": 322.094458,
+            "peakBytes": 305790976,
+            "totalMs": 308,
+            "layoutMs": 181.6
+          },
+          {
+            "wallMs": 320.370959,
+            "peakBytes": 306184192,
+            "totalMs": 306,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 322.9575,
+            "peakBytes": 305397760,
+            "totalMs": 309,
+            "layoutMs": 181.4
+          },
+          {
+            "wallMs": 321.26875,
+            "peakBytes": 306020352,
+            "totalMs": 307,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 320.013,
+            "peakBytes": 305397760,
+            "totalMs": 306,
+            "layoutMs": 179.2
+          },
+          {
+            "wallMs": 321.815875,
+            "peakBytes": 303464448,
+            "totalMs": 307,
+            "layoutMs": 179
+          },
+          {
+            "wallMs": 317.924292,
+            "peakBytes": 304578560,
+            "totalMs": 304,
+            "layoutMs": 178.1
+          },
+          {
+            "wallMs": 320.192209,
+            "peakBytes": 306888704,
+            "totalMs": 306,
+            "layoutMs": 180.1
+          },
+          {
+            "wallMs": 320.759542,
+            "peakBytes": 304873472,
+            "totalMs": 307,
+            "layoutMs": 180.6
+          },
+          {
+            "wallMs": 320.625292,
+            "peakBytes": 303333376,
+            "totalMs": 307,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 324.034541,
+            "peakBytes": 309460992,
+            "totalMs": 310,
+            "layoutMs": 182
+          }
+        ]
+      },
+      "new": {
+        "layout": {
+          "measure": "harfbuzz",
+          "pages": 56,
+          "lines": "806a9ffec83aa8ba",
+          "places": "c66f77b675eb45a6"
+        },
+        "stats": {
+          "wallMs": {
+            "p50": 44.331792,
+            "p95": 45.811,
+            "p99": 46.274792
+          },
+          "peakBytes": {
+            "p50": 57786368,
+            "p95": 58064896,
+            "p99": 58179584
+          },
+          "totalMs": {
+            "p50": 39.737459,
+            "p95": 41.193416,
+            "p99": 41.686292
+          },
+          "layoutMs": {
+            "p50": 25.379208000000002,
+            "p95": 26.068959,
+            "p99": 26.289083
+          },
+          "firstPageMs": {
+            "p50": 19.25225,
+            "p95": 19.934584,
+            "p99": 20.170917
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 44.912,
+            "peakBytes": 57868288,
+            "totalMs": 40.193417000000004,
+            "layoutMs": 25.119791999999997,
+            "firstPageMs": 19.087041999999997
+          },
+          {
+            "wallMs": 44.498208,
+            "peakBytes": 57638912,
+            "totalMs": 39.792083999999996,
+            "layoutMs": 25.686,
+            "firstPageMs": 19.503
+          },
+          {
+            "wallMs": 44.13525,
+            "peakBytes": 57884672,
+            "totalMs": 39.804292,
+            "layoutMs": 25.435458,
+            "firstPageMs": 19.195791
+          },
+          {
+            "wallMs": 44.253333,
+            "peakBytes": 57884672,
+            "totalMs": 39.513833999999996,
+            "layoutMs": 25.464000000000002,
+            "firstPageMs": 19.413832999999997
+          },
+          {
+            "wallMs": 44.768667,
+            "peakBytes": 57671680,
+            "totalMs": 40.167333,
+            "layoutMs": 24.912332999999997,
+            "firstPageMs": 18.924540999999998
+          },
+          {
+            "wallMs": 43.955333,
+            "peakBytes": 57786368,
+            "totalMs": 39.488625,
+            "layoutMs": 25.528708,
+            "firstPageMs": 19.498874999999998
+          },
+          {
+            "wallMs": 44.290834,
+            "peakBytes": 57655296,
+            "totalMs": 39.804208,
+            "layoutMs": 25.448625,
+            "firstPageMs": 19.076834
+          },
+          {
+            "wallMs": 44.246375,
+            "peakBytes": 57786368,
+            "totalMs": 39.192209,
+            "layoutMs": 25.268625,
+            "firstPageMs": 19.253791999999997
+          },
+          {
+            "wallMs": 44.015291,
+            "peakBytes": 57835520,
+            "totalMs": 39.421917,
+            "layoutMs": 25.054042,
+            "firstPageMs": 18.882792
+          },
+          {
+            "wallMs": 44.11075,
+            "peakBytes": 57704448,
+            "totalMs": 39.763833,
+            "layoutMs": 25.160875,
+            "firstPageMs": 19.066416
+          },
+          {
+            "wallMs": 44.0075,
+            "peakBytes": 57737216,
+            "totalMs": 39.489917,
+            "layoutMs": 25.645457999999998,
+            "firstPageMs": 19.0715
+          },
+          {
+            "wallMs": 44.767833,
+            "peakBytes": 57720832,
+            "totalMs": 40.155583,
+            "layoutMs": 25.266459,
+            "firstPageMs": 19.167
+          },
+          {
+            "wallMs": 43.961875,
+            "peakBytes": 57868288,
+            "totalMs": 39.421499999999995,
+            "layoutMs": 25.571208000000002,
+            "firstPageMs": 19.016917000000003
+          },
+          {
+            "wallMs": 44.396417,
+            "peakBytes": 57655296,
+            "totalMs": 39.819667,
+            "layoutMs": 25.157542000000003,
+            "firstPageMs": 19.096124999999997
+          },
+          {
+            "wallMs": 43.993542,
+            "peakBytes": 57655296,
+            "totalMs": 39.484249999999996,
+            "layoutMs": 25.570666999999997,
+            "firstPageMs": 18.928667
+          },
+          {
+            "wallMs": 43.976833,
+            "peakBytes": 57720832,
+            "totalMs": 39.390625,
+            "layoutMs": 24.912917,
+            "firstPageMs": 18.918083
+          },
+          {
+            "wallMs": 43.69875,
+            "peakBytes": 57802752,
+            "totalMs": 39.242084000000006,
+            "layoutMs": 25.177958,
+            "firstPageMs": 19.056832999999997
+          },
+          {
+            "wallMs": 44.889834,
+            "peakBytes": 57786368,
+            "totalMs": 40.284124999999996,
+            "layoutMs": 25.275875,
+            "firstPageMs": 19.395374999999998
+          },
+          {
+            "wallMs": 44.129917,
+            "peakBytes": 58064896,
+            "totalMs": 39.645917000000004,
+            "layoutMs": 25.461125000000003,
+            "firstPageMs": 19.357041
+          },
+          {
+            "wallMs": 44.802292,
+            "peakBytes": 57769984,
+            "totalMs": 39.737459,
+            "layoutMs": 25.26475,
+            "firstPageMs": 19.125625
+          },
+          {
+            "wallMs": 43.788375,
+            "peakBytes": 58327040,
+            "totalMs": 39.393416,
+            "layoutMs": 25.329458,
+            "firstPageMs": 19.295666999999998
+          },
+          {
+            "wallMs": 44.359542,
+            "peakBytes": 57868288,
+            "totalMs": 39.73224999999999,
+            "layoutMs": 25.723416999999998,
+            "firstPageMs": 19.479375
+          },
+          {
+            "wallMs": 44.745083,
+            "peakBytes": 57802752,
+            "totalMs": 40.381958000000004,
+            "layoutMs": 25.904666,
+            "firstPageMs": 19.969875000000002
+          },
+          {
+            "wallMs": 43.447833,
+            "peakBytes": 58179584,
+            "totalMs": 38.879083,
+            "layoutMs": 24.948375,
+            "firstPageMs": 19.132792
+          },
+          {
+            "wallMs": 44.536042,
+            "peakBytes": 57671680,
+            "totalMs": 39.993417,
+            "layoutMs": 25.448958,
+            "firstPageMs": 19.398792
+          },
+          {
+            "wallMs": 44.11825,
+            "peakBytes": 57622528,
+            "totalMs": 39.542834,
+            "layoutMs": 25.316542000000002,
+            "firstPageMs": 19.431708
+          },
+          {
+            "wallMs": 44.377916,
+            "peakBytes": 57786368,
+            "totalMs": 39.81425,
+            "layoutMs": 25.762709,
+            "firstPageMs": 19.6045
+          },
+          {
+            "wallMs": 44.19625,
+            "peakBytes": 57786368,
+            "totalMs": 39.590792,
+            "layoutMs": 25.077833000000002,
+            "firstPageMs": 19.196125000000002
+          },
+          {
+            "wallMs": 43.920333,
+            "peakBytes": 57802752,
+            "totalMs": 39.294166999999995,
+            "layoutMs": 25.451417,
+            "firstPageMs": 19.352334
+          },
+          {
+            "wallMs": 44.7345,
+            "peakBytes": 57769984,
+            "totalMs": 40.139458000000005,
+            "layoutMs": 26.068542,
+            "firstPageMs": 19.90225
+          },
+          {
+            "wallMs": 44.211,
+            "peakBytes": 57933824,
+            "totalMs": 39.614708,
+            "layoutMs": 25.282625,
+            "firstPageMs": 19.059709
+          },
+          {
+            "wallMs": 44.46125,
+            "peakBytes": 57868288,
+            "totalMs": 39.990292,
+            "layoutMs": 25.607582999999998,
+            "firstPageMs": 19.607958
+          },
+          {
+            "wallMs": 44.326416,
+            "peakBytes": 57851904,
+            "totalMs": 39.698375,
+            "layoutMs": 25.182625,
+            "firstPageMs": 19.009541000000002
+          },
+          {
+            "wallMs": 44.371917,
+            "peakBytes": 57884672,
+            "totalMs": 39.590167,
+            "layoutMs": 25.110042,
+            "firstPageMs": 19.086584
+          },
+          {
+            "wallMs": 43.955958,
+            "peakBytes": 57704448,
+            "totalMs": 39.374083,
+            "layoutMs": 25.320375,
+            "firstPageMs": 19.249167
+          },
+          {
+            "wallMs": 44.022959,
+            "peakBytes": 57671680,
+            "totalMs": 39.551875,
+            "layoutMs": 25.2345,
+            "firstPageMs": 19.276374999999998
+          },
+          {
+            "wallMs": 44.026333,
+            "peakBytes": 57835520,
+            "totalMs": 39.419042000000005,
+            "layoutMs": 25.343999999999998,
+            "firstPageMs": 18.995667
+          },
+          {
+            "wallMs": 44.102375,
+            "peakBytes": 57671680,
+            "totalMs": 39.463041999999994,
+            "layoutMs": 25.016417,
+            "firstPageMs": 18.999167
+          },
+          {
+            "wallMs": 44.169458,
+            "peakBytes": 57835520,
+            "totalMs": 39.459875,
+            "layoutMs": 25.214541999999998,
+            "firstPageMs": 19.17075
+          },
+          {
+            "wallMs": 44.593125,
+            "peakBytes": 57802752,
+            "totalMs": 39.929625,
+            "layoutMs": 25.263292,
+            "firstPageMs": 19.129208000000002
+          },
+          {
+            "wallMs": 43.668958,
+            "peakBytes": 57786368,
+            "totalMs": 39.140791,
+            "layoutMs": 25.186208,
+            "firstPageMs": 19.116208
+          },
+          {
+            "wallMs": 44.272709,
+            "peakBytes": 57753600,
+            "totalMs": 39.64475,
+            "layoutMs": 25.584084,
+            "firstPageMs": 19.582209
+          },
+          {
+            "wallMs": 44.122375,
+            "peakBytes": 57769984,
+            "totalMs": 39.444584,
+            "layoutMs": 25.3275,
+            "firstPageMs": 19.00575
+          },
+          {
+            "wallMs": 44.303875,
+            "peakBytes": 57950208,
+            "totalMs": 39.729875,
+            "layoutMs": 25.252042,
+            "firstPageMs": 19.311292
+          },
+          {
+            "wallMs": 44.7295,
+            "peakBytes": 57917440,
+            "totalMs": 39.870416999999996,
+            "layoutMs": 25.737166,
+            "firstPageMs": 19.663666
+          },
+          {
+            "wallMs": 44.335792,
+            "peakBytes": 57688064,
+            "totalMs": 39.651958,
+            "layoutMs": 24.979125,
+            "firstPageMs": 19.061542
+          },
+          {
+            "wallMs": 43.8375,
+            "peakBytes": 57638912,
+            "totalMs": 39.620583,
+            "layoutMs": 25.417834,
+            "firstPageMs": 19.349249999999998
+          },
+          {
+            "wallMs": 43.947125,
+            "peakBytes": 58114048,
+            "totalMs": 39.283291,
+            "layoutMs": 24.845042000000003,
+            "firstPageMs": 18.940958000000002
+          },
+          {
+            "wallMs": 44.168083,
+            "peakBytes": 58032128,
+            "totalMs": 39.605708,
+            "layoutMs": 25.26875,
+            "firstPageMs": 19.211166
+          },
+          {
+            "wallMs": 52.294834,
+            "peakBytes": 58097664,
+            "totalMs": 42.873917,
+            "layoutMs": 26.800292,
+            "firstPageMs": 20.170917
+          },
+          {
+            "wallMs": 45.318584,
+            "peakBytes": 57622528,
+            "totalMs": 40.779041,
+            "layoutMs": 26.115583,
+            "firstPageMs": 19.636375
+          },
+          {
+            "wallMs": 46.199458,
+            "peakBytes": 57737216,
+            "totalMs": 41.425583,
+            "layoutMs": 25.997584,
+            "firstPageMs": 19.934584
+          },
+          {
+            "wallMs": 46.096708,
+            "peakBytes": 57917440,
+            "totalMs": 41.472500000000004,
+            "layoutMs": 26.208958000000003,
+            "firstPageMs": 20.151042
+          },
+          {
+            "wallMs": 45.026958,
+            "peakBytes": 57704448,
+            "totalMs": 40.254791,
+            "layoutMs": 25.804750000000002,
+            "firstPageMs": 19.552125
+          },
+          {
+            "wallMs": 44.543417,
+            "peakBytes": 57671680,
+            "totalMs": 39.888583,
+            "layoutMs": 25.285083999999998,
+            "firstPageMs": 19.428917000000002
+          },
+          {
+            "wallMs": 44.419083,
+            "peakBytes": 58179584,
+            "totalMs": 39.780667,
+            "layoutMs": 25.531916000000002,
+            "firstPageMs": 19.229208
+          },
+          {
+            "wallMs": 43.873792,
+            "peakBytes": 57753600,
+            "totalMs": 39.197292000000004,
+            "layoutMs": 25.100209,
+            "firstPageMs": 19.018250000000002
+          },
+          {
+            "wallMs": 44.944958,
+            "peakBytes": 57851904,
+            "totalMs": 40.256875,
+            "layoutMs": 25.319959,
+            "firstPageMs": 19.532833999999998
+          },
+          {
+            "wallMs": 43.636083,
+            "peakBytes": 57835520,
+            "totalMs": 39.327332999999996,
+            "layoutMs": 25.074459,
+            "firstPageMs": 19.022750000000002
+          },
+          {
+            "wallMs": 45.275833,
+            "peakBytes": 57688064,
+            "totalMs": 40.378209,
+            "layoutMs": 25.781667000000002,
+            "firstPageMs": 19.860125
+          },
+          {
+            "wallMs": 45.097625,
+            "peakBytes": 57851904,
+            "totalMs": 40.730292,
+            "layoutMs": 25.467625,
+            "firstPageMs": 19.499459
+          },
+          {
+            "wallMs": 43.484584,
+            "peakBytes": 58032128,
+            "totalMs": 39.116667,
+            "layoutMs": 25.036791,
+            "firstPageMs": 19.067625
+          },
+          {
+            "wallMs": 44.104083,
+            "peakBytes": 57737216,
+            "totalMs": 39.530667,
+            "layoutMs": 25.264417,
+            "firstPageMs": 19.34275
+          },
+          {
+            "wallMs": 44.461792,
+            "peakBytes": 57835520,
+            "totalMs": 39.65775,
+            "layoutMs": 25.379208000000002,
+            "firstPageMs": 19.25225
+          },
+          {
+            "wallMs": 44.428125,
+            "peakBytes": 57835520,
+            "totalMs": 40.101375000000004,
+            "layoutMs": 25.845541,
+            "firstPageMs": 19.776625
+          },
+          {
+            "wallMs": 44.098541,
+            "peakBytes": 57638912,
+            "totalMs": 39.225125,
+            "layoutMs": 25.2675,
+            "firstPageMs": 19.158292
+          },
+          {
+            "wallMs": 43.754583,
+            "peakBytes": 57835520,
+            "totalMs": 39.2975,
+            "layoutMs": 25.194417,
+            "firstPageMs": 19.244125
+          },
+          {
+            "wallMs": 44.4835,
+            "peakBytes": 57720832,
+            "totalMs": 40.036457999999996,
+            "layoutMs": 25.487375,
+            "firstPageMs": 19.408875
+          },
+          {
+            "wallMs": 44.104417,
+            "peakBytes": 57802752,
+            "totalMs": 39.42575,
+            "layoutMs": 25.248167,
+            "firstPageMs": 19.002958
+          },
+          {
+            "wallMs": 44.525041,
+            "peakBytes": 57753600,
+            "totalMs": 39.714791,
+            "layoutMs": 25.559625,
+            "firstPageMs": 19.516917000000003
+          },
+          {
+            "wallMs": 44.286625,
+            "peakBytes": 57720832,
+            "totalMs": 39.886041999999996,
+            "layoutMs": 25.387459,
+            "firstPageMs": 19.20225
+          },
+          {
+            "wallMs": 46.274792,
+            "peakBytes": 57851904,
+            "totalMs": 41.686292,
+            "layoutMs": 26.068959,
+            "firstPageMs": 20.026625
+          },
+          {
+            "wallMs": 45.271375,
+            "peakBytes": 57901056,
+            "totalMs": 40.744375,
+            "layoutMs": 25.923083,
+            "firstPageMs": 19.826083
+          },
+          {
+            "wallMs": 45.661083,
+            "peakBytes": 57638912,
+            "totalMs": 40.77675,
+            "layoutMs": 26.092625,
+            "firstPageMs": 19.900542
+          },
+          {
+            "wallMs": 45.811,
+            "peakBytes": 57786368,
+            "totalMs": 41.193416,
+            "layoutMs": 26.289083,
+            "firstPageMs": 20.215457999999998
+          },
+          {
+            "wallMs": 43.700375,
+            "peakBytes": 57819136,
+            "totalMs": 39.065374999999996,
+            "layoutMs": 25.015,
+            "firstPageMs": 19.22475
+          },
+          {
+            "wallMs": 45.322625,
+            "peakBytes": 57819136,
+            "totalMs": 40.349917,
+            "layoutMs": 26.012667,
+            "firstPageMs": 19.797833
+          },
+          {
+            "wallMs": 44.995625,
+            "peakBytes": 57933824,
+            "totalMs": 40.280958,
+            "layoutMs": 25.455833000000002,
+            "firstPageMs": 19.261416999999998
+          },
+          {
+            "wallMs": 43.885167,
+            "peakBytes": 57868288,
+            "totalMs": 39.439750000000004,
+            "layoutMs": 25.28075,
+            "firstPageMs": 19.321333
+          },
+          {
+            "wallMs": 45.16225,
+            "peakBytes": 57884672,
+            "totalMs": 40.304417,
+            "layoutMs": 25.421625,
+            "firstPageMs": 19.494874999999997
+          },
+          {
+            "wallMs": 45.309209,
+            "peakBytes": 57753600,
+            "totalMs": 40.709208,
+            "layoutMs": 25.41825,
+            "firstPageMs": 19.467791000000002
+          },
+          {
+            "wallMs": 44.32375,
+            "peakBytes": 57884672,
+            "totalMs": 39.786041000000004,
+            "layoutMs": 24.929916,
+            "firstPageMs": 18.942833
+          },
+          {
+            "wallMs": 43.906875,
+            "peakBytes": 57786368,
+            "totalMs": 39.304832999999995,
+            "layoutMs": 25.242375000000003,
+            "firstPageMs": 18.90025
+          },
+          {
+            "wallMs": 45.268583,
+            "peakBytes": 57917440,
+            "totalMs": 40.8105,
+            "layoutMs": 25.70775,
+            "firstPageMs": 19.781
+          },
+          {
+            "wallMs": 44.29775,
+            "peakBytes": 57638912,
+            "totalMs": 39.891208999999996,
+            "layoutMs": 25.406499999999998,
+            "firstPageMs": 19.3495
+          },
+          {
+            "wallMs": 44.389375,
+            "peakBytes": 57819136,
+            "totalMs": 39.889334,
+            "layoutMs": 25.471459,
+            "firstPageMs": 19.186834
+          },
+          {
+            "wallMs": 44.788958,
+            "peakBytes": 57901056,
+            "totalMs": 40.186583,
+            "layoutMs": 25.802042,
+            "firstPageMs": 19.843125
+          },
+          {
+            "wallMs": 44.950209,
+            "peakBytes": 57950208,
+            "totalMs": 40.597708000000004,
+            "layoutMs": 25.882167000000003,
+            "firstPageMs": 19.842542
+          },
+          {
+            "wallMs": 46.004834,
+            "peakBytes": 57589760,
+            "totalMs": 41.516999999999996,
+            "layoutMs": 25.215542,
+            "firstPageMs": 19.257125
+          },
+          {
+            "wallMs": 44.161166,
+            "peakBytes": 57835520,
+            "totalMs": 39.441125,
+            "layoutMs": 25.051875000000003,
+            "firstPageMs": 19.080209
+          },
+          {
+            "wallMs": 45.113334,
+            "peakBytes": 57950208,
+            "totalMs": 40.331417,
+            "layoutMs": 25.696042,
+            "firstPageMs": 19.173375
+          },
+          {
+            "wallMs": 43.910709,
+            "peakBytes": 57720832,
+            "totalMs": 39.286208,
+            "layoutMs": 25.333708,
+            "firstPageMs": 19.162417
+          },
+          {
+            "wallMs": 44.414625,
+            "peakBytes": 58064896,
+            "totalMs": 39.852208,
+            "layoutMs": 25.287459000000002,
+            "firstPageMs": 19.0455
+          },
+          {
+            "wallMs": 44.4675,
+            "peakBytes": 57917440,
+            "totalMs": 40.068041,
+            "layoutMs": 25.462249999999997,
+            "firstPageMs": 19.508666
+          },
+          {
+            "wallMs": 44.331792,
+            "peakBytes": 57786368,
+            "totalMs": 39.61175,
+            "layoutMs": 25.641958,
+            "firstPageMs": 19.079417000000003
+          },
+          {
+            "wallMs": 44.502042,
+            "peakBytes": 57786368,
+            "totalMs": 39.879666,
+            "layoutMs": 25.154290999999997,
+            "firstPageMs": 19.148208
+          },
+          {
+            "wallMs": 44.326625,
+            "peakBytes": 57524224,
+            "totalMs": 39.706041,
+            "layoutMs": 25.65375,
+            "firstPageMs": 19.060042
+          },
+          {
+            "wallMs": 43.885791,
+            "peakBytes": 57769984,
+            "totalMs": 39.083875,
+            "layoutMs": 24.960416,
+            "firstPageMs": 19.028916
+          },
+          {
+            "wallMs": 44.6515,
+            "peakBytes": 57704448,
+            "totalMs": 39.806374999999996,
+            "layoutMs": 25.468292,
+            "firstPageMs": 18.915167
+          },
+          {
+            "wallMs": 44.156041,
+            "peakBytes": 57753600,
+            "totalMs": 39.231042,
+            "layoutMs": 25.257749999999998,
+            "firstPageMs": 19.286417
+          },
+          {
+            "wallMs": 45.256375,
+            "peakBytes": 57786368,
+            "totalMs": 40.381834,
+            "layoutMs": 25.478375,
+            "firstPageMs": 19.263375
+          }
+        ]
+      }
+    },
+    "pdf": {
+      "old": {
+        "layout": {
+          "measure": null,
+          "pages": 56,
+          "lines": null,
+          "places": null
+        },
+        "stats": {
+          "wallMs": {
+            "p50": 568.060541,
+            "p95": 610.067166,
+            "p99": 684.729375
+          },
+          "peakBytes": {
+            "p50": 427622400,
+            "p95": 446185472,
+            "p99": 447692800
+          },
+          "pdfBytes": {
+            "p50": 8365881,
+            "p95": 8365881,
+            "p99": 8365884
+          },
+          "totalMs": {
+            "p50": 553,
+            "p95": 595,
+            "p99": 667
+          },
+          "layoutMs": {
+            "p50": 178.6,
+            "p95": 195.5,
+            "p99": 243.2
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 566.065375,
+            "peakBytes": 407994368,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 572.860583,
+            "peakBytes": 420757504,
+            "pdfBytes": 8365881,
+            "totalMs": 558,
+            "layoutMs": 181.3
+          },
+          {
+            "wallMs": 569.466459,
+            "peakBytes": 420855808,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 177.9
+          },
+          {
+            "wallMs": 569.575292,
+            "peakBytes": 428572672,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 178.2
+          },
+          {
+            "wallMs": 568.072666,
+            "peakBytes": 445923328,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 175.5
+          },
+          {
+            "wallMs": 565.58875,
+            "peakBytes": 446185472,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 173.8
+          },
+          {
+            "wallMs": 566.354084,
+            "peakBytes": 428408832,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 175.2
+          },
+          {
+            "wallMs": 567.81025,
+            "peakBytes": 430555136,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 176.6
+          },
+          {
+            "wallMs": 570.130333,
+            "peakBytes": 429817856,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 175.8
+          },
+          {
+            "wallMs": 569.591666,
+            "peakBytes": 425639936,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 174.6
+          },
+          {
+            "wallMs": 571.1745,
+            "peakBytes": 434192384,
+            "pdfBytes": 8365881,
+            "totalMs": 556,
+            "layoutMs": 176.7
+          },
+          {
+            "wallMs": 569.2635,
+            "peakBytes": 428507136,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 173.9
+          },
+          {
+            "wallMs": 576.045167,
+            "peakBytes": 437207040,
+            "pdfBytes": 8365881,
+            "totalMs": 562,
+            "layoutMs": 181.4
+          },
+          {
+            "wallMs": 571.059208,
+            "peakBytes": 425508864,
+            "pdfBytes": 8365881,
+            "totalMs": 556,
+            "layoutMs": 175.2
+          },
+          {
+            "wallMs": 569.992417,
+            "peakBytes": 424738816,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 180.7
+          },
+          {
+            "wallMs": 568.170292,
+            "peakBytes": 432291840,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 176.6
+          },
+          {
+            "wallMs": 562.118375,
+            "peakBytes": 424263680,
+            "pdfBytes": 8365881,
+            "totalMs": 547,
+            "layoutMs": 176.3
+          },
+          {
+            "wallMs": 563.058791,
+            "peakBytes": 431505408,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 174.8
+          },
+          {
+            "wallMs": 567.432292,
+            "peakBytes": 409796608,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 179.2
+          },
+          {
+            "wallMs": 570.712458,
+            "peakBytes": 429146112,
+            "pdfBytes": 8365881,
+            "totalMs": 556,
+            "layoutMs": 182.8
+          },
+          {
+            "wallMs": 562.293542,
+            "peakBytes": 441778176,
+            "pdfBytes": 8365881,
+            "totalMs": 547,
+            "layoutMs": 174.4
+          },
+          {
+            "wallMs": 571.429916,
+            "peakBytes": 430784512,
+            "pdfBytes": 8365881,
+            "totalMs": 557,
+            "layoutMs": 182.5
+          },
+          {
+            "wallMs": 564.308666,
+            "peakBytes": 443252736,
+            "pdfBytes": 8365881,
+            "totalMs": 549,
+            "layoutMs": 173.9
+          },
+          {
+            "wallMs": 563.281334,
+            "peakBytes": 434192384,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 174.2
+          },
+          {
+            "wallMs": 667.850958,
+            "peakBytes": 431587328,
+            "pdfBytes": 8365884,
+            "totalMs": 652,
+            "layoutMs": 243.2
+          },
+          {
+            "wallMs": 582.277042,
+            "peakBytes": 426262528,
+            "pdfBytes": 8365884,
+            "totalMs": 568,
+            "layoutMs": 186.9
+          },
+          {
+            "wallMs": 575.483,
+            "peakBytes": 432898048,
+            "pdfBytes": 8365881,
+            "totalMs": 560,
+            "layoutMs": 188.4
+          },
+          {
+            "wallMs": 566.637584,
+            "peakBytes": 423165952,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 180.3
+          },
+          {
+            "wallMs": 562.168458,
+            "peakBytes": 429686784,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 174.7
+          },
+          {
+            "wallMs": 567.929416,
+            "peakBytes": 411615232,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 180.4
+          },
+          {
+            "wallMs": 564.4505,
+            "peakBytes": 448004096,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 175.7
+          },
+          {
+            "wallMs": 568.788583,
+            "peakBytes": 427622400,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 572.022083,
+            "peakBytes": 420364288,
+            "pdfBytes": 8365881,
+            "totalMs": 558,
+            "layoutMs": 183.4
+          },
+          {
+            "wallMs": 567.434958,
+            "peakBytes": 420511744,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 182.3
+          },
+          {
+            "wallMs": 565.343625,
+            "peakBytes": 443236352,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 172.5
+          },
+          {
+            "wallMs": 570.977625,
+            "peakBytes": 402014208,
+            "pdfBytes": 8365881,
+            "totalMs": 556,
+            "layoutMs": 178.9
+          },
+          {
+            "wallMs": 562.912625,
+            "peakBytes": 429178880,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 174.6
+          },
+          {
+            "wallMs": 569.912625,
+            "peakBytes": 404111360,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 182.1
+          },
+          {
+            "wallMs": 572.901625,
+            "peakBytes": 422641664,
+            "pdfBytes": 8365881,
+            "totalMs": 558,
+            "layoutMs": 183.4
+          },
+          {
+            "wallMs": 591.914209,
+            "peakBytes": 424902656,
+            "pdfBytes": 8365881,
+            "totalMs": 577,
+            "layoutMs": 195.7
+          },
+          {
+            "wallMs": 610.067166,
+            "peakBytes": 426459136,
+            "pdfBytes": 8365881,
+            "totalMs": 595,
+            "layoutMs": 194.4
+          },
+          {
+            "wallMs": 634.226958,
+            "peakBytes": 447692800,
+            "pdfBytes": 8365881,
+            "totalMs": 619,
+            "layoutMs": 204.4
+          },
+          {
+            "wallMs": 684.729375,
+            "peakBytes": 424067072,
+            "pdfBytes": 8365881,
+            "totalMs": 667,
+            "layoutMs": 183.1
+          },
+          {
+            "wallMs": 588.957334,
+            "peakBytes": 407240704,
+            "pdfBytes": 8365881,
+            "totalMs": 574,
+            "layoutMs": 184.5
+          },
+          {
+            "wallMs": 605.944584,
+            "peakBytes": 405782528,
+            "pdfBytes": 8365881,
+            "totalMs": 591,
+            "layoutMs": 188.1
+          },
+          {
+            "wallMs": 571.897125,
+            "peakBytes": 438272000,
+            "pdfBytes": 8365881,
+            "totalMs": 557,
+            "layoutMs": 182.9
+          },
+          {
+            "wallMs": 564.500625,
+            "peakBytes": 403931136,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 179.8
+          },
+          {
+            "wallMs": 568.383541,
+            "peakBytes": 422150144,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 183.7
+          },
+          {
+            "wallMs": 563.623708,
+            "peakBytes": 425852928,
+            "pdfBytes": 8365881,
+            "totalMs": 549,
+            "layoutMs": 175.5
+          },
+          {
+            "wallMs": 565.807292,
+            "peakBytes": 443842560,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 174.1
+          },
+          {
+            "wallMs": 562.417,
+            "peakBytes": 426491904,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 176.1
+          },
+          {
+            "wallMs": 564.99875,
+            "peakBytes": 443121664,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 176.4
+          },
+          {
+            "wallMs": 561.111708,
+            "peakBytes": 446578688,
+            "pdfBytes": 8365881,
+            "totalMs": 546,
+            "layoutMs": 171.8
+          },
+          {
+            "wallMs": 572.004084,
+            "peakBytes": 433930240,
+            "pdfBytes": 8365881,
+            "totalMs": 557,
+            "layoutMs": 181.1
+          },
+          {
+            "wallMs": 566.868459,
+            "peakBytes": 445595648,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 175.7
+          },
+          {
+            "wallMs": 566.164375,
+            "peakBytes": 411402240,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 579.467792,
+            "peakBytes": 407420928,
+            "pdfBytes": 8365881,
+            "totalMs": 564,
+            "layoutMs": 183.5
+          },
+          {
+            "wallMs": 568.289542,
+            "peakBytes": 438403072,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 175.7
+          },
+          {
+            "wallMs": 621.759875,
+            "peakBytes": 431210496,
+            "pdfBytes": 8365881,
+            "totalMs": 607,
+            "layoutMs": 216.2
+          },
+          {
+            "wallMs": 580.902833,
+            "peakBytes": 439926784,
+            "pdfBytes": 8365881,
+            "totalMs": 566,
+            "layoutMs": 184.1
+          },
+          {
+            "wallMs": 588.48725,
+            "peakBytes": 410484736,
+            "pdfBytes": 8365881,
+            "totalMs": 573,
+            "layoutMs": 195.5
+          },
+          {
+            "wallMs": 565.993625,
+            "peakBytes": 431718400,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 174.5
+          },
+          {
+            "wallMs": 566.822709,
+            "peakBytes": 444416000,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 175
+          },
+          {
+            "wallMs": 567.727583,
+            "peakBytes": 428392448,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 178.6
+          },
+          {
+            "wallMs": 568.060541,
+            "peakBytes": 408125440,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 184.9
+          },
+          {
+            "wallMs": 567.458292,
+            "peakBytes": 409518080,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 183.6
+          },
+          {
+            "wallMs": 568.273917,
+            "peakBytes": 447217664,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 175.6
+          },
+          {
+            "wallMs": 569.228667,
+            "peakBytes": 405880832,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 564.32825,
+            "peakBytes": 442826752,
+            "pdfBytes": 8365881,
+            "totalMs": 549,
+            "layoutMs": 178.1
+          },
+          {
+            "wallMs": 570.583208,
+            "peakBytes": 437272576,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 180.8
+          },
+          {
+            "wallMs": 566.883166,
+            "peakBytes": 407584768,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 182.1
+          },
+          {
+            "wallMs": 561.367958,
+            "peakBytes": 426295296,
+            "pdfBytes": 8365883,
+            "totalMs": 547,
+            "layoutMs": 175.6
+          },
+          {
+            "wallMs": 566.136166,
+            "peakBytes": 405536768,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 179.7
+          },
+          {
+            "wallMs": 566.935709,
+            "peakBytes": 428621824,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 174.7
+          },
+          {
+            "wallMs": 566.55675,
+            "peakBytes": 424542208,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 177.2
+          },
+          {
+            "wallMs": 565.913458,
+            "peakBytes": 406487040,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 179.7
+          },
+          {
+            "wallMs": 565.995417,
+            "peakBytes": 424509440,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 176.1
+          },
+          {
+            "wallMs": 582.524333,
+            "peakBytes": 424820736,
+            "pdfBytes": 8365881,
+            "totalMs": 568,
+            "layoutMs": 177.1
+          },
+          {
+            "wallMs": 566.1345,
+            "peakBytes": 409616384,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 180.5
+          },
+          {
+            "wallMs": 565.071125,
+            "peakBytes": 441221120,
+            "pdfBytes": 8365881,
+            "totalMs": 550,
+            "layoutMs": 174.9
+          },
+          {
+            "wallMs": 581.580042,
+            "peakBytes": 443449344,
+            "pdfBytes": 8365881,
+            "totalMs": 567,
+            "layoutMs": 174.7
+          },
+          {
+            "wallMs": 567.475,
+            "peakBytes": 426983424,
+            "pdfBytes": 8365881,
+            "totalMs": 553,
+            "layoutMs": 182.4
+          },
+          {
+            "wallMs": 570.430333,
+            "peakBytes": 421216256,
+            "pdfBytes": 8365881,
+            "totalMs": 555,
+            "layoutMs": 182.3
+          },
+          {
+            "wallMs": 566.479833,
+            "peakBytes": 446398464,
+            "pdfBytes": 8365886,
+            "totalMs": 551,
+            "layoutMs": 174.8
+          },
+          {
+            "wallMs": 562.810166,
+            "peakBytes": 407879680,
+            "pdfBytes": 8365881,
+            "totalMs": 548,
+            "layoutMs": 180
+          },
+          {
+            "wallMs": 566.177458,
+            "peakBytes": 445005824,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 176.9
+          },
+          {
+            "wallMs": 577.839,
+            "peakBytes": 442023936,
+            "pdfBytes": 8365881,
+            "totalMs": 563,
+            "layoutMs": 186.2
+          },
+          {
+            "wallMs": 563.124375,
+            "peakBytes": 422805504,
+            "pdfBytes": 8365881,
+            "totalMs": 549,
+            "layoutMs": 177.1
+          },
+          {
+            "wallMs": 566.78125,
+            "peakBytes": 423460864,
+            "pdfBytes": 8365881,
+            "totalMs": 552,
+            "layoutMs": 175.1
+          },
+          {
+            "wallMs": 566.415417,
+            "peakBytes": 425426944,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 179.2
+          },
+          {
+            "wallMs": 560.869125,
+            "peakBytes": 427966464,
+            "pdfBytes": 8365881,
+            "totalMs": 546,
+            "layoutMs": 174.4
+          },
+          {
+            "wallMs": 566.124333,
+            "peakBytes": 441696256,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 176.8
+          },
+          {
+            "wallMs": 563.944208,
+            "peakBytes": 444743680,
+            "pdfBytes": 8365881,
+            "totalMs": 549,
+            "layoutMs": 176.7
+          },
+          {
+            "wallMs": 566.132917,
+            "peakBytes": 445792256,
+            "pdfBytes": 8365881,
+            "totalMs": 551,
+            "layoutMs": 176.6
+          },
+          {
+            "wallMs": 574.940417,
+            "peakBytes": 438255616,
+            "pdfBytes": 8365881,
+            "totalMs": 559,
+            "layoutMs": 175
+          },
+          {
+            "wallMs": 697.812125,
+            "peakBytes": 411336704,
+            "pdfBytes": 8365881,
+            "totalMs": 682,
+            "layoutMs": 258.6
+          },
+          {
+            "wallMs": 593.012125,
+            "peakBytes": 430555136,
+            "pdfBytes": 8365881,
+            "totalMs": 577,
+            "layoutMs": 185.4
+          },
+          {
+            "wallMs": 573.130459,
+            "peakBytes": 427507712,
+            "pdfBytes": 8365881,
+            "totalMs": 558,
+            "layoutMs": 184.9
+          },
+          {
+            "wallMs": 574.258083,
+            "peakBytes": 422920192,
+            "pdfBytes": 8365881,
+            "totalMs": 559,
+            "layoutMs": 178.6
+          },
+          {
+            "wallMs": 569.714167,
+            "peakBytes": 426344448,
+            "pdfBytes": 8365881,
+            "totalMs": 554,
+            "layoutMs": 173.7
+          },
+          {
+            "wallMs": 572.86675,
+            "peakBytes": 410058752,
+            "pdfBytes": 8365881,
+            "totalMs": 558,
+            "layoutMs": 180.9
+          }
+        ]
+      },
+      "new": {
+        "layout": {
+          "measure": null,
+          "pages": 56,
+          "lines": null,
+          "places": null
+        },
+        "stats": {
+          "wallMs": {
+            "p50": 87.913416,
+            "p95": 96.982708,
+            "p99": 101.363334
+          },
+          "peakBytes": {
+            "p50": 92635136,
+            "p95": 92995584,
+            "p99": 93110272
+          },
+          "pdfBytes": {
+            "p50": 8873519,
+            "p95": 8873519,
+            "p99": 8873519
+          },
+          "totalMs": {
+            "p50": 83.711583,
+            "p95": 92.0145,
+            "p99": 97.02641700000001
+          },
+          "layoutMs": {
+            "p50": 25.347583,
+            "p95": 26.582333,
+            "p99": 34.567667
+          },
+          "firstPageMs": {
+            "p50": 19.293582999999998,
+            "p95": 20.154708,
+            "p99": 21.644792
+          }
+        },
+        "samples": [
+          {
+            "wallMs": 87.048459,
+            "peakBytes": 92749824,
+            "pdfBytes": 8873519,
+            "totalMs": 83.039416,
+            "layoutMs": 24.9955,
+            "firstPageMs": 19.030416000000002
+          },
+          {
+            "wallMs": 87.676958,
+            "peakBytes": 92635136,
+            "pdfBytes": 8873519,
+            "totalMs": 83.55075,
+            "layoutMs": 25.208250000000003,
+            "firstPageMs": 19.175667
+          },
+          {
+            "wallMs": 86.751666,
+            "peakBytes": 91996160,
+            "pdfBytes": 8873519,
+            "totalMs": 82.79808299999999,
+            "layoutMs": 25.400291,
+            "firstPageMs": 19.311666000000002
+          },
+          {
+            "wallMs": 88.978333,
+            "peakBytes": 91947008,
+            "pdfBytes": 8873519,
+            "totalMs": 84.778583,
+            "layoutMs": 25.476333,
+            "firstPageMs": 19.065625
+          },
+          {
+            "wallMs": 87.054125,
+            "peakBytes": 92045312,
+            "pdfBytes": 8873519,
+            "totalMs": 83.15625,
+            "layoutMs": 25.124416,
+            "firstPageMs": 19.165833
+          },
+          {
+            "wallMs": 92.902167,
+            "peakBytes": 92225536,
+            "pdfBytes": 8873519,
+            "totalMs": 88.69795900000001,
+            "layoutMs": 25.347125000000002,
+            "firstPageMs": 19.371958000000003
+          },
+          {
+            "wallMs": 90.629041,
+            "peakBytes": 92733440,
+            "pdfBytes": 8873519,
+            "totalMs": 86.67775,
+            "layoutMs": 25.256416,
+            "firstPageMs": 19.356833
+          },
+          {
+            "wallMs": 92.691042,
+            "peakBytes": 92651520,
+            "pdfBytes": 8873519,
+            "totalMs": 88.45141600000001,
+            "layoutMs": 25.055332999999997,
+            "firstPageMs": 18.9035
+          },
+          {
+            "wallMs": 92.712291,
+            "peakBytes": 92372992,
+            "pdfBytes": 8873519,
+            "totalMs": 88.724,
+            "layoutMs": 25.038167,
+            "firstPageMs": 19.114666999999997
+          },
+          {
+            "wallMs": 94.686417,
+            "peakBytes": 92471296,
+            "pdfBytes": 8873519,
+            "totalMs": 90.510125,
+            "layoutMs": 26.983957999999998,
+            "firstPageMs": 20.065458
+          },
+          {
+            "wallMs": 96.427417,
+            "peakBytes": 92635136,
+            "pdfBytes": 8873519,
+            "totalMs": 92.004125,
+            "layoutMs": 26.582333,
+            "firstPageMs": 20.583125
+          },
+          {
+            "wallMs": 88.372208,
+            "peakBytes": 92684288,
+            "pdfBytes": 8873519,
+            "totalMs": 83.85695799999999,
+            "layoutMs": 25.467625,
+            "firstPageMs": 19.214208
+          },
+          {
+            "wallMs": 94.144625,
+            "peakBytes": 92143616,
+            "pdfBytes": 8873519,
+            "totalMs": 89.947667,
+            "layoutMs": 25.253959,
+            "firstPageMs": 19.345792
+          },
+          {
+            "wallMs": 93.67875,
+            "peakBytes": 92684288,
+            "pdfBytes": 8873519,
+            "totalMs": 89.32670800000001,
+            "layoutMs": 24.780583,
+            "firstPageMs": 18.85875
+          },
+          {
+            "wallMs": 90.680167,
+            "peakBytes": 92815360,
+            "pdfBytes": 8873519,
+            "totalMs": 86.70170900000001,
+            "layoutMs": 25.115333,
+            "firstPageMs": 19.179666
+          },
+          {
+            "wallMs": 96.098208,
+            "peakBytes": 92848128,
+            "pdfBytes": 8873519,
+            "totalMs": 92.0145,
+            "layoutMs": 25.614749999999997,
+            "firstPageMs": 19.514416
+          },
+          {
+            "wallMs": 94.27475,
+            "peakBytes": 92831744,
+            "pdfBytes": 8873519,
+            "totalMs": 90.28425,
+            "layoutMs": 25.572708,
+            "firstPageMs": 19.490958
+          },
+          {
+            "wallMs": 99.579083,
+            "peakBytes": 92848128,
+            "pdfBytes": 8873519,
+            "totalMs": 91.088084,
+            "layoutMs": 25.753917,
+            "firstPageMs": 19.686417000000002
+          },
+          {
+            "wallMs": 87.704958,
+            "peakBytes": 92127232,
+            "pdfBytes": 8873519,
+            "totalMs": 83.843209,
+            "layoutMs": 25.383540999999997,
+            "firstPageMs": 19.373583
+          },
+          {
+            "wallMs": 87.037,
+            "peakBytes": 92127232,
+            "pdfBytes": 8873519,
+            "totalMs": 83.18758299999999,
+            "layoutMs": 25.719583,
+            "firstPageMs": 19.737083
+          },
+          {
+            "wallMs": 87.391125,
+            "peakBytes": 92995584,
+            "pdfBytes": 8873519,
+            "totalMs": 83.15525,
+            "layoutMs": 24.952292,
+            "firstPageMs": 18.945916999999998
+          },
+          {
+            "wallMs": 87.755625,
+            "peakBytes": 92422144,
+            "pdfBytes": 8873519,
+            "totalMs": 83.628333,
+            "layoutMs": 25.974125,
+            "firstPageMs": 19.903083
+          },
+          {
+            "wallMs": 87.273292,
+            "peakBytes": 92831744,
+            "pdfBytes": 8873519,
+            "totalMs": 83.209083,
+            "layoutMs": 25.45925,
+            "firstPageMs": 19.37875
+          },
+          {
+            "wallMs": 86.618625,
+            "peakBytes": 92602368,
+            "pdfBytes": 8873519,
+            "totalMs": 82.669625,
+            "layoutMs": 25.043792,
+            "firstPageMs": 19.03425
+          },
+          {
+            "wallMs": 88.253208,
+            "peakBytes": 92831744,
+            "pdfBytes": 8873519,
+            "totalMs": 84.11158300000001,
+            "layoutMs": 25.743333,
+            "firstPageMs": 19.875875
+          },
+          {
+            "wallMs": 89.437208,
+            "peakBytes": 92946432,
+            "pdfBytes": 8873519,
+            "totalMs": 84.949584,
+            "layoutMs": 26.26425,
+            "firstPageMs": 20.074875
+          },
+          {
+            "wallMs": 88.528625,
+            "peakBytes": 92913664,
+            "pdfBytes": 8873519,
+            "totalMs": 84.471958,
+            "layoutMs": 26.065375,
+            "firstPageMs": 20.112250000000003
+          },
+          {
+            "wallMs": 87.030459,
+            "peakBytes": 92143616,
+            "pdfBytes": 8873519,
+            "totalMs": 82.906041,
+            "layoutMs": 25.193291,
+            "firstPageMs": 19.242708
+          },
+          {
+            "wallMs": 88.498584,
+            "peakBytes": 92094464,
+            "pdfBytes": 8873519,
+            "totalMs": 84.136792,
+            "layoutMs": 24.980083,
+            "firstPageMs": 18.871041
+          },
+          {
+            "wallMs": 87.495458,
+            "peakBytes": 92274688,
+            "pdfBytes": 8873519,
+            "totalMs": 83.44425,
+            "layoutMs": 25.158916,
+            "firstPageMs": 19.167375
+          },
+          {
+            "wallMs": 87.082416,
+            "peakBytes": 92897280,
+            "pdfBytes": 8873519,
+            "totalMs": 83.00075,
+            "layoutMs": 25.159208999999997,
+            "firstPageMs": 19.040625
+          },
+          {
+            "wallMs": 87.421958,
+            "peakBytes": 92504064,
+            "pdfBytes": 8873519,
+            "totalMs": 83.116334,
+            "layoutMs": 24.796333,
+            "firstPageMs": 18.935208
+          },
+          {
+            "wallMs": 88.395,
+            "peakBytes": 92454912,
+            "pdfBytes": 8873519,
+            "totalMs": 84.318625,
+            "layoutMs": 26.164959000000003,
+            "firstPageMs": 20.0485
+          },
+          {
+            "wallMs": 90.452625,
+            "peakBytes": 92700672,
+            "pdfBytes": 8873519,
+            "totalMs": 86.221875,
+            "layoutMs": 25.7625,
+            "firstPageMs": 19.787833000000003
+          },
+          {
+            "wallMs": 90.571792,
+            "peakBytes": 91783168,
+            "pdfBytes": 8873519,
+            "totalMs": 86.626666,
+            "layoutMs": 26.013292,
+            "firstPageMs": 19.996541999999998
+          },
+          {
+            "wallMs": 97.665083,
+            "peakBytes": 92356608,
+            "pdfBytes": 8873519,
+            "totalMs": 93.502,
+            "layoutMs": 25.522459,
+            "firstPageMs": 19.039625
+          },
+          {
+            "wallMs": 92.725708,
+            "peakBytes": 93077504,
+            "pdfBytes": 8873519,
+            "totalMs": 88.294084,
+            "layoutMs": 25.140333000000002,
+            "firstPageMs": 18.915208
+          },
+          {
+            "wallMs": 87.779583,
+            "peakBytes": 92209152,
+            "pdfBytes": 8873519,
+            "totalMs": 83.655833,
+            "layoutMs": 25.165542,
+            "firstPageMs": 19.076458000000002
+          },
+          {
+            "wallMs": 87.138917,
+            "peakBytes": 92258304,
+            "pdfBytes": 8873519,
+            "totalMs": 82.985833,
+            "layoutMs": 25.359833,
+            "firstPageMs": 19.435291
+          },
+          {
+            "wallMs": 87.506875,
+            "peakBytes": 92717056,
+            "pdfBytes": 8873519,
+            "totalMs": 83.224541,
+            "layoutMs": 25.284458,
+            "firstPageMs": 18.891958
+          },
+          {
+            "wallMs": 86.927208,
+            "peakBytes": 92340224,
+            "pdfBytes": 8873519,
+            "totalMs": 83.06491700000001,
+            "layoutMs": 25.194208,
+            "firstPageMs": 19.263749999999998
+          },
+          {
+            "wallMs": 101.363334,
+            "peakBytes": 92749824,
+            "pdfBytes": 8873519,
+            "totalMs": 97.02641700000001,
+            "layoutMs": 34.567667,
+            "firstPageMs": 26.285625
+          },
+          {
+            "wallMs": 96.982708,
+            "peakBytes": 92962816,
+            "pdfBytes": 8873519,
+            "totalMs": 92.694959,
+            "layoutMs": 28.975209,
+            "firstPageMs": 21.644792
+          },
+          {
+            "wallMs": 89.343083,
+            "peakBytes": 92733440,
+            "pdfBytes": 8873519,
+            "totalMs": 84.733375,
+            "layoutMs": 26.200958,
+            "firstPageMs": 19.7705
+          },
+          {
+            "wallMs": 89.1995,
+            "peakBytes": 92307456,
+            "pdfBytes": 8873519,
+            "totalMs": 85.167917,
+            "layoutMs": 26.175333,
+            "firstPageMs": 19.97375
+          },
+          {
+            "wallMs": 87.11675,
+            "peakBytes": 92160000,
+            "pdfBytes": 8873519,
+            "totalMs": 83.072625,
+            "layoutMs": 25.232041,
+            "firstPageMs": 19.113041
+          },
+          {
+            "wallMs": 90.146584,
+            "peakBytes": 92471296,
+            "pdfBytes": 8873519,
+            "totalMs": 86.137625,
+            "layoutMs": 25.222792000000002,
+            "firstPageMs": 19.338542
+          },
+          {
+            "wallMs": 87.032208,
+            "peakBytes": 92848128,
+            "pdfBytes": 8873519,
+            "totalMs": 82.894667,
+            "layoutMs": 25.158792,
+            "firstPageMs": 19.201625
+          },
+          {
+            "wallMs": 86.651333,
+            "peakBytes": 92815360,
+            "pdfBytes": 8873519,
+            "totalMs": 82.536958,
+            "layoutMs": 24.978583,
+            "firstPageMs": 19.068958000000002
+          },
+          {
+            "wallMs": 88.103084,
+            "peakBytes": 92585984,
+            "pdfBytes": 8873519,
+            "totalMs": 84.204583,
+            "layoutMs": 25.430875,
+            "firstPageMs": 19.413791
+          },
+          {
+            "wallMs": 87.302916,
+            "peakBytes": 93257728,
+            "pdfBytes": 8873519,
+            "totalMs": 83.242375,
+            "layoutMs": 24.912332999999997,
+            "firstPageMs": 18.911667
+          },
+          {
+            "wallMs": 87.934333,
+            "peakBytes": 92389376,
+            "pdfBytes": 8873519,
+            "totalMs": 83.715125,
+            "layoutMs": 25.245541,
+            "firstPageMs": 19.231791
+          },
+          {
+            "wallMs": 87.277667,
+            "peakBytes": 92635136,
+            "pdfBytes": 8873519,
+            "totalMs": 83.245,
+            "layoutMs": 25.424916999999997,
+            "firstPageMs": 19.131584
+          },
+          {
+            "wallMs": 87.605291,
+            "peakBytes": 93044736,
+            "pdfBytes": 8873519,
+            "totalMs": 83.346167,
+            "layoutMs": 24.738208,
+            "firstPageMs": 18.783041
+          },
+          {
+            "wallMs": 87.61,
+            "peakBytes": 92864512,
+            "pdfBytes": 8873519,
+            "totalMs": 83.571584,
+            "layoutMs": 25.092,
+            "firstPageMs": 19.103292
+          },
+          {
+            "wallMs": 88.056208,
+            "peakBytes": 92028928,
+            "pdfBytes": 8873519,
+            "totalMs": 83.859875,
+            "layoutMs": 25.434458,
+            "firstPageMs": 19.293582999999998
+          },
+          {
+            "wallMs": 91.950792,
+            "peakBytes": 92274688,
+            "pdfBytes": 8873519,
+            "totalMs": 87.788541,
+            "layoutMs": 27.527290999999998,
+            "firstPageMs": 20.41275
+          },
+          {
+            "wallMs": 87.86825,
+            "peakBytes": 92700672,
+            "pdfBytes": 8873519,
+            "totalMs": 83.70375,
+            "layoutMs": 25.524125,
+            "firstPageMs": 19.190667
+          },
+          {
+            "wallMs": 98.345542,
+            "peakBytes": 92258304,
+            "pdfBytes": 8873519,
+            "totalMs": 94.36620799999999,
+            "layoutMs": 25.217333,
+            "firstPageMs": 19.238249999999997
+          },
+          {
+            "wallMs": 90.706625,
+            "peakBytes": 92848128,
+            "pdfBytes": 8873519,
+            "totalMs": 86.213083,
+            "layoutMs": 25.950750000000003,
+            "firstPageMs": 19.798
+          },
+          {
+            "wallMs": 102.564666,
+            "peakBytes": 92798976,
+            "pdfBytes": 8873519,
+            "totalMs": 98.412125,
+            "layoutMs": 36.020458,
+            "firstPageMs": 20.154708
+          },
+          {
+            "wallMs": 88.76175,
+            "peakBytes": 92766208,
+            "pdfBytes": 8873519,
+            "totalMs": 84.590417,
+            "layoutMs": 26.178541,
+            "firstPageMs": 20.273415999999997
+          },
+          {
+            "wallMs": 87.14325,
+            "peakBytes": 92602368,
+            "pdfBytes": 8873519,
+            "totalMs": 83.117208,
+            "layoutMs": 25.397,
+            "firstPageMs": 18.880208999999997
+          },
+          {
+            "wallMs": 87.9175,
+            "peakBytes": 92782592,
+            "pdfBytes": 8873519,
+            "totalMs": 83.943833,
+            "layoutMs": 25.067292000000002,
+            "firstPageMs": 19.055916999999997
+          },
+          {
+            "wallMs": 86.819167,
+            "peakBytes": 92160000,
+            "pdfBytes": 8873519,
+            "totalMs": 82.839417,
+            "layoutMs": 25.02925,
+            "firstPageMs": 18.984375
+          },
+          {
+            "wallMs": 87.281917,
+            "peakBytes": 92504064,
+            "pdfBytes": 8873519,
+            "totalMs": 83.37325,
+            "layoutMs": 25.455624999999998,
+            "firstPageMs": 19.354959
+          },
+          {
+            "wallMs": 87.941584,
+            "peakBytes": 92880896,
+            "pdfBytes": 8873519,
+            "totalMs": 83.83041700000001,
+            "layoutMs": 24.980583,
+            "firstPageMs": 19.120958
+          },
+          {
+            "wallMs": 87.464542,
+            "peakBytes": 92848128,
+            "pdfBytes": 8873519,
+            "totalMs": 83.494833,
+            "layoutMs": 25.274958,
+            "firstPageMs": 19.380208
+          },
+          {
+            "wallMs": 86.954,
+            "peakBytes": 92553216,
+            "pdfBytes": 8873519,
+            "totalMs": 83.013042,
+            "layoutMs": 25.347583,
+            "firstPageMs": 19.372332999999998
+          },
+          {
+            "wallMs": 87.649542,
+            "peakBytes": 92995584,
+            "pdfBytes": 8873519,
+            "totalMs": 83.318,
+            "layoutMs": 25.542708,
+            "firstPageMs": 18.871583
+          },
+          {
+            "wallMs": 87.119459,
+            "peakBytes": 92045312,
+            "pdfBytes": 8873519,
+            "totalMs": 83.134083,
+            "layoutMs": 25.161834000000002,
+            "firstPageMs": 19.036250000000003
+          },
+          {
+            "wallMs": 87.724875,
+            "peakBytes": 92520448,
+            "pdfBytes": 8873519,
+            "totalMs": 83.711583,
+            "layoutMs": 26.147875000000003,
+            "firstPageMs": 20.093291999999998
+          },
+          {
+            "wallMs": 87.284875,
+            "peakBytes": 93061120,
+            "pdfBytes": 8873519,
+            "totalMs": 83.195917,
+            "layoutMs": 24.905584,
+            "firstPageMs": 19.002333999999998
+          },
+          {
+            "wallMs": 87.764542,
+            "peakBytes": 92897280,
+            "pdfBytes": 8873519,
+            "totalMs": 83.23225,
+            "layoutMs": 25.253166,
+            "firstPageMs": 19.220000000000002
+          },
+          {
+            "wallMs": 87.54475,
+            "peakBytes": 92356608,
+            "pdfBytes": 8873519,
+            "totalMs": 83.538375,
+            "layoutMs": 25.549208,
+            "firstPageMs": 19.5305
+          },
+          {
+            "wallMs": 87.808,
+            "peakBytes": 92504064,
+            "pdfBytes": 8873519,
+            "totalMs": 83.5205,
+            "layoutMs": 25.122791,
+            "firstPageMs": 19.294708
+          },
+          {
+            "wallMs": 87.426375,
+            "peakBytes": 92274688,
+            "pdfBytes": 8873519,
+            "totalMs": 83.28983299999999,
+            "layoutMs": 25.18,
+            "firstPageMs": 19.3155
+          },
+          {
+            "wallMs": 87.538375,
+            "peakBytes": 92192768,
+            "pdfBytes": 8873519,
+            "totalMs": 83.65670899999999,
+            "layoutMs": 25.594541,
+            "firstPageMs": 19.571708
+          },
+          {
+            "wallMs": 87.978625,
+            "peakBytes": 92717056,
+            "pdfBytes": 8873519,
+            "totalMs": 83.964625,
+            "layoutMs": 25.676000000000002,
+            "firstPageMs": 19.520374999999998
+          },
+          {
+            "wallMs": 88.224417,
+            "peakBytes": 92766208,
+            "pdfBytes": 8873519,
+            "totalMs": 84.00883400000001,
+            "layoutMs": 25.247417000000002,
+            "firstPageMs": 19.033082999999998
+          },
+          {
+            "wallMs": 86.641209,
+            "peakBytes": 92110848,
+            "pdfBytes": 8873519,
+            "totalMs": 82.53975,
+            "layoutMs": 25.140542,
+            "firstPageMs": 18.975292
+          },
+          {
+            "wallMs": 86.873333,
+            "peakBytes": 92667904,
+            "pdfBytes": 8873519,
+            "totalMs": 82.64437500000001,
+            "layoutMs": 25.10625,
+            "firstPageMs": 19.154792
+          },
+          {
+            "wallMs": 87.998208,
+            "peakBytes": 92798976,
+            "pdfBytes": 8873519,
+            "totalMs": 83.66575,
+            "layoutMs": 25.350208,
+            "firstPageMs": 19.241958
+          },
+          {
+            "wallMs": 86.39875,
+            "peakBytes": 93110272,
+            "pdfBytes": 8873519,
+            "totalMs": 82.345959,
+            "layoutMs": 25.003166,
+            "firstPageMs": 18.957416000000002
+          },
+          {
+            "wallMs": 86.574292,
+            "peakBytes": 92979200,
+            "pdfBytes": 8873519,
+            "totalMs": 82.76412499999999,
+            "layoutMs": 25.012292,
+            "firstPageMs": 19.034
+          },
+          {
+            "wallMs": 88.019666,
+            "peakBytes": 92864512,
+            "pdfBytes": 8873519,
+            "totalMs": 83.77125000000001,
+            "layoutMs": 25.404083,
+            "firstPageMs": 19.3735
+          },
+          {
+            "wallMs": 88.183209,
+            "peakBytes": 92618752,
+            "pdfBytes": 8873519,
+            "totalMs": 84.086583,
+            "layoutMs": 25.274209,
+            "firstPageMs": 18.935959
+          },
+          {
+            "wallMs": 87.263417,
+            "peakBytes": 92274688,
+            "pdfBytes": 8873519,
+            "totalMs": 83.13012499999999,
+            "layoutMs": 24.948792,
+            "firstPageMs": 18.922250000000002
+          },
+          {
+            "wallMs": 87.639375,
+            "peakBytes": 92061696,
+            "pdfBytes": 8873519,
+            "totalMs": 83.506125,
+            "layoutMs": 25.689208,
+            "firstPageMs": 19.681708
+          },
+          {
+            "wallMs": 88.630583,
+            "peakBytes": 92946432,
+            "pdfBytes": 8873519,
+            "totalMs": 84.44749999999999,
+            "layoutMs": 25.735833,
+            "firstPageMs": 19.823666
+          },
+          {
+            "wallMs": 89.224209,
+            "peakBytes": 92078080,
+            "pdfBytes": 8873519,
+            "totalMs": 85.201583,
+            "layoutMs": 25.975666,
+            "firstPageMs": 19.837791
+          },
+          {
+            "wallMs": 87.758583,
+            "peakBytes": 92323840,
+            "pdfBytes": 8873519,
+            "totalMs": 83.38195800000001,
+            "layoutMs": 25.326625,
+            "firstPageMs": 19.077208
+          },
+          {
+            "wallMs": 87.103084,
+            "peakBytes": 92258304,
+            "pdfBytes": 8873519,
+            "totalMs": 83.09662499999999,
+            "layoutMs": 25.299374999999998,
+            "firstPageMs": 19.169791
+          },
+          {
+            "wallMs": 86.814125,
+            "peakBytes": 92160000,
+            "pdfBytes": 8873519,
+            "totalMs": 82.700042,
+            "layoutMs": 25.053625,
+            "firstPageMs": 19.134167
+          },
+          {
+            "wallMs": 88.527375,
+            "peakBytes": 92913664,
+            "pdfBytes": 8873519,
+            "totalMs": 84.097875,
+            "layoutMs": 25.723375,
+            "firstPageMs": 19.657833
+          },
+          {
+            "wallMs": 92.158167,
+            "peakBytes": 92831744,
+            "pdfBytes": 8873519,
+            "totalMs": 87.89316699999999,
+            "layoutMs": 25.675541,
+            "firstPageMs": 19.6175
+          },
+          {
+            "wallMs": 91.068625,
+            "peakBytes": 92422144,
+            "pdfBytes": 8873519,
+            "totalMs": 86.87195799999999,
+            "layoutMs": 26.055958,
+            "firstPageMs": 19.684
+          },
+          {
+            "wallMs": 87.78,
+            "peakBytes": 92815360,
+            "pdfBytes": 8873519,
+            "totalMs": 83.402417,
+            "layoutMs": 25.248084000000002,
+            "firstPageMs": 19.298667
+          },
+          {
+            "wallMs": 87.913416,
+            "peakBytes": 92880896,
+            "pdfBytes": 8873519,
+            "totalMs": 83.691917,
+            "layoutMs": 25.379375,
+            "firstPageMs": 19.334667
+          },
+          {
+            "wallMs": 92.63,
+            "peakBytes": 92209152,
+            "pdfBytes": 8873519,
+            "totalMs": 88.271042,
+            "layoutMs": 26.120207999999998,
+            "firstPageMs": 20.014457999999998
+          },
+          {
+            "wallMs": 92.614334,
+            "peakBytes": 92143616,
+            "pdfBytes": 8873519,
+            "totalMs": 88.361125,
+            "layoutMs": 25.788458,
+            "firstPageMs": 19.579542
+          }
+        ]
+      }
+    }
+  }
+}

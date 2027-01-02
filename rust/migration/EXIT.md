@@ -19,7 +19,9 @@ proofs. Identical pagination for every possible 1.x publication
 is outside the verified scope.
 
 On 2 January 2027 the installed Rust packages handled all **3,765**
-Sandbox builds without using the 1.x engine. Excluding only the cache
+Sandbox builds without using the 1.x engine. Repeating all 67 editions
+after the [printed link change](CONFORMANCE.md#links-on-printed-qr-codes-2878)
+gave the same 696,029,371 compressed bytes. Excluding only the cache
 version, **1,850** matched 1.x, **1,528** fell into listed categories
 and **387** still differed. The [full comparison](REVIEW.md#installed-sandbox-and-full-books)
 explains the 19 body text cases. The last two checks cover

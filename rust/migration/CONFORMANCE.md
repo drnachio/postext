@@ -17124,30 +17124,42 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 
 ### Links on printed QR codes (#2878)
 
-In the Spanish *Señales* export from 5c18efc238, the words link
-to the right places but 14 printed codes have no clickable area.
+In the *Señales* export from `5c18efc238`, the words link to the
+right places but 14 printed codes in Spanish and 16 in English
+have no clickable area.
 Run the published 1.149.1 command, that native build and the corrected
 command on the same book. Use PyMuPDF 1.27.2.3 for the independent check.
 
 ```sh
 book=apps/web/public/presets/senales
 out=$(mktemp -d)
-"$OLD_BIN" pdf "$book" --offline -o "$out/old.pdf"
-"$BEFORE_BIN" pdf "$book" --offline -o "$out/before.pdf"
-"$NEW_BIN" pdf "$book" --offline -o "$out/new.pdf"
-python3 -B rust/migration/pdf-note-links.py "$out/old.pdf" "$out/before.pdf" "$out/new.pdf"
+for lang in es en; do
+  "$OLD_BIN" pdf "$book" --offline --locale "$lang" -o "$out/old-$lang.pdf"
+  "$BEFORE_BIN" pdf "$book" --offline --locale "$lang" -o "$out/before-$lang.pdf"
+  "$NEW_BIN" pdf "$book" --offline --locale "$lang" -o "$out/new-$lang.pdf"
+  python3 -B rust/migration/pdf-note-links.py --locale "$lang" \
+    "$out/old-$lang.pdf" "$out/before-$lang.pdf" "$out/new-$lang.pdf"
+done
 ```
 
-The [check](pdf-note-links.py) finds all **59 external annotations**
-of 1.x on the same pages and with the same address counts. The 14
-restored targets are on pages 15, 21, 26, 33 and 42. Each annotation
+The [check](pdf-note-links.py) finds all **124 external annotations**
+of 1.x on the same pages and with the same address counts. The packaged
+web writer and macOS ARM64 command at `3a1e6ccb1a` produced identical
+PDF bytes in each language.
+
+| Edition | Pages | External links | Restored codes | Pages with codes | PDF bytes |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Spanish | 56 | 59 | 14 | 15, 21, 26, 33, 42 | 8,873,519 |
+| English | 52 | 65 | 16 | 13, 18, 22, 29, 38, 43 | 8,787,403 |
+
+Each restored annotation
 leads through the parent tree to a link owning a single figure and
 its object reference. The figure's alternative names the address.
 Its marked sequence points back to the figure, and the painted rows
 sit inside the active area with one quiet module on each side.
 Changing a label, link role, alternative or rectangle in memory
 fails the check. The two native builds have identical extracted text
-and identical pixels on all 56 pages at 144 dpi.
+and identical pixels on all 108 pages at 144 dpi.
 
 The [PDF test](../crates/engine/tests/pdf.rs) checks the area against
 the placed note in both directions, on each side of the text and
@@ -17157,6 +17169,14 @@ PDF/A-4 and PDF/UA-2. The PDF/X-4 proof painted both symbols and had
 no link annotation. Poster controls retain their enclosing video link.
 
 ### Validators on the native outputs (#2448)
+
+On 2 January 2027 the macOS ARM64 command at `3a1e6ccb1a` passed
+[all 3,546 checks](results/validators/2027-01-02.json) on the same
+591 books after restoring the printed code links. The run started
+with an empty directory and used `OFFLINE=1 JOBS=2`. The summary
+records the digest of the executable **and validator options**.
+The [command table](#candidate-of-2-january-2027) records the SHA-256
+of the binary alone. The six counts still match 31 December.
 
 Executable built from 8243a84eb5 with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28
 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS. The [31 December results](results/validators/2026-12-31.json)
@@ -17446,7 +17466,8 @@ node rust/migration/package-check.mjs --all --braille-report
 On 1 January 2027, `press-check.ts` read all 591 public books written by
 the native 2.0.0 CLI in each of PDF/X-1a:2003 and PDF/X-4. All 1,182
 files [passed](results/validators/press.json), including the check that
-the file declares the requested standard. Use a fresh results directory.
+the file declares the requested standard. The repeat on 2 January at
+`3a1e6ccb1a` gave the identical report. Use a fresh results directory.
 
 ```sh
 OFFLINE=1 packages/postext-cli/node_modules/.bin/bun rust/migration/press-check.ts \
@@ -17818,6 +17839,52 @@ An earlier recording with an absent sign now fails `--strict`.
 ## Checking the same session calls on a second machine (#2451)
 
 ### Candidate of 2 January 2027
+
+The `3a1e6ccb1a` build repeated all 1,737 sessions on the hosts below.
+The inputs, 15,951 replies and 5,351,468 binary bytes matched the
+earlier run. Each Python suite passed its 74 tests. All four commands
+reproduced the ten desktop inputs. Both macOS commands passed the
+120 command tests. The x86-64 Mac run used Rosetta.
+
+| Development command | Bytes | SHA-256 |
+| --- | ---: | --- |
+| macOS ARM64 | 41,510,848 | `bd834af2b1810f01f85171edee3bc5bb360f54cdbc7897134945386610381724` |
+| macOS x86-64 | 47,910,504 | `63732e57407efa3ec8b56224d162f1dd59f0c08192e8ce9608efedb6c364e03a` |
+| Windows x86-64 (GNU) | 49,417,728 | `6532fc09d620889b4680fde948d6ff63921129548a1cf16ff4e8e5fe080f0ba8` |
+| Linux ARM64 (glibc) | 42,646,192 | `d062f8c1a666eaadb1a5ec2cec60f63735262e4edde75831bbccf15051b51dc3` |
+
+The [six release targets](https://github.com/drnachio/postext/actions/runs/53259151172)
+at the same revision agreed on the complete offline check reports
+apart from `timings`. This comparison includes reading order,
+diagnostics, font selection and page details. All **102,320** position
+records were byte-identical across the two Macs, both Linux x86-64
+builds (glibc and musl), Linux ARM64 and Windows x86-64 (MSVC).
+The two local Mac commands matched them too. The five books cover
+**3,710 pages**, including 2,700 pages and 62,383 position records
+of Arabic in `alf-layla`. The [saved report](results/validators/platforms-2027-01-02.json)
+records the hashes of both the JSON without timings and the position
+files. Omit the final `"$POSTEXT_BIN"` argument to check the six targets alone.
+
+From the repository root, while the seven-day artifacts are available,
+use the following with `POSTEXT_BIN` set to the command to compare.
+
+```sh
+out=$(mktemp -d)
+gh run download 53259151172 --pattern 'measure-parity-*-*' --dir "$out"
+mkdir "$out/merged"
+cp "$out"/measure-parity-*-*/* "$out/merged/"
+node .github/scripts/measure-parity.mjs "$out/merged"
+node .github/scripts/measure-parity-full.mjs "$out/merged" "$POSTEXT_BIN" > "$out/verified.json"
+cmp "$out/verified.json" rust/migration/results/validators/platforms-2027-01-02.json
+```
+
+To regenerate the files, run the five `check --json --offline` calls in
+[Measure parity](../../.github/workflows/measure-parity.yml) for each
+target, with `POSTEXT_LAYOUT_DUMP` set to the corresponding places file.
+For a new revision compare the six new reports first. A change to a
+recorded digest needs investigation before it can become a new control.
+
+#### Earlier build of 2 January
 
 The engine in `89e4ead7eb` gave identical results for **1,737 sessions,
 15,951 replies and 5,351,468 binary bytes**. The first run compared

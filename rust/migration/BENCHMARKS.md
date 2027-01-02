@@ -5,6 +5,142 @@ correctness checks. Times below are wall milliseconds unless marked otherwise.
 A host using the N-API accelerator still runs TypeScript. At the reference revision
 there is no standalone Rust application path to benchmark.
 
+## Release candidate on 2 January 2027
+
+### Native command on a 56-page book
+
+The [raw samples](results/command-2027-01-02.json) compare the
+published Mac ARM64 1.149.1 executable with the Rust command at
+`3a1e6ccb1a`. This repeats [the 1 January protocol](#published-11491-and-the-200-command)
+on the same Apple M4 with 10 cores, 32 GiB and macOS 27.3.1.
+Each row covers 101 new processes working offline. The order alternates.
+Times include startup and disk I/O. Peak memory is the median of
+the maximum resident size of each process.
+
+| Operation | Version | p50 ms | p95 ms | p99 ms | Peak MiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `--version` | 1.149.1 | 10.60 | 11.05 | 11.32 | 30.03 |
+| `--version` | 2.0.0 | 2.93 | 3.45 | 3.65 | 2.31 |
+| `check` | 1.149.1 | 321.82 | 335.47 | 366.57 | 291.25 |
+| `check` | 2.0.0 | 44.33 | 45.81 | 46.27 | 55.11 |
+| `pdf` | 1.149.1 | 568.06 | 610.07 | 684.73 | 407.81 |
+| `pdf` | 2.0.0 | 87.91 | 96.98 | 101.36 | 88.34 |
+
+Both commands returned 56 pages of Spanish *Señales* and the same
+line digest `806a9ffec83aa8ba` on every check. The placement digest
+changed from `166308d25d4b2197` to `c66f77b675eb45a6`. The single
+difference in the position dump starts at entry 634 on page 15.
+[Decision 598](DECISIONS.md#598-a-qr-code-keeps-the-lines-beside-it-together-2861)
+keeps the first code's five rows together in column one. This removes
+an empty continuation block and moves notes 2 and 3 up 40.12 px at
+300 dpi (9.63 pt). The dump has 3,091 entries instead of 3,092.
+
+The median PDF sizes were 8,365,881 and 8,873,519 bytes. The
+[link check](CONFORMANCE.md#links-on-printed-qr-codes-2878) accounts
+for the active areas and compares every page against the previous
+Rust writer. These are command timings. For typing latency see
+[edits in retained sessions](STATUS.md#read-a-latency-result).
+
+### Installed files and bytes fetched by the browser
+
+The sizes below are for the 2 January build with the engine in
+`3a1e6ccb1a` and the Canvas readback fix in `0c8c363e71` (#2880).
+
+The npm baseline here is the **published** package. Some earlier
+development builds still identified as 1.149.1 after adding native
+modules. Use `npm pack --ignore-scripts postext@1.149.1` for this
+comparison. Pack the candidate with the [native build](STATUS.md)
+and compare the npm reports and tar members. Sizes exclude optional
+peers, caches and other packages.
+
+| Artifact or member | 1.149.1 bytes | 2.0.0 bytes |
+| --- | ---: | ---: |
+| macOS ARM64 command | 206,263,170 | 41,510,848 |
+| `postext` npm tarball | 5,726,228 | 16,373,512 |
+| Extracted regular files (944 and 982) | 12,178,080 | 36,818,731 |
+| JavaScript members | 7,956,181 | 3,282,465 |
+| HarfBuzz subsetter | 683,531 | 683,531 |
+| Rust main module | 0 | 25,144,991 |
+| Rust deferred writers | 0 | 4,002,695 |
+| Remaining files | 3,538,368 | 3,705,049 |
+
+The Mac executable shrank 79.9%. The npm archive grew to **2.86 times**
+its published size. The two Rust modules account for 29,147,686 bytes
+on disk. Other files together shrank by 4,507,035 bytes. JavaScript
+shrank 58.7% after moving standalone formulas into Rust. The
+[packaging check](package-check.mjs) rejects the checkout engine in the
+distribution. A local npm installation receives both Rust modules.
+A Sandbox session can defer the writers until it needs them.
+
+Rebuild using `node rust/scripts/session-wasm.mjs "$OUT" --web --repeat`.
+Two clean builds in different folders matched the installation byte
+for byte with Rust 1.99.0 and Binaryen 133. The writer part has 3,116
+functions linked to the primary module (`254875aa3600c8d5`).
+
+| Asset | gzip 9 bytes | Brotli bytes | SHA-256 of raw bytes |
+| --- | ---: | ---: | --- |
+| Initial | 11,509,280 | 8,792,988 | `c41ee52d912e269452d068b743b52287e152c15418548258656896784981021c` |
+| Writers | 1,498,792 | 1,138,603 | `50ea43b674cd17757a7577422d571c1c7903a1bead7f1ed80a28e6437356e349` |
+
+For the network measurement run the production Next.js build with
+Node 22.24.0 on loopback. Start with an empty browser profile and record
+the HTTP response bodies for all `.wasm` URLs, including worker requests.
+Open `/es/sandbox#preset=senales&lang=es&view=canvas`. After the 56 pages
+were ready, the only module received was the initial one (11,519,740
+bytes with the server's gzip settings). Opening PDF fetched the writers
+(1,500,199 bytes). In a fresh Chrome profile, switching through Folio,
+both HTML layouts, both EPUB modes, all four SCORM variants, JATS,
+BITS and back to Canvas and PDF made no further WASM requests. A
+separate profile opening the English PDF directly received the same
+two modules once each. The subsetter was never requested. These
+counts exclude the UI, images and fonts. The
+[site check](site-check.mjs) also found only one copy of each asset.
+
+### Typing and partial repaints in Chrome (#2880)
+
+Build the distribution and run the [typing test](../../packages/postext-viewer/e2e/keys.mjs)
+from the root. Use `CHROME` to select a browser. The CI job checks the
+worker identity and saves `keys.txt` even on failure. A slow sample
+remains in the report. An interrupted or empty measurement fails.
+
+```sh
+pnpm --dir packages/postext run build:native
+node packages/postext-viewer/e2e/keys.mjs --require-native --compare
+```
+
+On the Mac above, Chrome 159.0.8154.113 received 200 characters at
+15 per second for each row, on two chapters at device scale factor 2.
+The first two rows per chapter time worker and direct calls separately
+within the same run. The editor rows time real events from `keydown`
+until the frame painted the text. Frame times include browser scheduling.
+
+| Chapter | Measurement | p50 ms | p95 ms | p99 ms | Keys within 16.7 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Hongloumeng 28, 27 pages | Rust in the worker | 3.8 | 6.1 | 12.8 | — |
+| | Direct call through paint | 13.0 | 14.9 | 22.1 | — |
+| | Editor with forecast | 15.8 | 18.1 | 31.4 | 182 / 200 |
+| | Editor waiting for worker | 16.1 | 24.1 | 28.7 | 166 / 200 |
+| Señales 7, 4 pages | Rust in the worker | 2.2 | 3.3 | 4.6 | — |
+| | Direct call through paint | 6.3 | 9.5 | 10.4 | — |
+| | Editor with forecast | 10.0 | 14.2 | 25.9 | 197 / 200 |
+| | Editor waiting for worker | 10.4 | 17.7 | 29.5 | 190 / 200 |
+
+All 800 editor events retained the typed text. The caret stayed at
+the last letter. The two 42-key comparisons agreed with the worker
+and with the full repaint of 168 page views. Enter and join added
+600 keys at five locations under both ordinary and continuous frame
+scheduling where applicable. All 960 page views agreed pixel for
+pixel. The long chapter can still exceed one frame.
+
+The test prepares the paragraph on each page and times the rectangles
+of an actual key. The earlier test requested a preview on a fresh page
+after warming another one. It stopped at `budget`. In a separate
+pixel comparison, a canvas opened for frequent readback received text
+painted on a default scratch surface. The first captured discrepancy
+was up to three colour levels per channel. The scratch now follows the
+destination's readback setting and remains limited to one per document.
+The engine budget and the pixel comparison are unchanged.
+
 ## Release candidate on 1 January 2027
 
 ### Published 1.149.1 and the 2.0.0 command
@@ -50,59 +186,6 @@ The last block gives up 34.88 px of unused height and still ends at
 before and after the correction at 72 dpi with MuPDF also isolated
 the change to page 15. The median PDF grew from 8,365,881 to 8,859,132
 bytes. See [the layout review](REVIEW.md) for other configurations.
-
-### Installed files and bytes fetched by the browser
-
-The sizes below are for the 2 January build with the engine in
-`89e4ead7eb` and the web binding in `40b4918124`. The timings above
-retain their original 1 January build and hardware.
-
-The npm baseline here is the **published** package. Some earlier
-development builds still identified as 1.149.1 after adding native
-modules. Use `npm pack --ignore-scripts postext@1.149.1` for this
-comparison. Pack the candidate with the [native build](STATUS.md)
-and compare the npm reports and tar members. Sizes exclude optional
-peers, caches and other packages.
-
-| Artifact or member | 1.149.1 bytes | 2.0.0 bytes |
-| --- | ---: | ---: |
-| macOS ARM64 command | 206,263,170 | 41,510,800 |
-| `postext` npm tarball | 5,726,228 | 16,372,377 |
-| Extracted regular files (944 and 982) | 12,178,080 | 36,817,361 |
-| JavaScript members | 7,956,181 | 3,282,296 |
-| HarfBuzz subsetter | 683,531 | 683,531 |
-| Rust main module | 0 | 25,143,790 |
-| Rust deferred writers | 0 | 4,002,695 |
-| Remaining files | 3,538,368 | 3,705,049 |
-
-The Mac executable shrank 79.9%. The npm archive grew to **2.86 times**
-its published size. The two Rust modules account for 29,146,485 bytes
-on disk. Other files together shrank by 4,507,204 bytes. JavaScript
-shrank 58.7% after moving standalone formulas into Rust. The
-[packaging check](package-check.mjs) rejects the checkout engine in the
-distribution. A local npm installation receives both Rust modules.
-A Sandbox session can defer the writers until it needs them.
-
-Rebuild using `node rust/scripts/session-wasm.mjs "$OUT" --web --repeat`.
-Two clean builds in different folders matched the installation byte
-for byte with Rust 1.99.0 and Binaryen 133. The writer part has 3,116
-functions linked to the primary module (`5b3103945a532f45`).
-
-| Asset | gzip 9 bytes | Brotli bytes | SHA-256 of raw bytes |
-| --- | ---: | ---: | --- |
-| Initial | 11,508,767 | 8,790,444 | `986b27923e13fe0fcf44e4d061d06443221d64fca5f6097b94acc781c36b8824` |
-| Writers | 1,498,789 | 1,138,927 | `02f5295d29341516d189bca3568a8e955485ec828aca6f1632f4ca8856d37b30` |
-
-For the network measurement run the production Next.js build with
-Node 22.24.0 on loopback. Start with an empty browser profile and record
-the HTTP response bodies for all `.wasm` URLs, including worker requests.
-Open `/es/sandbox#preset=senales&lang=es&view=canvas`. After the 56 pages
-were ready, the only module received was the initial one (11,518,715
-bytes with the server's gzip settings). Opening PDF fetched the writers
-(1,500,198 bytes). Folio, HTML, EPUB, SCORM, JATS and a return to Canvas
-and PDF made no further requests for WASM. The subsetter was never
-requested. These counts exclude the UI, images and fonts. The
-[site check](site-check.mjs) also found only one copy of each asset.
 
 ## Installed command on 30 December 2026
 
@@ -10943,6 +11026,7 @@ and break and launches the probes with an empty `PATH`.
 ```sh
 out=$(mktemp -d)
 bun=packages/postext-cli/node_modules/.bin/bun
+pnpm --dir packages/postext run build:reference
 POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 "$bun" rust/bench/shorter.mjs \
   > "$out/shorter.jsonl" 2> "$out/labels"
 "$bun" rust/bench/replay.mjs --require --embedded --addon "$out/shorter.jsonl"
@@ -10952,6 +11036,8 @@ python3 -B rust/migration/composed/shorter-breaks.py "$out/shorter.jsonl" "$prob
 # With a saved copy of the previous release executable
 python3 -B rust/migration/composed/shorter-breaks.py "$out/shorter.jsonl" \
   "$probe" --before "$old" --pairs 5
+pnpm --dir packages/postext run build:native
+node packages/postext/scripts/engine-package.mjs --verify
 ```
 
 On the same M4 at b00c81447 the first call uses a fresh breaker.

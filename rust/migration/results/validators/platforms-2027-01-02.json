@@ -1,0 +1,47 @@
+{
+  "targets": [
+    "linux-arm64",
+    "linux-x64",
+    "linux-x64-musl",
+    "macos-arm64",
+    "macos-x64",
+    "windows-x64"
+  ],
+  "results": {
+    "don-quijote": {
+      "pages": 142,
+      "lines": "b5242931b5328809",
+      "places": "67a45cdea94f4325",
+      "reportSha256": "4e1178b56f2a17d012e5a066d741d1bf599b0fce1f705da05868713815e82b31",
+      "positionsSha256": "67a45cdea94f43258623c3ab9bc7d541617255c9838ee2d6efb593e00efb877d"
+    },
+    "paradise-lost": {
+      "pages": 402,
+      "lines": "d2ff9fe88b3169b1",
+      "places": "d8d0197f0a2e37b1",
+      "reportSha256": "cbca18e049e34c21011097d3cf42e45c21992af059f63c286709a2333804bdb2",
+      "positionsSha256": "d8d0197f0a2e37b1fc98e565609ff5ca5ee0721633384ba707160c3b241466ad"
+    },
+    "openstax-fisica": {
+      "pages": 122,
+      "lines": "b509c70d5328fe9f",
+      "places": "26daf5b7042b130f",
+      "reportSha256": "124e0823795277f51805184143de03d6dac1d76903655a4ef1e37f93bcf6dfd5",
+      "positionsSha256": "26daf5b7042b130fbc4f611140ec262e94bf03698f3a602b4fc3b6c44eacad58"
+    },
+    "alf-layla": {
+      "pages": 2700,
+      "lines": "f1fe0deca857e472",
+      "places": "ec01c6f9311d17d0",
+      "reportSha256": "adc2747486f556e80a645e41cadfe67bfa17872d1c655ed17dd4f1bf9937d077",
+      "positionsSha256": "ec01c6f9311d17d09a0701f80c5e13997b02f1f9722c4bca90d394c05024df7c"
+    },
+    "kokoro": {
+      "pages": 344,
+      "lines": "4c7df4b8a440af44",
+      "places": "20e959a99233cc7e",
+      "reportSha256": "d08e8b4aa474e1d6c14a39d0206873fc399f09b6461d480336cccf7f2cdee212",
+      "positionsSha256": "20e959a99233cc7e0639b5cb9301fbeae5fccf2be349d6f8153a066e02eab853"
+    }
+  }
+}
