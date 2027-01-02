@@ -107,7 +107,8 @@ export function documentSettings(session: NativeSession, content: PostextContent
 export function settingsWith(session: NativeSession, content: PostextContent, own: PostextConfig | undefined): ResolvedConfig {
   let resolved = resolveAllConfig(own);
   if (resolved.bodyText.sectionBreak?.design === 'ornament') resolved = withSectionBreakStyle(resolved, blocksOf(content, resolved));
-  if (!/:::+\s*(exercise|solution)/.test(content.markdown)) return resolved;
+  // Match the final three colons of any longer fence in a single pass.
+  if (!/:::\s*(?:exercise|solution)/.test(content.markdown)) return resolved;
   // The tree already contains the grids and their geometry. Only the names
   // of the printed styles are needed to attach the viewer's configuration.
   const ids = session.printedExerciseStyles();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { missingAbilities, NativeLayout, nativeObstacle, textEdit } from '../../vdt/nativeLayout.js';
+import { settingsWith } from '../../vdt/nativeContext.js';
 import { resolveAllConfig } from '../../pipeline/config.js';
 import { documentOfChanges, documentOfTree } from '../../vdt/nativeTree.js';
 import { encodeCompactVdt } from '../../vdt/compact.js';
@@ -8,6 +9,19 @@ import type { VDTDocument } from '../../vdt.js';
 import { answers, recorder, tree } from './session.test-helper.js';
 
 describe('NativeLayout', () => {
+  it('looks for exercise styles only at a fence of at least three colons', () => {
+    const { library, calls } = recorder(op => op === 'printedExerciseStyles' ? { styles: null } : answers(op));
+    const session = library.session();
+    try {
+      for (const markdown of [':: exercise', ':'.repeat(100_000) + 'text']) settingsWith(session, { markdown }, {});
+      expect(calls.filter(c => c.op === 'printedExerciseStyles')).toHaveLength(0);
+      for (const markdown of [':::exercise', ':::::  solution']) settingsWith(session, { markdown }, {});
+      expect(calls.filter(c => c.op === 'printedExerciseStyles')).toHaveLength(2);
+    } finally {
+      session.close();
+    }
+  });
+
   it('opens a document as a project of one chapter', () => {
     const { library, calls } = recorder(answers);
     const doc = new NativeLayout(library).document(

@@ -32,6 +32,12 @@ export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceE
  *  (`ahead/places.ts`). No painter reads them. */
 export const BODY_SOURCE_KEYS: ReadonlySet<string> = new Set(['headingSource']);
 
+// An edit can reach nested records supplied by a host. Follow only the
+// record's own data, never a path through a prototype or constructor.
+function ownField(record: object, key: string): boolean {
+  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype' && Object.hasOwn(record, key);
+}
+
 /** Whether `value` (a page, a block, a line) stands as the build before
  *  made it: every step after the placing leaves it alone. */
 export function standsAsMade(value: object): boolean {
@@ -51,7 +57,7 @@ export function markMade(value: unknown): void {
   const proto = Object.getPrototypeOf(value) as unknown;
   if (proto !== Object.prototype && proto !== null) return;
   Object.defineProperty(value, MADE, { value: true });
-  for (const key in value) if (key !== 'segments') markMade((value as Record<string, unknown>)[key]);
+  for (const key in value) if (key !== 'segments' && ownField(value, key)) markMade((value as Record<string, unknown>)[key]);
 }
 
 /** A copy of `value`, frozen or not, that can be written to: the words
@@ -72,6 +78,7 @@ export function unfrozenCopy<T>(value: T, done = new Map<object, object>()): T {
   const out: Record<string, unknown> = {};
   done.set(value, out);
   for (const key in value) {
+    if (!ownField(value, key)) continue;
     const member = (value as Record<string, unknown>)[key];
     out[key] = key === 'segments' && Array.isArray(member) ? [...(member as unknown[])] : unfrozenCopy(member, done);
   }
@@ -103,6 +110,7 @@ function movePlacesUnder(places: Record<string | number, unknown>, at: number, d
   // index as a string.
   if (Array.isArray(places)) {
     for (let i = 0; i < places.length; i++) {
+      if (!Object.hasOwn(places, i)) continue;
       const n: unknown = places[i];
       if (typeof n === 'number') {
         if (n >= at) places[i] = n + delta;
@@ -111,6 +119,7 @@ function movePlacesUnder(places: Record<string | number, unknown>, at: number, d
     return;
   }
   for (const k in places) {
+    if (!ownField(places, k)) continue;
     const n = places[k];
     if (typeof n === 'number') places[k] = moved(n, at, delta);
     else if (typeof n === 'object' && n !== null) movePlacesUnder(n as Record<string, unknown>, at, delta, seen);
@@ -125,11 +134,12 @@ export function moveSourcePlaces(value: unknown, at: number, delta: number, seen
   if (typeof value !== 'object' || value === null || seen.has(value)) return;
   seen.add(value);
   if (Array.isArray(value)) {
-    for (const item of value) moveSourcePlaces(item, at, delta, seen);
+    for (let i = 0; i < value.length; i++) if (Object.hasOwn(value, i)) moveSourcePlaces(value[i], at, delta, seen);
     return;
   }
   const object = value as Record<string, unknown>;
   for (const key in object) {
+    if (!ownField(object, key)) continue;
     const member = object[key];
     if (!SOURCE_KEYS.has(key)) {
       if (key !== 'segments') moveSourcePlaces(member, at, delta, seen);
@@ -152,7 +162,7 @@ export function lastPlaceOf(value: unknown, seen = new Set<object>(), places = f
     return last;
   }
   for (const key in value) {
-    if (key === 'segments' && !places) continue;
+    if (!ownField(value, key) || (key === 'segments' && !places)) continue;
     last = Math.max(last, lastPlaceOf((value as Record<string, unknown>)[key], seen, places || SOURCE_KEYS.has(key)));
   }
   return last;
@@ -180,7 +190,7 @@ export function touchesEdit(value: unknown, at: number, end: number, moves: read
     if (placeAfter(sourceStart, moves) <= end && placeAfter(last, moves) >= at) return true;
   }
   for (const key in value) {
-    if (key === 'segments' || SOURCE_KEYS.has(key)) continue;
+    if (key === 'segments' || SOURCE_KEYS.has(key) || !ownField(value, key)) continue;
     if (touchesEdit((value as Record<string, unknown>)[key], at, end, moves, seen)) return true;
   }
   return false;
@@ -265,11 +275,16 @@ function placeIndexOf(value: object): PlaceIndex {
     seen.add(places);
     if (Array.isArray(places)) {
       index!.lists.push(places);
-      for (const n of places as unknown[]) if (typeof n === 'object' && n !== null) under(n as Record<string, unknown>);
+      for (let i = 0; i < places.length; i++) {
+        if (!Object.hasOwn(places, i)) continue;
+        const n: unknown = places[i];
+        if (typeof n === 'object' && n !== null) under(n as Record<string, unknown>);
+      }
       return;
     }
     const keys: string[] = [];
     for (const k in places) {
+      if (!ownField(places, k)) continue;
       const n = places[k];
       if (typeof n === 'number') keys.push(k);
       else if (typeof n === 'object' && n !== null) under(n as Record<string, unknown>);
@@ -280,12 +295,13 @@ function placeIndexOf(value: object): PlaceIndex {
     if (typeof v !== 'object' || v === null || seen.has(v)) return;
     seen.add(v);
     if (Array.isArray(v)) {
-      for (const item of v) walk(item);
+      for (let i = 0; i < v.length; i++) if (Object.hasOwn(v, i)) walk(v[i]);
       return;
     }
     const object = v as Record<string, unknown>;
     const keys: string[] = [];
     for (const key in object) {
+      if (!ownField(object, key)) continue;
       const member = object[key];
       if (!SOURCE_KEYS.has(key)) {
         if (key !== 'segments') walk(member);
@@ -309,6 +325,7 @@ function moveIndexed(value: object, at: number, delta: number, seen: Set<object>
     if (seen.has(holder)) continue;
     seen.add(holder);
     for (const key of keys) {
+      if (!ownField(holder, key)) continue;
       const n = holder[key];
       if (typeof n === 'number' && n >= at) holder[key] = n + delta;
     }
@@ -317,6 +334,7 @@ function moveIndexed(value: object, at: number, delta: number, seen: Set<object>
     if (seen.has(list)) continue;
     seen.add(list);
     for (let i = 0; i < list.length; i++) {
+      if (!Object.hasOwn(list, i)) continue;
       const n = list[i];
       if (typeof n === 'number' && n >= at) list[i] = n + delta;
     }

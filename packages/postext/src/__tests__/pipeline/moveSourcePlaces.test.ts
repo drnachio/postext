@@ -2,9 +2,28 @@
 // index.
 
 import { describe, expect, it } from 'vitest';
-import { moveSourcePlaces } from '../../pipeline/build/passMade.js';
+import { makeMoves, moveSourcePlaces } from '../../pipeline/build/passMade.js';
 
 describe('moveSourcePlaces', () => {
+  it.each(['direct', 'indexed'])('moves only own source data during a %s edit', (mode) => {
+    const shared = { sourceStart: 10, start: 5 };
+    const fields = { ['__proto__']: shared, prototype: shared, constructor: shared };
+    const attributes = Object.assign(Object.create({ inherited: shared }) as object, fields, { alt: { start: 4, end: 9 } });
+    const map = new Array<number>(2);
+    map[1] = 15;
+    Object.setPrototypeOf(map, [12]);
+    const line = Object.assign(Object.create({ inherited: shared, sourceEnd: 20 }) as object, fields,
+      { sourceStart: 10, attrSources: attributes, sourceMap: map });
+    if (mode === 'direct') moveSourcePlaces(line, 0, 3, new Set());
+    else makeMoves({ objects: [line], list: [{ at: 0, delta: 3 }] });
+    expect(line.sourceStart).toBe(13);
+    expect(Object.hasOwn(line, 'sourceEnd')).toBe(false);
+    expect(attributes.alt).toEqual({ start: 7, end: 12 });
+    expect(shared).toEqual({ sourceStart: 10, start: 5 });
+    expect(Object.hasOwn(map, 0)).toBe(false);
+    expect(map[1]).toBe(18);
+  });
+
   it('moves the places at or after the edit, and only those', () => {
     const line = { sourceStart: 10, sourceEnd: 30, sourceMap: [8, 9, 10, 11, 29, 30], width: 40, words: [{ text: 'x', x: 12 }] };
     moveSourcePlaces({ lines: [line] }, 10, 3, new Set());
