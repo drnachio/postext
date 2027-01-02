@@ -16799,3 +16799,26 @@ the following text. All fit and preserve the source. Of the 45,792
 captured calls only one more answer differs. Check the three advances
 in `그래――그리고` and the same line width before verifying both earlier
 comparisons. The 1.x recordings and earlier digests stay in place.
+
+## 613. Account for shorter text in the generated books (#2862, #2877)
+
+Compare [the seventeen affected inputs](random/shorter.py) of
+decision 596 with 1.149.1. Eight have a duplicated callout in the
+reference. Match the letters in each fragment against slices of the
+source, taking out a whole extra copy only on the reference side.
+For grid-balance 64/155 the old fragments have 95 and 130 letters
+and a later block has all 225 again. In grid-keep 64/165 two
+identical boxes really do occur. Retain the whole second copy.
+
+The other nine are medley inputs with disabled part pages. Eight
+lose generated entries, including the heading of an empty
+bibliography. Medley 63/15 cites a book in the note to a figure
+whose only mention is hidden. In 64/169 the shortened note 3 had
+no visible antecedent (decision 600). Check the full order of the
+printed letters after removing each identified difference. Check
+the number and full form of the remaining note too.
+
+The eight extra boxes account for 1,800 letters and the nine
+changes to citations for 115. The test rejects all seventeen old
+trees when supplied as the new result. It does not infer general
+text fidelity from matching totals.

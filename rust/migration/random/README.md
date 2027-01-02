@@ -33,6 +33,16 @@ python3 random/no-loss.py OLD NEW --jobs 8 --work DIR             # what a chang
 - `refused`: neither engine gives a tree.
 - `groups`: the first difference of each case, grouped by field, with the numbers of the cases and the first pair of values.
 
+## Shorter text and missing reference trees
+
+For the [2.0 comparison](../EXIT.md#generated-books) build
+`document_tree` with `--features csl`. Use the same environment
+as above. Run `python3 -B random/shorter.py` from `rust/migration`
+to check the 17 apparent losses against 1.149.1. The checks compare
+the parts of each callout to the source and the visible citations
+to the selected edition. See [stalled.py](stalled.py) for the 78
+cases missing a 1.x result. Set a limit on each reference request.
+
 ## What a change loses
 
 `no-loss.py` compares two builds of the example `document_tree`, from before and after a change, with 1.x. Run it after
