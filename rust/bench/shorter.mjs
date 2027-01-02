@@ -1,5 +1,5 @@
 // Real 1.x input arrays for a shorter setting, plus nonuniform and
-// hostile controls. Generate with Bun from the workspace checkout.
+// hostile controls. Run pnpm --dir packages/postext run build:reference first.
 import { deepStrictEqual, ok } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -36,9 +36,12 @@ function paragraph(name, markdown, bodyText = {}) {
       seen.add(row);
     }
   };
-  p.buildDocument({ markdown }, { locale: 'en', bodyText });
-  delete globalThis.__postextKpTap;
-  ok(seen.size > 0);
+  try {
+    p.buildDocument({ markdown }, { locale: 'en', bodyText });
+  } finally {
+    delete globalThis.__postextKpTap;
+  }
+  ok(seen.size > 0, `${name}: no 1.x calls captured. Run pnpm --dir packages/postext run build:reference`);
 }
 
 paragraph('reference', reference.repeat(8).trim());

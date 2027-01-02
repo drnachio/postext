@@ -168,8 +168,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Build the TypeScript entry
-        run: pnpm --dir packages/postext build
+      # These controls observe calls made by the checkout-only 1.x host.
+      # A 2.x package composes in Rust and cannot emit its TypeScript hooks.
+      - name: Build the checkout reference and capture line-break controls
+        run: |
+          pnpm --dir packages/postext run build:reference
+          bun=packages/postext-cli/node_modules/.bin/bun
+          "$bun" rust/bench/controls.mjs > "$RUNNER_TEMP/line-breaks.jsonl"
+          POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 "$bun" rust/bench/shorter.mjs > "$RUNNER_TEMP/shorter.jsonl"
+          python3 -B rust/migration/composed/shorter-breaks.py "$RUNNER_TEMP/shorter.jsonl" --check
       - name: Test the editor without publication features
         run: |
           node --test rust/migration/sandbox/coverage.test.mjs
@@ -188,16 +195,11 @@ jobs:
           cargo build --locked --release -p postext-native --features session-idml
           cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
           cargo build --locked --release -p postext-session --features idml-import --lib --example replay
-      - name: Build the session module twice from nothing and compare the bytes
-        run: node rust/scripts/session-wasm.mjs "$RUNNER_TEMP/postext_session.wasm" --features idml-import --repeat
       - name: Replay line-break costs and repeated edge rules
         run: |
           cases="$RUNNER_TEMP/line-breaks.jsonl"
           bun=packages/postext-cli/node_modules/.bin/bun
-          "$bun" rust/bench/controls.mjs > "$cases"
           shorter="$RUNNER_TEMP/shorter.jsonl"
-          POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 "$bun" rust/bench/shorter.mjs > "$shorter"
-          python3 -B rust/migration/composed/shorter-breaks.py "$shorter" --check
           POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" \
             "$bun" rust/bench/replay.mjs --embedded --addon --require "$cases" "$shorter"
           (cd rust && cargo test --locked -p postext-bench && cargo build --locked -p postext-bench)
@@ -209,6 +211,12 @@ jobs:
             python3 -B rust/migration/composed/verify-inline.py rust/target/debug/examples/inline_code
       - name: Compare key warnings, generated spelling tables and project editions
         run: POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" bash rust/migration/config/verify.sh
+      - name: Replace the checkout reference with the verified Rust distribution
+        run: |
+          pnpm --dir packages/postext run build:native
+          node packages/postext/scripts/engine-package.mjs --verify
+      - name: Build the session module twice from nothing and compare the bytes
+        run: node rust/scripts/session-wasm.mjs "$RUNNER_TEMP/postext_session.wasm" --features idml-import --repeat
       - name: Embed the shared library without a command on PATH
         run: |
           cc -std=c11 -pedantic -Wall -Wextra -Werror -Irust/crates/session/include \
