@@ -22,6 +22,13 @@ pub(in crate::layout) fn eligible(role: &Role) -> bool {
     matches!(role, Role::Paragraph | Role::Quote | Role::ListItem(_) | Role::Heading(_) | Role::Note(_))
 }
 
+/// A generated chapter note shares a block address with its caller, but
+/// has its own numbered text. A QR code needs a separate box measurement.
+pub(super) fn generated_note(item: &Item) -> Option<(&crate::markup::Text, &Paragraph)> {
+    let Content::Text { paragraph, generated: Some(note), .. } = &item.content else { return None };
+    (matches!(item.role, Role::Note(_)) && note.code.is_none()).then_some((&note.text, paragraph))
+}
+
 /// One set of float reservations. A subsequent pass can change the
 /// column at which an earlier paragraph starts, including its first
 /// line, so restore the original measurement before trying again.
@@ -100,6 +107,18 @@ pub(super) fn place(
             *paragraph = prior;
         }
     }
+    // Two references in one paragraph can have different notes. Index
+    // by flow item, leaving the source block's measurement untouched.
+    let mut notes = BTreeMap::new();
+    if (uneven || part.is_some()) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
+        for (index, item) in items.iter().enumerate() {
+            let Some((text, paragraph)) = generated_note(item) else { continue };
+            let Some(block) = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index)) else { continue };
+            let base =
+                Measured::new(text.clone(), block.length.utf16, item.style.clone(), widths[0], paragraph.clone());
+            notes.insert(index, base);
+        }
+    }
     let mut turns = Turns {
         widths,
         part: part.unwrap_or(f64::INFINITY),
@@ -112,6 +131,7 @@ pub(super) fn place(
         asked: None,
         worker: fit.worker,
         measured: &fit.work.measured,
+        notes: &notes,
         cancel: job.cancel,
         stats: fit.stats,
         proposals: fit.original,
@@ -195,6 +215,7 @@ pub(super) struct Turns<'a> {
     asked: Option<(usize, usize)>,
     worker: &'a mut Composer,
     measured: &'a [Vec<Option<Arc<Measured>>>],
+    notes: &'a BTreeMap<usize, Measured>,
     stats: &'a mut Statistics,
     cancel: &'a CancellationToken,
     proposals: &'a mut BTreeMap<usize, Paragraph>,
@@ -582,6 +603,9 @@ impl<'a> Turns<'a> {
 
     /// The measurement of a paragraph that can be set again, as it stands.
     fn source<'i>(&self, item: &'i Item, index: usize) -> Option<(&'a Measured, &'i Paragraph)> {
+        if let Some((_, paragraph)) = generated_note(item) {
+            return Some((self.notes.get(&index)?, paragraph));
+        }
         let Content::Text { paragraph, kind: LineRole::Body, generated: None, .. } = &item.content else {
             return None;
         };

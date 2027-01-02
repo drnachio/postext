@@ -16305,3 +16305,24 @@ nearby examples give the same trees and findings as a fresh layout.
 The kinds are grid-sections, grid-keep, grid-balance, grid-gutters,
 grid-notes, grid-across, grid-floats, grid-blocks, wrap, holes,
 two-columns, mixed, settings, wide-titles, foot-boxes and medley.
+
+## 597. Give each generated endnote its own lines at a column turn (#2860)
+
+An authored note has a block of its own. Several citation and address
+notes can instead share the address of their caller. For unequal text
+columns or a change of part measure, use the flow item's numbered run
+list for the initial measurement and rebreak its remainder at each turn.
+Leave the caller's cache entry intact. A symbol beside a note is an
+object whose dimensions also depend on the receiving column (#2861).
+
+The two failures in medley 63/18 and 64/169 now fit. Vary the opening
+in `citation_pages.rs` from 6 to 126 words by threes, once or twice,
+with a citation before or after a written note or three citations.
+In 246 examples the old native build put 466 lines off the sheet in
+233 books. The new one puts none there. All 122,803 letters, all line
+texts in reading order and all 299 page assignments by count match
+1.149.1. In three cases (87, 90 or 93 words twice, citation first) the
+last short note stays in the first column on the same final page.
+Six wide edit trials per example match a fresh composition. The split
+regression checks both directions, including a return to the wide
+column in the middle of one citation.

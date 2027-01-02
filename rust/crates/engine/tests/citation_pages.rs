@@ -145,6 +145,81 @@ fn generated_links_and_backlinks_survive_logical_export() {
         assert!(ids.contains(key), "unresolved {key}");
     }
 }
+
+fn endnotes(before: usize, paragraphs: usize, calls: &str, direction: &str) -> Document {
+    let filler = "The river rises in the hills and runs for many miles through a dry valley before it meets the sea.";
+    let words = filler.split_whitespace().cycle().take(before).collect::<Vec<_>>().join(" ");
+    let lead = format!("{words}\n\n").repeat(paragraphs);
+    let source = format!("{lead}Then the end.[^n] See {calls}.\n\n[^n]: A small note.{BIB}");
+    let config = json!({
+        "page":{"sizePreset":"custom","width":{"value":120,"unit":"mm"},"height":{"value":110,"unit":"mm"},"dpi":150},
+        "direction":direction,
+        "layout":{"layoutType":"oneAndHalf"},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},"lineHeight":{"value":13,"unit":"pt"}},
+        "footnotes":{"placement":"chapterEnd"},
+        "citations":{"style":"chicago-notes-bibliography","bibliography":{"auto":false}}
+    });
+    Document::book("Book", "en", vec![Chapter::new("source.md", "", source)], config).unwrap()
+}
+
+#[test]
+fn generated_endnotes_reflow_without_reusing_the_callers_measurement() {
+    let doc = endnotes(30, 1, "[@a; @b]", "ltr");
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    let check = |v: &Snapshot| {
+        let mut lines = Vec::new();
+        for p in v.pages() {
+            for f in p.notes() {
+                let col = p.columns[f.column].bounds;
+                for line in f.lines.iter() {
+                    assert!(line.bounds.right() <= col.right() + 1., "{:?} {:?}", line.bounds, col);
+                    lines.push(line.text());
+                }
+            }
+        }
+        let text = lines.join(" ");
+        for phrase in ["A small note.", "Cole", "García", "2020", "2019"] {
+            assert_eq!(text.matches(phrase).count(), 1, "{text}");
+        }
+    };
+    check(&first);
+    let insert = "A longer opening paragraph with words to fill a column. ".repeat(9);
+    let next = session.edit(Edit::new(&first, 0, 0..0, &insert)).unwrap().snapshot;
+    check(&next);
+    assert_eq!(next.document_tree(), e.compose(next.document()).unwrap().document_tree());
+    let back = session.edit(Edit::new(&next, 0, 0..insert.len(), "")).unwrap().snapshot;
+    assert_eq!(first.document_tree(), back.document_tree());
+}
+
+#[test]
+fn a_citation_continues_in_the_wider_column_before_other_calls_from_the_same_paragraph() {
+    let e = engine();
+    for direction in ["ltr", "rtl"] {
+        let doc = endnotes(78, 2, "[@a; @b], [@a] and [@b]", direction);
+        let view = e.compose(&doc).unwrap();
+        let pieces =
+            view.pages().flat_map(|p| p.notes().map(move |f| (f, p.columns[f.column].bounds))).collect::<Vec<_>>();
+        assert_eq!(pieces.len(), 5);
+        let (start, narrow) = pieces[1];
+        let (end, wide) = pieces[2];
+        assert!(narrow.width < wide.width);
+        assert_eq!(start.block, end.block);
+        assert_eq!(start.role, end.role);
+        assert_eq!(end.first_line, start.lines.len());
+        assert!(start.lines[0].text().starts_with("2\u{2002}Les Cole"));
+        assert!(end.lines.last().unwrap().text().ends_with("2019)."));
+        assert!(pieces[3].0.lines[0].text().starts_with("3\u{2002}Cole"));
+        assert!(pieces[4].0.lines[0].text().starts_with("4\u{2002}García"));
+        for (f, col) in pieces {
+            for line in f.lines.iter() {
+                assert!(line.bounds.x >= col.x - 1. && line.bounds.right() <= col.right() + 1., "{line:?} {col:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn generated_note_calls_are_renumbered_with_their_areas() {
     let e = engine();
