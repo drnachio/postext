@@ -37,6 +37,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Use the same optimized module and on-demand writers as Release.
+      - uses: ./.github/actions/web-engine
+
       # As after a release: no record the Sandbox could take.
       - name: Drop the committed pagination
         run: rm apps/web/public/presets/*/layouts.*.json
