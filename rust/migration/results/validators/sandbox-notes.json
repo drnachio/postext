@@ -1,0 +1,68 @@
+{
+  "comparison": {
+    "builds": [
+      "openstax-fisica.en/2/html-scroll",
+      "openstax-fisica.en/3/html-scroll",
+      "openstax-fisica.en/book/html-scroll",
+      "openstax-fisica.es/2/html-scroll",
+      "openstax-fisica.es/book/html-scroll",
+      "senales.en/3/html-paged",
+      "senales.en/3/paginate",
+      "senales.en/3/unpaginated",
+      "senales.en/4/html-paged",
+      "senales.en/8/paginate",
+      "senales.en/8/unpaginated",
+      "senales.en/9/html-paged",
+      "senales.en/9/paginate",
+      "senales.en/9/unpaginated",
+      "senales.en/book/html-paged",
+      "senales.es/3/html-paged",
+      "senales.es/3/paginate",
+      "senales.es/3/unpaginated",
+      "senales.es/5/html-paged",
+      "senales.es/book/html-paged"
+    ],
+    "checks": {
+      "envelopes": 6,
+      "noteLines": 325,
+      "notePages": 22,
+      "oldOverflows": 18,
+      "symbols": 65
+    }
+  },
+  "currentSHA256": "bd7d6ad0fa1304ac0845bc7bf303e2393406a0389355ec5c5a730919d31c6e71",
+  "excludingVersion": {
+    "different": 390,
+    "equal": 1850,
+    "listed": 1525
+  },
+  "previousSHA256": "f689f27cebf5d0b8377e1ef8e36e083403c7b90503f90214567fd3302fb75657",
+  "raw": {
+    "different": 2080,
+    "equal": 1158,
+    "listed": 527
+  },
+  "text": {
+    "body": {
+      "cuts": 1,
+      "hyphen": 7,
+      "literal": 339,
+      "pages": 12,
+      "spaces": 12,
+      "text": 19
+    },
+    "objects": {
+      "code": 68,
+      "cuts": 3,
+      "literal": 303,
+      "order": 10,
+      "pages": 2,
+      "text": 4
+    },
+    "running": {
+      "cuts": 16,
+      "literal": 372,
+      "pages": 2
+    }
+  }
+}

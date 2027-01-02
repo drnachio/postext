@@ -1,4 +1,5 @@
 """Negative controls for the post-release-version review of the installed engine."""
+from collections import Counter
 import gzip
 import hashlib
 import json
@@ -25,6 +26,7 @@ balance = module_from_spec(spec)
 spec.loader.exec_module(balance)
 highlights = balance.sibling('review_highlights')
 advances = balance.sibling('review_advances')
+notes = balance.sibling('review_notes')
 
 
 def recorded(version, **changes):
@@ -286,6 +288,48 @@ class BalanceReview(unittest.TestCase):
         for wrong in (page(9), page(28), page(31, 101)):
             with self.assertRaises(ValueError):
                 balance.notes("sample", old, wrong, balance.Counter())
+
+
+class NoteReview(unittest.TestCase):
+    def test_only_the_six_complete_note_envelopes_may_expand_upwards(self):
+        area = (0, "footnoteAreas", None, None, None)
+        key = "openstax-fisica.en/2/html-scroll"
+        before = dict(x=0, y=198967.55763, width=693.21496, height=107.36)
+        after = dict(x=0, y=195500.51763, width=693.21496, height=3574.4)
+        self.assertTrue(review.note_envelope(key, area, before, after))
+        self.assertTrue(review.note_envelope("openstax-fisica.en/book/html-scroll",
+                                             (3, *area[1:]), before, after))
+        self.assertFalse(review.note_envelope(key, (0, "floats", None, None, None), before, after))
+        self.assertFalse(review.note_envelope(key, (1, *area[1:]), before, after))
+        for field in after:
+            with self.subTest(field=field):
+                changed = dict(after)
+                changed[field] += 0.1
+                self.assertFalse(review.note_envelope(key, area, before, changed))
+        left = dict(index=0, footnoteAreas=[dict(bbox=before, noteIds=["a", "b"])])
+        right = dict(index=0, footnoteAreas=[dict(bbox=after, noteIds=["a"])])
+        with self.assertRaises(ValueError):
+            notes.envelopes(key, left, right, {})
+
+    def test_a_qr_code_must_fit_the_same_fragment_as_its_first_line(self):
+        symbol = dict(text="link", dx=15, dy=0, side=25, rows=["101"])
+        rect = dict(x=4, y=6, width=40, height=25)
+        line = dict(text="example.org", qr=symbol, bbox=rect, baseline=14)
+        note = dict(footnoteNote="1", lines=[line], bbox=rect)
+        tree = dict(pages=[dict(columns=[dict(blocks=[note])])])
+
+        def capture():
+            return list(notes.lines("sample", tree, Counter(), False))
+
+        control = capture()
+        for field in ("dx", "dy", "side"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                line["qr"] = {**symbol, field: symbol[field] + 1}
+                capture()
+        line["qr"] = dict(symbol, rows=["111"])
+        self.assertNotEqual(control, capture())
+        line["qr"] = dict(symbol, text="another")
+        self.assertNotEqual(control, capture())
 
 
 class HighlightReview(unittest.TestCase):

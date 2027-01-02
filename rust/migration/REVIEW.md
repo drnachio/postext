@@ -476,6 +476,31 @@ elements restores the preceding SVG bytes exactly. The comparison rejects
 any other field change in the 24 recordings. See the [standalone
 conversion and browser checks](FORMULAS.md) for the public entry.
 
+### Note areas and QR codes
+
+The [next comparison](results/validators/sandbox-notes.json) checks
+all 3,765 recorded builds against the previous formula check. It
+finds 20 changes in four editions. The comparison with 1.149.1 gives
+1,158 equal, 527 listed and 2,080 different. Excluding just the cache
+version gives **1,850 equal, 1,525 listed and 390 different**. The
+number of body text differences beyond line breaks, page breaks,
+spaces and hyphens stays at 19. The older reports and the 1.x
+recordings are unchanged.
+
+- In five scrolling HTML builds of *Física*, the bounds of six note
+  areas now include all the notes they name (decision 601). Check the
+  old and new top of each box, the same bottom, both side edges and
+  identical values for the notes, rules, floats and all other page
+  content. The counts include the same chapter in its book.
+- In 15 builds of *Señales*, 18 of 65 QR codes previously extended past
+  their note fragment. All 65 now fit. The [comparison](sandbox/review_notes.py)
+  checks the link and matrix of each symbol, all 325 note lines and
+  their source offsets, and the column and separator on each of the
+  22 changed pages. Joining the rows alongside the symbol can move a
+  whole note to the next page (decision 598). The body blocks and
+  their positions are identical. In two English builds of chapter 8
+  only the column depth and available height change, by 55 px.
+
 ### Reproduce the full-book review
 
 Use the original recording and a clean installation as described in
@@ -492,12 +517,12 @@ python3 -B rust/migration/sandbox/test_review_books.py
 node rust/migration/sandbox/run.mjs --installed "$INSTALL" --keep --jobs 2 \
   --replay --out candidate
 python3 -B rust/migration/sandbox/review.py "$POSTEXT_SANDBOX_WORK" candidate >review.json
-python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
-  --against rust/migration/results/validators/sandbox-formula-ink.json
+python3 -B rust/migration/sandbox/review_notes.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --against rust/migration/results/validators/sandbox-notes.json
 ```
 
-To inspect the individual changes, retain the four preceding native
-recordings as `examples`, `balance`, `highlights` and `advances` with their respective
+To inspect the individual changes, retain the five preceding native
+recordings as `examples`, `balance`, `highlights`, `advances` and `formulas` with their respective
 `review.py` reports. Check the 30 changes in column and note layout,
 the 20 changed recordings of highlight ends, the three index lines and
 the missing characters in equation drawings.
@@ -509,8 +534,10 @@ python3 -B rust/migration/sandbox/review_highlights.py "$POSTEXT_SANDBOX_WORK" h
   --before balance balance.json --against rust/migration/results/validators/sandbox-highlights.json
 python3 -B rust/migration/sandbox/review_advances.py "$POSTEXT_SANDBOX_WORK" advances advances.json \
   --before highlights highlights.json --against rust/migration/results/validators/sandbox-advances.json
-python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+python3 -B rust/migration/sandbox/review_formula_ink.py "$POSTEXT_SANDBOX_WORK" formulas formulas.json \
   --before advances advances.json --against rust/migration/results/validators/sandbox-formula-ink.json
+python3 -B rust/migration/sandbox/review_notes.py "$POSTEXT_SANDBOX_WORK" candidate review.json \
+  --before formulas formulas.json --against rust/migration/results/validators/sandbox-notes.json
 ```
 
 To repeat the earlier endpaper isolation, keep its two original runs.

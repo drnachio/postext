@@ -150,13 +150,40 @@ def placements(tree):
     return items
 
 
+# Decision 601. Each entry describes all note groups in a column,
+# including disconnected ones. A scrolling chapter and its copy in
+# the book have the same box. The text, rule and individual notes do
+# not move. Pin both upper edges and the shared lower edge in px.
+NOTE_BOUNDS = {
+    ("openstax-fisica.en", 2): (198967.55763, 195500.51763),
+    ("openstax-fisica.en", 3): (198684.13352, 197706.69352),
+    ("openstax-fisica.es", 2): (199341.89881, 195083.41417),
+}
+
+
+def note_envelope(key, item, before, after):
+    """Only these six aggregate rectangles can grow above their old top."""
+    if not isinstance(item, tuple) or item[1:] != ("footnoteAreas", None, None, None):
+        return False
+    for (name, chapter), (old, new) in NOTE_BOUNDS.items():
+        if (key, item[0]) not in ((f"{name}/{chapter}/html-scroll", 0), (f"{name}/book/html-scroll", chapter + 1)):
+            continue
+        def matches(rect, top):
+            expected = dict(x=0, y=top, width=693.21496, height=old + 107.36 - top)
+            return rect and rect.keys() == expected.keys() and all(abs(rect[k] - v) < 0.0001 for k, v in expected.items())
+        return matches(before, old) and matches(after, new)
+    return False
+
+
 def verify_order(key, before, after):
-    """Check that the set and each position survived a change of array order."""
+    """Check every placement, including the reviewed aggregate note bounds."""
     a, b = dict(before), dict(after)
     require(len(a) == len(before) == len(after) == len(b) and a.keys() == b.keys(), f"{key} changed objects")
     require(list(a) != list(b), f"{key} changed text within an object")
     for item, rect in a.items():
         other = b[item]
+        if note_envelope(key, item, rect, other):
+            continue
         require(rect == other or rect and other and rect.keys() == other.keys()
                 and all(abs(x - other[k]) <= 0.01 for k, x in rect.items()), f"{key} moved {item}")
     return len(a)
