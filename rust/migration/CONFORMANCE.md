@@ -17122,6 +17122,40 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 
 ## Files checked by outside tools
 
+### Links on printed QR codes (#2878)
+
+In the Spanish *Señales* export from 5c18efc238, the words link
+to the right places but 14 printed codes have no clickable area.
+Run the published 1.149.1 command, that native build and the corrected
+command on the same book. Use PyMuPDF 1.27.2.3 for the independent check.
+
+```sh
+book=apps/web/public/presets/senales
+out=$(mktemp -d)
+"$OLD_BIN" pdf "$book" --offline -o "$out/old.pdf"
+"$BEFORE_BIN" pdf "$book" --offline -o "$out/before.pdf"
+"$NEW_BIN" pdf "$book" --offline -o "$out/new.pdf"
+python3 -B rust/migration/pdf-note-links.py "$out/old.pdf" "$out/before.pdf" "$out/new.pdf"
+```
+
+The [check](pdf-note-links.py) finds all **59 external annotations**
+of 1.x on the same pages and with the same address counts. The 14
+restored targets are on pages 15, 21, 26, 33 and 42. Each annotation
+leads through the parent tree to a link owning a single figure and
+its object reference. The figure's alternative names the address.
+Its marked sequence points back to the figure, and the painted rows
+sit inside the active area with one quiet module on each side.
+Changing a label, link role, alternative or rectangle in memory
+fails the check. The two native builds have identical extracted text
+and identical pixels on all 56 pages at 144 dpi.
+
+The [PDF test](../crates/engine/tests/pdf.rs) checks the area against
+the placed note in both directions, on each side of the text and
+with tagging on and off. On two notes with and without a printed
+address, veraPDF 1.28.0 accepted both PDF/A-2u and PDF/UA-1 and both
+PDF/A-4 and PDF/UA-2. The PDF/X-4 proof painted both symbols and had
+no link annotation. Poster controls retain their enclosing video link.
+
 ### Validators on the native outputs (#2448)
 
 Executable built from 8243a84eb5 with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28

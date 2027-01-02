@@ -76,6 +76,55 @@ fn deterministic_seekable_book_with_live_text_links_and_outlines() {
 
 #[test]
 #[cfg(feature = "pdf")]
+fn a_printed_note_code_is_one_link_over_its_own_plate() {
+    let url = "https://a.org/b";
+    for (direction, side, show) in [("ltr", "end", "qr"), ("rtl", "end", "both"), ("ltr", "start", "both")] {
+        let v = view(
+            &format!("See [the site]({url})."),
+            json!({
+                "direction":direction,
+                "page":{"dpi":150},
+                "layout":{"layoutType":"single"},
+                "footnotes":{"placement":"chapterEnd"},
+                "links":{"print":"notes","show":show,"qr":{"side":side,"size":{"value":14,"unit":"mm"}}}
+            }),
+        );
+        let (page, f, code) = v
+            .pages()
+            .find_map(|page| page.notes().find_map(|f| Some((page, f, f.generated.as_ref()?.code.as_deref()?))))
+            .expect("placed QR code");
+        let x = f.bounds.x + code.offset;
+        let top = page.bounds.height - f.bounds.y;
+        let square = [x, top - code.side, x + code.side, top].map(|v| v * 72. / 150.);
+        for tagged in [true, false] {
+            let mut options = ExportOptions::default();
+            options.pdf.accessible = Some(tagged);
+            let file = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+            let pdf = inspect(&file.bytes);
+            let mut plates = 0;
+            for link in pdf.lines().filter(|l| l.contains("/Subtype /Link ") && l.contains(&format!("/URI ({url})"))) {
+                let area = link.split_once("/Rect [").unwrap().1.split_once(']').unwrap().0;
+                let rect = area.split_whitespace().map(|n| n.parse::<f64>().unwrap()).collect::<Vec<_>>();
+                assert_eq!(rect.len(), 4);
+                if rect.iter().zip(square).all(|(a, b)| (a - b).abs() < 0.002) {
+                    assert!(link.contains(&format!("/Contents ({url})")));
+                    assert_eq!(link.contains("/StructParent "), tagged);
+                    plates += 1;
+                }
+            }
+            assert_eq!(plates, 1, "{direction} {side} {show} {tagged} {square:?}");
+            assert_eq!(pdf.matches("/S /Figure ").count(), usize::from(tagged));
+            let alt: String = url.encode_utf16().map(|u| format!("{u:04X}")).collect();
+            assert_eq!(pdf.matches(&format!("/Alt <FEFF{alt}>")).count(), usize::from(tagged));
+            if tagged {
+                assert_eq!(pdf.matches("/Type /OBJR ").count(), pdf.matches("/Subtype /Link ").count());
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg(feature = "pdf")]
 fn archival_source_and_tables_are_explicit_and_versioned() {
     let input = "## Notes\n\n| A | B |\n| --- | --- |\n| x | 22 |";
     let v = view(input, json!({"pdfGeneration":{"archive":{"attach":["source","config","data"]}}}));

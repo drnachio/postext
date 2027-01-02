@@ -514,9 +514,9 @@ impl Tags {
     pub fn heading_image(&self, item: usize, index: usize) -> Option<usize> {
         self.heading_images.get(&(item, index)).copied()
     }
-    pub fn heading_link(&mut self, item: usize) -> Option<usize> {
-        let heading = self.item(item)?;
-        Some(self.child(Some(heading), "Link"))
+    pub fn item_link(&mut self, item: usize) -> Option<usize> {
+        let owner = self.item(item)?;
+        Some(self.child(Some(owner), "Link"))
     }
     /// A link over the furniture of a page or over the content of an opener.
     pub fn page_link(&mut self, content: Option<usize>) -> Option<usize> {

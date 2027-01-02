@@ -63,6 +63,9 @@ executables. There is no runtime switch back to that compositor.
   columns, including vertical Japanese. Paired classroom masters can
   switch answer marks and edition labels in InDesign. PDF print checks cover spot
   inks in SVG artwork and the placed revision of the book.
+- Printed link notes in PDF keep the QR code with its text. Each code
+  has its own [clickable area and accessible description](rust/migration/CONFORMANCE.md#links-on-printed-qr-codes-2878)
+  when the selected profile permits links.
 - The Braille text helpers and book downloads now share the Rust
   translator. French output preserves `æ` and corrects slashes, capitals
   and numbers. Spanish mixed identifiers distinguish successive letters

@@ -31,7 +31,7 @@ struct Context<'a> {
     annotation: bool,
     vertical: bool,
     nested: bool,
-    // A swatch or a complete video illustration shares one marked-content scope.
+    // A swatch, a note code or a video illustration shares one marked-content scope.
     grouped_ink: bool,
     widget: bool,
     marks: bool,
@@ -703,7 +703,13 @@ impl<'a> Output<'a> {
                 self.inks.opacity = 1. - prev.veil;
                 p.data.push_str("Q\n")
             }
-            Command::Qr(_) => cmd.expand_qr(|part| self.draw(p, part))?,
+            Command::Qr(ink) => {
+                // Video controls already belong to the poster's figure and link.
+                if !p.state.grouped_ink {
+                    self.note_code(p, ink)?;
+                }
+                cmd.expand_qr(|part| self.draw(p, part))?;
+            }
             Command::Path(shape, brush) => {
                 if p.state.line.is_some_and(|l| l.line.task.is_some()) {
                     // The Type 3 glyph already painted the same paths.
@@ -766,6 +772,33 @@ impl<'a> Output<'a> {
         }
         Ok(())
     }
+    fn note_code(&mut self, p: &mut Page<'a>, ink: crate::paint::QrInk<'_>) -> Result<()> {
+        // A printed code occupies its own decoration group directly inside
+        // the note. Only the fragment that paints the code gets a target.
+        let Some(item) = p.stack.last().and_then(|parent| parent.item) else { return Ok(()) };
+        let note = self.book.items[item].read.first;
+        let Some(code) = note.generated.as_ref().and_then(|g| g.code.as_deref()) else { return Ok(()) };
+        let rect = p.state.map.bounds(Rect::new(ink.origin.x, ink.origin.y, code.side, code.side));
+        let mut parent = self.tags.item(item);
+        if self.target.press.is_none()
+            && let Some(destination) = self.book.destination(&code.text)
+        {
+            parent = self.tags.item_link(item);
+            p.links.push(Link {
+                node: parent,
+                item,
+                rect,
+                span: usize::MAX,
+                text: code.text.to_string(),
+                target: self.action(destination),
+                row: p.row,
+            });
+        }
+        let area = path::bounds(rect, self.scale, p.height);
+        p.state.tag = self.tags.swatch(parent, p.id, &area, &code.text)?;
+        p.state.grouped_ink = true;
+        self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)
+    }
     fn heading_element(&mut self, p: &mut Page<'a>, el: &'a crate::vdt::HeadingElement, index: usize) {
         use crate::vdt::HeadingContent;
         let Some(item) = p.state.item else { return };
@@ -781,7 +814,7 @@ impl<'a> Output<'a> {
             p.state.tag = figure;
         }
         let Some(action) = action else { return };
-        let node = if figure.is_some() { self.tags.enclosing_link(figure) } else { self.tags.heading_link(item) };
+        let node = if figure.is_some() { self.tags.enclosing_link(figure) } else { self.tags.item_link(item) };
         p.state.item = None;
         // A picture without a description is an ornament, also in a link.
         p.state.tag = if image { figure } else { node };

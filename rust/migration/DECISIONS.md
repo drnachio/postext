@@ -16843,3 +16843,26 @@ the [alternating-width test](../../packages/postext/src/__tests__/math/mathSize.
 The installed and direct session probes now agree on all 102 additional
 expressions, including the two numbered cases, and 430 paths. The
 [previously reviewed conversions](FORMULAS.md) remain unchanged.
+
+## 615. Link the whole printed note code in PDF (#2878)
+
+The 1.149.1 PDF of Spanish *Señales* has 14 more URI annotations
+than the native file at 5c18efc238. All the addresses are still
+reachable on the text. The missing rectangles are exactly the codes
+on pages 15, 21, 26, 33 and 42. A module drawing is enough to print
+a code, but treating each run as decoration loses the link target
+and the description that went with it.
+
+Use the placed code of the generated note. Its origin is the origin
+used for drawing, and its side includes the quiet zone. Map that
+square to the sheet once. Write a single annotation with the ordinary
+destination policy. For a tagged document, give the Link a Figure
+with the encoded address as its alternative and group its painted runs
+in one marked sequence. Only a fragment that paints the symbol gets
+the area. The video control keeps its own enclosing poster link.
+Press output keeps the ink without interactive annotations. Keep the
+public display list and the layout unchanged.
+
+Check both writing directions, both sides of the note, QR alone
+and QR with text, tagged and untagged files, the real booklet,
+reader profiles and the print exclusions. Keep the earlier reports.
