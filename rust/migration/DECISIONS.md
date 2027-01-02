@@ -16515,3 +16515,52 @@ One note line fits below the callout and the last two continue in the
 next column. The seven books keep their 18,822 letters on 24 pages,
 up from 23. The four remaining cases with overlaps in that run all
 involve very narrow sub-columns (#2868).
+
+## 604. Reserve a readable start in adjacent text streams (#2868)
+
+An author's first-line indent can take up the entire width of a
+sub-column. It can also leave less than a single letter before a rule.
+For a body paragraph in a group with more than one column, start flush
+if the first-line indent alone would leave less than one em. Decide at
+the receiving measure. Use that same decision when writing the measure
+of a line to the tree. A wider column gets its indent back. Ordinary
+paragraphs in a group share one style.
+
+A second case arises if a formatted word needs division but its first
+grapheme and hyphen do not fit. In a slot narrower than one em the
+ordinary intact-word fallback can occupy a whole adjacent stream.
+Allow one complete grapheme without the mark and report a character
+division. The exclusions for atomic labels, joining scripts, protected
+numbers and nonbreaking text still apply. The original slot count,
+gutters, parallel starts, rules and `columnsTooNarrow` notice stand.
+A sub-column narrower than one glyph can still be overfull.
+
+[Column tests](../crates/engine/tests/callouts/columns.rs) cover page
+breaks in parallel and sequential streams, a combining accent, an edit,
+and an edit back to a wider measure. The 12,800 books of decision 596
+include 371 with `:::columns` in the source or a chapter. Compare
+`ink_bounds()` of lines belonging to different columns of the same
+group. Count intersections wider and taller than 0.5 px. There were
+22 pairs in five books in `afe5e07702`. The exchange-tree test, with
+its larger tolerance, counted 19 pairs in four books. Both counts are
+now zero. The 0.88 px intersections in grid-gutters 62/107 are visible
+only to the first check.
+
+Repeat at 72 dpi with two or three columns of 4, 6, 9, 10, 12, 16, 24
+and 80 pt, gutters of 13 or 26 pt, an indent of 0 or 15 pt, sequential
+or parallel text, either page direction, EB Garamond or Open Sans at
+10/13 pt. The first two paragraphs are in the test. For a third use
+“The ázure boat waits at the edge of the road.” Set the height to
+215 pt and margins to 20 pt. The 512 layouts had 357 pairs across
+141 books before the change. The new result has none and preserves the 45,312
+letters in their own paragraphs, including the accent sequence.
+There are 448 `columnsTooNarrow` notices both times. These very
+narrow tests use 1,244 pages, against 960 in the previous native build
+and 948 in 1.149.1. All 4,096 wide edit trials agree with fresh layout.
+
+Of the 12,800 books six change, all with the width notice. The extra
+case, grid-gutters 63/68, placed two opening words across their column
+edges. Together the six keep all 4,130 letters in 20 pages instead of
+18. A preliminary version also added two measures in grid-gutters
+64/108 after moving into a wide column. The final tree there is
+byte-identical to the previous native build.

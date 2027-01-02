@@ -377,8 +377,8 @@ pub(super) fn emergency(
                 g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "\u{2011}" | "–" | "—" | "\u{3000}")
             }))
     {
-        // Keep a formatted word intact if even its first grapheme with
-        // the division mark cannot fit. Never manufacture an empty line.
+        // Normally keep a formatted word intact if even its first
+        // grapheme with the division mark cannot fit.
         let mut trial = piece.clone();
         let mut at = end;
         for g in text[..fitted].graphemes(true).rev() {
@@ -406,9 +406,21 @@ pub(super) fn emergency(
             }
             at -= g.utf16_len();
         }
+        let unmarked = first.is_none() && ctx.style.subcolumn && width < ctx.style.text.size;
+        if unmarked {
+            // A whole word here can cover a second column. Keep one
+            // complete grapheme without adding an overhanging mark.
+            let Some(g) = text.graphemes(true).next() else { return Ok(None) };
+            let mut head = piece.clone();
+            head.units.end = head.units.start + g.utf16_len();
+            head.hyphen = false;
+            super::script::fragment(ctx, piece, &mut head, initial);
+            head.width = ink.measure(worker, ctx, &head)?;
+            first = Some(head);
+        }
         let Some(head) = first else { return Ok(None) };
         end = head.units.end;
-        division = head.hyphen.then_some(WordDivision::Character);
+        division = (unmarked || head.hyphen).then_some(WordDivision::Character);
         head
     } else {
         let mut head = piece.clone();

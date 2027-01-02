@@ -158,6 +158,94 @@ fn unknown_flows_keep_the_opening_range_and_narrow_slots_warn_once() {
 }
 
 #[test]
+fn narrow_columns_keep_each_stream_clear_even_without_room_for_a_hyphen() {
+    let e = engine();
+    let text = "The river rises in the hills and runs through the valley.";
+    let second = "Three evenings by the harbour.";
+    let group = format!("{text}\n\n{second}");
+    for (width, attr) in [(63, "count=2"), (63, "count=2 breaks=2"), (83, "count=2 rule")] {
+        let mut cfg = style(219);
+        cfg["page"]["width"]["value"] = json!(width);
+        cfg["bodyText"]["fontFamily"] = json!("EB Garamond");
+        cfg["bodyText"]["textAlign"] = json!("justify");
+        cfg["bodyText"]["hyphenation"] = json!({"enabled":true});
+        cfg["bodyText"]["firstLineIndent"] = json!({"value":15,"unit":"pt"});
+        let source = format!(":::columns{{{attr}}}\n{group}\n:::");
+        let mut s = e.session(book(&source, cfg.clone())).unwrap();
+        let before = s.compose().unwrap();
+        let at = source.find("river").unwrap();
+        let edit = "a\u{301}zure ";
+        let after = s.edit(Edit::new(&before, 0, at..at, edit)).unwrap().snapshot;
+        let fresh = e.compose(&book(&source.replacen("river", &format!("{edit}river"), 1), cfg)).unwrap();
+        assert_eq!(after.page_count(), fresh.page_count());
+        for (page, new) in after.pages().zip(fresh.pages()) {
+            assert_eq!(page.fragments, new.fragments);
+        }
+        for (v, input) in [(&before, group.clone()), (&after, group.replace("river", &format!("{edit}river")))] {
+            assert_eq!(v.column_notices().len(), 1);
+            let mut out = [String::new(), String::new()];
+            let mut divided = false;
+            for page in v.pages() {
+                for g in page.fragments.iter().filter_map(|f| f.column_group()) {
+                    assert_eq!(g.columns.len(), 2);
+                    assert_eq!(g.parallel, attr.contains("breaks"));
+                    assert_eq!(g.rules.len(), usize::from(attr.contains("rule")));
+                    let mut previous = Vec::new();
+                    for (stream, col) in g.columns.iter().enumerate() {
+                        let mut ink = Vec::new();
+                        for f in &page.fragments[col.children.clone()] {
+                            for l in f.lines.iter() {
+                                assert!(!l.text().starts_with('\u{301}'));
+                                if g.parallel {
+                                    assert_eq!(f.block, id(stream + 1));
+                                }
+                                out[f.block.index - 1].push_str(l.text());
+                                divided |= l.line.word_divided == Some(postext_engine::WordDivision::Character);
+                                if let Some(b) = l.ink_bounds() {
+                                    assert!(!previous.iter().any(|other| b.intersects(*other)), "{width} {attr} {b:?}");
+                                    ink.push(b);
+                                }
+                            }
+                        }
+                        previous = ink;
+                    }
+                }
+            }
+            let letters = |s: &str| s.chars().filter(|c| c.is_alphabetic() || *c == '\u{301}').collect::<String>();
+            for (actual, expected) in out.iter().zip(input.split("\n\n")) {
+                assert_eq!(letters(actual), letters(expected));
+            }
+            if width == 63 {
+                assert!(divided);
+            }
+        }
+    }
+}
+
+#[test]
+fn the_indent_returns_when_the_column_gets_its_measure_back() {
+    let e = engine();
+    let mut cfg = style(300);
+    cfg["page"]["width"]["value"] = json!(129);
+    cfg["bodyText"]["firstLineIndent"] = json!({"value":15,"unit":"pt"});
+    let source = ":::columns{count=2}\nThe river rises in the hills.\n\nThe boats wait.\n:::";
+    let count = source.find('2').unwrap();
+    let mut session = e.session(book(source, cfg)).unwrap();
+    let first = session.compose().unwrap();
+    let indent = |v: &Snapshot| {
+        let p = v.page(0).unwrap();
+        let col = &p.fragments[0].column_group().unwrap().columns[0];
+        p.fragments[col.children.start].lines[0].bounds.x - col.bounds.x
+    };
+    assert_eq!(indent(&first), 15.);
+    let narrow = session.edit(Edit::new(&first, 0, count..count + 1, "4")).unwrap().snapshot;
+    assert_eq!(indent(&narrow), 0.);
+    let wide = session.edit(Edit::new(&narrow, 0, count..count + 1, "2")).unwrap().snapshot;
+    assert_eq!(indent(&wide), 15.);
+    assert_eq!(wide.page_tree(0), first.page_tree(0));
+}
+
+#[test]
 fn the_group_frame_has_a_source_but_adds_no_text_to_reading_order() {
     let source = fence("count=2 rule", &rows(6));
     let snap = engine().compose(&book(&source, style(300))).unwrap();

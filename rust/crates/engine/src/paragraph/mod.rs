@@ -243,7 +243,7 @@ impl<'a> Widths<'a> {
         for i in start..start + count {
             let width = measures.widths[i.min(measures.widths.len() - 1)];
             let indent = if measures.indents.is_empty() {
-                if i == 0 { style.first_indent } else { style.indent }
+                style.line_indent(i == 0, width)
             } else {
                 measures.indents[i.min(measures.indents.len() - 1)]
             };

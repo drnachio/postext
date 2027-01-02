@@ -309,10 +309,10 @@ fn measure(
     }
     let cap = f.opening.as_ref().and_then(|o| o.initial.as_ref()).filter(|c| at.is_some_and(|n| n < c.sink));
     let room = cap.map_or(0., |c| c.room);
-    let start = style.inset + room + if first { style.first_indent } else { style.indent };
+    let extent = if style.writing.vertical() { f.bounds.height } else { f.bounds.width };
+    let start = style.inset + room + style.line_indent(first, extent);
     // Nor is the space after an initial that is a word of its own.
     let start = if first && cap.is_some() && line.offset - start < style.text.size { line.offset } else { start };
-    let extent = if style.writing.vertical() { f.bounds.height } else { f.bounds.width };
     let whole = extent - start - style.end_inset.unwrap_or(style.inset);
     // The blank half of an opening bracket hangs in the indent.
     let bracket = line.text.starts_with(['「', '『', '（', '〈', '《', '【', '〔', '［', '｛', '〖', '〘', '“', '‘']);

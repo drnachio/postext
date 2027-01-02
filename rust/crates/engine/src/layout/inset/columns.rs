@@ -52,6 +52,8 @@ impl Span {
 
 #[derive(Clone)]
 pub(super) struct Group {
+    /// Share the ordinary paragraph style across this group's streams.
+    paragraph: Arc<ParagraphStyle>,
     pub inside: bool,
     pub count: usize,
     pub gap: f64,
@@ -138,6 +140,11 @@ impl Scope {
         let first = (plan.styles.body.widows, plan.styles.body.orphans);
         let minimum = parent.map_or(first.0.max(first.1), |p| p.frame.minimum).max(1);
         let group = Group {
+            paragraph: if count > 1 {
+                Arc::new(ParagraphStyle { subcolumn: true, ..body.as_ref().clone() })
+            } else {
+                body.clone()
+            },
             inside,
             count,
             gap,
@@ -214,6 +221,15 @@ impl Scope {
 
     pub(in crate::layout) fn measure(&self) -> f64 {
         self.frame.group.as_ref().map_or(self.frame.inner, |g| g.width)
+    }
+
+    pub(in crate::layout) fn subcolumn(&self, style: &mut Arc<ParagraphStyle>) {
+        let Some(g) = self.frame.group.as_ref().filter(|g| g.count > 1) else { return };
+        if Arc::ptr_eq(style, &self.body) {
+            *style = g.paragraph.clone();
+        } else {
+            Arc::make_mut(style).subcolumn = true;
+        }
     }
 
     /// The depth that its sides and its title take from what it holds.

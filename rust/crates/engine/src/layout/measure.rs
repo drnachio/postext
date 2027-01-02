@@ -1416,6 +1416,12 @@ fn walk(
             if verse.is_some() && !style.writing.vertical() && scopes.is_empty() && frame.is_none() {
                 Arc::make_mut(&mut style).poem = Some(width);
             }
+            if matches!(b.kind, BlockKind::Paragraph)
+                && verse.is_none()
+                && let Some((scope, _)) = scopes.last()
+            {
+                scope.subcolumn(&mut style);
+            }
             let mut text = if let Some(value) = generated {
                 if matches!(b.kind, BlockKind::Math(_)) {
                     Text::display_math(&value, b.length.utf16, style.math.enabled)

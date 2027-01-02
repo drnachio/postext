@@ -222,6 +222,8 @@ pub struct ParagraphStyle {
     pub(crate) column: Option<f64>,
     /// Original measure of a horizontal stanza that can change columns.
     pub(crate) poem: Option<f64>,
+    /// Text of a sub-column, with another stream beside it.
+    pub(crate) subcolumn: bool,
     /// Font and shaping properties.
     pub text: TextStyle,
     /// Requested treatment of emphasis, resolved against the publication language.
@@ -443,6 +445,21 @@ fn typographic(v: &Value) -> Value {
 }
 
 impl ParagraphStyle {
+    /// A column group can move to a wider or narrower frame. Decide at
+    /// the receiving width whether the first indent leaves one em of text.
+    pub(crate) fn line_indent(&self, first: bool, width: f64) -> f64 {
+        if !first {
+            return self.indent;
+        }
+        if self.subcolumn && self.first_indent > 0. && self.indent == 0. {
+            let room = width - self.inset - self.end_inset.unwrap_or(self.inset);
+            if room - self.first_indent < self.text.size {
+                return 0.;
+            }
+        }
+        self.first_indent
+    }
+
     /// This style for the words that say a box or a frame goes on, as set
     /// in the style of the box.
     pub(crate) fn onward(&self, frame: &serde_json::Value) -> Self {
@@ -565,6 +582,7 @@ impl ParagraphStyle {
             name: None,
             column: None,
             poem: None,
+            subcolumn: false,
             note_marker: None,
             arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
             script_context: v["scriptContext"] != false,
