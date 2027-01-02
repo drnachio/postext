@@ -8,12 +8,17 @@ describe('moveSourcePlaces', () => {
   it.each(['direct', 'indexed'])('moves only own source data during a %s edit', (mode) => {
     const shared = { sourceStart: 10, start: 5 };
     const fields = { ['__proto__']: shared, prototype: shared, constructor: shared };
-    const attributes = Object.assign(Object.create({ inherited: shared }) as object, fields, { alt: { start: 4, end: 9 } });
+    const attributes = { ...fields, alt: { start: 4, end: 9 } };
+    Object.setPrototypeOf(attributes, { inherited: shared });
     const map = new Array<number>(2);
     map[1] = 15;
     Object.setPrototypeOf(map, [12]);
-    const line = Object.assign(Object.create({ inherited: shared, sourceEnd: 20 }) as object, fields,
-      { sourceStart: 10, attrSources: attributes, sourceMap: map });
+    const line = { ...fields, sourceStart: 10, attrSources: attributes, sourceMap: map };
+    Object.setPrototypeOf(line, { inherited: shared, sourceEnd: 20 });
+    for (const record of [attributes, line]) {
+      expect(Object.hasOwn(record, '__proto__')).toBe(true);
+      Object.defineProperty(record, 'computed', { enumerable: true, get() { throw new Error('an accessor was read'); } });
+    }
     if (mode === 'direct') moveSourcePlaces(line, 0, 3, new Set());
     else makeMoves({ objects: [line], list: [{ at: 0, delta: 3 }] });
     expect(line.sourceStart).toBe(13);

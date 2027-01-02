@@ -34,8 +34,20 @@ export const BODY_SOURCE_KEYS: ReadonlySet<string> = new Set(['headingSource']);
 
 // An edit can reach nested records supplied by a host. Follow only the
 // record's own data, never a path through a prototype or constructor.
+function fieldName(key: string): boolean {
+  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
+}
+
 function ownField(record: object, key: string): boolean {
-  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype' && Object.hasOwn(record, key);
+  return fieldName(key) && Object.hasOwn(record, key);
+}
+
+// Read the actual stored value before descending or writing. An inherited
+// field or an accessor returning a shared object is never a source record.
+function ownData(record: object, key: string): unknown {
+  if (!fieldName(key)) return undefined;
+  const field = Object.getOwnPropertyDescriptor(record, key);
+  return field && Object.hasOwn(field, 'value') ? field.value : undefined;
 }
 
 /** Whether `value` (a page, a block, a line) stands as the build before
@@ -119,8 +131,7 @@ function movePlacesUnder(places: Record<string | number, unknown>, at: number, d
     return;
   }
   for (const k in places) {
-    if (!ownField(places, k)) continue;
-    const n = places[k];
+    const n = ownData(places, k);
     if (typeof n === 'number') places[k] = moved(n, at, delta);
     else if (typeof n === 'object' && n !== null) movePlacesUnder(n as Record<string, unknown>, at, delta, seen);
   }
@@ -139,8 +150,7 @@ export function moveSourcePlaces(value: unknown, at: number, delta: number, seen
   }
   const object = value as Record<string, unknown>;
   for (const key in object) {
-    if (!ownField(object, key)) continue;
-    const member = object[key];
+    const member = ownData(object, key);
     if (!SOURCE_KEYS.has(key)) {
       if (key !== 'segments') moveSourcePlaces(member, at, delta, seen);
     } else if (typeof member === 'number') object[key] = moved(member, at, delta);
@@ -284,8 +294,7 @@ function placeIndexOf(value: object): PlaceIndex {
     }
     const keys: string[] = [];
     for (const k in places) {
-      if (!ownField(places, k)) continue;
-      const n = places[k];
+      const n = ownData(places, k);
       if (typeof n === 'number') keys.push(k);
       else if (typeof n === 'object' && n !== null) under(n as Record<string, unknown>);
     }
@@ -301,8 +310,7 @@ function placeIndexOf(value: object): PlaceIndex {
     const object = v as Record<string, unknown>;
     const keys: string[] = [];
     for (const key in object) {
-      if (!ownField(object, key)) continue;
-      const member = object[key];
+      const member = ownData(object, key);
       if (!SOURCE_KEYS.has(key)) {
         if (key !== 'segments') walk(member);
       } else if (typeof member === 'number') keys.push(key);
@@ -325,8 +333,7 @@ function moveIndexed(value: object, at: number, delta: number, seen: Set<object>
     if (seen.has(holder)) continue;
     seen.add(holder);
     for (const key of keys) {
-      if (!ownField(holder, key)) continue;
-      const n = holder[key];
+      const n = ownData(holder, key);
       if (typeof n === 'number' && n >= at) holder[key] = n + delta;
     }
   }
