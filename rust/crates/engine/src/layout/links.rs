@@ -250,9 +250,15 @@ impl Beside {
             }
         }
         let rows = (self.code.side / leading - 1e-6).ceil().min(10_000.) as usize;
-        if let Some(blank) = lines.last().filter(|_| lines.len() < rows).map(|l| Arc::new(l.blank())) {
+        // A break through the symbol would leave its lower modules in
+        // the margin. Further rows of a long address may still turn.
+        for line in lines.iter_mut().take(rows).skip(1) {
+            Arc::make_mut(line).joined = true;
+        }
+        if let Some(mut blank) = lines.last().filter(|_| lines.len() < rows).map(|l| l.blank()) {
+            blank.joined = true;
             p.depth += (rows - lines.len()) as f64 * leading;
-            lines.resize(rows, blank);
+            lines.resize(rows, Arc::new(blank));
         }
         p.lines = lines.into();
     }

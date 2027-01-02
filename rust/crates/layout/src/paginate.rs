@@ -388,7 +388,7 @@ pub struct FlowLimits<'a> {
     /// Paragraphs kept with the start of the next block, in block order.
     pub leads: &'a [FlowLead],
     /// Lines, as (block, line), that no column break may precede unless
-    /// the column would stay empty. In ascending order.
+    /// a full column would stay empty. In ascending order.
     pub joined: &'a [(usize, u32)],
     /// Rows kept together, in block order and apart from one another.
     pub groups: &'a [FlowGroup],
@@ -1401,7 +1401,10 @@ pub fn paginate_by_column(
                     choice.split_at = 0;
                 }
                 split_at = choice.split_at;
-                while split_at > u32::from(is_first)
+                // A trial cap may leave a column shorter than a joined
+                // opening (a verse pair or a QR code). Only force a row
+                // when there is no taller frame left to try.
+                while split_at > u32::from(is_first && !short)
                     && events
                         .joins(turn, start_line + split_at)
                         .unwrap_or_else(|| joined.binary_search(&(i, start_line + split_at)).is_ok())
@@ -2099,6 +2102,28 @@ mod frame_tests {
             assert_eq!(s.len(), 3);
             assert_eq!(&s[1][2..6], &[1, 0, 0, 4]);
             assert_eq!(&s[2][2..6], &[2, 0, 4, 8]);
+        }
+    }
+
+    #[test]
+    fn a_short_trial_column_cannot_cut_through_a_joined_opening() {
+        let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut out = FlowRunOutput::default();
+        let rows = [9, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0];
+        let measures = [10., 0., 0., 0., 0., 10.];
+        let joined = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5)];
+        for (height, first, column) in [(40., 8, 1), (60., 6, 0), (80., 8, 0)] {
+            let frame = FlowFrame { page: 0, column: 0, height };
+            paginate_with_limits(
+                1,
+                &rows,
+                &measures,
+                cfg,
+                FlowCursor::default(),
+                &mut out,
+                FlowLimits { frames: &[frame], joined: &joined, ..Default::default() },
+            );
+            assert_eq!(&out.slices_u32[2..6], &[0, column, 0, first]);
         }
     }
 

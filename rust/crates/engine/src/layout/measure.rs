@@ -337,7 +337,10 @@ fn end_notes(
     let first = list.len();
     for (key, id) in ends.drain(..) {
         let kept = Some((&mut *work, &mut *stats));
-        let Some(item) = note(plan, worker, &key, id, room.main, kept, crew.as_deref_mut())? else { continue };
+        // Text rebreaks at each turn starting at the first column. An
+        // address beside a symbol is measured as a unit at each width.
+        let widths = (room.main, room.measure);
+        let Some(item) = note(plan, worker, &key, id, widths, kept, crew.as_deref_mut())? else { continue };
         let id = item.id;
         list.push(item);
         let chapter = &plan.chapters[id.chapter];
@@ -376,7 +379,7 @@ pub(super) fn note(
     worker: &mut Composer,
     key: &Arc<str>,
     id: BlockId,
-    width: f64,
+    (width, object_width): (f64, f64),
     kept: Option<(&mut Working<'_>, &mut Statistics)>,
     crew: Option<&mut crew::Crew>,
 ) -> Result<Option<Item>> {
@@ -438,8 +441,8 @@ pub(super) fn note(
             (None, None) => work.paragraph(target, input, worker, stats)?,
         }
     } else {
-        let beside = plan.outline.links.code(id.chapter, key, width, &style.text, plan.styles);
-        let width = beside.as_ref().map_or(width, |b| width - b.room);
+        let beside = plan.outline.links.code(id.chapter, key, object_width, &style.text, plan.styles);
+        let width = beside.as_ref().map_or(width, |b| object_width - b.room);
         let mut p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
         if let Some(beside) = &beside {
             beside.hang(&mut p, style.text.leading);
@@ -1659,7 +1662,7 @@ fn walk(
                             if gathered {
                                 ends.push((key.clone(), id));
                             } else if let Some(item) =
-                                note(from, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
+                                note(from, worker, key, id, (width, width), Some((&mut *work, &mut *stats)), hands)?
                             {
                                 sheet_notes.extend(frame.map(|_| item.id));
                                 notes.push(item)

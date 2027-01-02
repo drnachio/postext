@@ -436,8 +436,8 @@ pub struct Line {
     /// an exclusion. The exchange text ends at the visible word even if
     /// the paragraph originally used the plain greedy breaker.
     pub resumed_wrap: bool,
-    /// No column break falls between this line and the one above: it
-    /// turns over the same line of verse, or completes its pair.
+    /// No column break falls between this line and the one above. They
+    /// share a verse, complete a pair or stand beside the same symbol.
     pub joined: bool,
 }
 impl Line {

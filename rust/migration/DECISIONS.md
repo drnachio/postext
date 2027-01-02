@@ -16326,3 +16326,30 @@ last short note stays in the first column on the same final page.
 Six wide edit trials per example match a fresh composition. The split
 regression checks both directions, including a return to the wide
 column in the middle of one citation.
+
+## 598. A QR code keeps the lines beside it together (#2861)
+
+A chapter note with a symbol takes an object measurement for each
+width, just like a figure. Its first column supplies the side and
+offset. Join the rows occupied by the symbol, including padding.
+An artificially shortened trial column can wait for the next one.
+Keep the existing escape for a full column which cannot hold even
+one joined group. At a width change after the code, rebreak the rest
+of the address across the receiving column. Keep one link and one
+code. Regular footnotes already have a measurement for each width.
+
+In 656 variants of the two-link test in `filled_text.rs` and the
+citation test of decision 597, 328 have two codes each. Version 1.x
+let 60 codes run below their columns. Rust also put 300 past the
+right edge of a narrow column. Zero of either now, with the same
+letters in order in all 656 books. The line texts match in 636.
+The other twenty break the addresses differently when the code moves.
+
+Check both directions and both sides of the note. With the size set to
+8 or 17 mm, 320 variants with long paths in single or unequal columns
+retain 640 complete addresses. At heights of 90, 106, 120 and 150 mm,
+with sizes 6, 11, 15 and 20 mm, another 1,792 layouts retain all 3,584
+addresses and symbols. None cross the trim or the foot of the column.
+Six, five and four wide edit trials respectively match a fresh layout.
+The placement test in `postext-layout` varies the column height below,
+at and above the joined group.

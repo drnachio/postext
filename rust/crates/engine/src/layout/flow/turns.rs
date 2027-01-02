@@ -23,10 +23,10 @@ pub(in crate::layout) fn eligible(role: &Role) -> bool {
 }
 
 /// A generated chapter note shares a block address with its caller, but
-/// has its own numbered text. A QR code needs a separate box measurement.
-pub(super) fn generated_note(item: &Item) -> Option<(&crate::markup::Text, &Paragraph)> {
+/// has its own numbered text. Only its first column carries a QR code.
+pub(super) fn generated_note(item: &Item) -> Option<(&crate::vdt::Generated, &Paragraph)> {
     let Content::Text { paragraph, generated: Some(note), .. } = &item.content else { return None };
-    (matches!(item.role, Role::Note(_)) && note.code.is_none()).then_some((&note.text, paragraph))
+    matches!(item.role, Role::Note(_)).then_some((note, paragraph))
 }
 
 /// One set of float reservations. A subsequent pass can change the
@@ -112,10 +112,10 @@ pub(super) fn place(
     let mut notes = BTreeMap::new();
     if (uneven || part.is_some()) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
         for (index, item) in items.iter().enumerate() {
-            let Some((text, paragraph)) = generated_note(item) else { continue };
+            let Some((note, paragraph)) = generated_note(item) else { continue };
             let Some(block) = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index)) else { continue };
             let base =
-                Measured::new(text.clone(), block.length.utf16, item.style.clone(), widths[0], paragraph.clone());
+                Measured::new(note.text.clone(), block.length.utf16, item.style.clone(), widths[0], paragraph.clone());
             notes.insert(index, base);
         }
     }
@@ -144,11 +144,20 @@ pub(super) fn place(
         sent: None,
         failure: None,
     };
-    let result = placement_with(plan, items, seats, job, Some(&mut turns), kept)?;
+    let mut result = placement_with(plan, items, seats, job, Some(&mut turns), kept)?;
     turns.check()?;
     // Exchange each winning proposal for the previous measurement.
     // The next reservation pass can reset just these paragraphs.
     for (&index, proposal) in turns.proposals.iter_mut() {
+        // A wide opening owns its own symbol. Its continuations share
+        // the final breaks and keep the original first-line offsets.
+        if generated_note(&items[index]).is_some_and(|(g, _)| g.code.is_some()) {
+            for (_, piece) in result.pieces.range_mut((index, 0)..=(index, usize::MAX)) {
+                if let Content::Text { paragraph, .. } = &mut Arc::make_mut(piece).content {
+                    *paragraph = proposal.clone();
+                }
+            }
+        }
         if let Content::Text { paragraph, .. } = &mut items[index].content {
             std::mem::swap(paragraph, proposal);
         }
@@ -280,7 +289,7 @@ impl<'a> Turns<'a> {
     }
 
     pub fn length(&self, index: usize) -> Option<usize> {
-        self.chosen(index).map(|o| o.lines()).or_else(|| self.proposals.get(&index).map(|p| p.lines.len()))
+        self.proposals.get(&index).map(|p| p.lines.len()).or_else(|| self.chosen(index).map(|o| o.lines()))
     }
 
     /// The paragraph of an item as the open column breaks it.
@@ -360,22 +369,42 @@ impl<'a> Turns<'a> {
     }
 
     fn visit(&mut self, item: &Item, index: usize, skip: usize, record: bool, t: ColumnTurn) -> Result<Option<u32>> {
-        if self.others.wide(index).is_some() {
-            if t.first_line > 0 || skip > 0 {
-                return Ok(None);
-            }
+        let first = t.first_line as usize + skip;
+        let alternate = self.others.wide(index).is_some();
+        if first == 0 && alternate {
             let other = self.others.at(index, (t.page, t.column));
             if record && other.is_some() {
                 self.wide.insert(index, self.others.choice(index, (t.page, t.column)) == Some(true));
             } else if record {
                 self.wide.remove(&index);
             }
-            return Ok(Some(other.map_or(item, |o| o).lines() as u32));
+            let shown = other.map_or(item, |o| o);
+            if let Some((_, opening)) = generated_note(shown) {
+                if record {
+                    self.proposals.remove(&index);
+                }
+                // At a turn the address gets the whole measure, even
+                // when the next column is just as wide as the first.
+                self.active = Some(Current {
+                    index,
+                    width: 0.,
+                    paragraph: opening.clone(),
+                    guarded: vec![],
+                    insets: floats::Insets::new(),
+                });
+            }
+            return Ok(Some(shown.lines() as u32));
         }
-        let Some((base, paragraph)) = self.source(item, index) else { return Ok(None) };
+        let (base, paragraph) = if alternate {
+            let Some(base) = self.notes.get(&index) else { return Ok(None) };
+            let Some((_, paragraph)) = generated_note(self.chosen(index).map_or(item, |o| o)) else { return Ok(None) };
+            (base, paragraph)
+        } else {
+            let Some(pair) = self.source(item, index) else { return Ok(None) };
+            pair
+        };
         let own = self.keep.get(&index).copied().unwrap_or(base.width);
         let width = self.width(t);
-        let first = t.first_line as usize + skip;
         let mut current = self.active.take().filter(|v| v.index == index);
         if self.uniform && self.others.part.get().is_none() && (base.width - width).abs() <= WIDTH_TOLERANCE {
             // Only a paragraph broken again for its ends has other lines.
@@ -603,7 +632,7 @@ impl<'a> Turns<'a> {
 
     /// The measurement of a paragraph that can be set again, as it stands.
     fn source<'i>(&self, item: &'i Item, index: usize) -> Option<(&'a Measured, &'i Paragraph)> {
-        if let Some((_, paragraph)) = generated_note(item) {
+        if let Some((_, paragraph)) = generated_note(item).filter(|(g, _)| g.code.is_none()) {
             return Some((self.notes.get(&index)?, paragraph));
         }
         let Content::Text { paragraph, kind: LineRole::Body, generated: None, .. } = &item.content else {
