@@ -220,8 +220,7 @@ pub struct ParagraphStyle {
     /// Depth of a column of its own section, where a title of it stands on
     /// the sheets of the one before.
     pub(crate) column: Option<f64>,
-    /// Width of the column that the lines of a poem from right to left are
-    /// set for.
+    /// Original measure of a horizontal stanza that can change columns.
     pub(crate) poem: Option<f64>,
     /// Font and shaping properties.
     pub text: TextStyle,

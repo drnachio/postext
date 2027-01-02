@@ -2362,6 +2362,7 @@ fn placed_fragment(
             });
             // The rest of a poem keeps its distance from the side it starts at.
             if let Some(width) = item.style.poem
+                && item.style.rtl
                 && slice.lines.start > 0
                 && !writing.vertical()
             {

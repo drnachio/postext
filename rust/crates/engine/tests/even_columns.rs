@@ -59,6 +59,50 @@ fn book_of(case: &Value) -> postext_engine::Document {
 }
 
 #[test]
+fn a_stanza_that_crosses_the_trim_rebreaks_in_the_narrow_column() {
+    use postext_engine::Edit;
+    let e = engine();
+    let first = "The river rises in the hills and runs for many miles through a dry valley";
+    let verse =
+        "The river rises in the\nThe river rises in the hills and\nThe river rises in the hills\nThe river rises in";
+    let raw = format!("{first}\n\n:::verse\n{verse}\n:::\n\nA shore.\n");
+    for direction in ["ltr", "rtl"] {
+        let doc = book_of(&json!({"chapters":[raw], "resources":[], "config":{
+            "direction":direction, "layout":{"layoutType":"oneAndHalf"},
+            "page":{"sizePreset":"custom","width":{"value":110,"unit":"mm"},"height":{"value":115,"unit":"mm"},"dpi":150},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},"lineHeight":{"value":13,"unit":"pt"},
+                "paragraphSpacing":true,"avoidWidows":false,"avoidOrphans":false}
+        }}));
+        let mut session = e.session(doc).unwrap();
+        let start = session.compose().unwrap();
+        let check = |v: &postext_engine::Snapshot| {
+            let mut rendered = String::new();
+            for page in v.pages() {
+                for (f, line) in page.lines() {
+                    if !v.chapter(0).unwrap().block(f.block.index).is_some_and(|b| b.verse) {
+                        continue;
+                    }
+                    let ink = line.ink_bounds().unwrap();
+                    assert!(
+                        ink.x >= page.trim.x - 0.5 && ink.right() <= page.trim.right() + 0.5,
+                        "{direction} {ink:?}"
+                    );
+                    rendered.push_str(line.text());
+                }
+            }
+            let letters = |s: &str| s.chars().filter(|c| c.is_alphabetic()).collect::<String>();
+            assert_eq!(letters(&rendered), letters(verse));
+        };
+        check(&start);
+        let changed = session.edit(Edit::new(&start, 0, 0..first.len(), "Wind.")).unwrap().snapshot;
+        check(&changed);
+        assert_eq!(changed.document_tree(), e.compose(changed.document()).unwrap().document_tree());
+        let back = session.edit(Edit::new(&changed, 0, 0..5, first)).unwrap().snapshot;
+        assert_eq!(back.document_tree(), start.document_tree());
+    }
+}
+
+#[test]
 fn small_books_have_their_lines_where_1x_sets_them() {
     let cases: Vec<Value> = serde_json::from_str(include_str!("even_columns/cases.json")).unwrap();
     let engine = engine();

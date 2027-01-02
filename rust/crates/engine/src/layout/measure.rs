@@ -1413,7 +1413,7 @@ fn walk(
                 },
                 |s| s.frame.inner,
             );
-            if verse.is_some() && style.rtl && scopes.is_empty() && frame.is_none() {
+            if verse.is_some() && !style.writing.vertical() && scopes.is_empty() && frame.is_none() {
                 Arc::make_mut(&mut style).poem = Some(width);
             }
             let mut text = if let Some(value) = generated {

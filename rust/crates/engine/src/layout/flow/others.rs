@@ -216,9 +216,8 @@ fn loosen(work: &Working<'_>, run: &mut Run) {
     }
 }
 
-/// The rest of a stanza from right to left keeps its lines, although they
-/// pass the side of a narrower column. These are the stanzas with a line that
-/// leaves the sheet there.
+/// A stanza keeps its original breaks across a column boundary, even
+/// into the margin. Rebreak only when a line would leave the trim.
 pub(super) fn off_sheet(set: &Settled) -> impl Iterator<Item = BlockId> + '_ {
     let rests = set.placed.slices.iter().filter(|s| !s.floating && s.lines.start > 0);
     rests.filter_map(|s| {
@@ -226,8 +225,13 @@ pub(super) fn off_sheet(set: &Settled) -> impl Iterator<Item = BlockId> + '_ {
         let (Some(measure), Content::Text { paragraph, .. }) = (item.style.poem, &item.content) else { return None };
         let page = set.placed.parts.get(&s.page).map_or(&set.styles.page, |(_, sheet)| sheet);
         let frame = *page.slots(s.page, set.styles.body.rtl).get(s.column)?;
-        let start = frame.right() - measure;
-        let leaves = |l: &Arc<crate::Line>| start + l.offset < page.trim_offset() - 0.5;
+        let start = if item.style.rtl { frame.right() - measure } else { frame.x };
+        let trim = page.trim();
+        let leaves = |l: &Arc<crate::Line>| {
+            let bounds = crate::Rect::new(start + l.offset, 0., l.natural, l.height);
+            let paint = crate::PlacedLine::new(bounds, l.clone(), LineRole::Body).paint_bounds();
+            paint.x < trim.x - 0.5 || paint.right() > trim.right() + 0.5
+        };
         (!page.writing.vertical() && paragraph.lines[s.lines.clone()].iter().any(leaves)).then_some(item.id)
     })
 }

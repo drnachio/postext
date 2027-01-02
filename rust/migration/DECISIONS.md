@@ -16353,3 +16353,23 @@ addresses and symbols. None cross the trim or the foot of the column.
 Six, five and four wide edit trials respectively match a fresh layout.
 The placement test in `postext-layout` varies the column height below,
 at and above the joined group.
+
+## 599. Check both edges of a stanza continuing on a narrower measure (#2863)
+
+Keep the first measure for a horizontal stanza in either direction.
+The offset of a right-to-left continuation counts from its original
+right edge. A left-to-right continuation starts at the new left edge.
+Check the placed line, including its painted glyph bounds, against both
+edges of the trim. Rebreak only stanzas that would lose a line at the
+edge of the sheet. Ordinary verse can extend into the margin as before.
+
+In grid-keep 62/60, 7.15 px of ink went past the right edge at 150 dpi.
+The small case in `even_columns.rs` varies the opening and restores it
+in a live session. Vary that opening from zero to 153 words by threes,
+in both directions. Use the plain stanza, a preceding title and space,
+a doubled stanza, a closing box, and the plain stanza at 122 mm width.
+Together with the original book, 521 layouts and 600 pages retain all
+213,456 letters in order. The 1.x trees have 193 lines off the sheet,
+the preceding native build has 97 in 80 books, and this one has zero.
+The other 441 native trees are byte-identical. Nine wide edit trials
+per book match fresh layout.
