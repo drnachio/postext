@@ -29,7 +29,14 @@ pub(super) fn uncap(
     for (lane, c) in band.enumerate() {
         if last_in_flow(c, fragments).is_some_and(|i| matches!(fragments[i].role, Role::Note(_))) {
             let start = depth_to(mode, c.bounds, c.flow_bounds);
-            let end = foot(lane, mode.depth(c.bounds)).max(start + mode.depth(c.flow_bounds));
+            let room = foot(lane, mode.depth(c.bounds));
+            // Text can use the side of a bottom wrap. A full-measure
+            // endnote can use only the unobstructed depth above it.
+            let blocked = c.exclusions.iter().any(|e| {
+                let f = &fragments[e.fragment];
+                f.floating && depth_to(mode, c.bounds, f.bounds) >= room - 0.01
+            });
+            let end = if blocked { room.max(start) } else { room.max(start + mode.depth(c.flow_bounds)) };
             c.flow_bounds = mode.physical(c.bounds, 0., start, mode.measure(c.bounds), end - start);
         }
     }

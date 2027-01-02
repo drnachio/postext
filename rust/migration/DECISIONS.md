@@ -16486,3 +16486,32 @@ third notes move from leaves 5 and 11 to leaves 7 and 12. Leaf 6 still
 has text at 2,193 px, below the start of the band at 2,143.02 px.
 The second stays on leaf 8. The third follows the mirrored margin.
 Every earlier field of every other block is still compared.
+
+## 603. Keep objects clear of text wraps at the foot of a column (#2867)
+
+An open wrap lends its band to the text of the column. It still owns
+its side. Let another object share the band only on the opposite side
+when both widths fit. The shared depth is the larger of the two depths.
+Reserve it again before placing another object or a full-width note
+above it. A note also has to clear the object at the head even when the
+last line beside it ends higher. Closing a chapter must respect the same
+bottom edge when the note area is uncapped.
+
+[Small cases](../crates/engine/tests/text_beside.rs) check both sides,
+a shared band, two stacked figures, a wrapped box, chapter and page
+notes and their rules. [Replay](random/wrapped-notes.py) the 1,392
+combinations using one or two columns, left and right wraps, opening
+text, varied object depths and note positions. The 1.149.1 controls
+have 2,032 overlapping pairs in 864 books. The previous native build
+has 1,686 pairs in 744. The result has none and keeps 934,992 letters
+in order within the body and the floating material separately. The
+page totals are 1,554, 1,610 and 1,736 respectively. Nine wide edit
+trials per input match fresh composition.
+
+Seven of the 12,800 books of decision 596 change. Six lose ten pairs,
+including a callout and footnote in `mixed 63/36` that now need a
+third page. In `mixed 63/161` the 28.48 px callout overflow disappears.
+One note line fits below the callout and the last two continue in the
+next column. The seven books keep their 18,822 letters on 24 pages,
+up from 23. The four remaining cases with overlaps in that run all
+involve very narrow sub-columns (#2868).

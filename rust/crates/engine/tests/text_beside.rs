@@ -30,6 +30,59 @@ fn picture(placement: Value) -> Value {
 }
 
 #[test]
+fn bottom_wraps_lend_room_to_lines_but_keep_their_ink_clear() {
+    let config = json!({
+        "page":{"width":px(488.),"height":px(600.),
+            "margins":{"top":px(50.),"bottom":px(50.),"left":px(50.),"right":px(50.)}},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16.),"lineHeight":px(20.)},
+        "calloutStyles":[{"id":"note","label":{"enabled":false}}]
+    });
+    let figure = |id: &str, side: &str| {
+        json!({"id":id,"typeId":"figure","kind":"svg","svg":{"fileId":"bee.svg","width":300,"height":120},
+            "caption":"The garden.","placement":{"position":"bottom","width":0.3,"wrap":side}})
+    };
+    let both = "As :ref{id=\"a\"} shows. The river rises in the hills and runs for many miles.\n\n\
+        As :ref{id=\"b\"} shows. It runs through a valley before it meets the sea.\n\nThe end.";
+    for (side, other) in [("start", "end"), ("end", "start")] {
+        for b in [side, other] {
+            let v = view(both, config.clone(), &[figure("a", side), figure("b", b)]);
+            assert_eq!(v.page_count(), 1);
+            let page = v.page(0).unwrap();
+            let floats = page.floats().map(|f| f.page_bounds()).collect::<Vec<_>>();
+            assert_eq!(floats.len(), 2);
+            let (a, second) = (floats[0], floats[1]);
+            assert!(!a.intersects(second), "{a:?} {second:?}");
+            assert_eq!((a.bottom() - second.bottom()).abs() < 0.01, side != b);
+        }
+        for kind in ["foot", "chapter", "box"] {
+            let mut cfg = config.clone();
+            let mut figures = Vec::new();
+            let text = if kind == "box" {
+                format!(
+                    ":::callout{{type=\"note\" wrap=\"{side}\" width=\"0.3\" placement=\"bottom\"}}\nThe river rises in the hills.\n:::\n\n"
+                )
+            } else {
+                figures.push(figure("a", side));
+                "As :ref{id=\"a\"} shows. ".to_owned()
+            };
+            if kind == "chapter" {
+                cfg["footnotes"] = json!({"placement":"chapterEnd"});
+            }
+            let source = text + "The river rises here.\n\nIt runs to the sea.[^n]\n\n[^n]: At the harbour.";
+            let v = view(&source, cfg, &figures);
+            assert_eq!(v.page_count(), 1);
+            let p = v.page(0).unwrap();
+            let foot = p.floats().next().unwrap().page_bounds();
+            let note = p.notes().next().unwrap();
+            let end = note.lines.last().unwrap().bounds.bottom();
+            assert!(end < foot.y, "{kind} {side} {end} {foot:?}");
+            assert!(p.note_areas[0].rule.unwrap().0.bottom() < foot.y);
+            assert!(note.lines[0].text().contains("harbour"));
+        }
+    }
+}
+
+#[test]
 fn a_box_that_leaves_no_room_for_text_is_named_wherever_it_stands() {
     let wide = |place: &str| {
         format!("{STORY}\n\n:::callout{{type=\"note\" wrap=\"left\" width=\"0.9\"{place}}}\nOne.\n:::\n\n{STORY}")

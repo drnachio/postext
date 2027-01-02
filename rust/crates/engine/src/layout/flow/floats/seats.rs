@@ -1037,7 +1037,12 @@ impl Live {
             let foot = seats.height - c.foot;
             s.cut.filter(|_| on_cut).map_or(foot, |cut| foot.min(cut))
         };
-        let floor = columns.iter().map(foot).fold(f64::INFINITY, f64::min);
+        let floor = (slot.from..slot.to)
+            .map(|c| {
+                let edge = seats.height - s.columns[c].foot - s.held_for(seats, item, slot, c);
+                edge.min(foot(&s.columns[c]))
+            })
+            .fold(f64::INFINITY, f64::min);
         let y = foot_of(item, floor, item.height(), grid, seats.origin);
         let edge = y - above;
         Seat { y, need: columns.iter().map(foot).fold(0., f64::max) - edge, edge }
@@ -1620,6 +1625,17 @@ impl Live {
         let item = shown.item(&measured);
         let own = whole_sheet(item);
         let wide = if own { seats.columns > 1 } else { item.style.span && seats.banded };
+        let mut wrap_depth = seat.need;
+        if !slot.top && !s.beside.is_empty() {
+            for c in slot.from..slot.to {
+                let held = s.held_for(seats, item, slot, c);
+                if held > 0. {
+                    s.take_foot(page, c, held);
+                    // Lend only the new band to text. A cut may shorten it.
+                    wrap_depth = wrap_depth.min(seats.height - s.columns[c].foot - seat.edge);
+                }
+            }
+        }
         let floor = seats.height - s.columns[slot.from..slot.to].iter().map(|c| c.foot).fold(0., f64::max);
         let feet = s.columns[slot.from..slot.to].iter().map(|c| seats.height - c.foot).collect::<Vec<_>>();
         for c in slot.from..slot.to {
@@ -1741,7 +1757,7 @@ impl Live {
                 && !matches!(&item.content, Content::Display(d) if matches!(d.frame, Some(Frame::Upright { .. } | Frame::Turn { .. })));
             s.stack(seats, entry, slot, feet, plain);
         }
-        self.offer_beside(seats, item, slot, y, seat.need);
+        self.offer_beside(seats, item, slot, y, wrap_depth);
         self.call(seats, seats.notes.held(pending.item), Some(slot.from));
         let Shown::Part { rows, rest: Some(item), .. } = shown else { return None };
         Some(Rest { item, start: rows.end, after: (page, slot.to - 1) })

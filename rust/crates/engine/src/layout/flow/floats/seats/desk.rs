@@ -99,8 +99,8 @@ impl Live {
     /// there that the text runs beside keeps it.
     fn under(&self, seats: &Seats<'_>, column: usize) -> f64 {
         let s = &self.sheet;
-        let held = s.beside.iter().map(|b| b.held(column)).fold(0., f64::max);
-        s.height.unwrap_or(seats.height) - s.columns[column].foot - held - s.bottom(column)
+        let held = s.held_foot(column, None);
+        s.height.unwrap_or(seats.height) - s.columns[column].foot - held - s.occupied(column)
     }
 
     /// What notes add to the foot of a column that has some or has none.
@@ -380,6 +380,7 @@ impl Live {
     fn stand(&mut self, seats: &Seats<'_>, column: usize, parts: Vec<(Rest, usize)>) {
         let s = &mut self.sheet;
         let page = s.page.expect("an open page");
+        s.take_foot(page, column, s.held_foot(column, None));
         let fresh = s.columns[column].noted.is_none();
         let gap = |r: &Rest| seats.note(r.note, r.width).style.after.max(0.);
         let depth = parts

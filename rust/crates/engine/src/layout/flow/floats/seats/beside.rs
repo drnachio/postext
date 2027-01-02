@@ -131,6 +131,48 @@ impl Seats<'_> {
 }
 
 impl super::Sheet {
+    pub(super) fn held_for(&self, seats: &Seats<'_>, item: &Item, slot: Slot, column: usize) -> f64 {
+        if self.beside.is_empty() {
+            return 0.;
+        }
+        let other = item.wrap().filter(|_| slot.to == slot.from + 1).map(|w| (&**w, seats.widths[column]));
+        self.held_foot(column, other)
+    }
+
+    /// Opening a wrap lends the bottom of the column to lines. Another
+    /// object can use that space only from the opposite side, if it fits.
+    pub(super) fn held_foot(&self, column: usize, other: Option<(&Wrap, f64)>) -> f64 {
+        let mut depth = 0_f64;
+        let mut blocked = false;
+        for b in &self.beside {
+            let need = b.held(column);
+            if need > 0. {
+                depth = depth.max(need);
+                blocked |= other.is_none_or(|(w, width)| w.end == b.wrap.end || w.width + b.wrap.width > width + 0.01);
+            }
+        }
+        if blocked { depth } else { 0. }
+    }
+
+    /// The new object or note goes above these wraps. Text can no longer
+    /// reach them. Opposite sides share the same band.
+    pub(super) fn take_foot(&mut self, page: u32, column: usize, depth: f64) {
+        if depth > 0. {
+            self.beside.retain(|b| b.held(column) == 0.);
+            self.end_at(page, column, self.columns[column].foot + depth);
+        }
+    }
+
+    /// Full-width notes must clear the object itself, even when the last
+    /// text next to it ends higher on the page.
+    pub(super) fn occupied(&self, column: usize) -> f64 {
+        self.beside
+            .iter()
+            .filter(|b| b.column == column && b.state == State::OpenHead)
+            .map(|b| b.foot)
+            .fold(self.bottom(column), f64::max)
+    }
+
     /// The text ends above an object at the foot that it ran beside.
     fn close_above(&mut self, page: u32, column: usize, need: f64) {
         let Column { load, direct, .. } = self.columns[column];
@@ -265,6 +307,7 @@ impl Live {
     /// closes the column.
     pub fn leave_beside(&mut self, stay: Option<usize>) {
         let Some(page) = self.sheet.page.filter(|_| !self.sheet.beside.is_empty()) else { return };
+        let mut feet = Vec::<f64>::new();
         for b in std::mem::take(&mut self.sheet.beside) {
             let slot = (page, self.sheet.band, b.column as u32);
             match b.state {
@@ -273,7 +316,10 @@ impl Live {
                     *under = under.max(b.y + b.depth);
                 }
                 State::OpenFoot(need) if Some(b.column) != stay => {
-                    self.sheet.close_above(page, b.column, need);
+                    if feet.len() <= b.column {
+                        feet.resize(b.column + 1, 0.);
+                    }
+                    feet[b.column] = feet[b.column].max(need);
                 }
                 // The text can still come to a column it has not reached.
                 State::Hole if Some(b.column) != stay && self.sheet.columns[b.column].used > 0. => {
@@ -287,6 +333,12 @@ impl Live {
                 _ => self.sheet.beside.push(b),
             }
         }
+        // Two objects on opposite sides stand in one band.
+        for (column, need) in feet.into_iter().enumerate() {
+            if need > 0. {
+                self.sheet.close_above(page, column, need);
+            }
+        }
     }
 
     /// The text goes on under what it ran beside, and the column ends above
@@ -298,7 +350,7 @@ impl Live {
         let Some(page) = self.sheet.page.filter(|&p| seats.alongside && p == cursor.page_index) else { return };
         let whole = whole.filter(|(item, cut)| undivided(item) && (!cut || self.lands(seats, item, cursor).1));
         let origin = self.sheet.top + self.sheet.columns.get(column).map_or(0., |c| c.head);
-        let mut feet = vec![];
+        let mut foot = 0_f64;
         let mut under = None;
         self.sheet.beside.retain(|b| {
             if b.column != column {
@@ -315,7 +367,7 @@ impl Live {
                     false
                 }
                 State::OpenFoot(need) => {
-                    feet.push(need);
+                    foot = foot.max(need);
                     false
                 }
                 State::Under(_) => false,
@@ -343,8 +395,8 @@ impl Live {
         if let Some(foot) = under {
             self.sheet.space.under.insert((page, self.sheet.band, column as u32), foot);
         }
-        for need in feet {
-            self.sheet.close_above(page, column, need);
+        if foot > 0. {
+            self.sheet.close_above(page, column, foot);
         }
     }
 
