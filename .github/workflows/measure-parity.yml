@@ -15,7 +15,7 @@ on:
     branches: [develop]
     paths:
       - .github/workflows/measure-parity.yml
-      - .github/scripts/measure-parity.mjs
+      - .github/scripts/measure-parity*.mjs
       - packages/postext-cli/scripts/**
       - packages/postext-cli/docker/**
       - packages/postext-cli/fonts/**
@@ -28,7 +28,7 @@ on:
     branches: [main, develop]
     paths:
       - .github/workflows/measure-parity.yml
-      - .github/scripts/measure-parity.mjs
+      - .github/scripts/measure-parity*.mjs
       - packages/postext-cli/scripts/**
       - packages/postext-cli/docker/**
       - packages/postext-cli/fonts/**
@@ -168,3 +168,5 @@ jobs:
           path: parity
           merge-multiple: true
       - run: node .github/scripts/measure-parity.mjs parity >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare all reported fields except timings and every position
+        run: node .github/scripts/measure-parity-full.mjs parity

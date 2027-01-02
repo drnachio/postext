@@ -69,15 +69,34 @@ try {
   verify(/different version/);
 
   const parity = failure => run(join(root, '.github/scripts/measure-parity.mjs'), [dir], failure);
-  const report = { engine: 'native', layout: { measure: 'harfbuzz', pages: 1, lines: '1234567890abcdef', places: 'deadc0de00000000' } };
+  const full = failure => run(join(root, '.github/scripts/measure-parity-full.mjs'), [dir], failure);
+  const report = {
+    command: 'check', engine: 'native', timings: { totalMs: 1 }, warnings: [],
+    layout: { measure: 'harfbuzz', pages: 1, lines: '1234567890abcdef', places: 'deadc0de00000000', pageDigests: ['a'] },
+  };
   let file;
+  let places;
   for (const target of PLATFORMS) {
     for (const book of ['don-quijote', 'paradise-lost', 'openstax-fisica', 'alf-layla', 'kokoro']) {
       file = join(dir, target.name + '.harfbuzz.' + book + '.json');
       writeFileSync(file, JSON.stringify(report));
+      places = join(dir, target.name + '.' + book + '.places.txt');
+      writeFileSync(places, 'first\nsecond\n');
     }
   }
   parity();
+  writeFileSync(file, JSON.stringify({ ...report, timings: { totalMs: 200 } }));
+  full();
+  // The totals and declared digests still agree in each of these cases.
+  writeFileSync(places, 'first\nshifted\n');
+  full(/position row 2/);
+  rmSync(places);
+  full(/ENOENT/);
+  writeFileSync(places, 'first\nsecond\n');
+  writeFileSync(file, JSON.stringify({ ...report, warnings: ['unexpected'] }));
+  full(/compared with/);
+  writeFileSync(file, JSON.stringify({ ...report, layout: { ...report.layout, pageDigests: [] } }));
+  full(/kokoro on/);
   for (const changes of [{ pages: 2 }, { lines: '0000000000000000' }, { places: '0000000000000000' }]) {
     writeFileSync(file, JSON.stringify({ ...report, layout: { ...report.layout, ...changes } }));
     parity(/incomplete or failed/);
