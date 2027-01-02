@@ -236,6 +236,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -m pip install pytest
           PYTHONPATH=packages/postext-python/src POSTEXT_SESSION_LIBRARY="$PWD/rust/target/release/libpostext_session.so" \
             "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/postext-python/tests/test_session.py
+      - name: Switch editions in the standalone HTML reader offline
+        run: CHROME="$(command -v google-chrome)" node rust/migration/versions-browser.mjs
       - name: End workers in the middle of a composition
         run: |
           CHROME="$(command -v google-chrome)" node --expose-gc rust/migration/session-cancel.mjs "$RUNNER_TEMP/postext_session.wasm" --browser

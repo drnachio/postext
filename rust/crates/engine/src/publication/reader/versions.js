@@ -7,7 +7,7 @@
   if (!dataEl || !main || !bar || !select) return;
   var data = JSON.parse(dataEl.textContent);
   var current = data.initial;
-  var kept = {};
+  var kept = Object.create(null);
   var shared = null;
   var key = 'postext.version:' + location.pathname;
 
@@ -15,11 +15,24 @@
     for (var i = 0; i < data.versions.length; i++) if (data.versions[i].name === name) return data.versions[i];
     return null;
   }
-  var assetsIn = function (html) {
-    var out = {}, re = /data:[^"'#\s)]+#pt-asset-(\d+)/g, m;
-    while ((m = re.exec(html))) out[m[1]] = m[0];
-    return out;
-  };
+  // Only media addresses written by the book can hold a shared picture.
+  // Leave links, text and other attributes alone, even if they name a mark.
+  function mediaIn(root, visit) {
+    var nodes = root.querySelectorAll('img, image, video, audio, source');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.localName === 'image') {
+        visit(el.getAttributeNode('href'));
+        visit(el.getAttributeNode('xlink:href'));
+      } else {
+        visit(el.getAttributeNode('src'));
+        if (el.localName === 'video') visit(el.getAttributeNode('poster'));
+      }
+    }
+  }
+  function mediaUrl(url) {
+    return typeof url === 'string' && /^data:(?:image|audio|video)\/[a-z0-9.+-]+;base64,/i.test(url);
+  }
   var placeOf = function (src, dst, index, frac) {
     var page = src[index];
     if (!page || dst.length === 0) return { index: 0, frac: 0 };
@@ -37,7 +50,14 @@
   // The pictures the first version shows are written in its pages once,
   // marked; the other versions' pages name them.
   function sharedAssets() {
-    if (!shared) shared = assetsIn(main.innerHTML);
+    if (!shared) {
+      shared = Object.create(null);
+      mediaIn(main, function (attr) {
+        if (!attr || !mediaUrl(attr.value)) return;
+        var m = /#pt-asset-(\d+)$/.exec(attr.value);
+        if (m) shared[m[1]] = attr.value;
+      });
+    }
     return shared;
   }
   // The sheets, or the blocks that a reflowable page names. One that is
@@ -71,9 +91,15 @@
     var tpl = null;
     for (var i = 0; i < templates.length; i++) if (templates[i].getAttribute('data-pt-version') === name) tpl = templates[i];
     if (!tpl) return null;
-    var assets = data.assets || {};
-    var html = tpl.innerHTML.replace(/pt-asset:(\d+)/g, function (all, n) { return assets[n] || sharedAssets()[n] || all; });
-    var frag = document.createRange().createContextualFragment(html);
+    var frag = tpl.content.cloneNode(true);
+    mediaIn(frag, function (attr) {
+      if (!attr) return;
+      var m = /^pt-asset:(\d+)$/.exec(attr.value);
+      if (!m) return;
+      var url = data.assets && Object.prototype.hasOwnProperty.call(data.assets, m[1])
+        ? data.assets[m[1]] : sharedAssets()[m[1]];
+      if (mediaUrl(url)) attr.value = url;
+    });
     var out = [];
     for (var c = frag.firstChild; c; c = c.nextSibling) out.push(c);
     return out;
