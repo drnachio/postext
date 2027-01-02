@@ -8086,6 +8086,25 @@ program in this record is still the baseline control. The
 [focused command tests](../../packages/postext-cli/src/__tests__/looseKeys.test.ts)
 also cover a settings file wrapped in a manifest and `$schema`.
 
+### Loose Markdown in release executables (#2560)
+
+The native fix in 2.0.0 covers the [15 cases](results/config/commands-after.json).
+From 2.1.0, every release target runs the [CLI smoke test](../../packages/postext-cli/scripts/smoke.sh)
+against the final binary. It checks the exit code, number of warnings,
+original paths and suggested keys for a plain Markdown file with a separate
+settings file. A second check uses the correct spellings.
+
+The [Rust integration test](../../packages/postext-rust/tests/native_cli.rs)
+also checks the default warning policy, `--strict`, `--fail-on unknownConfigKey`,
+a repeated `--set` and the effective 19 pt body size and 7 pt gutter. Run it
+from the repository root with an empty executable search path in the child
+processes.
+
+```sh
+cargo test --locked --manifest-path packages/postext-rust/Cargo.toml --features cli \
+  --test native_cli loose_markdown_checks_authored_keys_once
+```
+
 ### Native key review in projects, sessions and commands (#2566)
 
 The [first native capture](results/config/keys-after.ndjson) matches

@@ -52,4 +52,21 @@ grep -q '<!doctype html>' book.html
 grep -q '"ok": true' check.json
 grep -q '"engine": "native"' check.json
 grep -q '"measure": "harfbuzz"' check.json
+
+# Loose Markdown must diagnose the original keys before defaults are removed
+# from the in-memory bundle (#2560). Use only tools available on Alpine too.
+printf 'Sample.\n' > sample.md
+printf '%s\n' '{"bodyText":{"fontSzie":{"value":19,"unit":"pt"}},"layout":{"guterWidth":{"value":7,"unit":"pt"}}}' > typo.json
+code=0
+"$P" check sample.md --config typo.json --offline --strict --json > typo-report.json || code=$?
+[ "$code" = 3 ]
+grep -q '"ok": false' typo-report.json
+[ "$(grep -c '"kind": "unknownConfigKey"' typo-report.json)" = 2 ]
+grep -F 'bodyText.fontSzie:' typo-report.json | grep -Fq 'did you mean \"fontSize\"?'
+grep -F 'layout.guterWidth:' typo-report.json | grep -Fq 'did you mean \"gutterWidth\"?'
+printf '%s\n' '{"bodyText":{"fontSize":{"value":19,"unit":"pt"}},"layout":{"gutterWidth":{"value":7,"unit":"pt"}}}' > valid.json
+"$P" check sample.md --config valid.json --offline --strict --json > valid-report.json
+grep -q '"ok": true' valid-report.json
+grep -Fq '"warnings": []' valid-report.json
+
 echo "smoke test passed: $(uname -s 2>/dev/null || echo windows) $VERSION"

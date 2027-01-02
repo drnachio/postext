@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0
+
+- [#2560](https://github.com/drnachio/postext/issues/2560) is now checked
+  on every release executable. For loose Markdown, the native CLI reports
+  `bodyText.fontSzie` and `layout.guterWidth` once each, including the
+  suggested spellings `fontSize` and `gutterWidth`. Run
+  `postext check sample.md --config settings.json --offline --strict --json`
+  to fail with exit code 3 on these warnings. The native fix shipped in
+  2.0.0. Thanks to @alber0905 for the reproduction.
+- The six executable builds run alongside the web package tests and
+  showcase pagination. Publication verifies both results and sends the
+  exact npm archives that passed the offline checks.
+
 ## 2.0.1
 
 - The [French](https://postext.dev/fr/docs/skill) and

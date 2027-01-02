@@ -104,6 +104,41 @@ fn offline_variant_evidence_is_separate_from_css_matching() {
 }
 
 #[test]
+fn loose_markdown_checks_authored_keys_once_before_applying_defaults() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::write(dir.join("sample.md"), "Sample.\n").unwrap();
+    let config = dir.join("style.json");
+    let size = serde_json::json!({"value":19,"unit":"pt"});
+    let gap = serde_json::json!({"value":7,"unit":"pt"});
+    let check = |options: &[&str], code| {
+        let args = ["check", "sample.md", "--offline", "--json", "--config", "style.json"];
+        json(run(dir, &[&args[..], options].concat(), b""), code)["warnings"].clone()
+    };
+    fs::write(&config, serde_json::json!({"bodyText":{"fontSzie":size}}).to_string()).unwrap();
+    let warnings = check(&[], 0);
+    assert_eq!(warnings.as_array().unwrap().len(), 1);
+    let warning = &warnings[0];
+    assert_eq!(warning["kind"], "unknownConfigKey");
+    assert_eq!(warning["severity"], "warning");
+    let message = warning["message"].as_str().unwrap();
+    assert!(message.contains("bodyText.fontSzie") && message.contains("did you mean \"fontSize\""));
+    assert_eq!(check(&["--strict"], 3), warnings);
+    assert_eq!(check(&["--fail-on", "unknownConfigKey"], 3), warnings);
+    assert_eq!(check(&["--strict", "--set", &format!("bodyText.fontSzie={size}")], 3), warnings);
+
+    fs::write(&config, serde_json::json!({"bodyText":{"fontSize":size},"layout":{"gutterWidth":gap}}).to_string())
+        .unwrap();
+    assert_eq!(check(&["--strict"], 0), serde_json::json!([]));
+    let args = ["config", "--effective", "sample.md", "--config", "style.json", "--offline"];
+    let result = run(dir, &args, b"");
+    assert!(result.status.success());
+    let settings: Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(settings["bodyText"]["fontSize"], size);
+    assert_eq!(settings["layout"]["gutterWidth"], gap);
+}
+
+#[test]
 fn first_running_use_precedes_a_later_paragraph_request() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();
