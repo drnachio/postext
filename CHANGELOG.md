@@ -19,6 +19,8 @@
   build. Applications should load custom modules only from trusted sources.
 - Incremental edits now follow only a record's own source positions.
   Checking long runs of colons for exercise fences takes linear time.
+- Deno applications can start a JSR session without granting access to
+  environment variables used by the Node.js add-on.
 
 ## 2.0.0
 

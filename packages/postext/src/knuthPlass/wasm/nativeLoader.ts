@@ -97,8 +97,9 @@ function hostProcess(): HostProcess | null {
 
 /** Reads `POSTEXT_ENGINE` from the host environment (`'wasm'`, `'native'`, or `'auto'`). */
 export function envEnginePreference(): EnginePreference {
-  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
-  const raw = g.process?.env?.POSTEXT_ENGINE?.trim().toLowerCase();
+  // Deno also exposes process.env, but reading it requires a permission.
+  // Only hosts that can use the native add-on need its settings.
+  const raw = hostProcess()?.env?.POSTEXT_ENGINE?.trim().toLowerCase();
   if (raw === 'wasm') return 'wasm';
   if (raw === 'native') return 'native';
   return 'auto';
@@ -106,8 +107,7 @@ export function envEnginePreference(): EnginePreference {
 
 /** Reads `POSTEXT_THREADS` from the host environment, or `0` when unset/invalid. */
 export function envThreadCount(): number {
-  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
-  const raw = g.process?.env?.POSTEXT_THREADS?.trim();
+  const raw = hostProcess()?.env?.POSTEXT_THREADS?.trim();
   if (!raw) return 0;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 ? Math.min(n, 64) : 0;

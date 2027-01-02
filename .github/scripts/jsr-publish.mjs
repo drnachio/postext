@@ -247,8 +247,12 @@ try {
     console.log(`${jsrName}@${pkg.version}: ${size} bytes`);
     if (size >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
     if (name === 'postext') {
-      execFileSync('deno', ['eval', '--no-config', '--cached-only', `
+      // Exercise the packaged session with the same permissions as a
+      // cached JSR import. Only the local copy of the modules needs read access.
+      execFileSync('deno', ['run', '--no-config', '--no-prompt', '--cached-only', '--no-check',
+        '--allow-read=./dist/knuthPlass/wasm', '-'], { cwd: to, stdio: ['pipe', 'inherit', 'inherit'], input: `
         import { compile, compileSync, compileWriters } from './dist/knuthPlass/wasm/source.js';
+        import { SessionLibrary } from './dist/session/index.js';
         const writers = await compileWriters();
         for (const module of [compileSync(), await compile()]) {
           const instance = await WebAssembly.instantiate(module, {});
@@ -258,7 +262,15 @@ try {
           await WebAssembly.instantiate(writers, { primary: instance.exports });
           instance.exports.px_writers_linked();
         }
-      `], { cwd: to, stdio: 'inherit' });
+        const session = (await SessionLibrary.fromPackage()).session();
+        try {
+          session.bundledFonts();
+          session.open('# JSR');
+          if (session.compose().pages !== 1) throw new Error('incomplete JSR session');
+        } finally {
+          session.close();
+        }
+      ` });
     }
   }
   writeFileSync(join(stage, 'deno.json'), JSON.stringify({ workspace: Object.keys(PACKAGES).map((name) => `./${name}`) }, null, 2));
