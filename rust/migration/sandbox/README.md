@@ -30,17 +30,21 @@ UI and adapters for externally supplied pages.
 | Diagrams | Six-page manual and navigation | [Rust](#installed-diagram-apis-on-31-december-2026) parses and draws the supported diagrams. The host displays the result and manages editing. |
 | Conditions | Student, teacher, default, custom audience and review of three versions | Rust composes each requested version. TypeScript selects the conditions and displays the review. |
 
-On 1 January a fresh production build opened Spanish *Señales*.
-Canvas composed 56 pages. PDF opened, Folio showed page 1, HTML showed
-the column controls, EPUB opened document 1 of 15, SCORM listed 14
-SCOs and JATS returned the Spanish article and its missing-journal
-warning. Returning to Canvas and PDF reused the [two WASM downloads](../BENCHMARKS.md#installed-files-and-bytes-fetched-by-the-browser).
+On 2 January 2027 a fresh production build opened Spanish *Señales*.
+Canvas composed 56 pages. PDF opened and Folio moved from the cover to
+spreads 2–3 and 4–5. HTML displayed the text in one and several columns.
+EPUB opened document 1 of 15 in reflowable mode and page 1 in fixed
+mode. SCORM listed 14 units in both layouts for 1.2 and 2004. JATS
+showed the Spanish article and its missing-journal warning. Switching
+to BITS produced a book. Returning to Canvas and PDF reused the
+[two WASM downloads](../BENCHMARKS.md#installed-files-and-bytes-fetched-by-the-browser).
 The local server lacked Vercel's analytics script. The earlier browser
 runs below exercised the other variants. The [recorded review](../REVIEW.md)
 documents layout changes independently of these UI checks. The
-[latest recording comparison](../REVIEW.md#note-areas-and-qr-codes)
-checks all 3,765 builds, including the Japanese index widths, formula
-drawings and the 18 QR codes that crossed a note boundary.
+[recording comparisons](../REVIEW.md#note-areas-and-qr-codes) check
+all 3,765 builds, including the Japanese index widths, formula drawings,
+the 18 QR codes that crossed a note boundary and the [line breaks in two
+guides](../REVIEW.md#line-breaks-in-the-japanese-and-chinese-guides).
 
 The editable [Word](#editable-word-files-from-installed-packages),
 [InDesign](#idml-publication-in-the-layout-worker) and
@@ -629,6 +633,29 @@ assignments in memory recovers every original ZIP member. Report
 fields other than elapsed time and archive length must match too.
 See the [desktop proofs](../desktop/README.md) for what InDesign
 actually preserves after reopening the file.
+
+On 2 January 2027 the independent reader reopened all 201 deliveries
+after [#2861](https://github.com/drnachio/postext/issues/2861). Each
+threaded set had 10,382 pages and 38,760 stories. Separate frames had
+10,380 pages and 85,480 stories. To check the change, use each of the
+three matching pairs of output directories from after #2843, with
+`BEFORE` taken before the note fix and `AFTER` from the candidate.
+
+```sh
+python3 -B rust/migration/idml-notes.py "$BEFORE" "$AFTER"
+```
+
+Of the 201 archives, 195 matched byte for byte, as did all 2,046
+companion files. In each set, the two *Señales* editions lost only
+three empty stories. All 30 QR patterns and destinations survived.
+Two English codes and one Spanish code previously extended past their
+frames. Each now fits its own note. The check compares the vertices
+after translation, the remaining story XML with object numbers
+normalized, note order and spreads, other frames, masters, pictures,
+resources and URLs. One English group moves up 13.2 pt, another shares
+the adjacent group's separator and the threaded frame on spread 20
+gains 13.2 pt at the foot without moving its top or changing its links.
+The [InDesign checks](../desktop/README.md) cover a separate sample.
 
 After [#2816](https://github.com/drnachio/postext/issues/2816), reflow
 wrote explicit direction and a World-Ready composer for 15,511 Arabic
