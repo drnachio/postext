@@ -139,6 +139,15 @@ jobs:
           rustup toolchain install "$MSRV" --profile minimal
           cargo +"$MSRV" check --all-targets --all-features
           cargo +"$MSRV" check --no-default-features
+      # The standalone SDK includes the engine as source. Its internal
+      # tests are absent when the checkout uses a path dependency (#2884).
+      - name: Check the staged SDK tests on the minimum compiler
+        shell: bash
+        run: |
+          MSRV=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          cargo run --locked --manifest-path ../../rust/Cargo.toml -p postext-package-sdk -- "$RUNNER_TEMP/sdk"
+          verovio="patch.crates-io.postext-verovio.path=\"$GITHUB_WORKSPACE/packages/postext-verovio\""
+          cargo +"$MSRV" check --config "$verovio" --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-targets --all-features
 
   # The renderer, the readers of other formats and the comparisons with the
   # stored results of 1.x are behind features that no other job turns on.

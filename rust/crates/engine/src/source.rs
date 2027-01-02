@@ -310,8 +310,14 @@ mod tests {
         let mut plain = "naïve 🙂 e\u{301} 中文\r\n".repeat(900);
         let mut source = Source::new(plain.as_str());
         for i in 0..800 {
-            let start = plain.floor_char_boundary(i * 1567 % (plain.len() + 1));
-            let end = plain.ceil_char_boundary((start + i % 22).min(plain.len()));
+            let mut start = i * 1567 % (plain.len() + 1);
+            while !plain.is_char_boundary(start) {
+                start -= 1;
+            }
+            let mut end = (start + i % 22).min(plain.len());
+            while !plain.is_char_boundary(end) {
+                end += 1;
+            }
             let add = ["", "hi", "🌿\n", "குறள்"][i % 4];
             source = source.replace(start..end, add).unwrap();
             plain.replace_range(start..end, add);

@@ -113,7 +113,8 @@ mod tests {
         axis.bands.sort_by(|a, b| a.from.total_cmp(&b.from));
         let from: Vec<_> = axis.bands.iter().map(|band| (band.from, band.to, band.scale)).collect();
         assert_eq!(from, [(0., 5., 1.), (5., 10., -1.), (10., 120., 1.), (120., 125., -1.), (125., 130., 1.)]);
-        for [a, b] in axis.bands.array_windows() {
+        for pair in axis.bands.windows(2) {
+            let (a, b) = (&pair[0], &pair[1]);
             // Both sides of a seam show the same point of the design.
             let source = |band: &Band| (b.from - band.shift) / band.scale;
             assert!((source(a) - source(b)).abs() < 1e-9, "{b:?}");
