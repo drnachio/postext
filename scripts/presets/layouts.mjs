@@ -20,10 +20,10 @@
 // fails when the Sandbox lays out any chapter instead of taking the shipped
 // record.
 //
-// Needs the web app serving this checkout (`next dev -p 3107`, the
-// `web-only` launch entry) and Google Chrome. The Release workflow runs it
-// through ci-layouts.sh after bumping the version, and commits the files
-// with the release.
+// Needs the built Sandbox, the web app serving this checkout (`next dev
+// -p 3107`, the `web-only` launch entry) and Google Chrome. The Release
+// workflow runs it through ci-layouts.sh after bumping the version, and
+// commits the files with the release.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -31,15 +31,20 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isNativeEngineKey, layoutEngineKey } from '../../packages/postext-sandbox/dist/book/layoutKeys.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRESETS = join(ROOT, 'apps/web/public/presets');
 const require = createRequire(join(ROOT, 'apps/web/package.json'));
 const puppeteer = require('puppeteer-core');
 
-const RECORD_FORMAT = Number(/const RECORD_FORMAT = (\d+);/.exec(readFileSync(join(ROOT, 'packages/postext-sandbox/src/book/layoutKeys.ts'), 'utf8'))[1]);
+// Use the very key the built editor checks when opening a bundle. Two
+// WASM builds of the same version can have different identifiers (#2883).
 const ENGINE_VERSION = JSON.parse(readFileSync(join(ROOT, 'packages/postext/package.json'), 'utf8')).version;
-const ENGINE_KEY = `${ENGINE_VERSION}/${RECORD_FORMAT}`;
+const ENGINE_KEY = layoutEngineKey();
+if (!isNativeEngineKey(ENGINE_KEY) || !ENGINE_KEY.startsWith(`${ENGINE_VERSION}/`)) {
+  throw new Error(`Build the native Sandbox for ${ENGINE_VERSION} before paginating. Found ${ENGINE_KEY}`);
+}
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -58,7 +63,9 @@ const TIMEOUT_MS = 30 * 60_000;
 
 /** `postext/bundle`'s slugify: preset chapter ids are derived from it. */
 const slugify = (input) => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
-const chapterId = (presetId, file) => `preset-chapter:${presetId}:${slugify(file)}`;
+// storage/layouts.ts keeps the native record in its own IndexedDB slot.
+// The bundle itself is still keyed by the original chapter file.
+const chapterSlot = (presetId, file) => `preset-chapter:${presetId}:${slugify(file)}|native`;
 
 /** Every edition of the index: preset id, directory, locale, chapter files. */
 function editions() {
@@ -149,7 +156,7 @@ async function paginate(edition) {
     // the paginator, in book order.
     const url = `${BASE}/en/sandbox#preset=${encodeURIComponent(edition.id)}&lang=${encodeURIComponent(edition.lang)}&view=pdf&chapter=1`;
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 300_000 });
-    const ids = edition.files.map((f) => chapterId(edition.id, f));
+    const ids = edition.files.map((f) => chapterSlot(edition.id, f));
     const started = Date.now();
     let doneSince = 0;
     let last = '';
@@ -167,6 +174,12 @@ async function paginate(edition) {
       }).catch(() => 'absent');
       const records = await readRecords(page).catch(() => ({}));
       const current = ids.filter((id) => records[id]?.engine === ENGINE_KEY);
+      // Each profile starts empty. If a finished book filled every native
+      // slot with a different build, waiting for more writes cannot fix it.
+      if (state === 'done' && current.length !== ids.length && ids.every((id) => records[id])) {
+        const found = [...new Set(ids.map((id) => records[id].engine))];
+        throw new Error(`expected ${ENGINE_KEY}, browser stored ${found.join(', ')}`);
+      }
       if (!firstCount) firstCount = current.length;
       const status = `${state} ${current.length}/${ids.length}`;
       if (status !== last) {
@@ -213,7 +226,8 @@ for (const edition of list) {
     continue;
   }
   const { records, seconds, takenWhole } = result;
-  const pages = records.reduce((n, r) => n + r.leadingBlankPages + r.pageCount, 0);
+  // pageCount already includes the blank pages before the first content.
+  const pages = records.reduce((n, r) => n + r.pageCount, 0);
   console.log(`  ${edition.id}:${edition.lang}: ${records.length} chapters, ${pages} pages, ${seconds} s`);
   const { configKey, resourcesKey } = records[0];
   const chapters = {};

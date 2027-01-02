@@ -241,6 +241,16 @@ generated, never edited by hand. Each lives in `scripts/presets/showcase/<id>/`:
   `thumbnail-<lang>.jpg` for another locale's cover, which the home page shows
   on that locale) and `fingerprint.json`, and registers the bundle in `index.json`.
 
+The release workflow runs `scripts/presets/ci-layouts.sh` after setting the
+package versions. It builds the Sandbox, writes each edition's
+`layouts.<locale>.json` and checks in a fresh Chrome profile that the Sandbox
+can open the book without composing any chapters again. When running
+`layouts.mjs` directly, serve the same Sandbox build that the script imports.
+Its engine key includes the WASM build identifier. The browser stores native
+records under chapter IDs ending in `|native`, while the bundle indexes them by
+chapter file. Sum `pageCount` alone for the book length. Each chapter count
+already includes its `leadingBlankPages`.
+
 `_common.py` carries the shared helpers (units, design elements, font
 instancing, fingerprint, registration). Current bundles: `don-quijote`
 (book, column-and-a-half with margin glosses), `deep-sky` (two-column
