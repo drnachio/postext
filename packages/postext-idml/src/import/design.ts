@@ -9,8 +9,8 @@
 // `{attr.<key>}`; automatic page numbers and running-header variables
 // are Postext's own placeholders.
 
-import type { ColorValue, DesignElement, ElementPlacement } from 'postext';
-import type { IdmlPageItem, IdmlParagraph } from '../model/document.js';
+import type { ColorValue, DesignElement, ElementPlacement, FrameConfig } from 'postext';
+import type { IdmlPageItem, IdmlParagraph, IdmlStory } from '../model/document.js';
 import { apply, boxHeight, boxWidth, decompose, isRectangle, multiply, pathExtent, type Box, type Matrix, type Path } from '../model/geometry.js';
 import { transformPaths } from '../resolve/geometry.js';
 import type { Context } from './context.js';
@@ -22,13 +22,56 @@ import { BLACK, pt } from './values.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
+// Pass the original handles, brackets and item transform to the engine.
+// This synchronous adapter accepts a caller's already parsed IDML document.
+// The sampler, shaping and cluster placement all live in Rust.
+export function applyTextPath(
+  ctx: Context, frame: FrameConfig, story: IdmlStory, item: IdmlPageItem, toPage: Matrix,
+  box: Box, page: string, repeated: boolean,
+): void {
+  const props = item.textPaths.find((p) => p.story === story.self)?.props;
+  if (!props) return;
+  const contour = item.paths[0];
+  const where = `page ${page}`;
+  frame.overlap = 'allow';
+  frame.height = 'auto';
+  frame.width = pt(Math.max(1, boxWidth(box)));
+  if (story.direction === 'rtl') frame.direction = 'rtl';
+  const paragraph = story.paragraphs[0];
+  if (!contour || item.paths.length !== 1 || contour.points.length < 2 || !paragraph || story.paragraphs.length !== 1 || story.orientation === 'vertical') {
+    ctx.rep.add(repeated ? 'masterTextOnPath' : 'textOnPath', 'loss', 'A path needs one continuous contour and one horizontal paragraph. The story is set straight', where);
+    return;
+  }
+  const [a, b, c, d, x, y] = toPage;
+  const segment: NonNullable<FrameConfig['pathSegment']> = { transform: [a, b, c, d, x - box.left, y - box.top] };
+  const start = Number(props.StartBracket);
+  const end = Number(props.EndBracket);
+  if (contour.open || start !== end) {
+    if (Number.isFinite(start)) segment.start = start;
+    if (Number.isFinite(end)) segment.end = end;
+  }
+  if (props.FlipPathEffect === 'Flipped') segment.reverse = true;
+  const differs = (key: string, normal: string): boolean => props[key] !== undefined && props[key] !== normal;
+  if (differs('PathEffect', 'RainbowPathEffect') || differs('TextAlignment', 'BaselineTextAlignment') ||
+      differs('PathAlignment', 'CenterPathAlignment') || Number(props.PathSpacing ?? 0) !== 0) {
+    ctx.rep.add('textPathAppearance', 'warning', 'Path effects and spacing use the baseline and tangent of the contour', where);
+  }
+  frame.path = pathData(item.paths, { left: 0, top: 0, bottom: 0, right: 0 });
+  frame.pathUnit = 'pt';
+  frame.pathSegment = segment;
+  const mode = ctx.looks.of(paragraph).pf.justification;
+  frame.pathAlign = mode === 'CenterAlign' || mode === 'CenterJustified' ? 'center'
+    : mode === 'RightAlign' || mode === 'RightJustified' ? 'end' : 'start';
+  if (mode === 'FullyJustified') frame.pathFit = 'tracking';
+}
+
 /** A box of the page as a placement: anchored to the trim's top left. */
 export function placeAt(box: Box, to: 'page' | 'container' = 'page'): ElementPlacement {
   return { anchor: { to, edge: 'top-left' }, offset: { x: pt(box.left), y: pt(box.top) }, size: { width: pt(boxWidth(box)), height: pt(boxHeight(box)) } };
 }
 
 /** An outline as SVG path data in a box of its own size. */
-export function pathData(paths: readonly Path[], box: Box): string {
+function pathData(paths: readonly Path[], box: Box): string {
   const p = (x: number, y: number): string => `${r2(x - box.left)} ${r2(y - box.top)}`;
   let d = '';
   for (const path of paths) {
