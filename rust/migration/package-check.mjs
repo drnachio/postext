@@ -1,6 +1,6 @@
 // Pack the built libraries, then consume the actual files outside the
 // monorepo. The installed engine must work with no network or other code.
-//   node rust/migration/package-check.mjs [--all] [--edits [--replay]] [--braille-report] [--scholarly-report] [--books ...sandbox comparison options]
+//   node rust/migration/package-check.mjs [--all [--keep-tarballs DIR]] [--edits [--replay]] [--braille-report] [--scholarly-report] [--books ...sandbox comparison options]
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -20,6 +20,12 @@ const receipt = read(join(root, 'packages/postext/.postext-build/distribution.js
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const pnpm = process.env.npm_execpath;
 const entry = pnpm && /pnpm[.cmjs]*$/.test(pnpm) ? [process.execPath, pnpm] : ['pnpm'];
+const keep = process.argv.indexOf('--keep-tarballs');
+const archives = [];
+if (keep >= 0) {
+  assert.ok(process.argv.includes('--all') && process.argv[keep + 1] && !process.argv[keep + 1].startsWith('-'),
+    'use --all --keep-tarballs DIR to retain the tested release');
+}
 // The engine's receipt cannot detect a missing companion build. Test the
 // manifest as shipped, including declaration files and browser assets.
 function checkExports(pkg, files) {
@@ -146,6 +152,7 @@ try {
       }
     }
     assert.deepEqual([...expected.keys()], [], 'missing files in tarball');
+    archives.push([archive, `${name}-${pkg.version}.tgz`]);
     console.log(name, pkg.version, statSync(archive).size, 'bytes packed,', shipped.length, 'files');
   }
   for (const name of ['package-braille.mjs', 'package-formulas.mjs']) {
@@ -185,6 +192,12 @@ try {
     cpSync(peer, join(work, 'node_modules/verovio'), { recursive: true, errorOnExist: true, force: false });
     if (edits) replay('edits.mjs', process.argv.includes('--replay') ? ['--replay'] : []);
     if (books >= 0) replay('run.mjs', process.argv.slice(books + 1));
+  }
+  // Only release the exact archives installed above, after all checks passed.
+  if (keep >= 0) {
+    const dir = resolve(process.argv[keep + 1]);
+    mkdirSync(dir);
+    for (const [file, name] of archives) copyFileSync(file, join(dir, name));
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

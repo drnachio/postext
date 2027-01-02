@@ -32,6 +32,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isNativeEngineKey, layoutEngineKey } from '../../packages/postext-sandbox/dist/book/layoutKeys.js';
+import { editions } from './editions.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRESETS = join(ROOT, 'apps/web/public/presets');
@@ -66,23 +67,6 @@ const slugify = (input) => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowe
 // storage/layouts.ts keeps the native record in its own IndexedDB slot.
 // The bundle itself is still keyed by the original chapter file.
 const chapterSlot = (presetId, file) => `preset-chapter:${presetId}:${slugify(file)}|native`;
-
-/** Every edition of the index: preset id, directory, locale, chapter files. */
-function editions() {
-  const index = JSON.parse(readFileSync(join(PRESETS, 'index.json'), 'utf8'));
-  const out = [];
-  for (const entry of index.presets) {
-    const manifest = JSON.parse(readFileSync(join(PRESETS, entry.dir, 'preset.json'), 'utf8'));
-    const byLang = Array.isArray(manifest.chapters)
-      ? { [manifest.locale ?? entry.locale]: manifest.chapters }
-      : manifest.chapters;
-    for (const [lang, chapters] of Object.entries(byLang)) {
-      if (ONLY.length && !ONLY.includes(entry.id) && !ONLY.includes(`${entry.id}:${lang}`)) continue;
-      out.push({ id: manifest.id, dir: join(PRESETS, entry.dir), lang, files: chapters.map((c) => c.file) });
-    }
-  }
-  return out;
-}
 
 /** Every chapter record the Sandbox stored, by chapter id. */
 const readRecords = (page) => page.evaluate(() => new Promise((resolve, reject) => {
@@ -211,7 +195,7 @@ function refreshFingerprint(dir) {
   execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import _common; _common.write_fingerprint(sys.argv[2])', join(ROOT, 'scripts/presets/showcase'), dir], { stdio: 'inherit' });
 }
 
-const list = editions();
+const list = editions(PRESETS, ONLY);
 console.log(`engine ${ENGINE_KEY}, ${list.length} editions${VERIFY ? ' (verify)' : ''}`);
 const touched = new Set();
 const failures = [];

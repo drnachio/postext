@@ -197,6 +197,35 @@ against the 10 MiB limit after registry resolution.
 
 ## Publication and recovery
 
+### Parallel preparation from 2.1.0
+
+The [release workflow](../../.github/workflows/release.yml) selects one
+commit and one version. Two read-only jobs then run in parallel.
+
+* The native matrix builds and tests the six executables and compares
+  their measurements.
+* The web job builds the WASM modules, packs all nine npm libraries and
+  tests them offline. It runs the packaged layout suite and the workspace
+  tests, paginates every showcase edition and opens each in a fresh browser
+  to verify reuse. A failed check, including pagination, stops publication.
+
+The web job saves the tested archives, pagination and fingerprints together.
+It sends a separate SHA-256 digest covering the selected commit, version,
+relative paths and file hashes. The publication job starts from a clean
+checkout, regenerates the version files, verifies the complete file set and
+digest, and assembles the checked native executables. It checks the tip of
+`main` again before the first upload. The npm steps send the exact tested
+tarballs. No npm credentials are passed to the build or the browser tests.
+
+For a retry of failed jobs, the publisher reads the artifact name from the
+successful preparation job. A full rerun uses a fresh name. If an artifact
+is missing or fails verification, inspect the producing attempt and confirm
+the registry state before retrying. The web and native handoff tests run
+locally with `node .github/scripts/release-web.test.mjs` and
+`node .github/scripts/native-release.test.mjs`.
+
+### Verify the release
+
 Once the maintainer promotes the reviewed commit to `main`, follow the
 Release run through the native build, npm packages, release files, SDK,
 PyPI, JSR, package managers, container and action tags. Verify version

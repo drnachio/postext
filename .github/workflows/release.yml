@@ -199,10 +199,62 @@ jobs:
       sha: ${{ needs.gate.outputs.sha }}
       version: ${{ needs.version.outputs.version }}
 
+  # Both lanes start from the selected commit and version. This one has no
+  # publishing credentials. Only the tested packages and pagination cross jobs.
+  web-prepare:
+    name: Test web packages and paginate the showcase
+    runs-on: ubuntu-latest
+    needs: [gate, version]
+    permissions:
+      contents: read
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      RELEASE_SHA: ${{ needs.gate.outputs.sha }}
+    outputs:
+      checksum: ${{ steps.files.outputs.sha256 }}
+      artifact: ${{ steps.files.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node .github/scripts/release-web.mjs stamp
+      - uses: ./.github/actions/web-engine
+      - run: pnpm turbo run build --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-sandbox --filter=postext-cli
+      - name: Check all tarballs and run the installed engine offline
+        run: node rust/migration/package-check.mjs --all --keep-tarballs "$RUNNER_TEMP/web-release"
+      - name: Run cross-chapter layout assertions against the WASM package
+        run: pnpm --filter postext run test:packaged
+      - run: pnpm turbo run test --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-cli
+
+      - name: Paginate the showcase bundles and verify in fresh browsers
+        timeout-minutes: 45
+        run: scripts/presets/ci-layouts.sh
+      - name: Record the tested files for this commit and version
+        id: files
+        run: |
+          node .github/scripts/release-web.mjs prepare "$RUNNER_TEMP/web-release" >> "$GITHUB_OUTPUT"
+          echo "artifact=web-release-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.files.outputs.artifact }}
+          path: ${{ runner.temp }}/web-release
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     name: Version & Publish
     runs-on: ubuntu-latest
-    needs: [gate, version, cli-native]
+    needs: [gate, version, cli-native, web-prepare]
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      RELEASE_SHA: ${{ needs.gate.outputs.sha }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       published: ${{ steps.current.outputs.current }}
@@ -222,48 +274,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      - run: pnpm install --frozen-lockfile
-
-      - name: Use the version tested on all platforms
+      # Reuse the producing attempt's name when only failed jobs are retried.
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.web-prepare.outputs.artifact }}
+          path: ${{ runner.temp }}/web-release
+      - name: Verify the tested packages and pagination before publishing
         id: version
         env:
-          VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_CHECKSUM: ${{ needs.web-prepare.outputs.checksum }}
         run: |
-          (cd packages/postext && npm version "$VERSION" --no-git-tag-version --allow-same-version)
-          node packages/postext-cli/scripts/set-version.mjs "$VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      # One version for every package (#1952): each library is released at
-      # the engine's version, so the pieces a project uses match by number.
-      # The first release under this rule (1.118.0) raised postext-epub,
-      # folio, scorm, idml, viewer and sandbox from their own counts.
-      - name: Set the libraries' versions
-        run: |
-          for dir in postext-pdf postext-folio postext-citeproc postext-epub postext-scorm postext-idml postext-viewer postext-sandbox; do
-            (cd "packages/$dir" && npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version >/dev/null)
-            echo "$dir: ${{ steps.version.outputs.version }}"
-          done
-
-      # The Python package (#1443) downloads the executable of its own
-      # version from the GitHub Release: same version again.
-      - name: Set postext (Python) version
-        run: |
-          sed -i 's/^__version__ = .*/__version__ = "${{ steps.version.outputs.version }}"/' packages/postext-python/src/postext/_version.py
-
-      # Build & test the packages (postext-pdf, postext-folio,
-      # postext-citeproc and postext-epub build against the freshly bumped
-      # workspace postext)
-      # The Sandbox's own suite runs on the release PR (CI); here it is built.
-      - uses: ./.github/actions/web-engine
-      - run: pnpm turbo run build --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-sandbox --filter=postext-cli
-      - name: Check all tarballs and run the installed engine offline
-        run: node rust/migration/package-check.mjs --all
-      - name: Run cross-chapter layout assertions against the WASM package
-        run: pnpm --filter postext run test:packaged
-      - run: pnpm turbo run test --filter=postext --filter=postext-pdf --filter=postext-folio --filter=postext-citeproc --filter=postext-epub --filter=postext-scorm --filter=postext-idml --filter=postext-viewer --filter=postext-cli
+          node .github/scripts/release-web.mjs stamp
+          node .github/scripts/release-web.mjs verify "$RUNNER_TEMP/web-release"
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:
@@ -292,37 +317,32 @@ jobs:
       # Publish to npm
       - name: Publish postext to npm
         if: steps.current.outputs.current == 'true'
-        working-directory: packages/postext
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish postext-pdf to npm
         if: steps.current.outputs.current == 'true'
-        working-directory: packages/postext-pdf
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-pdf-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish postext-folio to npm
         if: steps.current.outputs.current == 'true'
-        working-directory: packages/postext-folio
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-folio-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish postext-citeproc to npm
         if: steps.current.outputs.current == 'true'
-        working-directory: packages/postext-citeproc
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-citeproc-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # Last, the newest package (see the header)
       - name: Publish postext-epub to npm
         if: steps.current.outputs.current == 'true'
-        working-directory: packages/postext-epub
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-epub-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -330,8 +350,7 @@ jobs:
       - name: Publish postext-scorm to npm
         if: steps.current.outputs.current == 'true'
         continue-on-error: true
-        working-directory: packages/postext-scorm
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-scorm-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -339,8 +358,7 @@ jobs:
       - name: Publish postext-idml to npm
         if: steps.current.outputs.current == 'true'
         continue-on-error: true
-        working-directory: packages/postext-idml
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-idml-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -348,8 +366,7 @@ jobs:
       - name: Publish postext-viewer to npm
         if: steps.current.outputs.current == 'true'
         continue-on-error: true
-        working-directory: packages/postext-viewer
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-viewer-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -357,22 +374,9 @@ jobs:
       - name: Publish postext-sandbox to npm
         if: steps.current.outputs.current == 'true'
         continue-on-error: true
-        working-directory: packages/postext-sandbox
-        run: pnpm publish --access public --no-git-checks
+        run: pnpm publish "$RUNNER_TEMP/web-release/postext-sandbox-$RELEASE_VERSION.tgz" --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      # The showcase bundles' pagination (`layouts.<locale>.json`) is
-      # stamped with the postext version: lay the books out again with the
-      # engine just published and commit the files with the release. Never
-      # blocks a release: stale files only make visitors' browsers lay the
-      # books out themselves.
-      - name: Paginate the showcase bundles
-        if: steps.current.outputs.current == 'true'
-        id: layouts
-        continue-on-error: true
-        timeout-minutes: 45
-        run: scripts/presets/ci-layouts.sh
 
       # Commit version bump, tag, and push
       - name: Commit & tag release
@@ -381,10 +385,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add packages/postext/package.json packages/postext/src/version.ts packages/postext-pdf/package.json packages/postext-folio/package.json packages/postext-citeproc/package.json packages/postext-epub/package.json packages/postext-scorm/package.json packages/postext-idml/package.json packages/postext-viewer/package.json packages/postext-sandbox/package.json packages/postext-sandbox/src/version.ts packages/postext-cli/package.json packages/postext-cli/bin/readme.txt packages/postext-python/src/postext/_version.py packages/postext-rust/Cargo.toml packages/postext-rust/Cargo.lock
-          # The pagination, when the step above wrote and verified all of it
-          if [ "${{ steps.layouts.outcome }}" = success ]; then
-            git add apps/web/public/presets
-          fi
+          git add 'apps/web/public/presets/*/layouts.*.json' 'apps/web/public/presets/*/fingerprint.json'
           # Versions raised by hand are already committed: then only tag.
           # "chore: release" is the loop guard on this workflow's `if`
           if git diff --cached --quiet; then
