@@ -49,6 +49,11 @@ impl Limits {
     }
 
     fn allow(&self, lines: &[Arc<Line>]) -> bool {
+        // A line past the CJK spacing limit can have no word spaces
+        // at all. The word-spacing test alone admits it.
+        if lines.iter().any(|l| l.overfull || l.cjk_loose) {
+            return false;
+        }
         match self.ragged {
             Some(most) => {
                 let (loosest, ragged) = profile(lines);
@@ -113,7 +118,6 @@ impl Tried<'_> {
             };
             stats.measured += 1;
             if let Some(candidate) = candidate
-                && candidate.lines.iter().all(|l| !l.overfull)
                 && limits.allow(&candidate.lines)
             {
                 return Ok(Some(candidate));
@@ -122,6 +126,28 @@ impl Tried<'_> {
                 return Ok(None);
             }
             rung = (rung + 5.).min(limits.tracking);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn column_fill_respects_the_cell_spacing_limit_even_without_word_spaces() {
+        let styles = Styles::resolve(&serde_json::json!({}), "ja").unwrap();
+        let mut lines = [Arc::new(Line::spacer(&styles.body, 200., 20., 16.))];
+        Arc::make_mut(&mut lines[0]).last = false;
+        for ragged in [None, Some(1)] {
+            let limits = Limits { tracking: 10., widest: 2., ragged };
+            assert!(limits.allow(&lines));
+            Arc::make_mut(&mut lines[0]).cjk_loose = true;
+            assert!(!limits.allow(&lines));
+            Arc::make_mut(&mut lines[0]).cjk_loose = false;
+            Arc::make_mut(&mut lines[0]).overfull = true;
+            assert!(!limits.allow(&lines));
+            Arc::make_mut(&mut lines[0]).overfull = false;
         }
     }
 }

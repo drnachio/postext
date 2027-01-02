@@ -16670,3 +16670,31 @@ folios, places the number on Coast and links it to the printed title.
 The [test](../crates/engine/tests/contents.rs) also checks the source
 of each unprinted heading. All 144 citation and visibility controls of
 decision 600 keep the same native trees.
+
+## 609. Use the same fit test for an extra CJK line and the original (#2873)
+
+Follow up the unexplained breaks of decision 469. In the 1.149.1
+replay, all seven differences disappear when the `looseParagraphs`
+lever in `headings.balancing` is disabled. Compare the legal breaks,
+opening widths and shrink allowances at each unit, then the requested
+line count, tracking and loose flags at each trial.
+
+- In cases 34, 46 and 245 the accepted trial has a hanging stop. Use
+  the advance **without** its hanging part for overflow, as for
+  alignment. Retain all the painted ink and caret positions.
+- In 91, 149, 263 and 275 the wider tracking produces the right count
+  but exceeds the CJK spacing limit. The limit applies even to a line
+  with no Western word spaces and also when filling short columns.
+
+Run [random/run.py](random/run.py) for `cjk-lines --seed 1 --count 500`.
+All 1,216 pages have the same lines in the same columns as 1.149.1,
+including all 10,795 nonblank lines. Equal trees rise from 365 to 372.
+The remaining 16 under the same-look check and 112 different include
+the reviewed highlight edges, segment boundaries, positions and
+diagnostics. With `--edits 12 --wide` all 6,000 edits agree with a
+fresh setting. The separate 12,800 books of decision 596 keep their
+previous trees.
+
+With seed 2 and 1,000 more cases, the four justified differences also
+disappear. One older cut remains in a right-aligned quotation with no
+ideographs (#2874).

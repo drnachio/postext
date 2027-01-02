@@ -264,7 +264,7 @@ fn characters_measured_one_by_one_are_painted_one_by_one() {
 
 #[test]
 fn a_mark_that_hangs_takes_no_part_in_the_alignment() {
-    // Twelve characters of 20 px and a full stop past the measure. 1.x sets
+    // Ten characters of 20 px and a full stop past the measure. 1.x sets
     // the line by its characters (`lineInkExtent`), as if the stop were not
     // there.
     let mut worker = composer();
@@ -275,9 +275,16 @@ fn a_mark_that_hangs_takes_no_part_in_the_alignment() {
             "ja",
         )
         .unwrap();
-        let block = worker.plain("これは水の上の春の庭。これは水の上", &style.body, 210.).unwrap();
+        let text = "これは水の上の春の庭。これは水の上";
+        let block = worker.plain(text, &style.body, 201.).unwrap();
+        let first = &block.lines[0];
+        assert_eq!(&*first.text, "これは水の上の春の庭。");
+        assert!(first.advance > first.measure + 0.5, "{} / {}", first.advance, first.measure);
+        assert!(!first.overfull);
+        let block = worker.plain(text, &style.body, 210.).unwrap();
         let line = &block.lines[0];
         assert_eq!(&*line.text, "これは水の上の春の庭。");
+        assert!(!line.overfull);
         (line.alignment, line.glyphs[0].pen, line.glyphs.last().unwrap().pen)
     };
     assert_eq!(styled("left"), (0., 0., 200.));

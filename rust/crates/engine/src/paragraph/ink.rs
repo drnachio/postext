@@ -1200,7 +1200,9 @@ impl Ink {
             repeated_hyphen: first.lead,
             given_hyphen: false,
             last: spec.last,
-            overfull: pen > spec.width + 0.5,
+            // Alignment and fitting both use the measure without the
+            // hanging punctuation. Its ink and advance stay on the line.
+            overfull: pen - hang > spec.width + 0.5,
         }))
     }
 }
