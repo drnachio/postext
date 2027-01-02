@@ -17,12 +17,10 @@ import { malformedResourceEmbeds, markdownConstructs } from "./detect.ts";
 import { readKit } from "./sources.ts";
 import type { RecipeMeta, RecipeSources } from "./types.ts";
 
-// The composed-page bench (#869): its checks judged in Node, and its
-// fixture recipe laid out by the workspace engine with a measurement stub
-// (the capture lays it out in Chrome: `pnpm cookbook bench`).
+// The composed-page bench (#869) runs the packaged engine in Node.
+// The capture runs in Chrome via `pnpm cookbook bench`.
 
-// Glyphs half an em wide, from the size in `ctx.font`: a page close
-// enough to a real one that boxes grow and overflow as text gets longer.
+// Canvas consumers get half-em glyphs. Native layout measures the fonts itself.
 class StubCtx {
   font = "";
   measureText(s: string): { width: number } {
@@ -228,14 +226,32 @@ describe("the bench's fixture recipe (es, en, ca)", () => {
     });
   }
 
-  it("fails C37 when the copy does not fit as written, and names what would fit it", () => {
-    const longer = stretchMarkdown(content("es"), 1.6).markdown;
-    const { composed } = layOut(longer, "es");
+  it("reports the measured C37 shortage when the whole recipe grows", () => {
+    const { doc, composed } = layOut(stretchMarkdown(content("es"), 1.6).markdown, "es");
+    const page = doc.pages.find((p) => p.composed)!;
+    const overflowing = page.composed!.frames.filter((f) => (f.overflowPx ?? 0) > 0);
+    expect(overflowing.map((f) => f.name)).toEqual(["ahorro"]);
+    const mm = (overflowing[0]!.overflowPx! * 230 / page.width).toFixed(1);
     const c37 = composedFindings(meta(), facts(composed));
-    expect(c37.length).toBeGreaterThan(0);
-    expect(c37.every((f) => f.check === "C37" && f.severity === "fail")).toBe(true);
-    // The last box keeps its minimum; the first, which grew, gives way
-    // (#911).
+    expect(c37).toHaveLength(1);
+    expect(c37[0]).toMatchObject({ check: "C37", severity: "fail" });
+    expect(c37[0]!.detail).toContain(`frameOverflow: frame "ahorro" of template "tema-cajas" on page 1 is ${mm} mm short of its content after `);
+    expect(c37[0]!.detail).toMatch(/; to fit: .+/);
+  });
+
+  it("keeps the last box at its minimum and reports C37 on the first when only it grows (#911)", () => {
+    const more = "El dinero nos permite comprar lo que necesitamos. ".repeat(12).trim();
+    const longer = content("es").replace(/(:::frame\{slot="dinero"[^\n]*\n)/, `$1${more}\n\n`);
+    const { doc, composed } = layOut(longer, "es");
+    const page = doc.pages.find((p) => p.composed)!;
+    const last = page.composed!.frames.find((f) => f.name === "ahorro")!;
+    const pxPerMm = page.width / 230; // PAGE8 is 230 × 288 mm with a 22 mm bottom margin.
+    expect(last.rect.height / pxPerMm).toBeCloseTo(30);
+    expect((last.rect.y + last.rect.height) / pxPerMm).toBeCloseTo(288 - 22);
+    expect(last.overflowPx ?? 0).toBe(0);
+    const c37 = composedFindings(meta(), facts(composed));
+    expect(c37).toHaveLength(1);
+    expect(c37[0]).toMatchObject({ check: "C37", severity: "fail" });
     expect(c37[0]!.detail).toMatch(/^frameOverflow: frame "dinero" of template "tema-cajas" on page 1 is [\d.]+ mm short of its content after .*; to fit: /);
   });
 });
