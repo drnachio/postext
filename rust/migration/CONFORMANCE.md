@@ -17884,6 +17884,29 @@ target, with `POSTEXT_LAYOUT_DUMP` set to the corresponding places file.
 For a new revision compare the six new reports first. A change to a
 recorded digest needs investigation before it can become a new control.
 
+The [next six builds](https://github.com/drnachio/postext/actions/runs/53266825598)
+at `604436d438` repeated this comparison in CI. Downloading those 30
+reports and 30 lists of positions for a second check gave the saved
+hashes with both development commands on the Mac.
+
+#### Browser session imports and cancellation (#2882)
+
+The [browser harness](session-browser.mjs) intercepts requests on the
+test origin. It serves the JavaScript files under the installed
+`dist` directory, including the chunks imported by `session/index.js`.
+Copying that entry to a blob URL used to lose its directory. An
+unbundled entry without relative imports could pass the same test.
+
+With `POSTEXT_LETTER_DIST` pointing to the unpacked distribution for
+`d0acb8dec8`, both the page and its module worker reproduced all
+15,951 replies and 5,351,468 binary bytes. The [cancellation check](session-cancel.mjs)
+ended the worker during a 625-page composition. The other session kept
+both edits and the original text. The test also ran with a 1,250-page
+composition before the colour binding change. The [memory check](session-memory.mjs)
+exercised 9,600 paragraph changes and 400 publication changes on each
+backend. The WASM high-water mark was 52.6 MiB throughout the 20 samples
+on the Mac. The corresponding Node process ended at 128.5 MiB RSS.
+
 #### Earlier build of 2 January
 
 The engine in `89e4ead7eb` gave identical results for **1,737 sessions,

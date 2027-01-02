@@ -52,6 +52,8 @@ The [site check](site-check.mjs) also looks for duplicate modules.
 
 ```sh
 pnpm install --frozen-lockfile
+node rust/scripts/build-wasm.mjs
+git diff --exit-code -- packages/postext/src/knuthPlass/wasm/bytes.generated.ts
 node .github/scripts/native-release.test.mjs
 bash .github/scripts/release-push.test.sh
 node --test rust/migration/session-rust.test.mjs
@@ -59,6 +61,15 @@ node --test rust/migration/session-rust.test.mjs
 (cd packages/postext-rust && cargo run --locked --no-default-features \
   --features publication,bundled-fonts --example native)
 ```
+
+Also run the full package selection from the [release workflow](../../.github/workflows/release.yml).
+The packed tests and the source tests cover different paths. In particular,
+the checkout has a separate embedded WASM module. Two independent builds
+of this module agreed on 2 January. The 31 recorded line-break controls
+were unchanged. The source checks include an older native addon without
+the grey separation kernel and a command that has the font catalogue
+for the whole book (#2881). The nine packages passed 15,251 tests,
+with 73 skipped, on Node 22.24.0 and Bun.
 
 Check the versioned command on the target systems. The
 [desktop replay](desktop/README.md#recreate-the-word-and-acrobat-inputs)

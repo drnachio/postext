@@ -44,7 +44,9 @@ Rust writer. These are command timings. For typing latency see
 ### Installed files and bytes fetched by the browser
 
 The sizes below are for the 2 January build with the engine in
-`3a1e6ccb1a` and the Canvas readback fix in `0c8c363e71` (#2880).
+`3a1e6ccb1a`, the Canvas readback fix in `0c8c363e71` (#2880) and
+the colour binding in `d0acb8dec8` (#2881). The latter added 102
+bytes to the archive. Both distributed WASM files stayed identical.
 
 The npm baseline here is the **published** package. Some earlier
 development builds still identified as 1.149.1 after adding native
@@ -56,17 +58,17 @@ peers, caches and other packages.
 | Artifact or member | 1.149.1 bytes | 2.0.0 bytes |
 | --- | ---: | ---: |
 | macOS ARM64 command | 206,263,170 | 41,510,848 |
-| `postext` npm tarball | 5,726,228 | 16,373,512 |
-| Extracted regular files (944 and 982) | 12,178,080 | 36,818,731 |
-| JavaScript members | 7,956,181 | 3,282,465 |
+| `postext` npm tarball | 5,726,228 | 16,373,614 |
+| Extracted regular files (944 and 982) | 12,178,080 | 36,818,808 |
+| JavaScript members | 7,956,181 | 3,282,482 |
 | HarfBuzz subsetter | 683,531 | 683,531 |
 | Rust main module | 0 | 25,144,991 |
 | Rust deferred writers | 0 | 4,002,695 |
-| Remaining files | 3,538,368 | 3,705,049 |
+| Remaining files | 3,538,368 | 3,705,109 |
 
 The Mac executable shrank 79.9%. The npm archive grew to **2.86 times**
 its published size. The two Rust modules account for 29,147,686 bytes
-on disk. Other files together shrank by 4,507,035 bytes. JavaScript
+on disk. Other files together shrank by 4,506,958 bytes. JavaScript
 shrank 58.7% after moving standalone formulas into Rust. The
 [packaging check](package-check.mjs) rejects the checkout engine in the
 distribution. A local npm installation receives both Rust modules.
