@@ -11,6 +11,14 @@
   two development dependencies, `@isaacs/nonrecursive-glob-match` to
   1.1.15 and `ws` to 8.23.4. The workspace also updates `minimatch`
   to 11.0.33 for tools that use the newer glob API.
+- The standalone HTML reader now restores shared images directly on
+  cloned page elements when switching editions. It preserves literal text
+  and links that happen to look like image references.
+- Sessions check the interface of a supplied WebAssembly engine before
+  starting it and verify that the publication module belongs to that
+  build. Applications should load custom modules only from trusted sources.
+- Incremental edits now follow only a record's own source positions.
+  Checking long runs of colons for exercise fences takes linear time.
 
 ## 2.0.0
 
