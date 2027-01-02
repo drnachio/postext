@@ -9,7 +9,8 @@
   their original start and end times and poster images.
 - [Dependabot #2885](https://github.com/drnachio/postext/pull/2885) updates
   two development dependencies, `@isaacs/nonrecursive-glob-match` to
-  1.1.15 and `ws` to 8.23.4.
+  1.1.15 and `ws` to 8.23.4. The workspace also updates `minimatch`
+  to 11.0.33 for tools that use the newer glob API.
 
 ## 2.0.0
 

@@ -4,10 +4,10 @@ packages:
 patchedDependencies:
   wawoff2: patches/wawoff2.patch
 overrides:
-  # GHSA-g3hv-75wg-m249 (#1412), GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and
-  # GHSA-c859-jr93-m5j4: eslint and typescript-eslint ask for ^10; 11.0.8 is
-  # the fix. Drop once eslint moves to minimatch >=11.0.8.
-  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  # ESLint and typescript-eslint still request older ranges (#1412).
+  # 11.0.25 covers GHSA-69rp-mmxg-f33g, GHSA-x3pc-7mcg-p4r2 and
+  # GHSA-p9q2-3w37-w9wr. Keep the separate 3.x consumers on their own API.
+  "minimatch@>=7.0.0 <11.0.25": "^11.0.25"
 allowBuilds:
   # postext-cli's pinned Bun links its platform binary on install
   bun: true
