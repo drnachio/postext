@@ -983,7 +983,23 @@ impl Live {
                     ended.push(id);
                 }
             });
-            self.release(|e| e.gate == index && e.within.is_some_and(|id| ended.contains(&id)), seats);
+            // A floating ::resource has a source position but no rows of
+            // its own. In a sequential box the next row also tells which
+            // intervening directives have passed. A continued paragraph
+            // still owns that row. Parallel streams can advance separately.
+            let next = match &item.content {
+                Content::Inset(frame) if !span.parallel() && span.end.row < frame.rows() => {
+                    Some(frame.opens(span.end.row))
+                }
+                _ => None,
+            };
+            self.release(
+                |e| {
+                    e.gate == index
+                        && e.within.is_some_and(|id| ended.contains(&id) || next.is_some_and(|after| id < after))
+                },
+                seats,
+            );
         }
     }
 

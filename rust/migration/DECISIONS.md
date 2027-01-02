@@ -16614,3 +16614,40 @@ quotation and parenthesis advances against HarfBuzz with the document
 language. The installed package comparison also checks the actual
 Korean face, the previous line addresses at five widths and a face
 without Hangul. Retain all earlier recordings.
+
+## 607. Release a floating resource when its part of the box has passed (#2870)
+
+A `::resource` naming a float follows the reference rule. Resolve
+the position on the resource or its type, measure the figure for the
+outer column and queue it once. A directive with no rows can fall
+between successive pieces of a callout. In sequential text the next
+row identifies which directives have passed. In parallel streams only
+the progress of the particular stream or the end of the box can do so.
+Keep explicit placements inside fixed frames. An inline `here` picture
+uses the width inside its box even if its float style spans the page.
+
+Use [boxed-figures.py](random/boxed-figures.py) with the 1.149.1
+reference. All 144 combinations of a citation or directive with
+different cuts and measures match the 1.x trees. In the full set of
+432 including nested boxes, two parallel streams, repeats, side
+columns, floated callouts and type defaults, 271 placements and 32
+page counts differed before this change. All now agree on inline
+versus floating, page, column and size. The 64 overruns inside a box
+are gone. Check all literal lines in source order, all captions,
+1,248,656 letters, 729 pages and 5,184 edits against fresh layout.
+
+Of the 432 comparisons, 373 match the tree comparator. Another 43
+differ only in source intervals. In particular a parallel fragment
+can own the beginning of the first stream and text late in the
+second. Its source interval has to cover both. Across the set, 261
+children lay outside their container's source interval in 1.149.1.
+All fit in Rust.
+
+In eight shorter cases a different cut moves lines between columns.
+Seven inline pictures start 20.255906 px lower. In eight longer cases
+the first parallel fragment starts three rows lower and the two
+streams are split at different places. Two inline pictures move by
+72 px and three page-wide floats by 48 px. The other four pictures
+among the 16 keep their coordinates. At 144 dpi the affected rows
+are 24 px high. The check rejects an unexpected cut, a changed line
+in source order, a different picture offset, overlap or lost page.

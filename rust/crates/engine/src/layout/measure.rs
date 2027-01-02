@@ -1225,26 +1225,25 @@ fn walk(
                 }
                 BlockKind::Resource(key) => {
                     let spec = plan.doc.block_resource(b);
-                    if let Some(v) = spec.as_deref()
-                        && plan.styles.start.known.contains_key(key)
-                        && !objects::inline(plan.doc, key, v)
-                    {
-                        // It floats, and the book before this one shows it.
-                        continue;
-                    }
                     if let Some(v) = spec.as_deref() {
+                        let inline = objects::inline(plan.doc, key, v);
+                        if !inline && plan.styles.start.known.contains_key(key) {
+                            // It floats, and the book before this one shows it.
+                            continue;
+                        }
                         // A named floating resource is scheduled once.
                         // Repeated inline placements are independent.
-                        if fresh(&mut seen, key) || frame.is_some() || objects::inline(plan.doc, key, v) {
-                            list.extend(objects::build(
-                                plan,
-                                worker,
-                                id,
-                                key,
-                                v,
-                                resource_measure(&scopes, measure),
-                                frame,
-                            )?);
+                        if fresh(&mut seen, key) || frame.is_some() || inline {
+                            // A block directive can name a float just like a
+                            // citation. Measure it at the outer column and
+                            // release it when the box closes. A fixed frame
+                            // keeps its own explicit placements.
+                            let (items, slot) = if !inline && frame.is_none() && !scopes.is_empty() {
+                                (&mut leaving, objects::Measure::Column(column_measure))
+                            } else {
+                                (&mut list, resource_measure(&scopes, measure))
+                            };
+                            items.extend(objects::build(plan, worker, id, key, v, slot, frame)?);
                             objects::tell(worker, &mut told, c.range(index), diagnostics);
                         }
                     } else {

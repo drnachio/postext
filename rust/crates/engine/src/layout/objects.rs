@@ -305,7 +305,7 @@ pub(super) fn build(
     let place = crate::project::Placement::new(spec, kind);
     let page = &plan.styles.page;
     // What leaves the text of a section does not take its pitch.
-    let loose = fixed.is_none() && !matches!(place.get("position").as_str(), Some("here" | "paragraph"));
+    let loose = fixed.is_none() && !place.inline();
     let plan = &Plan { styles: if loose { plan.main } else { plan.styles }, ..*plan };
     let inset = match measure {
         Measure::Inset(_, body, _) => Some(body),
@@ -319,8 +319,9 @@ pub(super) fn build(
     let vertical = writing.vertical();
     let columns = if page.has_float_side() { 1 } else { page.columns };
     let plate = if fixed.is_none() && !vertical { place.plate_area() } else { None };
-    // A frame gives its own measure to what it holds.
-    style.span = plate.is_some() || fixed.is_none() && place.spans_page(columns, !vertical);
+    // An inline picture takes the measure of its enclosing frame or
+    // box. Only a picture set in the main flow can use the page span.
+    style.span = plate.is_some() || fixed.is_none() && inset.is_none() && place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
         _ if plate.is_some() => Some(FloatPosition::Top),
         Some("here" | "paragraph") => None,

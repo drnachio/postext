@@ -354,6 +354,70 @@ fn a_moved_figure_is_told_past_the_boxes_of_the_side_column() {
     }
 }
 
+#[test]
+fn a_box_releases_a_floating_directive_where_it_was_written() {
+    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/book-sample.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    let case = cases.iter().find(|c| c["key"] == "figure cited in a divided box bottom 50").unwrap();
+    let (lead, rest) = case["markdown"].as_str().unwrap().split_once(":::callout").unwrap();
+    let (body, tail) = rest.split_once("\n:::").unwrap();
+    let (attrs, rest) = body.split_once('\n').unwrap();
+    let (left, right) = rest.split_once("\n\nVea la :ref{id=\"a\"}.").unwrap();
+    let repeat = |part: &str| [part.trim(); 3].join("\n\n");
+    let source = format!(
+        "{lead}:::callout{attrs}\nPrimera.\n\n{}\n\n::resource{{id=\"a\"}}\n\nÚltima.\n\n{}\n:::{tail}",
+        repeat(left),
+        repeat(right)
+    );
+    let mut cfg = case["config"].clone();
+    cfg["layout"]["layoutType"] = json!("single");
+    let mut resources = case["resources"].clone();
+    for position in ["top", "bottom", "auto", "default"] {
+        if position == "default" {
+            resources[0].as_object_mut().unwrap().remove("placement");
+        } else {
+            resources[0]["placement"] = json!({"position":position});
+        }
+        let tree = compose(&source, cfg.clone(), resources.clone()).document_tree();
+        let pages = tree["pages"].as_array().unwrap();
+        assert_eq!(pages.len(), 4, "{position}");
+        let pictures: Vec<_> = pages
+            .iter()
+            .enumerate()
+            .flat_map(|(i, page)| {
+                page["floats"].as_array().into_iter().flatten().filter(|f| f["type"] == "resource").map(move |_| i)
+            })
+            .collect();
+        assert_eq!(pictures, [1], "{position}");
+        for (page, blocks) in [17, 0, 14, 1].into_iter().enumerate() {
+            let placed = pages[page]["columns"][0]["blocks"].as_array().unwrap();
+            assert_eq!(placed.len(), blocks, "{position}, page {page}");
+            assert!(placed.iter().all(|b| b["type"] != "resource"));
+        }
+    }
+
+    // An inline copy stays inside the box even with a page-wide float style.
+    cfg["layout"]["layoutType"] = json!("double");
+    resources[0]["placement"] = json!({"position":"here","span":"page"});
+    let tree = compose(&source, cfg, resources).document_tree();
+    let mut found = 0;
+    for page in tree["pages"].as_array().unwrap() {
+        for column in page["columns"].as_array().unwrap() {
+            let blocks = column["blocks"].as_array().unwrap();
+            for picture in blocks.iter().filter(|v| v["type"] == "resource") {
+                let owner = blocks
+                    .iter()
+                    .find(|b| b["type"] == "callout" && b["containerId"] == picture["containerId"])
+                    .unwrap();
+                let width = |b: &Value| b["bbox"]["width"].as_f64().unwrap();
+                assert!((width(picture) + 24. - width(owner)).abs() < 1e-6);
+                found += 1;
+            }
+        }
+    }
+    assert_eq!(found, 1);
+}
+
 /// Changes one setting of a config, named by its path.
 fn set(config: &mut Value, path: &str, value: Value) {
     let slot = path.split('.').fold(config, |at, key| match (key.parse::<usize>(), at.is_array()) {
