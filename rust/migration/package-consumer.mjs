@@ -572,6 +572,21 @@ if (!isMainThread) {
     assert.equal(stats.at(-1).cached, true);
     assert.ok(stats.length >= 4 && stats.every(r => r.engine === 'native' && !r.engineReason));
     await assert.rejects(api.useEngine('native', { sessionWasm, packagedId: 'stale' }), /stale/);
+    // The public client accepts engine bytes, sends the module on its own
+    // port and keeps the following build behind the change of engine.
+    const bytes = Uint8Array.from(readFileSync(join(root, 'dist/knuthPlass/wasm/postext.wasm')));
+    const loading = api.useEngine('native', { sessionWasm: bytes.buffer, packagedId: packagedLayoutId });
+    bytes.fill(0);
+    const following = api.build(content, undefined, options);
+    assert.deepEqual(await loading, { engine: 'native' });
+    assert.deepEqual(lines(await following), lines(doc));
+    for (const raw of ['/session.wasm', new ArrayBuffer(4)]) {
+      const result = new Promise(resolve => thread.once('message', resolve));
+      thread.postMessage({ kind: 'useEngine', id: -1, engine: 'native', sessionWasm: raw });
+      const refused = await result;
+      assert.equal(refused.kind, 'error');
+      assert.match(refused.message, /expected a compiled layout module/);
+    }
     assert.deepEqual(await api.useEngine('native', { sessionWasm, packagedId: packagedLayoutId }), { engine: 'native' });
     if (process.argv[2]) {
       // Register Open Sans under both an unknown and an embedded family.

@@ -14,7 +14,7 @@ let reply: (op: string) => unknown;
 let instances: ReturnType<typeof recorder>[] = [];
 vi.mock('../../session/index.js', async (load) => {
   const own = await load<typeof import('../../session/index.js')>();
-  own.SessionLibrary.fromWasm = async () => {
+  own.SessionLibrary.fromModule = async () => {
     const next = recorder((op) => reply(op));
     instances.push(next);
     return next.library;
@@ -24,7 +24,7 @@ vi.mock('../../session/index.js', async (load) => {
 
 const { nativeBuild, refusalEnded, setNativeEngine } = await import('../../worker/nativeEngine.js');
 
-const MODULE = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
+const MODULE = await WebAssembly.compile(new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]));
 const CONFIG: PostextConfig = { page: { dpi: 150 } };
 const face = (family: string, byte = 1): Kept => ({ face: { family, weight: '400', style: 'normal' }, bytes: new Uint8Array([byte]) });
 const ops = () => instances.flatMap((i) => i.ops());
@@ -42,6 +42,22 @@ beforeEach(async () => {
 const ALL = { treeChanges: true, closeDocument: true, fontMatching: true, fontRanges: true, bookContext: true, placeInBook: true };
 
 describe('the two documents of the worker', () => {
+  it('refuses raw bytes and URLs without replacing the active module', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    const compile = vi.spyOn(WebAssembly, 'compile');
+    try {
+      for (const raw of [new ArrayBuffer(16), '/session.wasm']) {
+        await expect(setNativeEngine(raw as unknown as WebAssembly.Module)).rejects.toThrow('expected a compiled layout module');
+      }
+      expect(fetch).not.toHaveBeenCalled();
+      expect(compile).not.toHaveBeenCalled();
+      expect(instances).toHaveLength(1);
+    } finally {
+      fetch.mockRestore();
+      compile.mockRestore();
+    }
+  });
+
   it('leaves the next edit an edit after a build in the background', async () => {
     await edit('One line of text.', 1, undefined);
     await other('Another chapter of the book.');

@@ -40,8 +40,9 @@ export interface BuildStats {
   pagesSent?: number;
 }
 
-/** The WASM module of the native engine: its URL, its bytes, or the module. */
-export type SessionWasmSource = string | ArrayBuffer | WebAssembly.Module;
+/** A compiled engine, or the receiving end of a single compilation in
+ * the application. The port reserves the request's place in the queue. */
+export type SessionWasmSource = WebAssembly.Module | MessagePort;
 
 /** A document of the native engine as it crosses to the page (#2725). */
 export interface NativeDocumentMessage {
@@ -149,8 +150,6 @@ export type RequestMessage =
       kind: 'useEngine';
       id: number;
       engine: 'typescript' | 'native';
-      /** Where the module of the native engine is (a URL, resolved against
-       *  the page by the client), its bytes, or the compiled module. */
       sessionWasm?: SessionWasmSource;
       /** Only a module from the same package can also supply the kernels. */
       packagedId?: string;

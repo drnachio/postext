@@ -20,6 +20,7 @@ import { familyFaceSettings, noteFontInstances } from '../fonts/variationFamilie
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
 import { packagedLayoutId } from '../knuthPlass/wasm/target.js';
+import { sendEngineRequest } from './engineRequest.js';
 
 /** A fetch that fetches nothing: files the registry holds the bytes of only. */
 const IN_HAND: typeof fetch = () => Promise.reject(new Error('not in hand'));
@@ -250,6 +251,7 @@ export function createLayoutWorker(
 
   let nextId = 1;
   let disposed = false;
+  const lifetime = new AbortController();
   const pending = new Map<number, Pending>();
   /** Fingerprint of the resource list the worker holds (messages are
    *  handled in order, so once sent it is there for every later build). */
@@ -405,13 +407,16 @@ export function createLayoutWorker(
 
   function useEngine(engine: LayoutEngine, options: { sessionWasm?: SessionWasm; packagedId?: string } = {}): Promise<{ engine: LayoutEngine; reason?: string }> {
     const id = nextId++;
-    const wasm = options.sessionWasm;
-    // Resolved against the page, as HarfBuzz's.
-    const sessionWasm = typeof wasm === 'string' || wasm instanceof URL ? new URL(String(wasm), pageLocation()?.href).href : wasm;
     return new Promise((resolve, reject) => {
+      if (disposed) throw new Error('Layout worker has been disposed');
       pending.set(id, { resolve: (value) => resolve(value as { engine: LayoutEngine; reason?: string }), reject });
-      send({ kind: 'useEngine', id, engine, ...(sessionWasm !== undefined ? { sessionWasm } : {}),
-        ...(options.packagedId ? { packagedId: options.packagedId } : {}) });
+      const request = { kind: 'useEngine' as const, id, engine, ...(options.packagedId ? { packagedId: options.packagedId } : {}) };
+      try {
+        sendEngineRequest(send, request, options.sessionWasm, lifetime.signal, pageLocation()?.href);
+      } catch (error) {
+        pending.delete(id);
+        throw error;
+      }
     });
   }
 
@@ -569,6 +574,7 @@ export function createLayoutWorker(
     dispose() {
       if (disposed) return;
       disposed = true;
+      lifetime.abort();
       releaseObjectUrl();
       try { worker.postMessage({ kind: 'dispose' } satisfies RequestMessage); } catch { /* ignore */ }
       worker.terminate();

@@ -84,8 +84,15 @@ export class SessionLibrary {
    *  Only use trusted builds. Interface checks cannot authenticate code.
    *  Never take the module from a manuscript or its resources. */
   static async fromWasm(source: BufferSource | WebAssembly.Module): Promise<SessionLibrary> {
-    const module = await compileSessionSource(source);
-    if (!isSessionModule(module)) throw new SessionError('version', 'a self-contained Postext session module is required');
+    return SessionLibrary.fromModule(await compileSessionSource(source));
+  }
+
+  /** Instantiate a trusted engine compiled by the application. This entry
+   * point never compiles bytes supplied in a message to a worker. */
+  static async fromModule(module: WebAssembly.Module): Promise<SessionLibrary> {
+    if (!(module instanceof WebAssembly.Module) || !isSessionModule(module)) {
+      throw new SessionError('version', 'a self-contained Postext session module is required');
+    }
     return new SessionLibrary((await WebAssembly.instantiate(module)).exports);
   }
 

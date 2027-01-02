@@ -79,17 +79,25 @@ describe('createLayoutWorker', () => {
   });
 
   it('asks for the native engine, and puts its settings in the documents it sends (#2725)', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])));
     const layout = createLayoutWorker({ worker: new FakeWorker('w') as unknown as Worker, measure: 'canvas', engine: 'native', sessionWasm: '/postext_session.wasm' });
     const worker = FakeWorker.last!;
-    expect(worker.sent).toEqual([{ kind: 'useEngine', id: 1, engine: 'native', sessionWasm: 'https://app.example/postext_session.wasm' }]);
+    expect(fetch).toHaveBeenCalledWith('https://app.example/postext_session.wasm', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(worker.sent).toEqual([{ kind: 'useEngine', id: 1, engine: 'native', sessionWasm: expect.any(MessagePort) }]);
+    const port = (worker.sent[0] as { sessionWasm: MessagePort }).sessionWasm;
+    const received = new Promise<unknown>(resolve => { port.onmessage = ({ data }) => resolve(data); });
     const { config, blocks, ...tree } = buildDocument({ markdown: '# One\n\nText.' }, {});
     const bytes = () => encodeCompactVdt(tree as Parameters<typeof encodeCompactVdt>[0]).slice().buffer as ArrayBuffer;
     const stats = { passes: [], totalMs: 1, engine: 'native' as const };
     // The settings come once, with a build that was cancelled too.
     const abort = new AbortController();
     const first = layout.build({ markdown: 'x' }, {}, { signal: abort.signal });
+    expect(worker.sent[1]).toMatchObject({ kind: 'build', id: 2 });
     abort.abort();
     await expect(first).rejects.toThrow('Aborted');
+    expect(await received).toBeInstanceOf(WebAssembly.Module);
+    port.close();
+    worker.reply({ kind: 'engineSet', id: 1, engine: 'native' });
     worker.reply({ kind: 'built', id: 2, doc: null, stats, native: { tree: bytes(), configKey: 1, faces: [], config } });
     const second = layout.build({ markdown: 'x' }, {});
     worker.reply({ kind: 'built', id: 3, doc: null, stats, native: { tree: bytes(), configKey: 1, faces: [] } });

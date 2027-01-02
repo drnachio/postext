@@ -6,7 +6,7 @@
 // a second one for background work, so it leaves the editing session intact.
 
 import { SessionLibrary } from '../session/index.js';
-import { compileSessionSource, isSessionModule } from '../session/wasm.js';
+import { isSessionModule } from '../session/wasm.js';
 import { loadLayoutEngine, resetLayoutEngine } from '../knuthPlass/wasm/engine.js';
 import { packagedLayout, packagedLayoutId } from '../knuthPlass/wasm/target.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
@@ -46,22 +46,34 @@ export function nativeEngineOn(): boolean {
   return module !== undefined;
 }
 
-async function compile(source: SessionWasmSource): Promise<WebAssembly.Module> {
-  if (typeof source !== 'string') return compileSessionSource(source);
-  const response = await fetch(source);
-  if (!response.ok) throw new Error(`${source}: HTTP ${response.status}`);
-  return compileSessionSource(await response.arrayBuffer());
+/** Receive only a compiled module. A string on the private port is a
+ * compilation error reported by the application, never a URL to fetch. */
+async function suppliedModule(source?: SessionWasmSource): Promise<WebAssembly.Module | undefined> {
+  if (source === undefined || source instanceof WebAssembly.Module) return source;
+  if (!(source instanceof MessagePort)) throw new Error('postext: expected a compiled layout module');
+  try {
+    return await new Promise<WebAssembly.Module>((resolve, reject) => {
+      source.onmessage = ({ data }: MessageEvent<unknown>) => {
+        if (data instanceof WebAssembly.Module) resolve(data);
+        else reject(new Error(typeof data === 'string' ? data : 'postext: invalid layout module'));
+      };
+      source.onmessageerror = () => reject(new Error('postext: could not receive the layout module'));
+    });
+  } finally {
+    source.close();
+  }
 }
 
-/** Lay out with the native engine of the module at `source`, or, without
- *  one, with the TypeScript engine again. */
-export async function setNativeEngine(source: SessionWasmSource | undefined, packagedId?: string): Promise<void> {
+/** The application owns compilation. A worker can load its own bundled
+ * engine or receive a compiled module, never a URL or arbitrary bytes. */
+export async function setNativeEngine(input: SessionWasmSource | undefined, packagedId?: string): Promise<void> {
   if (packagedId && packagedId !== packagedLayoutId) throw new Error('postext: stale layout worker');
-  const preset = packagedId && source instanceof WebAssembly.Module ? source : undefined;
+  const source = await suppliedModule(input);
+  const preset = packagedId ? source : undefined;
   if (preset && !isSessionModule(preset)) throw new Error('postext: invalid layout worker module');
   const builtIn = packagedLayout && (source === undefined || preset) ? await loadLayoutEngine(preset) : undefined;
-  const next = builtIn?.module ?? (source !== undefined ? await compile(source) : undefined);
-  const loaded = builtIn ? new SessionLibrary(builtIn.instance.exports) : next && await SessionLibrary.fromWasm(next);
+  const next = builtIn?.module ?? source;
+  const loaded = builtIn ? new SessionLibrary(builtIn.instance.exports) : next && await SessionLibrary.fromModule(next);
   const missing = loaded ? missingAbilities(loaded) : [];
   if (missing.length > 0) throw new Error(`its module is older than this package (${missing.join(', ')})`);
   editing?.layout.close();
@@ -82,7 +94,7 @@ function begin(from: SessionLibrary | undefined): void {
 async function restart(): Promise<void> {
   begin(undefined);
   try {
-    library = shared ? new SessionLibrary(resetLayoutEngine(module!).exports) : await SessionLibrary.fromWasm(module!);
+    library = shared ? new SessionLibrary(resetLayoutEngine(module!).exports) : await SessionLibrary.fromModule(module!);
   } catch (err) {
     ended = `the native engine did not start again: ${messageOf(err)}`;
   }
