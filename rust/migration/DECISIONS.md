@@ -16822,3 +16822,24 @@ The eight extra boxes account for 1,800 letters and the nine
 changes to citations for 115. The test rejects all seventeen old
 trees when supplied as the new result. It does not infer general
 text fidelity from matching totals.
+
+## 614. Pass the available measure through an inline formula request (#2853)
+
+A standalone inline request can contain `\begin{equation}` or
+`\begin{align}` with an explicit number. Rust positions the equation
+and tag in the available width, then fits the whole drawing into the
+line. Let the parser decide which drawing needs the measure. Dropping
+the width in the web binding gave 83.647616 px for a tagged `x` in
+a 480 px column. Both 1.149.1 and the direct session gave 480 px.
+For two rows at 16 px in a 20 px line the width is 260.850512 px
+after scaling.
+
+Keep only the most recent measure for an inline drawing. If it
+changes, reuse the previous object when the returned SVG, including
+the measured dimensions, is identical. A plain fraction still shares
+one set of paths across columns. A display can retain separate
+entries per width. See the [package check](package-formulas.mjs) and
+the [alternating-width test](../../packages/postext/src/__tests__/math/mathSize.test.ts).
+The installed and direct session probes now agree on all 102 additional
+expressions, including the two numbered cases, and 430 paths. The
+[previously reviewed conversions](FORMULAS.md) remain unchanged.

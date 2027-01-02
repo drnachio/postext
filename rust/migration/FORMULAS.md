@@ -129,9 +129,14 @@ files already on disk. A browser also pays for network transfer.
 
 ## Cache and memory
 
-A changed ink can reuse the same outlines. An inline drawing can move
-between columns without changing its width. A display with a numbered
-equation depends on the available width. `clearMathCache` drops drawings
+A changed ink can reuse the same outlines. An inline fraction keeps its
+width when the column changes. TeX can also open a numbered environment
+inside an inline request. Rust uses the column width to place its label
+before fitting the equation into the line box. Keep the last measure
+for an inline request and share the drawing when its SVG is identical.
+The [width tests](../../packages/postext/src/__tests__/math/mathSize.test.ts)
+alternate two columns and then remove the constraint. A numbered
+display keeps a separate result for each width. `clearMathCache` drops drawings
 and `clearMathMLCache` drops markup. A cache holds at most 4,096 results.
 The sum of key and SVG lengths is limited to 8,388,608 UTF-16 code units.
 The corresponding MathML limit is 2,097,152. These limits apply to the

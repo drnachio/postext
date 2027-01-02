@@ -11,21 +11,30 @@ import { FormulaCache } from './cache.js';
 
 export async function startMath(): Promise<MathProvider> {
   await loadLayoutEngine();
-  const cache = new FormulaCache<MathRender>(8 * 1024 * 1024);
+  const cache = new FormulaCache<{ width: number | undefined; drawing: MathRender }>(8 * 1024 * 1024);
   return {
     draw(tex, display, em, options) {
       const height = options.lineBoxPx;
       const lineBoxPx = !display && height && height > 0 && Number.isFinite(height) ? height : undefined;
       const width = options.containerWidthPx;
-      const containerWidthPx = display && width && width > 0 && Number.isFinite(width) ? width : undefined;
-      const key = `${display ? 'D' : 'I'}|${em}|${lineBoxPx ?? 0}|${containerWidthPx ?? 0}|${tex}`;
+      const containerWidthPx = width && width > 0 && Number.isFinite(width) ? width : undefined;
+      // An inline source can contain a numbered environment. Let Rust
+      // apply the measure before fitting it into the line. Keep only the
+      // most recent inline measure so ordinary fractions moving between
+      // columns do not retain duplicate paths.
+      const key = `${display ? 'D' : 'I'}|${em}|${lineBoxPx ?? 0}|${display ? containerWidthPx ?? 0 : 0}|${tex}`;
       const cached = cache.get(key);
-      if (cached) return cached;
+      if (cached && cached.width === containerWidthPx) return cached.drawing;
       try {
         const drawing = readyLanguageSession().request<MathRender>('formula', {
           format: 'drawing', tex, display, em, lineBoxPx, containerWidthPx,
         });
-        cache.put(key, drawing, drawing.svg);
+        // The SVG includes the measured size, view box and all ink.
+        if (cached && cached.drawing.svg === drawing.svg) {
+          cached.width = containerWidthPx;
+          return cached.drawing;
+        }
+        cache.put(key, { width: containerWidthPx, drawing }, drawing.svg);
         return drawing;
       } catch (error) {
         if (!(error instanceof SessionError)) throw error;

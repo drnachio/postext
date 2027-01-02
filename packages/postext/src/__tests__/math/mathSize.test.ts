@@ -123,6 +123,26 @@ describe('maths size (EF-75)', () => {
 // full-width box (`width="100%"`, no viewBox, the equation and its number
 // in nested viewports); the engine read no width and the formula vanished.
 describe('numbered display formulas (EF-74)', () => {
+  it('lets a numbered environment inside inline TeX use the column before fitting the line', () => {
+    const equation = String.raw`\begin{equation}x\tag{A}\end{equation}`;
+    const align = String.raw`\begin{align}a&=b \\ c&=d\tag{A}\end{align}`;
+    const render = (tex: string, width?: number) =>
+      renderMath(tex, false, 16, { lineBoxPx: 20, containerWidthPx: width });
+    const narrow = render(equation);
+    expect(narrow.widthPx).toBeLessThan(200);
+    for (const width of [480, 640, 480]) {
+      const single = render(equation, width);
+      expect(single.error).toBeUndefined();
+      expect(single.widthPx).toBeCloseTo(width, 5);
+      const rows = render(align, width);
+      expect(rows.error).toBeUndefined();
+      expect(rows.heightPx).toBeCloseTo(20, 5);
+      expect(rows.widthPx).toBeCloseTo(width * rows.scale, 5);
+      expect(render(align, width)).toBe(rows);
+    }
+    expect(render(equation)).toEqual(narrow);
+  });
+
   it('renders an equation with \\tag the width of its measure, the number flush right', () => {
     const r = renderMath('E = mc^2 \\tag{1}', true, 100, { containerWidthPx: 3000 });
     expect(r.error).toBeUndefined();

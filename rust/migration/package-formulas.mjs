@@ -86,8 +86,18 @@ const tex = String.raw`\frac{x}{y}`;
 const initial = api.renderMath(tex, false, 24);
 assert.ok(initial.paths.length > 2);
 assert.equal(api.renderMath(tex, false, 24), initial);
-// A column width cannot change an inline drawing.
+// An ordinary inline fraction keeps its ink when the column changes.
 assert.equal(api.renderMath(tex, false, 24, { containerWidthPx: 220 }), initial);
+assert.equal(api.renderMath(tex, false, 24), initial);
+// A numbered environment inside an inline request still needs the
+// actual measure. Exercise the entry point loaded by this worker too.
+for (const width of [480, 640, 480]) {
+  const equation = String.raw`\begin{equation}x\tag{A}\end{equation}`;
+  const draw = () => api.renderMath(equation, false, 16, { containerWidthPx: width, lineBoxPx: 20 });
+  const shown = draw();
+  assert.equal(shown.widthPx, width);
+  assert.equal(draw(), shown);
+}
 assert.ok(api.renderMath(tex, false, 24, { lineBoxPx: 8 }).heightPx <= 8.00001);
 const ink = api.renderMath(tex, false, 24, { color: '#283747' });
 assert.equal(ink.paths, initial.paths);
