@@ -26,9 +26,9 @@ const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
   en: { video: "pTVl1TWvu-A", list: "PLXV_YSL9ROv0" },
   es: { video: "6uGoSgHsWzY", list: "PLakt0_XbZZ2c" },
   ca: { video: "s18kxneB05w", list: "PLbA04WsEy-wQ" },
-  de: { video: "hWSZAA8E99A", list: "PLL_dspLQRyVM" },
+  de: { video: "TF6eQ6SKgsY", list: "PLD4KpakehYQc" },
   el: { video: "4CXUikv9e7M", list: "PLLUaXOZ8BnHM" },
-  fr: { video: "dzDx0kxrYeM", list: "PLQtapzaWVIRw" },
+  fr: { video: "cEvTAYDjj-0", list: "PLcACcHL3NtPw" },
   it: { video: "NeWt96_fK4A", list: "PLDohi5agrPmY" },
   pt: { video: "MqlJ4SIP5Cg", list: "PLLpm6RSmJDLM" },
   zh: { video: "TZ6YM0t8QYw", list: "PLIfpGQLFoR8k" },
@@ -69,6 +69,8 @@ const YOUTUBE_CHANNELS: Partial<Record<MediaLang, string>> = {
   en: "UCcHi3aoyQODhHdueLJv9G5Q",
   es: "UCKtO18oHxP2LH498S6TNFgA",
   pt: "UCxobZkX6eZTSW527iKiHijA",
+  fr: "UCpKsHnnCtySERreV_sTsp6w",
+  de: "UCcZUrZlc3-G1WIRYG5RgOog",
 };
 
 export function youtubeChannelUrl(locale: string): string {
