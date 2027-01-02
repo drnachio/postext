@@ -20,11 +20,25 @@ pub(crate) fn reading<'a>(
     chapter: &'a ParsedChapter,
     settings: Option<&serde_json::Value>,
 ) -> impl Iterator<Item = (usize, &'a Block)> {
+    outline(chapter, settings).filter_map(|(i, b, title_only)| (!title_only).then_some((i, b)))
+}
+
+/// A divider can be omitted from the printed edition without removing
+/// its headings from the contents. These headings supply an outline
+/// title only, with no printed call, page destination or running head.
+pub(crate) fn outline<'a>(
+    chapter: &'a ParsedChapter,
+    settings: Option<&serde_json::Value>,
+) -> impl Iterator<Item = (usize, &'a Block, bool)> {
     let mut depth = 0usize;
     let mut until = 0;
-    chapter.blocks().enumerate().filter(move |&(i, b)| {
+    chapter.blocks().enumerate().filter_map(move |(i, b)| {
         if i < until {
-            return b.footnote.is_some();
+            return if b.footnote.is_some() {
+                Some((i, b, false))
+            } else {
+                matches!(b.kind, BlockKind::Heading(_)).then_some((i, b, true))
+            };
         }
         match &b.kind {
             BlockKind::Begin(name) if &**name == "part" => {
@@ -49,7 +63,7 @@ pub(crate) fn reading<'a>(
             BlockKind::End(name) if &**name == "part" => depth = depth.saturating_sub(1),
             _ => (),
         }
-        true
+        Some((i, b, false))
     })
 }
 

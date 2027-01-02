@@ -111,7 +111,14 @@ impl Target {
 
     fn place(&self, plan: &Plan<'_>, format: &Format<'_>) -> Result<(ContentsEntry, Text)> {
         let (mut entry, title) = self.resolve(plan.headings(), format)?;
-        if let Some((k, label)) = plan.labels.range(self.id..).next().filter(|(k, _)| k.chapter == self.id.chapter) {
+        // Only a divider without its own page can point past its source.
+        // An outline-only title must not take another heading's folio.
+        let destination = if self.level == 0 {
+            plan.labels.range(self.id..).next().filter(|(k, _)| k.chapter == self.id.chapter)
+        } else {
+            plan.labels.get_key_value(&self.id)
+        };
+        if let Some((k, label)) = destination {
             entry.destination = Some(*k);
             entry.label = Some(label.clone());
         }

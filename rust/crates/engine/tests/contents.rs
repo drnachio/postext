@@ -182,6 +182,37 @@ fn a_wrapped_entry_remains_one_logical_link_when_the_receiver_gets_narrower() {
 const PART: &str =
     ":::toc{levels=\"1\"}\n\n:::part{number=\"IV\" title=\"Upstream\" palette=\"band=#556677\"}\n:::\n\n# First light";
 
+#[test]
+fn omitting_a_divider_page_keeps_its_outline_titles_without_inventing_a_destination() {
+    let engine = engine();
+    for ending in ["", "\n:::", "\n:::\n:::\n\n# Coast"] {
+        let src = format!(
+            ":::toc{{levels=\"1-2\"}}\n\n:::part{{number=A title=\"River\"}}\n\n# Morning\n\nNot printed.\n\n\
+             ## Spring\n\n:::part{{number=B title=\"Downstream\"}}\n\n# Summer\n\n## Autumn{ending}"
+        );
+        let v = engine.compose(&book(&src, config())).unwrap();
+        let rows = entries(&v);
+        let closed = ending.ends_with("Coast");
+        assert_eq!(rows.len(), if closed { 6 } else { 5 });
+        for (row, title) in rows.iter().zip(["River", "Morning", "Spring", "Summer", "Autumn"]) {
+            let entry = row.first.contents_entry().unwrap();
+            assert_eq!(&*entry.title, title);
+            if entry.level > 0 {
+                assert!(src[v.source(entry.target).unwrap().bytes()].contains(title));
+                assert!(v.locations(entry.target).is_empty());
+                assert_eq!(v.contents_destination(row.first), None);
+            }
+        }
+        if closed {
+            let coast = rows[5].first;
+            let entry = coast.contents_entry().unwrap();
+            assert_eq!(&*entry.title, "Coast");
+            let to = v.contents_destination(coast).unwrap();
+            assert_eq!(v.fragment(to).unwrap().block, entry.target);
+        }
+    }
+}
+
 fn designed() -> Value {
     let mut cfg = config();
     cfg["parts"]["page"] = json!(true);

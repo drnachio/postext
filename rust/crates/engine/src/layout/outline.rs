@@ -372,7 +372,7 @@ impl Outline {
             let mut outer_part = None;
             reader.groups = None;
             out.fences.chapter(c);
-            for (index, b) in crate::markup::part::reading(chapter, Some(&styles.settings)) {
+            for (index, b, title_only) in crate::markup::part::outline(chapter, Some(&styles.settings)) {
                 if b.footnote.is_some() {
                     reader.note(doc, chapter, index);
                 }
@@ -385,7 +385,8 @@ impl Outline {
                 {
                     out.before_fence.insert(id, (counters, reader.next_note));
                 }
-                if matches!(b.kind, BlockKind::Heading(1))
+                if !title_only
+                    && matches!(b.kind, BlockKind::Heading(1))
                     && let Some(ends) = &mut ends
                 {
                     out.read_ends(doc, chapter, ends, &mut reader, &counters);
@@ -394,7 +395,9 @@ impl Outline {
                 // type and caption assign a number. It never creates an
                 // anonymous text destination or shadows a project image.
                 let explicit = b.attrs.get("id").filter(|s| {
-                    !s.is_empty() && !matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="strip")
+                    !title_only
+                        && !s.is_empty()
+                        && !matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="strip")
                 });
                 if let Some(key) = explicit {
                     // A citation of what the block makes has numbered it.
@@ -425,7 +428,7 @@ impl Outline {
                     out.notes.entry((c, key.clone())).or_insert(id);
                 }
                 for a in b.annotations.iter() {
-                    if a.name.as_ref() == "anchor" {
+                    if !title_only && a.name.as_ref() == "anchor" {
                         let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
                         let title = a.attrs.get("title").cloned();
                         out.insert_anchor(key, id, &title.unwrap_or_else(|| super::book_index::words(a, doc.config())));
@@ -453,7 +456,7 @@ impl Outline {
                     BlockKind::Heading(level) => {
                         let k = usize::from(level.saturating_sub(1)).min(5);
                         let counted = numbering::advance_heading(&mut counters, *level, b, &styles.settings);
-                        if k == 0 && counted && !continuous {
+                        if !title_only && k == 0 && counted && !continuous {
                             reader.next_note = 0;
                         }
                         let levels = &styles.settings["headings"]["levels"];
@@ -462,7 +465,9 @@ impl Outline {
                             .and_then(|a| a.iter().find(|v| v["level"] == *level))
                             .unwrap_or(&Value::Null);
                         let named = if let Some((index, style)) = numbering::heading_style(b, &styles.settings) {
-                            out.section(id, *level, index, style);
+                            if !title_only {
+                                out.section(id, *level, index, style);
+                            }
                             style
                         } else {
                             &Value::Null
@@ -496,7 +501,7 @@ impl Outline {
                             if counted && number.is_empty() && named["numberingTemplate"] != "" {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();
                             }
-                            if named["runningChapter"] != false {
+                            if !title_only && named["runningChapter"] != false {
                                 // Running heads repeat the title as it is printed.
                                 let title_as_read = out.title(id, b);
                                 if title_as_read.spans.iter().any(cites) || title_as_read.value.contains('\u{e1a0}') {
@@ -522,6 +527,9 @@ impl Outline {
                             numbered: counted,
                             listed: super::contents::listed(b, named),
                         });
+                        if title_only {
+                            continue;
+                        }
                         let dest = ReferenceTarget {
                             block: id,
                             kind: ReferenceKind::Heading(*level),

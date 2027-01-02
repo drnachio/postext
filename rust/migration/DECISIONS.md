@@ -16651,3 +16651,22 @@ streams are split at different places. Two inline pictures move by
 among the 16 keep their coordinates. At 144 dpi the affected rows
 are 24 px high. The check rejects an unexpected cut, a changed line
 in source order, a different picture offset, overlap or lost page.
+
+## 608. Keep the outline when a part has no printed page (#2862, #2872)
+
+The contents use headings in the source even when the edition omits
+a divider. The outer part can lead to the next printed block. A heading
+can lead only to its own block. Keep its title, counter and address
+without inventing a folio or letting its calls change the printed text.
+A missing closing fence still produces the recovery diagnostic.
+
+For both `frame-open-part` and `flow-open-part` in
+[contents.mjs](composed/contents.mjs), compare the original, the same
+source with one closing fence and the same source with both fences
+closed followed by `# Coast`. The first four exchange trees are equal
+to 1.149.1. In the two completed examples 1.x gives the folio of Coast
+to Morning. The native index leaves the four unprinted headings without
+folios, places the number on Coast and links it to the printed title.
+The [test](../crates/engine/tests/contents.rs) also checks the source
+of each unprinted heading. All 144 citation and visibility controls of
+decision 600 keep the same native trees.
