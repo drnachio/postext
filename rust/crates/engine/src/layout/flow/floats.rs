@@ -376,10 +376,7 @@ impl Floats {
         others: &super::others::Others,
     ) -> Result<()> {
         let objects = self.queue.iter().map(|e| e.item);
-        // The notes of a composed page stand under its frames, at one width.
-        let apart = |n: &&notes::Citation| !matches!(n.site, notes::Site::Sheet(_));
-        let notes = self.notes.list.iter().filter(apart).map(|n| (n.owner, n.item));
-        self.slots = widths::slots(plan, worker, items, objects, notes)?;
+        self.slots = widths::slots(plan, worker, items, objects, &self.notes.list)?;
         self.slots.extend(others.floated(items, plan.styles.page.frames(0, false).len()));
         self.alongside |= others.beside() || self.slots.values().flatten().any(|i| i.wrap().is_some());
         Ok(())

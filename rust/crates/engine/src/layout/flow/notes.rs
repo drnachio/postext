@@ -151,6 +151,18 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
     areas
 }
 
+/// A template's page-wide note column starts below the last occupied
+/// position of its frames. A fixed frame can be mostly empty, and an
+/// overflowing one can paint well beyond its declared rectangle.
+pub(super) fn occupied(mode: crate::WritingMode, bounds: crate::Rect, fragments: &[Fragment]) -> f64 {
+    fragments
+        .iter()
+        .filter(|f| !f.hidden)
+        .filter_map(|f| f.paint_bounds().intersection(bounds))
+        .map(|r| depth_to(mode, bounds, r) + mode.depth(r))
+        .fold(0., f64::max)
+}
+
 // Composed frames have their own columns and absolute placements. Give
 // their shared footnotes a separate page-width column. Keep every frame
 // range and column index unchanged and append the new fragments in order.

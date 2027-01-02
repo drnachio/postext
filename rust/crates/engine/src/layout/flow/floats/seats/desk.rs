@@ -297,16 +297,38 @@ impl Live {
         if notes.is_empty() {
             return;
         }
-        let depth = self.cost(seats, column, notes);
         let waiting = !self.sheet.desk.carry.is_empty();
         let width = self.width(seats, column);
-        let rests = notes.iter().map(|&note| Rest { note, from: 0, width });
-        if !waiting && depth <= self.under(seats, column) + 0.01 {
-            let parts = rests.map(|rest| (rest, seats.note(rest.note, width).lines())).collect();
-            return self.stand(seats, column, parts);
-        }
-        // Notes too deep for a part page wider than the columns wait for them.
+        let mut rests = notes.iter().map(|&note| Rest { note, from: 0, width });
+        // A continuation at another width needs its own line breaks. Keep
+        // complete definitions on the template while they still fit, then
+        // start the next definition at the new column measure.
         let differ = self.sheet.part && notes.iter().any(|&n| seats.apart(n));
+        if !waiting {
+            let mut room = self.under(seats, column);
+            let fit = if differ && matches!(seats.notes.list[notes[0]].site, Site::Sheet(_)) {
+                let fresh = self.sheet.columns[column].noted.is_none();
+                notes
+                    .iter()
+                    .enumerate()
+                    .take_while(|&(i, n)| {
+                        room -= self.stacked(seats, column, fresh && i == 0, std::slice::from_ref(n));
+                        room >= -0.01
+                    })
+                    .count()
+            } else if self.cost(seats, column, notes) <= room + 0.01 {
+                notes.len()
+            } else {
+                0
+            };
+            if fit > 0 {
+                let parts = rests.by_ref().take(fit).map(|rest| (rest, seats.note(rest.note, width).lines())).collect();
+                self.stand(seats, column, parts);
+                if fit == notes.len() {
+                    return;
+                }
+            }
+        }
         self.sheet.desk.carry.extend(rests.map(|r| if differ { Rest { width: 0, ..r } } else { r }));
         if !waiting && !differ {
             self.go_on(seats, column);
@@ -414,15 +436,39 @@ impl Live {
 
     /// The notes called on a composed page, which takes no other text. They
     /// stand at its foot.
-    pub fn compose(&mut self, seats: &Seats<'_>, page: u32, height: f64, (index, leaf): (usize, usize)) {
+    pub fn compose(
+        &mut self,
+        seats: &Seats<'_>,
+        page: u32,
+        (index, leaf): (usize, usize),
+        sheet: Option<&crate::layout::flow::fixed::Sheet>,
+    ) {
         if seats.notes.is_empty() {
             return;
         }
-        self.open(seats, page, true, None);
-        self.sheet.height = Some(height);
+        // The text run may already have opened this page. Claim its one
+        // sheet-wide column before testing the available depth.
+        self.divide(seats, page);
         let on_leaf = |&n: &usize| seats.notes.list[n].site == Site::Sheet(leaf);
         let notes = seats.notes.called(index..index + 1).filter(on_leaf).collect::<Vec<_>>();
         self.call(seats, notes, None);
+        if let Some(sheet) = sheet {
+            let bounds = sheet.style.content_area(page as usize);
+            let mode = sheet.style.writing;
+            self.sheet.height = Some(mode.depth(bounds));
+            // A threaded story can occupy many successive templates. Offer
+            // a note the first sheet that can still set its waiting lines
+            // at their original measure, before any calls of that sheet.
+            let continuing = !self.sheet.desk.carry.is_empty()
+                && (mode.measure(bounds) - seats.widths[0]).abs() < 0.01
+                && sheet.info.frames.iter().any(|f| f.continued_from.is_some());
+            if continuing || !self.sheet.desk.pending.is_empty() || !self.due().is_empty() {
+                self.sheet.columns[0].used = crate::layout::flow::notes::occupied(mode, bounds, &sheet.fragments);
+            }
+            if continuing {
+                self.go_on(seats, 0);
+            }
+        }
         if !self.due().is_empty() {
             let due = std::mem::take(&mut self.sheet.desk.deferred);
             self.reserve(seats, 0, &due);

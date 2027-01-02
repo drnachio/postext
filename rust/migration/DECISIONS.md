@@ -16434,3 +16434,48 @@ Vertical differences are the 18.75 px head allowance for the separator
 and one 27.08 px grid step for text that follows it. In the original
 example the first note now starts at 136.9 px, inside the column.
 The separate-file controls also keep every line.
+
+## 602. Keep a template's notes clear of its contents (#2865)
+
+Decision 077 gives a composed sheet one note column across the page.
+It can use only the room after the occupied parts of the frames.
+Measure their transformed paint bounds when a note needs space. This
+includes scaled, turned and overflowing contents. Leave a fixed frame's
+empty space available, preserve the declared geometry and keep genuine
+overflow warnings. Claim the sheet column even if an earlier run has
+already opened the leaf.
+
+Use the existing reservation for the rule and notes. When the receiving
+measure stays the same, a long definition may split. A threaded story
+offers the next compatible sheet before new calls on it. If the next
+page has narrower columns, fit complete definitions on the sheet first,
+then use the receiving measure from the start of the next definition.
+Sharing already broken lines between the two measures printed lines of
+397 px in a 188 px column in the long test. Share the measurement for
+neighbouring columns of identical width.
+
+The [replay](random/sheet-notes.py) checks 648 short and 216 long cases.
+Before the change 220 and 176 respectively crossed into the note band.
+After it none do. All frame rectangles, angles, scales, overflow depths
+and letters by definition survive, including all 96 explicit overflow
+warnings. Page counts go from 972 to 1,082 and from 486 to 597. All
+7,776 wide edit trials agree with a fresh layout. The [small cases](../crates/engine/tests/fixed_pages.rs)
+also check the source, hit testing, returning to one page on an edit,
+and the last word of the exported continuation SVG. In 54 long cases
+the 1.149.1 control exceeded the four-second wait (one column with text
+after the template). These have no 1.x result. The other 162 keep every
+letter in the native run.
+
+Of the 12,800 books of decision 596 six change. Five lose 16 overlapping
+pairs, including two without a 1.x tree (#2864).
+In `mixed 64/102` the occupied rectangle stops at 489.2 px but the note
+band previously started at 485.52. Its second definition now goes on the
+following page. The six cases together need one extra page.
+
+The [stored IDML comparison](../crates/engine/tests/document_tree.rs)
+checks both sets of positions for `idml-book-flow-0`. The original 15
+pages, all frame contents and 15,458 letters remain. The first and
+third notes move from leaves 5 and 11 to leaves 7 and 12. Leaf 6 still
+has text at 2,193 px, below the start of the band at 2,143.02 px.
+The second stays on leaf 8. The third follows the mirrored margin.
+Every earlier field of every other block is still compared.

@@ -253,6 +253,58 @@ fn closing_figures(case: &Value, tree: &Value) -> Vec<String> {
     checked
 }
 
+// The imported thread occupies the foot on leaves 5, 6 and 11. Check
+// the original and new sheet of each displaced definition (#2865).
+fn threaded_notes(case: &Value, tree: &Value) -> Vec<String> {
+    let key = case["key"].as_str().unwrap();
+    if key != "idml-book-flow-0" {
+        return vec![];
+    }
+    let old = &case["tree"]["pages"];
+    let new = &tree["pages"];
+    let near = |value: &Value, wanted: f64| assert!((value.as_f64().unwrap() - wanted).abs() < 0.002, "{value}");
+    let mut checked = Vec::new();
+    for (from, to, id, left) in [(4, 6, "n1", 225.), (10, 11, "n3", 175.004)] {
+        let old_note = old[from]["floats"].as_array().unwrap().last().unwrap();
+        let new_note = new[to]["floats"].as_array().unwrap().last().unwrap();
+        assert_eq!(old_note["footnoteNote"], id);
+        assert_eq!(new[to]["footnoteAreas"][0]["noteIds"], json!([id]));
+        let top = &new[to]["footnoteAreas"][0]["bbox"]["y"];
+        near(top, 2143.019);
+        for i in from..=to {
+            let bottom = new[i]["floats"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|o| o["footnoteNote"].is_null())
+                .flat_map(|o| o["lines"].as_array().unwrap())
+                .map(|line| line["bbox"]["y"].as_f64().unwrap() + line["bbox"]["height"].as_f64().unwrap())
+                .fold(0., f64::max);
+            assert_eq!(bottom <= top.as_f64().unwrap(), i == to);
+        }
+        let moved = ["/bbox/x", "/lines/0/bbox/x"].map(|field| {
+            near(old_note.pointer(field).unwrap(), 225.);
+            near(new_note.pointer(field).unwrap(), left);
+            format!("{id}{field}")
+        });
+        assert_eq!(compare_fields(id, old_note, new_note, &moved), None);
+        for i in [from, to] {
+            let height = "/columns/0/bbox/height";
+            near(old[i].pointer(height).unwrap(), if i == from { 1918.019 } else { 2005.311 });
+            near(new[i].pointer(height).unwrap(), if i == to { 1918.019 } else { 2005.311 });
+            checked.push(format!("{key}/pages/{i}{height}"));
+            let before = old[i]["floats"].as_array().unwrap();
+            let after = new[i]["floats"].as_array().unwrap();
+            assert_eq!(before.len() - usize::from(i == from), after.len() - usize::from(i == to));
+            for (a, b) in before.iter().zip(after) {
+                assert_eq!(differs(key, a, b), None);
+            }
+            checked.push(format!("{key}/pages/{i}/floats"));
+        }
+    }
+    checked
+}
+
 #[test]
 fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     let mut cases: Vec<Value> = vec![];
@@ -273,6 +325,7 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["notices"] = all.into_iter().filter(|w| told.contains(&w["kind"])).collect();
         let mut checked = partial_paragraph(case, &tree);
         checked.extend(closing_figures(case, &tree));
+        checked.extend(threaded_notes(case, &tree));
         bad.extend(compare_fields(case["key"].as_str().unwrap(), &case["tree"], &tree, &checked));
     }
     assert!(cases.len() >= 194 && bad.is_empty(), "{}", bad.join("\n"));

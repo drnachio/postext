@@ -1951,9 +1951,7 @@ fn placement_with(
                         let page = flow.cursor.page_index;
                         flow.reserve(&mut out, (i, n), plan.max_pages)?;
                         if text.is_some() {
-                            let style = &plan.styles.page;
-                            let depth = style.writing.depth(style.content_area(page as usize));
-                            flow.live.compose(seats, page, depth, (i, n));
+                            flow.live.compose(seats, page, (i, n), None);
                         }
                     }
                 }
@@ -1968,8 +1966,7 @@ fn placement_with(
                         }
                         let page = flow.cursor.page_index;
                         flow.reserve(&mut out, (i, n), plan.max_pages)?;
-                        let depth = leaf.style.writing.depth(leaf.style.content_area(page as usize));
-                        flow.live.compose(seats, page, depth, (i, n));
+                        flow.live.compose(seats, page, (i, n), Some(leaf));
                     }
                 }
                 Control::Number(change) => {

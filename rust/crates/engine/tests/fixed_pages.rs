@@ -536,6 +536,110 @@ fn notes_use_the_sheet_measure_and_keep_ink_source_and_order_outside_the_frame()
     assert!(note.lines[0].text().contains("longer"));
 }
 
+fn sheet_with_notes(text: &str, layout: &str, height: Value) -> Document {
+    let px = |value| json!({"value":value,"unit":"px"});
+    let config = json!({
+        "page":{"width":px(500),"height":px(600),
+            "margins":{"top":px(50),"bottom":px(50),"left":px(50),"right":px(50)}},
+        "pageTemplates":[{"id":"p","frames":[{"name":"body","flow":true,"width":px(400),"height":height}]}],
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(16),"lineHeight":px(20),"textAlign":"left"},
+        "layout":{"layoutType":layout,"gutterWidth":px(24)}
+    });
+    Document::book("Atlas", "en", vec![Chapter::new("x.md", "Demo", text)], config).unwrap()
+}
+
+#[test]
+fn a_sheet_leaves_only_the_room_below_its_painted_frames_for_notes() {
+    let px = |value| json!({"value":value,"unit":"px"});
+    let e = engine();
+    for (layout, rows, height, count, here) in [
+        ("single", 1, px(500), 3, 3),
+        ("single", 22, json!("auto"), 3, 2),
+        ("single", 24, json!("auto"), 1, 0),
+        ("single", 25, px(450), 1, 1),
+        ("double", 25, json!("auto"), 3, 0),
+        ("double", 25, px(140), 3, 2),
+    ] {
+        let body = "Row. \\\\\n".repeat(rows - 1);
+        let calls = (1..=count).map(|i| format!("[^n{i}]")).collect::<String>();
+        let defs = (1..=count).map(|i| format!("[^n{i}]: Note {i}.")).collect::<Vec<_>>().join("\n\n");
+        let text = format!("::::page{{template=p}}\n{body}Read{calls}.\n::::\n\n{defs}");
+        let doc = sheet_with_notes(&text, layout, height.clone());
+        let mut session = e.session(doc).unwrap();
+        let view = session.compose().unwrap_or_else(|e| panic!("{layout} {rows} {height} {count} {e:?}"));
+        let p = first(&view);
+        let frame = p.composed.as_ref().unwrap().frame("body").unwrap();
+        let ink = p.fragments[frame.fragments.clone()].iter().map(|f| f.paint_bounds().bottom()).fold(0., f64::max);
+        assert_eq!(frame.rect.height, height["value"].as_f64().unwrap_or(rows as f64 * 20.));
+        if height == px(140) {
+            assert!(view.diagnostics().iter().any(|d| d.code == "frame-overflow"));
+        }
+        assert_eq!(p.notes().count(), here, "{layout} {rows} {height} {count} {ink}");
+        assert!(p.note_areas.iter().all(|area| area.bounds.y >= ink - 0.01));
+        assert_eq!(view.page_count(), 1 + usize::from(here != count));
+        let mut notes = 0;
+        for page in view.pages() {
+            for f in page.notes() {
+                notes += 1;
+                let line = &f.lines[0];
+                assert!(line.text().ends_with(&format!("Note {notes}.")));
+                assert_eq!(view.hit_test(page.index, line.bounds.center()).unwrap().block, f.block);
+                assert_eq!(&text[view.line_source(f, line).unwrap().bytes()], format!("Note {notes}."));
+            }
+        }
+        assert_eq!(notes, count);
+        let at = text.find("Read").unwrap();
+        let change = session.edit(Edit::new(&view, 0, at - body.len()..at, "Short. ")).unwrap();
+        let updated = change.snapshot;
+        assert_eq!(updated.page_count(), 1);
+        assert_eq!(first(&updated).notes().count(), count);
+        assert!(updated.pages().eq(e.compose(updated.document()).unwrap().pages()));
+    }
+}
+
+#[test]
+fn a_note_that_leaves_a_template_uses_the_receiving_column_measure() {
+    let rows = "Row. \\\\\n".repeat(21);
+    let words = "A wide river runs through the valley. ".repeat(47);
+    let text = format!("::::page{{template=p}}\n{rows}Read[^a][^b].\n::::\n\n[^a]: Here.\n\n[^b]: {words}Terminus.");
+    let doc = sheet_with_notes(&text, "double", json!("auto"));
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let view = session.compose().unwrap();
+    let p = first(&view);
+    assert_eq!(p.notes().count(), 1);
+    assert!(p.notes().next().unwrap().lines[0].text().ends_with("Here."));
+    let mut body = String::new();
+    let mut columns = 0;
+    for p in view.pages().skip(1) {
+        for f in p.notes() {
+            columns += 1;
+            let col = p.columns[f.column].bounds;
+            assert_eq!(col.width, 188.);
+            for l in f.lines.iter() {
+                let r = l.advance_bounds();
+                assert!(r.x >= col.x - 0.01 && r.right() <= col.right() + 0.01);
+                body.extend(l.text().chars().filter(|c| c.is_alphabetic()));
+            }
+        }
+    }
+    assert!(columns >= 2);
+    let expected = words.chars().filter(|c| c.is_alphabetic()).collect::<String>();
+    assert_eq!(body, expected + "Terminus");
+    #[cfg(feature = "publication")]
+    {
+        use postext_engine::{CancellationToken, ExportOptions, Format};
+        let options = ExportOptions { page: view.page_count() - 1, ..Default::default() };
+        let svg = view.export_with(Format::Svg, &options, &CancellationToken::new(), |_| {}).unwrap();
+        assert!(String::from_utf8(svg.bytes).unwrap().contains("Terminus"));
+    }
+    let at = text.find(&words).unwrap();
+    let updated = session.edit(Edit::new(&view, 0, at..at + words.len(), "")).unwrap().snapshot;
+    assert_eq!(updated.page_count(), 1);
+    assert_eq!(first(&updated).notes().count(), 2);
+    assert!(updated.pages().eq(e.compose(updated.document()).unwrap().pages()));
+}
+
 #[test]
 fn notes_follow_the_citing_line_on_continuation_sheets() {
     let source =

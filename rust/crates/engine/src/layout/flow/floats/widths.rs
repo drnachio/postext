@@ -1,9 +1,9 @@
 //! A column measure is known while shaping the book. A floating
 //! resource's final edges are known only after its release. On a
 //! mirrored sheet even a single-column slot can differ in the last bit.
-use super::{Content, Frame, Item, Slice};
+use super::{Content, Control, Frame, Item, Slice, notes};
 use crate::{
-    BlockId, Composer, Rect, Result,
+    Composer, Rect, Result,
     layout::{
         Plan,
         objects::{self, Measure},
@@ -48,7 +48,7 @@ fn measured(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> 
 }
 
 /// Objects and notes that columns of different widths can receive, at the width of
-/// each column. A part page with text comes last, for notes.
+/// each column. A part page or composed sheet comes last, for notes.
 pub(in crate::layout::flow) type Slots = BTreeMap<usize, Vec<Arc<Item>>>;
 
 pub(super) fn slots(
@@ -56,16 +56,13 @@ pub(super) fn slots(
     worker: &mut Composer,
     items: &[Item],
     queue: impl Iterator<Item = usize>,
-    notes: impl Iterator<Item = (BlockId, usize)>,
+    notes: &[notes::Citation],
 ) -> Result<Slots> {
     let page = &plan.styles.page;
     let mut slots = Slots::new();
     let mut widths = page.frames(0, plan.styles.body.rtl).iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
     let uneven = page.side.is_some() && page.side_text && widths.iter().any(|w| (w - widths[0]).abs() > 0.5);
     let part = super::super::others::taken(plan.styles, items);
-    if !uneven && part.is_none() {
-        return Ok(slots);
-    }
     for i in queue.filter(|_| uneven) {
         let item = &items[i];
         if !ordinary(item) || item.style.span || item.floats().is_none_or(|(_, n)| n > 1) {
@@ -76,15 +73,44 @@ pub(super) fn slots(
             slots.insert(i, set.into_iter().map(Arc::new).collect());
         }
     }
+    let columns = widths.len();
     widths.extend(part);
-    for (owner, i) in notes {
+    for note in notes {
+        let i = note.item;
         let Role::Note(key) = &items[i].role else { continue };
-        let set = widths
-            .iter()
-            .map(|w| crate::layout::measure::note(plan, worker, key, owner, (*w, *w), None, None))
-            .collect::<Result<Option<Vec<_>>>>()?;
-        if let Some(set) = set {
-            slots.insert(i, set.into_iter().map(Arc::new).collect());
+        let (measures, sheet) = if let notes::Site::Sheet(leaf) = note.site {
+            // A note is measured for its template first. When the sheet
+            // fills up, the next page can have narrower text columns.
+            let style = match &items[note.at].content {
+                Content::Control(Control::Sheets(set)) => &set.pages[leaf].style,
+                _ => page,
+            };
+            let measure = style.writing.measure(style.content_area(0));
+            let ordinary = &widths[..columns];
+            if ordinary.iter().all(|w| (*w - measure).abs() < 0.01) {
+                continue;
+            }
+            (ordinary, true)
+        } else if uneven || part.is_some() {
+            (widths.as_slice(), false)
+        } else {
+            continue;
+        };
+        let mut set: Vec<Arc<Item>> = Vec::with_capacity(measures.len() + usize::from(sheet));
+        for (c, &w) in measures.iter().enumerate() {
+            if c > 0 && w == measures[c - 1] {
+                set.push(set[c - 1].clone());
+            } else {
+                let part = crate::layout::measure::note(plan, worker, key, note.owner, (w, w), None, None)?;
+                let Some(part) = part else { break };
+                set.push(Arc::new(part));
+            }
+        }
+        if set.len() == measures.len() {
+            if sheet {
+                set.push(Arc::new(items[i].clone()));
+            }
+            slots.insert(i, set);
         }
     }
     Ok(slots)
