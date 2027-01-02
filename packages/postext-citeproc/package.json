@@ -1,6 +1,6 @@
 {
   "name": "postext-citeproc",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Citation formatting for Postext: CSL styles (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) through the Rust engine, CSL locales and a BibTeX reader.",
   "type": "module",
   "license": "MIT",
