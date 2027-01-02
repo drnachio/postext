@@ -73,6 +73,23 @@ origin() { git --git-dir="$root/case/origin.git" "$@"; }
 push_release() { "$scripts/release-push.sh" v1.1.0 pdf-v1.1.0 >"$root/out" 2>&1; }
 tip() { origin rev-parse main; }
 
+# Exercise the exact inline check. It must run before any script from the
+# checkout, so its body lives in the workflow instead of a repository file.
+awk '
+  /^        id: trusted-source$/ { step = 1 }
+  step && /^        run: \|$/ { body = 1; next }
+  body && /^          / { print substr($0, 11); next }
+  body { exit }
+' "$scripts/../workflows/release.yml" > "$root/check-source"
+test -s "$root/check-source" || fail "missing source check"
+trusted() { # <event commit> <selected commit> [ref]
+  if GITHUB_REF="${3:-refs/heads/main}" GITHUB_SHA="$1" RELEASE_SHA="$2" bash "$root/check-source" >"$root/out" 2>&1; then
+    echo yes
+  else
+    echo no
+  fi
+}
+
 echo "main did not move"
 setup
 release_commit
@@ -81,6 +98,10 @@ check "exit" "$?" 0
 check "main is the release commit" "$(tip)" "$(git rev-parse HEAD)"
 check "tag on it" "$(origin rev-parse 'v1.1.0^{commit}')" "$(git rev-parse HEAD)"
 check "no trailer" "$(origin log -1 --format=%B main | grep -c Rebased-onto)" 0
+check "main event commit" "$(trusted "$(tip)" "$(tip)")" yes
+check "manual dispatch outside main" "$(trusted "$(tip)" "$(tip)" refs/heads/develop)" no
+check "different checkout" "$(trusted "$(git rev-parse HEAD^)" "$(git rev-parse HEAD^)")" no
+check "direct child without the release trailer" "$(trusted "$(git rev-parse HEAD^)" "$(tip)")" no
 
 echo "main moved before the push"
 setup
@@ -95,6 +116,8 @@ check "the moved commit's change is kept" "$(origin show main:src.txt)" moved
 check "the version bump is kept" "$(origin show main:package.json | grep -c 1.1.0)" 1
 check "subject kept" "$(origin log -1 --format=%s main)" "chore: release v1.1.0"
 check "trailer names the moved commit" "$(origin log -1 --format=%B main | grep Rebased-onto)" "Rebased-onto: $moved"
+check "queued event followed by its release" "$(trusted "$moved" "$(tip)")" yes
+check "another event cannot use the same release" "$(trusted "$old" "$(tip)")" no
 check "v tag on the rebased commit" "$(origin rev-parse 'v1.1.0^{commit}')" "$(tip)"
 check "pdf tag on the rebased commit" "$(origin rev-parse 'pdf-v1.1.0^{commit}')" "$(tip)"
 check "tags stay annotated" "$(origin cat-file -t v1.1.0)" tag
