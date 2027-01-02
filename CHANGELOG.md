@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.1
+
+- The [French](https://postext.dev/fr/docs/skill) and
+  [German](https://postext.dev/de/docs/skill) guides, video players and
+  channel links now use [Postext Français](https://www.youtube.com/@postext_fr)
+  and [Postext Deutsch](https://www.youtube.com/@postext_de). The clips keep
+  their original start and end times and poster images.
+- [Dependabot #2885](https://github.com/drnachio/postext/pull/2885) updates
+  two development dependencies, `@isaacs/nonrecursive-glob-match` to
+  1.1.15 and `ws` to 8.23.4.
+
 ## 2.0.0
 
 Postext now composes books in Rust. The web package runs the same engine
