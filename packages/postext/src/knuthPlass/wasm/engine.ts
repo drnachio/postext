@@ -85,14 +85,20 @@ function startWasm(precompiled?: WebAssembly.Module): Promise<boolean> {
   return wasmPending;
 }
 
-/** The packaged layout ABI shares the module and memory used by the
- *  low-level bindings. The optional Node accelerator has no session ABI. */
-export async function loadLayoutEngine(precompiled?: WebAssembly.Module): Promise<{ module: WebAssembly.Module; instance: WebAssembly.Instance }> {
-  if (!packagedLayout || !await startWasm(precompiled) || !compiled || !wasmInstance) {
+/** Load the shared WASM kernels even if a native addon is already active.
+ *  Older addons may lack a kernel that the current WASM build supplies. */
+export async function loadWasmEngine(precompiled?: WebAssembly.Module): Promise<{ module: WebAssembly.Module; instance: WebAssembly.Instance }> {
+  if (!await startWasm(precompiled) || !compiled || !wasmInstance) {
     throw startupError ?? new Error('postext: layout module unavailable');
   }
   return { module: compiled, instance: wasmInstance };
 }
+
+/** Only the full module has the session ABI. A checkout can still use
+ *  its smaller WASM module for individual kernels. */
+export const loadLayoutEngine: typeof loadWasmEngine = packagedLayout
+  ? loadWasmEngine
+  : async () => { throw new Error('postext: layout module unavailable'); };
 
 /** A trapped module can be instantiated anew without fetching it again. */
 export function resetLayoutEngine(module: WebAssembly.Module): WebAssembly.Instance {

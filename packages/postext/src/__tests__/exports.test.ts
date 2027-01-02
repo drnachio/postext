@@ -48,6 +48,15 @@ describe("package exports", () => {
     expect(typeof postext.createLayout).toBe("function");
   });
 
+  it("maps the press black point and paper to the ends of the grey ramp (#2762)", async () => {
+    // postext-pdf imports this from the root to separate greys on supplied pages.
+    const ramp = new Float64Array([0, 0.1, 0.55, 1]);
+    expect(await postext.grayDotValues(ramp, 0.1, 0)).toEqual(new Uint8Array([0, 0, 128, 255]));
+    for (const gain of [30, 40, 50]) {
+      expect(await postext.grayDotValues([0, 0.1, 1], 0.1, gain)).toEqual(new Uint8Array([0, 0, 255]));
+    }
+  });
+
   it("does not export unexpected values", () => {
     const exportedKeys = Object.keys(postext);
     expect(exportedKeys).toEqual([
@@ -1298,6 +1307,7 @@ describe("package exports", () => {
       "inkTintPercent",
       "createPrintPreview",
       "proofPixels",
+      "grayDotValues",
       "separateRgbaLut",
       "proofRgbaLut",
       "useWasmColorLut",

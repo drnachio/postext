@@ -7,7 +7,7 @@
  * Falls back seamlessly to the JS `sampleRgbLut` path when WASM is unavailable.
  */
 
-import { getNativeBatchExports, loadLayoutEngine, readyWasmInstance } from '../knuthPlass/wasm/engine.js';
+import { getNativeBatchExports, loadWasmEngine, readyWasmInstance } from '../knuthPlass/wasm/engine.js';
 import { sampleRgbLut, type RgbLut } from './transform.js';
 
 /** Map a grey ramp to DeviceGray (0 black, 255 paper) using the
@@ -16,7 +16,7 @@ import { sampleRgbLut, type RgbLut } from './transform.js';
  * The proof and print writers share the same Rust function. */
 export async function grayDotValues(luminances: ArrayLike<number>, solid: number, gain: number): Promise<Uint8Array> {
   const local = readyWasmInstance()?.exports.cl_gray_dot_value;
-  const sample = typeof local === 'function' ? local : (await loadLayoutEngine()).instance.exports.cl_gray_dot_value;
+  const sample = typeof local === 'function' ? local : (await loadWasmEngine()).instance.exports.cl_gray_dot_value;
   if (typeof sample !== 'function') throw new Error('postext: the loaded engine lacks the gray dot gain function');
   return Uint8Array.from(luminances, y => sample(y, solid, gain));
 }
