@@ -66,12 +66,15 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       if (attrsMatch && attrsMatch.index !== undefined && tokens) {
         const read = tokens.filter((t) => !t.invalidKey);
         if (read.length > 0) attrs = Object.fromEntries(read.map((t) => [t.key, t.value]));
-        // Where each quoted value sits in the source (for `{attr.<key>}`).
+        // Match the Rust reader. Flags point to their spelling and the
+        // last occurrence of a key supplies both the value and the range.
         const attrsAbsStart = contentAbsStart + attrsMatch.index + attrsMatch[0].indexOf('{') + 1;
         for (const t of read) {
-          if (!t.quoted || t.valueStart === undefined || t.valueEnd === undefined) continue;
           attrSources ??= {};
-          attrSources[t.key] = { start: attrsAbsStart + t.valueStart, end: attrsAbsStart + t.valueEnd };
+          attrSources[t.key] = {
+            start: attrsAbsStart + (t.valueStart ?? t.start),
+            end: attrsAbsStart + (t.valueEnd ?? t.end),
+          };
         }
         // `# Title {slot="titulo"}` (#854).
         const slotToken = read.filter((t) => t.key === 'slot').pop();

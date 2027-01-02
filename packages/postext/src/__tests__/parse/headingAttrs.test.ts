@@ -30,6 +30,22 @@ describe('heading attributes', () => {
     expect(h!.attrs).toEqual({ author: 'A. B.', year: '2026', draft: '' });
   });
 
+  it('keeps the last UTF-16 range of every heading attribute in print and editing', () => {
+    const md = 'Intro 🐚\r\n\r\n## 🦉 {#owl author="old" author=Doe draft x="李 明" slot=spot}';
+    const range = (word: string) => {
+      const start = md.indexOf(word);
+      return { start, end: start + word.length };
+    };
+    for (const editing of [false, true]) {
+      const heading = parseMarkdown(md, { editing }).at(-1)!;
+      expect(heading.attrSources).toEqual({
+        id: range('owl'), author: range('Doe'), draft: range('draft'), x: range('李 明'), slot: range('spot'),
+      });
+      expect(heading.slot).toEqual({ name: 'spot', sourceStart: range('spot').start, sourceEnd: range('spot').end });
+      expect(heading.sourceEnd).toBe(md.indexOf(' {#owl'));
+    }
+  });
+
   it('keeps inline math working alongside attrs (headings strip inline formatting)', () => {
     const md = '# Some **bold** and $x$ here {tag="t"}\n';
     const [h] = parseMarkdown(md);
