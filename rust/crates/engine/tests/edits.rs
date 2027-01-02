@@ -43,6 +43,34 @@ fn compare(e: &Engine, view: &Snapshot) {
 }
 
 #[test]
+fn inserting_a_gap_switches_from_cells_to_words_without_carrying_over_advances() {
+    let mut e = Engine::new();
+    let sc: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-vertical.ttf");
+    e.register_font("Book", sc).unwrap();
+    let px = |value| json!({"unit":"px","value":value});
+    let config = json!({
+        "page":{"sizePreset":"custom","width":px(224),"height":px(680),"dpi":150,
+            "margins":{"left":px(40),"right":px(40),"top":px(40),"bottom":px(40)}},
+        "layout":{"layoutType":"single"},
+        "bodyText":{"fontFamily":"Book","fontSize":{"unit":"pt","value":12.5},
+            "textAlign":"right","lineHeight":{"unit":"pt","value":20},"firstLineIndent":px(0)},
+        "headings":{"fontFamily":"Book","balancing":{"enabled":false}},
+        "cjk":{"hangingPunctuation":"allow","punctuationWidth":"lineEndHalf","compressAdjacent":false}
+    });
+    let text = "“AA”**ABCDAB** 甲";
+    let doc = Document::book("Test", "zh-Hans", vec![Chapter::new("x.md", "Chapter", text)], config).unwrap();
+    let mut session = e.session(doc).unwrap();
+    let original = session.compose().unwrap();
+    let at = text.find('”').unwrap();
+    let spaced = session.edit(Edit::new(&original, 0, at..at, " ")).unwrap().snapshot;
+    compare(&e, &spaced);
+    let restored = session.edit(Edit::new(&spaced, 0, at..at + 1, "")).unwrap().snapshot;
+    compare(&e, &restored);
+    assert_eq!(restored.document_tree(), original.document_tree());
+}
+
+#[test]
 fn edit_keeps_older_pages_and_offsets_alive_across_widths_and_scripts() {
     let input = (1..=12)
         .map(|p| {

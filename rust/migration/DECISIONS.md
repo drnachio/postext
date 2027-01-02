@@ -16698,3 +16698,76 @@ previous trees.
 With seed 2 and 1,000 more cases, the four justified differences also
 disappear. One older cut remains in a right-aligned quotation with no
 ideographs (#2874).
+
+## 610. Resolve shared punctuation in the word containing it (#2874)
+
+In the second sample of decision 609, case 258 has a closing curly
+quote before AVATAR. The quote is shared by Western and East Asian
+writing. Looking only at the two characters touching a proposed
+break misses a third character in that word that requires the CJK
+rules. For a formatted word, use the same test for the shared mark as
+for a row of cells. Respect the style run, spaces and replacement
+objects. A middle dot and a right single quote between Western
+letters are still internal. Derive the range once per word. Plain
+words that do not need the formatted solver retain their original
+breaks. Crossing zero tracking in a fit trial can change that choice.
+Compare both [paragraph APIs](../crates/engine/tests/standalone.rs)
+with the same punctuation and inter-script spacing.
+
+The 500 and 1,000 cases of decision 609 now give the same lines in
+the same columns as 1.149.1 on 1,216 and 2,555 pages respectively.
+That covers 10,795 and 21,727 nonblank lines. This statement concerns
+line placement. Differences in highlight geometry, segmentation,
+source ranges and diagnostics are still recorded separately.
+
+[Repeat the width checks](random/quotes.py) with the pinned faces.
+For 30 phrases at 22 widths from 90 to 216 px, differing cuts fall
+from 121 to two. At 102 and 108 px 1.x sets `…AVATAR。` on three
+lines with the full stop alone. Keep `AVATA-` and `R。` in Rust
+so the stop stays with a letter.
+
+The 770 style controls include a Japanese face and a Latin face
+without `、。庭（`. For Noto Serif JP, `The “庭”AVATAR project`
+changed at 96 and 204 px. Under `zh-Hans` the final quote has an
+advance of 425 units in isolation and 291 before A. Check both
+with `hb-shape`. Follow the same word boundary as the canvas
+shaper for a shared quote between a CJK cell and a Latin letter.
+Keep the pair together during shaping. [The subset test](../crates/engine/tests/paragraph/script.rs)
+uses 本 instead of 庭 and tests the resulting 94.6875 px line.
+
+Of those controls 733 now agree, 12 retain the full stop as above
+and 25 have different cuts with the incomplete face. The Latin font
+does not supply the Han character or the CJK punctuation. For
+example, at 114 px 1.x budgets half an em for the missing stop
+of `“AAA”BB。`. The native run needs a full em and can leave
+the missing sign on the next line. Supply a face with these
+glyphs to check the punctuation rules. The replay lists those
+specific widths, checks all source characters even there and
+rejects additional differences.
+
+## 611. A cached cell cannot qualify a word for a faster breaker (#2875)
+
+Insert one space before the closing quote of `“AA”**AVATAR** 庭`
+at a measure of 144 px, Noto Serif SC 12.5 pt at 150 dpi. The first
+paragraph uses the cell solver. After the edit, the word solver
+can read a width for 庭 from the table, although on a fresh page
+it would decline to measure it. This changes which other widths
+the caller supplies. Measuring the neighbouring quotation mark
+with a temporary script marker and subtracting the marker gives
+a result one unit in the last place below the direct advance.
+
+Use separate keys for ordinary words, cells and cells shaped as
+Latin in the existing bounded table. Retain the same pool, table
+limit and glyph cache. Compare [both request orders](../crates/measure/src/rich/mod.rs)
+and [the edit and its inverse](../crates/engine/tests/edits.rs) with
+a fresh composition. No width tolerance is applied.
+
+Two small face subsets, three texts and 53 widths each, with a space
+inserted and removed, exposed 48 and 35 discrepancies. All 636 edits
+now agree. The two samples of decision 609 also pass 18,000 edits
+with `--edits 12 --wide`. The quotation sweep and controls pass 12,870
+further edits. Replaying the previous native results fails the
+new check at sample 0, width 90 for the cuts and sample 13,
+width 144 for the edit. The 12,800 books of decision 596,
+the 78 bounded replays and both public chapter checks retain
+their previous results.

@@ -142,7 +142,7 @@ pub(super) fn set(
 /// Keep at most two other segments even for a long sequence of breaks.
 #[derive(Default)]
 pub(crate) struct Inputs {
-    plain: bool,
+    tracked: bool,
     /// The setting of the text decides which breaks it has.
     sensitive: bool,
     current: Option<usize>,
@@ -163,17 +163,13 @@ impl Inputs {
     }
 
     /// The next trial has this style.
-    pub(super) fn turn(&mut self, text: &Text, style: &ParagraphStyle) {
-        if self.sensitive {
-            self.set_plain(super::plain_words(text, style));
-        }
-    }
-
-    // At zero tracking an otherwise plain passage can use different
-    // slash opportunities, fixed spaces and CJK boundaries.
-    fn set_plain(&mut self, plain: bool) {
-        if plain != self.plain {
-            self.plain = plain;
+    pub(super) fn turn(&mut self, style: &ParagraphStyle) {
+        // Only tracking changes across trials at a given measure. Crossing
+        // zero can affect slash breaks, fixed spaces and CJK quotations,
+        // even if another setting already rules out the plain solver.
+        let tracked = style.text.tracking != 0.;
+        if self.sensitive && tracked != self.tracked {
+            self.tracked = tracked;
             self.current = None;
             self.others.clear();
         }

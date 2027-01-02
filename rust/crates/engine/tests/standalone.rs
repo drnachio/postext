@@ -55,6 +55,48 @@ fn korean_quoted_words_and_contextual_marks_use_the_same_rule_in_both_apis() -> 
 }
 
 #[test]
+fn shared_quotes_only_offer_cjk_breaks_in_the_same_word() -> Result<()> {
+    use postext_engine::{Composer, FontLibrary, Styles};
+    let mut engine = Engine::new();
+    let mut fonts = FontLibrary::new();
+    let data: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-vertical.ttf");
+    engine.register_font("Book", data)?;
+    fonts.register("Book", data)?;
+    let mut worker = Composer::new(fonts);
+    let mut desk = ParagraphSession::new(&engine)?;
+    let style = Styles::resolve(
+        &json!({"bodyText":{"textAlign":"left","fontFamily":"Book",
+            "fontSize":{"unit":"px","value":20},"firstLineIndent":{"unit":"px","value":0},
+            "hyphenation":{"enabled":false}}}),
+        "zh-Hans",
+    )?;
+    for (text, width, expected) in [
+        ("）【”ABCDAB", 85., &["）【”", "ABCDAB"][..]),
+        ("“A、B”ABCDAB", 85., &["“A、", "B”", "ABCDAB"]),
+        ("“A、B”ABCDAB", 105., &["“A、B”", "ABCDAB"]),
+        ("“AAA”BB。", 105., &["“AAA”", "BB。"]),
+        // A Western word has no cut at the closing quote. Inside an
+        // alphabetic sequence the apostrophe and middle dot stay internal.
+        ("“A”ABCDAB", 105., &["“A”AB-", "CDAB"]),
+        ("甲A’BCD", 85., &["甲", "A’BCD"]),
+        ("甲A·BCD", 85., &["甲", "A·BCD"]),
+        ("“A”ABCDAB 甲", 145., &["“A”ABCDAB 甲"]),
+    ] {
+        let paragraph = worker.plain(text, &style.body, width)?;
+        let lines: Vec<_> = paragraph.lines.iter().map(|line| &*line.text).collect();
+        assert_eq!(lines, expected, "{text} {width}");
+        let request = json!({"text":text,"language":"zh-Hans","font":{"families":["Book"],"px":20},
+            "lineHeight":26,"widths":[width],"options":{"textAlign":"left",
+                "cjkComposition":style.body.cjk.as_ref()}});
+        let reply = desk.measure(&request, Default::default())?;
+        let lines: Vec<_> = reply["lines"].as_array().unwrap().iter().map(|line| &line["text"]).collect();
+        assert_eq!(lines, expected, "{text} {width}");
+    }
+    Ok(())
+}
+
+#[test]
 fn one_session_measures_independent_paragraphs_without_markup() -> Result<()> {
     let mut engine = Engine::new();
     let data: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");

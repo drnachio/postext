@@ -278,6 +278,26 @@ fn punctuation_in_a_sliced_arabic_word_keeps_the_script_of_its_letters() -> Resu
 }
 
 #[test]
+fn a_quote_after_han_kerns_with_the_next_latin_letter() -> Result<()> {
+    let mut fonts = FontLibrary::new();
+    let jp: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+    fonts.register("Book", jp)?;
+    let mut worker = Composer::new(fonts);
+    let style = Styles::resolve(
+        &json!({"bodyText":{"textAlign":"right","fontFamily":"Book",
+            "fontSize":{"unit":"px","value":26.041666666666664},"firstLineIndent":{"unit":"px","value":0}}}),
+        "zh-Hans",
+    )?;
+    // At 12.5 pt and 150 dpi the 134-unit kerning pair saves 3.49 px.
+    // The final A fits only with the quote and A in the same run.
+    let p = worker.plain("The “本”AVATAR project", &style.body, 96.)?;
+    assert_eq!(&*p.lines[1].text, "“本”AVA");
+    assert!((p.lines[1].advance - 94.6875).abs() < 1e-8);
+    Ok(())
+}
+
+#[test]
 fn an_isolated_latin_quote_between_ideographs_takes_the_latin_advance() -> Result<()> {
     const HAN: &[u8] =
         include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf");

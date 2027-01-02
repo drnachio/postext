@@ -189,14 +189,18 @@ fn code_at(text: &Text, at: usize) -> bool {
 
 impl Input {
     pub fn plain_words(&self, text: &Text, style: &ParagraphStyle) -> bool {
-        self.standalone.map_or_else(|| super::plain_words(text, style), |kind| kind == super::standalone::Kind::Plain)
+        self.boundaries.is_empty()
+            && self
+                .standalone
+                .map_or_else(|| super::plain_words(text, style), |kind| kind == super::standalone::Kind::Plain)
     }
 
     pub fn plain_greedy(&self, text: &Text, style: &ParagraphStyle) -> bool {
-        self.standalone.map_or_else(
-            || super::plain_greedy(text, style),
-            |kind| !style.optimal && kind == super::standalone::Kind::Plain,
-        )
+        self.boundaries.is_empty()
+            && self.standalone.map_or_else(
+                || super::plain_greedy(text, style),
+                |kind| !style.optimal && kind == super::standalone::Kind::Plain,
+            )
     }
 
     pub(super) fn break_classes(&self) -> postext_measure::rich::BreakClasses<'_> {

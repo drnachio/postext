@@ -1923,6 +1923,25 @@ mod tests {
     }
 
     #[test]
+    fn a_cell_cannot_supply_a_word_the_word_breaker_declines() {
+        let mut registry = ShaperRegistry::new();
+        let font =
+            load_font(&mut registry, "packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf", 20.);
+        let ideograph = '本' as u16;
+        for word_first in [true, false] {
+            let mut cache = WordMeasureCache::new();
+            if word_first {
+                assert!(cache.measure(&mut registry, &font, &[ideograph], false, false).is_none());
+            }
+            assert_eq!(cache.measure_single_bmp(&mut registry, &font, ideograph), Some(20.));
+            for ink in [false, true] {
+                assert!(cache.measure(&mut registry, &font, &[ideograph], false, ink).is_none());
+            }
+            assert_eq!(cache.measure_single_bmp(&mut registry, &font, ideograph), Some(20.));
+        }
+    }
+
+    #[test]
     fn a_devanagari_vowel_sign_counts_with_its_letter() {
         let word: Vec<u16> = "किताब".encode_utf16().collect();
         let classes = BreakClasses { authored: &[], free: &[], cluster_ends: &[2, 4, 5], ..Default::default() };

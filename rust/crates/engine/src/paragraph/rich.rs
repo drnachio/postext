@@ -86,7 +86,7 @@ pub(super) fn set(
         Some(super::standalone::Kind::Plain) => true,
         Some(super::standalone::Kind::Styled) => false,
         None if p.optimal => super::unstyled(ctx.text, p),
-        None => p.stacks.is_none() && super::plain_greedy(ctx.text, p),
+        None => p.stacks.is_none() && input.plain_greedy(ctx.text, p),
     };
     // Plain greedy lines have the same tolerance with any language.
     // The usual first and subsequent measures fit on the stack.

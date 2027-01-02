@@ -36,6 +36,9 @@ pub(crate) fn upright_digits(style: &ParagraphStyle) -> u8 {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Route {
     Words,
+    /// A plain word with shared punctuation. It needs CJK breaks only
+    /// if its measurements send it through the formatted word breaker.
+    Mixed,
     Quoted,
     Cells,
 }
@@ -72,8 +75,12 @@ fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
     let mut last_cjk = false;
     let mut sequence = false;
     let mut previous_cjk = false;
+    let mut quoted = false;
+    let (mut wide, mut mark) = (false, false);
     for c in text.chars() {
         if super::canvas::ideograph(c) {
+            wide = true;
+            quoted |= mark;
             letters += 1;
             sequence |= previous_cjk;
             (previous_cjk, pending, last_cjk) = (true, false, true);
@@ -81,6 +88,7 @@ fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
         }
         if c.is_ascii_whitespace() {
             pending = true;
+            (wide, mark) = (false, false);
             previous_cjk = false;
             continue;
         }
@@ -89,6 +97,11 @@ fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
         }
         let cp = c as u32;
         let cjk = !c.is_ascii() && is_cjk_code_point(cp, false);
+        if !quoted && !c.is_ascii() {
+            wide |= cjk;
+            mark |= !cjk && postext_measure::cjk::classes::is_cjk_grapheme(cp, false);
+            quoted = wide && mark;
+        }
         let hangul = cjk && !vertical && c.script() == Script::Hangul;
         let cell = cjk && !hangul;
         if cell
@@ -116,6 +129,8 @@ fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
         Route::Cells
     } else if sequence || !plain || vertical || rtl {
         Route::Quoted
+    } else if quoted {
+        Route::Mixed
     } else {
         // The horizontal plain breaker leaves isolated characters
         // inside a word (e.g. 第12回) together.
@@ -140,6 +155,55 @@ pub(super) fn keeps_words(style: &ParagraphStyle) -> bool {
     style.cjk["wordBreak"] == "keep-all" || style.cjk["keepAll"] == true
 }
 
+// A word that quotes CJK can offer a break at a typographic mark
+// such as ” even when the characters on either side are Western.
+// Only the word in this style run counts. Cache its range so a row
+// of punctuation costs one scan for the whole word.
+#[derive(Default)]
+struct QuotedWord {
+    units: std::ops::Range<usize>,
+    wide: bool,
+}
+
+impl QuotedWord {
+    fn mark(
+        &mut self,
+        input: &super::Input,
+        at: usize,
+        end: usize,
+        cp: u32,
+        previous: Option<u32>,
+        enclosed: bool,
+    ) -> bool {
+        use postext_measure::cjk::classes::{is_cjk_grapheme, is_word_inner_mark};
+        use postext_measure::rich::tokenize::is_breaking_space_u16;
+        if !is_cjk_grapheme(cp, enclosed) {
+            return false;
+        }
+        let text = &input.units;
+        if !self.units.contains(&at) {
+            let i = input.spans.partition_point(|s| (s.start + s.len) as usize <= at);
+            let Some(span) = input.spans.get(i) else { return false };
+            let stop = |u: &u16| *u == 0xfffc || is_breaking_space_u16(*u);
+            let start = span.start as usize;
+            let limit = (span.start + span.len) as usize;
+            if at < start || end > limit {
+                return false;
+            }
+            let a = text[start..at].iter().rposition(stop).map_or(start, |n| start + n + 1);
+            let b = text[end..limit].iter().position(stop).map_or(limit, |n| end + n);
+            self.units = a..b;
+            self.wide = super::script::ideographic(&text[a..b]);
+        }
+        if !self.wide || end > self.units.end {
+            return false;
+        }
+        let prev = previous.filter(|_| at > self.units.start);
+        let next = char::decode_utf16(text[end..self.units.end].iter().copied()).next().and_then(|v| v.ok());
+        !is_word_inner_mark(cp, prev, next.map(u32::from), enclosed)
+    }
+}
+
 /// In a paragraph that quotes CJK text, let the ordinary word
 /// solver break between cells under the same punctuation rules as
 /// the CJK composer. An orientation change alone is not a break.
@@ -152,7 +216,8 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
     }
     let level = level(style);
     let enclosed = style.cjk["enclosedAsCjk"] != false;
-    let mut previous: Option<(u32, bool)> = None;
+    let mut previous: Option<(u32, bool, bool)> = None;
+    let mut word = QuotedWord::default();
     let mut at = 0;
     for &edge in &input.clusters {
         if at >= edge {
@@ -165,8 +230,12 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
             let Some(Ok(ch)) = char::decode_utf16(units.iter().copied()).next() else { return };
             let b = ch as u32;
             let right = is_cjk_code_point(b, enclosed);
-            if let Some((a, left)) = previous
+            let mark = !right && word.mark(input, at as usize, edge as usize, b, previous.map(|p| p.0), enclosed);
+            if let Some((a, left, before_mark)) = previous
                 && {
+                    let inside = word.units.start < at as usize && word.units.contains(&(at as usize));
+                    let left = left || before_mark && inside;
+                    let right = right || mark && inside;
                     // A vertical word containing an upright dash has to
                     // reach the word solver as two measured runs. Otherwise
                     // its horizontal advance would decide the break.
@@ -204,7 +273,7 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                     input.boundaries.push(at);
                 }
             }
-            previous = Some((b, right));
+            previous = Some((b, right, mark));
         }
         at = edge;
     }

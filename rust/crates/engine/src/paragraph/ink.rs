@@ -241,9 +241,16 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         }
         let font = faces.choose(worker, slot, g);
         let tag = script(g);
+        // After a CJK cell the shared quote can begin a Latin shaping
+        // run. Preserve its kerning with the next letter even when
+        // line breaking keeps the quote with the preceding character.
+        let starts_latin = matches!(g, "“" | "”" | "‘" | "’")
+            && text[..i].chars().next_back().is_some_and(super::canvas::cjk)
+            && text[i + g.len()..].chars().next().is_some_and(|c| c.script() == Script::Latin);
         if let Some(last) = result.last_mut()
             && last.text.end == i
             && last.font == font
+            && (!starts_latin || last.script == 0 || last.script == u32::from_be_bytes(*b"Latn"))
             && (tag == 0 || last.script == 0 || last.script == tag)
         {
             last.text.end = i + g.len();

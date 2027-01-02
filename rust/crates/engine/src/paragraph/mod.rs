@@ -155,7 +155,7 @@ pub(crate) fn unstyled(text: &Text, style: &ParagraphStyle) -> bool {
                 || (whole && matches!(c, '-' | '\u{2010}'..='\u{2015}'))
                 || (!c.is_ascii() && matches!(class_code(c as u32), R | AL | RLE | RLO | RLI | FSI))
         })
-        && cjk::route(&text.value, style, true) == cjk::Route::Words
+        && matches!(cjk::route(&text.value, style, true), cjk::Route::Words | cjk::Route::Mixed)
 }
 
 /// Whether the style asks for the lines of postext 1.4, where justified
@@ -438,7 +438,7 @@ impl Composer {
             return Ok(None);
         }
         if let Some(inputs) = inputs {
-            inputs.turn(text, style);
+            inputs.turn(style);
         }
         let goal = Setting::Shorter(shorten::Profile::exactly(count), inputs.as_mut());
         let set = self.setting(text, length, style, measures, goal)?;
@@ -597,7 +597,7 @@ impl Composer {
         loop {
             attempt.text.tracking = style.text.tracking - rung / 1000.0 * style.text.size;
             if let Some(cache) = &mut inputs {
-                cache.turn(text, &attempt);
+                cache.turn(&attempt);
             }
             if let Some(mut candidate) =
                 self.setting(text, length, &attempt, &m, Setting::Shorter(goal, inputs.as_mut()))?
@@ -788,7 +788,22 @@ impl Composer {
                 // spacing applies at its edges in the outer paragraph.
                 cjk::Route::Words
             } else {
-                cjk::route(raw, style, plain)
+                match cjk::route(raw, style, plain) {
+                    cjk::Route::Mixed => {
+                        let formatted = match self.input.standalone {
+                            Some(kind) => kind != standalone::Kind::Plain,
+                            None if style.text.tracking != 0. => true,
+                            None => standalone::formatted(
+                                &mut self.worker,
+                                &mut self.ink,
+                                &Context { label, faces: &faces, input: &self.input, style, text, length },
+                                &widths,
+                            )?,
+                        };
+                        if formatted { cjk::Route::Quoted } else { cjk::Route::Words }
+                    }
+                    other => other,
+                }
             };
             if route == cjk::Route::Cells {
                 // Cells keep the spacing of the grid in any face.

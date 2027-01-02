@@ -165,7 +165,7 @@ pub(super) fn ideograph(c: char) -> bool {
 fn base(c: char) -> bool {
     c >= FIRST && (ideograph(c) || within(BASE, c))
 }
-fn cjk(c: char) -> bool {
+pub(super) fn cjk(c: char) -> bool {
     c >= FIRST && (ideograph(c) || within(BASE, c) || within(MODIFIERS, c))
 }
 fn joins(c: char) -> bool {

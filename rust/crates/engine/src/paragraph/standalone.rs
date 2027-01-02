@@ -148,11 +148,13 @@ impl ParagraphSession {
             || opts.get("breakAt").is_some()
             || text.value.contains(['\u{2028}', '\u{2007}'])
             || !text.value.is_ascii()
-                && (super::cjk::route(&text.value, &style, true) != super::cjk::Route::Words
-                    || text
-                        .value
-                        .chars()
-                        .any(|c| matches!(c, '\u{3371}'..='\u{337a}' | '\u{3380}'..='\u{33df}' | '\u{33ff}'))
+                && (matches!(
+                    super::cjk::route(&text.value, &style, true),
+                    super::cjk::Route::Quoted | super::cjk::Route::Cells
+                ) || text
+                    .value
+                    .chars()
+                    .any(|c| matches!(c, '\u{3371}'..='\u{337a}' | '\u{3380}'..='\u{33df}' | '\u{33ff}'))
                     || text.value.encode_utf16().any(super::input::word_list)
                     || text.value.chars().any(|c| c >= '\u{590}')
                         && postext_measure::rich::tokenize::needs_bidi_u16(

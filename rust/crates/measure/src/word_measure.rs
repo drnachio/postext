@@ -3,7 +3,7 @@
 //! Matches `packages/postext/src/shaping/fontFileMeasure.ts` and `textRuns.ts`
 //! bit-for-bit for standard Latin, Arabic, Greek, Cyrillic, Hebrew, digits,
 //! and punctuation runs, returning `None` for exotic scripts or CJK-cut
-//! symbols so callers can cleanly fall back to JS.
+//! symbols that need the caller's own shaping and break rules.
 
 mod clusters;
 
@@ -525,7 +525,7 @@ impl WordMeasureCache {
 
     /// Measures a single BMP code unit in LTR context (matching `measureTextWidth`
     /// for single-character CJK cells, punctuation, and symbols in horizontal CJK
-    /// composition). Shares the exact same `table` + `pool` cache as `measure`.
+    /// composition). Shares storage with `measure` under a separate key.
     pub fn measure_single_bmp(&mut self, reg: &mut ShaperRegistry, font: &FontSpec, c: u16) -> Option<f64> {
         self.measure_cell(reg, font, c, false)
     }
@@ -541,9 +541,10 @@ impl WordMeasureCache {
             return None;
         }
         let latin = latin_cells && c <= 0xff;
-        // A composed cell can ask for a different script than the
-        // standalone word with the same code unit, font and language.
-        let font_hash = if latin { FontSpec::mix(font.key_hash, u64::from(TAG_LATN)) } else { font.key_hash };
+        // Cells can measure ideographs for which a word query must return
+        // None. Keep both cell scripts separate from the word key, so a
+        // previous paragraph cannot change the next one's shaping path.
+        let font_hash = FontSpec::mix(font.key_hash, if latin { u64::from(TAG_LATN) } else { 0 });
         let text = [c];
         let hash = Self::hash_key(font_hash, false, &text);
         if !self.table.is_empty() {
