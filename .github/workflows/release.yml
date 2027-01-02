@@ -104,7 +104,9 @@ jobs:
   gate:
     name: Current commit
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, 'chore: release')"
+    if: "github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'chore: release')"
+    permissions:
+      contents: read
     outputs:
       current: ${{ steps.tip.outputs.current }}
       sha: ${{ steps.tip.outputs.sha }}
@@ -214,15 +216,35 @@ jobs:
       checksum: ${{ steps.files.outputs.sha256 }}
       artifact: ${{ steps.files.outputs.artifact }}
     steps:
+      # Use the event commit on main. The one recovery case is a release
+      # commit made on top of it while this run was queued. In that case
+      # read main directly and verify the parent and marker before setup.
       - uses: actions/checkout@v4
+        if: github.sha == needs.gate.outputs.sha
         with:
-          ref: ${{ needs.gate.outputs.sha }}
           persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.sha != needs.gate.outputs.sha
+        with:
+          ref: refs/heads/main
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Confirm the trusted source before running project code
+        id: trusted-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          if [ "$RELEASE_SHA" != "$GITHUB_SHA" ]; then
+            test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+            git log -1 --format=%B | grep -Fx "Rebased-onto: $GITHUB_SHA"
+          fi
+      # Keep the release build isolated from any shared dependency cache.
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node .github/scripts/release-web.mjs stamp
       - uses: ./.github/actions/web-engine
