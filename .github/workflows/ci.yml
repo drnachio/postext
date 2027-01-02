@@ -538,6 +538,11 @@ jobs:
 
       - name: Build and verify the production site with the Rust engine
         if: steps.passed.outputs.cache-hit != 'true'
+        # Exercise the hosted path even when rustup is preinstalled and
+        # Cargo's home coincides with our remapped registry prefix (#2886).
+        env:
+          VERCEL: '1'
+          CARGO_HOME: /cargo
         run: bash rust/scripts/build-site.sh
 
       - if: steps.passed.outputs.cache-hit != 'true'

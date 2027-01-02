@@ -7,6 +7,10 @@ cd "$(dirname "$0")/../.."
 if [[ -z ${POSTEXT_WEB_WASM:-} || ${VERCEL:-} == 1 ]]; then
   tools=$(mktemp -d)
   trap 'rm -rf -- "$tools"' EXIT
+  # Vercel can supply rustup with CARGO_HOME=/cargo, the exact prefix
+  # session-wasm.mjs writes in place of machine-specific registry paths.
+  # Give the audit a distinct real path even with a preinstalled toolchain.
+  if [[ ${VERCEL:-} == 1 ]]; then export CARGO_HOME="$tools/cargo"; fi
   if [[ $(uname -sm) == 'Linux x86_64' ]]; then
     # Some hosted builders have Node but no Rust toolchain manager.
     if ! command -v rustup >/dev/null; then
