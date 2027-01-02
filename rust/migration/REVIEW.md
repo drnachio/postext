@@ -582,3 +582,12 @@ the order even when both objects could fit in reverse order.
 Run the native example again with `EDITS=8 WIDE=1` on the 1,200
 inputs and the matrix. Each accepted edit must give the same tree
 and findings as starting again. No differences in either run.
+
+The 27 fixtures in `tree/named-sample.json` include three affected
+books. In `notes single` the third float originally occupied y = 1336.22
+to 1611.22 px across two note lines. In `chapters single` and `placed
+wide` the figures rose above the notes that first called them. Each
+group stays together below its callers. The [tree test](../crates/engine/tests/document_tree.rs)
+checks both sets of seven positions and both tables' cell rectangles,
+line positions and baselines. All other fields retain the normal 1.x
+comparison. The fixture files are unchanged.

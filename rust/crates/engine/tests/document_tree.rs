@@ -217,6 +217,42 @@ fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
 
 /// Notes, marks, comics and objects beside the text, with the warnings for
 /// those that cannot have it.
+// A closing group called from the notes used to rise past its own
+// callers. In "notes single" it covers both calls. Preserve the 1.x
+// positions and check every displaced coordinate separately (#2858).
+fn closing_figures(case: &Value, tree: &Value) -> Vec<String> {
+    let key = case["key"].as_str().unwrap();
+    let moves: &[(usize, usize, f64, f64)] = match key {
+        "notes single" => &[(0, 0, 736.220, 1661.220), (0, 1, 1061.220, 2011.220), (0, 2, 1336.220, 2311.220)],
+        "chapters single" => &[(0, 0, 836.220, 2311.220), (2, 0, 686.220, 1957.304), (2, 1, 1063.637, 2361.220)],
+        "placed wide" => &[(0, 0, 786.220, 2311.220)],
+        _ => return vec![],
+    };
+    let mut checked = vec![];
+    for &(page, figure, old, new) in moves {
+        let path = format!("/pages/{page}/floats/{figure}");
+        let value = |v: &Value, field: &str| v.pointer(&format!("{path}/{field}")).unwrap().as_f64().unwrap();
+        let before = &case["tree"];
+        assert!((value(before, "bbox/y") - old).abs() < 0.001);
+        assert!((value(tree, "bbox/y") - new).abs() < 0.001);
+        let note = &tree["pages"][page]["footnoteAreas"][0]["bbox"];
+        assert!(note["y"].as_f64().unwrap() + note["height"].as_f64().unwrap() < new);
+        checked.push(format!("{key}{path}/bbox/y"));
+        let cells = "resourceBlock/table/cells";
+        if let Some(rows) = before.pointer(&format!("{path}/{cells}")).and_then(Value::as_array) {
+            for i in 0..rows.len() {
+                for field in ["rect/y", "lines/0/bbox/y", "lines/0/baseline"] {
+                    let name = format!("{cells}/{i}/{field}");
+                    let delta = value(tree, &name) - value(before, &name);
+                    assert!((delta - (new - old)).abs() < 0.002, "{key}{path}/{name}");
+                    checked.push(format!("{key}{path}/{name}"));
+                }
+            }
+        }
+    }
+    checked
+}
+
 #[test]
 fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     let mut cases: Vec<Value> = vec![];
@@ -235,7 +271,8 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["wraps"] = all.iter().filter(|w| w["kind"] == "textWrap").cloned().collect();
         let told = ["resourceMoved", "designTextTruncated"].map(Value::from);
         tree["notices"] = all.into_iter().filter(|w| told.contains(&w["kind"])).collect();
-        let checked = partial_paragraph(case, &tree);
+        let mut checked = partial_paragraph(case, &tree);
+        checked.extend(closing_figures(case, &tree));
         bad.extend(compare_fields(case["key"].as_str().unwrap(), &case["tree"], &tree, &checked));
     }
     assert!(cases.len() >= 194 && bad.is_empty(), "{}", bad.join("\n"));
