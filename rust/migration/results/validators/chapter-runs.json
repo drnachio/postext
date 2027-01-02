@@ -1,0 +1,33 @@
+{
+  "changedTreesSHA256": "c128265e289be673f3887e2f0c7f16d77e90e42ad925effedf215f099646f945",
+  "changes": {
+    "course-notes-accessible-maths/en/course-notes-accessible-maths.postext#0": {
+      "caption": 4,
+      "display": 7,
+      "inline": 57
+    },
+    "course-notes-accessible-maths/es/course-notes-accessible-maths.postext#0": {
+      "caption": 4,
+      "display": 7,
+      "inline": 57
+    },
+    "korean-essay-word-breaks/en/korean-essay-word-breaks.postext#0": {
+      "lines": 4
+    },
+    "korean-essay-word-breaks/es/korean-essay-word-breaks.postext#0": {
+      "lines": 4
+    }
+  },
+  "original": {
+    "different": 30,
+    "equal": 570,
+    "sameLook": 30
+  },
+  "previousSHA256": "5ef301105b4f2cd476276135a34c1615da2b8b70dd12fe9aa76193c250f6f915",
+  "reviewSHA256": "a240019b2563ae4f5af2d61e98361610217f9176945ab46ef589f90a6f005c5f",
+  "withMatchedFonts": {
+    "different": 25,
+    "equal": 570,
+    "sameLook": 35
+  }
+}

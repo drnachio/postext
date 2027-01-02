@@ -254,7 +254,9 @@ def check_shaping(work):
 
     def width(row, *words):
         items = row["segments"]
-        start, = (i for i, item in enumerate(items) if item["text"] == words[0])
+        starts = [i for i, item in enumerate(items) if item["text"] == words[0]]
+        require(len(starts) == 1, f"Expected a single {words[0]!r} run in {row['text']!r}")
+        start, = starts
         span = items[start:start + len(words)]
         require(tuple(item["text"] for item in span) == words, f"Unexpected segments in {words}")
         return sum(item["width"] for item in span)
@@ -280,9 +282,9 @@ def check_shaping(work):
             face, px = plex, 16.25
             column, block, index = 1, (12 if edition == "en" else 14), 0
             pairs = [("…", "adults\xa0first\xa0/" if edition == "en" else "Con\xa0CP+\xa0/")]
+        old_tree, new_tree = json.loads(ref), json.loads(new)
         rows = []
-        for record in (ref, new):
-            tree = json.loads(record)
+        for tree in (old_tree, new_tree):
             require(tree["key"] == key, f"{key} changed chapter order")
             rows.append(tree["tree"]["pages"][2]["columns"][column]["blocks"][block]["lines"][index])
         old, native = rows
@@ -298,6 +300,26 @@ def check_shaping(work):
                 close(original, hb(face, px, lang, first) + hb(face, px, lang, last), text)
             close(current, hb(face, px, lang, text), text)
             print(f"{key} {text!r} 1.x {original:.6f} px, Rust and HarfBuzz {current:.6f} px")
+        if recipe == kr:
+            # A legal cut before an opening parenthesis can change the
+            # grouping around it. Check the whole word including any
+            # particle, independent of how each piece was measured.
+            for page, block, index, runs in (
+                (0, 6, 1, ("로스", "(John")),
+                (1, 0, 1, ("『독립신문』", "(獨立新聞)", "은")),
+                (1, 2, 2, ("맞춤법」", "(1988)도")),
+                (1, 3, 2, ("‘헌법", "(憲法)", "은’")),
+            ):
+                old, row = (tree["tree"]["pages"][page]["columns"][0]["blocks"][block]["lines"][index]
+                            for tree in (old_tree, new_tree))
+                text = "".join(runs)
+                require(all(row[f] == old[f] for f in ("text", "sourceStart", "sourceEnd")),
+                        f"{key} changed source line for {text!r}")
+                # All these runs are internal to a line, with one
+                # tracking interval per character when justified.
+                current = width(row, *runs) - len(text) * row.get("letterSpacing", 0)
+                close(current, hb(face, px, lang, text), text)
+                print(f"{key} {text!r} Rust and HarfBuzz {current:.6f} px before tracking")
     require(not keys, f"Missing shaping cases {sorted(keys)}")
 
 

@@ -44,7 +44,11 @@ The [record](results/validators/public-paragraphs.json) pins inputs,
 fonts, both answers to the differing cases, additional controls and
 counts by suite. Each run also writes the full unmodified differences
 locally. Classification keeps the original result, even when a second
-call explains it.
+call explains it. The [2 January supplement](results/validators/paragraph-runs.json)
+keeps that file intact and pins the corrected addresses and Korean
+widths separately. The replay verifies both digests. Restoring just
+the 16 former terminal item numbers must reproduce the hash of the
+entire earlier comparison.
 
 | First distinguishing control | Cases | Changed cuts | Finding |
 | --- | ---: | ---: | --- |
@@ -52,10 +56,10 @@ call explains it.
 | Overflow flags alone | 185 | 0 | Both added flags identify a protected amount exceeding the measure. |
 | Explicit language | 183 | 4 | The alternate 1.x shaping path agrees with the unchanged 2.0 result. |
 | Explicit language and overflow | 152 | 5 | The same check leaves just the two missing flags. |
-| Segment differences | 46 | 0 | The text and line boxes agree. Check the positions inside the line below. |
+| Segment differences | 62 | 0 | The text and line boxes agree. Check the positions inside the line below. |
 | Advance or justification | 31 | 0 | Direct font measurement or an upright cell explains the width. |
 | Vertical tail | 1 | 1 | The last two digits form one upright cell. |
-| End item of a single line | 18 | 0 | Reusing the 1.x trace preserves all 90 tested placements. |
+| End item of a single line | 2 | 0 | Reusing the 1.x trace preserves all 90 tested placements, including the 16 corrected inputs. |
 
 The replay fails if the visible text changes after joining the lines
 and removing ordinary spaces and generated terminal hyphens. This
@@ -100,7 +104,7 @@ composition and cache hits cover those fields.
   one-em digit cell separately. At 80 px in the mainland setting,
   `99）《“。」】》` fits, leaving `（` for the next line. The other
   two settings add half an em of spacing to the cell.
-- For the 46 segment and 18 trace cases compare the concatenated
+- For the 62 segment and two trace cases compare the concatenated
   text, total width, attributes per character and pen positions at
   every common boundary. Ten justified lines have a changed internal
   position. Eight follow from the shaped fragment and the distributed
@@ -109,14 +113,27 @@ composition and cache hits cover those fields.
   The remaining changes split or join runs in the same line.
 - Reuse the old single-line trace at the original width and at
   +3, −3, −5 and −16 px. All 90 results keep the old line text.
-  In 80, the returned addresses also match the input. The other ten
-  renumber the terminal item. Trace positions count break items on
-  one path. They are unsuitable as source offsets or as saved state
-  across engines.
+  The one-line shortcut now counts the same penalties as the full
+  solver, moving 16 inputs from the trace group to the segment group.
+  Of the 90 previous replays, 80 also retain their 1.x addresses.
+  In the other ten (plain and rich `In 1998 … page 7. They left.`)
+  1.x counts the `7` and the full stop as two items. Rust measures
+  the indivisible word as one and separates the runs when painting.
+  The last item is 22 instead of 23. Replaying all 90 with Rust's
+  own addresses retains them and gives the same layout as reusing
+  the corresponding 1.x trace. Store source offsets for durable
+  positions. See decision 606.
 - The initial four-face projection includes unsupported Hangul and
   Hebrew. Replay the 16 calls again with Noto Serif KR and Libertinus
-  Serif. Every line, box and break matches. In one Korean case the
-  two packages group the same characters into different segments.
+  Serif. All line texts and breaks match. One Korean input groups
+  characters differently. Six others have four changed widths.
+  With Noto Serif KR at 16 px and no tracking, `“안녕하세요”` now
+  takes 92.160 px, `김철수·` and `정말로.` each 51.664 px, and
+  `걸었다—` 63.824 px. Call HarfBuzz with `en` to reproduce the 1.x
+  advances and `ko` for Rust. Apply the requested tracking to each
+  run. Substituting these advances and the corresponding line
+  widths into the 1.x result must explain every changed field.
+  All six keep the earlier breaks at each of the five widths.
 
 See [decision 589](DECISIONS.md#589-give-each-visible-fragment-its-own-advance-28492852).
 The comparison is limited to the captured inputs. It does not claim
@@ -154,7 +171,8 @@ old="$d/old/node_modules/postext"
 new="$d/new/node_modules/postext"
 export POSTEXT_ENGINE=wasm
 node rust/migration/public-paragraphs.mjs "$d/calls" "$old" "$new" \
-  "$d/replay" rust/migration/results/validators/public-paragraphs.json
+  "$d/replay" rust/migration/results/validators/public-paragraphs.json \
+  rust/migration/results/validators/paragraph-runs.json
 for group in "" --extended --settings --scripts
 do
   node rust/migration/measure-paragraphs.mjs --reference --dist "$old/dist" \

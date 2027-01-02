@@ -221,6 +221,16 @@ const KP_FLAG_ZONED: u8 = 2;
 const KP_FLAG_WORD_SPACE: u8 = 8;
 const KP_FLAG_NO_TRACKING: u8 = 4;
 
+// An explicit joint between two tokens occupies a penalty item. Count
+// the same item on a one-line shortcut and on a fixed-break replay.
+fn joint_before(tokens: &[Token], i: usize, boundaries: &[u32]) -> bool {
+    !boundaries.is_empty()
+        && i > 0
+        && !tokens[i].is_space
+        && !tokens[i - 1].is_space
+        && boundaries.binary_search(&tokens[i].start).is_ok()
+}
+
 /// Computes `(justifiedSpaceRatio, justifiedSpaceLimitRatio)` matching
 /// `ratiosOf` in `packages/postext/src/measure/spaceRatios.ts` bit-for-bit.
 #[inline]
@@ -667,7 +677,7 @@ impl RichParagraphMeasurer {
                     || !ex.fixed.is_empty()
                     || ex.plain && (!classes.closed.is_empty() || native.is_some_and(|p| p.retain_spaces))
             });
-            single_line = !trace && self.try_single_line(plain_text, params, boxes);
+            single_line = !trace && self.try_single_line(plain_text, params, boxes, boundaries);
 
             if !single_line {
                 // 4. Kashida capacity marking (for justified Arabic paragraphs).
@@ -1097,19 +1107,26 @@ impl RichParagraphMeasurer {
         true
     }
 
-    fn try_single_line(&mut self, plain_text: &[u16], params: &RichParams<'_>, boxes: Boxes<'_>) -> bool {
+    fn try_single_line(
+        &mut self,
+        plain_text: &[u16],
+        params: &RichParams<'_>,
+        boxes: Boxes<'_>,
+        boundaries: &[u32],
+    ) -> bool {
         if params.looseness != 0 {
             return false;
         }
         let available = params.widths[0];
         let mut total_width = 0.0_f64;
         let mut item_count = 0_u32;
-        for t in &self.tok_scratch.tokens {
+        let tokens = &self.tok_scratch.tokens;
+        for (i, t) in tokens.iter().enumerate() {
             total_width += t.width;
             if t.is_space {
                 item_count += 1;
             } else {
-                item_count += u32::from(t.bp_count) * 2 + 1;
+                item_count += u32::from(t.bp_count) * 2 + 1 + u32::from(joint_before(tokens, i, boundaries));
             }
         }
         if total_width > available - 1e-6 {
@@ -1207,13 +1224,11 @@ impl RichParagraphMeasurer {
                     dot: 0.,
                 });
             }
-            if !boundaries.is_empty()
-                && ti > 0
-                && !t.is_space
-                && !self.tok_scratch.tokens[ti - 1].is_space
-                && boundaries.binary_search(&t.start).is_ok()
-            {
-                self.kp_items.push(ItemKind::Penalty, 0., 0., 0., 0., 0, 0., 0., 0.);
+            if joint_before(&self.tok_scratch.tokens, ti, boundaries) {
+                // A public trace can retain an item boundary even when
+                // the language forbids breaking between these words.
+                let cost = if classes.closed.binary_search(&t.start).is_ok() { KP_INFINITY } else { 0. };
+                self.kp_items.push(ItemKind::Penalty, 0., 0., 0., cost, 0, 0., 0., 0.);
                 self.kp_meta.push(ItemMeta {
                     token_idx: -1,
                     sub_start: 0,

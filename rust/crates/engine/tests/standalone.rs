@@ -2,6 +2,59 @@ use postext_engine::{Engine, Result, paragraph::ParagraphSession};
 use serde_json::json;
 
 #[test]
+fn korean_quoted_words_and_contextual_marks_use_the_same_rule_in_both_apis() -> Result<()> {
+    use postext_engine::{Composer, FontLibrary, Styles};
+    let mut engine = Engine::new();
+    let mut fonts = FontLibrary::new();
+    let korean: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-kr-running.ttf");
+    let marks: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    for (name, data) in [("Korean", korean), ("Marks", marks)] {
+        engine.register_font(name, data)?;
+        fonts.register(name, data)?;
+    }
+    let mut worker = Composer::new(fonts);
+    let mut desk = ParagraphSession::new(&engine)?;
+    // At 20 px, the Korean period takes 326 units instead of 325.
+    // The full stop remains a legal cut in both modes. Quotes and
+    // parentheses come from another face in this small font fixture.
+    for (rule, text, width, first, advance) in [
+        ("keep-all", "한지 ‘한’지 첫 장", 70., "한지", 36.8),
+        ("normal", "한지 ‘한’지 첫 장", 70., "한지 ‘한’", 69.42),
+        ("keep-all", "한지 (장)지 첫 장", 75., "한지", 36.8),
+        ("normal", "한지 (장)지 첫 장", 75., "한지 (장)", 72.34),
+        ("keep-all", "한지.장 첫 장", 60., "한지.", 43.32),
+        ("normal", "한지.장 첫 장", 60., "한지.", 43.30),
+        ("keep-all", "한지.장", 100., "한지.장", 61.72),
+    ] {
+        let style = Styles::resolve(
+            &json!({"cjk":{"wordBreak":rule},"bodyText":{"textAlign":"left","fontFamily":"Korean",
+                "fallbackFonts":["Marks"],"shapingLanguage":"document","fontSize":{"unit":"px","value":20},
+                "firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false}}}),
+            "ko",
+        )?;
+        let paragraph = worker.plain(text, &style.body, width)?;
+        let line = &paragraph.lines[0];
+        assert_eq!(&*line.text, first, "{rule} {text}");
+        assert!((line.advance - advance).abs() < 1e-6, "{rule} {text} {}", line.advance);
+        for optimal in [false, true] {
+            let mut req = json!({"text":text,"language":"ko","font":{"families":["Korean","Marks"],"px":20},
+                "lineHeight":26,"widths":[width],"options":{"cjkWordBreak":rule,"textAlign":"left",
+                    "optimal":optimal,"optimalRagged":true}});
+            let reply = desk.measure(&req, Default::default())?;
+            let top = &reply["lines"][0];
+            assert_eq!(top["text"], first, "{rule} {text} optimal={optimal}");
+            assert!((top["bbox"]["width"].as_f64().unwrap() - advance).abs() < 1e-6, "{rule} {text} {top}");
+            if let Some(trace) = reply.get("breaks") {
+                req["options"]["keepBreaks"] = trace.clone();
+                assert_eq!(reply, desk.measure(&req, Default::default())?);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn one_session_measures_independent_paragraphs_without_markup() -> Result<()> {
     let mut engine = Engine::new();
     let data: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");

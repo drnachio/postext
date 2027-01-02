@@ -16591,3 +16591,26 @@ grid-sections 61/181. It starts at −21.01 px, has a native
 `frame-overflow` at bytes 770–791, and fits with picture fitting
 enabled. Keep these diagnostics and the requested dimensions.
 The 78 books still have no 1.x verdict.
+
+## 606. Preserve Korean words and count the same items when a line is replayed (#2869, #2871)
+
+A Korean word can meet a lawful break before an opening parenthesis.
+Shape the Hangul run with its language on each side of the break.
+With `keep-all`, keep the particle after a closing mark with the word.
+The normal policy can still break there. Keep the existing rules for
+internal full stops, numbers, Western dashes and the vertical compositor.
+
+A caller can give the public optimal solver the addresses of earlier
+line breaks. Count a protected joint at the old address with a forbidden
+penalty. Use the same test for adjacent boxes on the one-line path
+and in the full solver. A single line of `한지.장` used to return item 3
+and then item 4 on replay. The two paths now agree. Greedy composition
+and books need no synthetic item for the protected joint.
+
+Check the two policies and both line breakers in the
+[standalone tests](../crates/engine/tests/standalone.rs). The
+[chapter review](REVIEW.md#changes-since-the-first-review) checks
+quotation and parenthesis advances against HarfBuzz with the document
+language. The installed package comparison also checks the actual
+Korean face, the previous line addresses at five widths and a face
+without Hangul. Retain all earlier recordings.

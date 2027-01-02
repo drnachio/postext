@@ -30,8 +30,8 @@ pub(super) struct Input {
     /// Set line by line, a compound breaks at its hyphen. The optimal
     /// lines keep it whole, and only measure its parts.
     pub whole_compounds: bool,
-    /// The hyphens that no line ends at, though the parts of their words are
-    /// measured one by one.
+    /// Word joints counted by the solver that must never end a line.
+    /// Includes short compounds and protected punctuation in public traces.
     pub halves: Vec<u32>,
     authored: Vec<u32>,
     free: Vec<u32>,

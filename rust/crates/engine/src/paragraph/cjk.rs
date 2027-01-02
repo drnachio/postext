@@ -144,7 +144,7 @@ pub(super) fn keeps_words(style: &ParagraphStyle) -> bool {
 /// solver break between cells under the same punctuation rules as
 /// the CJK composer. An orientation change alone is not a break.
 pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
-    use postext_measure::cjk::classes::{cjk_break_allowed, cjk_class_of, is_cjk_code_point};
+    use postext_measure::cjk::classes::{CjkClass, cjk_break_allowed, cjk_class_of, is_cjk_code_point};
     use postext_measure::rich::tokenize::is_breaking_space_u16;
     let keep_all = keeps_words(style);
     if input.clusters.is_empty() {
@@ -178,9 +178,7 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                     } else if !(left || right) || dash(b, edge) {
                         false
                     } else {
-                        // Keep-all protects letters, not the closing quote
-                        // immediately before them. The word solver owns a
-                        // Western dash and its explicit hard break as one item.
+                        // Western dashes keep their explicit hard break.
                         let before = cjk_class_of(a, enclosed);
                         let after = cjk_class_of(b, enclosed);
                         let protected = keep_all
@@ -194,7 +192,17 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                 && input.example(at as usize).is_none()
                 && input.example(at as usize - 1).is_none()
             {
-                input.boundaries.push(at);
+                if keep_all && cjk_class_of(a, enclosed) == CjkClass::Closing && ch.script() == Script::Hangul {
+                    // Keep the particle with the word. The public break
+                    // trace counted this joint, so retain its address as
+                    // a forbidden break without introducing a cell (#2869).
+                    if input.standalone.is_some() && style.optimal {
+                        input.halves.push(at);
+                        input.boundaries.push(at);
+                    }
+                } else {
+                    input.boundaries.push(at);
+                }
             }
             previous = Some((b, right));
         }
@@ -236,6 +244,15 @@ pub(super) fn quoted_width(
         || ctx.style.writing.vertical()
         || (input.boundaries.binary_search(&(range.start as u32)).is_err()
             && input.boundaries.binary_search(&(range.end as u32)).is_err())
+    {
+        return Ok(None);
+    }
+    // A legal cut before an opening mark does not turn a Korean
+    // word on either side into a row of cells. Shape the word as a
+    // run so quotes and parenthesised numbers retain their advances.
+    if keeps_words(ctx.style)
+        && char::decode_utf16(input.units[range.clone()].iter().copied())
+            .any(|c| c.is_ok_and(|ch| ch.script() == Script::Hangul))
     {
         return Ok(None);
     }

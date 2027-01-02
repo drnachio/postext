@@ -48,12 +48,12 @@ def highlights(a, b, pad):
     return count
 
 
-def thai(row):
+def words(row):
     """Compare each span between spaces, including its advance."""
     spans = []
     for run in row["segments"]:
         kind, text, width = run["kind"], run["text"], run["width"]
-        require(set(run) == {"kind", "text", "width"}, "Unexpected Thai style")
+        require(set(run) == {"kind", "text", "width"}, "Unexpected style in a plain run")
         require(kind in ("text", "space") and (kind == "space") == text.isspace(), "Changed kind")
         if spans and spans[-1][0] == kind:
             spans[-1][1] += text
@@ -64,9 +64,9 @@ def thai(row):
 
 
 def regroup(a, b):
-    for left, right in zip(thai(a), thai(b), strict=True):
-        require(left[:2] == right[:2] and close(left[2], right[2]), "Thai words or advances changed")
-    require(close(a["bbox"]["width"], b["bbox"]["width"]), "Thai line width changed")
+    for left, right in zip(words(a), words(b), strict=True):
+        require(left[:2] == right[:2] and close(left[2], right[2]), "Words or advances changed")
+    require(close(a["bbox"]["width"], b["bbox"]["width"]), "Line width changed")
     a["segments"] = b["segments"]
     a["bbox"]["width"] = b["bbox"]["width"]
 
@@ -109,14 +109,14 @@ def trees(work):
     return (json.loads(row) for row in public.lines(work, "new", public.parts(work)))
 
 
-def transitions(before, after, matched):
+def transitions(before, after, matched, inspect=revise):
     observations = {}
     for previous, current in zip(trees(before), trees(after), strict=True):
         key = current["key"]
         require(key == previous["key"], "Compare recordings in the same chapter order")
         if previous == current:
             continue
-        observations[key] = revise(key, previous["tree"], current["tree"], matched)
+        observations[key] = inspect(key, previous["tree"], current["tree"], matched)
         require(previous == current, f"{key} changed outside the tree")
     return observations
 

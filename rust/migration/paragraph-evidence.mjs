@@ -10,6 +10,41 @@ import { join } from 'node:path';
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' != ' + b);
 const widthChecks = new Map();
 
+// Rebuild the answer from the recorded 1.x result. Only the advances
+// of these four runs and the widths of their lines may change (#2869).
+export function koreanAdvances(before, tracking) {
+  const expected = structuredClone(before);
+  const face = join(process.env.POSTEXT_NAMED_FONTS, 'public/noto-serif-kr/400-normal.ttf');
+  const marks = new Map([
+    ['“안녕하세요”', [90.896, 92.160]], ['김철수·', [51.600, 51.664]],
+    ['걸었다—', [60.608, 63.824]], ['정말로.', [51.600, 51.664]],
+  ]);
+  for (const line of expected.lines) {
+    for (const part of line.segments) {
+      if (!marks.has(part.text)) continue;
+      const [old, corrected] = marks.get(part.text);
+      marks.delete(part.text);
+      for (const [language, px] of [['en', old], ['ko', corrected]]) {
+        const key = JSON.stringify([face, part.text, language]);
+        if (!widthChecks.has(key)) {
+          const glyphs = JSON.parse(execFileSync('hb-shape', [
+            '-O', 'json', '--font-size=16000', '--no-glyph-names',
+            '--language=' + language, face, part.text,
+          ], { encoding: 'utf8' }));
+          assert.ok(glyphs.length && glyphs.every(g => g.g > 0));
+          widthChecks.set(key, glyphs.reduce((sum, g) => sum + g.ax, 0) / 1000);
+        }
+        near(widthChecks.get(key), px);
+      }
+      near(part.width, old + tracking * part.text.length);
+      part.width += corrected - old;
+      line.bbox.width += corrected - old;
+    }
+  }
+  assert.equal(marks.size, 0);
+  return expected;
+}
+
 function advance(s, px) {
   const { text, runs, scriptContext } = s;
   const family = runs ? 'noto-naskh-arabic' : 'noto-serif-jp';

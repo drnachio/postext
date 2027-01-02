@@ -6,10 +6,11 @@ import { createHash } from 'node:crypto';
 import { closeSync, openSync, readFileSync, readdirSync, writeFileSync, writeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { koreanAdvances } from './paragraph-evidence.mjs';
 
-const [calls, reference, candidate, output, reviewed] = process.argv.slice(2);
+const [calls, reference, candidate, output, reviewed, supplement] = process.argv.slice(2);
 if (!output || !process.env.POSTEXT_NAMED_FONTS) {
-  throw Error('Set POSTEXT_NAMED_FONTS. Usage: public-paragraphs.mjs CALLS PACKAGE_1 PACKAGE_2 NEW_PREFIX [REVIEW.json]');
+  throw Error('Set POSTEXT_NAMED_FONTS. Usage: public-paragraphs.mjs CALLS PACKAGE_1 PACKAGE_2 NEW_PREFIX [REVIEW.json RUNS.json]');
 }
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -129,7 +130,8 @@ const seen = new Set();
 const projected = new Set();
 const supplemental = [];
 const source = { captured: 0, privateScriptOff: 0 };
-const kept = { calls: 0, sameAddresses: 0 };
+const kept = { calls: 0, sameAddresses: 0, stableInRust: 0 };
+const korean = { calls: 0, replays: 0 };
 const totals = { lines: 0, vertical: 0 };
 
 // A word space can disappear at a line edge. A generated hyphen is
@@ -164,6 +166,11 @@ function compareKept(op, args, state, before, after) {
     const a = run(old, op, changed, state);
     const b = run(current, op, changed, state);
     assert.deepEqual(textOf(b), textOf(a));
+    changed[i + 2].keepBreaks = after.breaks;
+    const fixed = run(current, op, changed, state);
+    assert.deepEqual(fixed.breaks, after.breaks);
+    assert.ok(equal(fixed, b));
+    kept.stableInRust++;
     kept.calls++;
     if (equal(b.breaks, before.breaks)) kept.sameAddresses++;
   }
@@ -190,8 +197,26 @@ async function coveringFaces() {
     const before = run(old, op, args, s);
     const after = run(current, op, args, s);
     assert.deepEqual(textOf(before), textOf(after));
-    assert.ok(equal(measures(before), measures(after)));
     assert.deepEqual(before.breaks, after.breaks);
+    const text = textOf(before).join(' ');
+    if (face === 'Noto Serif KR' && s.language === 'ko' && text.includes('“안녕하세요”라고')) {
+      assert.equal(file, 'cjk-sharedMarks.test.ts.json');
+      const i = op === 'measureBlock' ? 2 : 5;
+      const spacing = args[i + 2].letterSpacingPx ?? 0;
+      assert.ok(equal(koreanAdvances(before, spacing), after), 'unexpected Korean paragraph changes');
+      korean.calls++;
+      for (const shift of [0, 3, -3, -5, -16]) {
+        const changed = structuredClone(args);
+        changed[i] += shift;
+        changed[i + 2] = { ...changed[i + 2], keepBreaks: before.breaks };
+        const fixed = run(current, op, changed, s);
+        assert.deepEqual(textOf(fixed), textOf(before));
+        assert.deepEqual(fixed.breaks, before.breaks);
+        korean.replays++;
+      }
+    } else {
+      assert.ok(equal(measures(before), measures(after)));
+    }
     cases.push({ file, face, id, key: digest([op, args, s]),
       equal: equal(before, after), before: signature(before), after: signature(after) });
   }
@@ -202,6 +227,7 @@ const categories = {};
 const bySuite = {};
 const skipped = [];
 const changes = [];
+const previous = [];
 let dictionaryEffects = 0;
 const detail = openSync(output + '.ndjson', 'wx');
 try {
@@ -255,7 +281,7 @@ try {
       }
       const different = !equal(before.lines.map(l => l.text), after.lines.map(l => l.text));
       if (different) suite.differentLines++;
-      let cause;
+      let cause, earlierEnd;
       if (file === 'hyphenation-softHyphenEdges.test.ts.json') {
         if (edgeControl(op, args, s, after)) dictionaryEffects++;
         cause = 'edgeSoftHyphen';
@@ -270,6 +296,13 @@ try {
           } else if (different) {
             cause = 'verticalTail';
           } else if (equal(measures(before), measures(after))) {
+            // These 16 runs used to disagree on the last address too.
+            // Exercise the same 90 controls even after that is fixed.
+            if (file === 'vertical-measurePaint.test.ts.json' && before.breaks &&
+                /^(He said “yes”|The novel 紅樓夢)/u.test(before.lines[0].text)) {
+              compareKept(op, args, s, before, after);
+              earlierEnd = before.lines[0].text.startsWith('He said') ? 31 : 23;
+            }
             cause = 'segments';
           } else {
             cause = 'geometry';
@@ -280,7 +313,16 @@ try {
       group.calls++;
       if (different) group.differentLines++;
       writeSync(detail, JSON.stringify({ file, id, k, op, args, s, before, after, cause }) + '\n');
-      changes.push([k, cause, signature(before), signature(after)]);
+      const row = [k, cause, signature(before), signature(after)];
+      changes.push(row);
+      // Check the previous review as well. Undo just the corrected
+      // terminal item on a copy, keeping every segment and position.
+      if (earlierEnd != null) {
+        const earlier = { ...after, breaks: { ...after.breaks, at: [earlierEnd] } };
+        previous.push([k, 'breakAddresses', row[2], signature(earlier)]);
+      } else {
+        previous.push(row);
+      }
     }
     console.log(file, suite.calls, suite.calls - suite.equal, changes.length, seen.size);
   }
@@ -288,6 +330,7 @@ try {
   closeSync(detail);
 }
 const additionalFaces = await coveringFaces();
+assert.deepEqual(korean, { calls: 6, replays: 30 });
 const { checkAdvances, checkLongRuns } = await import('./paragraph-evidence.mjs');
 const advances = checkAdvances(output + '.ndjson');
 const longRuns = checkLongRuns(old, current);
@@ -297,9 +340,29 @@ const report = {
   source, projectedInputs: projected.size,
   calls: seen.size, equal: seen.size - changes.length, differences: changes.length,
   casesSha256: digest([...seen].sort()), changesSha256: digest(changes),
-  totals, kept, additionalFaces, dictionaryEffects, advances, longRuns,
+  totals, kept, korean, additionalFaces, dictionaryEffects, advances, longRuns,
   skipped: skipped.length, skippedSha256: digest(skipped.sort()), categories, bySuite,
 };
 writeFileSync(output + '.json', JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
 console.log({ calls: report.calls, equal: report.equal, categories });
-if (reviewed) assert.deepEqual(report, read(reviewed), 'Inspect the changed calls before reviewing a new result');
+if (reviewed) {
+  const first = read(reviewed);
+  assert.equal(digest(previous), first.changesSha256, 'unexpected change in an earlier answer');
+  const runs = read(supplement);
+  assert.equal(hash(readFileSync(reviewed)), runs.previousSHA256);
+  const expected = structuredClone(first);
+  expected.changesSha256 = runs.changesSha256;
+  expected.categories.segments.calls += 16;
+  expected.categories.breakAddresses.calls -= 16;
+  expected.kept.stableInRust = 90;
+  expected.korean = { calls: 6, replays: 30 };
+  for (const [prefix, digest] of Object.entries(runs.korean)) {
+    const matches = expected.additionalFaces.filter(v => v.key.startsWith(prefix));
+    assert.equal(matches.length, 1);
+    const [row] = matches;
+    assert.ok(row.face === 'Noto Serif KR' && row.equal && row.before === row.after);
+    row.equal = false;
+    row.after = digest;
+  }
+  assert.deepEqual(report, expected, 'Inspect the changed calls before reviewing a new result');
+}

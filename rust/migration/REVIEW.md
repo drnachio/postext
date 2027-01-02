@@ -100,6 +100,22 @@ a font property.
   their text. The property alone moves those three paired comparisons
   from `equal` to `sameLook`. See decision 574.
 
+On 2 January, [the next comparison](tree/review_runs.py) checked every
+field against the 1 January recording. Four of the 630 trees changed.
+The [record](results/validators/chapter-runs.json) links the two
+reviews. No chapter changed verdict, text, line break, page break or
+finding count. All five trees with matched faces stayed identical.
+
+- In each language of `course-notes-accessible-maths` the 57 inline,
+  seven display and four caption formulas now set `color="#1d2130"`
+  on the SVG element. Removing that one attribute reproduces the
+  preceding drawings byte for byte. See [the formula checks](FORMULAS.md).
+- In each language of `korean-essay-word-breaks` four lines regroup
+  runs next to parentheses. Their words retain their full advances
+  within 0.00000001 px. Justification ratios differ by less than
+  0.000000000001. The HarfBuzz check also covers the marks in
+  `맞춤법」(1988)도` and `‘헌법(憲法)은’`. See decision 606.
+
 ### Findings by recipe
 
 The table groups both editions when a cause is shared. The JSON names
@@ -156,15 +172,18 @@ python3 -B rust/migration/tree/public.py run "$WORK/original" "$exe"
 python3 -B rust/migration/tree/review.py match "$WORK/original" "$WORK/matched" "$exe" \
   "$HOME/.cache/postext/fonts" --commit-mono "$MONO"
 python3 -B rust/migration/tree/review.py shape "$WORK/original"
-python3 -B rust/migration/tree/review_changes.py "$WORK/original" "$WORK/matched" \
-  --against rust/migration/results/validators/chapter-changes.json
-(cd rust/migration/tree && python3 -B -m unittest test_review test_review_changes test_public)
+python3 -B rust/migration/tree/review_runs.py "$WORK/original" "$WORK/matched" \
+  --against rust/migration/results/validators/chapter-runs.json
+(cd rust/migration/tree && python3 -B -m unittest test_review test_review_changes test_review_runs test_public)
 ```
 
-To inspect each changed field, add `--before OLD_WORK OLD_MATCH`
-to `review_changes.py` with the original recordings at `3115caf579`
-and their matched controls. The earlier `review.py check` continues to
-verify those directories against `results/validators/chapter-review.json`.
+To inspect every field that changed on 2 January, add
+`--before OLD_WORK OLD_MATCH` to `review_runs.py` with the 1 January
+recordings (`1138d09e8a`) and their matched controls. Use
+`review_changes.py` with those directories, `chapter-changes.json`
+and `--before` pointing to the original `3115caf579` recordings for
+the preceding transition. The earlier `review.py check` verifies that
+first recording against `results/validators/chapter-review.json`.
 
 The `shape` command checks the two original chapter trees for each
 of #2835 and #2836 and calls HarfBuzz on their pinned font files.
