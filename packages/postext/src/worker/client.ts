@@ -18,7 +18,7 @@ import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from '../fonts/figureStyle.js';
 import { familyFaceSettings, noteFontInstances } from '../fonts/variationFamilies.js';
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
-import { loadLayoutEngine } from '../knuthPlass/wasm/engine.js';
+import { layoutModuleForWorker } from '../knuthPlass/wasm/engine.js';
 import { packagedLayoutId } from '../knuthPlass/wasm/target.js';
 import { sendEngineRequest } from './engineRequest.js';
 
@@ -46,7 +46,7 @@ export { packagedLayoutId };
 /** Share one compilation with layout and export workers. Each worker
  *  instantiates the module in its own memory. */
 export async function packagedLayoutModule(): Promise<WebAssembly.Module | undefined> {
-  return packagedLayoutId ? (await loadLayoutEngine()).module : undefined;
+  return packagedLayoutId ? layoutModuleForWorker() : undefined;
 }
 export type { BuildPassInfo } from '../pipeline/build.js';
 

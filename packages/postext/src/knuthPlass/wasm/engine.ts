@@ -33,6 +33,9 @@ let wasmInstance: WebAssembly.Instance | null = null;
 let wasmBreakerInst: Breaker | null = null;
 let wasmPending: Promise<boolean> | null = null;
 let compiled: WebAssembly.Module | undefined;
+// The active instance may have been supplied to a worker by its parent.
+// Only a module loaded from our own asset can be shared as the package.
+let localAsset: Promise<WebAssembly.Module> | undefined;
 let startupError: unknown;
 /** Permanent failures, such as a browser without WebAssembly. */
 let wasmUnavailable = false;
@@ -57,6 +60,13 @@ function resolveNative(): WebAssembly.Instance | null {
   return nativeInstance;
 }
 
+function compileLocalAsset(): Promise<WebAssembly.Module> {
+  return localAsset ??= compile().catch((error: unknown) => {
+    localAsset = undefined;
+    throw error;
+  });
+}
+
 /**
  * Compiles the Rust engine module (or loads the native addon when available).
  * Resolves true when ready, false where neither native nor WebAssembly is available.
@@ -71,7 +81,7 @@ function startWasm(precompiled?: WebAssembly.Module): Promise<boolean> {
   if (wasmUnavailable || typeof WebAssembly === 'undefined') return Promise.resolve(false);
   // Browsers can cap synchronous instantiation on the main thread even
   // for a module that was already compiled asynchronously.
-  wasmPending ??= (precompiled ? Promise.resolve(precompiled) : compile()).then(async module => {
+  wasmPending ??= (precompiled ? Promise.resolve(precompiled) : compileLocalAsset()).then(async module => {
     start(module, await WebAssembly.instantiate(module, {}));
     return true;
   }).catch((err: unknown) => {
@@ -99,6 +109,13 @@ export async function loadWasmEngine(precompiled?: WebAssembly.Module): Promise<
 export const loadLayoutEngine: typeof loadWasmEngine = packagedLayout
   ? loadWasmEngine
   : async () => { throw new Error('postext: layout module unavailable'); };
+
+/** Also initialize the calling thread: the Sandbox uses synchronous
+ * language queries as soon as the worker module becomes available. */
+export async function layoutModuleForWorker(): Promise<WebAssembly.Module> {
+  await loadLayoutEngine();
+  return compileLocalAsset();
+}
 
 /** A trapped module can be instantiated anew without fetching it again. */
 export function resetLayoutEngine(module: WebAssembly.Module): WebAssembly.Instance {
@@ -138,7 +155,10 @@ export function readyLayoutEngine(): WebAssembly.Instance | null {
   }
   try {
     const module = compileSync();
-    if (module) return start(module);
+    if (module) {
+      localAsset = Promise.resolve(module);
+      return start(module);
+    }
   } catch (error) {
     startupError = error;
   }
