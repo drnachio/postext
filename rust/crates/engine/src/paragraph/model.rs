@@ -481,7 +481,9 @@ impl Line {
     }
     /// Advance bounds including final spacing.
     pub fn bounds(&self) -> Rect {
-        if self.writing.vertical() {
+        if self.is_on_path() {
+            self.path_bounds()
+        } else if self.writing.vertical() {
             Rect::new(0.0, 0.0, self.height, self.advance)
         } else {
             Rect::new(0.0, 0.0, self.advance, self.height)

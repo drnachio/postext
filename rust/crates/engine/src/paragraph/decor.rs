@@ -314,8 +314,10 @@ pub(super) fn read(text: &Text, style: &ParagraphStyle) -> Vec<Option<Arc<Decor>
 }
 
 /// What a placed run needs to be decorated.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct RunDecor {
+    /// Only a bent line needs a mapping from its original pen to the page.
+    pub bends: Option<Arc<[super::baseline::Bend]>>,
     pub look: Option<Arc<Decor>>,
     /// Interval of the paragraph's text.
     pub plain: Range<usize>,
@@ -352,6 +354,7 @@ impl Seat {
             return None;
         }
         Some(Arc::new(RunDecor {
+            bends: None,
             look,
             plain: self.plain,
             lines: fonts.get(self.font).map_or([None; 2], FontFace::rules),

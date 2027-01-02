@@ -4,7 +4,7 @@ use serde_json::Value;
 
 const TEMPLATE: &str = "id name extends spread gutter variants role page area grid frames groups decoration header footer overflowTemplate bodyStyle palette width grow shrink";
 const PATCH: &str = "page area grid frames groups decoration header footer overflowTemplate bodyStyle palette";
-const FRAME: &str = "name placement grid width height minWidth maxWidth minHeight maxHeight style layer rotate verticalAlign columns columnGap padding exclude wrap flow next takes pin grow shrink priority growWith fit overflow optional crossGutter writingMode direction rules look overlap remove";
+const FRAME: &str = "name placement grid width height minWidth maxWidth minHeight maxHeight style layer rotate path pathUnit pathSegment pathAlign pathFit verticalAlign columns columnGap padding exclude wrap flow next takes pin grow shrink priority growWith fit overflow optional crossGutter writingMode direction rules look overlap remove";
 const GROUP: &str = "name kind frames gap placement grid align remove columns columnGap rowGap rowAlign repeat modules overflow within templates";
 const LABEL: &str = "id name paragraphStyle fontFamily fontSize fontWeight fontStyle color textTransform letterSpacing halo background padding minScale writingMode overlap align border radius kind leader";
 const MODES: &str = "horizontal-tb vertical-rl";
@@ -119,7 +119,17 @@ impl Findings {
         }
     }
     fn frame(&mut self, v: &Value, path: &str) {
+        if let Some(raw) = v.get("path")
+            && crate::paragraph::baseline::Baseline::frame(v).is_none()
+        {
+            if let Some(segment) = v.get("pathSegment") {
+                self.bad(format!("{path}/pathSegment"), string(segment), "");
+            } else {
+                self.bad(format!("{path}/path"), string(raw), "");
+            }
+        }
         for (key, names) in [
+            ("pathSegment", "start end reverse transform"),
             ("fit", "shrinkText minScale scaleImages imageMinScale preferContinue"),
             ("overflow", "continueIn mark fromMark"),
             ("padding", "top right bottom left"),
@@ -130,6 +140,9 @@ impl Findings {
         self.look(&v["look"], &format!("{path}/look"), false);
         for (k, allowed, used) in [
             ("verticalAlign", "top middle bottom justify", "top"),
+            ("pathAlign", "start center end", "start"),
+            ("pathUnit", "px pt", "px"),
+            ("pathFit", "none tracking shrink", "none"),
             ("exclude", "none push", "none"),
             ("wrap", "box contour", "box"),
             ("overlap", "check allow", "check"),

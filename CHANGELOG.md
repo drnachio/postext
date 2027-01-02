@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0
+
+- [#2675](https://github.com/drnachio/postext/issues/2675) adds text on
+  paths for composed frames and figure labels. Use an SVG `path`,
+  `pathAlign` and `pathFit` to place an editable name along a river or
+  around a badge. Canvas, HTML and PDF share the same glyph positions.
+  IDML page imports retain supported text paths on pages and masters.
+  Thanks to @alber0905 for the examples and acceptance criteria.
+
 ## 2.1.0
 
 - [#2560](https://github.com/drnachio/postext/issues/2560) is now checked

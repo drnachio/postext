@@ -47,10 +47,15 @@ export function selectStories(ctx: Context): OrderedStory[] {
       ctx.rep.add('pasteboard', 'info', 'Objects on the pasteboard are left out (pasteboard: "include" keeps their text)', sample);
       continue;
     }
-    if (f.textPath) ctx.rep.add('textOnPath', 'loss', 'Text set on a path is set as straight text', sample);
     out.push(e);
   }
   return out;
+}
+
+export function reportFlowPaths(ctx: Context, stories: readonly OrderedStory[]): void {
+  for (const e of stories) {
+    if (e.flags.textPath) ctx.rep.add('textOnPath', 'loss', 'Text set on a path is set as straight text', words(e.story));
+  }
 }
 
 /** Count the looks of every paragraph the book will hold: the stories'

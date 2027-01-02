@@ -278,6 +278,10 @@ export interface ResolvedResourceBlock {
 /** A `::label` of a figure (#854, DESIGN §3.3) as the VDT carries it:
  *  its plain text and anchor. P6 (#860) lays it out on the picture. */
 export interface VDTFigureLabel {
+  /** SVG baseline from the label's anchor, or the picture origin when omitted. */
+  path?: string;
+  pathAlign?: 'start' | 'center' | 'end';
+  pathFit?: 'none' | 'tracking' | 'shrink';
   text: string;
   /** An anchor of the resource, or a point in fractions of the picture. */
   at: { anchor: string } | { x: number; y: number };

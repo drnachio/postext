@@ -217,7 +217,13 @@ impl Snapshot {
                     }
                 }
                 for label in labels.items.iter().filter(|l| l.overflow) {
-                    let width = label.anchor.as_deref().and_then(|a| find(a)?["width"].as_f64()).unwrap_or(0.);
+                    let width = label
+                        .lines
+                        .first()
+                        .filter(|l| l.line.is_on_path())
+                        .map(|l| l.line.measure / image.destination().width.max(1.))
+                        .or_else(|| label.anchor.as_deref().and_then(|a| find(a)?["width"].as_f64()))
+                        .unwrap_or(0.);
                     let concern = LabelConcern::Overflow {
                         text: short(label),
                         anchor: label.anchor.clone(),

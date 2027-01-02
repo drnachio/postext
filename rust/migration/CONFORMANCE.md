@@ -4013,6 +4013,42 @@ the updated owner via a single fragment and identifying a swatch.
 TypeScript also opens separate sessions over both binding types
 and follows the address from the second page. See the [API example](../crates/session/README.md#composed-sheets-and-views).
 
+### Text on paths in frames and figure labels (#2675)
+
+The path is a placement applied to an already shaped line. The line
+keeps its text, cluster boundaries and source positions. The tests
+check an edit against a fresh composition, both affinities at the
+ends of a curved word, a click in the empty centre of a badge, Arabic
+joining, and a name 30% wider than its baseline. At that width `none`
+reports overflow, `tracking` adjusts the gaps and `shrink` scales the
+outline and its halo together. A 12 px baseline still reports the
+unfitted name with all its letters present.
+
+On 2027-01-02 a browser and PDF comparison covered six names, 57 visible
+glyphs and nine halo outlines. The largest displacement between the
+printed origins and the browser matrices was below 0.00001 px. Poppler
+and MuPDF read each name in one piece. The tagged PDF carries a single
+logical reading across style boundaries. A viewer may highlight the
+straight selectable line across the word. Native caret and selection
+geometry follow the curved clusters.
+
+Against the published 2.0.1 CLI, 22 of 24 IDML imports (eight fixtures,
+each with `auto`, `flow` and `pages`) had identical manifests and reports.
+In `reference.idml`, `auto` and `pages` gained one path on frame `t3`
+and dropped one `textOnPath` loss. All chapter and resource bytes matched.
+The session check retains the decreasing bracket interval and the frame
+matrix in the saved project. The native test moves this item to a master
+and checks its repetitions. Flow import still reports the loss. Multiple
+contours, vertical text and special path effects require review.
+
+```sh
+cd rust
+cargo test --locked -p postext-engine --features pdf,raster \
+  --test text_path --test idml_import
+cargo run --locked --release -p postext-engine --no-default-features \
+  --example path_labels -- 101
+```
+
 ### Stack shortage and fitting order (#2444, #2474)
 
 The [32 cases](BENCHMARKS.md#stacked-frames-with-insufficient-space-2444-2474)

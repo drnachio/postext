@@ -24,7 +24,7 @@ import { calloutStyles } from './objects.js';
 import { layoutPages } from './pages.js';
 import { runningHeads } from './fidelity/masters.js';
 import { allPages, pageConfig } from './pagesetup.js';
-import { countLooks, selectStories } from './scan.js';
+import { countLooks, reportFlowPaths, selectStories } from './scan.js';
 import { styleConfig } from './styleconfig.js';
 import { tableStyles } from './tables.js';
 import type { IdmlImportOptions, IdmlImportResult, ImportedFont } from './types.js';
@@ -95,6 +95,7 @@ export function idmlToPostext(input: Uint8Array | ArrayBuffer | IdmlDocument, op
   const main = mainStory(stories);
   // (The layout is read from the frames, not from the paragraphs' looks.)
   const { layout, reason } = decideLayout(ctx, stories, main);
+  if (layout === 'flow') reportFlowPaths(ctx, stories);
   // In a flowing book the lines a Postext export kept read as the
   // paragraphs it wrote (#1559); composed pages keep them, so the frames
   // set the same lines.

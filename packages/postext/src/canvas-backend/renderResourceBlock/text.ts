@@ -12,6 +12,7 @@ import { paintedSegments } from '../wordPieces.js';
 import { paintLineHighlights, paintWarichu, paintRuby, paintKunten, paintLineMarks } from '../annotations.js';
 import { setLetterSpacing } from '../contextState.js';
 import { fillContextText } from '../contextText.js';
+import { paintTextPath } from '../blockRender/path.js';
 import { linkFill, paintLinkUnderlines } from '../blockRender/linkPaint.js';
 
 function pickFont(
@@ -47,6 +48,7 @@ export function paintLine(
   linkColor: string,
   labelColor: string = color,
 ): void {
+  if (line.textPath) return paintTextPath(ctx, line);
   const tracking = line.letterSpacing ?? 0;
   // Highlight bands (`:mark[…]`, #888), under the text.
   if (line.highlights) paintLineHighlights(ctx, line);

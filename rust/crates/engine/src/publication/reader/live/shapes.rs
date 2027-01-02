@@ -86,6 +86,7 @@ pub(super) struct Shapes(BTreeMap<FontId, Cut>);
 fn plain(line: &Line, run: &GlyphRun) -> bool {
     let right = |c: char| matches!(c.script(), Script::Arabic | Script::Hebrew | Script::Syriac | Script::Thaana);
     run.chip.is_none()
+        && !run.is_on_path()
         && run.equation.is_none()
         && !run.leader
         && !run.combined

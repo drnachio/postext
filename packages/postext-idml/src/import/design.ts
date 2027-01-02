@@ -113,6 +113,8 @@ export function placeholderText(ctx: Context, paragraphs: readonly IdmlParagraph
 }
 
 export interface ElementOptions {
+  /** Editable path stories on composed pages, including nested master items. */
+  onPath?: (item: IdmlPageItem, toPage: Matrix) => void;
   /** Item frame → page coordinates. */
   toPage: Matrix;
   /** Prefix of the element ids (unique in their slot). */
@@ -188,6 +190,10 @@ export function masterElements(ctx: Context, item: IdmlPageItem, o: ElementOptio
     item.children.forEach((c, n) => masterElements(ctx, c, { ...o, toPage: multiply(o.toPage, c.transform), id: `${o.id}-${n + 1}` }, out));
     return out;
   }
+  if (item.textPaths.length) {
+    if (o.onPath) o.onPath(item, o.toPage);
+    else ctx.rep.add('masterTextOnPath', 'loss', 'Text set on a path of a master item is left out: the page shows the path\'s shape without its words', o.where);
+  }
   const own = pathExtent(item.paths);
   if (!own) return out;
   const corners = [apply(o.toPage, { x: own.left, y: own.top }), apply(o.toPage, { x: own.right, y: own.bottom })];
@@ -236,6 +242,5 @@ export function masterElements(ctx: Context, item: IdmlPageItem, o: ElementOptio
       });
     }
   }
-  if (item.textPaths.length) ctx.rep.add('masterTextOnPath', 'loss', 'Text set on a path of a master item is left out: the page shows the path\'s shape without its words', o.where);
   return out;
 }

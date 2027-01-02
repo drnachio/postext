@@ -1,6 +1,6 @@
 //! The outline of a letter in few characters: each point from the one
 //! before it, and nothing that the reader of a path can work out.
-use super::N;
+use crate::xml::Number as N;
 use crate::{PathElement, Point};
 use std::fmt::Write;
 
@@ -43,7 +43,7 @@ impl Pen {
 }
 
 /// Writes an outline as the data of a path.
-pub(super) fn outline(segments: &[PathElement]) -> String {
+pub(crate) fn outline(segments: &[PathElement]) -> String {
     let mut pen = Pen::default();
     for &segment in segments {
         let before = pen.control.take();

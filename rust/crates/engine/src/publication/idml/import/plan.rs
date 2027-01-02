@@ -109,15 +109,11 @@ fn include(entry: &OrderedStory<'_>, opt: &Options, rep: &mut Reporter) -> bool 
     if f.master || f.endnotes || !has_content(entry.story) {
         return false;
     }
-    let skip = exclusion(f, opt);
-    if skip.is_some() || f.text_path {
+    if let Some((id, message)) = exclusion(f, opt) {
         let text = flat(&entry.story.plain_text());
         let sample = Some(prefix(&text, 60));
-        if let Some((id, message)) = skip {
-            rep.add(id, Severity::Info, message, sample);
-            return false;
-        }
-        rep.add("textOnPath", Severity::Loss, "Text set on a path is set as straight text", sample);
+        rep.add(id, Severity::Info, message, sample);
+        return false;
     }
     true
 }
@@ -237,6 +233,15 @@ impl Document {
         let (layout, reason) = decide(opt.layout, self, main.map(|i| &stories[i]), most as f64 / total.max(1) as f64);
         let mut nested = HashMap::new();
         if layout == Layout::Flow {
+            for t in stories.iter().filter(|t| t.flags.text_path) {
+                let text = flat(&t.story.plain_text());
+                reporter.add(
+                    "textOnPath",
+                    Severity::Loss,
+                    "Text set on a path is set as straight text",
+                    Some(prefix(&text, 60)),
+                );
+            }
             threads::rejoin(&order, &mut stories, &mut nested, &mut reporter, cancel)?;
         }
         Ok(Plan {

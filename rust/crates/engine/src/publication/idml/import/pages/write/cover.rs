@@ -6,21 +6,12 @@ impl Templates {
     pub fn cover<'a>(&mut self, ctx: &mut Context<'a>, page: &'a Page, leaves: &[Leaf<'a>]) -> Result<Vec<Chunk>> {
         let place = &format!("page {}", page.name);
         let mut sheet = Sheet::new(page);
-        if ctx.opt.master_items {
-            let label = format!("master of {place}");
-            for (i, mi) in ctx.plan.items.master_items(page).into_iter().enumerate() {
-                ctx.master(
-                    mi.item,
-                    Element::new(mi.to_page, format!("m{}", i + 1), &label),
-                    &mut sheet.words,
-                    &mut sheet.decoration,
-                )?
-            }
-        }
+        sheet.masters(ctx)?;
         let mut over = 0;
         for &leaf in leaves {
             checkpoint(ctx.cancel)?;
             let item = leaf.item;
+            sheet.path_stories(ctx, leaf, false);
             if let Some(t) = story(item).and_then(|k| ctx.plan.thread(k))
                 && let Some(fb) = leaf.sized()
             {
@@ -70,7 +61,9 @@ impl Templates {
             checkpoint(ctx.cancel)?;
             let s = &mut sheets.all[0].slots[i];
             s.name = format!("t{}", n + 1);
-            s.dress(ctx, place)?;
+            if !s.on_path {
+                s.dress(ctx, place)?;
+            }
             frames.push(sheets.frame(ctx, Address { page: 0, slot: i }, i + 1, None, &mut fence));
             let s = &sheets.all[0].slots[i];
             if let Some(text) = s.text() {

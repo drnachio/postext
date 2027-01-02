@@ -980,7 +980,15 @@ fn walk(
                 width = sheets.room.measure;
             }
             let plan = entered.as_ref().filter(|_| flows && frame.is_none()).unwrap_or(story);
-            let measure = frame.map_or(width, |f| f.measure);
+            // Only shaping gets an open measure. A long label must neither
+            // wrap before fitting nor change the size of its frame.
+            let measure = frame.map_or(width, |f| {
+                if f.path.is_some() && !f.body.writing.vertical() {
+                    crate::paragraph::baseline::OPEN
+                } else {
+                    f.measure
+                }
+            });
             let column_measure = if frame.is_some() { width } else { measure };
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]

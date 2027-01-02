@@ -17,7 +17,7 @@ const pins = (r: IdmlImportResult): Pin[] => r.report.findings.map((f) => [f.id,
 
 describe('the reference document InDesign wrote', () => {
   // Losses common to both layouts: what Postext has no means for.
-  const LOSSES: Pin[] = [['diagonalCellLines', 'loss', 1], ['grepStyles', 'loss', 4], ['missingPicture', 'loss', 4], ['paragraphRules', 'loss', 1], ['rotatedCell', 'loss', 1], ['textOnPath', 'loss', 1]];
+  const LOSSES: Pin[] = [['diagonalCellLines', 'loss', 1], ['grepStyles', 'loss', 4], ['missingPicture', 'loss', 4], ['paragraphRules', 'loss', 1], ['rotatedCell', 'loss', 1]];
   const INFO: Pin[] = [
     ['baselineGrid', 'info', 1], ['bleed', 'info', 1], ['bookmarks', 'info', 1], ['conditionalText', 'info', 2], ['crossReferenceLive', 'info', 1], ['editorialNotes', 'info', 1],
     ['hiddenLayers', 'info', 1], ['hiddenObjects', 'info', 1], ['indexNotPrinted', 'info', 1], ['localOverrides', 'info', 2], ['nestedStyleApplied', 'info', 4],
@@ -44,7 +44,7 @@ describe('the reference document InDesign wrote', () => {
   it('as a flowing book', () => {
     const r = idmlToPostext(reference(), { layout: 'flow' });
     expect(pins(r)).toEqual(sorted([
-      ...LOSSES, ['pageArtInFlow', 'loss', 4],
+      ...LOSSES, ['pageArtInFlow', 'loss', 4], ['textOnPath', 'loss', 1],
       ['anchoredObjectBeside', 'warning', 1], ['inlineTracking', 'warning', 1], ['otherMasters', 'warning', 1], ['pageLinkTarget', 'warning', 1], ['tableFooterRows', 'warning', 1],
       ...INFO, ['firstBaselineEstimated', 'info', 3], ['sideStories', 'info', 1], ['spotColour', 'info', 1],
     ]));

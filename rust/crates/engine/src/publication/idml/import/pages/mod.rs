@@ -1,6 +1,7 @@
 //! Preserve authored sheets, repeated page templates and threaded frames.
 mod anchors;
 mod jumps;
+mod paths;
 mod place;
 mod write;
 use super::super::{

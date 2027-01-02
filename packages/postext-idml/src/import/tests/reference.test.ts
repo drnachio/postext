@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBundle, openBundle } from 'postext/bundle';
 import { frameXml, mini, reference, referenceBytes, storyXml } from '../../read/fixture.test-helper.js';
+import { readIdml } from '../../read/index.js';
 import { idmlToPostext, importBundleInput } from '../index.js';
 import type { IdmlImportResult } from '../types.js';
 import { finding, markdownOf, parse, plain } from './kit.test-helper.js';
@@ -88,9 +89,36 @@ describe('the reference document as composed pages', () => {
     expect(finding(r, 'tableFooterRows')).toBeDefined();
   });
 
+  it('retains the original handles and descending brackets for the Rust compositor', () => {
+    for (const r of [asPages(), idmlToPostext(referenceBytes(), { layout: 'pages' })]) {
+      const onPath = r.config.pageTemplates!.flatMap((t) => t.frames ?? []).filter((f) => f.path);
+      expect(onPath).toHaveLength(1);
+      expect(onPath[0]!.path).toMatch(/^M.*C.*Z$/);
+      expect(onPath[0]!.pathUnit).toBe('pt');
+      expect(onPath[0]!.pathSegment).toMatchObject({ start: 329.99230424121356, end: 0.1 });
+      expect(markdownOf(r)).toContain('Text on a path');
+      expect(finding(r, 'textOnPath')).toBeUndefined();
+    }
+    expect(finding(asFlow(), 'textOnPath')?.severity).toBe('loss');
+  });
+
+  it('repeats a master path only on the pages that use its side', () => {
+    const doc = readIdml(referenceBytes());
+    const spread = doc.spreads.find((s) => s.items.some((i) => i.textPaths.length))!;
+    const [oval] = spread.items.splice(spread.items.findIndex((i) => i.textPaths.length), 1);
+    oval!.transform = [1, 0, 0, 1, 0, -430];
+    const master = doc.masterSpreads[0]!;
+    master.items.push(oval!);
+    for (const page of doc.spreads.flatMap((s) => s.pages)) page.appliedMaster = master.self;
+    const result = idmlToPostext(doc, { layout: 'pages' });
+    expect(finding(result, 'masterTextOnPath')).toBeUndefined();
+    expect(markdownOf(result).match(/Text on a path/g)).toHaveLength(2);
+    expect(markdownOf(idmlToPostext(doc, { layout: 'pages', masterItems: false }))).not.toContain('Text on a path');
+  });
+
   it('reports what it reads differently, by name', () => {
     const r = asPages();
-    for (const id of ['gradient', 'effects', 'opacity', 'textOnPath', 'grepStyles', 'nestedStyleApplied', 'hiddenLayers', 'hiddenObjects', 'nonPrinting', 'pasteboard', 'conditionalText', 'editorialNotes', 'crossReferenceLive', 'anchoredObjectFrameEstimated', 'firstBaselineEstimated', 'spotColour', 'bookmarks', 'bleed']) expect(finding(r, id), id).toBeDefined();
+    for (const id of ['gradient', 'effects', 'opacity', 'grepStyles', 'nestedStyleApplied', 'hiddenLayers', 'hiddenObjects', 'nonPrinting', 'pasteboard', 'conditionalText', 'editorialNotes', 'crossReferenceLive', 'anchoredObjectFrameEstimated', 'firstBaselineEstimated', 'spotColour', 'bookmarks', 'bleed']) expect(finding(r, id), id).toBeDefined();
     expect(r.report.verdict).toBe('lossy');
     expect(r.report.styles.find((s) => s.style === 'Heads/H1')).toMatchObject({ target: 'heading 1', reason: 'style name' });
     expect(r.report.styles.find((s) => s.style === 'Body')?.target).toBe('body text');

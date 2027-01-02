@@ -60,6 +60,7 @@ pub(in crate::publication) struct Live {
 /// stretched or replaced by a drawing.
 fn letters<'a>(line: &'a Line, run: &'a GlyphRun) -> Option<impl Iterator<Item = (char, &'a Glyph)>> {
     let plain = run.chip.is_none()
+        && !run.is_on_path()
         && run.equation.is_none()
         && !run.leader
         && !run.combined

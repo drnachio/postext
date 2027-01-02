@@ -149,6 +149,9 @@ pub(super) fn write(
         bounds.width = ends.fold(bounds.width, f64::max);
     }
     out.set("text", book.exchange_line_text(f, placed)).set("bbox", rect(bounds));
+    if line.is_on_path() {
+        out.set("textPath", super::path_text::write(book, line));
+    }
     out.set("baseline", bounds.y + placed.exchange_baseline(book.fonts()));
     content(&mut out, sheet, f, placed, words, style);
     out.set("plainStart", words.plain(line.plain.start)).set("plainEnd", words.plain(line.plain.end));

@@ -337,7 +337,12 @@ impl Snapshot {
                 // The blank end of a short line belongs to that line.
                 // Keep physical distance for free dragging and ink-only
                 // targets, including a raised initial spanning several rows.
-                let d = if let Some(p) = local
+                let d = if l.line.is_on_path() {
+                    let Some(inverse) = f.transform.inverse() else { continue };
+                    let p = inverse.apply(point) - l.origin();
+                    let Some((_, distance)) = l.line.path_projection(p, inside) else { continue };
+                    distance * f.transform.factor().powi(2)
+                } else if let Some(p) = local
                     && l.role == LineRole::Body
                 {
                     let band = l.advance_bounds();
@@ -431,7 +436,10 @@ impl Snapshot {
             for line in (0..f.line_count()).rev() {
                 let placed = f.positioned_line(line)?;
                 let bounds = placed.advance_bounds();
-                if !bounds.contains(local) {
+                if !bounds.contains(local)
+                    || (placed.line.is_on_path()
+                        && placed.line.path_projection(local - placed.origin(), true).is_none())
+                {
                     continue;
                 }
                 let Some(row) = Row::new(self, LineId { location, line }) else {

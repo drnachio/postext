@@ -23736,3 +23736,30 @@ An offline comparison with both caches on Señales, Don Quijote, Kokoro,
 OpenStax Física and Paradise Lost (1,066 pages total) kept each book's
 layout dump, warnings, PDF glyph positions and complete PDF bytes
 identical across both builds.
+
+### A page of 300 map names (#2675)
+
+On 2027-01-02, Apple M4, 32 GiB, arm64 macOS 27.3.1, Rust 1.99.0.
+Use three documents with the same names, one engine and its registered
+fonts. Each call composes the whole page. The example checks the 300
+lines and their overflow outside the timed interval. It rotates which
+document goes first and discards one warm-up per case. Document creation
+and export are outside the measurement.
+
+```sh
+cd rust
+cargo run --locked --release -p postext-engine --no-default-features \
+  --example path_labels -- 101
+```
+
+| Placement | p50 ms | p95 ms | p99 ms | Allocations at p50 | Bytes requested at p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Straight frames | 3.714 | 3.851 | 4.137 | 37,043 | 9,362,170 |
+| Frames on quadratic paths | 4.235 | 4.443 | 4.705 | 44,302 | 13,090,810 |
+| Paths on a single figure | 2.163 | 2.214 | 2.427 | 20,951 | 6,910,907 |
+
+The paths added 0.522 ms (14%) at the median for 300 separate frames.
+The figure shares one image and needs no separate frame layout per
+name. The last column counts cumulative allocator requests. Under load
+from concurrent release builds a second run gave medians of 7.049,
+7.672 and 3.214 ms, with the same allocation counts and volumes.

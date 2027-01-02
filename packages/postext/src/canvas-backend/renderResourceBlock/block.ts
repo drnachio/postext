@@ -12,6 +12,7 @@ import { drawResourceImage } from './images.js';
 import { drawPlaceholder, paintVideoOverlays } from './overlays.js';
 import { renderTable } from './table.js';
 import { paintLine } from './text.js';
+import { paintTextPath } from '../blockRender/path.js';
 
 /** A context that strokes what the painters fill (`fillText` →
  *  `strokeText`) in one colour: a label's halo painted by the same line
@@ -79,7 +80,10 @@ function paintFigureLabel(ctx: CanvasRenderingContext2D, rb: ResolvedResourceBlo
   if (layout.halo && layout.halo.widthPx > 0) {
     saveContext(ctx);
     const halo = haloContext(ctx, layout.halo.color, layout.halo.widthPx);
-    for (const line of layout.lines) paintLine(halo, line.highlights ? { ...line, highlights: undefined } : line, f, b, i, bi, layout.halo.color, layout.halo.color);
+    for (const line of layout.lines) {
+      if (line.textPath) paintTextPath(ctx, line, layout.halo);
+      else paintLine(halo, line.highlights ? { ...line, highlights: undefined } : line, f, b, i, bi, layout.halo.color, layout.halo.color);
+    }
     restoreContext(ctx);
   }
   for (const line of layout.lines) paintLine(ctx, line, f, b, i, bi, color, rb.linkColor);

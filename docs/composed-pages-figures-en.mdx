@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Figures with labels',
   description: 'Typeset live, translatable text labels directly over figures and maps: anchor positioning, per-figure captions and alt text, leader lines, map legends, inline symbols, and layout checks',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2027-01-02',
   readingTime: '8 min',
   order: 43,
   parent: 'composed-pages',
@@ -66,6 +66,24 @@ An image resource stores a single artwork file, its anchor points, and one defau
 - **Vertical.** Setting `writingMode: 'vertical-rl'` on an anchor or its label style sets the label like a vertical page: upright characters stacked top to bottom, columns progressing right to left, Latin words and long numbers turned sideways, and short numbers set upright in a single cell. In vertical mode, `width` is a fraction of the artwork's height (the column length), so Chinese and Japanese labels wrap into additional columns. `align` runs along the column (`start` is the top), `verticalAlign` runs across columns (`top` is the first, rightmost column), and `rotate` applies any further rotation. On the mirrored page of a right-to-left book, the label still reads upright down its columns at the exact same spot on the artwork (since postext 1.40).
 - **Checks.** Any label still wider than its measure at `minScale` raises `labelOverflow`, and any two labels whose lines collide raise `labelOverlap` on the later one. Because both checks run per edition, translations with longer words immediately flag tight spots. A part's palette (`:::part{palette="…"}`) recolours labels on its pages just as it does captions. Contrast checks test each label against its plate or halo, skipping bare labels drawn directly over artwork. Print preflight inspects labels too—checking small type in process colours, ink usage, and proximity to trim.
 - **On a spread.** When a figure spans a spread's spine (a frame with `crossGutter: true`), each page paints its own half, so a label straddling the gutter band would vanish into the fold. Postext slides such labels sideways to the edge of the gutter band on whichever side their anchor point sits, keeping their vertical position intact; a point directly on the spine goes to the first page, matching frame behaviour. Set `gutter: 'cross'` on an anchor when you intentionally want a title to cross both pages. Outer sheet edges are left untouched, so a label extending past trim clips alongside the artwork. Since postext 1.43.
+
+### Names following a curve
+
+Set `path` on a label to follow a feature in the picture. The SVG coordinates
+are in document pixels relative to `at`. Omit `at` to start at the top left
+of the full artwork. A label style can supply a halo around the words.
+
+```markdown
+:::figure{resource="map"}
+::label[River *Alba*]{path="M 10 60 Q 80 10 190 60" pathAlign="center" pathFit="shrink" style="sea"}
+:::
+```
+
+Write the whole name on one line. Each translation follows the same curve.
+Use `pathAlign` to choose `start`, `center` or `end`. With `pathFit="tracking"`
+the gaps adjust between clusters. With `pathFit="shrink"` the name can
+shrink to 70%. The default `none` keeps its natural size. Check for
+`labelOverflow` when a translation still needs more room.
 
 ### Leaders, legends and symbols
 

@@ -64,9 +64,11 @@ fn hidden_content_path_text_and_preempted_planning() {
     let b = doc.plan_import(&review()).unwrap();
     assert_eq!(b.stories().len(), a.stories().len() + 4);
     let warnings = a.findings();
-    assert_eq!(warnings[0].id, "textOnPath");
-    assert_eq!(warnings[0].severity, Severity::Loss);
-    assert_eq!(warnings[0].examples, ["Text on a path"]);
+    assert!(warnings.iter().all(|w| w.id != "textOnPath"));
+    let flow = doc.plan_import(&Options { layout: Some(Layout::Flow), ..Default::default() }).unwrap();
+    let loss = flow.findings().into_iter().find(|w| w.id == "textOnPath").unwrap();
+    assert_eq!(loss.severity, Severity::Loss);
+    assert_eq!(loss.examples, ["Text on a path"]);
     for key in ["hiddenLayers", "hiddenObjects", "nonPrinting", "pasteboard"] {
         assert!(warnings.iter().any(|f| f.id == key && f.count == 1));
         assert!(b.findings().iter().all(|f| f.id != key));
@@ -74,6 +76,67 @@ fn hidden_content_path_text_and_preempted_planning() {
     let token = CancellationToken::new();
     token.cancel();
     assert_eq!(doc.plan_import_with(&review(), &token).err().unwrap().code, Code::Cancelled);
+}
+
+#[test]
+fn curved_stories_keep_brackets_and_repeat_on_a_master() {
+    use postext_engine::{Engine, Point, Transform};
+    let mut doc = fixture("reference");
+    let book = doc.import(&Options::default()).unwrap();
+    let paths = |b: &postext_engine::publication::idml::import::Book| {
+        b.config["pageTemplates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|p| p["frames"].as_array().into_iter().flatten())
+            .filter(|f| f.get("path").is_some())
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let ordinary = paths(&book);
+    assert_eq!(ordinary.len(), 1, "{:#?}", book.report.findings);
+    assert_eq!(ordinary[0]["pathUnit"], "pt");
+    assert!(ordinary[0]["path"].as_str().unwrap().starts_with('M'));
+    assert!(book.report.findings.iter().all(|w| !matches!(w.id.as_str(), "textOnPath" | "masterTextOnPath")));
+    let mut engine = Engine::new();
+    let face: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    for family in ["Georgia", "EB Garamond", "Open Sans", "Minion Pro"] {
+        engine.register_font(family, face).unwrap();
+    }
+    let v = engine.compose(&book.into_project().unwrap()).unwrap();
+    let labels = |v: &postext_engine::Snapshot| {
+        v.pages()
+            .flat_map(|p| p.lines())
+            .filter(|(_, r)| r.line.is_on_path())
+            .map(|(_, r)| r.text().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(labels(&v), ["Text on a path"]);
+
+    // Make the existing public fixture's oval into a master object. A
+    // master has no normal story thread and can be applied more than once.
+    let mut oval = doc
+        .layout
+        .spreads
+        .iter_mut()
+        .find_map(|s| {
+            let i = s.items.iter().position(|i| !i.text_paths.is_empty())?;
+            Some(s.items.remove(i))
+        })
+        .unwrap();
+    oval.transform = Transform::translation(Point::new(0., -430.));
+    let master = doc.layout.master_spreads[0].id.clone();
+    doc.layout.master_spreads[0].items.push(oval);
+    for p in doc.layout.spreads.iter_mut().flat_map(|s| s.pages.iter_mut()) {
+        p.applied_master = Some(master.clone());
+    }
+    let mastered = doc.import(&Options::default()).unwrap();
+    assert!(mastered.report.findings.iter().all(|w| !matches!(w.id.as_str(), "textOnPath" | "masterTextOnPath")));
+    assert!(!paths(&mastered).is_empty());
+    let v = engine.compose(&mastered.into_project().unwrap()).unwrap();
+    assert_eq!(labels(&v), ["Text on a path", "Text on a path"]);
+    let skipped = doc.import(&Options { master_items: false, ..Default::default() }).unwrap();
+    assert!(paths(&skipped).is_empty());
 }
 
 #[test]

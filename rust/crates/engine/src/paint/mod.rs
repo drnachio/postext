@@ -6,6 +6,7 @@ mod equation;
 pub use equation::{EquationInk, EquationPart};
 mod data;
 pub(crate) mod dots;
+pub(crate) mod letter;
 pub(crate) mod outline;
 mod path;
 pub use data::{PathError, parse_path_data};
@@ -260,6 +261,18 @@ impl Letters<'_> {
     pub fn placement(&self, glyph: &Glyph) -> Transform {
         self.run.placement(glyph, self.face.metrics().units_per_em).then(Transform::translation(self.origin))
     }
+
+    /// Convert a stroke or halo in document pixels to design units.
+    /// Fitting a name to its path shrinks all clusters uniformly. The
+    /// surrounding stroke keeps its resolved width, as on a straight line.
+    pub fn outline_width(&self, width: f64) -> f64 {
+        let units = width * self.face.metrics().units_per_em as f64 / self.run.size;
+        if let Some(axes) = self.glyphs.first().and_then(|g| self.run.cluster_transform(g)) {
+            units / axes.factor()
+        } else {
+            units
+        }
+    }
 }
 
 /// A path with a repeating dash pattern, round joins and flat caps.
@@ -354,6 +367,11 @@ impl GlyphRun {
             3 => Transform([0.0, -1.0, 1.0, 0.0, 0.0, 0.0]),
             _ => Transform::IDENTITY,
         };
-        scale.then(turn).then(Transform::translation(glyph.origin))
+        let mut shape = scale.then(turn);
+        if let Some(Transform([a, b, c, d, ..])) = self.cluster_transform(glyph) {
+            // The glyph origin already includes the translation of its cluster.
+            shape = shape.then(Transform([a, b, c, d, 0., 0.]));
+        }
+        shape.then(Transform::translation(glyph.origin))
     }
 }

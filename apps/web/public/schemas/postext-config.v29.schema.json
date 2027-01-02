@@ -10348,6 +10348,74 @@
           "description": "Degrees, clockwise. Box and content turn together. Default 0.",
           "type": "number"
         },
+        "path": {
+          "description": "SVG baseline of one shaped line, starting from the frame's inner top left.",
+          "type": "string"
+        },
+        "pathUnit": {
+          "description": "Unit of the coordinates. Defaults to document pixels. Imported InDesign paths keep points.",
+          "enum": [
+            "pt",
+            "px"
+          ]
+        },
+        "pathSegment": {
+          "description": "Use part of a path. Measure from its start in path units, optionally reverse\nthat interval, then map its points to frame coordinates with an SVG matrix.",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "reverse": {
+              "type": "boolean"
+            },
+            "transform": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            }
+          },
+          "additionalProperties": false
+        },
+        "pathAlign": {
+          "description": "Placement along the directed baseline, default `start`.",
+          "enum": [
+            "center",
+            "start",
+            "end"
+          ]
+        },
+        "pathFit": {
+          "description": "Adjust cluster spacing or scale down to 70%. Unfitted by default.",
+          "enum": [
+            "none",
+            "shrink",
+            "tracking"
+          ]
+        },
         "verticalAlign": {
           "description": "Where the content sits in a frame taller than it. Default `'top'`.",
           "enum": [

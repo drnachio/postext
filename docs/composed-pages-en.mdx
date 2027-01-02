@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composed pages',
   description: 'How to author composed pages in Markdown using four-colon page fences, named frame slots, repeating card grids, modules, spreads, and overflow diagnostics.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2027-01-02',
   readingTime: '41 min',
   order: 42,
   plainSummary: "Not every page is a single column of running text: school textbooks, magazines, and catalogues often arrange a title band, body copy, coloured boxes, and photographs into a structured layout. Postext calls these composed pages. You define the page geometry once as a template in your configuration, and your Markdown simply names which frame each piece of content belongs to. This guide covers the Markdown syntax—page fences, frames, slots, repeating card grids, and stackable modules—along with how pages handle text growth, overflow, and spreads. It also lists every warning Postext raises when your content and template do not match.",
@@ -104,6 +104,54 @@ Postext distributes content across a template's frames according to a clear set 
 - Content targeting a slot that does not exist in the template falls back to the flow frame and triggers a `slotUnknown` warning.
 
 Outside a composed page, a `slot` attribute is parsed harmlessly and has no effect.
+
+### A name along a path
+
+Give a frame a `path` to set a single name along a river, an arch or a badge.
+The path starts in the coordinates of the frame's inner top left. Positive
+distances go right and down. This frame uses document pixels.
+
+```json
+{
+  "name": "river",
+  "path": "M 100 90 C 130 70 170 72 210 96",
+  "pathAlign": "center",
+  "pathFit": "tracking"
+}
+```
+
+Put the name in the page fence as one paragraph.
+
+```markdown
+:::frame{slot="river"}
+River **Alba**
+:::
+```
+
+Use one continuous SVG contour. Lines, quadratic and cubic curves, elliptical
+arcs and closed paths all work. Set `pathUnit` to `"pt"` for coordinates in
+points. `pathAlign` places the text at the `start`, `center` or `end` of the
+directed contour. The default is `start`.
+
+| `pathFit` | Effect on the name |
+| --- | --- |
+| `none` (default) | Keep its natural length. |
+| `tracking` | Adjust gaps between shaped clusters by up to a quarter of an em. Keep ligatures, marks and the joints within cursive words together. |
+| `shrink` | Reduce the whole name uniformly, down to 70% of its original size. |
+
+If the name is still too long, the remaining letters continue along the
+last tangent. Check for `frame-overflow` before publishing. Vertical writing
+and multi-line stories need a regular frame.
+
+An importer can keep the original curve and supply `pathSegment`. Its
+optional `start` and `end` are distances along that curve in `pathUnit`.
+They default to zero and the full length. A decreasing interval runs
+backwards. Set `reverse` to flip the selected interval. Finally, an optional
+SVG `transform` matrix `[a, b, c, d, e, f]` maps it into the frame.
+
+The name remains one reading in the document and in tagged PDF. Some PDF
+viewers draw a rectangular selection across the name. The editor can use
+the individual cluster positions for carets and highlights.
 
 ### Repeated slots
 

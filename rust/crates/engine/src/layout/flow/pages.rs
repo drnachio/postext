@@ -234,7 +234,8 @@ impl Pages {
         }
         self.leaves.stamp(&mut page);
         let fold = super::fixed::fold(plan.styles, &page);
-        crate::layout::labels::set(plan, worker, &mut page, fold)?;
+        super::fixed::baselines::place(plan, worker, &mut page, &mut self.findings)?;
+        crate::layout::labels::set(plan, worker, &mut page, fold, &mut self.findings)?;
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         let before = std::mem::take(&mut self.before);

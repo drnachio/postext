@@ -30,6 +30,8 @@ struct Context<'a> {
     label: Option<(&'a crate::PictureLabel, usize)>,
     annotation: bool,
     vertical: bool,
+    // One logical reading across the different baselines of a curved name.
+    curved: bool,
     nested: bool,
     // A swatch, a note code or a video illustration shares one marked-content scope.
     grouped_ink: bool,
@@ -362,6 +364,10 @@ impl<'a> Output<'a> {
                 }
             }
             Owner::Line(_, line) => {
+                if line.line.is_on_path() && !p.state.curved && !p.state.widget {
+                    writeln!(p.data, "/Span << /ActualText {} >> BDC", string(line.text()))?;
+                    p.state.curved = true;
+                }
                 // The words of a chip stand on the line around it.
                 p.row += usize::from(!p.state.nested);
                 p.state.line = Some(line);
@@ -602,7 +608,14 @@ impl<'a> Output<'a> {
         data.push_str("q\n1 j\n");
         self.inks.set(data, ink, true, false)?;
         self.inks.set(data, ink, false, false)?;
-        writeln!(data, "{} w", Num(width * letters.face.metrics().units_per_em as f64 / letters.run.size))?;
+        writeln!(data, "{} w", Num(letters.outline_width(width)))?;
+        self.outlines(p, letters, "B")?;
+        p.data.push_str("Q\n");
+        Ok(())
+    }
+
+    fn outlines(&mut self, p: &mut Page<'a>, letters: crate::Letters<'_>, operator: &str) -> Result<()> {
+        let data = &mut p.data;
         let cache = p.halos.get_or_insert_with(|| crate::GlyphCache::new(self.book.view.fonts(), 1 << 20));
         for glyph in letters.glyphs {
             self.cancel.check()?;
@@ -613,9 +626,8 @@ impl<'a> Output<'a> {
             data.push_str("q\n");
             path::transform(data, letters.placement(glyph).then(Transform::scale(self.scale, self.scale)))?;
             path::contours(data, vertices.iter().copied())?;
-            data.push_str("B\nQ\n");
+            writeln!(data, "{operator}\nQ")?;
         }
-        data.push_str("Q\n");
         Ok(())
     }
     fn equation(&mut self, p: &mut Page<'a>, ink: &crate::paint::EquationInk<'_>) -> Result<()> {
@@ -689,6 +701,9 @@ impl<'a> Output<'a> {
             Command::Push(g) => self.push(p, g)?,
             Command::Pop => {
                 let prev = p.stack.pop().ok_or_else(|| Error::Export("unbalanced PDF group".into()))?;
+                if p.state.curved && !prev.curved {
+                    p.data.push_str("EMC\n");
+                }
                 if p.state.grouped_ink && !prev.grouped_ink {
                     p.end(self.target.tagged);
                 }

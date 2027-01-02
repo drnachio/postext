@@ -26,6 +26,9 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
             LabelSite::Point(p) => out.set("at", json!({"x": p.x, "y": p.y})),
         };
         out.some("style", label.style.as_deref());
+        if let Some(path) = &label.path {
+            out.set("path", path.data.as_ref()).set("pathAlign", path.align.as_ref()).set("pathFit", path.fit.as_ref());
+        }
         let source = book.label_source(labels.owner, i)?;
         out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
         out.some("id", family.as_ref().map(|family| id(family, i, label)));

@@ -121,6 +121,7 @@ fn placement(f: &Fragment, field: ResourceField) -> Option<Range<usize>> {
 
 impl Row<'_> {
     fn field_caret(self, view: &Snapshot, target: &ResourceTarget, edge: cells::Edge, offset: Offset) -> ResourceCaret {
+        let (start, end) = self.stroke(edge);
         ResourceCaret {
             revision: view.revision(),
             block: self.f.block,
@@ -128,8 +129,8 @@ impl Row<'_> {
             target: target.clone(),
             offset,
             affinity: edge.side,
-            start: self.project(edge.at, 0.),
-            end: self.project(edge.at, self.line.line.height),
+            start,
+            end,
             writing: self.line.line.writing,
             rtl: edge.rtl,
         }

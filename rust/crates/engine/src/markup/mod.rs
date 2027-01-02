@@ -49,7 +49,7 @@ use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
 pub use boundary::AuthoredBoundary;
 pub use figure::{Figure, FigureWord, FigureWords};
 pub use front::FrontMatter;
-pub use label::{FigureLabel, LabelSite};
+pub use label::{FigureLabel, LabelPath, LabelSite};
 pub use model::{
     Annotation, Attributes, Block, BlockId, BlockKind, Inline, Isolate, ListKind, Marks, ParsedChapter, Span, Text,
 };

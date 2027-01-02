@@ -43,6 +43,18 @@ export function checkImports(results,data,decode){
     const preset=JSON.parse(new TextDecoder().decode(files['preset.json']));
     assert.equal(preset.chapters.length,items[3].chapters);
     assert.deepEqual(Buffer.from(files[preset.chapters[0].file]),decode(items[5]));
+    if(name==='reference'){
+      const {layout,report}=items[3].idml;
+      assert.equal(layout,'pages');
+      assert.ok(!report.findings.some(f=>f.id==='textOnPath'));
+      const paths=preset.config.pageTemplates.flatMap(t=>t.frames??[]).filter(f=>f.path);
+      assert.equal(paths.length,1);
+      const [frame]=paths;
+      assert.equal(frame.pathUnit,'pt');
+      assert.match(frame.path,/^M.*C.*Z$/);
+      assert.ok(frame.pathSegment.start>frame.pathSegment.end);
+      assert.equal(frame.pathSegment.transform.length,6);
+    }
   }
   // A real IDML import exercises both paired and grouped readings
   // outside the Markdown controls. The imported source is the chapter

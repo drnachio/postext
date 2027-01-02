@@ -12,12 +12,13 @@
 import type { DesignElement, FrameConfig, PageTemplate } from 'postext';
 import type { IdmlPage, IdmlPageItem } from '../model/document.js';
 import { boxHeight, boxWidth, isRectangle, overlap, type Box } from '../model/geometry.js';
-import { graphicCrop, pageSize } from '../resolve/geometry.js';
+import { graphicCrop, itemExtent, pageSize } from '../resolve/geometry.js';
 import { masterItems } from '../resolve/masters.js';
 import type { OrderedStory } from '../resolve/order.js';
 import { blocksOf, joinChunks, type Chunk } from './blocks.js';
 import type { Context } from './context.js';
 import { masterElements, placeAt, shapeElement, type MasterWords } from './design.js';
+import { applyTextPath } from './textPath.js';
 import { customAnchors, type HostFrame } from './fidelity/anchorPlaces.js';
 import { crossesSpine, emptyBoxFence, exactCover, paintOrder } from './fidelity/pageItems.js';
 import { firstLineShift, frameSetup, fromTop, openingLines, runningLines } from './fidelity/baseline.js';
@@ -31,7 +32,7 @@ import { pt } from './values.js';
 import { FOOT_ROOM, frameBox, VERTICAL } from './frames.js';
 
 interface Slot {
-  leaf: Leaf;
+  leaf: Pick<Leaf, 'at' | 'z'> & { g: Pick<Leaf['g'], 'toPage'> };
   kind: 'text' | 'picture' | 'box';
   /** The frame's own box on the page, before its turn. */
   box: Box;
@@ -41,6 +42,7 @@ interface Slot {
   story?: string;
   /** The story is set on the item's path. */
   onPath?: boolean;
+  repeated?: boolean;
   resource?: string;
   style?: string;
   /** A band of a text frame cut round a jump object (#1554) after the
@@ -85,9 +87,27 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
       const mine = leaves.filter((l) => l.g.page === page);
       const size = pageSize(page);
       if (ctx.opt.masterItems) {
+        const paths: Slot['leaf'][] = [];
+        const onPath = (item: IdmlPageItem, toPage: Leaf['g']['toPage']): void => {
+          paths.push({ at: { spread, item, parents: [] }, g: { toPage }, z: paths.length });
+        };
         masterItems(doc, page).forEach((mi, n) => {
-          masterElements(ctx, mi.item, { toPage: mi.toPage, id: `m${n + 1}`, words: plan.words, where: `master of page ${page.name}` }, plan.decoration);
+          masterElements(ctx, mi.item, { toPage: mi.toPage, id: `m${n + 1}`, words: plan.words, where: `master of page ${page.name}`, onPath }, plan.decoration);
         });
+        for (const leaf of paths) {
+          leaf.z -= paths.length;
+          const box = itemExtent(leaf.at.item, leaf.g.toPage);
+          if (!box) {
+            ctx.rep.add('masterTextOnPath', 'loss', 'A master path has no usable geometry', `master of page ${page.name}`);
+            continue;
+          }
+          for (const { story } of leaf.at.item.textPaths) {
+            const entry = ctx.entryOf(story);
+            if (!entry || !hasContent(entry.story)) continue;
+            wanted.set(story, entry);
+            plan.slots.push({ leaf, box, name: '', page: page.index, rotation: 0, kind: 'text', story, onPath: true, repeated: true });
+          }
+        }
       }
       const shapes: { leaf: Leaf; element: DesignElement; box: Box }[] = [];
       for (const leaf of mine) {
@@ -95,6 +115,9 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
         const where = `page ${page.name}`;
         const jump = jumpObjectOf(item, leaf.g.box);
         if (jump) plan.jumps.push(jump);
+        for (const { story } of item.textPaths) {
+          if (wanted.has(story)) plan.slots.push({ leaf, box: leaf.g.box, name: '', page: page.index, rotation: 0, kind: 'text', story, onPath: true });
+        }
         const fb = frameBox(leaf);
         if (!fb || !(boxWidth(fb.box) > 0.01) || !(boxHeight(fb.box) > 0.01)) {
           // A rule has no height: it is still a shape.
@@ -140,10 +163,6 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
           const el = shapeElement(ctx, item, { toPage: leaf.g.toPage, id: `s${leaf.z}`, words: plan.words, where });
           if (el) shapes.push({ leaf, element: el, box: leaf.g.box });
         }
-        for (const path of item.textPaths) {
-          if (!wanted.has(path.story)) continue;
-          plan.slots.push({ ...base, rotation: 0, box: leaf.g.box, kind: 'text', story: path.story, onPath: true });
-        }
         if (item.wrap && item.wrap.mode === 'Contour') ctx.rep.add('contourWrap', 'warning', 'Text wrap round an object\'s outline is set round its bounding box', where);
       }
       // A shape painted over a frame cannot be decoration (decoration
@@ -175,7 +194,7 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
     for (const a of customAnchors(ctx, e, hosts)) {
       const host = hosts.find((h) => h.item === a.host)!.slot;
       const plan = plans[host.page]!;
-      const leaf: Leaf = { at: { item: a.item, spread: host.leaf.at.spread, parents: [] }, g: host.leaf.g, z: host.leaf.z + 0.5 };
+      const leaf: Slot['leaf'] = { at: { item: a.item, spread: host.leaf.at.spread, parents: [] }, g: host.leaf.g, z: host.leaf.z + 0.5 };
       const where = `page ${plan.page.name}`;
       const base = { leaf, box: a.box, rotation: 0, name: '', page: host.page };
       const inner = a.item.textFrame?.story ? e.anchored.find((x) => x.item === a.item)?.entry : undefined;
@@ -272,6 +291,7 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
       // nothing: the bands keep clear of it, its offsets included, and a
       // push would set their first lines short by the wrap gap.
       if (item.wrap && item.wrap.mode !== 'None' && !jumped.has(item) && !(slot.kind === 'text' && item.textFrame?.ignoreWrap)) f.exclude = 'push';
+      if (slot.onPath && entry) applyTextPath(ctx, f, entry.story, item, slot.leaf.g.toPage, box, page.name, !!slot.repeated);
       if (slot.kind === 'text' && tf && !slot.onPath) {
         if (top || left || bottom || right || slot.style) f.padding = { top: pt(top), left: pt(left), bottom: pt(bottom), right: pt(right) };
         if (tf.columns > 1) {
@@ -301,7 +321,7 @@ export function layoutPages(ctx: Context, stories: readonly OrderedStory[]): Pag
       if (slot.kind === 'picture' && slot.resource) pieces.push(`::resource{id="${slot.resource}" slot="${slot.name}"}`);
       const boxFence = emptyBoxFence(slot.kind, slot.name, slot.style);
       if (boxFence) pieces.push(boxFence);
-      if (slot.kind === 'text' && slot.story && !written.has(slot.story)) {
+      if (slot.kind === 'text' && slot.story && (slot.repeated || !written.has(slot.story))) {
         if (!entry) continue;
         const first = entry.frames.map((fp) => slotOf.get(fp.item.self)).find((s) => s !== undefined);
         if (first && first !== slot && !slot.onPath) continue;

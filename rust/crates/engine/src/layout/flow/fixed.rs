@@ -1,6 +1,7 @@
 //! Fixed pages participate in the same folio stream and paragraph cache
 //! as flowing content. A frame's measure is known before shaping. The
 //! paginator reserves all sheets a story needs, including empty spreads.
+pub(super) mod baselines;
 mod comic;
 mod design;
 pub(in crate::layout) mod exclusions;

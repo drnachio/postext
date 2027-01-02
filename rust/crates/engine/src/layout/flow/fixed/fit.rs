@@ -1053,6 +1053,7 @@ impl SheetBuilder<'_> {
         let mut limits = BTreeMap::new();
         let mut furniture = super::marks::Furniture::default();
         let mut overflows = Vec::new();
+        let mut paths = Vec::new();
         // Keep only the last overflowing cut in each track. Resolve
         // before splitting the spread, so only one half can report it.
         let mut last_cut = BTreeMap::new();
@@ -1254,6 +1255,11 @@ impl SheetBuilder<'_> {
                 overflows.push(frames.len());
             }
             names.insert(name.clone(), frames.len());
+            if let Some(path) = &format.path
+                && fragments.len() > start
+            {
+                paths.push((frames.len(), path.clone()));
+            }
             frames.push(ComposedFrame {
                 id: content.address.clone().unwrap_or_else(|| id(input, k, self.continuation)),
                 name,
@@ -1324,6 +1330,7 @@ impl SheetBuilder<'_> {
             names,
             limits,
             overflows: overflows.into(),
+            paths: paths.into(),
             backdrop: None,
             laid: self.laid(),
             log: self.log(boxes),

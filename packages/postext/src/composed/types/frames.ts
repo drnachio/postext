@@ -116,6 +116,22 @@ export interface FrameConfig {
   layer?: number;
   /** Degrees, clockwise. Box and content turn together. Default 0. */
   rotate?: number;
+  /** SVG baseline of one shaped line, starting from the frame's inner top left. */
+  path?: string;
+  /** Unit of the coordinates. Defaults to document pixels. Imported InDesign paths keep points. */
+  pathUnit?: 'px' | 'pt';
+  /** Use part of a path. Measure from its start in path units, optionally reverse
+   *  that interval, then map its points to frame coordinates with an SVG matrix. */
+  pathSegment?: {
+    start?: number;
+    end?: number;
+    reverse?: boolean;
+    transform?: [number, number, number, number, number, number];
+  };
+  /** Placement along the directed baseline, default `start`. */
+  pathAlign?: 'start' | 'center' | 'end';
+  /** Adjust cluster spacing or scale down to 70%. Unfitted by default. */
+  pathFit?: 'none' | 'tracking' | 'shrink';
   /** Where the content sits in a frame taller than it. Default `'top'`. */
   verticalAlign?: 'top' | 'middle' | 'bottom' | 'justify';
   /** Default 1. */

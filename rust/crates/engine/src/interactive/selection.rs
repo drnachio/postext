@@ -335,6 +335,12 @@ impl Row<'_> {
         let p = self.line.origin();
         let height = self.line.line.height;
         let width = item.right - item.left;
+        if let Some(axes) = self.line.line.path_axes(item.left + width / 2., false) {
+            return axes
+                .then(crate::Transform::translation(p))
+                .then(self.f.transform)
+                .bounds(Rect::new(item.left, 0., width, height));
+        }
         let bounds = if self.line.line.writing.vertical() {
             Rect::new(p.x, p.y + item.left, height, width)
         } else {
@@ -374,7 +380,8 @@ impl Row<'_> {
                 }
                 continue;
             }
-            if let Some(prev) = &mut selected
+            if !self.line.line.is_on_path()
+                && let Some(prev) = &mut selected
                 && prev.rtl == cell.rtl
                 && (prev.right - cell.left).abs() < 1e-6
             {

@@ -14,12 +14,25 @@ pub enum LabelSite {
     Point(Point),
 }
 
+/// An SVG baseline relative to the label's point on its picture.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LabelPath {
+    /// Path coordinates in document pixels.
+    pub data: Arc<str>,
+    /// Start, center or end, along the directed path.
+    pub align: Arc<str>,
+    /// None, tracking or shrink.
+    pub fit: Arc<str>,
+}
+
 /// Words set on the picture of a figure, before they are measured. Every
 /// offset counts from the start of the figure, in UTF-16 units.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FigureLabel {
     /// Its place.
     pub site: LabelSite,
+    /// Optional baseline. Only the displayed picture supplies its origin.
+    pub path: Option<Arc<LabelPath>>,
     /// Label style asked for here, over the one of the anchor.
     pub style: Option<Arc<str>>,
     /// Whether a line joins it to its point, when the figure says so.
@@ -122,8 +135,16 @@ impl Reader<'_, '_> {
     fn finish(&self, out: Builder, blob: &str, words: Range<usize>, source: Range<usize>) -> FigureLabel {
         let attrs = extended::attrs(blob);
         let leader = |s: &String| !matches!(edges::trim(s).to_lowercase().as_str(), "none" | "false" | "off");
+        let path = attrs.get("path").map(|data| {
+            Arc::new(LabelPath {
+                data: data.as_str().into(),
+                align: attrs.get("pathAlign").map_or("start", String::as_str).into(),
+                fit: attrs.get("pathFit").map_or("none", String::as_str).into(),
+            })
+        });
         FigureLabel {
-            site: site(attrs.get("at").map_or("", String::as_str)),
+            site: site(attrs.get("at").map_or(if path.is_some() { "0% 0%" } else { "" }, String::as_str)),
+            path,
             style: attrs.get("style").map(|s| edges::trim(s)).filter(|s| !s.is_empty()).map(Arc::from),
             leader: attrs.get("leader").map(leader),
             text: out.finish(),

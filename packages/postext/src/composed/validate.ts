@@ -61,6 +61,7 @@ const VARIANTS_KEYS = { recto: true, verso: true } satisfies Record<keyof NonNul
 const GRID_KEYS = { columns: true, rows: true, columnGap: true, rowGap: true } satisfies Record<keyof PageTemplateGrid, true>;
 const CELL_KEYS = { col: true, row: true, cols: true, rows: true } satisfies Record<keyof FrameGridCell, true>;
 const FRAME_KEYS = {
+  path: true, pathUnit: true, pathSegment: true, pathAlign: true, pathFit: true,
   name: true, placement: true, grid: true, width: true, height: true, minWidth: true, maxWidth: true, minHeight: true,
   maxHeight: true, style: true, layer: true, rotate: true, verticalAlign: true, columns: true, columnGap: true, padding: true,
   exclude: true, wrap: true, flow: true, next: true, takes: true, pin: true, grow: true, shrink: true, priority: true, growWith: true, fit: true,
@@ -187,6 +188,7 @@ function checkFrameEntry(frame: unknown, path: string, push: Push): void {
     return;
   }
   unknownKeys(frame, FRAME_KEYS, path, push);
+  unknownKeys(frame.pathSegment, { start: true, end: true, reverse: true, transform: true }, `${path}/pathSegment`, push);
   checkPlacement(frame.placement, `${path}/placement`, push);
   unknownKeys(frame.grid, CELL_KEYS, `${path}/grid`, push);
   unknownKeys(frame.fit, FIT_KEYS, `${path}/fit`, push);
@@ -196,6 +198,9 @@ function checkFrameEntry(frame: unknown, path: string, push: Push): void {
   unknownKeys(frame.look, LOOK_KEYS, `${path}/look`, push);
   checkLook(frame.look, LOOK_TREE, `${path}/look`, push);
   choice(frame, 'verticalAlign', FRAME_VERTICAL_ALIGNS, DEFAULT_FRAME.verticalAlign, path, push);
+  choice(frame, 'pathAlign', ['start', 'center', 'end'], 'start', path, push);
+  choice(frame, 'pathUnit', ['px', 'pt'], 'px', path, push);
+  choice(frame, 'pathFit', ['none', 'tracking', 'shrink'], 'none', path, push);
   choice(frame, 'exclude', FRAME_EXCLUDES, DEFAULT_FRAME.exclude, path, push);
   choice(frame, 'wrap', FRAME_WRAPS, 'box', path, push);
   choice(frame, 'overlap', FRAME_OVERLAPS, 'check', path, push);

@@ -26,6 +26,7 @@ mod math;
 mod notices;
 mod order;
 mod page;
+mod path_text;
 mod print;
 mod resource;
 mod segment;

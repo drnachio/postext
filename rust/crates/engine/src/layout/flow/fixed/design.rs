@@ -175,6 +175,7 @@ impl Insets {
 
 #[derive(Clone)]
 pub(in crate::layout) struct Format {
+    pub path: Option<Arc<crate::paragraph::baseline::Baseline>>,
     pub(super) panel: Option<super::panels::Panel>,
     pub(super) min_lines: usize,
     pub(super) child_min: usize,
@@ -340,6 +341,9 @@ impl Format {
             as usize)
             .min(min_lines);
         let mut format = Self {
+            path: crate::paragraph::baseline::Baseline::frame(f)
+                .map(|path| if f["pathUnit"] == "pt" { path.in_points(page.dpi) } else { path })
+                .map(Arc::new),
             panel: None,
             min_lines,
             child_min,

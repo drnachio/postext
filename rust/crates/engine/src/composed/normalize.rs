@@ -215,6 +215,17 @@ fn base(e: Named, grid: &Value, capacity: usize) -> (Value, Value) {
 }
 pub(super) fn frame(e: Named, grid: &Value) -> Value {
     let (mut f, mut result) = base(e, grid, 24);
+    if f["path"].is_string() {
+        result["path"] = f["path"].take();
+        if f.get("pathSegment").is_some() {
+            result["pathSegment"] = f["pathSegment"].take();
+        }
+        if f["pathUnit"] == "pt" {
+            result["pathUnit"] = "pt".into();
+        }
+        result["pathAlign"] = choose(&f["pathAlign"], &["center", "end"]).unwrap_or("start").into();
+        result["pathFit"] = choose(&f["pathFit"], &["tracking", "shrink"]).unwrap_or("none").into();
+    }
     for (field, default) in [("width", "fill"), ("height", "auto")] {
         result[field] =
             size(&f[field]).or_else(|| size(&result["placement"]["size"][field])).unwrap_or_else(|| default.into());

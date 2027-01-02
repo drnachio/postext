@@ -9,6 +9,7 @@ import { shapedOtherwise } from '../trackedText.js';
 import { joiningScriptIn } from '../../measure/rtl/joining.js';
 import { paintedSegments, paintsAsOneText } from '../wordPieces.js';
 import { fillContextText } from '../contextText.js';
+import { paintTextPath } from './path.js';
 import { type BlockTextStyle, pickSegmentFont, renderSegments, segmentIsStyled, renderComposedSegments, composedSegmentIsStyled } from './segments.js';
 
 /**
@@ -34,6 +35,7 @@ export function renderLine(
   tracking: number,
   tocEntry: boolean,
 ): void {
+  if (line.textPath) return paintTextPath(ctx, line);
   if (line.cjkComposed || verticalPaintActive()) {
     renderComposedLine(ctx, line, style, textAlign, columnWidth, columnX, trailing, tracking);
     return;

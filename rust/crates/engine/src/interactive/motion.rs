@@ -114,7 +114,18 @@ impl Snapshot {
         if caret.offset.utf16 > base.end.utf16 || self.offset(caret.position())? != caret.offset {
             return Err(Error::InvalidPosition);
         }
-        let at = row.axis(caret.center()).filter(|x| x.is_finite()).ok_or(Error::InvalidPosition)?;
+        // Tracking or curvature can bring two insertion strokes together.
+        // Navigate from the original logical edge, even at a crossing.
+        let at = if row.line.line.is_on_path() {
+            row.edges()
+                .into_iter()
+                .find(|e| e.unit == unit && e.rtl == caret.rtl && e.side == caret.affinity)
+                .map(|e| e.at)
+        } else {
+            row.axis(caret.center())
+        }
+        .filter(|x| x.is_finite())
+        .ok_or(Error::InvalidPosition)?;
         let mut goal = None;
         let target = match motion {
             Motion::TextStart | Motion::TextEnd => {

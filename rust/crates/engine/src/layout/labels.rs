@@ -11,7 +11,10 @@ use crate::{
     WritingMode,
     markup::{FigureLabel, LabelSite, Text},
     paint::{Shape, faded},
-    paragraph::InlineBoxKind,
+    paragraph::{
+        InlineBoxKind,
+        baseline::{Baseline, OPEN},
+    },
     style::{array, dim},
     vdt::{
         BoxPaint, Image, LineRole, Object, Page, PictureLabel, PictureLabels, PlacedLine, UndrawnLabel,
@@ -23,8 +26,6 @@ use std::sync::Arc;
 
 /// Pitch of the lines in ems, unless a paragraph style gives another.
 const PITCH: f64 = 1.15;
-/// Free width of a label that has none of its own.
-const OPEN: f64 = 1e6;
 /// Room between bare words and their leader, in ems.
 const CLEARANCE: f64 = 0.25;
 /// Least depth to which a label must enter the fold to be moved.
@@ -381,15 +382,20 @@ impl Setter<'_, '_> {
             None => look.settings["writingMode"] == "vertical-rl",
         };
         let rtl = !vertical && leftward(&text);
+        let path = label
+            .path
+            .as_ref()
+            .filter(|_| !vertical)
+            .and_then(|path| Baseline::read(&path.data, Some(&path.align), Some(&path.fit)));
         let extent = if vertical { whole.height } else { whole.width };
-        let width = spec["width"].as_f64().filter(|w| *w > 0.).map(|w| w * extent);
+        let width = spec["width"].as_f64().filter(|w| *w > 0. && path.is_none()).map(|w| w * extent);
         let (set, scale) = look.fit(self.worker, &forced(&text), length, &Room { width, vertical, rtl })?;
         let mut lines = vec![];
         paragraph_lines(&set.paragraph, 0., 0., LineRole::Generated, &mut lines);
         if lines.is_empty() {
             return Ok(None);
         }
-        let legend = look.settings["kind"] == "legend" && !vertical;
+        let legend = look.settings["kind"] == "legend" && !vertical && path.is_none();
         if legend {
             hang(&mut lines, rtl);
         }
@@ -415,8 +421,21 @@ impl Setter<'_, '_> {
             };
             down += height;
         }
-        let bounds =
+        let mut bounds =
             if vertical { Rect::new(-top - deep, left, deep, along) } else { Rect::new(left, top, along, deep) };
+        let mut overflow = set.cut;
+        let mut scale = scale;
+        if let Some(path) = path
+            && let [row] = lines.as_mut_slice()
+            && let Some(excess) = path.place(self.worker, row, Point::ZERO)?
+        {
+            bounds = row.bounds;
+            overflow = excess > 0.01;
+            let l = &row.line;
+            if let Some(axes) = l.runs.first().and_then(|r| r.cluster_transform(l.glyphs.first()?)) {
+                scale *= axes.factor();
+            }
+        }
         let (dpi, em) = (self.plan.main.page.dpi, look.style.text.size);
         let size = |v: &Value| dim(v, dpi, em, 0.).max(0.);
         let settings = look.settings;
@@ -452,7 +471,7 @@ impl Setter<'_, '_> {
             },
             face: look.at(scale).into(),
             scale,
-            overflow: set.cut,
+            overflow,
             legend,
         };
         if let Some(fold) = self.fold.filter(|_| spec["gutter"] != "cross") {
@@ -493,7 +512,13 @@ fn holder(sheet: &Option<Arc<crate::ComposedPage>>, fragments: &[crate::Fragment
 }
 
 /// Set the labels of every picture of a page that is ready.
-pub(super) fn set(plan: &Plan<'_>, worker: &mut Composer, page: &mut Page, fold: Option<Fold>) -> Result<()> {
+pub(super) fn set(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    page: &mut Page,
+    fold: Option<Fold>,
+    findings: &mut Vec<crate::Diagnostic>,
+) -> Result<()> {
     if plan.chapters.iter().all(|c| c.labels.is_none()) {
         return Ok(());
     }
@@ -532,7 +557,25 @@ pub(super) fn set(plan: &Plan<'_>, worker: &mut Composer, page: &mut Page, fold:
             };
             let known = |name: &Arc<str>| anchors.iter().any(|a| a["id"] == **name && point(a).is_some());
             if image.video.is_none() && anchor.is_none_or(known) {
-                items.extend(setter.label((n, label), length, anchors, (image, axes))?);
+                let ready = setter.label((n, label), length, anchors, (image, axes))?;
+                if let Some(path) = &label.path
+                    && (!matches!(&*path.align, "start" | "center" | "end")
+                        || !matches!(&*path.fit, "none" | "tracking" | "shrink")
+                        || !ready.as_ref().is_some_and(|l| l.lines.iter().any(|r| r.line.is_on_path())))
+                {
+                    let mut issue = crate::Diagnostic::warning(
+                        "textPath",
+                        format!(
+                            "Check the baseline, alignment, fit and single line of label {} on {}",
+                            n + 1,
+                            image.id
+                        ),
+                    );
+                    issue.page = Some(page.index);
+                    issue.source = plan.chapters.get(owner.chapter).and_then(|c| c.range(owner.index));
+                    findings.push(issue);
+                }
+                items.extend(ready);
             } else {
                 let text = label.plain().into();
                 undrawn.push(UndrawnLabel { index: n, anchor: anchor.cloned(), text });

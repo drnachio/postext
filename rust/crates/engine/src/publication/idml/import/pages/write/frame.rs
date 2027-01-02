@@ -44,6 +44,12 @@ impl<'a> Sheets<'a> {
         }
         let mut f =
             json!({"name":s.name,"placement":design::place(b,"container"),"layer":layer,"optional":true,"pin":true});
+        if s.on_path
+            && let Some(source) = t
+        {
+            s.baseline(ctx, source, &mut f);
+            return f;
+        }
         if s.angle != 0. {
             f["rotate"] = json!(rounded(s.angle, 100.))
         }

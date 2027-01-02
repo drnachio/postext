@@ -334,7 +334,7 @@ impl Surface {
             }
             Command::Glyphs(l) | Command::Halo(l, _, _) => {
                 let pen = |width: f64, line_join| sk::Stroke {
-                    width: (width * l.face.metrics().units_per_em as f64 / l.run.size) as f32,
+                    width: l.outline_width(width) as f32,
                     line_join,
                     miter_limit: 10.,
                     ..Default::default()

@@ -8,7 +8,7 @@ use super::super::{
     fonts,
 };
 use super::{Link, Page};
-use crate::{Error, LetterInk, Letters, PlacedLine, Rect, Result, source::byte_of, vdt::LineRole};
+use crate::{Error, LetterInk, Letters, PlacedLine, Point, Rect, Result, Transform, source::byte_of, vdt::LineRole};
 use std::fmt::Write;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -27,6 +27,8 @@ enum Reading<'a> {
     Leader(&'a crate::Line),
     Sole(&'a str),
     Restored(&'a str),
+    /// Invisible, unbent positions for viewers that infer paragraphs by angle.
+    Path(Transform),
 }
 
 // Position-based readers group the upright words of a vertical title
@@ -117,7 +119,9 @@ impl<'a> Output<'a> {
             let span = self.link_start(i, p.state.words(line.role), k as usize);
             node = self.tags.inline(node, span, "Link");
             let start = r.run.start;
-            let rect = if line.line.writing.vertical() {
+            let rect = if r.run.is_on_path() {
+                r.run.ink.map_or(line.bounds, |ink| ink.translate(r.origin))
+            } else if line.line.writing.vertical() {
                 Rect::new(r.origin.x, r.origin.y + start, line.line.height, r.run.advance)
             } else {
                 Rect::new(r.origin.x + start, r.origin.y, r.run.advance, line.line.height)
@@ -229,6 +233,45 @@ impl<'a> Output<'a> {
             self.tags.begin(&mut p.data, node, p.index, p.id)?;
             p.open_tag = Some(node);
         }
+        // A separate rotated Tm per letter makes some readers break a name
+        // into one line per letter even inside ActualText. Paint the same
+        // outlines as SVG, then place the embedded, selectable text once
+        // across the line box. Restricted fonts keep their text matrices.
+        if r.run.is_on_path()
+            && r.face.embedding().outlines
+            && let Some(line) = p.state.line
+        {
+            let ink = self.visible_ink(r);
+            if ink != LetterInk::Hidden {
+                p.data.push_str("q\n");
+                let operator = match ink {
+                    LetterInk::Outline { color, width, hollow } => {
+                        if hollow {
+                            self.inks.set(&mut p.data, color, true, false)?;
+                        } else {
+                            self.inks.set(&mut p.data, r.color, false, false)?;
+                            self.inks.change(&mut p.data, color, true)?;
+                        }
+                        writeln!(p.data, "{} w", Num(r.outline_width(width)))?;
+                        if hollow { "S" } else { "B" }
+                    }
+                    _ => {
+                        self.inks.set(&mut p.data, r.color, false, false)?;
+                        "f"
+                    }
+                };
+                self.outlines(p, r, operator)?;
+                p.data.push_str("Q\n");
+            }
+            let bounds = line.bounds;
+            let w = bounds.width / line.line.advance.max(1.);
+            let h = (bounds.height / line.line.height.max(1.)).min(1.);
+            let at = Point::new(bounds.x, bounds.y + (bounds.height - line.line.height * h) * 0.5);
+            let axes = Transform::scale(w, h).then(Transform::translation(at));
+            let hidden = Letters { ink: LetterInk::Hidden, ..r };
+            self.paint_reading(&mut p.data, &p.units, hidden, Reading::Path(axes), (false, false))?;
+            return Ok(());
+        }
         let units = if p.state.annotation { &p.label } else { &p.units };
         let vertical = p.state.vertical && r.run.rotation == 0 && !r.run.combined;
         // The words of a line with both directions are read glyph by glyph.
@@ -280,30 +323,8 @@ impl<'a> Output<'a> {
     ) -> Result<()> {
         self.paint_reading(data, units, r, Reading::Detached, (vertical, false)).map(|_| ())
     }
-    fn paint_reading(
-        &mut self,
-        data: &mut String,
-        units: &[u16],
-        r: Letters<'_>,
-        reading: Reading<'_>,
-        (vertical, mixed): (bool, bool),
-    ) -> Result<Ref> {
-        let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
-        let font = self.fonts.select(&mut self.file, r.run.font, face)?;
-        let text = |g: &crate::Glyph| {
-            units
-                .get(g.cluster as usize..g.cluster_end as usize)
-                .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
-        };
-        let turned = mixed && !vertical && r.run.rotation < 2 && r.run.scale.x > 0.;
-        let turned = turned && matches!(&reading, Reading::Original);
-        let mut replacement = !matches!(&reading, Reading::Original)
-            || r.run.rtl()
-            || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
-        let start = data.len();
-        data.push_str("q\n");
+    fn visible_ink(&mut self, r: Letters<'_>) -> LetterInk {
         let mut ink = r.ink;
-        // Letters in an ink that leaves no mark can still be read.
         if ink != LetterInk::Hidden
             && !matches!(ink, LetterInk::Outline { hollow: true, .. })
             && self.inks.hides(r.color)
@@ -318,6 +339,32 @@ impl<'a> Output<'a> {
         {
             ink = if hollow { LetterInk::Hidden } else { LetterInk::Filled };
         }
+        ink
+    }
+    fn paint_reading(
+        &mut self,
+        data: &mut String,
+        units: &[u16],
+        r: Letters<'_>,
+        reading: Reading<'_>,
+        (vertical, mixed): (bool, bool),
+    ) -> Result<Ref> {
+        // Letters in an ink that leaves no mark can still be read.
+        let ink = self.visible_ink(r);
+        let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
+        let font = self.fonts.select(&mut self.file, r.run.font, face)?;
+        let text = |g: &crate::Glyph| {
+            units
+                .get(g.cluster as usize..g.cluster_end as usize)
+                .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
+        };
+        let turned = mixed && !vertical && r.run.rotation < 2 && r.run.scale.x > 0.;
+        let turned = turned && !r.run.is_on_path() && matches!(&reading, Reading::Original);
+        let mut replacement = !matches!(&reading, Reading::Original)
+            || r.run.rtl()
+            || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
+        let start = data.len();
+        data.push_str("q\n");
         let mode = match ink {
             LetterInk::Filled => "",
             LetterInk::Outline { hollow: true, .. } => "1 Tr\n",
@@ -373,7 +420,14 @@ impl<'a> Output<'a> {
         let mut glyphs = r.glyphs;
         let mut shown = 0;
         while let Some(first) = glyphs.first() {
-            let [a, b, c, d, mut x, mut y] = r.placement(first).0;
+            let matrix = if let Reading::Path(axes) = reading
+                && let Some(back) = r.run.cluster_transform(first).and_then(Transform::inverse)
+            {
+                r.run.placement(first, r.face.metrics().units_per_em).then(back).then(axes)
+            } else {
+                r.placement(first)
+            };
+            let [a, b, c, d, mut x, mut y] = matrix.0;
             if vertical {
                 // In Identity-V the PDF pen is above the alphabetic
                 // origin by 880 units and to its right by the W2
@@ -385,7 +439,7 @@ impl<'a> Output<'a> {
             }
             let [a, b, c, d] = [a, b, c, d].map(|v| Num(v * em / r.run.size));
             write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x * self.scale), Num(y * self.scale))?;
-            let n = if !vertical && r.run.rotation == 0 && a.0 > 0. {
+            let n = if !vertical && r.run.rotation == 0 && a.0 > 0. && !r.run.is_on_path() {
                 glyphs.iter().take_while(|g| g.origin.y == first.origin.y).count()
             } else {
                 1
@@ -420,12 +474,15 @@ impl<'a> Output<'a> {
         // The same GID may represent several source sequences (for
         // example a compatibility ligature and the letters it encodes).
         // Supply actual text only where the font's ToUnicode is ambiguous.
+        // The entire path has ActualText in logical order, including spaces.
+        // Nested replacements for bidi runs or marks would mask it.
+        replacement &= !r.run.is_on_path();
         let inner = matches!(reading, Reading::Restored(_) | Reading::Sole(_));
         if replacement && slot.is_none() {
             let logical = match reading {
                 Reading::Detached => "<FEFF>".to_owned(),
                 Reading::Restored(text) | Reading::Sole(text) => string(text),
-                Reading::Original | Reading::Leader(_) => string(r.text),
+                Reading::Original | Reading::Leader(_) | Reading::Path(_) => string(r.text),
             };
             data.insert_str(
                 if inner { text_start } else { start },

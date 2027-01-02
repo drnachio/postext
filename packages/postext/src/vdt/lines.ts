@@ -133,6 +133,23 @@ export interface VDTLineQr {
 
 export interface VDTLine {
   text: string;
+  /** One logical line on a path. Paint in glyph order, using each matrix
+   *  from y-up font units to pixels relative to the line's bbox. */
+  textPath?: {
+    /** Unique SVG outlines, shared by repeated glyphs of this line. */
+    outlines: string[];
+    glyphs: {
+      /** UTF-16 interval of the original shaping cluster, end exclusive. */
+      start: number;
+      end: number;
+      id: number;
+      color: string;
+      matrix: [number, number, number, number, number, number];
+      outline?: number;
+      /** Host face for a glyph without an embeddable outline. */
+      font?: string;
+    }[];
+  };
   /** Where the line sits and its natural width: the sum of its segments'
    *  widths, spaces at their measured width. A justified line (not the last
    *  of its paragraph, not {@link ragged}, with a word space) is painted

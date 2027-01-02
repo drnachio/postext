@@ -40,13 +40,7 @@ impl<'a> Sheet<'a> {
     fn place(&mut self, ctx: &mut Context<'a>, spread: &'a Spread, leaves: Vec<Leaf<'a>>) -> Result<()> {
         let p = self.page;
         let place = &format!("page {}", p.name);
-        if ctx.opt.master_items {
-            for (n, mi) in ctx.plan.items.master_items(p).into_iter().enumerate() {
-                let label = format!("master of {place}");
-                let e = Element::new(mi.to_page, format!("m{}", n + 1), &label);
-                ctx.master(mi.item, e, &mut self.words, &mut self.decoration)?
-            }
-        }
+        self.masters(ctx)?;
         let mut shapes = Vec::new();
         for leaf in leaves {
             checkpoint(ctx.cancel)?;
@@ -56,6 +50,8 @@ impl<'a> Sheet<'a> {
                 self.jumps.push(j)
             }
             let e = Element::new(leaf.to_page, format!("s{}", leaf.z), place);
+            // A horizontal or vertical baseline has no area and is still valid.
+            self.path_stories(ctx, leaf, false);
             let Some(fb) = leaf.frame().filter(|v| v.b.width() > 0.01 && v.b.height() > 0.01) else {
                 if let Some(v) = ctx.shape(item, &e)? {
                     shapes.push((leaf, v))
@@ -123,13 +119,6 @@ impl<'a> Sheet<'a> {
                 self.slots.push(s)
             } else if let Some(v) = ctx.shape(item, &e)? {
                 shapes.push((leaf, v))
-            }
-            for path in &item.text_paths {
-                if let Some(t) = ctx.plan.thread(&path.story) {
-                    let mut s = Slot::new(leaf, Content::Text(Source::of(t)), leaf.b, 0.);
-                    s.on_path = true;
-                    self.slots.push(s)
-                }
             }
             if item.wrap.as_ref().is_some_and(|w| w.mode == "Contour") {
                 ctx.rep.add(

@@ -1,6 +1,6 @@
 // Composed pages: the configuration resolved by `resolvePageTemplate`.
 import type { ElementPlacement, Dimension, CalloutPaddingConfig, DesignSlot } from '../../types.js';
-import type { FrameGridCell, FrameSize, FrameOverflowConfig, FrameRulesConfig, FrameLook } from './frames.js';
+import type { FrameConfig, FrameGridCell, FrameSize, FrameOverflowConfig, FrameRulesConfig, FrameLook } from './frames.js';
 import type { ModuleWidth, PageTemplateGrid, PageTemplatePageConfig, LabelStyle } from './templates.js';
 
 // ---------------------------------------------------------------------------
@@ -89,6 +89,11 @@ export interface ResolvedFrame {
   style?: string;
   layer: number;
   rotate: number;
+  path?: string;
+  pathUnit?: 'px' | 'pt';
+  pathSegment?: FrameConfig['pathSegment'];
+  pathAlign?: 'start' | 'center' | 'end';
+  pathFit?: 'none' | 'tracking' | 'shrink';
   verticalAlign: 'top' | 'middle' | 'bottom' | 'justify';
   columns: number;
   columnGap?: Dimension;

@@ -195,12 +195,14 @@ impl<'a> Sheets<'a> {
                 frames.push(self.frame(ctx, a, layer, info, &mut fence));
                 fence.add(s);
                 if let Some(t) = s.text()
-                    && !written.contains(t.story.id.as_str())
+                    && (s.repeated() || !written.contains(t.story.id.as_str()))
                 {
                     if !s.on_path && info.and_then(|v| v.first).is_some_and(|first| first != a) {
                         continue;
                     }
-                    written.insert(t.story.id.as_str());
+                    if !s.repeated() {
+                        written.insert(t.story.id.as_str());
+                    }
                     fence.text(ctx, s, t)?;
                 }
             }

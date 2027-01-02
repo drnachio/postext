@@ -4,6 +4,7 @@
 mod accessible;
 mod address;
 mod annotations;
+pub(crate) mod baseline;
 pub(crate) use annotations::{Added, added, titled};
 pub(crate) use upright::stretches;
 mod canvas;

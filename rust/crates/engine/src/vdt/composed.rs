@@ -406,6 +406,8 @@ pub struct ComposedPage {
     pub(crate) names: BTreeMap<Arc<str>, usize>,
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
     pub(crate) overflows: Box<[usize]>,
+    /// Resolved frame paths before the final pass with access to the fonts.
+    pub(crate) paths: Box<[(usize, Arc<crate::paragraph::baseline::Baseline>)]>,
     /// Set when the template has a decoration.
     pub(crate) backdrop: Option<Arc<super::Backdrop>>,
     pub(crate) laid: Arc<super::Laid>,

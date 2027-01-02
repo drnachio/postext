@@ -140,7 +140,19 @@ impl<'a> Row<'a> {
     }
     fn axis(self, p: Point) -> Option<f64> {
         let local = self.f.transform.inverse()?.apply(p) - self.line.origin();
+        if self.line.line.is_on_path() {
+            return self.line.line.path_projection(local, false).map(|p| p.0);
+        }
         Some(if self.line.line.writing.vertical() { local.y } else { local.x })
+    }
+    fn stroke(self, edge: cells::Edge) -> (Point, Point) {
+        let line = &self.line.line;
+        let previous = (edge.side == Affinity::Upstream) != edge.rtl;
+        if let Some(axes) = line.path_axes(edge.at, previous) {
+            let project = |y| self.f.transform.apply(self.line.origin() + axes.apply(Point::new(edge.at, y)));
+            return (project(0.), project(line.height));
+        }
+        (self.project(edge.at, 0.), self.project(edge.at, line.height))
     }
     fn project(self, along: f64, across: f64) -> Point {
         let delta =
@@ -152,14 +164,15 @@ impl<'a> Row<'a> {
         let start = view.source(id)?.start.utf16 + self.base;
         let doc = &view.document().chapter(id.chapter)?.source;
         let offset = doc.at_utf16(start.checked_add(edge.unit)?).ok()?;
+        let (start, end) = self.stroke(edge);
         Some(Caret {
             revision: view.revision(),
             block: id,
             line: self.id,
             offset,
             affinity: edge.side,
-            start: self.project(edge.at, 0.0),
-            end: self.project(edge.at, self.line.line.height),
+            start,
+            end,
             writing: self.line.line.writing,
             rtl: edge.rtl,
         })

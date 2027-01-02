@@ -21,7 +21,7 @@ pub(super) mod facing;
 mod labels;
 #[cfg(feature = "pdf")]
 pub(super) mod leave;
-mod letter;
+use crate::paint::letter;
 pub(super) mod plates;
 mod still;
 pub(super) use comic::part;
@@ -526,8 +526,8 @@ impl Writer<'_> {
             )));
         }
         let font = letters.run.font;
-        // The letters of a run differ only in their place. The group has the
-        // size and the turn, and each letter its distance in design units.
+        // Straight runs share a linear part. A path also needs the relative
+        // turn of each cluster in the first glyph's design coordinates.
         let Some(first) = letters.glyphs.first().filter(|_| letters.ink != LetterInk::Hidden) else { return Ok(()) };
         let origin = letters.placement(first);
         let back = origin.inverse().unwrap_or(Transform::IDENTITY);
@@ -535,12 +535,12 @@ impl Writer<'_> {
         let mut any = false;
         write!(self.body, r#"<g transform="{}""#, Matrix(origin))?;
         if let Some((ink, width)) = halo {
-            let width = width * letters.face.metrics().units_per_em as f64 / letters.run.size;
+            let width = letters.outline_width(width);
             paint(&mut self.body, "fill", ink)?;
             paint(&mut self.body, "stroke", ink)?;
             write!(self.body, r#" aria-hidden="true" stroke-linejoin="round" stroke-width="{}""#, N(width))?;
         } else if let LetterInk::Outline { color, width, hollow } = letters.ink {
-            let width = width * letters.face.metrics().units_per_em as f64 / letters.run.size;
+            let width = letters.outline_width(width);
             if hollow {
                 self.body.push_str(r#" fill="none""#);
             } else {
@@ -572,6 +572,11 @@ impl Writer<'_> {
             if let Some((page, id)) = id {
                 any = true;
                 write!(self.body, r##"<use xlink:href="#p{page}g{id}""##)?;
+                if letters.run.is_on_path() {
+                    let local = letters.placement(glyph).then(back);
+                    write!(self.body, r#" transform="{}"/>"#, Matrix(local))?;
+                    continue;
+                }
                 let at = back.apply(letters.placement(glyph).apply(Point::default()));
                 for (name, v) in [("x", at.x), ("y", at.y)] {
                     let v = (v * 1e3).round() / 1e3;

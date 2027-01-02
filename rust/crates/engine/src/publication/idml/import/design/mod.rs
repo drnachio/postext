@@ -44,7 +44,7 @@ pub(super) fn base(kind: &str, id: &str, b: Bounds) -> Value {
 pub(super) fn place(b: Bounds, to: &str) -> Value {
     json!({"anchor":{"to":to,"edge":"top-left"},"offset":{"x":pt(b.left),"y":pt(b.top)},"size":{"width":pt(b.width()),"height":pt(b.height())}})
 }
-fn path_data(paths: &[Path], b: Bounds) -> String {
+pub(super) fn path_data(paths: &[Path], b: Bounds) -> String {
     let p = |v: Point| format!("{} {}", rounded(v.x - b.left, 100.), rounded(v.y - b.top, 100.));
     let mut d = String::new();
     for path in paths {
@@ -145,6 +145,17 @@ impl<'a> Context<'a> {
         Ok(Some(v))
     }
     pub fn master(&mut self, item: &'a Item, o: Element<'_>, words: &mut Words, out: &mut Vec<Value>) -> Result<()> {
+        self.master_paths(item, o, words, out, None)
+    }
+
+    pub fn master_paths(
+        &mut self,
+        item: &'a Item,
+        o: Element<'_>,
+        words: &mut Words,
+        out: &mut Vec<Value>,
+        mut paths: Option<&mut Vec<(&'a Item, Transform)>>,
+    ) -> Result<()> {
         checkpoint(self.cancel)?;
         if self.die_items.contains(&std::ptr::from_ref(item)) {
             return Ok(());
@@ -165,14 +176,27 @@ impl<'a> Context<'a> {
         }
         if !item.children.is_empty() {
             for (n, c) in item.children.iter().enumerate() {
-                self.master(
+                self.master_paths(
                     c,
                     Element { m: c.transform.then(o.m), id: format!("{}-{}", o.id, n + 1), ..o },
                     words,
                     out,
+                    paths.as_deref_mut(),
                 )?
             }
             return Ok(());
+        }
+        if !item.text_paths.is_empty() {
+            if let Some(paths) = paths {
+                paths.push((item, o.m));
+            } else {
+                self.rep.add(
+                    "masterTextOnPath",
+                    Loss,
+                    "Text set on a path of a master item is left out: the page shows the path's shape without its words",
+                    Some(o.place),
+                )
+            }
         }
         let Some(b) = path_extent(&item.paths, Transform::IDENTITY) else { return Ok(()) };
         let p = o.m.apply(Point::new(b.left, b.top));
@@ -195,14 +219,6 @@ impl<'a> Context<'a> {
             && let Some(v) = self.master_text(item, &o, words, b, &story.paragraphs)?
         {
             out.push(v)
-        }
-        if !item.text_paths.is_empty() {
-            self.rep.add(
-                "masterTextOnPath",
-                Loss,
-                "Text set on a path of a master item is left out: the page shows the path's shape without its words",
-                Some(o.place),
-            )
         }
         Ok(())
     }
