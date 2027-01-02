@@ -168,7 +168,7 @@ export async function layOut(
   }
   const laidOut = layoutCache ? layoutCache.stats.laidOut : docs.map(() => true);
   docs.forEach((doc, i) => reporter.detail(`  ${laidOut[i] ? 'laid out' : 'kept'} ${chapters[i]!.file ?? chapters[i]!.title}: ${doc.pages.length} pages`));
-  docs.forEach((doc, i) => reportDocWarnings(doc, chapters[i]!, reporter));
+  docs.forEach((doc, i) => reportDocWarnings(doc, chapters[i]!, reporter, !!fonts));
   // What the faces of the pages fell back to (#2415): a family found
   // nowhere, a face the family ships that was not loaded (#741), a weight
   // it does not ship, the book's own fallback; with where each is first set.
@@ -262,10 +262,14 @@ export function diagramWarningData(w: Extract<ContentWarning, { kind: 'diagram' 
   return rest;
 }
 
-function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Reporter): void {
+function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Reporter, checkFaces: boolean): void {
   type Any = Parameters<typeof formatWarning>[0] & { sourceStart?: number; pageIndex?: number };
-  // A face's missing characters are reported once for the book (see layOut).
-  const all: Any[] = [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []).filter((w) => w.kind !== 'glyphFallback'), ...(doc.configWarnings ?? [])] as Any[];
+  // The page tree describes synthesized faces for a browser. With a font
+  // catalogue, fontFaceDiagnostics distinguishes an unloaded cut from one
+  // the family never shipped, once per book and with its first location.
+  const content = (doc.contentWarnings ?? []).filter(w =>
+    w.kind !== 'glyphFallback' && !(checkFaces && w.kind === 'fontFallback' && w.reason === 'synthesized'));
+  const all: Any[] = [...(doc.warnings ?? []), ...content, ...(doc.configWarnings ?? [])] as Any[];
   let blocks: ReturnType<typeof blockPlaces> | undefined;
   for (const w of all) {
     const local = w.pageIndex !== undefined ? doc.pages[w.pageIndex] : undefined;
