@@ -148,6 +148,14 @@ test "$(wc -c <"$archive")" -lt 10485760
 python3 -B rust/migration/sdk-check.py "$archive"
 ```
 
+The [SDK check](sdk-check.py) inspects the actual archive before
+building the independent clients. Use `--contents-only` to repeat just
+the release workflow's file check. The four scripts in the SDK are
+publication resources for exercises, SCORM, edition selection and
+video. The check compares them byte for byte with their sources and
+rejects extra JavaScript, TypeScript, Node or WASM modules. The
+engine never needs to run these scripts to compose or publish a book.
+
 Before the music crate exists the local rehearsal uses an external Cargo
 configuration with a `[patch.crates-io.postext-verovio]` path pointing at
 the extracted, verified 6.4.1 package. This tests the source and build

@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import subprocess
 import tarfile
 import tempfile
@@ -12,6 +12,31 @@ ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "docs/examples/open-bundle/lantern.postext"
 PROGRAM = Path(__file__).with_name("sdk-client.rs").read_text()
 FEATURES = ["publication", "bundled-fonts", "raster", "press-profiles", "course", "pdf-variations"]
+# The SDK copies these resources into publications. It never evaluates
+# them. An additional host module in the crate needs an explicit review.
+READER_ASSETS = {
+    "rust/crates/engine/data/course/exercises.js",
+    "rust/crates/engine/data/course/player.js",
+    "rust/crates/engine/src/publication/reader/versions.js",
+    "rust/crates/engine/src/publication/reader/video.js",
+}
+
+
+def check_contents(archive):
+    assets = set()
+    for member in archive:
+        path = PurePosixPath(member.name)
+        if not member.isfile() or path.is_absolute() or ".." in path.parts or len(path.parts) < 2:
+            raise ValueError(f"unexpected Cargo member {member.name}")
+        name = path.relative_to(path.parts[0]).as_posix()
+        if name in READER_ASSETS:
+            if name in assets or archive.extractfile(member).read() != (ROOT / name).read_bytes():
+                raise ValueError(f"duplicate or modified reader asset {name}")
+            assets.add(name)
+        elif path.suffix.lower() in {".js", ".cjs", ".mjs", ".jsx", ".ts", ".cts", ".mts", ".tsx", ".wasm", ".node"}:
+            raise ValueError(f"unexpected host module in native SDK {name}")
+    if assets != READER_ASSETS:
+        raise ValueError(f"missing reader assets {sorted(READER_ASSETS - assets)}")
 
 
 def run(base, mode, dependency, target, args):
@@ -59,6 +84,7 @@ features = {json.dumps(FEATURES)}
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--contents-only", action="store_true", help="inspect the crate without building clients")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--samples", type=Path)
@@ -67,7 +93,10 @@ def main():
         base = Path(work)
         target = Path(os.environ.get("CARGO_TARGET_DIR", base / "target")).resolve()
         with tarfile.open(args.archive) as z:
-            assert all(member.isfile() for member in z)
+            check_contents(z)
+            if args.contents_only:
+                print("Verified native SDK contents and four reader assets")
+                return
             z.extractall(base / "unpacked", filter="data")
         [pkg] = (base / "unpacked").iterdir()
         assert "path = \"../../rust" not in (pkg / "Cargo.toml").read_text()

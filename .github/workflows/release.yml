@@ -852,6 +852,7 @@ jobs:
           size=$(stat -c %s "${CARGO_TARGET_DIR:-target}"/package/postext-*.crate)
           echo "$size bytes"
           test "$size" -lt 10485760
+          python3 "$GITHUB_WORKSPACE/rust/migration/sdk-check.py" --contents-only "${CARGO_TARGET_DIR:-target}"/package/postext-*.crate
           cargo test --all-features --all-targets
           cargo test --all-features --doc
       - uses: rust-lang/crates-io-auth-action@v1
