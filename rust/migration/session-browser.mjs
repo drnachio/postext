@@ -1,6 +1,5 @@
 // The existing viewer test dependency drives a fresh, empty headless
-// browser. No server, network, CDNs, ambient fonts or installed JS package
-// are used by the session itself.
+// browser. Load the session package from disk without a server or network.
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -31,16 +30,28 @@ export async function onPage(use,{answer}={}) {
   } finally {await browser.close();}
 }
 
+// The distributed session/index.js can import sibling chunks. Keep its
+// directory on the test origin so the page and worker resolve the same
+// relative imports, even when the chunk names change between builds.
+function sessionModules(entry) {
+  const dist=new URL('../',entry);
+  return {answer(path){
+    if(!/^\/(?:[\w-]+\/)*[\w.-]+\.js$/.test(path))return null;
+    const file=path==='/session/index.js'?entry:new URL(path.slice(1),dist);
+    try {return {contentType:'text/javascript',body:readFileSync(file)};}
+    catch(e){if(e.code==='ENOENT')return null;throw e;}
+  }};
+}
+
 export async function inBrowser(suite,wasm,entry) {
-  const script=readFileSync(entry,'utf8');
   const fixture=readFileSync(new URL('./session-cases.mjs',import.meta.url),'utf8');
   return onPage(page=>
     // Keep every authored own key on the trip into the page. A JavaScript
     // object literal treats "__proto__" specially, unlike the JSON input.
-    page.evaluate(async({script,fixture,wasm,encoded})=>{
+    page.evaluate(async({fixture,wasm,encoded})=>{
       const suite=JSON.parse(encoded);
       const moduleUrl=text=>URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
-      const api=moduleUrl(script);
+      const api=new URL('/session/index.js',location.href).href;
       const runner=moduleUrl(fixture);
       const workerSource=moduleUrl(`
         import {SessionLibrary} from "${api}";
@@ -69,20 +80,20 @@ export async function inBrowser(suite,wasm,entry) {
       } finally {
         clearTimeout(timer);
         worker.terminate();
-        for (const url of [api,runner,workerSource]) URL.revokeObjectURL(url);
+        for (const url of [runner,workerSource]) URL.revokeObjectURL(url);
       }
-    },{script,fixture,wasm:wasm.toString('base64'),encoded:JSON.stringify(suite)}));
+    },{fixture,wasm:wasm.toString('base64'),encoded:JSON.stringify(suite)}),sessionModules(entry));
 }
 
 /** End a module worker in the middle of a composition. The browser lists
  *  its workers, so the thread is known to be gone. */
 export async function cancelInBrowser(wasm,entry,font,text,config) {
-  const input={script:readFileSync(entry,'utf8'),wasm:wasm.toString('base64'),font:font.toString('base64'),text,config};
+  const input={wasm:wasm.toString('base64'),font:font.toString('base64'),text,config};
   return onPage(async page=>{
-    await page.evaluate(async({script,wasm,font,text,config})=>{
+    await page.evaluate(async({wasm,font,text,config})=>{
       const raw=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
       const url=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
-      const api=url(script);
+      const api=new URL('/session/index.js',location.href).href;
       const module=await WebAssembly.compile(raw(wasm));
       const {SessionLibrary}=await import(api);
       const open=text=>`const s=(await SessionLibrary.fromWasm(data.module)).session();
@@ -119,5 +130,5 @@ export async function cancelInBrowser(wasm,entry,font,text,config) {
     if(running!==1||ended.replies.join()!=='composing'||ended.text!=='One word here.'||ended.revision!==2)
       throw Error('cancelled worker: '+JSON.stringify({running,ended}));
     return {endedMs:ms};
-  });
+  },sessionModules(entry));
 }
