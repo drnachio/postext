@@ -52,6 +52,11 @@ function target(): { x: number; y: number } {
 }
 
 const base = markdown.length;
+function displayedLength(): number {
+  const text = viewer.markdown;
+  if (text === undefined) throw new Error('the page editor has no Markdown for the displayed layout');
+  return text.length - base;
+}
 /** When each key went down, and how long after it the pages were painted
  *  with its letter. */
 const downs: number[] = [];
@@ -84,7 +89,7 @@ document.addEventListener('keydown', (e) => { if (e.key.length === 1) { downs.pu
 /** The frame that paints the pages the viewer was just given. */
 function painted(frame: number): void {
   const now = performance.now();
-  const shown = viewer.markdown.length - base;
+  const shown = displayedLength();
   while (frames.length < Math.min(shown, downs.length)) {
     early.push(laidOut < frames.length + 1);
     began.push(frame - downs[frames.length]!);
@@ -98,7 +103,7 @@ const setDocument = viewer.setDocument.bind(viewer);
 viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
   setDocument(doc, given as never);
   const now = performance.now();
-  const shown = viewer.markdown.length - base;
+  const shown = displayedLength();
   while (givens.length < Math.min(shown, downs.length)) givens.push(now - downs[givens.length]!);
   requestAnimationFrame(painted);
 }) as typeof viewer.setDocument;

@@ -22,6 +22,7 @@ on:
       - .github/workflows/layout-timing.yml
       - .github/scripts/layout-timing*.mjs
       - packages/postext-cli/scripts/bench-layout.ts
+      - packages/postext-viewer/e2e/keys*
       - packages/postext/package.json
       - packages/postext/src/**
       - '!packages/postext/src/**/*.test.ts'
@@ -135,13 +136,21 @@ jobs:
       # Chrome: the paragraph laid out ahead of the build, its painting and
       # the worker's builds, on a long chapter and on a short one.
       - name: Type into a chapter in Chrome
-        continue-on-error: true
-        run: node packages/postext-viewer/e2e/keys.mjs | tee "$RUNNER_TEMP/layout-timing/keys.txt"
+        id: keys
+        # A slow reading is data. Losing input, differing pixels or no
+        # readings at all means the experiment failed, even if tee worked.
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/layout-timing/keys.txt"
+          node packages/postext-viewer/e2e/keys.mjs --require-native 2>&1 | tee "$log"
+          test -s "$log"
 
       - name: Report
         if: always()
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
+          KEYS_OUTCOME: ${{ steps.keys.outcome }}
         run: |
           out="$RUNNER_TEMP/layout-timing"
           base="not built"
@@ -154,10 +163,13 @@ jobs:
             node .github/scripts/layout-timing-threads.mjs "$out"
             node .github/scripts/layout-timing.mjs "$out/layout-timing.json" "The head, whole book, cold"
             node .github/scripts/layout-timing.mjs "$out/layout-timing-cold-host.json" "The head, the canvas asked on every run"
+            printf '\n### Key to paint in Chrome (%s)\n\n' "$KEYS_OUTCOME"
             if [ -s "$out/keys.txt" ]; then
-              printf '\n### Key to paint in Chrome\n\n```\n'
+              printf '```\n'
               cat "$out/keys.txt"
               printf '```\n'
+            else
+              echo 'No Chrome readings were collected.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -165,4 +177,6 @@ jobs:
         if: always()
         with:
           name: layout-timing
-          path: ${{ runner.temp }}/layout-timing/*.json
+          path: |
+            ${{ runner.temp }}/layout-timing/*.json
+            ${{ runner.temp }}/layout-timing/keys.txt

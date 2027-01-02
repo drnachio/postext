@@ -26,6 +26,7 @@
 // (#1848); `--compare` compares the pages in view, once each key is
 // painted and its layout back, with the same pages painted whole;
 // `--view 1400x1000` sizes the page of the breaks.
+// --require-native verifies that every measured build used Rust.
 // CHROME names the browser; else the installed Google Chrome. STILLS
 // names a folder for a page painted by area and the same page painted
 // whole. `--throttle
@@ -98,7 +99,8 @@ const server = await createServer({
   root: here,
   logLevel: 'error',
   define: { __PRESETS__: JSON.stringify(path.join(repo, 'apps/web/public/presets')) },
-  server: { port: 0, fs: { allow: [repo] } },
+  // Keep the measured page alive through the last key, without live reload.
+  server: { port: 0, hmr: false, watch: null, fs: { allow: [repo] } },
 });
 await server.listen();
 const url = server.resolvedUrls.local[0];
@@ -107,9 +109,19 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 const sorted = (xs) => [...xs].sort((a, b) => a - b);
 const pct = (xs, p) => (xs.length === 0 ? 0 : sorted(xs)[Math.min(xs.length - 1, Math.floor(xs.length * p))]);
 const ms = (x) => x.toFixed(1);
-const line = (xs) => `median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, most ${ms(pct(xs, 1))} ms`;
+const line = (xs) => xs.length === 0 ? 'no samples' : `median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, p99 ${ms(pct(xs, 0.99))}, most ${ms(pct(xs, 1))} ms`;
 
 let failed = false;
+
+function workerDetails(builds, pages) {
+  // Native replies carry a binary tree or patch. The pass and page
+  // counters in the old host describe neither of those transfers.
+  if (!builds.length) return 'no worker samples';
+  if (builds.every((b) => b.engine === 'native')) return 'Rust worker';
+  if (process.argv.includes('--require-native')) throw new Error('expected the Rust worker on every build');
+  const sent = builds.map((b) => b.pagesSent ?? b.pages);
+  return `passes ${line(builds.map((b) => b.passes)).replace(/ ms$/, '')}, ${(sent.reduce((a, n) => a + n, 0) / sent.length).toFixed(1)} of ${pages} pages crossing`;
+}
 
 /** Enter and the key that joins the two paragraphs again (#1803), in the
  *  page editor: before a word of a paragraph, at a paragraph's end and at
@@ -190,7 +202,7 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     const within = ks.filter((k) => k.screen <= 2 * interval + 0.5).length;
     const early = ks.filter((k) => k.early);
     if (early.length) console.log(`    ${label}: setDocument ${line(early.map((k) => k.set))}; ${early.reduce((a, k) => a + k.moves, 0)} moves (${early.reduce((a, k) => a + k.approximate, 0)} a fraction of a pixel off) and ${early.reduce((a, k) => a + k.areas - k.moves, 0)} areas painted`);
-    console.log(`    ${label}: ${ks.filter((k) => k.early).length} of ${ks.length} shown ahead of their layout; key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
+    console.log(`    ${label}: ${ks.filter((k) => k.early).length} of ${ks.length} shown ahead of their layout; key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} (${workerDetails(built, pages)}), with the page ${line(built.map((k) => k.back))} after the key`);
   };
   console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''}${writes ? `, on a page that writes to its DOM on \`${writes}\`` : ''} (a frame is ${ms(interval)} ms):`);
   for (const t of taken) {
@@ -199,7 +211,7 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     told(`${name}, ${t.joins}`, t.keys.filter((k) => k.key === t.joins));
   }
   if (process.argv.includes('--rows')) {
-    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, the page free ${ms(k.free ?? 0)}, given ${ms(k.given)}${k.tapes ? `; passes ${k.tapes}` : ''}`);
+    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} (${k.engine === 'native' ? 'Rust worker' : `${k.passes} passes`}), asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, the page free ${ms(k.free ?? 0)}, given ${ms(k.given)}${k.tapes ? `; passes ${k.tapes}` : ''}`);
   }
   const every = taken.flatMap((t) => t.keys);
   told('every Enter', every.filter((k) => k.key === 'Enter'));
@@ -237,15 +249,18 @@ try {
     for (const at of checked.wrongAt) console.log(`    not the build (the build / laid out ahead): ${at}`);
     if (checked.wrongAhead > 0 || checked.pixelsDiffering > 0) failed = true;
 
-    // A paragraph in a frame of a composed page is not laid out ahead: no area to paint.
-    if (checked.ahead > 0) {
-      const paints = await page.evaluate(() => window.keys.paintTimes());
-      console.log(`  painting a paragraph's area: ${line(paints.area)}; the whole page: ${line(paints.whole)}`);
-    }
-
     const run = await page.evaluate((n, rate) => window.keys.type(n, rate), chars, perSecond);
     const ahead = run.keys.filter((k) => !k.refused);
     const waited = run.keys.filter((k) => k.refused);
+    const paints = await page.evaluate(() => window.keys.paintTimes());
+    if (paints) console.log(`  painting ${paints.regions} areas of a key: ${line(paints.area)}; the whole page: ${line(paints.whole)}`);
+    else console.log('  no forecast painted on the edited page during typing');
+    // Both default chapters exercise forecasting. Named chapters and
+    // composed frames may legitimately require the worker on every key.
+    if (!NAMED && !composed && (!checked.pagesCompared || !paints)) {
+      console.error(`  incomplete forecast coverage for ${book}`);
+      failed = true;
+    }
     const why = new Map();
     for (const k of waited) why.set(k.refused, (why.get(k.refused) ?? 0) + 1);
     console.log(`  ${run.keys.length} characters at ${perSecond} a second: ${ahead.length} laid out ahead (${(100 * ahead.length / run.keys.length).toFixed(1)} %), ${waited.length} waited for the build (${[...why].map(([r, n]) => `${n} ${r}`).join(', ') || 'none'}); ${run.lost ? 'KEYS LOST' : 'none lost'}`);
@@ -253,9 +268,12 @@ try {
     console.log(`    laid out ahead, key to the frame after: ${line(ahead.map((k) => k.toFrameMs))}`);
     if (waited.length > 0) console.log(`    waited for the build, key to painted: ${line(waited.map((k) => k.toPaintMs))}; to the frame after: ${line(waited.map((k) => k.toFrameMs))}`);
     console.log(`    every key, key to painted: ${line(run.keys.map((k) => k.toPaintMs))}`);
-    const sent = run.builds.filter((b) => b.pagesSent !== undefined);
-    console.log(`    ${run.builds.length} builds on the worker: in the worker ${line(run.builds.map((b) => b.workerMs))}, asked to answered ${line(run.builds.map((b) => b.ms))}; passes ${line(run.builds.map((b) => b.passes)).replace(/ ms$/, '')}; pages that crossed ${sent.length ? `${(sent.reduce((a, b) => a + b.pagesSent, 0) / sent.length).toFixed(1)} of ${run.pages} a build` : 'all'}`);
-    if (run.lost) failed = true;
+    console.log(`    ${run.builds.length} builds on the worker: in the worker ${line(run.builds.map((b) => b.workerMs))}, asked to answered ${line(run.builds.map((b) => b.ms))}; ${workerDetails(run.builds, run.pages)}`);
+    const incomplete = run.keys.filter((k) => !(k.toPaintMs > 0 && k.toFrameMs > 0)).length;
+    if (run.lost || run.keys.length !== chars || incomplete || !run.builds.length) {
+      console.error(`  expected ${chars} keys with worker builds, got ${run.keys.length} keys, ${incomplete} missing times and ${run.builds.length} builds`);
+      failed = true;
+    }
     await page.close();
 
     // The page editor, with real key events: with the paragraph laid out
@@ -311,7 +329,7 @@ try {
           console.log(`    of them, in a paragraph a balancing lever had set: shown ahead of their layout: ${of(set(true))}; shown by their layout: ${of(set(false))}`);
         }
       }
-      if (told.lost || told.frames.length !== told.keys || told.caretAway > 0) failed = true;
+      if (told.lost || told.keys !== chars || told.frames.length !== told.keys || told.caretAway > 0) failed = true;
       await edited.close();
     }
   }

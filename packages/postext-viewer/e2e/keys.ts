@@ -5,17 +5,18 @@
 // (`renderPageToCanvas` with `region`), and the chapter built on the
 // layout worker with no wait, one build at a time, the latest text next.
 //   keys.html?book=hongloumeng&chapter=chapters/en/028-chapter.md&locale=en[&compare=1]
-import { createLayoutAhead, renderPageToCanvas, type VDTDocument } from 'postext';
+import { createLayoutAhead, renderPageToCanvas, type BoundingBox, type VDTDocument } from 'postext';
 import { config, markdown, query, resources, wholeParagraphs, worker } from './keysBook.js';
 
 /** `compare=1`: the page is opened to compare pixels (`verify`), not to time keys. */
 const COMPARE = query.get('compare') === '1';
 let text = markdown;
 
-interface Built { ms: number; workerMs: number; passes: number; pagesSent: number | undefined; pages: number }
+interface Built { engine?: string; ms: number; workerMs: number; passes: number; pagesSent: number | undefined; pages: number }
 const builds: Built[] = [];
 async function build(md: string): Promise<VDTDocument> {
   const t0 = performance.now();
+  let engine: string | undefined;
   let workerMs = 0;
   let passes = 0;
   let pagesSent: number | undefined;
@@ -23,12 +24,13 @@ async function build(md: string): Promise<VDTDocument> {
     tapesKey: 'chapter',
     resourcesKey: 'chapter',
     onStats: (stats) => {
+      engine = stats.engine;
       workerMs = stats.totalMs;
       passes = stats.passes.length;
       pagesSent = (stats as { pagesSent?: number }).pagesSent;
     },
   });
-  builds.push({ ms: performance.now() - t0, workerMs, passes, pagesSent, pages: doc.pages.length });
+  builds.push({ engine, ms: performance.now() - t0, workerMs, passes, pagesSent, pages: doc.pages.length });
   return doc;
 }
 
@@ -93,6 +95,8 @@ function ready(): void {
 
 interface Key { aheadMs: number; paintMs: number; toPaintMs: number; toFrameMs: number; refused?: string }
 const keys: Key[] = [];
+/** The last forecast painted on the page being edited. Keep just its rectangles. */
+let lastRegions: BoundingBox[] = [];
 /** Keys whose paint waits for the worker: the time each was pressed. */
 let waiting: { key: Key; at: number }[] = [];
 let busy = false;
@@ -171,9 +175,11 @@ function press(at: number, typed: string, removed = 0): void {
   text = text.slice(0, edit.start) + typed + text.slice(edit.end);
   if (result?.document) {
     const t1 = performance.now();
-    for (const { pageIndex, box } of result.paint) {
-      const canvas = canvases.get(pageIndex);
-      if (canvas) renderPageToCanvas(result.document.pages[pageIndex]!, result.document, canvas, { scale, region: box });
+    for (const [pageIndex, canvas] of canvases) {
+      const regions = result.paint.filter((p) => p.pageIndex === pageIndex).map((p) => p.box);
+      if (!regions.length) continue;
+      if (pageIndex === first) lastRegions = regions;
+      renderPageToCanvas(result.document.pages[pageIndex]!, result.document, canvas, { scale, regions });
     }
     const painted = performance.now();
     key.paintMs = painted - t1;
@@ -194,8 +200,7 @@ const idle = async (): Promise<void> => {
 
 const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
 
-/** Type `count` characters at `perSecond`, then say what each key cost. */
-async function type(count: number, perSecond: number) {
+async function prepare() {
   await idle();
   // The hand goes to the keys: the caret's paragraph readied, and the
   // whole build timed, while the page is idle.
@@ -203,6 +208,12 @@ async function type(count: number, perSecond: number) {
     ahead.edit(shown.doc, text, { start: place(), end: place(), text: '' });
     await frame();
   }
+}
+
+/** Type `count` characters at `perSecond`, then say what each key cost. */
+async function type(count: number, perSecond: number) {
+  await prepare();
+  lastRegions = [];
   keys.length = 0;
   builds.length = 0;
   const from = place();
@@ -225,7 +236,7 @@ async function type(count: number, perSecond: number) {
  *  forecast painted by area against the page the build paints whole, pixel
  *  by pixel, and the forecast's pages against the build's. */
 async function verify(count: number) {
-  await idle();
+  await prepare();
   checkAhead = true;
   wrongAhead = 0;
   wrongAt = [];
@@ -265,32 +276,31 @@ async function verify(count: number) {
         found.y1 = Math.max(found.y1, y);
       }
       if (found.x1 >= 0 && !box) box = found;
-      if (pageIndex === first && (i === count - 1 || (found.x1 >= 0 && !stills))) stills = { area: canvas.toDataURL('image/png'), whole: other.toDataURL('image/png') };
+      if (pageIndex === first && !stills && (i === count - 1 || found.x1 >= 0)) stills = { area: canvas.toDataURL('image/png'), whole: other.toDataURL('image/png') };
     }
   }
   checkAhead = false;
   return { keys: count, ahead: aheadKeys, wrongAhead, wrongAt, pagesCompared, pixelsDiffering: pixels, box, stills };
 }
 
-/** A paragraph's area painted alone and its page painted whole: the time
- *  each takes on this thread. */
+/** Replay the damage of a real keystroke on the final page. A speculative
+ * edit on a fresh page can be refused, and its first box can be just a
+ * narrow strip at the column edge. */
 function paintTimes(rounds = 20) {
-  const result = ahead.edit(shown.doc, shown.md, { start: place(), end: place(), text: 'x' });
-  if (!result.document) throw new Error(`no forecast to paint: ${result.refused}`);
-  const { pageIndex, box } = result.paint[0]!;
-  const page = shown.doc.pages[pageIndex]!;
-  const canvas = canvases.get(pageIndex)!;
+  if (!lastRegions.length) return undefined;
+  const page = shown.doc.pages[first]!;
+  const canvas = canvases.get(first)!;
   const area: number[] = [];
   const whole: number[] = [];
   for (let i = 0; i < rounds; i++) {
     let t = performance.now();
-    renderPageToCanvas(page, shown.doc, canvas, { scale, region: box });
+    renderPageToCanvas(page, shown.doc, canvas, { scale, regions: lastRegions });
     area.push(performance.now() - t);
     t = performance.now();
     renderPageToCanvas(page, shown.doc, canvas, { scale });
     whole.push(performance.now() - t);
   }
-  return { area, whole };
+  return { area, whole, regions: lastRegions.length };
 }
 
 Object.assign(window, { keys: { type, verify, paintTimes, get pages() { return shown.doc.pages.length; } }, ready: true });

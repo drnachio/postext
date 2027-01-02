@@ -19,24 +19,24 @@ import { restoreContext, saveContext, setNewState } from '../contextState.js';
 
 type Scratch = HTMLCanvasElement | OffscreenCanvas;
 
-/** One scratch canvas per document, of the size of the last bitmap. */
-const scratches = new WeakMap<object, Scratch>();
-let offscreen: OffscreenCanvas | undefined;
+/** One scratch per document, or one for a worker without a document.
+ * Chrome paints text a few colour levels apart on canvases opened for
+ * frequent readback and on its default canvases. The context mode is
+ * fixed on first use, even when the bitmap size changes (#2880). */
+const scratches = new WeakMap<object, { bitmap: Scratch; readOften: boolean }>();
+const detached = {};
 
 /** A scratch canvas beside `canvas`; undefined where none can be made (a
  *  canvas of no document, with no `OffscreenCanvas`). */
-function scratchFor(canvas: HTMLCanvasElement): Scratch | undefined {
+function scratchFor(canvas: HTMLCanvasElement, readOften: boolean): Scratch | undefined {
   const owner = (canvas as { ownerDocument?: Document | null }).ownerDocument;
-  if (owner && typeof owner.createElement === 'function') {
-    let s = scratches.get(owner);
-    if (!s) {
-      s = owner.createElement('canvas');
-      scratches.set(owner, s);
-    }
-    return s;
-  }
-  if (typeof OffscreenCanvas === 'function') return (offscreen ??= new OffscreenCanvas(1, 1));
-  return undefined;
+  const doc = owner && typeof owner.createElement === 'function' ? owner : undefined;
+  const cached = scratches.get(doc ?? detached);
+  if (cached?.readOften === readOften) return cached.bitmap;
+  const bitmap = doc ? doc.createElement('canvas')
+    : typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : undefined;
+  if (bitmap) scratches.set(doc ?? detached, { bitmap, readOften });
+  return bitmap;
 }
 
 /**
@@ -50,15 +50,17 @@ export function paintApart(
   areas: readonly BoundingBox[],
   paint: (ctx: CanvasRenderingContext2D) => void,
 ): boolean {
-  const scratch = scratchFor(canvas);
   const target = canvas.getContext('2d');
-  if (!scratch || !target) return false;
+  if (!target) return false;
+  const readOften = target.getContextAttributes?.()?.willReadFrequently === true;
+  const scratch = scratchFor(canvas, readOften);
+  if (!scratch) return false;
   // Of the bitmap's very size: how a large picture is drawn (in tiles, or
   // from the part of it in view) is chosen by the bounds of the canvas
   // and of its clip, and so are a few of its pixels.
   if (scratch.width !== canvas.width) scratch.width = canvas.width;
   if (scratch.height !== canvas.height) scratch.height = canvas.height;
-  const ctx = scratch.getContext('2d') as CanvasRenderingContext2D | null;
+  const ctx = scratch.getContext('2d', readOften ? { willReadFrequently: true } : undefined) as CanvasRenderingContext2D | null;
   if (!ctx) return false;
   saveContext(ctx);
   setNewState(ctx);

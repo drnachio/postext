@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildDocument, renderPageToCanvas } from '../../index.js';
 import { withPlacesMoved } from '../../ahead/places.js';
+import { paintApart } from '../../canvas-backend/region/apart.js';
 
 // #1792: a page painted over an area of its own bitmap
 // (`RenderPageOptions.region`), and the copy of a document with its
@@ -47,6 +48,31 @@ describe('a page painted over an area of its bitmap', () => {
   const page = doc.pages[0]!;
   const third = page.columns[0]!.blocks[3]!;
   const region = { x: third.bbox.x, y: third.bbox.y, width: third.bbox.width, height: third.lines[0]!.bbox.height };
+
+  it('uses the readback mode of each bitmap for the whole painting it copies from', () => {
+    const modes: boolean[] = [];
+    const ownerDocument = {
+      createElement: () => {
+        const { canvas, ctx } = recordingCanvas();
+        let opened = false;
+        return Object.assign(canvas, {
+          getContext: (_kind: string, options?: CanvasRenderingContext2DSettings) => {
+            if (!opened) modes.push(options?.willReadFrequently === true);
+            opened = true;
+            return ctx;
+          },
+        });
+      },
+    };
+    for (const willReadFrequently of [false, true, true, false]) {
+      const { canvas, ctx } = recordingCanvas();
+      ctx.getContextAttributes = () => ({ willReadFrequently });
+      Object.assign(canvas, { ownerDocument });
+      expect(paintApart(canvas, [region], () => {})).toBe(true);
+    }
+    // A single scratch per document, reused while its context suits the target.
+    expect(modes).toEqual([false, true, false]);
+  });
 
   it('keeps the bitmap, clips to whole pixels of the area and paints the text near it alone', () => {
     const { canvas, calls, sized } = recordingCanvas();
