@@ -85,6 +85,61 @@ fn chapter_end_follows_text_or_aligns_last_line_to_foot() {
     }
 }
 #[test]
+fn only_the_closing_chapter_notes_may_move_to_the_foot_of_a_column() {
+    let s = (1..=3)
+        .map(|n| format!("# Chapter {n}\n\nBody {n}.[^n{n}]\n\n[^n{n}]: Note {n}."))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let e = engine();
+    for kind in ["single", "double"] {
+        for align in ["foot", "text"] {
+            let config = json!({
+                "page":{"width":{"value":110,"unit":"mm"},"height":{"value":220,"unit":"mm"},"dpi":150},
+                "layout":{"layoutType":kind,"columnBalancing":true},
+                "bodyText":{"fontSize":{"value":10,"unit":"pt"},"lineHeight":{"value":13,"unit":"pt"}},
+                "headings":{"levels":[{"level":1,"span":"column","breakBefore":{"enabled":false}}]},
+                "footnotes":{"placement":"chapterEnd","chapterEndAlign":align}
+            });
+            let view = e.compose(&book(&s, config)).unwrap();
+            assert_eq!(view.page_count(), 1);
+            let page = view.page(0).unwrap();
+            assert_eq!(page.note_areas.len(), 3);
+            for (i, note) in page.notes().enumerate() {
+                assert_eq!(note.lines[0].text(), format!("1\u{2002}Note {}.", i + 1));
+            }
+            let tree = view.document_tree();
+            let areas = tree["pages"][0]["footnoteAreas"].as_array().unwrap();
+            for column in page.columns.iter() {
+                let mut top = column.bounds.y;
+                for &index in column.fragments.iter() {
+                    let f = &page.fragments[index];
+                    for l in f.lines.iter() {
+                        assert!(l.bounds.y >= top - 0.001, "{kind} {align} {} at {} after {top}", l.text(), l.bounds.y);
+                        top = l.bounds.bottom();
+                    }
+                }
+                let same = page.note_areas.iter().filter(|a| a.column == column.index);
+                let Some(bounds) = same.clone().map(|a| a.bounds).reduce(postext_engine::Rect::union) else {
+                    continue;
+                };
+                assert!(bounds.y >= column.bounds.y - 0.001, "{kind} {align} {bounds:?}");
+                let area = areas.iter().find(|a| a["columnIndex"] == column.index).unwrap();
+                let ids: Vec<_> = same.map(|a| page.fragments[a.fragments.start].anchor.as_deref().unwrap()).collect();
+                assert_eq!(area["noteIds"], json!(ids));
+                near(area["bbox"]["y"].as_f64().unwrap(), bounds.y);
+                near(area["bbox"]["height"].as_f64().unwrap(), bounds.height);
+            }
+            let last = page.notes().last().unwrap();
+            let foot = page.columns[last.column].flow_bounds.bottom();
+            if align == "foot" {
+                near(last.lines.last().unwrap().bounds.bottom(), foot);
+            } else if kind == "single" {
+                assert!(last.bounds.bottom() < foot - 100.);
+            }
+        }
+    }
+}
+#[test]
 fn closing_figures_follow_the_final_position_of_chapter_notes() {
     use postext_engine::{CONFIG_VERSION, OpenOptions};
     let e = engine();

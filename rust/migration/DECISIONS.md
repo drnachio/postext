@@ -16405,3 +16405,32 @@ and nested parts, ordinary notes, link notes, explicit lists and missing
 keys. Nine wide edit trials per input give the same result as composing
 from scratch. Word tests open the editable and semantic packages and
 apply the unchanged document back to the source.
+
+## 601. Drop only the last run of notes in a column (#2866)
+
+A level-one heading can open a new chapter in the same column. In
+`settings 62/140` both runs previously moved to its foot. The first
+started at y = 608.1 px and the second at 628.8 px, writing over the
+preceding note. Look up the last in-flow fragment of the column both
+when lifting the depth limit and when aligning the last line. An
+earlier chapter's notes stay before the next heading. Give their rule
+the same space at a column turn as in decision 571.
+
+Keep separate groups, rules and fragment ranges in Rust. In the public
+exchange tree one entry names all notes of a column. Its bounds must
+enclose the named groups even when they are disjoint. The first rule
+stays with that entry. A composed sheet now passes page-relative
+fragment indices throughout the same calculation.
+
+[The regression](../crates/engine/tests/notes.rs) checks three chapters
+on one page in one or two columns, both alignments, numbering, physical
+line order and the tree. The replay varies one, two, three or five
+chapters, four paragraph lengths, two page heights, one or two columns,
+both alignments and forced or unforced chapter breaks. It includes a
+second copy of each case with separate files. Across the 256 single-file
+variants and `settings 62/140`, 90 overlapping pairs in 36 books fall to
+zero. All 762 pages have the same lines in the same order as 1.149.1.
+Vertical differences are the 18.75 px head allowance for the separator
+and one 27.08 px grid step for text that follows it. In the original
+example the first note now starts at 136.9 px, inside the column.
+The separate-file controls also keep every line.

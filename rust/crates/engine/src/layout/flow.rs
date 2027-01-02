@@ -741,15 +741,23 @@ impl Flow {
             let kept =
                 remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
             let head_space = if matches!(item.role, Role::Note(_)) {
-                *note_head.get_or_insert_with(|| {
-                    let head = notes::head(plan.styles);
-                    if plan.styles.settings["footnotes"]["chapterEndAlign"] == "text" {
-                        head
+                // Only a trailing run can use the space above the foot for
+                // its rule. Intermediate notes may start a column with the
+                // next chapter directly below them.
+                let (head, tail) = *note_head.get_or_insert_with(|| {
+                    let tail = if plan.styles.settings["footnotes"]["chapterEndAlign"] == "text" {
+                        items.len()
                     } else {
-                        foot_rule = head;
-                        0.
-                    }
-                })
+                        items.iter().rposition(|item| !matches!(item.role, Role::Note(_))).map_or(0, |i| i + 1)
+                    };
+                    (notes::head(plan.styles), tail)
+                });
+                if i < tail {
+                    head
+                } else {
+                    foot_rule = head;
+                    0.
+                }
             } else {
                 0.
             };
@@ -3109,7 +3117,7 @@ fn publish(
             let (top, free) = placed.space.area(index as u32, column as u32, depth);
             top + free
         });
-        let areas = notes::finish(plan.styles, &columns, &mut fragments);
+        let areas = notes::finish(plan.styles, &columns, &mut fragments, 0);
         let mut page = if let Some(mut page) = divider {
             page.columns = columns;
             page.fragments = fragments.into();

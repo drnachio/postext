@@ -189,14 +189,16 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
         .note_areas
         .iter()
         .enumerate()
-        // Notes that a figure keeps apart are named with the first of their column.
+        // The exchange tree has one entry per column. Include every group,
+        // even when a new chapter starts between two groups of notes.
         .filter(|(n, a)| page.note_areas[..*n].iter().all(|b| b.column != a.column))
         .map(|(n, area)| {
             let same = page.note_areas[n..].iter().filter(|a| a.column == area.column);
+            let bounds = same.clone().skip(1).fold(area.bounds, |r, a| r.union(a.bounds));
             let ids = same.flat_map(|a| &page.fragments[a.fragments.clone()]).filter_map(|f| f.anchor.as_deref());
             let mut out = Record::default();
             out.set("columnIndex", if page.composed.is_some() { 0 } else { area.column })
-                .set("bbox", rect(axes.bounds(area.bounds)));
+                .set("bbox", rect(axes.bounds(bounds)));
             out.set("noteIds", ids.collect::<Vec<_>>());
             out.some(
                 "rule",

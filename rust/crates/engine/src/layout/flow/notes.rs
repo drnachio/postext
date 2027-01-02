@@ -5,6 +5,11 @@ use crate::{
     vdt::{NoteArea, Role},
 };
 use std::sync::Arc;
+
+fn last_in_flow(column: &Column, fragments: &[Fragment]) -> Option<usize> {
+    column.fragments.iter().rev().copied().find(|&i| !fragments[i].floating)
+}
+
 /// Notes at the end of a chapter go down to the foot of the page, where the
 /// text above them was cut level with the column beside it too.
 pub(super) fn uncap(
@@ -22,8 +27,7 @@ pub(super) fn uncap(
     let last = columns.last().map(|c| c.band);
     let band = Arc::make_mut(columns).iter_mut().filter(|c| Some(c.band) == last && !c.spanning);
     for (lane, c) in band.enumerate() {
-        let mut flowing = c.fragments.iter().rev().map(|&f| &fragments[f]).filter(|f| !f.floating);
-        if flowing.next().is_some_and(|f| matches!(f.role, Role::Note(_))) {
+        if last_in_flow(c, fragments).is_some_and(|i| matches!(fragments[i].role, Role::Note(_))) {
             let start = depth_to(mode, c.bounds, c.flow_bounds);
             let end = foot(lane, mode.depth(c.bounds)).max(start + mode.depth(c.flow_bounds));
             c.flow_bounds = mode.physical(c.bounds, 0., start, mode.measure(c.bounds), end - start);
@@ -66,9 +70,9 @@ pub(super) fn head(styles: &Styles) -> f64 {
     if s.thickness > 0. && s.fraction > 0. { s.above.max(s.thickness) + s.below } else { 0. }
 }
 
-pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragment]) -> Vec<NoteArea> {
+pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragment], from: usize) -> Vec<NoteArea> {
     let mut areas = Vec::new();
-    if !fragments.iter().any(|f| matches!(f.role, Role::Note(_))) {
+    if !fragments[from..].iter().any(|f| matches!(f.role, Role::Note(_))) {
         return areas;
     }
     let cfg = &styles.settings["footnotes"];
@@ -76,7 +80,7 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
     let mode = styles.page.writing;
     let Separator { above, below, thickness, fraction } = separator(styles);
     let color = Color::read(&sep["color"], styles.note.text.color);
-    let mut i = 0;
+    let mut i = from;
     while i < fragments.len() {
         let start = i;
         let f = &fragments[i];
@@ -90,13 +94,18 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
             i += 1;
         }
         let frame = columns[column].bounds;
+        // A level-one heading can start another chapter in this very
+        // column. Its predecessor's notes must stay before that heading.
+        let drop_to_foot = endnote
+            && cfg["chapterEndAlign"] != "text"
+            && last_in_flow(&columns[column], fragments).is_some_and(|j| (start..i).contains(&j));
         let group = &mut fragments[start..i];
         let advance = mode.measure(frame);
         let y = |f: &Fragment| depth_to(mode, frame, f.bounds);
         let last = group.last().unwrap();
         let bottom = y(last) + mode.depth(last.bounds);
         let mut delta = 0.;
-        if endnote && cfg["chapterEndAlign"] != "text" {
+        if drop_to_foot {
             let ink = y(last) + last.lines.iter().map(|l| mode.depth(l.bounds)).sum::<f64>();
             let flow = columns[column].flow_bounds;
             delta = (depth_to(mode, frame, flow) + mode.depth(flow) - ink).max(0.);
@@ -199,11 +208,7 @@ fn close(
     mut fragments: Vec<crate::Fragment>,
     start: usize,
 ) {
-    let mut areas = finish(plan.styles, &columns, &mut fragments[start..]);
-    for area in &mut areas {
-        area.fragments.start += start;
-        area.fragments.end += start;
-    }
+    let areas = finish(plan.styles, &columns, &mut fragments, start);
     page.fragments = fragments.into();
     page.columns = columns.into();
     page.note_areas = areas.into();
