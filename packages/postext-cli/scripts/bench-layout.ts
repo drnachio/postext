@@ -19,6 +19,7 @@
 // drops those widths before every run, and each run then pays what the
 // first layout of a book pays in a fresh process, less the JIT's warm-up.
 //
+// The next two controls need `pnpm --dir packages/postext run build:reference`.
 // --ts-kp breaks the lines with the TypeScript line breaker instead of the
 // Rust one compiled to WebAssembly (#794): the two choose the same breaks,
 // and this is how their speeds are compared. --kp-dump writes every
@@ -51,6 +52,7 @@ let json = false;
 let stages = false;
 let coldHost = false;
 let kpDump: string | undefined;
+let tsKp = false;
 let threads: string | undefined;
 const books: string[] = [];
 for (let i = 0; i < argv.length; i++) {
@@ -60,12 +62,20 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--json') json = true;
   else if (a === '--stages') stages = true;
   else if (a === '--cold-host') coldHost = true;
-  else if (a === '--ts-kp') useWasmLineBreaker(false);
-  else if (a === '--kp-dump') kpDump = argv[++i];
+  else if (a === '--ts-kp') tsKp = true;
+  else if (a === '--kp-dump') {
+    kpDump = argv[++i];
+    if (!kpDump || kpDump.startsWith('--')) throw new Error('--kp-dump requires a file');
+  }
   else if (a === '--threads') threads = argv[++i];
   else books.push(a);
 }
 
+if (tsKp || kpDump) {
+  const { packagedLayoutId } = await import('postext/worker');
+  if (packagedLayoutId) throw new Error('--ts-kp and --kp-dump need the 1.x checkout hooks. Run pnpm --dir packages/postext run build:reference');
+  if (tsKp) useWasmLineBreaker(false);
+}
 process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
 await import('../src/env');
 
@@ -107,7 +117,12 @@ function stageTable(raw: Map<string, { ms: number; n: number }>, totalMs: number
     ['bundle: counters after each chapter', of('bundle.continuation'), count('bundle.continuation')],
     ['rest (bundle keys, rounds, CLI around the bundle)', totalMs - builds - of('bundle.flags') - of('bundle.pageIds') - of('bundle.citations') - of('bundle.provisionalOutline') - of('bundle.continuation'), 1],
   ];
-  return Object.fromEntries(rows.map(([k, ms, n]) => [k, { ms: Math.round(ms), pct: r2((ms / totalMs) * 100), n }]));
+  // The Rust session exposes no TypeScript pass or measurement hooks.
+  // Report its time together with the surrounding host work. Zeroes for
+  // unobserved internals would look like measured improvements.
+  const recorded = raw.has('build.before') ? rows : rows.filter(([key]) => key.startsWith('bundle:'));
+  if (recorded !== rows) recorded.push(['composition and host outside recorded bundle stages', totalMs - recorded.reduce((sum, [, ms]) => sum + ms, 0), 1]);
+  return Object.fromEntries(recorded.map(([k, ms, n]) => [k, { ms: Math.round(ms), pct: r2((ms / totalMs) * 100), n }]));
 }
 
 /** What a measure miss spends outside the engine's own code (#1605): the
@@ -153,6 +168,7 @@ if (stages) {
 }
 
 const results: unknown[] = [];
+let captured = 0;
 // One book in a function of its own (#1651): under Bun 1.2 an arrow
 // function made in a top-level loop of a module could read the loop's
 // bindings of the book before.
@@ -219,9 +235,12 @@ async function forBook(path: string): Promise<void> {
     pages = layout.pageCount;
   }
   if (kpDump) {
-    const { appendFileSync } = await import('node:fs');
-    appendFileSync(kpDump, `${dump.join('\n')}\n`);
     delete (globalThis as { __postextKpTap?: unknown }).__postextKpTap;
+    if (dump.length) {
+      const { appendFileSync } = await import('node:fs');
+      appendFileSync(kpDump, `${dump.join('\n')}\n`);
+      captured += dump.length;
+    } else process.stderr.write(`${book.name}: no line-break calls captured\n`);
   }
   const sorted = [...times].sort((a, b) => a - b);
   const row = {
@@ -241,4 +260,5 @@ async function forBook(path: string): Promise<void> {
   if (!json && row.stages) for (const [k, v] of Object.entries(row.stages)) process.stdout.write(`  ${String(v.ms).padStart(7)} ms ${String(v.pct).padStart(6)} %  ${k} (×${v.n})\n`);
 }
 for (const path of books) await forBook(path);
+if (kpDump && !captured) throw new Error('No line breaks captured. Choose a book with justified paragraphs and run without --threads');
 if (json) process.stdout.write(`${JSON.stringify(results, null, 2)}\n`);

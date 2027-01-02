@@ -58,27 +58,43 @@ Every change is judged on real books. Record a corpus with the CLI's benchmark, 
 cd packages/postext-cli
 bun scripts/bench-layout.ts --runs 3 <book>                    # time, RSS, VDT hash
 bun scripts/bench-layout.ts --runs 3 --stages <book>           # and where the time went, stage by stage
-bun scripts/bench-layout.ts --runs 1 --kp-dump kp.jsonl <book>  # Knuth–Plass corpus
 ```
 
-`--stages` reads the stage times the engine reports through `globalThis.__postextPerfTap` (`packages/postext/src/util/perfTap.ts`) and prints each stage's share of the last run. Times are given as wall time and as CPU time of the process: check the machine's load before trusting either. The Layout timing workflow (`.github/workflows/layout-timing.yml`) runs the same benchmark on a GitHub runner for the commit before a push and for the pushed one, in turns, and reports the difference beside the spread between rounds: read a change's gain there, not from two separate runs.
+The [Layout timing workflow](../.github/workflows/layout-timing.yml)
+compares base and head on the same runner, alternating their order.
+Compare the difference with the spread across rounds. `--stages`
+reports only observable stages. In 2.x the command reports the bundle
+stages and combines Rust composition with the remaining host time.
+For the native executable, see [the command measurements](migration/BENCHMARKS.md#native-command-on-a-56-page-book).
 
-Two engines are compared pass by pass with the pass trace, one line per placement pass with the hash of the document the pass left:
+The line-break corpus (`--kp-dump`), the 1.x TypeScript breaker
+(`--ts-kp`), `pass-trace.ts` and `rust/bench/shorter.mjs` use hooks
+in the checkout reference. They cannot observe Rust's internal calls.
+Run these commands from the repository root with a book that exercises
+justification. A book with no calls contributes no rows. The trace
+records one hash per placement pass. `--full` adds each block and line.
 
 ```sh
-bun scripts/pass-trace.ts --out a.trace <book>            # one engine
-bun scripts/pass-trace.ts --ts-kp --out b.trace <book>    # another (here: the TypeScript line breaker)
-diff a.trace b.trace                                      # the first pass that differs
+out=$(mktemp -d)
+book="$PWD/apps/web/public/presets/don-quijote"
+pnpm --dir packages/postext run build:reference
+(
+  cd packages/postext-cli
+  pnpm exec bun scripts/bench-layout.ts --runs 1 --kp-dump "$out/kp.jsonl" "$book"
+  pnpm exec bun scripts/pass-trace.ts --out "$out/a.trace" "$book"
+  pnpm exec bun scripts/pass-trace.ts --ts-kp --out "$out/b.trace" "$book"
+)
+diff "$out/a.trace" "$out/b.trace"
+pnpm --dir packages/postext run build:native
+node packages/postext/scripts/engine-package.mjs --verify
 ```
 
-`--full` adds every block and line of every pass, so the diff shows the first block that moved.
-
-Then replay it:
+Replay the saved arrays from the repository root.
 
 ```sh
-cargo run --release -p postext-bench -- kp.jsonl                       # native Rust
-cargo run --release -p postext-bench -- --rounds 20 kp.jsonl           # the engine's search alone, repeated
-bun rust/bench/replay.mjs [--proto other-breakpoints.js] kp.jsonl      # TS vs WASM, same process
+(cd rust && cargo run --release -p postext-bench -- "$out/kp.jsonl")                       # native Rust
+(cd rust && cargo run --release -p postext-bench -- --rounds 20 "$out/kp.jsonl")           # the engine's search alone, repeated
+packages/postext-cli/node_modules/.bin/bun rust/bench/replay.mjs --embedded "$out/kp.jsonl"      # TS vs WASM, same process
 ```
 
 `--rounds` is the one to put under a profiler or an instruction counter (`/usr/bin/time -l` on macOS, `perf stat` on Linux): instructions do not move with the machine's load, where times do. The count with `--rounds 0` is what loading the corpus takes.

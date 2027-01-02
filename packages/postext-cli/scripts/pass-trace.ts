@@ -36,6 +36,8 @@ for (let i = 0; i < argv.length; i++) {
   else books.push(a);
 }
 
+const { packagedLayoutId } = await import('postext/worker');
+if (packagedLayoutId) throw new Error('pass-trace needs the 1.x checkout hooks. Run pnpm --dir packages/postext run build:reference');
 process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
 await import('../src/env');
 
@@ -76,6 +78,7 @@ async function forBook(path: string): Promise<void> {
   const layout = await layOut(book, opts, reporter, createMeasurementCache(), fonts);
   delete hooks.__postextPassTap;
   delete hooks.__postextPerfTap;
+  if (!passes) throw new Error(`${book.name}: no placement passes captured`);
   lines.push(`${book.name} layout ${layout.pageCount} ${vdtHash(layout.docs)}`);
   process.stderr.write(`${book.name}: ${build} builds, ${passes} passes, ${layout.pageCount} pp, layout ${vdtHash(layout.docs)}\n`);
 }
