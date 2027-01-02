@@ -53,6 +53,10 @@ bytes. See [the layout review](REVIEW.md) for other configurations.
 
 ### Installed files and bytes fetched by the browser
 
+The sizes below are for the 2 January build with the engine in
+`89e4ead7eb` and the web binding in `40b4918124`. The timings above
+retain their original 1 January build and hardware.
+
 The npm baseline here is the **published** package. Some earlier
 development builds still identified as 1.149.1 after adding native
 modules. Use `npm pack --ignore-scripts postext@1.149.1` for this
@@ -62,39 +66,40 @@ peers, caches and other packages.
 
 | Artifact or member | 1.149.1 bytes | 2.0.0 bytes |
 | --- | ---: | ---: |
-| macOS ARM64 command | 206,263,170 | 41,444,400 |
-| `postext` npm tarball | 5,726,228 | 17,025,160 |
-| Extracted regular files (944 and 981) | 12,178,080 | 38,187,164 |
-| JavaScript members | 7,956,181 | 4,736,208 |
+| macOS ARM64 command | 206,263,170 | 41,510,800 |
+| `postext` npm tarball | 5,726,228 | 16,372,377 |
+| Extracted regular files (944 and 982) | 12,178,080 | 36,817,361 |
+| JavaScript members | 7,956,181 | 3,282,296 |
 | HarfBuzz subsetter | 683,531 | 683,531 |
-| Rust main module | 0 | 25,038,945 |
-| Rust deferred writers | 0 | 4,026,464 |
-| Remaining files | 3,538,368 | 3,702,016 |
+| Rust main module | 0 | 25,143,790 |
+| Rust deferred writers | 0 | 4,002,695 |
+| Remaining files | 3,538,368 | 3,705,049 |
 
-The Mac executable shrank 79.9%. The npm archive grew to **2.97 times**
-its published size. The two Rust modules account for 29,065,409 bytes
-on disk. Other files together shrank by 3,056,325 bytes. The
+The Mac executable shrank 79.9%. The npm archive grew to **2.86 times**
+its published size. The two Rust modules account for 29,146,485 bytes
+on disk. Other files together shrank by 4,507,204 bytes. JavaScript
+shrank 58.7% after moving standalone formulas into Rust. The
 [packaging check](package-check.mjs) rejects the checkout engine in the
 distribution. A local npm installation receives both Rust modules.
 A Sandbox session can defer the writers until it needs them.
 
 Rebuild using `node rust/scripts/session-wasm.mjs "$OUT" --web --repeat`.
 Two clean builds in different folders matched the installation byte
-for byte with Rust 1.99.0 and Binaryen 133. The writer part has 3,134
-functions linked to the primary module (`17a3e5ca39bf2f8a`).
+for byte with Rust 1.99.0 and Binaryen 133. The writer part has 3,116
+functions linked to the primary module (`5b3103945a532f45`).
 
 | Asset | gzip 9 bytes | Brotli bytes | SHA-256 of raw bytes |
 | --- | ---: | ---: | --- |
-| Initial | 11,462,204 | 8,775,851 | `548fef45df6694a143e76497d0445b2d078e6af4757ed23099ab2453ca8d5108` |
-| Writers | 1,508,686 | 1,146,269 | `0fdf3fa92cba3e3fa0b8e906956a89926e38be70e7b5bafe47b004c2a2f5a083` |
+| Initial | 11,508,767 | 8,790,444 | `986b27923e13fe0fcf44e4d061d06443221d64fca5f6097b94acc781c36b8824` |
+| Writers | 1,498,789 | 1,138,927 | `02f5295d29341516d189bca3568a8e955485ec828aca6f1632f4ca8856d37b30` |
 
 For the network measurement run the production Next.js build with
 Node 22.24.0 on loopback. Start with an empty browser profile and record
 the HTTP response bodies for all `.wasm` URLs, including worker requests.
 Open `/es/sandbox#preset=senales&lang=es&view=canvas`. After the 56 pages
-were ready, the only module received was the initial one (11,473,873
+were ready, the only module received was the initial one (11,518,715
 bytes with the server's gzip settings). Opening PDF fetched the writers
-(1,510,121 bytes). Folio, HTML, EPUB, SCORM, JATS and a return to Canvas
+(1,500,198 bytes). Folio, HTML, EPUB, SCORM, JATS and a return to Canvas
 and PDF made no further requests for WASM. The subsetter was never
 requested. These counts exclude the UI, images and fonts. The
 [site check](site-check.mjs) also found only one copy of each asset.
@@ -7259,7 +7264,7 @@ bytes after JSON re-encoding. Record ms p50/p95/p99 for the
 
 ## Querying a generated destination (#2494, #2450)
 
-Repeat the [same test](#contents-queries-before-exposing-destinations-2494)
+Repeat the [same test](#contents-queries-before-exposing-destinations-2494-2450)
 without `--baseline`. All [18 series](results/composed/contents-queries.ndjson)
 contain 101 samples after five warmups. The 20-row first page
 gives the following response sizes and latencies in ms.
@@ -7280,7 +7285,7 @@ the larger page response during pointer movement.
 
 From `rust` run these commands against the engine in `af27fea63`.
 Use the release example and the session-enabled addon and WASM
-builds from the [contents test](#contents-queries-before-exposing-destinations-2494).
+builds from the [contents test](#contents-queries-before-exposing-destinations-2494-2450).
 
 ```sh
 out=$(mktemp -d)
@@ -17793,7 +17798,7 @@ Peak RSS in bytes was 743,391,232 / 727,302,144 / 181,878,784 /
 
 ### Placing the title and preserving its editable rows (#2617)
 
-[Repeat the short-column replay](#short-columns-under-a-page-wide-title-before-placement-2625)
+[Repeat the short-column replay](#the-paragraph-below-a-page-wide-title-before-placement-2625)
 with `--check rust/migration/results/heading-short-placed.json` on
 the checker. This is the intermediate point before changing how
 protected lines enter a shortened column. The original measurements

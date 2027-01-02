@@ -157,6 +157,12 @@ limits (82.7% less). Peak process RSS had medians of 362.05 and 299.55
 MiB. The heap measurement is specific to V8 and excludes WASM linear
 memory. The two sets of full result captures were byte-identical.
 
+On 2 January 2027 the installed 2.0.0 binding repeated the 3,605 requests
+on the same machine. The medians over three new processes were 18.41 MiB
+of retained JS heap and 297.89 MiB peak RSS. The comparison covered
+56,427 paths. The separate width checks include inline requests for a
+numbered environment that still needs the full supplied column width.
+
 ## Repeat from the repository root
 
 Use an empty scratch directory, Node 24, Python 3 and the locked checkout.

@@ -41,12 +41,19 @@ executables. There is no runtime switch back to that compositor.
   used for book layout. Standalone SVG keeps letters without outlines and
   the selected foreground. Canvas draws those letters even when an equation
   consists entirely of them. A repeated label in a separate query can no
-  longer invalidate the next preview.
+  longer invalidate the next preview. An inline request containing a
+  numbered equation respects the column width supplied by the caller.
 - [Standalone paragraph measurement](rust/migration/PARAGRAPHS.md)
   preserves inline notes, drawings and reference targets. It measures
   mixed-weight Arabic words and the last part of long divided words
   with their actual glyphs. Silent edge hyphens no longer add tracking.
   An overwide protected number in a CJK line now reports overflow.
+  Korean words keep paired ellipses together when reusing saved breaks.
+- [Book layout](rust/migration/EXIT.md#generated-books) keeps a repeated
+  callout only where it was written. Figures and QR codes reserve room
+  for notes. A citation in a hidden part no longer renumbers visible
+  notes or adds a bibliography entry. The part title can still appear
+  in an outline.
 - Book previews discard obsolete results when the active book changes.
   SCORM activities keep answers with the corresponding LMS attempt.
 - [Word review](rust/migration/WORD-REVIEW.md) reads large returned

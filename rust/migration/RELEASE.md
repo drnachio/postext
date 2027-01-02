@@ -24,7 +24,8 @@ The [site check](site-check.mjs) also looks for duplicate modules.
 1. Select the reviewed `develop` commit. Verify the six targets in
    [Measure parity](../../.github/workflows/measure-parity.yml) and the
    layout timing run on the relevant source revision. See
-   [native verification](STATUS.md), [1.x differences](REVIEW.md),
+   [release review](EXIT.md), [native verification](STATUS.md),
+   [1.x differences](REVIEW.md),
    [desktop checks](desktop/README.md) and [Sandbox modes](sandbox/README.md#installed-modes-in-200).
    Replay [standalone paragraphs](PARAGRAPHS.md#repeat-from-the-repository-root)
    after building the web package. A book comparison alone misses changes
@@ -59,8 +60,8 @@ compares file hashes without installing Word or Acrobat. The
 compares both the requests and the replies. The development runs cover
 macOS ARM64 and x86-64 (Rosetta), Linux ARM64 with glibc and Windows
 x86-64 with GNU for the file checks. Repeat the checks with the exact
-binaries from the release job, including MSVC on Windows. The 1 January
-run with `f178aee7da` compared 15,917 replies from 1,735 sessions on
+binaries from the release job, including MSVC on Windows. The 2 January
+run with `89e4ead7eb` compared 15,951 replies from 1,737 sessions on
 three systems and reproduced the ten desktop documents on four targets.
 Keep the two input digests with the comparison report. If
 the cases change, regenerate the requests and replay both clients
@@ -105,6 +106,11 @@ cargo generate-lockfile
 cargo test --locked --all-features
 cargo publish --dry-run --locked
 ```
+
+On 2 January 2027 the rehearsal passed in an isolated copy. The
+2,638,376-byte archive included the bundled module and licence files.
+Cargo stopped before uploading. The SDK rehearsal below used that
+local copy of the dependency.
 
 The following step **uploads the crate**. It is for the maintainer only,
 after authentication to crates.io with permission to publish a new crate.
@@ -163,6 +169,13 @@ with that dependency. It leaves registry resolution untested. Repeat the
 commands above **without a patch** after indexing. The workflow publishes
 the staged SDK. Do not upload a second copy by hand.
 
+The 2 January rehearsal produced a 10,253,888-byte SDK archive with
+1,587 files. The workspace, checkout and packaged clients each returned
+7,028,119 checked bytes with SHA-256
+`1268082e30af9cae833e116213f4956e2a6cbd044f1bfd65dc20d024c7472a48`.
+Fifteen altered archives failed the content check. Recheck the size
+against the 10 MiB limit after registry resolution.
+
 ## Publication and recovery
 
 Once the maintainer promotes the reviewed commit to `main`, follow the
@@ -191,7 +204,7 @@ through the rollout. From the repository root run
 node rust/migration/restore.mjs "$OLD_TGZ" "$OLD_BIN" "$NEW_TGZ" "$NEW_BIN"
 ```
 
-On 1 January the [rehearsal](restore.mjs) went from 1.149.1 to 2.0.0
+On 2 January the [rehearsal](restore.mjs) went from 1.149.1 to 2.0.0
 and back on macOS ARM64. Each step installed its tarball offline in
 a new dependency tree with scripts disabled, opened a fresh Node process
 and ran the matching executable with an empty `PATH`. The consumer edited

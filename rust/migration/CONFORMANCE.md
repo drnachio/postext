@@ -17783,6 +17783,33 @@ An earlier recording with an absent sign now fails `--strict`.
 
 ## Checking the same session calls on a second machine (#2451)
 
+### Candidate of 2 January 2027
+
+The engine in `89e4ead7eb` gave identical results for **1,737 sessions,
+15,951 replies and 5,351,468 binary bytes**. The first run compared
+Rust, native Node, Python, standalone WASM, a Chrome window and its
+dedicated worker on macOS ARM64. The same inputs gave the same Rust
+and Python results on Debian ARM64 and Windows x86-64. All 74 Python
+tests passed on each of the three machines. These are the replay inputs.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `cases.json` | 13,058,322 | `8cd83c772d6e80d58cd3aa631bc8a9a47beed8db19d73a959d8db2395cbd5b22` |
+| `requests.bin` | 10,445,466 | `4489c097ebf1dc0e8ce61988a44c83c1df9b4541cac9f082abf54e7662569f65` |
+
+The four development commands reproduced the same ten
+[desktop inputs](desktop/README.md#recreate-the-word-and-acrobat-inputs).
+The macOS commands passed the 120 command tests each. The Intel build
+ran under Rosetta. The Windows build used GNU. Repeat the file check
+for the release binaries, including MSVC.
+
+| Command | Bytes | SHA-256 |
+| --- | ---: | --- |
+| macOS ARM64 | 41,510,800 | `6272da9be9290968a23b3d6b09edd740fa975e86f6ad0f2526c6c037cf4ffff8` |
+| macOS x86-64 | 47,898,168 | `ce82247d04e3ee9e9031faf170ba9c73d4ea1cf44a71c6622d39f245d6b200ec` |
+| Windows x86-64 | 49,411,584 | `0fb531883e796b6a9954babae81780637f19a9a60dea5478b0d554b5aa8abc39` |
+| Linux ARM64 glibc | 42,647,792 | `ff4e20bc2966876b87e4d94dc466e807de776e2dec0b716bac92ce59ce1ec82b` |
+
 ### 2.0.0 with the Braille text queries
 
 On 1 January 2027 we replayed **1,735 sessions** against the engine
