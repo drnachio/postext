@@ -6,6 +6,7 @@ import type {
 } from './types.js';
 import type { BrailleResult, BraillePefResult } from '../braille/types.js';
 import type { PefOptions } from '../braille/pef.js';
+import { compileSessionSource, isSessionModule } from './wasm.js';
 export type * from './types.js';
 
 export type { ParagraphFace, ParagraphRequest } from './paragraph.js';
@@ -48,12 +49,14 @@ const links = new WeakMap<SessionABI, Promise<void>>();
 async function attach(api: SessionABI, source?: WebAssembly.Module | BufferSource): Promise<void> {
   if (!api.px_writers_linked) throw new SessionError('version', 'expected a split web engine');
   const module = source === undefined ? await (await import('../knuthPlass/wasm/source.js')).compileWriters()
-    : source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+    : await compileSessionSource(source);
   const imports = WebAssembly.Module.imports(module);
   // A stale or unrelated module must not change this instance's function table.
-  if (!imports.some(i => i.kind === 'table' && /^px_[a-f0-9]{16}_/.test(i.name))
-      || !imports.some(i => i.kind === 'memory')
-      || imports.some(i => i.module !== 'primary' || !Object.hasOwn(api, i.name))) {
+  const table = imports.find(i => i.kind === 'table');
+  const prefix = table && /^px_[a-f0-9]{16}_/.exec(table.name)?.[0];
+  if (!prefix || !imports.some(i => i.kind === 'memory')
+      || imports.some(i => i.module !== 'primary' || !Object.hasOwn(api, i.name)
+        || (i.kind === 'memory' ? i.name !== 'memory' : !i.name.startsWith(prefix)))) {
     throw new SessionError('version', 'the publication module does not match this engine');
   }
   await WebAssembly.instantiate(module, { primary: api as unknown as WebAssembly.Exports });
@@ -77,9 +80,12 @@ export class SessionLibrary {
     return new SessionLibrary((await loadLayoutEngine()).instance.exports);
   }
 
-  /** Compile bytes or instantiate a precompiled module, including in a Web Worker. */
+  /** Load an engine supplied by the application, including in a Web Worker.
+   *  Only use trusted builds. Interface checks cannot authenticate code.
+   *  Never take the module from a manuscript or its resources. */
   static async fromWasm(source: BufferSource | WebAssembly.Module): Promise<SessionLibrary> {
-    const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+    const module = await compileSessionSource(source);
+    if (!isSessionModule(module)) throw new SessionError('version', 'a self-contained Postext session module is required');
     return new SessionLibrary((await WebAssembly.instantiate(module)).exports);
   }
 
@@ -446,7 +452,8 @@ export class NativeSession {
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
   /** Make synchronous export() available to every document on this engine.
-   *  An offline host can provide the matching writer bytes or compiled module. */
+   *  An offline host can provide trusted writer bytes or a compiled module
+   *  from the same build. Omit the argument to use the packaged writer. */
   async loadWriters(source?: WebAssembly.Module | BufferSource): Promise<void> {
     const available = this.capabilities();
     if (!available.writersPending) {

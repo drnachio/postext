@@ -6,6 +6,7 @@
 // a second one for background work, so it leaves the editing session intact.
 
 import { SessionLibrary } from '../session/index.js';
+import { compileSessionSource, isSessionModule } from '../session/wasm.js';
 import { loadLayoutEngine, resetLayoutEngine } from '../knuthPlass/wasm/engine.js';
 import { packagedLayout, packagedLayoutId } from '../knuthPlass/wasm/target.js';
 import { baseFontFamily } from '../fonts/figureStyle.js';
@@ -46,11 +47,10 @@ export function nativeEngineOn(): boolean {
 }
 
 async function compile(source: SessionWasmSource): Promise<WebAssembly.Module> {
-  if (source instanceof WebAssembly.Module) return source;
-  if (typeof source !== 'string') return WebAssembly.compile(source);
+  if (typeof source !== 'string') return compileSessionSource(source);
   const response = await fetch(source);
   if (!response.ok) throw new Error(`${source}: HTTP ${response.status}`);
-  return WebAssembly.compile(await response.arrayBuffer());
+  return compileSessionSource(await response.arrayBuffer());
 }
 
 /** Lay out with the native engine of the module at `source`, or, without
@@ -58,6 +58,7 @@ async function compile(source: SessionWasmSource): Promise<WebAssembly.Module> {
 export async function setNativeEngine(source: SessionWasmSource | undefined, packagedId?: string): Promise<void> {
   if (packagedId && packagedId !== packagedLayoutId) throw new Error('postext: stale layout worker');
   const preset = packagedId && source instanceof WebAssembly.Module ? source : undefined;
+  if (preset && !isSessionModule(preset)) throw new Error('postext: invalid layout worker module');
   const builtIn = packagedLayout && (source === undefined || preset) ? await loadLayoutEngine(preset) : undefined;
   const next = builtIn?.module ?? (source !== undefined ? await compile(source) : undefined);
   const loaded = builtIn ? new SessionLibrary(builtIn.instance.exports) : next && await SessionLibrary.fromWasm(next);

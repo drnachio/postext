@@ -135,8 +135,8 @@ export interface LayoutWorkerHandle {
 /** The reference engine in a checkout, or Rust compiled to WebAssembly. */
 export type LayoutEngine = 'typescript' | 'native';
 
-/** The WASM module of the native engine: its URL, its bytes, or the
- *  compiled module, which several workers can share. */
+/** A trusted engine URL, its bytes, or a compiled module shared by workers.
+ *  Supply it from application code only, never from document content. */
 export type SessionWasm = string | URL | ArrayBuffer | WebAssembly.Module;
 
 /** How a layout worker measures text (#1944). */
